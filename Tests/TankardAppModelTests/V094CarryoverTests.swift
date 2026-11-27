@@ -1150,6 +1150,59 @@ struct V094LaunchCheckCacheTests {
         #expect(read(marked)?.hasPrefix("called\n") == true)
     }
 
+    /// 0.9.4 review (round 6): a process that opened a file inside the
+    /// folder before it was set aside can still write through that handle
+    /// afterwards (a rename doesn't close it), even after the second
+    /// manifest. So once the folder is aside, any process with a handle
+    /// in it (lsof) is another writer: nothing is deleted, the folder goes
+    /// back, the check fails and keeps the copy. Here the hook starts it
+    /// right after the last look: it opens `late.log` (already there, so
+    /// opening it changes nothing) and writes through that handle only
+    /// when told. Without the handle check, the hook's `before-delete`
+    /// tells it to write and waits for it, and that write is then deleted.
+    @Test func aProcessHoldingAFileInTheFolderKeepsItsLateWrites() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let original = #"{"written":"before the check"}"#
+        try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        try "early\n".write(to: f.cache.appendingPathComponent("late.log"), atomically: true, encoding: .utf8)
+        let hook = f.directory.appendingPathComponent("cleanup-hook")
+        try writeScript("""
+            #!/bin/sh
+            echo "$1" >> "$STUB_MARK/hook"
+            c="$HOME/Library/Caches/net.mindtricks.tankard"
+            case "$1" in
+                after-scan)
+                    /bin/sh -c 'exec 3>>"$1/late.log"; echo $$ > "$2/holderpid"
+                        i=0; while [ ! -e "$2/go" ] && [ $i -lt 600 ]; do /bin/sleep 0.1; i=$((i+1)); done
+                        echo late >&3; echo done > "$2/written"; exec /bin/sleep 30' sh "$c" "$STUB_MARK" </dev/null >/dev/null 2>&1 &
+                    i=0; while [ ! -s "$STUB_MARK/holderpid" ] && [ $i -lt 50 ]; do /bin/sleep 0.1; i=$((i+1)); done ;;
+                before-delete)
+                    : > "$STUB_MARK/go"
+                    i=0; while [ ! -e "$STUB_MARK/written" ] && [ $i -lt 50 ]; do /bin/sleep 0.1; i=$((i+1)); done ;;
+            esac
+            """, to: hook)
+
+        let ran = try await launchCheck(f, testHooks: true, extra: ["LAUNCH_CHECK_TEST_CLEANUP_HOOK": hook.path])
+        let holder = Int32(read(f.mark.appendingPathComponent("holderpid"))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "")
+        defer { if let holder { killIfStill(pid: holder, path: "/bin/sleep") } }
+        #expect(holder != nil)
+        #expect(read(f.mark.appendingPathComponent("hook")) == "after-scan\n")
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): a process (pid \(holder ?? -1)) has a file open in it"))
+        #expect(ran.stderr.contains("nothing in it was deleted"))
+        #expect(read(f.cache.appendingPathComponent("status.json"))?.contains("by the launch") == true)
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+        #expect(try heldFolders(f).isEmpty)
+        // Its late write lands in the folder, which is back in its place.
+        try Data().write(to: f.mark.appendingPathComponent("go"))
+        #expect(await waitUntilTrue(within: 10) { FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("written").path) })
+        #expect(read(f.cache.appendingPathComponent("late.log")) == "early\nlate\n")
+    }
+
     /// 0.9.4 review (round 3): the helper makes the cache folder as one
     /// step. Something already there (a folder, a link) is never taken for
     /// the folder it made, and is left as it is; the id it prints is the
