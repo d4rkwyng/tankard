@@ -59,19 +59,10 @@ struct TestDefaultsTests {
         // SIGTERM ignored: it took the 2s wait and the SIGKILL.
         #expect(elapsed >= 2)
         #expect(elapsed < 6)
-        let left = await offCooperativePool { () -> String in
-            let p = Process()
-            p.executableURL = URL(fileURLWithPath: "/bin/ps")
-            p.arguments = ["-axww", "-o", "args="]
-            let out = Pipe()
-            p.standardOutput = out
-            p.standardError = FileHandle.nullDevice
-            guard (try? p.run()) != nil else { return "ps did not run" }
-            let data = out.fileHandleForReading.readDataToEndOfFile()
-            p.waitUntilExit()
-            return String(data: data, encoding: .utf8) ?? ""
-        }
-        #expect(!left.contains(marker))
+        // Bounded like every other wait here (runProcess).
+        let ps = await runProcess("/bin/ps", ["-axww", "-o", "args="], timeout: 30)
+        #expect(ps.status == 0)
+        #expect(!ps.stdout.contains(marker))
     }
 
     /// 0.8.9: a Scoped suite leaves no plist for its UUID once released,
@@ -237,8 +228,9 @@ struct TestDefaultsTests {
         _ = await offCooperativePool { done.wait(seconds: 8) }
         #expect(!p.isRunning)
         guard !p.isRunning else { return }
-        let reader = SendableHandle(out.fileHandleForReading)
-        let stdout = await offCooperativePool { String(data: reader.handle.readDataToEndOfFile(), encoding: .utf8) ?? "" }
+        let read = await readToEnd(SendableHandle(out.fileHandleForReading), within: 5)
+        #expect(read.complete)
+        let stdout = String(data: read.data, encoding: .utf8) ?? ""
         let lines = stdout.split(separator: "\n", omittingEmptySubsequences: true).map(String.init)
         #expect(lines.filter { $0 == early }.count == 2)
         #expect(!lines.contains(late))
@@ -249,6 +241,31 @@ struct TestDefaultsTests {
         let log = (try? String(contentsOf: fixture.log, encoding: .utf8)) ?? ""
         #expect(log.isEmpty)
         #expect(await realPreferencesHash() == before)
+    }
+
+    /// 0.9.4 review (round 4): the sweep test's stdout read has a
+    /// deadline. Here the shell exits at once but leaves a child holding
+    /// its stdout open for 10s: the read returns by its 1s deadline, with
+    /// what the shell wrote, instead of waiting for that child.
+    @Test func stdoutReadReturnsByItsDeadlineWhileADescendantHoldsThePipe() async throws {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/bin/sh")
+        p.arguments = ["-c", "echo early; /bin/sleep 10 & exit 0"]
+        p.environment = ["PATH": "/bin:/usr/bin"]
+        let out = Pipe()
+        p.standardInput = FileHandle.nullDevice
+        p.standardOutput = out
+        p.standardError = FileHandle.nullDevice
+        let exited = DispatchSemaphore(value: 0)
+        p.terminationHandler = { _ in exited.signal() }
+        try p.run()
+        let done = SendableSemaphore(exited)
+        #expect(await offCooperativePool { done.wait(seconds: 8) })
+        let start = Date()
+        let read = await readToEnd(SendableHandle(out.fileHandleForReading), within: 1)
+        #expect(Date().timeIntervalSince(start) < 5)
+        #expect(!read.complete)
+        #expect(String(data: read.data, encoding: .utf8) == "early\n")
     }
 
     /// Echo mode, delay 0, against a dead pid. The list names the app's own
@@ -410,6 +427,26 @@ struct TestDefaultsTests {
         ], timeout: 5)
         try #require(ran.status == 0)
         return ran.stdout
+    }
+
+    /// 0.9.4 review (round 4): reads `reader` to end of file for at most
+    /// `seconds`, waiting off the cooperative pool. A process that has
+    /// exited can still have a descendant holding the pipe's write end,
+    /// and `readDataToEndOfFile()` would wait for that one with no
+    /// deadline. `complete` is whether end of file came in time; `data` is
+    /// what arrived by then.
+    private func readToEnd(_ reader: SendableHandle, within seconds: TimeInterval) async -> (data: Data, complete: Bool) {
+        await offCooperativePool {
+            let box = OutputBox()
+            let eof = DispatchSemaphore(value: 0)
+            reader.handle.readabilityHandler = { h in
+                let d = h.availableData
+                if d.isEmpty { h.readabilityHandler = nil; eof.signal() } else { box.append(d) }
+            }
+            let complete = eof.wait(timeout: .now() + seconds) == .success
+            if !complete { reader.handle.readabilityHandler = nil }
+            return (box.get(), complete)
+        }
     }
 
     /// md5 of the app's preferences, when that file exists. Compared around
