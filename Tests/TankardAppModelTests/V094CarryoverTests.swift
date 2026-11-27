@@ -469,15 +469,25 @@ struct V094LaunchCheckCacheTests {
         (read(f.mark.appendingPathComponent("signals")) ?? "").split(separator: "\n").map(String.init)
     }
 
-    /// A process whose executable path is `path` (a link to /bin/sleep; a
-    /// copy of it would not run), sleeping `seconds`.
-    /// `home`: its HOME (otherwise this test process's). `target`: what
-    /// the link points at (a platform binary, as /bin/sleep, keeps its
-    /// environment from `ps -E`; see `buildSleeper` for one that doesn't).
+    /// A process whose executable path is `path`, sleeping `seconds`.
+    /// `home`: its HOME (otherwise this test process's). `target`: a
+    /// user-built sleeper is copied to `path` so `ps` reports that Tankard
+    /// path, not the file's original name; a platform binary (`/bin/sleep`)
+    /// is linked, because a copy of it would not run, and `ps` may then
+    /// show `sleep` instead of `path`.
+    /// `home` / `target`: see `buildSleeper` for a binary whose environment
+    /// `ps -E` will show.
     private func startSleeper(at path: URL, seconds: Int = 60, home: URL? = nil,
                               target: URL = URL(fileURLWithPath: "/bin/sleep")) async throws -> Process {
         try FileManager.default.createDirectory(at: path.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try FileManager.default.createSymbolicLink(at: path, withDestinationURL: target)
+        if target.path == "/bin/sleep" {
+            try FileManager.default.createSymbolicLink(at: path, withDestinationURL: target)
+        } else {
+            if FileManager.default.fileExists(atPath: path.path) {
+                try FileManager.default.removeItem(at: path)
+            }
+            try FileManager.default.copyItem(at: target, to: path)
+        }
         let p = Process()
         p.executableURL = path
         p.arguments = [String(seconds)]
@@ -490,7 +500,15 @@ struct V094LaunchCheckCacheTests {
         p.standardOutput = FileHandle.nullDevice
         p.standardError = FileHandle.nullDevice
         try p.run()
-        _ = await waitUntilTrue(within: 5) { await processTable().contains(path.path) }
+        let pid = p.processIdentifier
+        // Require a table hit: discarding a missed wait let
+        // anotherTankardBuildRunningStopsTheCheck pass the check (status 0)
+        // after ~5s when `ps` had not yet shown the path.
+        let seen = await waitUntilTrue(within: 5) {
+            let table = await processTable()
+            return table.contains(path.path) || table.contains("\(pid) ")
+        }
+        try #require(seen, "sleeper pid \(pid) at \(path.path) did not appear in the process table")
         return p
     }
 
