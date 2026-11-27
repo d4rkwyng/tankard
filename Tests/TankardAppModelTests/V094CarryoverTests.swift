@@ -426,6 +426,23 @@ struct V094LaunchCheckCacheTests {
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
     }
 
+    /// The cleanup hook (`LAUNCH_CHECK_TEST_CLEANUP_HOOK`): launch-check
+    /// runs it with `after-scan` right after its last look for another
+    /// Tankard, and with `before-delete` right before it empties the
+    /// folder. This one runs `body` at `phase` only, and records each call
+    /// in the mark folder's `hook`.
+    private func cleanupHook(_ f: Fixture, at phase: String, _ body: String) throws -> [String: String] {
+        let hook = f.directory.appendingPathComponent("cleanup-hook")
+        try writeScript("""
+            #!/bin/sh
+            echo "$1" >> "$STUB_MARK/hook"
+            [ "$1" = \(phase) ] || exit 0
+            c="$HOME/Library/Caches/net.mindtricks.tankard"
+            \(body)
+            """, to: hook)
+        return ["LAUNCH_CHECK_TEST_CLEANUP_HOOK": hook.path]
+    }
+
     /// What the stub was sent, one line each: `quit`, `term`.
     private func signals(_ f: Fixture) -> [String] {
         (read(f.mark.appendingPathComponent("signals")) ?? "").split(separator: "\n").map(String.init)
@@ -482,6 +499,13 @@ struct V094LaunchCheckCacheTests {
     }
 
     private func read(_ url: URL) -> String? { try? String(contentsOf: url, encoding: .utf8) }
+
+    /// Folders the check set aside next to the cache folder (while it put
+    /// it back) and left there.
+    private func heldFolders(_ f: Fixture) throws -> [String] {
+        try FileManager.default.contentsOfDirectory(atPath: f.cache.deletingLastPathComponent().path)
+            .filter { $0.hasPrefix(".tankard-launch-check.held.") }
+    }
 
     private func alive(_ pid: Int32) -> Bool { kill(pid, 0) == 0 }
 
@@ -867,6 +891,145 @@ struct V094LaunchCheckCacheTests {
         #expect(read(f.cache.appendingPathComponent("status.json"))?.contains("by the launch") == true)
         let copy = try #require(keptCopy(ran.stderr))
         #expect(read(copy.appendingPathComponent("status.json")) == original)
+    }
+
+    /// 0.9.4 review (round 4): a Tankard that starts after the last look
+    /// for one writes into the same folder; nothing it wrote is deleted.
+    /// The hook starts it (another build, a sleeper of our own) right after
+    /// that look, and it writes first. The check fails, saying nothing was
+    /// deleted, keeps the copy, and leaves the folder with what the launch
+    /// and the other Tankard wrote.
+    @Test func aTankardStartedAfterTheLastLookKeepsItsWritesAndTheCopy() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let sleeper = try await buildSleeper(in: f.directory)
+        try FileManager.default.createDirectory(at: f.otherTankard.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: f.otherTankard, withDestinationURL: sleeper)
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let original = #"{"written":"before the check"}"#
+        try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        let hook = try cleanupHook(f, at: "after-scan", """
+            echo 'written by the other Tankard' > "$c/other-writer.json"
+            "$STUB_OTHER_TANKARD" 30 </dev/null >/dev/null 2>&1 &
+            echo $! > "$STUB_MARK/otherpid"
+            """)
+
+        let ran = try await launchCheck(f, extra: hook)
+        let otherPid = Int32(read(f.mark.appendingPathComponent("otherpid"))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "")
+        defer { if let otherPid { killIfStill(pid: otherPid, path: f.otherTankard.path) } }
+        #expect(read(f.mark.appendingPathComponent("hook"))?.hasPrefix("after-scan\n") == true)
+        #expect(otherPid != nil)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): another Tankard"))
+        #expect(ran.stderr.contains("nothing in it was deleted"))
+        #expect(read(f.cache.appendingPathComponent("other-writer.json")) == "written by the other Tankard\n")
+        #expect(read(f.cache.appendingPathComponent("status.json"))?.contains("by the launch") == true)
+        #expect(FileManager.default.fileExists(atPath: f.cache.appendingPathComponent("insights.json").path))
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+        #expect(try heldFolders(f).isEmpty)
+    }
+
+    /// 0.9.4 review (round 4): a Tankard that writes and exits after the
+    /// last look (none is running by the cleanup) still leaves what it
+    /// wrote: the folder changed after the launched app was gone, so
+    /// nothing in it is deleted, the check fails, and the copy is kept.
+    @Test func aTankardThatWroteAndExitedAfterTheLastLookKeepsItsWrites() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let original = #"{"written":"before the check"}"#
+        try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        let hook = try cleanupHook(f, at: "after-scan", """
+            echo 'written by the other Tankard' > "$c/other-writer.json"
+            """)
+
+        let ran = try await launchCheck(f, extra: hook)
+        #expect(read(f.mark.appendingPathComponent("hook"))?.hasPrefix("after-scan\n") == true)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): another Tankard"))
+        #expect(ran.stderr.contains("nothing in it was deleted"))
+        #expect(read(f.cache.appendingPathComponent("other-writer.json")) == "written by the other Tankard\n")
+        #expect(read(f.cache.appendingPathComponent("status.json"))?.contains("by the launch") == true)
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+        #expect(try heldFolders(f).isEmpty)
+    }
+
+    /// The same with no cache folder before the check: the folder the
+    /// check made is not removed once another Tankard wrote into it.
+    @Test func aTankardThatWroteAndExitedKeepsTheMadeFolder() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let hook = try cleanupHook(f, at: "after-scan", """
+            echo 'written by the other Tankard' > "$c/other-writer.json"
+            """)
+
+        let ran = try await launchCheck(f, extra: hook)
+        #expect(read(f.mark.appendingPathComponent("hook"))?.hasPrefix("after-scan\n") == true)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not remove \(f.cache.path): another Tankard"))
+        #expect(ran.stderr.contains("nothing in it was deleted"))
+        #expect(read(f.cache.appendingPathComponent("other-writer.json")) == "written by the other Tankard\n")
+        #expect(read(f.cache.appendingPathComponent("status.json"))?.contains("by the launch") == true)
+        #expect(try heldFolders(f).isEmpty)
+    }
+
+    /// 0.9.4 review (round 4): right before the folder is emptied, it has
+    /// already been moved aside, so a Tankard starting then makes a new
+    /// folder at the cache path instead of writing into the one being put
+    /// back. That new folder is left as it is (nothing in it deleted), the
+    /// check fails and says where the checked folder is, and the copy is
+    /// kept.
+    @Test func aFolderMadeAtTheCachePathDuringTheCleanupIsLeftAlone() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let original = #"{"written":"before the check"}"#
+        try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        let hook = try cleanupHook(f, at: "before-delete", """
+            mkdir -p "$c" && echo 'written by the other Tankard' > "$c/other-writer.json"
+            """)
+
+        let ran = try await launchCheck(f, extra: hook)
+        #expect(read(f.mark.appendingPathComponent("hook")) == "after-scan\nbefore-delete\n")
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): another folder"))
+        #expect(ran.stderr.contains("nothing in it was deleted"))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: f.cache.path) == ["other-writer.json"])
+        #expect(read(f.cache.appendingPathComponent("other-writer.json")) == "written by the other Tankard\n")
+        // The checked folder, put back as it was, is next to it.
+        let held = try heldFolders(f)
+        #expect(held.count == 1)
+        if let name = held.first {
+            let folder = f.cache.deletingLastPathComponent().appendingPathComponent(name)
+            // (Its physical path: /private/var/… for /var/….)
+            #expect(ran.stderr.contains("The checked folder is in /") && ran.stderr.contains("/\(name). "))
+            #expect(read(folder.appendingPathComponent("status.json")) == original)
+        }
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+    }
+
+    /// With no other Tankard, the hook runs at both points and the cache is
+    /// put back as it was, with nothing set aside left behind.
+    @Test func theCleanupHookRunsAtBothPointsAndChangesNothing() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let original = #"{"written":"before the check"}"#
+        try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        let hook = try cleanupHook(f, at: "none", ":")
+
+        let ran = try await launchCheck(f, extra: hook)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(read(f.mark.appendingPathComponent("hook")) == "after-scan\nbefore-delete\n")
+        #expect(try FileManager.default.contentsOfDirectory(atPath: f.cache.path) == ["status.json"])
+        #expect(read(f.cache.appendingPathComponent("status.json")) == original)
+        #expect(try heldFolders(f).isEmpty)
+        #expect(try f.workFolders().isEmpty)
     }
 
     /// 0.9.4 review (round 3): the helper makes the cache folder as one

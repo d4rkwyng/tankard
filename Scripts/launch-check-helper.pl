@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# launch-check.sh's helper (0.9.4). Three commands:
+# launch-check.sh's helper (0.9.4). These commands:
 #
 #   running BIN_ABS BIN_PHYS
 #       Prints "pid path" for every running Tankard that shares this user's
@@ -23,6 +23,28 @@
 #       the umask, as the app's own mkdir) through the handle. Prints
 #       device:inode. Exit 1, with the reason on stderr, otherwise (and
 #       then DIR, if something else is there, is left alone).
+#
+#   manifest DIR
+#       Prints what is in DIR, all the way down, without following links:
+#       for each entry its path, type and mode, inode, size, link count and
+#       change and modification times (in ns), and for DIR itself its
+#       device:inode, mode and modification time (not its change time,
+#       which a rename of DIR changes). Two manifests of the same folder
+#       differ once anything in it was written, made, removed or renamed.
+#       Exit 1 when any of it can't be read.
+#
+#   detach DIR ID
+#       Moves the folder DIR, which must be the folder ID (device:inode,
+#       not a link), aside: renameatx_np(RENAME_EXCL) to a new hidden name
+#       next to it (.tankard-launch-check.held.*), which is printed. No
+#       Tankard writes there (they write to DIR), and anything that makes
+#       DIR again makes another folder. Exit 3 when DIR is not that folder
+#       (nothing moved, or moved straight back), 1 on any other failure.
+#
+#   putback HELD DIR
+#       Renames HELD back to DIR with renameatx_np(RENAME_EXCL): exit 4,
+#       leaving both as they are, when anything is at DIR by then; 1 on any
+#       other failure.
 #
 #   supervise RESULT STOPFILE SECONDS LOG -- COMMAND...
 #       Launches COMMAND (stdout and stderr to LOG) as this process's child,
@@ -50,6 +72,7 @@ use warnings;
 use Fcntl qw(O_RDONLY O_DIRECTORY O_NOFOLLOW);
 use POSIX qw(WNOHANG WIFEXITED WEXITSTATUS WIFSIGNALED WTERMSIG _exit);
 use Time::HiRes qw(sleep time);
+use File::Basename qw(dirname);
 use Cwd qw(abs_path);
 
 # Set before any command runs.
@@ -58,8 +81,15 @@ my $PS = (defined $ENV{LAUNCH_CHECK_TEST_PS} && $ENV{LAUNCH_CHECK_TEST_PS} ne ''
 my $cmd = shift @ARGV // '';
 if ($cmd eq 'running') { running(@ARGV) }
 elsif ($cmd eq 'mkcache') { exit mkcache(@ARGV) }
+elsif ($cmd eq 'manifest') { exit manifest(@ARGV) }
+elsif ($cmd eq 'detach') { exit detach(@ARGV) }
+elsif ($cmd eq 'putback') { exit putback(@ARGV) }
 elsif ($cmd eq 'supervise') { exit supervise(@ARGV) }
 else { die "launch-check-helper.pl: unknown command '$cmd'\n" }
+
+# renameatx_np(AT_FDCWD, from, AT_FDCWD, to, RENAME_EXCL): macOS syscall
+# 488; AT_FDCWD is -2, RENAME_EXCL 4. True when renamed; $! otherwise.
+sub rename_excl { return syscall(488, -2, $_[0], -2, $_[1], 4) == 0 }
 
 sub same_path {
     my ($x, $y) = @_;
@@ -136,9 +166,7 @@ sub mkcache {
         return $fail->("the folder made in $parent is not this user's folder");
     }
     my $id = "$st[0]:$st[1]";
-    # renameatx_np(AT_FDCWD, tmp, AT_FDCWD, dir, RENAME_EXCL): macOS
-    # syscall 488; AT_FDCWD is -2, RENAME_EXCL 4.
-    unless (syscall(488, -2, $tmp, -2, $dir, 4) == 0) {
+    unless (rename_excl($tmp, $dir)) {
         my $e = $!{EEXIST} ? 'it appeared meanwhile' : "$!";
         rmdir $tmp;
         return $fail->("could not make $dir ($e)");
@@ -154,6 +182,71 @@ sub mkcache {
     chmod(0777 & ~umask, $dh) or return $fail->("could not set the mode of $dir: $!");
     print "$id\n";
     return 0;
+}
+
+sub manifest {
+    my ($dir) = @_;
+    my @root = Time::HiRes::lstat($dir);
+    # Through a link to the folder, as launch-check uses it.
+    @root = Time::HiRes::stat($dir) if @root && -l _;
+    unless (@root && -d _) { print STDERR "launch-check-helper.pl: $dir is not a folder\n"; return 1 }
+    my @out = (sprintf("%d:%d %o %.9f", $root[0], $root[1], $root[2], $root[9]));
+    my $ok = 1;
+    my $walk;
+    $walk = sub {
+        my ($rel) = @_;
+        my $path = $rel eq '' ? $dir : "$dir/$rel";
+        my $dh;
+        unless (opendir($dh, $path)) { $ok = 0; print STDERR "launch-check-helper.pl: could not list $path: $!\n"; return }
+        my @names = sort grep { $_ ne '.' && $_ ne '..' } readdir $dh;
+        closedir $dh;
+        for my $name (@names) {
+            my $r = $rel eq '' ? $name : "$rel/$name";
+            my @st = Time::HiRes::lstat("$dir/$r");
+            unless (@st) { $ok = 0; print STDERR "launch-check-helper.pl: could not read $dir/$r: $!\n"; next }
+            (my $shown = $r) =~ s/([\\\n\t])/sprintf('\\%02x', ord $1)/ge;
+            push @out, sprintf("%s\t%o %d %d %d %.9f %.9f", $shown, $st[2], $st[1], $st[7], $st[3], $st[10], $st[9]);
+            $walk->($r) if -d _;
+        }
+    };
+    $walk->('');
+    return 1 unless $ok;
+    print "$_\n" for @out;
+    return 0;
+}
+
+sub detach {
+    my ($dir, $id) = @_;
+    my $fail = sub { print STDERR "launch-check-helper.pl: $_[1]\n"; return $_[0] };
+    my @st = lstat($dir);
+    return $fail->(3, "$dir is not the folder $id") unless @st && -d _ && "$st[0]:$st[1]" eq $id;
+    my $parent = dirname($dir);
+    my $held;
+    for (1 .. 20) {
+        my $try = sprintf('%s/.tankard-launch-check.held.%d.%06d', $parent, $$, int(rand(1_000_000)));
+        if (rename_excl($dir, $try)) { $held = $try; last }
+        next if $!{EEXIST};
+        return $fail->(3, "$dir went away") if $!{ENOENT};
+        return $fail->(1, "could not move $dir aside: $!");
+    }
+    return $fail->(1, "could not move $dir aside") unless defined $held;
+    my @at = lstat($held);
+    unless (@at && -d _ && "$at[0]:$at[1]" eq $id) {
+        # Something took the folder's place between the check and the
+        # rename: it goes straight back, untouched.
+        return $fail->(3, "$dir changed as it was moved aside; it was put back") if rename_excl($held, $dir);
+        return $fail->(3, "$dir changed as it was moved aside, and could not be put back: it is at $held");
+    }
+    print "$held\n";
+    return 0;
+}
+
+sub putback {
+    my ($held, $dir) = @_;
+    return 0 if rename_excl($held, $dir);
+    return 4 if $!{EEXIST};
+    print STDERR "launch-check-helper.pl: could not rename $held to $dir: $!\n";
+    return 1;
 }
 
 sub rc_of {
