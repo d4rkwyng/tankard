@@ -41,12 +41,19 @@
 #                              SIGTERM/SIGHUP, or its parent died: the
 #                              child was SIGKILLed and reaped
 #       RC is the exit status, or 128 + the signal, as in bash.
+#
+# For tests only: LAUNCH_CHECK_TEST_PS, when set, is run in place of
+# /bin/ps (so a test can list a process as a Tankard whose environment
+# can't be read, whatever this Mac's ps shows).
 use strict;
 use warnings;
 use Fcntl qw(O_RDONLY O_DIRECTORY O_NOFOLLOW);
 use POSIX qw(WNOHANG WIFEXITED WEXITSTATUS WIFSIGNALED WTERMSIG _exit);
 use Time::HiRes qw(sleep time);
 use Cwd qw(abs_path);
+
+# Set before any command runs.
+my $PS = (defined $ENV{LAUNCH_CHECK_TEST_PS} && $ENV{LAUNCH_CHECK_TEST_PS} ne '') ? $ENV{LAUNCH_CHECK_TEST_PS} : '/bin/ps';
 
 my $cmd = shift @ARGV // '';
 if ($cmd eq 'running') { running(@ARGV) }
@@ -67,7 +74,7 @@ sub running {
     my $home = $ENV{HOME} // '';
     my $own_home = (getpwuid($<))[7];
     my $is_own_home = same_path($home, $own_home);
-    open(my $ps, '-|', '/bin/ps', '-axww', '-o', 'pid=', '-o', 'uid=', '-o', 'comm=') or die "ps: $!\n";
+    open(my $ps, '-|', $PS, '-axww', '-o', 'pid=', '-o', 'uid=', '-o', 'comm=') or die "ps: $!\n";
     my @found;
     while (my $line = <$ps>) {
         chomp $line;
@@ -98,7 +105,7 @@ sub running {
 # can't be read.
 sub env_of {
     my ($pid) = @_;
-    open(my $ps, '-|', '/bin/ps', '-E', '-ww', '-p', $pid, '-o', 'command=') or return undef;
+    open(my $ps, '-|', $PS, '-E', '-ww', '-p', $pid, '-o', 'command=') or return undef;
     local $/;
     my $text = <$ps>;
     close $ps;
