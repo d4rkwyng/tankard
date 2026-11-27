@@ -148,8 +148,10 @@ TMP_LOG="$WORK/run.log"
 # as it is and the check fails.
 # Every build of Tankard shares this folder, so no other Tankard may run:
 # one found before the copy, or before a launch, stops the check; one found
-# at the end (it started meanwhile) leaves the folder as it is (nothing in
-# it deleted, the copy kept) and fails the check.
+# at the end (it started meanwhile), or one that wrote into the folder
+# after the launched app was gone (even if it has exited since), leaves
+# the folder as it is (nothing in it deleted, the copy kept) and fails the
+# check (see restore_cache).
 CACHE_DIR="$HOME/Library/Caches/net.mindtricks.tankard"
 CACHE_SAVED=0
 CACHE_MADE=0     # 1: there was none; the folder at CACHE_ID was made here
@@ -185,36 +187,109 @@ else
     CACHE_MADE=1
 fi
 
-# Puts the copy back into the folder it came from. Returns 3, having
-# deleted nothing, when that folder is not the one at $CACHE_DIR any more:
-# a plain folder that became a link or the other way round, a link that
-# now says something else, or another folder (device:inode) in its place.
+# Puts the copy back into the folder it came from (0.9.4). Return codes,
+# for finish's messages:
+#   0  done
+#   3  that folder is not the one at $CACHE_DIR any more (a plain folder
+#      that became a link or the other way round, a link that now says
+#      something else, or another folder, device:inode, in its place):
+#      nothing deleted
+#   4  another Tankard is running (OTHERS) or wrote into the folder after
+#      the launched app was gone (OTHER_WROTE=1): nothing deleted, the
+#      folder is where it was
+#   5  another folder appeared at the folder's place while it was set
+#      aside (another Tankard made it): that one is left as it is; the
+#      checked folder is at $HELD (unless CACHE_MADE and already removed)
+#   6  the folder could not be read or set aside: nothing deleted
+#   other: emptying it or copying back failed
 # A folder that is simply gone is made again (nothing to lose there), or,
-# when it was made here (CACHE_MADE), left gone. Any other failure
-# (emptying it, or copying back) returns that status. The work happens
-# inside the checked folder (`cd`, then relative paths), so a swap after the
-# check can't redirect it. A folder made here is emptied the same way and
-# then removed with rmdir, which removes only an empty folder.
-restore_cache() (
-    if [ ! -e "$CACHE_DIR" ] && [ ! -L "$CACHE_DIR" ] && [ -z "$CACHE_LINK" ]; then
-        [ $CACHE_MADE = 1 ] && exit 0
-        mkdir "$CACHE_DIR" && cd "$CACHE_DIR" && ditto "$WORK/cache/" ./
-        exit
+# when it was made here (CACHE_MADE), left gone.
+#
+# Every Tankard build writes into this folder, and a process listing is
+# only a moment: one can start right after it, or write and exit before
+# the next. So nothing is deleted on a listing alone. The folder's
+# contents are recorded (the helper's manifest) once the launched app is
+# gone; then the last listing; then the folder is moved aside (the
+# helper's detach: an exclusive rename of this same inode to a hidden name
+# next to it), so a Tankard starting from then on makes a new folder at
+# the old place and writes there, never into the one being emptied. Then
+# a new folder at the old place, a Tankard running (one more listing), or
+# any change to the contents since they were recorded (a Tankard that
+# wrote and exited in between) means another writer: nothing is deleted.
+# Only then is the set-aside folder emptied and refilled with the copy (or,
+# when made here, removed), and renamed back, exclusively: if a folder has
+# appeared at the old place by then, both are left as they are. The work
+# happens inside the checked folder (`cd`, then relative paths). A folder
+# made here is removed with rmdir, which removes only an empty folder.
+#
+# For tests only: LAUNCH_CHECK_TEST_CLEANUP_HOOK, when set, is run with
+# `after-scan` right after the last listing before the folder is set
+# aside, and with `before-delete` right before it is emptied.
+OTHERS=        # the last listing's other Tankards
+OTHER_WROTE=0  # 1: the folder changed after the launched app was gone
+HELD=          # where the folder is while it is set aside
+cache_hook() { [ -z "${LAUNCH_CHECK_TEST_CLEANUP_HOOK:-}" ] || "$LAUNCH_CHECK_TEST_CLEANUP_HOOK" "$1" || true; }
+# True when another Tankard is running, or the listing failed (then it
+# may be): nothing is deleted either way.
+others_running() {
+    OTHERS=$(running_tankard) || OTHERS="(could not list the running processes)"
+    [ -n "$OTHERS" ]
+}
+something_at() { [ -e "$1" ] || [ -L "$1" ]; }
+restore_cache() {
+    local place before after
+    if ! something_at "$CACHE_DIR" && [ -z "$CACHE_LINK" ]; then
+        others_running && return 4
+        [ $CACHE_MADE = 1 ] && return 0
+        mkdir "$CACHE_DIR" && (cd "$CACHE_DIR" && ditto "$WORK/cache/" ./)
+        return
     fi
     if [ -n "$CACHE_LINK" ]; then
-        [ -L "$CACHE_DIR" ] && [ "$(readlink "$CACHE_DIR")" = "$CACHE_LINK" ] || exit 3
+        [ -L "$CACHE_DIR" ] && [ "$(readlink "$CACHE_DIR")" = "$CACHE_LINK" ] || return 3
     else
-        [ ! -L "$CACHE_DIR" ] || exit 3
+        [ ! -L "$CACHE_DIR" ] || return 3
     fi
-    [ -d "$CACHE_DIR" ] && cd "$CACHE_DIR" || exit 3
-    [ "$(stat -f '%d:%i' .)" = "$CACHE_ID" ] || exit 3
-    find . -mindepth 1 -maxdepth 1 -exec rm -rf {} + || exit
+    [ -d "$CACHE_DIR" ] || return 3
+    # The folder itself (where a link points): that is what is set aside.
+    place=$(cd "$CACHE_DIR" && pwd -P) || return 3
+    [ "$(stat -f '%d:%i' "$place")" = "$CACHE_ID" ] || return 3
+    before=$(/usr/bin/perl "$HELPER" manifest "$place") || return 6
+    others_running && return 4
+    cache_hook after-scan
+    local rc=0
+    HELD=$(/usr/bin/perl "$HELPER" detach "$place" "$CACHE_ID") || rc=$?
+    if [ $rc != 0 ]; then
+        HELD=
+        [ $rc = 3 ] && return 3
+        return 6
+    fi
+    # Made again at the old place: another Tankard's folder.
+    something_at "$place" && return 5
+    if others_running; then
+        /usr/bin/perl "$HELPER" putback "$HELD" "$place" && HELD= || return 5
+        return 4
+    fi
+    after=$(/usr/bin/perl "$HELPER" manifest "$HELD") || after="(could not be read)"
+    if [ "$after" != "$before" ]; then
+        OTHER_WROTE=1
+        /usr/bin/perl "$HELPER" putback "$HELD" "$place" && HELD= || return 5
+        return 4
+    fi
+    cache_hook before-delete
+    (cd "$HELD" && [ "$(stat -f '%d:%i' .)" = "$CACHE_ID" ] && find . -mindepth 1 -maxdepth 1 -exec rm -rf {} +) || return
     if [ $CACHE_MADE = 1 ]; then
-        cd .. && rmdir "$(basename "$CACHE_DIR")"
-    else
-        ditto "$WORK/cache/" ./
+        rmdir "$HELD" || return
+        HELD=
+        something_at "$place" && return 5
+        return 0
     fi
-)
+    (cd "$HELD" && ditto "$WORK/cache/" ./) || return
+    rc=0
+    /usr/bin/perl "$HELPER" putback "$HELD" "$place" || rc=$?
+    [ $rc = 0 ] && { HELD=; return 0; }
+    [ $rc = 4 ] && return 5
+    return $rc
+}
 
 # sup: the helper supervising the current launch (bash's own child; bash
 # only ever waits for it, never signals it). The helper alone launches,
@@ -237,40 +312,37 @@ finish() {
         wait "$sup" 2>/dev/null || true
         sup=""
     fi
-    # Another Tankard started meanwhile (it would not be refused before
-    # the launch) writes into this same folder: nothing is deleted then.
-    local others
-    others=$(running_tankard) || others="(could not list the running processes)"
-    if [ -n "$others" ]; then
-        if [ $CACHE_MADE = 1 ]; then
-            echo "launch-check.sh: did not remove $CACHE_DIR: another Tankard is running (pid $(printf '%s\n' "$others" | head -1)) and shares it; nothing in it was deleted" >&2
-            rm -rf "$WORK"
-        else
-            echo "launch-check.sh: did not put back $CACHE_DIR: another Tankard is running (pid $(printf '%s\n' "$others" | head -1)) and shares it; nothing in it was deleted. The copy from before the check is in $WORK/cache" >&2
-        fi
-        exit 1
+    # Another Tankard (it would not be refused before the launch) writes
+    # into this same folder: nothing it wrote is deleted (restore_cache).
+    local restored=0 other_msg
+    restore_cache || restored=$?
+    if [ $OTHER_WROTE = 1 ]; then
+        other_msg="another Tankard wrote to it after the launched app had quit"
+    else
+        other_msg="another Tankard is running (pid $(printf '%s\n' "$OTHERS" | head -1)) and shares it"
     fi
-    local restored=0
     if [ $CACHE_MADE = 1 ]; then
-        restore_cache || restored=$?
         # No copy to keep: the folder was empty when the check made it.
         [ $restored = 0 ] || rm -rf "$WORK"
-        if [ $restored = 3 ]; then
-            echo "launch-check.sh: did not remove $CACHE_DIR: there was none before the check, and what is there now is not the folder the check made (it was replaced, or is a link); nothing in it was deleted" >&2
-            exit 1
-        elif [ $restored != 0 ]; then
-            echo "launch-check.sh: could not remove $CACHE_DIR, made for the check (there was none before); it may be partly emptied" >&2
-            exit 1
-        fi
+        case $restored in
+            0) ;;
+            3) echo "launch-check.sh: did not remove $CACHE_DIR: there was none before the check, and what is there now is not the folder the check made (it was replaced, or is a link); nothing in it was deleted" >&2 ;;
+            4) echo "launch-check.sh: did not remove $CACHE_DIR: $other_msg; nothing in it was deleted" >&2 ;;
+            5) echo "launch-check.sh: did not remove $CACHE_DIR: another folder appeared there during the cleanup (another Tankard made it); nothing in it was deleted${HELD:+. The folder the check made is in $HELD}" >&2 ;;
+            6) echo "launch-check.sh: did not remove $CACHE_DIR, made for the check: it could not be read or set aside; nothing in it was deleted" >&2 ;;
+            *) echo "launch-check.sh: could not remove $CACHE_DIR, made for the check (there was none before); it may be partly emptied${HELD:+, in $HELD}" >&2 ;;
+        esac
+        [ $restored = 0 ] || exit 1
     else
-        restore_cache || restored=$?
-        if [ $restored = 3 ]; then
-            echo "launch-check.sh: did not put back $CACHE_DIR: it is not the folder that was copied (it was replaced, or its link changed); nothing in it was deleted. The copy from before the check is in $WORK/cache" >&2
-            exit 1
-        elif [ $restored != 0 ]; then
-            echo "launch-check.sh: could not put back $CACHE_DIR (it may be empty or partly restored). The copy from before the check is in $WORK/cache" >&2
-            exit 1
-        fi
+        case $restored in
+            0) ;;
+            3) echo "launch-check.sh: did not put back $CACHE_DIR: it is not the folder that was copied (it was replaced, or its link changed); nothing in it was deleted. The copy from before the check is in $WORK/cache" >&2 ;;
+            4) echo "launch-check.sh: did not put back $CACHE_DIR: $other_msg; nothing in it was deleted. The copy from before the check is in $WORK/cache" >&2 ;;
+            5) echo "launch-check.sh: did not put back $CACHE_DIR: another folder appeared there during the cleanup (another Tankard made it); nothing in it was deleted. The checked folder is in $HELD. The copy from before the check is in $WORK/cache" >&2 ;;
+            6) echo "launch-check.sh: did not put back $CACHE_DIR: it could not be read or set aside; nothing in it was deleted. The copy from before the check is in $WORK/cache" >&2 ;;
+            *) echo "launch-check.sh: could not put back $CACHE_DIR (it may be empty or partly restored${HELD:+, in $HELD}). The copy from before the check is in $WORK/cache" >&2 ;;
+        esac
+        [ $restored = 0 ] || exit 1
     fi
     rm -rf "$WORK"
     exit $rc
