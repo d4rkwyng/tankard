@@ -157,7 +157,7 @@ private final class Once: @unchecked Sendable {
 struct V094ReleaseOrderTests {
     /// `release.sh --dry-run` with a placeholder identity and no notary or
     /// version settings from the caller's environment.
-    private func dryRun(_ extra: [String]) async throws -> Ran {
+    private func dryRun(_ extra: [String], environment more: [String: String] = [:]) async throws -> Ran {
         let home = FileManager.default.temporaryDirectory
             .appendingPathComponent("tankard-v094-dry-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
@@ -166,7 +166,7 @@ struct V094ReleaseOrderTests {
             "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
             "HOME": home.path,
             "TANKARD_SIGN_ID": "Developer ID Application: EXAMPLE (TEAMID)",
-        ])
+        ].merging(more) { $1 })
     }
 
     /// The `+ …` command lines, in order.
@@ -263,6 +263,23 @@ struct V094ReleaseOrderTests {
         #expect(help.status == 0)
         #expect(help.stdout.hasSuffix("runtime). No App Sandbox, because brew can't run inside one.\n"))
         #expect(!help.stdout.contains("set -euo pipefail"))
+    }
+
+    /// 0.9.4 review (round 6): release.sh never opts into launch-check's
+    /// test hooks, whatever is in the environment: its launch-check line
+    /// is the plain one, and its source has neither the flag nor the hooks.
+    @Test func releaseNeverOptsIntoTheTestHooks() async throws {
+        let text = try String(contentsOf: repoRoot.appendingPathComponent("Scripts/release.sh"), encoding: .utf8)
+        #expect(!text.contains("--test-hooks"))
+        #expect(!text.contains("LAUNCH_CHECK_TEST"))
+        let leaked = ["LAUNCH_CHECK_TEST_PS": "/nonexistent/ps", "LAUNCH_CHECK_TEST_CLEANUP_HOOK": "/nonexistent/hook",
+                      "LAUNCH_CHECK_TEST_HOOKS_ALLOWED": "1"]
+        for extra in [[], ["--skip-notarize"]] {
+            let ran = try await dryRun(extra, environment: leaked)
+            #expect(ran.status == 0)
+            let checks = commands(ran).filter { $0.contains("launch-check") }
+            #expect(checks == [launch], "\(extra): \(checks)")
+        }
     }
 
     @Test func scriptsPassBashSyntaxCheck() async throws {
@@ -415,8 +432,12 @@ struct V094LaunchCheckCacheTests {
 
     /// launch-check.sh on the fixture's stub app: one 1s run.
     /// `extra`: more environment (a test hook, say) on top of the fixture's.
-    private func launchCheck(_ f: Fixture, timeout: TimeInterval = 90, extra: [String: String] = [:]) async throws -> Ran {
-        try await runTool("/bin/bash", ["Scripts/launch-check.sh", "--app", f.app.path, "--runs", "1", "--seconds", "1"],
+    /// `testHooks`: pass `--test-hooks`, without which the test hooks
+    /// (`LAUNCH_CHECK_TEST_PS`, `LAUNCH_CHECK_TEST_CLEANUP_HOOK`) are inert.
+    private func launchCheck(_ f: Fixture, timeout: TimeInterval = 90, testHooks: Bool = false,
+                             extra: [String: String] = [:]) async throws -> Ran {
+        try await runTool("/bin/bash", ["Scripts/launch-check.sh", "--app", f.app.path, "--runs", "1", "--seconds", "1"]
+                            + (testHooks ? ["--test-hooks"] : []),
                           environment: f.environment.merging(extra) { $1 }, timeout: timeout)
     }
 
@@ -822,7 +843,7 @@ struct V094LaunchCheckCacheTests {
         let extra = ["LAUNCH_CHECK_TEST_PS": ps.path, "STUB_FAKE_PID": String(other.processIdentifier),
                      "STUB_FAKE_COMM": f.otherTankard.path]
 
-        let ran = try await launchCheck(f, timeout: 30, extra: extra)
+        let ran = try await launchCheck(f, timeout: 30, testHooks: true, extra: extra)
         #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
         #expect(ran.stderr.contains("launch-check.sh: another Tankard is running (pid \(other.processIdentifier) \(f.otherTankard.path))"))
         #expect(!FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("pid").path))
@@ -859,7 +880,7 @@ struct V094LaunchCheckCacheTests {
         let extra = ["LAUNCH_CHECK_TEST_PS": ps.path, "STUB_FAKE_PID": String(other.processIdentifier),
                      "STUB_FAKE_COMM": f.otherTankard.path, "STUB_FAKE_HOME": elsewhere.path]
 
-        let ran = try await launchCheck(f, extra: extra)
+        let ran = try await launchCheck(f, testHooks: true, extra: extra)
         #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
         #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
         #expect(other.isRunning)
@@ -914,7 +935,7 @@ struct V094LaunchCheckCacheTests {
             echo $! > "$STUB_MARK/otherpid"
             """)
 
-        let ran = try await launchCheck(f, extra: hook)
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
         let otherPid = Int32(read(f.mark.appendingPathComponent("otherpid"))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "")
         defer { if let otherPid { killIfStill(pid: otherPid, path: f.otherTankard.path) } }
         #expect(read(f.mark.appendingPathComponent("hook"))?.hasPrefix("after-scan\n") == true)
@@ -945,7 +966,7 @@ struct V094LaunchCheckCacheTests {
             echo 'written by the other Tankard' > "$c/other-writer.json"
             """)
 
-        let ran = try await launchCheck(f, extra: hook)
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
         #expect(read(f.mark.appendingPathComponent("hook"))?.hasPrefix("after-scan\n") == true)
         #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
         #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
@@ -967,7 +988,7 @@ struct V094LaunchCheckCacheTests {
             echo 'written by the other Tankard' > "$c/other-writer.json"
             """)
 
-        let ran = try await launchCheck(f, extra: hook)
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
         #expect(read(f.mark.appendingPathComponent("hook"))?.hasPrefix("after-scan\n") == true)
         #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
         #expect(ran.stderr.contains("did not remove \(f.cache.path): another Tankard"))
@@ -993,7 +1014,7 @@ struct V094LaunchCheckCacheTests {
             mkdir -p "$c" && echo 'written by the other Tankard' > "$c/other-writer.json"
             """)
 
-        let ran = try await launchCheck(f, extra: hook)
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
         #expect(read(f.mark.appendingPathComponent("hook")) == "after-scan\nbefore-delete\n")
         #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
         #expect(ran.stderr.contains("did not put back \(f.cache.path): another folder"))
@@ -1023,13 +1044,110 @@ struct V094LaunchCheckCacheTests {
         try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
         let hook = try cleanupHook(f, at: "none", ":")
 
-        let ran = try await launchCheck(f, extra: hook)
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
         #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
         #expect(read(f.mark.appendingPathComponent("hook")) == "after-scan\nbefore-delete\n")
         #expect(try FileManager.default.contentsOfDirectory(atPath: f.cache.path) == ["status.json"])
         #expect(read(f.cache.appendingPathComponent("status.json")) == original)
         #expect(try heldFolders(f).isEmpty)
         #expect(try f.workFolders().isEmpty)
+    }
+
+    /// 0.9.4 review (round 6): the test hooks do nothing unless the check
+    /// is run with `--test-hooks` (release.sh never passes it). Here both
+    /// are in the environment, with the helper's own allow variable too,
+    /// as if leaked into a release run: the wrapped `ps` would list a
+    /// sleeper of another HOME as a Tankard whose HOME can't be read (which
+    /// stops the check), and the hook would write into the folder after
+    /// the last look (which keeps the folder and fails the check). Without
+    /// the flag neither runs: the real `ps` is used, the sleeper is left
+    /// out, the cache is put back as it was, and the check passes, as with
+    /// none of them set. The launched app never sees them either.
+    @Test func theTestHooksAreInertWithoutTheFlag() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let elsewhere = f.directory.appendingPathComponent("elsewhere-home")
+        try FileManager.default.createDirectory(at: elsewhere, withIntermediateDirectories: true)
+        let other = try await startSleeper(at: f.otherTankard, home: elsewhere, target: try await buildSleeper(in: f.directory))
+        defer { killNow(other) }
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let original = #"{"written":"before the check"}"#
+        try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        let ps = f.directory.appendingPathComponent("ps")
+        try writeScript("""
+            #!/bin/sh
+            echo "$*" >> "$STUB_MARK/ps"
+            case " $* " in
+                *" -E "*" -p $STUB_FAKE_PID "*) echo "$STUB_FAKE_COMM 60"; exit 0 ;;
+            esac
+            exec /bin/ps "$@"
+            """, to: ps)
+        var extra = try cleanupHook(f, at: "after-scan", """
+            echo 'written by the hook' > "$c/other-writer.json"
+            """)
+        extra["LAUNCH_CHECK_TEST_PS"] = ps.path
+        extra["LAUNCH_CHECK_TEST_HOOKS_ALLOWED"] = "1"
+        extra["STUB_FAKE_PID"] = String(other.processIdentifier)
+        extra["STUB_FAKE_COMM"] = f.otherTankard.path
+
+        let ran = try await launchCheck(f, extra: extra)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
+        #expect(!FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("ps").path))
+        #expect(!FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("hook").path))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: f.cache.path) == ["status.json"])
+        #expect(read(f.cache.appendingPathComponent("status.json")) == original)
+        #expect(try heldFolders(f).isEmpty)
+        #expect(try f.workFolders().isEmpty)
+        #expect(read(f.mark.appendingPathComponent("env"))?.contains("LAUNCH_CHECK_TEST") == false)
+        #expect(other.isRunning)
+        await stop(other)
+    }
+
+    /// The same with no cache folder before the check and only the hook
+    /// set: the folder made for the check is removed, the hook never runs.
+    @Test func theCleanupHookAloneIsInertWithoutTheFlag() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let hook = try cleanupHook(f, at: "after-scan", """
+            echo 'written by the hook' > "$c/other-writer.json"
+            """)
+
+        let ran = try await launchCheck(f, extra: hook)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(!FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("hook").path))
+        #expect(!FileManager.default.fileExists(atPath: f.cache.path))
+        #expect(try heldFolders(f).isEmpty)
+        #expect(try f.workFolders().isEmpty)
+    }
+
+    /// The helper, run on its own, takes `LAUNCH_CHECK_TEST_PS` only when
+    /// launch-check (with `--test-hooks`) has allowed it; the hook variable
+    /// alone does nothing.
+    @Test func theHelperUsesTheWrappedListingOnlyWhenAllowed() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let ps = f.directory.appendingPathComponent("ps")
+        try writeScript("""
+            #!/bin/sh
+            echo called >> "$STUB_MARK/ps"
+            exec /bin/ps "$@"
+            """, to: ps)
+        let helper = repoRoot.appendingPathComponent("Scripts/launch-check-helper.pl").path
+        let args = [helper, "running", "/nonexistent/Tankard.app/Contents/MacOS/Tankard", "/nonexistent/Tankard"]
+        let base = ["PATH": "/usr/bin:/bin", "HOME": f.home.path, "STUB_MARK": f.mark.path, "LAUNCH_CHECK_TEST_PS": ps.path]
+        let marked = f.mark.appendingPathComponent("ps")
+
+        for allow in ["", "0", "yes"] {
+            var env = base
+            if !allow.isEmpty { env["LAUNCH_CHECK_TEST_HOOKS_ALLOWED"] = allow }
+            let ran = try await runTool("/usr/bin/perl", args, environment: env)
+            #expect(ran.status == 0, "allow '\(allow)': \(ran.stderr)")
+            #expect(!FileManager.default.fileExists(atPath: marked.path), "allow '\(allow)'")
+        }
+        let allowed = try await runTool("/usr/bin/perl", args, environment: base.merging(["LAUNCH_CHECK_TEST_HOOKS_ALLOWED": "1"]) { $1 })
+        #expect(allowed.status == 0, "\(allowed.stderr)")
+        #expect(read(marked)?.hasPrefix("called\n") == true)
     }
 
     /// 0.9.4 review (round 3): the helper makes the cache folder as one

@@ -64,9 +64,12 @@
 #                              child was SIGKILLed and reaped
 #       RC is the exit status, or 128 + the signal, as in bash.
 #
-# For tests only: LAUNCH_CHECK_TEST_PS, when set, is run in place of
-# /bin/ps (so a test can list a process as a Tankard whose environment
-# can't be read, whatever this Mac's ps shows).
+# For tests only: LAUNCH_CHECK_TEST_PS is run in place of /bin/ps (so a
+# test can list a process as a Tankard whose environment can't be read,
+# whatever this Mac's ps shows), but only when LAUNCH_CHECK_TEST_HOOKS_ALLOWED
+# is 1, which launch-check.sh sets for this call alone and only when run
+# with --test-hooks (release.sh never passes it; without it launch-check
+# drops both variables first). Otherwise it is ignored and /bin/ps is used.
 use strict;
 use warnings;
 use Fcntl qw(O_RDONLY O_DIRECTORY O_NOFOLLOW);
@@ -76,7 +79,10 @@ use File::Basename qw(dirname);
 use Cwd qw(abs_path);
 
 # Set before any command runs.
-my $PS = (defined $ENV{LAUNCH_CHECK_TEST_PS} && $ENV{LAUNCH_CHECK_TEST_PS} ne '') ? $ENV{LAUNCH_CHECK_TEST_PS} : '/bin/ps';
+my $PS = '/bin/ps';
+$PS = $ENV{LAUNCH_CHECK_TEST_PS}
+    if ($ENV{LAUNCH_CHECK_TEST_HOOKS_ALLOWED} // '') eq '1'
+    && defined $ENV{LAUNCH_CHECK_TEST_PS} && $ENV{LAUNCH_CHECK_TEST_PS} ne '';
 
 my $cmd = shift @ARGV // '';
 if ($cmd eq 'running') { running(@ARGV) }
