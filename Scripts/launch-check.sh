@@ -217,8 +217,9 @@ fi
 #      that became a link or the other way round, a link that now says
 #      something else, or another folder, device:inode, in its place):
 #      nothing deleted
-#   4  another Tankard is running (OTHERS) or wrote into the folder after
-#      the launched app was gone (OTHER_WROTE=1): nothing deleted, the
+#   4  another Tankard is running (OTHERS), wrote into the folder after
+#      the launched app was gone (OTHER_WROTE=1), or a process has a handle
+#      in the folder once it is set aside (HOLDERS): nothing deleted, the
 #      folder is where it was
 #   5  another folder appeared at the folder's place while it was set
 #      aside (another Tankard made it): that one is left as it is; the
@@ -236,9 +237,15 @@ fi
 # helper's detach: an exclusive rename of this same inode to a hidden name
 # next to it), so a Tankard starting from then on makes a new folder at
 # the old place and writes there, never into the one being emptied. Then
-# a new folder at the old place, a Tankard running (one more listing), or
-# any change to the contents since they were recorded (a Tankard that
-# wrote and exited in between) means another writer: nothing is deleted.
+# a new folder at the old place, a Tankard running (one more listing), a
+# process with a handle on anything in the set-aside folder (the helper's
+# holders: a file it opened before the move can still be written through
+# after it, and a folder or working directory there can be opened from;
+# with none, nothing can reach the folder any more but by its hidden
+# name), or any change to the contents since they were recorded (a
+# Tankard that wrote and exited in between; read after the handle check,
+# so a writer that closed its handle before it is seen there) means
+# another writer: nothing is deleted.
 # Only then is the set-aside folder emptied and refilled with the copy (or,
 # when made here, removed), and renamed back, exclusively: if a folder has
 # appeared at the old place by then, both are left as they are. The work
@@ -251,6 +258,7 @@ fi
 # emptied. Without the flag it is never run.
 OTHERS=        # the last listing's other Tankards
 OTHER_WROTE=0  # 1: the folder changed after the launched app was gone
+HOLDERS=       # processes with a handle in the set-aside folder
 HELD=          # where the folder is while it is set aside
 cache_hook() { [ -z "$TEST_CLEANUP_HOOK" ] || "$TEST_CLEANUP_HOOK" "$1" || true; }
 # True when another Tankard is running, or the listing failed (then it
@@ -290,6 +298,13 @@ restore_cache() {
     # Made again at the old place: another Tankard's folder.
     something_at "$place" && return 5
     if others_running; then
+        /usr/bin/perl "$HELPER" putback "$HELD" "$place" && HELD= || return 5
+        return 4
+    fi
+    rc=0
+    HOLDERS=$(/usr/bin/perl "$HELPER" holders "$HELD") || rc=$?
+    if [ $rc != 0 ]; then
+        [ -n "$HOLDERS" ] || HOLDERS="(could not list the open files)"
         /usr/bin/perl "$HELPER" putback "$HELD" "$place" && HELD= || return 5
         return 4
     fi
@@ -340,7 +355,12 @@ finish() {
     # into this same folder: nothing it wrote is deleted (restore_cache).
     local restored=0 other_msg
     restore_cache || restored=$?
-    if [ $OTHER_WROTE = 1 ]; then
+    if [ -n "$HOLDERS" ]; then
+        case $HOLDERS in
+            "("*) other_msg="the files open in it could not be listed, so another process may still write to it" ;;
+            *) other_msg="a process (pid ${HOLDERS%% *}) has a file open in it, and could write to it later" ;;
+        esac
+    elif [ $OTHER_WROTE = 1 ]; then
         other_msg="another Tankard wrote to it after the launched app had quit"
     else
         other_msg="another Tankard is running (pid $(printf '%s\n' "$OTHERS" | head -1)) and shares it"

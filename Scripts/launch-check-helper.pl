@@ -41,6 +41,17 @@
 #       DIR again makes another folder. Exit 3 when DIR is not that folder
 #       (nothing moved, or moved straight back), 1 on any other failure.
 #
+#   holders DIR
+#       Prints "pid fd path" for every handle any process (that lsof can
+#       see: all of this user's) has on DIR or anything in it, all the way
+#       down, by device:inode, so a folder renamed since the handle was
+#       opened is still matched: an open file (for reading too), a folder
+#       (an openat() base), a working directory, a mapped file. Exit 0
+#       when there is none, 2 when there are, 1 when DIR is not a folder or
+#       lsof could not be run. (lsof's own exit status says nothing here:
+#       it is 1 whenever some file in DIR is not open, so only its output
+#       is read.)
+#
 #   putback HELD DIR
 #       Renames HELD back to DIR with renameatx_np(RENAME_EXCL): exit 4,
 #       leaving both as they are, when anything is at DIR by then; 1 on any
@@ -89,6 +100,7 @@ if ($cmd eq 'running') { running(@ARGV) }
 elsif ($cmd eq 'mkcache') { exit mkcache(@ARGV) }
 elsif ($cmd eq 'manifest') { exit manifest(@ARGV) }
 elsif ($cmd eq 'detach') { exit detach(@ARGV) }
+elsif ($cmd eq 'holders') { exit holders(@ARGV) }
 elsif ($cmd eq 'putback') { exit putback(@ARGV) }
 elsif ($cmd eq 'supervise') { exit supervise(@ARGV) }
 else { die "launch-check-helper.pl: unknown command '$cmd'\n" }
@@ -245,6 +257,28 @@ sub detach {
     }
     print "$held\n";
     return 0;
+}
+
+sub holders {
+    my ($dir) = @_;
+    my @st = stat($dir);
+    unless (@st && -d _) { print STDERR "launch-check-helper.pl: $dir is not a folder\n"; return 1 }
+    my $lsof = open(my $out, '-|', '/usr/sbin/lsof', '-nP', '-w', '-F', 'pfn', '+D', $dir);
+    unless ($lsof) { print STDERR "launch-check-helper.pl: lsof: $!\n"; return 1 }
+    my ($pid, $fd, @found);
+    while (my $line = <$out>) {
+        chomp $line;
+        my ($tag, $value) = (substr($line, 0, 1), substr($line, 1));
+        if ($tag eq 'p') { $pid = $value; $fd = undef }
+        elsif ($tag eq 'f') { $fd = $value }
+        elsif ($tag eq 'n' && defined $pid && $pid != $lsof) { push @found, "$pid " . ($fd // '?') . " $value" }
+    }
+    close $out;
+    # 0 or 1 (see above); anything else (not run, killed) tells nothing.
+    my $rc = $? & 127 ? 255 : $? >> 8;
+    if ($rc > 1) { print STDERR "launch-check-helper.pl: lsof failed ($rc)\n"; return 1 }
+    print "$_\n" for @found;
+    return @found ? 2 : 0;
 }
 
 sub putback {
