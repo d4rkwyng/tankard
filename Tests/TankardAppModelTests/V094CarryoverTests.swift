@@ -414,9 +414,16 @@ struct V094LaunchCheckCacheTests {
     }
 
     /// launch-check.sh on the fixture's stub app: one 1s run.
-    private func launchCheck(_ f: Fixture, timeout: TimeInterval = 90) async throws -> Ran {
+    /// `extra`: more environment (a test hook, say) on top of the fixture's.
+    private func launchCheck(_ f: Fixture, timeout: TimeInterval = 90, extra: [String: String] = [:]) async throws -> Ran {
         try await runTool("/bin/bash", ["Scripts/launch-check.sh", "--app", f.app.path, "--runs", "1", "--seconds", "1"],
-                          environment: f.environment, timeout: timeout)
+                          environment: f.environment.merging(extra) { $1 }, timeout: timeout)
+    }
+
+    /// An executable shell script at `url`.
+    private func writeScript(_ text: String, to url: URL) throws {
+        try text.write(to: url, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
     }
 
     /// What the stub was sent, one line each: `quit`, `term`.
@@ -754,20 +761,83 @@ struct V094LaunchCheckCacheTests {
         await stop(other)
     }
 
-    /// One whose environment can't be read (here a platform binary, which
-    /// `ps -E` shows without it) may share the cache, so it counts.
+    /// One whose environment can't be read may share the cache, so it
+    /// counts. Injected, so it does not depend on what this Mac's `ps`
+    /// shows for a platform binary (on PR #12's CI a link to /bin/sleep was
+    /// never seen as a Tankard, and the check passed): a wrapped `ps`
+    /// (`LAUNCH_CHECK_TEST_PS`) lists a sleeper of our own, whose HOME is
+    /// another one, as another build's Tankard, and gives no environment
+    /// for it. Its HOME, if read, would have left it out.
     @Test func aTankardWhoseHomeCantBeReadStopsTheCheck() async throws {
         let f = try makeFixture()
         defer { try? FileManager.default.removeItem(at: f.directory) }
         let elsewhere = f.directory.appendingPathComponent("elsewhere-home")
         try FileManager.default.createDirectory(at: elsewhere, withIntermediateDirectories: true)
-        let other = try await startSleeper(at: f.otherTankard, home: elsewhere)
+        let other = Process()
+        other.executableURL = try await buildSleeper(in: f.directory)
+        other.arguments = ["60"]
+        var environment = ProcessInfo.processInfo.environment
+        environment["HOME"] = elsewhere.path
+        other.environment = environment
+        other.standardInput = FileHandle.nullDevice
+        other.standardOutput = FileHandle.nullDevice
+        other.standardError = FileHandle.nullDevice
+        try other.run()
         defer { killNow(other) }
+        let ps = f.directory.appendingPathComponent("ps")
+        try writeScript("""
+            #!/bin/sh
+            # The environment read (`-E … -p PID …`): the sleeper's
+            # command line, without any HOME=.
+            case " $* " in
+                *" -E "*" -p $STUB_FAKE_PID "*) echo "$STUB_FAKE_COMM 60"; exit 0 ;;
+            esac
+            out=$(/bin/ps "$@") || exit $?
+            printf '%s\\n' "$out" | awk -v p="$STUB_FAKE_PID" -v c="$STUB_FAKE_COMM" '$1 == p { print $1, $2, c; next } { print }'
+            """, to: ps)
+        let extra = ["LAUNCH_CHECK_TEST_PS": ps.path, "STUB_FAKE_PID": String(other.processIdentifier),
+                     "STUB_FAKE_COMM": f.otherTankard.path]
 
-        let ran = try await launchCheck(f, timeout: 30)
+        let ran = try await launchCheck(f, timeout: 30, extra: extra)
         #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
-        #expect(ran.stderr.contains("launch-check.sh: another Tankard is running (pid \(other.processIdentifier) "))
+        #expect(ran.stderr.contains("launch-check.sh: another Tankard is running (pid \(other.processIdentifier) \(f.otherTankard.path))"))
         #expect(!FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("pid").path))
+        #expect(other.isRunning)
+        await stop(other)
+    }
+
+    /// The same sleeper, listed the same way, but with its HOME readable
+    /// and another one: left out, so the check runs. (The wrapped `ps` is
+    /// what the test above relies on; this shows it changes only the
+    /// environment read.)
+    @Test func theWrappedProcessListingStillReadsAHome() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let elsewhere = f.directory.appendingPathComponent("elsewhere-home")
+        try FileManager.default.createDirectory(at: elsewhere, withIntermediateDirectories: true)
+        let ps = f.directory.appendingPathComponent("ps")
+        try writeScript("""
+            #!/bin/sh
+            case " $* " in
+                *" -E "*" -p $STUB_FAKE_PID "*) echo "$STUB_FAKE_COMM 60 HOME=$STUB_FAKE_HOME PATH=/bin"; exit 0 ;;
+            esac
+            out=$(/bin/ps "$@") || exit $?
+            printf '%s\\n' "$out" | awk -v p="$STUB_FAKE_PID" -v c="$STUB_FAKE_COMM" '$1 == p { print $1, $2, c; next } { print }'
+            """, to: ps)
+        let other = Process()
+        other.executableURL = try await buildSleeper(in: f.directory)
+        other.arguments = ["60"]
+        other.standardInput = FileHandle.nullDevice
+        other.standardOutput = FileHandle.nullDevice
+        other.standardError = FileHandle.nullDevice
+        try other.run()
+        defer { killNow(other) }
+        let extra = ["LAUNCH_CHECK_TEST_PS": ps.path, "STUB_FAKE_PID": String(other.processIdentifier),
+                     "STUB_FAKE_COMM": f.otherTankard.path, "STUB_FAKE_HOME": elsewhere.path]
+
+        let ran = try await launchCheck(f, extra: extra)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
         #expect(other.isRunning)
         await stop(other)
     }
