@@ -17,6 +17,9 @@
 #                 let the app run its background `brew update` (0.8+); by
 #                 default the app is launched with HOMEBREW_NO_AUTO_UPDATE=1
 #   --log DIR     keep each run's stdout/stderr as DIR/run-N.log
+#   --test-hooks  for its own tests only (never in a release run): honour
+#                 LAUNCH_CHECK_TEST_PS and LAUNCH_CHECK_TEST_CLEANUP_HOOK;
+#                 without it they are dropped from the environment unused
 #
 # A run also fails when the app logs AppKit's "reentrant operation in its
 # NSTableView delegate" warning (0.8.4: it is to become an assert).
@@ -48,6 +51,16 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# The test hooks (0.9.4): taken out of the environment before anything
+# else, so nothing this script runs (the helper, the app) sees them. They
+# are used only with --test-hooks, which release.sh never passes: a
+# release run with them left over in its environment checks as without.
+TEST_PS=${LAUNCH_CHECK_TEST_PS:-}
+TEST_CLEANUP_HOOK=${LAUNCH_CHECK_TEST_CLEANUP_HOOK:-}
+for v in $(env | sed -n 's/^\(LAUNCH_CHECK_TEST_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$v"; done
+unset LAUNCH_CHECK_TEST_PS LAUNCH_CHECK_TEST_CLEANUP_HOOK LAUNCH_CHECK_TEST_HOOKS_ALLOWED
+TEST_HOOKS=0
+
 APP=dist/Tankard.app
 SECONDS_UP=15
 RUNS=3
@@ -64,12 +77,14 @@ while [ $# -gt 0 ]; do
         --lang) LANG_ARGS=(-AppleLanguages "($2)"); shift ;;
         --allow-brew-update) ALLOW_UPDATE=1 ;;
         --log) LOG_DIR=$2; shift ;;
-        -h|--help) sed -n '2,34p' "$0"; exit 0 ;;
+        --test-hooks) TEST_HOOKS=1 ;;
+        -h|--help) sed -n '2,37p' "$0"; exit 0 ;;
         *.app|*.app/) APP=${1%/}; BUILD=0 ;;
         *) echo "launch-check.sh: unknown option $1" >&2; exit 2 ;;
     esac
     shift
 done
+[ $TEST_HOOKS = 1 ] || { TEST_PS=; TEST_CLEANUP_HOOK=; }
 # Whole numbers from 1 up, checked before anything is built, copied or
 # launched (0.9.4: `--runs 0` or `--runs abc` made `seq` print nothing, so
 # no run happened and the check still exited 0).
@@ -113,7 +128,15 @@ HELPER="$PWD/Scripts/launch-check-helper.pl"
 # ~/Library/Caches/net.mindtricks.tankard, so one running would write into
 # what the check puts back). An exact path compare and a name compare,
 # not a prefix: Build1app/…/Tankard-helper is someone else's.
-running_tankard() { /usr/bin/perl "$HELPER" running "$BIN_ABS" "$BIN_PHYS"; }
+# With --test-hooks only, the helper gets the test's ps, and the one
+# variable that lets it use it (set for that call alone).
+running_tankard() {
+    if [ -n "$TEST_PS" ]; then
+        LAUNCH_CHECK_TEST_HOOKS_ALLOWED=1 LAUNCH_CHECK_TEST_PS=$TEST_PS /usr/bin/perl "$HELPER" running "$BIN_ABS" "$BIN_PHYS"
+    else
+        /usr/bin/perl "$HELPER" running "$BIN_ABS" "$BIN_PHYS"
+    fi
+}
 others=$(running_tankard) || { echo "launch-check.sh: could not list the running processes" >&2; exit 1; }
 if printf '%s\n' "$others" | awk -v a="$BIN_ABS" -v p="$BIN_PHYS" '{ sub(/^[0-9]+ /, "") } $0 == a || $0 == p { f = 1 } END { exit !f }'; then
     echo "launch-check.sh: $APP is already running; quit it first" >&2
@@ -222,13 +245,14 @@ fi
 # happens inside the checked folder (`cd`, then relative paths). A folder
 # made here is removed with rmdir, which removes only an empty folder.
 #
-# For tests only: LAUNCH_CHECK_TEST_CLEANUP_HOOK, when set, is run with
-# `after-scan` right after the last listing before the folder is set
-# aside, and with `before-delete` right before it is emptied.
+# For tests only, with --test-hooks: LAUNCH_CHECK_TEST_CLEANUP_HOOK, when
+# set, is run with `after-scan` right after the last listing before the
+# folder is set aside, and with `before-delete` right before it is
+# emptied. Without the flag it is never run.
 OTHERS=        # the last listing's other Tankards
 OTHER_WROTE=0  # 1: the folder changed after the launched app was gone
 HELD=          # where the folder is while it is set aside
-cache_hook() { [ -z "${LAUNCH_CHECK_TEST_CLEANUP_HOOK:-}" ] || "$LAUNCH_CHECK_TEST_CLEANUP_HOOK" "$1" || true; }
+cache_hook() { [ -z "$TEST_CLEANUP_HOOK" ] || "$TEST_CLEANUP_HOOK" "$1" || true; }
 # True when another Tankard is running, or the listing failed (then it
 # may be): nothing is deleted either way.
 others_running() {
