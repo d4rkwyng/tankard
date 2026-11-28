@@ -2406,6 +2406,565 @@ struct V094LaunchCheckCacheTests {
         #expect(gone, "pid \(pid) still running right after stopOthers returned")
     }
 
+    // MARK: 0.9.4 review (round 11): a message says only what a lookup found
+
+    /// The lookups a cleanup message prints (`[facts: …]`, the helper's
+    /// `What a message may say`): the checked folder's device:inode, and
+    /// for each path looked up (by that path: `lstat PATH = …` or `stat
+    /// PATH = …`) every result printed for it (`device:inode`, `absent`,
+    /// `unknown (ERRNO, text)`). What was seen through a handle (`lstat
+    /// NAME (in the folder that was …) = …`) names no path and is left out.
+    private struct MessageFacts {
+        var checked: Set<String> = []
+        var lookups: [String: [(how: String, result: String)]] = [:]
+        func results(_ path: String) -> [String] { (lookups[path] ?? []).map(\.result) }
+    }
+
+    private func messageFacts(_ text: String) -> MessageFacts {
+        var facts = MessageFacts()
+        for group in text.matches(of: /\[facts: ([^\]]*)\]/) {
+            for entry in group.1.components(separatedBy: "; ") {
+                if let m = entry.wholeMatch(of: /the checked folder = (\d+:\d+)/) {
+                    facts.checked.insert(String(m.1))
+                } else if let m = entry.wholeMatch(of: /(lstat|stat) (\/\S*) = (.+)/) {
+                    facts.lookups[String(m.2), default: []].append((String(m.1), String(m.3)))
+                }
+            }
+        }
+        return facts
+    }
+
+    /// A path as a message's sentence gives it, without the punctuation
+    /// that follows it there.
+    private func claimedPath(_ raw: Substring) -> String {
+        var path = String(raw)
+        while let last = path.last, ".,;:".contains(last) { path.removeLast() }
+        return path
+    }
+
+    /// Every claim `text` makes about where something is, checked against
+    /// the lookups it prints: a path is given as where the checked folder
+    /// (or what took its place, by device:inode) is only if a lookup of
+    /// that very path found that device:inode; "nothing is at PATH" only
+    /// if a lookup of it said absent; "could not be told" only with a
+    /// lookup of it that failed. Returns (the claims found, what is wrong).
+    private func locationClaims(_ text: String) -> (claims: [String], problems: [String]) {
+        let facts = messageFacts(text)
+        var claims: [String] = [], problems: [String] = []
+        func check(_ claim: String, _ path: String, _ ok: ([String]) -> Bool) {
+            claims.append(claim)
+            if !ok(facts.results(path)) { problems.append("not backed: \"\(claim)\" (lookups of \(path): \(facts.results(path)))") }
+        }
+        let isChecked: ([String]) -> Bool = { results in results.contains { facts.checked.contains($0) } }
+        for m in text.matches(of: /the checked folder is at (\/\S+)/) {
+            check(String(m.0), claimedPath(m.1), isChecked)
+        }
+        for m in text.matches(of: /The checked folder is in (\/\S+)/) {
+            check(String(m.0), claimedPath(m.1), isChecked)
+        }
+        for m in text.matches(of: /nothing is at (\/\S+)/) {
+            check(String(m.0), claimedPath(m.1)) { $0.contains("absent") }
+        }
+        for m in text.matches(of: /what is at (\/\S+) \((\d+:\d+)\) is not the checked folder/) {
+            let id = String(m.2)
+            check(String(m.0), claimedPath(m.1)) { $0.contains(id) && !facts.checked.contains(id) }
+        }
+        for m in text.matches(of: /what is at (\/\S+) now is not the checked folder \(it is (\d+:\d+)/) {
+            let id = String(m.2)
+            check(String(m.0), claimedPath(m.1)) { $0.contains(id) && !facts.checked.contains(id) }
+        }
+        for m in text.matches(of: /\((\d+:\d+), not the checked (?:one|folder)\) is at (\/\S+)/) {
+            let id = String(m.1)
+            check(String(m.0), claimedPath(m.2)) { $0.contains(id) && !facts.checked.contains(id) }
+        }
+        for m in text.matches(of: /what is at (\/\S+?)(?: now)?, if anything, could not be told/) {
+            check(String(m.0), claimedPath(m.1)) { results in results.contains { $0.hasPrefix("unknown (") } }
+        }
+        if facts.checked.count > 1 { problems.append("more than one checked folder: \(facts.checked)") }
+        if !claims.isEmpty && facts.checked.isEmpty { problems.append("claims, but no [facts: …]") }
+        return (claims, problems)
+    }
+
+    /// The lookups `text` prints, against what is there now (the test has
+    /// left everything as the check left it, permissions apart): each
+    /// device:inode and each `absent` must still be so. A lookup that
+    /// failed (`unknown`) says nothing to check. Returns what is wrong.
+    private func staleFacts(_ text: String) -> [String] {
+        var wrong: [String] = []
+        for (path, seen) in messageFacts(text).lookups {
+            for (how, result) in seen where !result.hasPrefix("unknown (") {
+                var st = stat()
+                let found = (how == "stat" ? stat(path, &st) : lstat(path, &st)) == 0
+                let now = found ? "\(UInt32(bitPattern: st.st_dev)):\(st.st_ino)" : (errno == ENOENT || errno == ENOTDIR ? "absent" : "errno \(errno)")
+                if now != result { wrong.append("\(how) \(path): the message says \(result), it is \(now)") }
+            }
+        }
+        return wrong
+    }
+
+    /// The message family's rule in one place: at least `atLeast` claims
+    /// about where something is, each backed by a lookup the message
+    /// prints, and each of those lookups true of the disk.
+    private func expectOnlyBackedClaims(_ stderr: String, atLeast: Int = 1, _ comment: String = "") {
+        let found = locationClaims(stderr)
+        #expect(found.problems.isEmpty, "\(comment) \(found.problems)\n\(stderr)")
+        #expect(found.claims.count >= atLeast, "\(comment) claims: \(found.claims)\n\(stderr)")
+        let stale = staleFacts(stderr)
+        #expect(stale.isEmpty, "\(comment) \(stale)\n\(stderr)")
+    }
+
+    /// The path with every link in it resolved (/private/var/… for
+    /// /var/…), as the helper is given it and as F_GETPATH says it.
+    private func physical(_ url: URL) throws -> String {
+        guard let p = realpath(url.path, nil) else { throw CocoaError(.fileReadNoSuchFile) }
+        defer { free(p) }
+        return String(cString: p)
+    }
+
+    /// An existing cache folder with one file, as most of these start.
+    private func fixtureWithCache(mode: String = "") throws -> (Fixture, String) {
+        let f = try makeFixture(mode: mode)
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let original = #"{"written":"before the check"}"#
+        try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        return (f, original)
+    }
+
+    /// Round 11 (a), both reviewers: a lookup that fails is not an empty
+    /// path. Right before putback's rename the hook takes search
+    /// permission off the folder they are in: the rename fails (EACCES),
+    /// and so does every lookup of the cache path and the hidden name.
+    /// The message must say they could not be looked up, with the error,
+    /// never that nothing is at the cache path (the checked folder is
+    /// right there, next to it, untouched).
+    @Test func aLookupThatFailsIsNotReportedAsNothingThere() async throws {
+        let (f, original) = try fixtureWithCache()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let caches = f.cache.deletingLastPathComponent()
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: caches.path) }
+        let place = try physical(f.cache)
+        var extra = try helperHook(f, """
+            putback-before-rename) echo "$2" > "$STUB_MARK/held"; chmod 000 "$(dirname "$2")" ;;
+            """)
+        extra["LAUNCH_CHECK_TEST_LSOF"] = try failingLsof(f).path
+
+        let ran = try await launchCheck(f, testHooks: true, extra: extra)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: caches.path)
+        #expect(helperHookCalls(f)?.hasSuffix("putback-before-rename\n") == true, "\(helperHookCalls(f) ?? "")")
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): the files open in it could not be listed"), "\(ran.stderr)")
+        // Never "nothing is there" for a path that could not be looked up.
+        #expect(!ran.stderr.contains("nothing is at "), "\(ran.stderr)")
+        let facts = messageFacts(ran.stderr)
+        let denied = "unknown (EACCES, Permission denied)"
+        for path in [place, f.cache.path] {
+            #expect(!facts.results(path).isEmpty && facts.results(path).allSatisfy { $0 == denied }, "\(path): \(ran.stderr)")
+        }
+        #expect(ran.stderr.contains("what is at \(place), if anything, could not be told (the lookup failed: EACCES, Permission denied)"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("what is at \(f.cache.path) now, if anything, could not be told (the lookup failed: EACCES, Permission denied)"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("where the checked folder is now could not be told"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("look at each of these before deleting anything"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("nothing in it was deleted"))
+        expectOnlyBackedClaims(ran.stderr, atLeast: 2)
+        // As it is: the checked folder at its hidden name, untouched.
+        let held = URL(fileURLWithPath: try #require(read(f.mark.appendingPathComponent("held")))
+            .trimmingCharacters(in: .whitespacesAndNewlines))
+        #expect(!facts.results(held.path).isEmpty && facts.results(held.path).allSatisfy { $0 == denied }, "\(ran.stderr)")
+        #expect(read(held.appendingPathComponent("status.json"))?.contains("by the launch") == true)
+        #expect(!FileManager.default.fileExists(atPath: f.cache.path))
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+    }
+
+    /// The same at the helper itself: with the folder they are in not
+    /// searchable, putback and restore stop with 1 (nothing is known),
+    /// not 7 (seen to be moved or replaced), and `look` says unknown with
+    /// the error, absent only for a path a lookup found empty.
+    @Test func theHelperTellsAFailedLookupFromAnEmptyPath() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let parent = URL(fileURLWithPath: try physical(f.directory)).appendingPathComponent("p")
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: parent.path) }
+        let held = parent.appendingPathComponent(".tankard-launch-check.held.1.000001")
+        let dir = parent.appendingPathComponent("cache")
+        try FileManager.default.createDirectory(at: held, withIntermediateDirectories: true)
+        try "kept".write(to: held.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        let id = try folderID(held)
+        let environment = ["PATH": "/usr/bin:/bin"]
+        func helper(_ arguments: [String]) async throws -> Ran {
+            try await runTool("/usr/bin/perl", ["Scripts/launch-check-helper.pl"] + arguments, environment: environment)
+        }
+
+        let there = try await helper(["look", id, held.path])
+        #expect(there.stdout == "checked\t\(id)\tlstat \(held.path) = \(id)\n", "\(there.stdout)\(there.stderr)")
+        let empty = try await helper(["look", id, dir.path])
+        #expect(empty.stdout == "absent\t-\tlstat \(dir.path) = absent\n", "\(empty.stdout)\(empty.stderr)")
+        // Under a file: ENOTDIR, which is nothing there too.
+        let under = try await helper(["look", id, held.appendingPathComponent("status.json/x").path])
+        #expect(under.stdout.hasPrefix("absent\t-\t"), "\(under.stdout)\(under.stderr)")
+
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: parent.path)
+        let denied = "unknown (EACCES, Permission denied)"
+        let hidden = try await helper(["look", id, dir.path])
+        #expect(hidden.stdout == "unknown\tEACCES, Permission denied\tlstat \(dir.path) = \(denied)\n", "\(hidden.stdout)\(hidden.stderr)")
+        for command in [["putback", held.path, dir.path, id], ["restore", held.path, dir.path, id, f.mark.path]] {
+            let ran = try await helper(command)
+            #expect(ran.status == 1, "\(command[0]): \(ran.status) \(ran.stdout)\(ran.stderr)")
+            #expect(!ran.stdout.contains("nothing is at "), "\(command[0]): \(ran.stdout)")
+            #expect(ran.stdout.contains("what is at \(dir.path), if anything, could not be told (the lookup failed: EACCES, Permission denied)"), "\(command[0]): \(ran.stdout)")
+            #expect(ran.stdout.contains("where the checked folder is now could not be told"), "\(command[0]): \(ran.stdout)")
+            #expect(ran.stdout.contains("look at each of these before deleting anything"), "\(command[0]): \(ran.stdout)")
+            let facts = messageFacts(ran.stdout)
+            #expect(facts.checked == [id], "\(command[0]): \(ran.stdout)")
+            #expect(facts.results(dir.path) == [denied] && facts.results(held.path) == [denied], "\(command[0]): \(ran.stdout)")
+            #expect(locationClaims(ran.stdout).problems.isEmpty, "\(command[0]): \(ran.stdout)")
+        }
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: parent.path)
+        // Nothing was touched.
+        #expect(read(held.appendingPathComponent("status.json")) == "kept")
+        #expect(!FileManager.default.fileExists(atPath: dir.path))
+    }
+
+    /// Round 11 (b), both reviewers: what was seen only through the open
+    /// handle of the folder they are in is not said to be at a path. Right
+    /// before the rename a decoy takes the hidden name; right after it the
+    /// hook moves the folder they are in away and makes it read-only, so
+    /// the decoy can't be moved off. It is under the cache folder's name
+    /// in the moved folder, not at the cache path, where there is nothing:
+    /// the message must say just that (and name where a lookup finds it).
+    @Test func aDecoyLeftInAMovedParentIsNotSaidToBeAtTheCachePath() async throws {
+        let (f, original) = try fixtureWithCache()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let place = try physical(f.cache)
+        let moved = f.directory.appendingPathComponent("moved-held")
+        let oldParent = f.directory.appendingPathComponent("old-caches")
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: oldParent.path) }
+        var extra = try helperHook(f, """
+            putback-before-rename) mv "$2" "\(moved.path)" && mkdir "$2" && echo decoy > "$2/status.json" ;;
+            putback-after-rename) mv "$(dirname "$2")" "\(oldParent.path)" && chmod 555 "\(oldParent.path)" ;;
+            """)
+        extra["LAUNCH_CHECK_TEST_LSOF"] = try failingLsof(f).path
+
+        let ran = try await launchCheck(f, testHooks: true, extra: extra)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: oldParent.path)
+        #expect(helperHookCalls(f)?.hasSuffix("putback-before-rename\nputback-after-rename\n") == true, "\(helperHookCalls(f) ?? "")")
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): the files open in it could not be listed"), "\(ran.stderr)")
+        // Nothing is at the cache path, and nothing is said to be.
+        #expect(!FileManager.default.fileExists(atPath: f.cache.path))
+        #expect(!ran.stderr.contains("what is at \(f.cache.path) now is not the checked folder"), "\(ran.stderr)")
+        #expect(!ran.stderr.contains("is at \(place):"), "\(ran.stderr)")
+        #expect(!ran.stderr.contains("is at \(f.cache.path):"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("nothing is at \(f.cache.path) now"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("nothing is at \(place)"), "\(ran.stderr)")
+        // The decoy: where a lookup finds it, in the moved folder.
+        let decoy = URL(fileURLWithPath: try physical(oldParent)).appendingPathComponent(f.cache.lastPathComponent)
+        #expect(read(decoy.appendingPathComponent("status.json")) == "decoy\n")
+        let decoyID = try folderID(decoy)
+        #expect(ran.stderr.contains("what took its place (\(decoyID), not the checked one) is at \(decoy.path), which is \(f.cache.lastPathComponent) in the folder that was "), "\(ran.stderr)")
+        #expect(ran.stderr.contains("it could not be moved off that name (EACCES, Permission denied)"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("look at each of these before deleting anything"), "\(ran.stderr)")
+        let facts = messageFacts(ran.stderr)
+        #expect(facts.results(decoy.path).contains(decoyID), "\(ran.stderr)")
+        #expect(facts.results(place).allSatisfy { $0 == "absent" } && !facts.results(place).isEmpty, "\(ran.stderr)")
+        #expect(ran.stderr.contains("the checked folder is at ") && ran.stderr.contains("/moved-held"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("nothing in it was deleted"))
+        expectOnlyBackedClaims(ran.stderr, atLeast: 4)
+        #expect(read(moved.appendingPathComponent("status.json"))?.contains("by the launch") == true)
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+    }
+
+    /// And when it could be moved off (Astra): it went back to the hidden
+    /// name in the moved folder, so it is not at the hidden name's old
+    /// path either. The message names where a lookup finds it.
+    @Test func aDecoyMovedOffInAMovedParentIsNamedWhereALookupFindsIt() async throws {
+        let (f, original) = try fixtureWithCache()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let place = try physical(f.cache)
+        let moved = f.directory.appendingPathComponent("moved-held")
+        let oldParent = f.directory.appendingPathComponent("old-caches")
+        var extra = try helperHook(f, """
+            putback-before-rename) echo "$2" > "$STUB_MARK/decoy"; mv "$2" "\(moved.path)" && mkdir "$2" && echo decoy > "$2/status.json" ;;
+            putback-after-rename) mv "$(dirname "$2")" "\(oldParent.path)" ;;
+            """)
+        extra["LAUNCH_CHECK_TEST_LSOF"] = try failingLsof(f).path
+
+        let ran = try await launchCheck(f, testHooks: true, extra: extra)
+        #expect(helperHookCalls(f)?.hasSuffix("putback-before-rename\nputback-after-rename\n") == true, "\(helperHookCalls(f) ?? "")")
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): the files open in it could not be listed"), "\(ran.stderr)")
+        // Where the hidden name was: nothing is there now (the folder it
+        // was in is gone from that path), and nothing is said to be.
+        let was = try #require(read(f.mark.appendingPathComponent("decoy"))).trimmingCharacters(in: .whitespacesAndNewlines)
+        #expect(!FileManager.default.fileExists(atPath: was))
+        #expect(!ran.stderr.contains("is at \(was)"), "\(ran.stderr)")
+        let decoy = URL(fileURLWithPath: try physical(oldParent)).appendingPathComponent(URL(fileURLWithPath: was).lastPathComponent)
+        #expect(read(decoy.appendingPathComponent("status.json")) == "decoy\n")
+        #expect(ran.stderr.contains("what took its place (\(try folderID(decoy)), not the checked one) is at \(decoy.path)"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("nothing is at \(place)") && ran.stderr.contains("nothing is at \(f.cache.path) now"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("the checked folder is at ") && ran.stderr.contains("/moved-held"), "\(ran.stderr)")
+        expectOnlyBackedClaims(ran.stderr, atLeast: 4)
+        #expect(read(moved.appendingPathComponent("status.json"))?.contains("by the launch") == true)
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+    }
+
+    // Round 11 (c): one test per message family (launch-check.sh's
+    // cleanup messages by restore_cache's code, and the helper's line in
+    // them): every claim about where something is is backed by a lookup
+    // the message prints, and those lookups are true of the disk.
+
+    /// 3: the folder at the cache path is not the one that was copied.
+    @Test func theReplacedFolderMessageSaysOnlyWhatALookupFound() async throws {
+        let (f, _) = try fixtureWithCache(mode: "replace")
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let ran = try await launchCheck(f)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): what the cleanup found there was not the folder that was copied"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("what is at \(f.cache.path) now is not the checked folder (it is \(try folderID(f.cache)))"), "\(ran.stderr)")
+        #expect(messageFacts(ran.stderr).results(f.cache.path) == [try folderID(f.cache)], "\(ran.stderr)")
+        expectOnlyBackedClaims(ran.stderr)
+    }
+
+    /// 3, for a folder the check made.
+    @Test func theReplacedMadeFolderMessageSaysOnlyWhatALookupFound() async throws {
+        let f = try makeFixture(mode: "replace")
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let ran = try await launchCheck(f)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not remove \(f.cache.path): there was none before the check"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("what is at \(f.cache.path) now is not the checked folder (it is \(try folderID(f.cache)))"), "\(ran.stderr)")
+        expectOnlyBackedClaims(ran.stderr)
+    }
+
+    /// 4: another writer, and the folder went back untouched: it is said
+    /// to be at the cache path because a lookup found it there.
+    @Test func theOtherWriterMessageSaysOnlyWhatALookupFound() async throws {
+        let (f, _) = try fixtureWithCache()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let id = try folderID(f.cache)
+        let hook = try cleanupHook(f, at: "after-exit", """
+            echo 'written by the other Tankard' > "$c/other-writer.json"
+            """)
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): another Tankard wrote to it after the launched app had quit"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("the checked folder is at \(f.cache.path) [facts: the checked folder = \(id); lstat \(f.cache.path) = \(id)]"), "\(ran.stderr)")
+        #expect(!ran.stderr.contains("before deleting anything"), "\(ran.stderr)")
+        expectOnlyBackedClaims(ran.stderr)
+    }
+
+    /// 5: another folder at the cache path, the checked one at its hidden
+    /// name: both looked up, both said.
+    @Test func theOtherFolderMessageSaysOnlyWhatALookupFound() async throws {
+        let (f, _) = try fixtureWithCache()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let id = try folderID(f.cache)
+        let hook = try cleanupHook(f, at: "before-delete", """
+            mkdir -p "$c" && echo 'written by the other Tankard' > "$c/other-writer.json"
+            """)
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): another folder appeared there during the cleanup"), "\(ran.stderr)")
+        let name = try #require(try heldFolders(f).first)
+        let held = try physical(f.cache.deletingLastPathComponent().appendingPathComponent(name))
+        #expect(try folderID(URL(fileURLWithPath: held)) == id)
+        #expect(ran.stderr.contains("The checked folder is in \(held). "), "\(ran.stderr)")
+        #expect(ran.stderr.contains("what is at \(f.cache.path) now is not the checked folder (it is \(try folderID(f.cache)))"), "\(ran.stderr)")
+        let facts = messageFacts(ran.stderr)
+        #expect(facts.checked == [id] && facts.results(held) == [id], "\(ran.stderr)")
+        expectOnlyBackedClaims(ran.stderr, atLeast: 2)
+    }
+
+    /// 6: the cache path can't be looked up at the cleanup (the folder it
+    /// is in lost search permission after the launch). That is not "it is
+    /// gone": nothing is made again or removed, and the message says the
+    /// lookup failed.
+    @Test func aCachePathThatCannotBeLookedUpIsNotTakenForGone() async throws {
+        let (f, original) = try fixtureWithCache()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let caches = f.cache.deletingLastPathComponent()
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: caches.path) }
+        let hook = try cleanupHook(f, at: "after-exit", """
+            chmod 000 "$(dirname "$c")"
+            """)
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: caches.path)
+        #expect(read(f.mark.appendingPathComponent("hook")) == "after-exit\n")
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): it could not be read or set aside; nothing in it was deleted"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("what is at \(f.cache.path) now, if anything, could not be told (the lookup failed: EACCES, Permission denied)"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("look at each of these before deleting anything"), "\(ran.stderr)")
+        #expect(!ran.stderr.contains("once set aside as"), "\(ran.stderr)")
+        #expect(!ran.stderr.contains("nothing is at "), "\(ran.stderr)")
+        #expect(messageFacts(ran.stderr).results(f.cache.path) == ["unknown (EACCES, Permission denied)"], "\(ran.stderr)")
+        expectOnlyBackedClaims(ran.stderr)
+        // Untouched: what the launch wrote, and nothing made next to it.
+        #expect(read(f.cache.appendingPathComponent("status.json"))?.contains("by the launch") == true)
+        #expect(names(caches) == [f.cache.lastPathComponent])
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+    }
+
+    /// 7 (putting back untouched): the decoy went back to the hidden name.
+    @Test func theMovedOrReplacedMessageSaysOnlyWhatALookupFound() async throws {
+        let (f, _) = try fixtureWithCache()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let moved = f.directory.appendingPathComponent("moved-held")
+        var extra = try helperHook(f, """
+            putback-before-rename) echo "$2" > "$STUB_MARK/decoy"; mv "$2" "\(moved.path)" && mkdir "$2" && echo decoy > "$2/status.json" ;;
+            """)
+        extra["LAUNCH_CHECK_TEST_LSOF"] = try failingLsof(f).path
+        let ran = try await launchCheck(f, testHooks: true, extra: extra)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("was moved or replaced"), "\(ran.stderr)")
+        let decoy = URL(fileURLWithPath: try #require(read(f.mark.appendingPathComponent("decoy")))
+            .trimmingCharacters(in: .whitespacesAndNewlines))
+        #expect(ran.stderr.contains("what took its place (\(try folderID(decoy)), not the checked one) is at \(decoy.path)"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("the checked folder is at \(try physical(moved));"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("nothing is at \(try physical(f.cache.deletingLastPathComponent()))/\(f.cache.lastPathComponent);"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("nothing is at \(f.cache.path) now"), "\(ran.stderr)")
+        #expect(!ran.stderr.contains("before deleting anything"), "\(ran.stderr)")
+        expectOnlyBackedClaims(ran.stderr, atLeast: 4)
+    }
+
+    /// 7 (restore): the set-aside folder was moved after it was emptied.
+    @Test func theMovedWhileRestoringMessageSaysOnlyWhatALookupFound() async throws {
+        let (f, _) = try fixtureWithCache()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let moved = f.directory.appendingPathComponent("moved-held")
+        let hook = try cleanupHook(f, at: "after-empty", """
+            h=$(ls -d "$(dirname "$c")"/.tankard-launch-check.held.* | head -1)
+            mv "$h" "\(moved.path)" && mkdir "$h" && echo decoy > "$h/status.json"
+            """)
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): once set aside as"), "\(ran.stderr)")
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(ran.stderr.contains("the checked folder was emptied and refilled from the copy in \(copy.path); nothing was moved to "), "\(ran.stderr)")
+        #expect(ran.stderr.contains("the checked folder is at \(try physical(moved));"), "\(ran.stderr)")
+        expectOnlyBackedClaims(ran.stderr, atLeast: 3)
+    }
+
+    /// 7, for a folder the check made.
+    @Test func theMovedMadeFolderMessageSaysOnlyWhatALookupFound() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let moved = f.directory.appendingPathComponent("moved-held")
+        let hook = try cleanupHook(f, at: "after-empty", """
+            h=$(ls -d "$(dirname "$c")"/.tankard-launch-check.held.* | head -1)
+            mv "$h" "\(moved.path)" && mkdir "$h"
+            """)
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not remove the folder made for the check: once set aside as"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("the checked folder was emptied; nothing was moved to "), "\(ran.stderr)")
+        #expect(ran.stderr.contains("the checked folder is at \(try physical(moved));"), "\(ran.stderr)")
+        expectOnlyBackedClaims(ran.stderr, atLeast: 3)
+    }
+
+    /// 8 (putting back untouched, and restore): the decoy is at the cache
+    /// path, said so because lookups of that path found it.
+    @Test func theDecoyLeftAtTheCachePathMessageSaysOnlyWhatALookupFound() async throws {
+        for what in ["putback", "restore"] {
+            let (f, _) = try fixtureWithCache()
+            defer { try? FileManager.default.removeItem(at: f.directory) }
+            let caches = f.cache.deletingLastPathComponent()
+            defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: caches.path) }
+            let place = try physical(f.cache)
+            let moved = f.directory.appendingPathComponent("moved-held")
+            var extra = try helperHook(f, """
+                \(what)-before-rename) mv "$2" "\(moved.path)" && mkdir "$2" && echo decoy > "$2/status.json" ;;
+                \(what)-after-rename) chmod 555 "$(dirname "$2")" ;;
+                """)
+            if what == "putback" { extra["LAUNCH_CHECK_TEST_LSOF"] = try failingLsof(f).path }
+            let ran = try await launchCheck(f, testHooks: true, extra: extra)
+            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: caches.path)
+            #expect(ran.status == 1, "\(what): \(ran.stdout)\n\(ran.stderr)")
+            let decoyID = try folderID(f.cache)
+            #expect(read(f.cache.appendingPathComponent("status.json")) == "decoy\n")
+            #expect(ran.stderr.contains("what took its place (\(decoyID), not the checked one) is at \(place): it could not be moved off it (EACCES, Permission denied)"), "\(what): \(ran.stderr)")
+            #expect(ran.stderr.contains("what is at \(place) (\(decoyID)) is not the checked folder"), "\(what): \(ran.stderr)")
+            #expect(ran.stderr.contains("what is at \(f.cache.path) now is not the checked folder (it is \(decoyID))"), "\(what): \(ran.stderr)")
+            #expect(ran.stderr.contains("the checked folder is at \(try physical(moved));"), "\(what): \(ran.stderr)")
+            #expect(!ran.stderr.contains("before deleting anything"), "\(what): \(ran.stderr)")
+            expectOnlyBackedClaims(ran.stderr, atLeast: 4, what)
+        }
+    }
+
+    /// 9: the rename back failed (the folder they are in is read-only),
+    /// with lookups still possible: the checked folder and the decoy are
+    /// where lookups find them, and nothing is at the cache path.
+    @Test func theFailedRenameMessageSaysOnlyWhatALookupFound() async throws {
+        let (f, _) = try fixtureWithCache()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let caches = f.cache.deletingLastPathComponent()
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: caches.path) }
+        let place = try physical(f.cache)
+        let moved = f.directory.appendingPathComponent("moved-held")
+        var extra = try helperHook(f, """
+            putback-before-rename) mv "$2" "\(moved.path)" && mkdir "$2" && chmod 555 "$(dirname "$2")" ;;
+            """)
+        extra["LAUNCH_CHECK_TEST_LSOF"] = try failingLsof(f).path
+        let ran = try await launchCheck(f, testHooks: true, extra: extra)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: caches.path)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("and putting it back from "), "\(ran.stderr)")
+        #expect(ran.stderr.contains("did not finish (the helper's message is above); nothing in it was deleted: the checked folder is at \(try physical(moved)); nothing is at \(place); nothing was moved (the rename of "), "\(ran.stderr)")
+        #expect(ran.stderr.contains("failed: EACCES, Permission denied)"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("nothing is at \(f.cache.path) now"), "\(ran.stderr)")
+        expectOnlyBackedClaims(ran.stderr, atLeast: 3)
+    }
+
+    /// 10: the folder was gone at the end and could not be made again
+    /// (the folder it is in made read-only right before the rename into
+    /// place). The message is about that, not about a set-aside folder
+    /// (there was none), and says what a lookup of the cache path found.
+    @Test func theNotMadeAgainMessageSaysOnlyWhatALookupFound() async throws {
+        let (f, original) = try fixtureWithCache(mode: "remove")
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let caches = f.cache.deletingLastPathComponent()
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: caches.path) }
+        let hook = try cleanupHook(f, at: "after-fill", """
+            chmod 555 "$(dirname "$c")"
+            """)
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: caches.path)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not make \(f.cache.path) again: it was gone at the end of the check"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("nothing is at \(f.cache.path) now [facts: "), "\(ran.stderr)")
+        #expect(ran.stderr.contains("could not be removed again"), "\(ran.stderr)")
+        #expect(!ran.stderr.contains("once set aside as"), "\(ran.stderr)")
+        #expect(!FileManager.default.fileExists(atPath: f.cache.path))
+        expectOnlyBackedClaims(ran.stderr)
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+    }
+
+    /// Any other failure: the refill did not finish (the set-aside folder
+    /// made read-only right after it was emptied). The message says how
+    /// far it got and where the checked folder is by lookup.
+    @Test func theUnfinishedRefillMessageSaysOnlyWhatALookupFound() async throws {
+        let (f, original) = try fixtureWithCache()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let hook = try cleanupHook(f, at: "after-empty", """
+            chmod 555 .
+            """)
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
+        let name = try #require(try heldFolders(f).first)
+        let held = f.cache.deletingLastPathComponent().appendingPathComponent(name)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: held.path)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("could not put back \(f.cache.path) (the helper's message is above; it may be empty or partly restored): the checked folder was emptied, and refilling it from the copy in "), "\(ran.stderr)")
+        #expect(ran.stderr.contains("did not finish (it may be partly refilled); nothing was moved to "), "\(ran.stderr)")
+        #expect(ran.stderr.contains("the checked folder is at \(try physical(held));"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("nothing is at \(f.cache.path) now"), "\(ran.stderr)")
+        expectOnlyBackedClaims(ran.stderr, atLeast: 3)
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+    }
+
     /// 0.9.4 review (round 7): restoring stays on the folder that was
     /// checked, not its name. Here, right after the set-aside folder is
     /// emptied, the hook moves it away and puts another folder (a decoy,
