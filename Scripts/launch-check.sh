@@ -18,8 +18,9 @@
 #                 default the app is launched with HOMEBREW_NO_AUTO_UPDATE=1
 #   --log DIR     keep each run's stdout/stderr as DIR/run-N.log
 #   --test-hooks  for its own tests only (never in a release run): honour
-#                 LAUNCH_CHECK_TEST_PS and LAUNCH_CHECK_TEST_CLEANUP_HOOK;
-#                 without it they are dropped from the environment unused
+#                 LAUNCH_CHECK_TEST_PS, LAUNCH_CHECK_TEST_LSOF and
+#                 LAUNCH_CHECK_TEST_CLEANUP_HOOK; without it they are
+#                 dropped from the environment unused
 #
 # A run also fails when the app logs AppKit's "reentrant operation in its
 # NSTableView delegate" warning (0.8.4: it is to become an assert).
@@ -56,9 +57,10 @@ cd "$(dirname "$0")/.."
 # are used only with --test-hooks, which release.sh never passes: a
 # release run with them left over in its environment checks as without.
 TEST_PS=${LAUNCH_CHECK_TEST_PS:-}
+TEST_LSOF=${LAUNCH_CHECK_TEST_LSOF:-}
 TEST_CLEANUP_HOOK=${LAUNCH_CHECK_TEST_CLEANUP_HOOK:-}
 for v in $(env | sed -n 's/^\(LAUNCH_CHECK_TEST_[A-Za-z0-9_]*\)=.*/\1/p'); do unset "$v"; done
-unset LAUNCH_CHECK_TEST_PS LAUNCH_CHECK_TEST_CLEANUP_HOOK LAUNCH_CHECK_TEST_HOOKS_ALLOWED
+unset LAUNCH_CHECK_TEST_PS LAUNCH_CHECK_TEST_LSOF LAUNCH_CHECK_TEST_CLEANUP_HOOK LAUNCH_CHECK_TEST_HOOKS_ALLOWED
 TEST_HOOKS=0
 
 APP=dist/Tankard.app
@@ -78,13 +80,13 @@ while [ $# -gt 0 ]; do
         --allow-brew-update) ALLOW_UPDATE=1 ;;
         --log) LOG_DIR=$2; shift ;;
         --test-hooks) TEST_HOOKS=1 ;;
-        -h|--help) sed -n '2,37p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,38p' "$0"; exit 0 ;;
         *.app|*.app/) APP=${1%/}; BUILD=0 ;;
         *) echo "launch-check.sh: unknown option $1" >&2; exit 2 ;;
     esac
     shift
 done
-[ $TEST_HOOKS = 1 ] || { TEST_PS=; TEST_CLEANUP_HOOK=; }
+[ $TEST_HOOKS = 1 ] || { TEST_PS=; TEST_LSOF=; TEST_CLEANUP_HOOK=; }
 # Whole numbers from 1 up, checked before anything is built, copied or
 # launched (0.9.4: `--runs 0` or `--runs abc` made `seq` print nothing, so
 # no run happened and the check still exited 0).
@@ -128,15 +130,19 @@ HELPER="$PWD/Scripts/launch-check-helper.pl"
 # ~/Library/Caches/net.mindtricks.tankard, so one running would write into
 # what the check puts back). An exact path compare and a name compare,
 # not a prefix: Build1app/…/Tankard-helper is someone else's.
-# With --test-hooks only, the helper gets the test's ps, and the one
-# variable that lets it use it (set for that call alone).
-running_tankard() {
-    if [ -n "$TEST_PS" ]; then
-        LAUNCH_CHECK_TEST_HOOKS_ALLOWED=1 LAUNCH_CHECK_TEST_PS=$TEST_PS /usr/bin/perl "$HELPER" running "$BIN_ABS" "$BIN_PHYS"
+# The helper, for everything but supervise (whose app must never see a
+# test hook). With --test-hooks only, it gets the test's ps, lsof and
+# cleanup hook, and the one variable that lets it use them (set for that
+# call alone).
+helper() {
+    if [ $TEST_HOOKS = 1 ]; then
+        LAUNCH_CHECK_TEST_HOOKS_ALLOWED=1 LAUNCH_CHECK_TEST_PS=$TEST_PS LAUNCH_CHECK_TEST_LSOF=$TEST_LSOF \
+            LAUNCH_CHECK_TEST_CLEANUP_HOOK=$TEST_CLEANUP_HOOK /usr/bin/perl "$HELPER" "$@"
     else
-        /usr/bin/perl "$HELPER" running "$BIN_ABS" "$BIN_PHYS"
+        /usr/bin/perl "$HELPER" "$@"
     fi
 }
+running_tankard() { helper running "$BIN_ABS" "$BIN_PHYS"; }
 others=$(running_tankard) || { echo "launch-check.sh: could not list the running processes" >&2; exit 1; }
 if printf '%s\n' "$others" | awk -v a="$BIN_ABS" -v p="$BIN_PHYS" '{ sub(/^[0-9]+ /, "") } $0 == a || $0 == p { f = 1 } END { exit !f }'; then
     echo "launch-check.sh: $APP is already running; quit it first" >&2
@@ -210,6 +216,22 @@ else
     CACHE_MADE=1
 fi
 
+# The folder's contents as the check last left them (the helper's
+# manifest): taken now, and again the moment each launched app is gone
+# (before the wait for its crash report, so nothing another Tankard
+# writes in that wait is taken for the launch's). Before each launch, and
+# at the cleanup, the folder must still be just that; if not, another
+# Tankard wrote to it while no launched app was up, and nothing in it is
+# deleted. (While a launched app is up, its writes and another Tankard's
+# can't be told apart: so none may be running then, see above.)
+BASELINE=
+BASELINE_OK=0
+take_baseline() {
+    if BASELINE=$(/usr/bin/perl "$HELPER" manifest "$CACHE_DIR"); then BASELINE_OK=1; else BASELINE=; BASELINE_OK=0; fi
+}
+take_baseline
+NEED_BASELINE=0  # 1: a launch is under way; take the baseline once it is gone
+
 # Puts the copy back into the folder it came from (0.9.4). Return codes,
 # for finish's messages:
 #   0  done
@@ -225,15 +247,20 @@ fi
 #      aside (another Tankard made it): that one is left as it is; the
 #      checked folder is at $HELD (unless CACHE_MADE and already removed)
 #   6  the folder could not be read or set aside: nothing deleted
+#   7  the set-aside folder (or the folder it is in) was moved or replaced
+#      before it was put back: nothing at its old name, or in its place,
+#      was touched (it may have been emptied, and refilled, already)
 #   other: emptying it or copying back failed
-# A folder that is simply gone is made again (nothing to lose there), or,
+# A folder that is simply gone is made again (nothing to lose there: made
+# privately next to it and renamed into place exclusively, the helper's
+# recreate, so nothing that appears there meanwhile is written into), or,
 # when it was made here (CACHE_MADE), left gone.
 #
 # Every Tankard build writes into this folder, and a process listing is
 # only a moment: one can start right after it, or write and exit before
 # the next. So nothing is deleted on a listing alone. The folder's
-# contents are recorded (the helper's manifest) once the launched app is
-# gone; then the last listing; then the folder is moved aside (the
+# contents were recorded (BASELINE) the moment the launched app was gone;
+# then the last listing; then the folder is moved aside (the
 # helper's detach: an exclusive rename of this same inode to a hidden name
 # next to it), so a Tankard starting from then on makes a new folder at
 # the old place and writes there, never into the one being emptied. Then
@@ -242,20 +269,27 @@ fi
 # holders: a file it opened before the move can still be written through
 # after it, and a folder or working directory there can be opened from;
 # with none, nothing can reach the folder any more but by its hidden
-# name), or any change to the contents since they were recorded (a
+# name; a listing that is not known to be complete counts as a holder),
+# or any change to the contents since they were recorded (a
 # Tankard that wrote and exited in between; read after the handle check,
 # so a writer that closed its handle before it is seen there) means
 # another writer: nothing is deleted.
 # Only then is the set-aside folder emptied and refilled with the copy (or,
 # when made here, removed), and renamed back, exclusively: if a folder has
-# appeared at the old place by then, both are left as they are. The work
-# happens inside the checked folder (`cd`, then relative paths). A folder
-# made here is removed with rmdir, which removes only an empty folder.
+# appeared at the old place by then, both are left as they are. All of it
+# is the helper's restore, anchored to the folder itself (opened and
+# entered through its handle, its device:inode checked), not to its name:
+# a name, or the folder it is in, replaced meanwhile is never written
+# into, emptied or removed (return 7). A folder made here is removed with
+# rmdir, which removes only an empty folder.
 #
 # For tests only, with --test-hooks: LAUNCH_CHECK_TEST_CLEANUP_HOOK, when
-# set, is run with `after-scan` right after the last listing before the
-# folder is set aside, and with `before-delete` right before it is
-# emptied. Without the flag it is never run.
+# set, is run with `after-exit` right after each launched app is gone and
+# the baseline taken, with `after-scan` right after the last listing
+# before the folder is set aside, with `before-delete` right before it is
+# emptied, and (by the helper, inside it) with `after-empty` right after;
+# when a gone folder is made again, with `after-fill` right before it is
+# renamed into place. Without the flag it is never run.
 OTHERS=        # the last listing's other Tankards
 OTHER_WROTE=0  # 1: the folder changed after the launched app was gone
 HOLDERS=       # processes with a handle in the set-aside folder
@@ -273,8 +307,10 @@ restore_cache() {
     if ! something_at "$CACHE_DIR" && [ -z "$CACHE_LINK" ]; then
         others_running && return 4
         [ $CACHE_MADE = 1 ] && return 0
-        mkdir "$CACHE_DIR" && (cd "$CACHE_DIR" && ditto "$WORK/cache/" ./)
-        return
+        local rc=0
+        helper recreate "$WORK/cache" "$CACHE_DIR" || rc=$?
+        [ $rc = 4 ] && return 5
+        return $rc
     fi
     if [ -n "$CACHE_LINK" ]; then
         [ -L "$CACHE_DIR" ] && [ "$(readlink "$CACHE_DIR")" = "$CACHE_LINK" ] || return 3
@@ -285,7 +321,8 @@ restore_cache() {
     # The folder itself (where a link points): that is what is set aside.
     place=$(cd "$CACHE_DIR" && pwd -P) || return 3
     [ "$(stat -f '%d:%i' "$place")" = "$CACHE_ID" ] || return 3
-    before=$(/usr/bin/perl "$HELPER" manifest "$place") || return 6
+    [ $BASELINE_OK = 1 ] || return 6
+    before=$BASELINE
     others_running && return 4
     cache_hook after-scan
     local rc=0
@@ -302,7 +339,7 @@ restore_cache() {
         return 4
     fi
     rc=0
-    HOLDERS=$(/usr/bin/perl "$HELPER" holders "$HELD") || rc=$?
+    HOLDERS=$(helper holders "$HELD") || rc=$?
     if [ $rc != 0 ]; then
         [ -n "$HOLDERS" ] || HOLDERS="(could not list the open files)"
         /usr/bin/perl "$HELPER" putback "$HELD" "$place" && HELD= || return 5
@@ -315,16 +352,15 @@ restore_cache() {
         return 4
     fi
     cache_hook before-delete
-    (cd "$HELD" && [ "$(stat -f '%d:%i' .)" = "$CACHE_ID" ] && find . -mindepth 1 -maxdepth 1 -exec rm -rf {} +) || return
+    rc=0
     if [ $CACHE_MADE = 1 ]; then
-        rmdir "$HELD" || return
+        helper restore "$HELD" "$place" "$CACHE_ID" || rc=$?
+        [ $rc = 0 ] || return $rc
         HELD=
         something_at "$place" && return 5
         return 0
     fi
-    (cd "$HELD" && ditto "$WORK/cache/" ./) || return
-    rc=0
-    /usr/bin/perl "$HELPER" putback "$HELD" "$place" || rc=$?
+    helper restore "$HELD" "$place" "$CACHE_ID" "$WORK/cache" || rc=$?
     [ $rc = 0 ] && { HELD=; return 0; }
     [ $rc = 4 ] && return 5
     return $rc
@@ -351,6 +387,7 @@ finish() {
         wait "$sup" 2>/dev/null || true
         sup=""
     fi
+    [ $NEED_BASELINE = 0 ] || { take_baseline; NEED_BASELINE=0; }
     # Another Tankard (it would not be refused before the launch) writes
     # into this same folder: nothing it wrote is deleted (restore_cache).
     local restored=0 other_msg
@@ -374,6 +411,7 @@ finish() {
             4) echo "launch-check.sh: did not remove $CACHE_DIR: $other_msg; nothing in it was deleted" >&2 ;;
             5) echo "launch-check.sh: did not remove $CACHE_DIR: another folder appeared there during the cleanup (another Tankard made it); nothing in it was deleted${HELD:+. The folder the check made is in $HELD}" >&2 ;;
             6) echo "launch-check.sh: did not remove $CACHE_DIR, made for the check: it could not be read or set aside; nothing in it was deleted" >&2 ;;
+            7) echo "launch-check.sh: did not remove the folder made for the check: once set aside as $HELD it was moved or replaced (or the folder it is in was), so nothing at that name or at $CACHE_DIR was touched; the folder made for the check may be left, emptied, where it was moved" >&2 ;;
             *) echo "launch-check.sh: could not remove $CACHE_DIR, made for the check (there was none before); it may be partly emptied${HELD:+, in $HELD}" >&2 ;;
         esac
         [ $restored = 0 ] || exit 1
@@ -382,8 +420,9 @@ finish() {
             0) ;;
             3) echo "launch-check.sh: did not put back $CACHE_DIR: it is not the folder that was copied (it was replaced, or its link changed); nothing in it was deleted. The copy from before the check is in $WORK/cache" >&2 ;;
             4) echo "launch-check.sh: did not put back $CACHE_DIR: $other_msg; nothing in it was deleted. The copy from before the check is in $WORK/cache" >&2 ;;
-            5) echo "launch-check.sh: did not put back $CACHE_DIR: another folder appeared there during the cleanup (another Tankard made it); nothing in it was deleted. The checked folder is in $HELD. The copy from before the check is in $WORK/cache" >&2 ;;
+            5) echo "launch-check.sh: did not put back $CACHE_DIR: another folder appeared there during the cleanup (another Tankard made it); nothing in it was deleted.${HELD:+ The checked folder is in $HELD.} The copy from before the check is in $WORK/cache" >&2 ;;
             6) echo "launch-check.sh: did not put back $CACHE_DIR: it could not be read or set aside; nothing in it was deleted. The copy from before the check is in $WORK/cache" >&2 ;;
+            7) echo "launch-check.sh: did not put back $CACHE_DIR: once set aside as $HELD the checked folder was moved or replaced (or the folder it is in was), so nothing at that name or at $CACHE_DIR was touched; the checked folder may be left, emptied or refilled, where it was moved. The copy from before the check is in $WORK/cache" >&2 ;;
             *) echo "launch-check.sh: could not put back $CACHE_DIR (it may be empty or partly restored${HELD:+, in $HELD}). The copy from before the check is in $WORK/cache" >&2 ;;
         esac
         [ $restored = 0 ] || exit 1
@@ -406,6 +445,14 @@ for run in $(seq 1 "$RUNS"); do
         echo "launch-check.sh: another Tankard is running (pid $(printf '%s\n' "$others" | head -1)), and it shares $CACHE_DIR; quit it first (run $run/$RUNS was not launched)" >&2
         exit 1
     fi
+    # Nothing written since the check last left the folder (the copy, or
+    # the last launch): a Tankard that wrote and exited in between (in the
+    # crash-report wait, say) would have its writes taken for the launch's.
+    now=$(/usr/bin/perl "$HELPER" manifest "$CACHE_DIR" 2>/dev/null) || now="(could not be read)"
+    if [ $BASELINE_OK != 1 ] || [ "$now" != "$BASELINE" ]; then
+        echo "launch-check.sh: $CACHE_DIR changed while no launched app was up (another Tankard wrote to it); run $run/$RUNS was not launched" >&2
+        exit 1
+    fi
     before=$(crash_reports)
     rm -f "$WORK/result"
     # A normal launch, window restoration included: that is what users get.
@@ -415,10 +462,17 @@ for run in $(seq 1 "$RUNS"); do
     /usr/bin/perl "$HELPER" supervise "$WORK/result" "$WORK/stop" "$SECONDS_UP" "$TMP_LOG" -- \
         "${ENV_CLEAN[@]}" "$BIN_ABS" ${LANG_ARGS[@]+"${LANG_ARGS[@]}"} &
     sup=$!
+    NEED_BASELINE=1
     # Returns early on INT/TERM/HUP (their traps exit, and finish stops it).
     sup_rc=0
     wait "$sup" || sup_rc=$?
+    # The launched app is gone (the helper reaps it before it exits): what
+    # is in the folder now is the launch's, and from now on anything new is
+    # another Tankard's.
+    take_baseline
+    NEED_BASELINE=0
     sup=""
+    cache_hook after-exit
     result=$(cat "$WORK/result" 2>/dev/null || true)
     launched_pid=$(printf '%s\n' "$result" | sed -n 's/^pid \([0-9][0-9]*\)$/\1/p')
     outcome=$(printf '%s\n' "$result" | sed -n '/^pid /!p' | tail -1)

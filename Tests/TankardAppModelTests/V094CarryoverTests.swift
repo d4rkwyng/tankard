@@ -338,7 +338,8 @@ struct V094LaunchCheckCacheTests {
     /// (the stub osascript has the app exit 0 on its own, records the
     /// app's process state a moment later, then returns after 1s), or
     /// `start-other` (once it has written the cache, the app starts
-    /// `Fixture.otherTankard`, another Tankard that outlives it).
+    /// `Fixture.otherTankard`, another Tankard that outlives it), or
+    /// `remove` (once it has written the cache, it removes the folder).
     ///
     /// The stub installs its traps first, so a Quit can't arrive before it
     /// can take it, and holds a Quit that comes before it has written its
@@ -393,6 +394,7 @@ struct V094LaunchCheckCacheTests {
                 replace) mv "$c" "$c.moved" && mkdir "$c" && echo replacement > "$c/mine.txt" ;;
                 retarget) { if [ -L "$c" ]; then rm "$c"; else mv "$c" "$c.moved"; fi; } && ln -s "$STUB_OTHER" "$c" ;;
                 start-other) "$STUB_OTHER_TANKARD" 60 </dev/null >/dev/null 2>&1 & echo $! > "$STUB_MARK/otherpid" ;;
+                remove) rm -rf "$c" ;;
             esac
             mv "$STUB_MARK/seen.tmp" "$STUB_MARK/seen"
             ready=1
@@ -430,13 +432,14 @@ struct V094LaunchCheckCacheTests {
                        mark: mark, bin: bin, mode: mode)
     }
 
-    /// launch-check.sh on the fixture's stub app: one 1s run.
+    /// launch-check.sh on the fixture's stub app: `runs` 1s runs (one).
     /// `extra`: more environment (a test hook, say) on top of the fixture's.
     /// `testHooks`: pass `--test-hooks`, without which the test hooks
-    /// (`LAUNCH_CHECK_TEST_PS`, `LAUNCH_CHECK_TEST_CLEANUP_HOOK`) are inert.
-    private func launchCheck(_ f: Fixture, timeout: TimeInterval = 90, testHooks: Bool = false,
+    /// (`LAUNCH_CHECK_TEST_PS`, `LAUNCH_CHECK_TEST_LSOF`,
+    /// `LAUNCH_CHECK_TEST_CLEANUP_HOOK`) are inert.
+    private func launchCheck(_ f: Fixture, timeout: TimeInterval = 90, testHooks: Bool = false, runs: Int = 1,
                              extra: [String: String] = [:]) async throws -> Ran {
-        try await runTool("/bin/bash", ["Scripts/launch-check.sh", "--app", f.app.path, "--runs", "1", "--seconds", "1"]
+        try await runTool("/bin/bash", ["Scripts/launch-check.sh", "--app", f.app.path, "--runs", String(runs), "--seconds", "1"]
                             + (testHooks ? ["--test-hooks"] : []),
                           environment: f.environment.merging(extra) { $1 }, timeout: timeout)
     }
@@ -448,10 +451,13 @@ struct V094LaunchCheckCacheTests {
     }
 
     /// The cleanup hook (`LAUNCH_CHECK_TEST_CLEANUP_HOOK`): launch-check
-    /// runs it with `after-scan` right after its last look for another
-    /// Tankard, and with `before-delete` right before it empties the
-    /// folder. This one runs `body` at `phase` only, and records each call
-    /// in the mark folder's `hook`.
+    /// runs it with `after-exit` right after each launched app is gone
+    /// (and the folder's contents recorded), with `after-scan` right after
+    /// its last look for another Tankard, with `before-delete` right before
+    /// it empties the folder, and (its helper, inside the set-aside folder)
+    /// with `after-empty` right after; with `after-fill` right before a
+    /// gone folder made again is renamed into place. This one runs `body`
+    /// at `phase` only, and records each call in the mark folder's `hook`.
     private func cleanupHook(_ f: Fixture, at phase: String, _ body: String) throws -> [String: String] {
         let hook = f.directory.appendingPathComponent("cleanup-hook")
         try writeScript("""
@@ -503,13 +509,63 @@ struct V094LaunchCheckCacheTests {
         let pid = p.processIdentifier
         // Require a table hit: discarding a missed wait let
         // anotherTankardBuildRunningStopsTheCheck pass the check (status 0)
-        // after ~5s when `ps` had not yet shown the path.
+        // after ~5s when `ps` had not yet shown the path. The row of this
+        // pid, exactly, and for a copy (what the checker must recognise)
+        // with exactly this path on that same row.
+        let copied = target.path != "/bin/sleep"
         let seen = await waitUntilTrue(within: 5) {
-            let table = await processTable()
-            return table.contains(path.path) || table.contains("\(pid) ")
+            guard let comm = await processRow(pid) else { return false }
+            return copied ? comm == path.path : (comm == path.path || comm.hasSuffix("sleep"))
         }
+        if !seen { await stop(p) }
         try #require(seen, "sleeper pid \(pid) at \(path.path) did not appear in the process table")
         return p
+    }
+
+    /// The executable path `ps` shows on the row of exactly `pid`, or nil
+    /// when there is no such row.
+    private func processRow(_ pid: Int32) async -> String? {
+        for line in await processTable().split(separator: "\n") {
+            let row = line.drop { $0 == " " }
+            guard let space = row.firstIndex(of: " "), Int32(row[..<space]) == pid else { continue }
+            return String(row[row.index(after: space)...])
+        }
+        return nil
+    }
+
+    /// A program of our own, built into `directory`, that opens `file`
+    /// for appending (argv[1]), records `opened` in `mark` (argv[2]),
+    /// waits (up to 120s) for `mark/go`, writes "late" through that handle,
+    /// records `written`, then sleeps 60s. The test starts it as its own
+    /// child (a Process), so it alone stops it.
+    private func buildHolder(in directory: URL) async throws -> URL {
+        let source = directory.appendingPathComponent("holder.c")
+        let binary = directory.appendingPathComponent("holder-\(UUID().uuidString)")
+        try """
+            #include <fcntl.h>
+            #include <stdio.h>
+            #include <unistd.h>
+            static void mark(const char *dir, const char *name) {
+                char p[4096]; snprintf(p, sizeof p, "%s/%s", dir, name);
+                int fd = open(p, O_WRONLY | O_CREAT, 0644); if (fd >= 0) close(fd);
+            }
+            int main(int c, char **v) {
+                if (c < 3) return 2;
+                int fd = open(v[1], O_WRONLY | O_APPEND); if (fd < 0) return 3;
+                mark(v[2], "opened");
+                char go[4096]; snprintf(go, sizeof go, "%s/go", v[2]);
+                for (int i = 0; i < 1200 && access(go, F_OK) != 0; i++) usleep(100000);
+                if (write(fd, "late\\n", 5) != 5) return 4;
+                mark(v[2], "written");
+                sleep(60);
+                return 0;
+            }
+            """.write(to: source, atomically: true, encoding: .utf8)
+        var environment = ["PATH": "/usr/bin:/bin"]
+        environment["DEVELOPER_DIR"] = ProcessInfo.processInfo.environment["DEVELOPER_DIR"]
+        let ran = try await runTool("/usr/bin/cc", ["-o", binary.path, source.path], environment: environment, timeout: 120)
+        try #require(ran.status == 0, "cc: \(ran.stderr)")
+        return binary
     }
 
     /// A sleep(1) of our own, built into `directory`: not a platform
@@ -943,24 +999,31 @@ struct V094LaunchCheckCacheTests {
         defer { try? FileManager.default.removeItem(at: f.directory) }
         let sleeper = try await buildSleeper(in: f.directory)
         try FileManager.default.createDirectory(at: f.otherTankard.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try FileManager.default.createSymbolicLink(at: f.otherTankard, withDestinationURL: sleeper)
+        // A copy, not a link, so `ps` shows the Tankard path.
+        try FileManager.default.copyItem(at: sleeper, to: f.otherTankard)
         try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
         let original = #"{"written":"before the check"}"#
         try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        // Not done until `ps` shows that pid with that path (bounded), so
+        // the next listing must see it.
         let hook = try cleanupHook(f, at: "after-scan", """
             echo 'written by the other Tankard' > "$c/other-writer.json"
             "$STUB_OTHER_TANKARD" 30 </dev/null >/dev/null 2>&1 &
-            echo $! > "$STUB_MARK/otherpid"
+            o=$!
+            echo $o > "$STUB_MARK/otherpid"
+            i=0; while [ "$(/bin/ps -p $o -o comm= 2>/dev/null)" != "$STUB_OTHER_TANKARD" ] && [ $i -lt 50 ]; do /bin/sleep 0.1; i=$((i+1)); done
             """)
 
         let ran = try await launchCheck(f, testHooks: true, extra: hook)
         let otherPid = Int32(read(f.mark.appendingPathComponent("otherpid"))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "")
         defer { if let otherPid { killIfStill(pid: otherPid, path: f.otherTankard.path) } }
-        #expect(read(f.mark.appendingPathComponent("hook"))?.hasPrefix("after-scan\n") == true)
+        #expect(read(f.mark.appendingPathComponent("hook"))?.hasPrefix("after-exit\nafter-scan\n") == true)
         #expect(otherPid != nil)
         #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
         #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
-        #expect(ran.stderr.contains("did not put back \(f.cache.path): another Tankard"))
+        // Seen running (that pid, that path), not only through the change
+        // it made to the folder.
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): another Tankard is running (pid \(otherPid ?? -1) \(f.otherTankard.path))"))
         #expect(ran.stderr.contains("nothing in it was deleted"))
         #expect(read(f.cache.appendingPathComponent("other-writer.json")) == "written by the other Tankard\n")
         #expect(read(f.cache.appendingPathComponent("status.json"))?.contains("by the launch") == true)
@@ -985,7 +1048,7 @@ struct V094LaunchCheckCacheTests {
             """)
 
         let ran = try await launchCheck(f, testHooks: true, extra: hook)
-        #expect(read(f.mark.appendingPathComponent("hook"))?.hasPrefix("after-scan\n") == true)
+        #expect(read(f.mark.appendingPathComponent("hook"))?.hasPrefix("after-exit\nafter-scan\n") == true)
         #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
         #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
         #expect(ran.stderr.contains("did not put back \(f.cache.path): another Tankard"))
@@ -1007,7 +1070,7 @@ struct V094LaunchCheckCacheTests {
             """)
 
         let ran = try await launchCheck(f, testHooks: true, extra: hook)
-        #expect(read(f.mark.appendingPathComponent("hook"))?.hasPrefix("after-scan\n") == true)
+        #expect(read(f.mark.appendingPathComponent("hook"))?.hasPrefix("after-exit\nafter-scan\n") == true)
         #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
         #expect(ran.stderr.contains("did not remove \(f.cache.path): another Tankard"))
         #expect(ran.stderr.contains("nothing in it was deleted"))
@@ -1033,7 +1096,7 @@ struct V094LaunchCheckCacheTests {
             """)
 
         let ran = try await launchCheck(f, testHooks: true, extra: hook)
-        #expect(read(f.mark.appendingPathComponent("hook")) == "after-scan\nbefore-delete\n")
+        #expect(read(f.mark.appendingPathComponent("hook")) == "after-exit\nafter-scan\nbefore-delete\nafter-empty\n")
         #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
         #expect(ran.stderr.contains("did not put back \(f.cache.path): another folder"))
         #expect(ran.stderr.contains("nothing in it was deleted"))
@@ -1064,7 +1127,7 @@ struct V094LaunchCheckCacheTests {
 
         let ran = try await launchCheck(f, testHooks: true, extra: hook)
         #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
-        #expect(read(f.mark.appendingPathComponent("hook")) == "after-scan\nbefore-delete\n")
+        #expect(read(f.mark.appendingPathComponent("hook")) == "after-exit\nafter-scan\nbefore-delete\nafter-empty\n")
         #expect(try FileManager.default.contentsOfDirectory(atPath: f.cache.path) == ["status.json"])
         #expect(read(f.cache.appendingPathComponent("status.json")) == original)
         #expect(try heldFolders(f).isEmpty)
@@ -1173,11 +1236,13 @@ struct V094LaunchCheckCacheTests {
     /// afterwards (a rename doesn't close it), even after the second
     /// manifest. So once the folder is aside, any process with a handle
     /// in it (lsof) is another writer: nothing is deleted, the folder goes
-    /// back, the check fails and keeps the copy. Here the hook starts it
-    /// right after the last look: it opens `late.log` (already there, so
-    /// opening it changes nothing) and writes through that handle only
-    /// when told. Without the handle check, the hook's `before-delete`
-    /// tells it to write and waits for it, and that write is then deleted.
+    /// back, the check fails and keeps the copy. The holder is a program
+    /// of our own at a path of its own, started by the test as its child
+    /// (round 7: so only the test stops it, and never a reused pid): it
+    /// opens `late.log` (already there, so opening it changes nothing)
+    /// before the check, and writes through that handle only when told.
+    /// Without the handle check, the hook's `before-delete` tells it to
+    /// write and waits for it, and that write is then deleted.
     @Test func aProcessHoldingAFileInTheFolderKeepsItsLateWrites() async throws {
         let f = try makeFixture()
         defer { try? FileManager.default.removeItem(at: f.directory) }
@@ -1185,40 +1250,315 @@ struct V094LaunchCheckCacheTests {
         let original = #"{"written":"before the check"}"#
         try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
         try "early\n".write(to: f.cache.appendingPathComponent("late.log"), atomically: true, encoding: .utf8)
-        let hook = f.directory.appendingPathComponent("cleanup-hook")
-        try writeScript("""
-            #!/bin/sh
-            echo "$1" >> "$STUB_MARK/hook"
-            c="$HOME/Library/Caches/net.mindtricks.tankard"
-            case "$1" in
-                after-scan)
-                    /bin/sh -c 'exec 3>>"$1/late.log"; echo $$ > "$2/holderpid"
-                        i=0; while [ ! -e "$2/go" ] && [ $i -lt 600 ]; do /bin/sleep 0.1; i=$((i+1)); done
-                        echo late >&3; echo done > "$2/written"; exec /bin/sleep 30' sh "$c" "$STUB_MARK" </dev/null >/dev/null 2>&1 &
-                    i=0; while [ ! -s "$STUB_MARK/holderpid" ] && [ $i -lt 50 ]; do /bin/sleep 0.1; i=$((i+1)); done ;;
-                before-delete)
-                    : > "$STUB_MARK/go"
-                    i=0; while [ ! -e "$STUB_MARK/written" ] && [ $i -lt 50 ]; do /bin/sleep 0.1; i=$((i+1)); done ;;
-            esac
-            """, to: hook)
+        let holder = Process()
+        holder.executableURL = try await buildHolder(in: f.directory)
+        holder.arguments = [f.cache.appendingPathComponent("late.log").path, f.mark.path]
+        holder.standardInput = FileHandle.nullDevice
+        holder.standardOutput = FileHandle.nullDevice
+        holder.standardError = FileHandle.nullDevice
+        try holder.run()
+        defer { killNow(holder) }
+        let opened = await waitUntilTrue(within: 10) { FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("opened").path) }
+        if !opened { await stop(holder) }
+        try #require(opened, "the holder did not open late.log")
+        let hook = try cleanupHook(f, at: "before-delete", """
+            : > "$STUB_MARK/go"
+            i=0; while [ ! -e "$STUB_MARK/written" ] && [ $i -lt 50 ]; do /bin/sleep 0.1; i=$((i+1)); done
+            """)
 
-        let ran = try await launchCheck(f, testHooks: true, extra: ["LAUNCH_CHECK_TEST_CLEANUP_HOOK": hook.path])
-        let holder = Int32(read(f.mark.appendingPathComponent("holderpid"))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "")
-        defer { if let holder { killIfStill(pid: holder, path: "/bin/sleep") } }
-        #expect(holder != nil)
-        #expect(read(f.mark.appendingPathComponent("hook")) == "after-scan\n")
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
+        #expect(read(f.mark.appendingPathComponent("hook")) == "after-exit\nafter-scan\n")
         #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
         #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
-        #expect(ran.stderr.contains("did not put back \(f.cache.path): a process (pid \(holder ?? -1)) has a file open in it"))
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): a process (pid \(holder.processIdentifier)) has a file open in it"))
         #expect(ran.stderr.contains("nothing in it was deleted"))
         #expect(read(f.cache.appendingPathComponent("status.json"))?.contains("by the launch") == true)
         let copy = try #require(keptCopy(ran.stderr))
         #expect(read(copy.appendingPathComponent("status.json")) == original)
         #expect(try heldFolders(f).isEmpty)
         // Its late write lands in the folder, which is back in its place.
+        #expect(holder.isRunning)
         try Data().write(to: f.mark.appendingPathComponent("go"))
         #expect(await waitUntilTrue(within: 10) { FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("written").path) })
         #expect(read(f.cache.appendingPathComponent("late.log")) == "early\nlate\n")
+        await stop(holder)
+    }
+
+    /// 0.9.4 review (round 7): the folder's contents are recorded the
+    /// moment the launched app is gone, before the wait for its crash
+    /// report. A Tankard that starts, writes and exits in that wait (here
+    /// the hook, right after the record) is no part of the launch: what it
+    /// wrote is kept, the check fails, and nothing is deleted. (Recorded
+    /// only at the cleanup, its write was in both records and was deleted.)
+    @Test func aTankardThatWroteAndExitedRightAfterTheLaunchKeepsItsWrites() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let original = #"{"written":"before the check"}"#
+        try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        let hook = try cleanupHook(f, at: "after-exit", """
+            echo 'written by the other Tankard' > "$c/other-writer.json"
+            """)
+
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
+        #expect(read(f.mark.appendingPathComponent("hook"))?.hasPrefix("after-exit\nafter-scan\n") == true)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): another Tankard wrote to it after the launched app had quit"))
+        #expect(ran.stderr.contains("nothing in it was deleted"))
+        #expect(read(f.cache.appendingPathComponent("other-writer.json")) == "written by the other Tankard\n")
+        #expect(read(f.cache.appendingPathComponent("status.json"))?.contains("by the launch") == true)
+        #expect(FileManager.default.fileExists(atPath: f.cache.appendingPathComponent("insights.json").path))
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+        #expect(try heldFolders(f).isEmpty)
+    }
+
+    /// The same with no cache folder before the check: the folder made for
+    /// it is not removed.
+    @Test func aTankardThatWroteAndExitedRightAfterTheLaunchKeepsTheMadeFolder() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let hook = try cleanupHook(f, at: "after-exit", """
+            echo 'written by the other Tankard' > "$c/other-writer.json"
+            """)
+
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
+        #expect(read(f.mark.appendingPathComponent("hook"))?.hasPrefix("after-exit\nafter-scan\n") == true)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not remove \(f.cache.path): another Tankard wrote to it after the launched app had quit"))
+        #expect(ran.stderr.contains("nothing in it was deleted"))
+        #expect(read(f.cache.appendingPathComponent("other-writer.json")) == "written by the other Tankard\n")
+        #expect(read(f.cache.appendingPathComponent("status.json"))?.contains("by the launch") == true)
+        #expect(try heldFolders(f).isEmpty)
+    }
+
+    /// Between runs too: a write after run 1's app is gone stops the check
+    /// before run 2 (whose launch would otherwise have its writes taken
+    /// for its own), and what was written is kept.
+    @Test func aWriteBetweenRunsStopsTheNextRunAndIsKept() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let original = #"{"written":"before the check"}"#
+        try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        let hook = try cleanupHook(f, at: "after-exit", """
+            [ -e "$STUB_MARK/wrote" ] && exit 0
+            : > "$STUB_MARK/wrote"
+            echo 'written by the other Tankard' > "$c/other-writer.json"
+            """)
+
+        let ran = try await launchCheck(f, testHooks: true, runs: 2, extra: hook)
+        #expect(read(f.mark.appendingPathComponent("hook")) == "after-exit\nafter-scan\n")
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: run 1/2 OK"))
+        #expect(!ran.stdout.contains("run 2/2"))
+        #expect(ran.stderr.contains("launch-check.sh: \(f.cache.path) changed while no launched app was up (another Tankard wrote to it); run 2/2 was not launched"))
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): another Tankard wrote to it"))
+        #expect(ran.stderr.contains("nothing in it was deleted"))
+        #expect(read(f.cache.appendingPathComponent("other-writer.json")) == "written by the other Tankard\n")
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+        #expect(try heldFolders(f).isEmpty)
+    }
+
+    /// 0.9.4 review (round 7): lsof exits 1 both when nothing is open and
+    /// when it failed. A listing that fails with no output (the injected
+    /// `LAUNCH_CHECK_TEST_LSOF`) is not "no holders": the folder goes back
+    /// as it is, nothing is deleted, the check fails and keeps the copy.
+    @Test func aFailedOpenFileListingDeletesNothing() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let original = #"{"written":"before the check"}"#
+        try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        let lsof = f.directory.appendingPathComponent("lsof")
+        try writeScript("""
+            #!/bin/sh
+            echo "$*" >> "$STUB_MARK/lsof"
+            exit 1
+            """, to: lsof)
+
+        let ran = try await launchCheck(f, testHooks: true, extra: ["LAUNCH_CHECK_TEST_LSOF": lsof.path])
+        #expect(read(f.mark.appendingPathComponent("lsof"))?.contains("+D") == true)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): the files open in it could not be listed"))
+        #expect(ran.stderr.contains("nothing in it was deleted"))
+        #expect(read(f.cache.appendingPathComponent("status.json"))?.contains("by the launch") == true)
+        #expect(FileManager.default.fileExists(atPath: f.cache.appendingPathComponent("insights.json").path))
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+        #expect(try heldFolders(f).isEmpty)
+    }
+
+    /// The helper's holders on its own: a real listing of a folder nobody
+    /// holds is 0; one where this test holds a file lists this process
+    /// (2); a listing that fails without output (an injected lsof, allowed)
+    /// is 1, and the injected lsof is used only when allowed.
+    @Test func theHoldersListingMustShowItsOwnHandle() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let dir = f.directory.appendingPathComponent("held")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try "x".write(to: dir.appendingPathComponent("file"), atomically: true, encoding: .utf8)
+        let lsof = f.directory.appendingPathComponent("lsof")
+        try writeScript("""
+            #!/bin/sh
+            echo called >> "$STUB_MARK/lsof"
+            exit 1
+            """, to: lsof)
+        let helper = repoRoot.appendingPathComponent("Scripts/launch-check-helper.pl").path
+        let base = ["PATH": "/usr/bin:/bin:/usr/sbin", "HOME": f.home.path, "STUB_MARK": f.mark.path, "LAUNCH_CHECK_TEST_LSOF": lsof.path]
+
+        let free = try await runTool("/usr/bin/perl", [helper, "holders", dir.path], environment: base)
+        #expect(free.status == 0, "\(free.stdout)\n\(free.stderr)")
+        #expect(free.stdout.isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("lsof").path))
+
+        let failed = try await runTool("/usr/bin/perl", [helper, "holders", dir.path],
+                                       environment: base.merging(["LAUNCH_CHECK_TEST_HOOKS_ALLOWED": "1"]) { $1 })
+        #expect(failed.status == 1, "\(failed.stdout)\n\(failed.stderr)")
+        #expect(failed.stdout.isEmpty)
+        #expect(failed.stderr.contains("not complete"))
+        #expect(read(f.mark.appendingPathComponent("lsof")) == "called\n")
+
+        let handle = try FileHandle(forReadingFrom: dir.appendingPathComponent("file"))
+        defer { try? handle.close() }
+        let held = try await runTool("/usr/bin/perl", [helper, "holders", dir.path], environment: base)
+        #expect(held.status == 2, "\(held.stdout)\n\(held.stderr)")
+        #expect(held.stdout.split(separator: "\n").contains { $0.hasPrefix("\(getpid()) ") && $0.hasSuffix("/file") })
+    }
+
+    /// 0.9.4 review (round 7): restoring stays on the folder that was
+    /// checked, not its name. Here, right after the set-aside folder is
+    /// emptied, the hook moves it away and puts another folder (a decoy,
+    /// with a file of its own) at its hidden name. The decoy is never
+    /// written into or moved into the cache's place; the checked folder is
+    /// refilled where it is now; the check fails and keeps the copy.
+    @Test func aSetAsideFolderReplacedBeforeItIsRefilledIsNotFollowed() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let original = #"{"written":"before the check"}"#
+        try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        let moved = f.directory.appendingPathComponent("moved-held")
+        let hook = try cleanupHook(f, at: "after-empty", """
+            h=$(ls -d "$(dirname "$c")"/.tankard-launch-check.held.* | head -1)
+            echo "$h" > "$STUB_MARK/decoy"
+            mv "$h" "\(moved.path)" && mkdir "$h" && echo decoy > "$h/status.json"
+            """)
+
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
+        #expect(read(f.mark.appendingPathComponent("hook")) == "after-exit\nafter-scan\nbefore-delete\nafter-empty\n")
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): once set aside as"))
+        #expect(ran.stderr.contains("was moved or replaced"))
+        let decoy = URL(fileURLWithPath: try #require(read(f.mark.appendingPathComponent("decoy")))
+            .trimmingCharacters(in: .whitespacesAndNewlines))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: decoy.path) == ["status.json"])
+        #expect(read(decoy.appendingPathComponent("status.json")) == "decoy\n")
+        #expect(!FileManager.default.fileExists(atPath: f.cache.path))
+        #expect(read(moved.appendingPathComponent("status.json")) == original)
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+    }
+
+    /// The same for a folder made for the check: the empty decoy at the
+    /// hidden name is not removed in its place.
+    @Test func aSetAsideMadeFolderReplacedBeforeItIsRemovedIsNotFollowed() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let moved = f.directory.appendingPathComponent("moved-held")
+        let hook = try cleanupHook(f, at: "after-empty", """
+            h=$(ls -d "$(dirname "$c")"/.tankard-launch-check.held.* | head -1)
+            echo "$h" > "$STUB_MARK/decoy"
+            mv "$h" "\(moved.path)" && mkdir "$h"
+            """)
+
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
+        #expect(read(f.mark.appendingPathComponent("hook")) == "after-exit\nafter-scan\nbefore-delete\nafter-empty\n")
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not remove the folder made for the check: once set aside as"))
+        let decoy = try #require(read(f.mark.appendingPathComponent("decoy"))).trimmingCharacters(in: .whitespacesAndNewlines)
+        var isDir: ObjCBool = false
+        #expect(FileManager.default.fileExists(atPath: decoy, isDirectory: &isDir) && isDir.boolValue)
+        #expect(!FileManager.default.fileExists(atPath: f.cache.path))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: moved.path).isEmpty)
+    }
+
+    /// And for the folder the cache folder is in: replaced (with a decoy
+    /// at the same hidden name inside) right after the emptying, so the
+    /// paths now name other folders. None of them is written into, and
+    /// nothing is put at the cache path.
+    @Test func aReplacedParentFolderIsNotFollowedWhileRestoring() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let original = #"{"written":"before the check"}"#
+        try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        let oldParent = f.directory.appendingPathComponent("old-caches")
+        let hook = try cleanupHook(f, at: "after-empty", """
+            p=$(dirname "$c")
+            h=$(ls -d "$p"/.tankard-launch-check.held.* | head -1)
+            echo "$h" > "$STUB_MARK/decoy"
+            mv "$p" "\(oldParent.path)" && mkdir "$p" && mkdir "$h" && echo decoy > "$h/status.json"
+            """)
+
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): once set aside as"))
+        let decoy = URL(fileURLWithPath: try #require(read(f.mark.appendingPathComponent("decoy")))
+            .trimmingCharacters(in: .whitespacesAndNewlines))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: decoy.path) == ["status.json"])
+        #expect(read(decoy.appendingPathComponent("status.json")) == "decoy\n")
+        #expect(!FileManager.default.fileExists(atPath: f.cache.path))
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+    }
+
+    /// A copied folder that is gone by the end is made again with the copy,
+    /// and nothing made on the way is left next to it.
+    @Test func aGoneCacheFolderIsMadeAgainFromTheCopy() async throws {
+        let f = try makeFixture(mode: "remove")
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let original = #"{"written":"before the check"}"#
+        try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+
+        let ran = try await launchCheck(f)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(try FileManager.default.contentsOfDirectory(atPath: f.cache.path) == ["status.json"])
+        #expect(read(f.cache.appendingPathComponent("status.json")) == original)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: f.cache.deletingLastPathComponent().path)
+            .filter { $0.hasPrefix(".tankard-launch-check.") }.isEmpty)
+        #expect(try f.workFolders().isEmpty)
+    }
+
+    /// 0.9.4 review (round 7): making a gone folder again never writes into
+    /// what is at that path by then: a folder that appears there just
+    /// before the copy is renamed into place is left as it is, the private
+    /// one is removed, and the check fails and keeps the copy.
+    @Test func aFolderAppearingWhileTheGoneOneIsMadeAgainIsLeftAlone() async throws {
+        let f = try makeFixture(mode: "remove")
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let original = #"{"written":"before the check"}"#
+        try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        let hook = try cleanupHook(f, at: "after-fill", """
+            mkdir "$c" && echo mine > "$c/mine.txt"
+            """)
+
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
+        #expect(read(f.mark.appendingPathComponent("hook")) == "after-exit\nafter-fill\n")
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): another folder appeared there during the cleanup"))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: f.cache.path) == ["mine.txt"])
+        #expect(read(f.cache.appendingPathComponent("mine.txt")) == "mine\n")
+        #expect(try FileManager.default.contentsOfDirectory(atPath: f.cache.deletingLastPathComponent().path)
+            .filter { $0.hasPrefix(".tankard-launch-check.") }.isEmpty)
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
     }
 
     /// 0.9.4 review (round 3): the helper makes the cache folder as one

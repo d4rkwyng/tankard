@@ -47,15 +47,45 @@
 #       down, by device:inode, so a folder renamed since the handle was
 #       opened is still matched: an open file (for reading too), a folder
 #       (an openat() base), a working directory, a mapped file. Exit 0
-#       when there is none, 2 when there are, 1 when DIR is not a folder or
-#       lsof could not be run. (lsof's own exit status says nothing here:
-#       it is 1 whenever some file in DIR is not open, so only its output
-#       is read.)
+#       when there is none, 2 when there are, 1 when DIR is not a folder,
+#       lsof could not be run, or its listing is not known to be complete.
+#       lsof's exit status can't tell: it is 1 both when nothing in DIR is
+#       open and when it failed. So this process holds DIR open itself (a
+#       canary) while lsof runs, and the listing counts only when it shows
+#       that handle; one that doesn't (lsof failed, or stopped before it got
+#       to it) is an error, never "no holders".
 #
 #   putback HELD DIR
 #       Renames HELD back to DIR with renameatx_np(RENAME_EXCL): exit 4,
 #       leaving both as they are, when anything is at DIR by then; 1 on any
 #       other failure.
+#
+#   restore HELD DIR ID [COPY]
+#       Empties the set-aside folder HELD (next to DIR), which must be the
+#       folder ID, and then, with COPY, fills it with COPY's contents
+#       (ditto) and renames it back to DIR with RENAME_EXCL; without COPY,
+#       removes it (rmdir). Everything is anchored to the folders
+#       themselves, not their names: the folder they are in is opened once
+#       and entered (fchdir), HELD is opened from there (O_NOFOLLOW) and
+#       must be ID, and the emptying and the copy run inside it (entered
+#       through that handle). Before the rename or rmdir, the name HELD (in
+#       that same folder) must still be ID, and that folder must still be
+#       the one at DIR's parent path; after the rename, DIR must be ID (if
+#       not, it goes straight back). So a name or a parent folder replaced
+#       meanwhile is never written into, emptied or removed. Exit 0 when
+#       done; 4 when something is at DIR by then (HELD is left, refilled);
+#       7 when HELD or its parent is not that folder any more (from then
+#       on nothing is done, and nothing at those names is touched); 1 on
+#       any other failure.
+#
+#   recreate COPY DIR
+#       Makes DIR again, with COPY's contents, for a folder that was copied
+#       and then went away: a private folder next to it is made, entered
+#       through its handle and filled (ditto), then renamed to DIR with
+#       RENAME_EXCL, so nothing that appears at DIR meanwhile is written
+#       into. Exit 0 when done, 4 when something is at DIR by then (the
+#       private folder is removed again), 7 when DIR's parent was replaced
+#       meanwhile, 1 otherwise.
 #
 #   supervise RESULT STOPFILE SECONDS LOG -- COMMAND...
 #       Launches COMMAND (stdout and stderr to LOG) as this process's child,
@@ -77,23 +107,30 @@
 #
 # For tests only: LAUNCH_CHECK_TEST_PS is run in place of /bin/ps (so a
 # test can list a process as a Tankard whose environment can't be read,
-# whatever this Mac's ps shows), but only when LAUNCH_CHECK_TEST_HOOKS_ALLOWED
-# is 1, which launch-check.sh sets for this call alone and only when run
-# with --test-hooks (release.sh never passes it; without it launch-check
-# drops both variables first). Otherwise it is ignored and /bin/ps is used.
+# whatever this Mac's ps shows), LAUNCH_CHECK_TEST_LSOF in place of
+# /usr/sbin/lsof (so a test can have the listing fail), and
+# LAUNCH_CHECK_TEST_CLEANUP_HOOK is run by restore with `after-empty` right
+# after HELD is emptied (inside it), and by recreate with `after-fill`
+# right before its rename, but only when
+# LAUNCH_CHECK_TEST_HOOKS_ALLOWED is 1, which launch-check.sh sets for its
+# helper calls only when run with --test-hooks (release.sh never passes
+# it; without it launch-check drops all of them first). Otherwise they are
+# ignored and /bin/ps and /usr/sbin/lsof are used.
 use strict;
 use warnings;
 use Fcntl qw(O_RDONLY O_DIRECTORY O_NOFOLLOW);
 use POSIX qw(WNOHANG WIFEXITED WEXITSTATUS WIFSIGNALED WTERMSIG _exit);
 use Time::HiRes qw(sleep time);
-use File::Basename qw(dirname);
+use File::Basename qw(dirname basename);
 use Cwd qw(abs_path);
 
 # Set before any command runs.
-my $PS = '/bin/ps';
-$PS = $ENV{LAUNCH_CHECK_TEST_PS}
-    if ($ENV{LAUNCH_CHECK_TEST_HOOKS_ALLOWED} // '') eq '1'
-    && defined $ENV{LAUNCH_CHECK_TEST_PS} && $ENV{LAUNCH_CHECK_TEST_PS} ne '';
+my $HOOKS = ($ENV{LAUNCH_CHECK_TEST_HOOKS_ALLOWED} // '') eq '1';
+sub test_value { my $v = $HOOKS ? $ENV{$_[0]} : undef; return defined $v && $v ne '' ? $v : undef }
+my $PS = test_value('LAUNCH_CHECK_TEST_PS') // '/bin/ps';
+my $LSOF = test_value('LAUNCH_CHECK_TEST_LSOF') // '/usr/sbin/lsof';
+my $CLEANUP_HOOK = test_value('LAUNCH_CHECK_TEST_CLEANUP_HOOK');
+delete @ENV{grep { /^LAUNCH_CHECK_TEST_/ } keys %ENV};
 
 my $cmd = shift @ARGV // '';
 if ($cmd eq 'running') { running(@ARGV) }
@@ -102,6 +139,8 @@ elsif ($cmd eq 'manifest') { exit manifest(@ARGV) }
 elsif ($cmd eq 'detach') { exit detach(@ARGV) }
 elsif ($cmd eq 'holders') { exit holders(@ARGV) }
 elsif ($cmd eq 'putback') { exit putback(@ARGV) }
+elsif ($cmd eq 'restore') { exit restore(@ARGV) }
+elsif ($cmd eq 'recreate') { exit recreate(@ARGV) }
 elsif ($cmd eq 'supervise') { exit supervise(@ARGV) }
 else { die "launch-check-helper.pl: unknown command '$cmd'\n" }
 
@@ -263,22 +302,35 @@ sub holders {
     my ($dir) = @_;
     my @st = stat($dir);
     unless (@st && -d _) { print STDERR "launch-check-helper.pl: $dir is not a folder\n"; return 1 }
-    my $lsof = open(my $out, '-|', '/usr/sbin/lsof', '-nP', '-w', '-F', 'pfn', '+D', $dir);
+    # The canary: a handle of our own on DIR, which a complete listing shows.
+    my $canary;
+    unless (sysopen($canary, $dir, O_RDONLY | O_DIRECTORY)) { print STDERR "launch-check-helper.pl: could not open $dir: $!\n"; return 1 }
+    my @cst = stat($canary);
+    unless (@cst && "$cst[0]:$cst[1]" eq "$st[0]:$st[1]") { print STDERR "launch-check-helper.pl: $dir changed as it was opened\n"; return 1 }
+    my $canary_fd = fileno($canary);
+    my $lsof = open(my $out, '-|', $LSOF, '-nP', '-w', '-F', 'pfn', '+D', $dir);
     unless ($lsof) { print STDERR "launch-check-helper.pl: lsof: $!\n"; return 1 }
     my ($pid, $fd, @found);
+    my $seen = 0;
     while (my $line = <$out>) {
         chomp $line;
         my ($tag, $value) = (substr($line, 0, 1), substr($line, 1));
         if ($tag eq 'p') { $pid = $value; $fd = undef }
         elsif ($tag eq 'f') { $fd = $value }
-        elsif ($tag eq 'n' && defined $pid && $pid != $lsof) { push @found, "$pid " . ($fd // '?') . " $value" }
+        elsif ($tag eq 'n' && defined $pid && $pid != $lsof) {
+            if ($pid == $$ && defined $fd && $fd eq $canary_fd) { $seen = 1; next }
+            push @found, "$pid " . ($fd // '?') . " $value";
+        }
     }
     close $out;
+    close $canary;
     # 0 or 1 (see above); anything else (not run, killed) tells nothing.
     my $rc = $? & 127 ? 255 : $? >> 8;
     if ($rc > 1) { print STDERR "launch-check-helper.pl: lsof failed ($rc)\n"; return 1 }
     print "$_\n" for @found;
-    return @found ? 2 : 0;
+    return 2 if @found;
+    unless ($seen) { print STDERR "launch-check-helper.pl: lsof did not list this process's own handle on $dir, so its listing is not complete\n"; return 1 }
+    return 0;
 }
 
 sub putback {
@@ -287,6 +339,114 @@ sub putback {
     return 4 if $!{EEXIST};
     print STDERR "launch-check-helper.pl: could not rename $held to $dir: $!\n";
     return 1;
+}
+
+# The device:inode of what NAME (relative to the working folder) is,
+# without following a link; '' when there is nothing.
+sub id_at { my @st = lstat($_[0]); return @st ? "$st[0]:$st[1]" : '' }
+
+# Empties the working folder (already entered through its handle).
+sub empty_here {
+    opendir(my $list, '.') or return 0;
+    my @in = grep { $_ ne '.' && $_ ne '..' } readdir $list;
+    closedir $list;
+    for my $name (@in) { system('/bin/rm', '-rf', '--', "./$name") == 0 or return 0 }
+    opendir($list, '.') or return 0;
+    @in = grep { $_ ne '.' && $_ ne '..' } readdir $list;
+    closedir $list;
+    return !@in;
+}
+
+sub restore {
+    my ($held, $dir, $id, $copy) = @_;
+    my $fail = sub { print STDERR "launch-check-helper.pl: $_[1]\n"; return $_[0] };
+    return $fail->(1, 'restore: bad arguments') unless defined $id;
+    my $parent = dirname($dir);
+    return $fail->(1, "$held is not next to $dir") unless dirname($held) eq $parent;
+    my ($held_name, $dir_name) = (basename($held), basename($dir));
+    my $p;
+    sysopen($p, $parent, O_RDONLY | O_DIRECTORY) or return $fail->(7, "could not open $parent: $!");
+    my @pst = stat($p);
+    my $parent_id = "$pst[0]:$pst[1]";
+    chdir($p) or return $fail->(7, "could not enter $parent: $!");
+    my $h;
+    sysopen($h, $held_name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW) or return $fail->(7, "$held is not a folder any more: $!");
+    my @hst = stat($h);
+    return $fail->(7, "$held is not the folder $id any more") unless @hst && "$hst[0]:$hst[1]" eq $id;
+    chdir($h) or return $fail->(1, "could not enter $held: $!");
+    my @here = stat('.');
+    return $fail->(7, "$held is not the folder $id any more") unless @here && "$here[0]:$here[1]" eq $id;
+    empty_here() or return $fail->(1, "could not empty $held");
+    system($CLEANUP_HOOK, 'after-empty') if defined $CLEANUP_HOOK;
+    if (defined $copy) {
+        system('/usr/bin/ditto', "$copy/", './') == 0 or return $fail->(1, "could not copy $copy back into $held");
+    }
+    # Back in the folder they are in; it must still be DIR's parent, and
+    # HELD in it must still be the folder emptied.
+    chdir($p) or return $fail->(1, "could not enter $parent: $!");
+    my @now = stat($parent);
+    return $fail->(7, "$parent is not the folder it was any more") unless @now && "$now[0]:$now[1]" eq $parent_id;
+    return $fail->(7, "$held is not the folder $id any more") unless id_at($held_name) eq $id;
+    unless (defined $copy) {
+        rmdir($held_name) or return $fail->(1, "could not remove $held: $!");
+        return 0;
+    }
+    unless (rename_excl($held_name, $dir_name)) {
+        return 4 if $!{EEXIST};
+        return $fail->(1, "could not rename $held to $dir: $!");
+    }
+    return 0 if id_at($dir_name) eq $id;
+    # Not the folder emptied: it goes straight back, untouched.
+    return $fail->(7, "$held changed as it was put back; it was moved back") if rename_excl($dir_name, $held_name);
+    return $fail->(7, "$held changed as it was put back, and is now at $dir");
+}
+
+sub recreate {
+    my ($copy, $dir) = @_;
+    my $fail = sub { print STDERR "launch-check-helper.pl: $_[1]\n"; return $_[0] };
+    return $fail->(1, 'recreate: bad arguments') unless defined $dir;
+    my $parent = dirname($dir);
+    my $dir_name = basename($dir);
+    my @cst = stat($copy);
+    return $fail->(1, "$copy is not a folder") unless @cst && -d _;
+    my $p;
+    sysopen($p, $parent, O_RDONLY | O_DIRECTORY) or return $fail->(7, "could not open $parent: $!");
+    my @pst = stat($p);
+    my $parent_id = "$pst[0]:$pst[1]";
+    chdir($p) or return $fail->(7, "could not enter $parent: $!");
+    my $tmp;
+    for (1 .. 20) {
+        my $try = sprintf('.tankard-launch-check.new.%d.%06d', $$, int(rand(1_000_000)));
+        if (mkdir($try, 0700)) { $tmp = $try; last }
+        return $fail->(1, "could not make a folder in $parent: $!") unless $!{EEXIST};
+    }
+    return $fail->(1, "could not make a folder in $parent") unless defined $tmp;
+    my $t;
+    sysopen($t, $tmp, O_RDONLY | O_DIRECTORY | O_NOFOLLOW) or return $fail->(1, "could not open $parent/$tmp: $!");
+    my @tst = stat($t);
+    return $fail->(1, "$parent/$tmp is not this user's folder") unless @tst && -d _ && $tst[4] == $<;
+    my $id = "$tst[0]:$tst[1]";
+    # Removes the private folder again (only it: by its handle, then by
+    # its name only while that is still it).
+    my $drop = sub {
+        chdir($t) && empty_here() && chdir($p) && id_at($tmp) eq $id && rmdir($tmp);
+        return $_[0];
+    };
+    chdir($t) or return $drop->($fail->(1, "could not enter $parent/$tmp: $!"));
+    system('/usr/bin/ditto', "$copy/", './') == 0 or return $drop->($fail->(1, "could not copy $copy into $parent/$tmp"));
+    chmod($cst[2] & 07777, $t) or return $drop->($fail->(1, "could not set the mode of $parent/$tmp: $!"));
+    chdir($p) or return $fail->(1, "could not enter $parent: $!");
+    system($CLEANUP_HOOK, 'after-fill') if defined $CLEANUP_HOOK;
+    my @now = stat($parent);
+    return $drop->($fail->(7, "$parent is not the folder it was any more")) unless @now && "$now[0]:$now[1]" eq $parent_id;
+    return $fail->(1, "$parent/$tmp is not the folder made any more") unless id_at($tmp) eq $id;
+    unless (rename_excl($tmp, $dir_name)) {
+        return $drop->(4) if $!{EEXIST};
+        return $drop->($fail->(1, "could not rename $parent/$tmp to $dir: $!"));
+    }
+    return 0 if id_at($dir_name) eq $id;
+    return $fail->(1, "$dir changed as it was made; it was moved back to $parent/$tmp") if rename_excl($dir_name, $tmp);
+    return $fail->(1, "$dir changed as it was made");
 }
 
 sub rc_of {
