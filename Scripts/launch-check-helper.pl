@@ -49,15 +49,26 @@
 #       (an openat() base), a working directory, a mapped file. Exit 0
 #       when there is none, 2 when there are, 1 when DIR is not a folder,
 #       lsof could not be run, or its listing is not known to be complete.
-#       lsof's exit status can't tell: it is 1 both when nothing in DIR is
-#       open and when it failed. So this process holds DIR open itself (a
-#       canary) while lsof runs, and the listing counts only when it shows
-#       that handle; one that doesn't (lsof failed, or stopped before it got
-#       to it) is an error, never "no holders".
+#       A listing counts as complete only when lsof exits 0 and it shows
+#       a handle this process holds on DIR itself (a canary, open while
+#       lsof runs). lsof's status 1 is both "nothing matched" and "failed",
+#       and a listing can show the canary and then fail, so any non-zero
+#       status is an error (exit 1), never "no holders", even when the
+#       canary was listed and no other holder was (the canary always
+#       matches, so a good listing exits 0). A listing without the canary
+#       (lsof stopped before it got to it) is an error too.
 #
-#   putback HELD DIR
-#       Renames HELD back to DIR with renameatx_np(RENAME_EXCL): exit 4,
-#       leaving both as they are, when anything is at DIR by then; 1 on any
+#   putback HELD DIR ID
+#       Renames the set-aside folder HELD (next to DIR), which must be the
+#       folder ID, back to DIR, untouched, anchored as restore is: the
+#       folder they are in is opened once and entered (fchdir), HELD is
+#       opened from there (O_NOFOLLOW) and must be ID, that folder must
+#       still be the one at DIR's parent path and the name HELD in it must
+#       still be ID; then it is renamed to DIR with renameatx_np
+#       (RENAME_EXCL), and DIR must then be ID (if not, it goes straight
+#       back). Exit 0 when done; 4, leaving both as they are, when anything
+#       is at DIR by then; 7 when HELD or its parent is not that folder any
+#       more (nothing at those names, or at DIR, is touched); 1 on any
 #       other failure.
 #
 #   restore HELD DIR ID [COPY]
@@ -324,21 +335,44 @@ sub holders {
     }
     close $out;
     close $canary;
-    # 0 or 1 (see above); anything else (not run, killed) tells nothing.
+    # Only 0 is a complete listing (see above): 1 may be a failure, even
+    # after the canary was listed; anything else (not run, killed) tells
+    # nothing. Holders it did list are holders either way.
     my $rc = $? & 127 ? 255 : $? >> 8;
-    if ($rc > 1) { print STDERR "launch-check-helper.pl: lsof failed ($rc)\n"; return 1 }
     print "$_\n" for @found;
     return 2 if @found;
+    if ($rc != 0) { print STDERR "launch-check-helper.pl: lsof failed ($rc), so its listing of $dir is not complete\n"; return 1 }
     unless ($seen) { print STDERR "launch-check-helper.pl: lsof did not list this process's own handle on $dir, so its listing is not complete\n"; return 1 }
     return 0;
 }
 
 sub putback {
-    my ($held, $dir) = @_;
-    return 0 if rename_excl($held, $dir);
-    return 4 if $!{EEXIST};
-    print STDERR "launch-check-helper.pl: could not rename $held to $dir: $!\n";
-    return 1;
+    my ($held, $dir, $id) = @_;
+    my $fail = sub { print STDERR "launch-check-helper.pl: $_[1]\n"; return $_[0] };
+    return $fail->(1, 'putback: bad arguments') unless defined $id;
+    my $parent = dirname($dir);
+    return $fail->(1, "$held is not next to $dir") unless dirname($held) eq $parent;
+    my ($held_name, $dir_name) = (basename($held), basename($dir));
+    my $p;
+    sysopen($p, $parent, O_RDONLY | O_DIRECTORY) or return $fail->(7, "could not open $parent: $!");
+    my @pst = stat($p);
+    my $parent_id = "$pst[0]:$pst[1]";
+    chdir($p) or return $fail->(7, "could not enter $parent: $!");
+    my $h;
+    sysopen($h, $held_name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW) or return $fail->(7, "$held is not a folder any more: $!");
+    my @hst = stat($h);
+    return $fail->(7, "$held is not the folder $id any more") unless @hst && "$hst[0]:$hst[1]" eq $id;
+    my @now = stat($parent);
+    return $fail->(7, "$parent is not the folder it was any more") unless @now && "$now[0]:$now[1]" eq $parent_id;
+    return $fail->(7, "$held is not the folder $id any more") unless id_at($held_name) eq $id;
+    unless (rename_excl($held_name, $dir_name)) {
+        return 4 if $!{EEXIST};
+        return $fail->(1, "could not rename $held to $dir: $!");
+    }
+    return 0 if id_at($dir_name) eq $id;
+    # Not the folder set aside: it goes straight back, untouched.
+    return $fail->(7, "$held changed as it was put back; it was moved back") if rename_excl($dir_name, $held_name);
+    return $fail->(7, "$held changed as it was put back, and is now at $dir");
 }
 
 # The device:inode of what NAME (relative to the working folder) is,
