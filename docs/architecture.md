@@ -1245,6 +1245,13 @@ one (same device and inode, not a link); anything else in its place is left alon
 check fails. Every build of Tankard shares that folder, so any other running Tankard
 (any `…/Contents/MacOS/Tankard` with this cache) stops the check before the copy and
 before each launch, and one that started meanwhile leaves the folder untouched at the end.
+When the cleanup can't finish, its message says only what a lookup made for that message
+found: every lookup is one of found (device:inode), absent (ENOENT/ENOTDIR) or unknown
+(any other error, kept), a path is named as where a folder is only when a lookup of that
+path found it, what was seen only through the open handle of the folder it was in is said
+as "NAME in the folder that was PARENT", and the message ends with those lookups
+(`[facts: …]`). An unknown lookup is never taken for "gone" (nothing is made again or
+removed on it), and the message then says to look before deleting anything.
 Each launch is supervised by the helper (Perl), which alone sends the Quit and any
 SIGTERM/SIGKILL, and reaps the app only once it will send it nothing more: until then the
 app's pid stays reserved (a zombie if it has exited), so a reused pid is never signalled.
