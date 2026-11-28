@@ -429,7 +429,7 @@ struct V094LaunchCheckCacheTests {
         /// Where `retarget` points the cache link.
         var other: URL { directory.appendingPathComponent("other/net.mindtricks.tankard") }
         var reports: URL { home.appendingPathComponent("Library/Logs/DiagnosticReports") }
-        /// Another build's executable (a link to /bin/sleep), which
+        /// Another build's executable (a test puts it there), which
         /// `start-other` starts.
         var otherTankard: URL { directory.appendingPathComponent("Other.app/Contents/MacOS/Tankard") }
         var environment: [String: String] {
@@ -712,21 +712,41 @@ struct V094LaunchCheckCacheTests {
 
     private func alive(_ pid: Int32) -> Bool { kill(pid, 0) == 0 }
 
-    /// SIGKILL `pid` only when `ps` still shows it as `path`. A pid that
-    /// has already exited, or been reused by something else, is left alone.
-    private func killIfStill(pid: Int32, path: String) {
-        let ps = Process()
-        ps.executableURL = URL(fileURLWithPath: "/bin/ps")
-        ps.arguments = ["-p", String(pid), "-o", "comm="]
-        let out = Pipe()
-        ps.standardOutput = out
-        ps.standardError = Pipe()
-        do { try ps.run() } catch { return }
-        ps.waitUntilExit()
-        let comm = String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8)?
-            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        guard comm == path else { return }
-        kill(pid, SIGKILL)
+    /// A sleeper of our own, built into `directory`, for another Tankard
+    /// that a shell (the stub app, a hook) starts and the test never
+    /// signals (round 9: `ps` and then SIGKILL could reach a reused pid).
+    /// It sleeps up to argv[1] seconds in 0.1s pieces and exits by itself,
+    /// 0, as soon as `$STUB_MARK/stop-other` exists or the mark folder is
+    /// gone (the test's folder removed). `stopOthers` makes that file.
+    private func buildStoppableSleeper(in directory: URL) async throws -> URL {
+        let source = directory.appendingPathComponent("stoppable.c")
+        let binary = directory.appendingPathComponent("stoppable-\(UUID().uuidString)")
+        try """
+            #include <stdio.h>
+            #include <stdlib.h>
+            #include <unistd.h>
+            int main(int c, char **v) {
+                const char *mark = getenv("STUB_MARK");
+                if (!mark) return 2;
+                char stop[4096]; snprintf(stop, sizeof stop, "%s/stop-other", mark);
+                int tenths = (c > 1 ? atoi(v[1]) : 60) * 10;
+                for (int i = 0; i < tenths; i++) {
+                    if (access(stop, F_OK) == 0 || access(mark, F_OK) != 0) return 0;
+                    usleep(100000);
+                }
+                return 0;
+            }
+            """.write(to: source, atomically: true, encoding: .utf8)
+        var environment = ["PATH": "/usr/bin:/bin"]
+        environment["DEVELOPER_DIR"] = ProcessInfo.processInfo.environment["DEVELOPER_DIR"]
+        let ran = try await runTool("/usr/bin/cc", ["-o", binary.path, source.path], environment: environment, timeout: 120)
+        try #require(ran.status == 0, "cc: \(ran.stderr)")
+        return binary
+    }
+
+    /// Tells every stoppable sleeper of this fixture to exit (no signal).
+    private func stopOthers(_ f: Fixture) {
+        try? Data().write(to: f.mark.appendingPathComponent("stop-other"))
     }
 
     @Test func anExistingCacheIsPutBackAsItWas() async throws {
@@ -1063,14 +1083,16 @@ struct V094LaunchCheckCacheTests {
         let f = try makeFixture(mode: "start-other")
         defer { try? FileManager.default.removeItem(at: f.directory) }
         try FileManager.default.createDirectory(at: f.otherTankard.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try FileManager.default.createSymbolicLink(at: f.otherTankard, withDestinationURL: URL(fileURLWithPath: "/bin/sleep"))
+        // A copy of a sleeper that exits on its own once told (stopOthers),
+        // so the test never signals a pid it does not own.
+        try FileManager.default.copyItem(at: try await buildStoppableSleeper(in: f.directory), to: f.otherTankard)
+        defer { stopOthers(f) }
         try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
         let original = #"{"written":"before the check"}"#
         try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
 
         let ran = try await launchCheck(f)
         let otherPid = Int32(read(f.mark.appendingPathComponent("otherpid"))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "")
-        defer { if let otherPid { killIfStill(pid: otherPid, path: f.otherTankard.path) } }
         #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
         #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
         #expect(ran.stderr.contains("did not put back \(f.cache.path): another Tankard is running"))
@@ -1092,10 +1114,12 @@ struct V094LaunchCheckCacheTests {
     @Test func aTankardStartedAfterTheLastLookKeepsItsWritesAndTheCopy() async throws {
         let f = try makeFixture()
         defer { try? FileManager.default.removeItem(at: f.directory) }
-        let sleeper = try await buildSleeper(in: f.directory)
+        let sleeper = try await buildStoppableSleeper(in: f.directory)
         try FileManager.default.createDirectory(at: f.otherTankard.deletingLastPathComponent(), withIntermediateDirectories: true)
-        // A copy, not a link, so `ps` shows the Tankard path.
+        // A copy, not a link, so `ps` shows the Tankard path; it exits on
+        // its own once told (stopOthers), so the test signals no pid.
         try FileManager.default.copyItem(at: sleeper, to: f.otherTankard)
+        defer { stopOthers(f) }
         try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
         let original = #"{"written":"before the check"}"#
         try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
@@ -1111,7 +1135,6 @@ struct V094LaunchCheckCacheTests {
 
         let ran = try await launchCheck(f, testHooks: true, extra: hook)
         let otherPid = Int32(read(f.mark.appendingPathComponent("otherpid"))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "")
-        defer { if let otherPid { killIfStill(pid: otherPid, path: f.otherTankard.path) } }
         #expect(read(f.mark.appendingPathComponent("hook"))?.hasPrefix("after-exit\nafter-scan\n") == true)
         #expect(otherPid != nil)
         #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
@@ -1263,6 +1286,10 @@ struct V094LaunchCheckCacheTests {
             """)
         extra["LAUNCH_CHECK_TEST_PS"] = ps.path
         extra["LAUNCH_CHECK_TEST_HOOKS_ALLOWED"] = "1"
+        // Round 9: the helper's own hook too (it would empty the folder).
+        extra.merge(try helperHook(f, """
+            *) rm -rf "$2"/* ;;
+            """)) { $1 }
         extra["STUB_FAKE_PID"] = String(other.processIdentifier)
         extra["STUB_FAKE_COMM"] = f.otherTankard.path
 
@@ -1271,6 +1298,7 @@ struct V094LaunchCheckCacheTests {
         #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
         #expect(!FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("ps").path))
         #expect(!FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("hook").path))
+        #expect(helperHookCalls(f) == nil)
         #expect(try FileManager.default.contentsOfDirectory(atPath: f.cache.path) == ["status.json"])
         #expect(read(f.cache.appendingPathComponent("status.json")) == original)
         #expect(try heldFolders(f).isEmpty)
@@ -1631,6 +1659,433 @@ struct V094LaunchCheckCacheTests {
         #expect(FileManager.default.fileExists(atPath: moved.appendingPathComponent("insights.json").path))
         let copy = try #require(keptCopy(ran.stderr))
         #expect(read(copy.appendingPathComponent("status.json")) == original)
+    }
+
+    // MARK: 0.9.4 review (round 9): the windows inside the helper
+
+    /// The helper's own hook (`LAUNCH_CHECK_TEST_HELPER_HOOK`, honoured
+    /// only when allowed, as the others): the helper runs it with a phase
+    /// and paths at fixed points: `holders-after-canary DIR` (the canary
+    /// open and checked, before the walk), `holders-before-descend PATH`
+    /// (a folder in DIR read with lstat, before it is opened),
+    /// `holders-after-walk DIR`, and `putback-before-rename HELD DIR` /
+    /// `putback-after-rename HELD DIR` (and `restore-…` the same) right
+    /// before and after the rename into DIR's place. Each call is recorded
+    /// in the mark folder's `helper-hook`; `cases` are shell `case` arms
+    /// on `$1`.
+    private func helperHook(_ f: Fixture, _ cases: String) throws -> [String: String] {
+        let hook = f.directory.appendingPathComponent("helper-hook")
+        try writeScript("""
+            #!/bin/sh
+            echo "$1" >> "$STUB_MARK/helper-hook"
+            case "$1" in
+            \(cases)
+            esac
+            exit 0
+            """, to: hook)
+        return ["LAUNCH_CHECK_TEST_HELPER_HOOK": hook.path]
+    }
+
+    private func helperHookCalls(_ f: Fixture) -> String? { read(f.mark.appendingPathComponent("helper-hook")) }
+
+    /// An lsof that prints nothing and fails: holders is 1, so the folder
+    /// goes back early (putback).
+    private func failingLsof(_ f: Fixture) throws -> URL {
+        let lsof = f.directory.appendingPathComponent("lsof-fail")
+        try writeScript("#!/bin/sh\nexit 1\n", to: lsof)
+        return lsof
+    }
+
+    private func names(_ url: URL) -> [String]? { try? FileManager.default.contentsOfDirectory(atPath: url.path).sorted() }
+
+    /// Hidden folders the helper moved a decoy to, off the cache path.
+    private func decoyFolders(_ f: Fixture) -> [URL] {
+        let caches = f.cache.deletingLastPathComponent()
+        return (names(caches) ?? []).filter { $0.hasPrefix(".tankard-launch-check.decoy.") }.map { caches.appendingPathComponent($0) }
+    }
+
+    /// Exactly between putback's identity check and its rename, the hook
+    /// moves the set-aside folder away and puts a decoy (with a file of
+    /// its own) at its hidden name, so the rename takes the decoy. The
+    /// decoy must not stay at the cache path: it goes back to the hidden
+    /// name. The checked folder survives where it was moved, with what is
+    /// in it, and the message says where each one is. Nothing is deleted,
+    /// and the check fails.
+    @Test func aDecoySwappedInRightBeforeThePutbackRenameIsTakenOffTheCachePath() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let original = #"{"written":"before the check"}"#
+        try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        let moved = f.directory.appendingPathComponent("moved-held")
+        var extra = try helperHook(f, """
+            putback-before-rename) echo "$2" > "$STUB_MARK/decoy"; mv "$2" "\(moved.path)" && mkdir "$2" && echo decoy > "$2/status.json" ;;
+            """)
+        extra["LAUNCH_CHECK_TEST_LSOF"] = try failingLsof(f).path
+
+        let ran = try await launchCheck(f, testHooks: true, extra: extra)
+        #expect(helperHookCalls(f) == "holders-after-canary\nholders-after-walk\nputback-before-rename\nputback-after-rename\n")
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): the files open in it could not be listed"))
+        #expect(ran.stderr.contains("was moved or replaced"))
+        #expect(ran.stderr.contains("nothing in it was deleted"))
+        let decoy = URL(fileURLWithPath: try #require(read(f.mark.appendingPathComponent("decoy")))
+            .trimmingCharacters(in: .whitespacesAndNewlines))
+        // Nothing is left at the cache path; the decoy is back at the
+        // hidden name, untouched.
+        #expect(!FileManager.default.fileExists(atPath: f.cache.path))
+        #expect(names(decoy) == ["status.json"])
+        #expect(read(decoy.appendingPathComponent("status.json")) == "decoy\n")
+        // The checked folder, with what the launch wrote, where it was moved.
+        #expect(read(moved.appendingPathComponent("status.json"))?.contains("by the launch") == true)
+        #expect(FileManager.default.fileExists(atPath: moved.appendingPathComponent("insights.json").path))
+        // The message says where each one is now.
+        #expect(ran.stderr.contains("the checked folder is at ") && ran.stderr.contains("/moved-held"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("not the checked one) is at \(decoy.path)"), "\(ran.stderr)")
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+    }
+
+    /// The same, and right after the rename the hidden name is taken again
+    /// (a blocker), so the decoy can't go back there. It is still taken
+    /// off the cache path (to a new hidden name), nothing is deleted (the
+    /// blocker, the decoy, the checked folder), and the message says where
+    /// each one is.
+    @Test func aDecoyWhoseHiddenNameIsRetakenIsStillTakenOffTheCachePath() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let original = #"{"written":"before the check"}"#
+        try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        let moved = f.directory.appendingPathComponent("moved-held")
+        var extra = try helperHook(f, """
+            putback-before-rename) echo "$2" > "$STUB_MARK/decoy"; mv "$2" "\(moved.path)" && mkdir "$2" && echo decoy > "$2/status.json" ;;
+            putback-after-rename) mkdir "$2" && echo blocker > "$2/blocker" ;;
+            """)
+        extra["LAUNCH_CHECK_TEST_LSOF"] = try failingLsof(f).path
+
+        let ran = try await launchCheck(f, testHooks: true, extra: extra)
+        #expect(helperHookCalls(f) == "holders-after-canary\nholders-after-walk\nputback-before-rename\nputback-after-rename\n")
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not put back \(f.cache.path)"))
+        #expect(ran.stderr.contains("nothing in it was deleted"))
+        #expect(!FileManager.default.fileExists(atPath: f.cache.path))
+        let held = URL(fileURLWithPath: try #require(read(f.mark.appendingPathComponent("decoy")))
+            .trimmingCharacters(in: .whitespacesAndNewlines))
+        #expect(names(held) == ["blocker"])
+        let decoys = decoyFolders(f)
+        #expect(decoys.count == 1, "\(names(f.cache.deletingLastPathComponent()) ?? [])")
+        if let decoy = decoys.first {
+            #expect(names(decoy) == ["status.json"])
+            #expect(read(decoy.appendingPathComponent("status.json")) == "decoy\n")
+            // (The helper names it by the physical path, /private/var/….)
+            #expect(ran.stderr.contains("not the checked one) is at ") && ran.stderr.contains("/\(decoy.lastPathComponent)"), "\(ran.stderr)")
+        }
+        #expect(read(moved.appendingPathComponent("status.json"))?.contains("by the launch") == true)
+        #expect(ran.stderr.contains("the checked folder is at ") && ran.stderr.contains("/moved-held"), "\(ran.stderr)")
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+    }
+
+    /// And when nothing can be renamed any more (the hook makes the folder
+    /// they are in read-only right after the rename), the decoy can't be
+    /// taken off the cache path: a code of its own, and the message says
+    /// so (what is at the cache path is not the checked folder) and where
+    /// the checked folder is. Nothing is deleted.
+    @Test func aDecoyThatCannotBeTakenOffTheCachePathIsReportedAsSuch() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let caches = f.cache.deletingLastPathComponent()
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: caches.path) }
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let original = #"{"written":"before the check"}"#
+        try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        let moved = f.directory.appendingPathComponent("moved-held")
+        var extra = try helperHook(f, """
+            putback-before-rename) echo "$2" > "$STUB_MARK/decoy"; mv "$2" "\(moved.path)" && mkdir "$2" && echo decoy > "$2/status.json" ;;
+            putback-after-rename) chmod 555 "$(dirname "$2")" ;;
+            """)
+        extra["LAUNCH_CHECK_TEST_LSOF"] = try failingLsof(f).path
+
+        let ran = try await launchCheck(f, testHooks: true, extra: extra)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: caches.path)
+        #expect(helperHookCalls(f) == "holders-after-canary\nholders-after-walk\nputback-before-rename\nputback-after-rename\n")
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not put back \(f.cache.path)"))
+        #expect(ran.stderr.contains("what is at \(f.cache.path) now is not the checked folder"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("the checked folder is at ") && ran.stderr.contains("/moved-held"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("nothing in it was deleted"))
+        // As said: the decoy is at the cache path, the checked folder intact.
+        #expect(read(f.cache.appendingPathComponent("status.json")) == "decoy\n")
+        #expect(read(moved.appendingPathComponent("status.json"))?.contains("by the launch") == true)
+        #expect(FileManager.default.fileExists(atPath: moved.appendingPathComponent("insights.json").path))
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+    }
+
+    /// restore's own rename back into place, the same window: the hook
+    /// swaps a decoy in right before it, and takes the hidden name again
+    /// right after. The decoy is taken off the cache path, the refilled
+    /// checked folder survives where it was moved, and the check fails.
+    @Test func aDecoySwappedInRightBeforeTheRestoreRenameIsTakenOffTheCachePath() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let original = #"{"written":"before the check"}"#
+        try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        let moved = f.directory.appendingPathComponent("moved-held")
+        let extra = try helperHook(f, """
+            restore-before-rename) echo "$2" > "$STUB_MARK/decoy"; mv "$2" "\(moved.path)" && mkdir "$2" && echo decoy > "$2/status.json" ;;
+            restore-after-rename) mkdir "$2" && echo blocker > "$2/blocker" ;;
+            """)
+
+        let ran = try await launchCheck(f, testHooks: true, extra: extra)
+        #expect(helperHookCalls(f) == "holders-after-canary\nholders-after-walk\nrestore-before-rename\nrestore-after-rename\n")
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): once set aside as"))
+        #expect(!FileManager.default.fileExists(atPath: f.cache.path))
+        let decoys = decoyFolders(f)
+        #expect(decoys.count == 1)
+        if let decoy = decoys.first { #expect(read(decoy.appendingPathComponent("status.json")) == "decoy\n") }
+        #expect(read(moved.appendingPathComponent("status.json")) == original)
+        #expect(ran.stderr.contains("the checked folder is at ") && ran.stderr.contains("/moved-held"), "\(ran.stderr)")
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+    }
+
+    /// holders inventories the folder its canary has open, not whatever is
+    /// at the name. Between the canary and the walk the hook moves the
+    /// folder away and puts a decoy at its name; after the walk it puts the
+    /// original back. This test process holds a file deep in the original:
+    /// it is found (2), not missed.
+    @Test func theHoldersWalkStaysOnTheCanaryFolder() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let dir = f.directory.appendingPathComponent("held")
+        try FileManager.default.createDirectory(at: dir.appendingPathComponent("sub"), withIntermediateDirectories: true)
+        try "x".write(to: dir.appendingPathComponent("sub/file"), atomically: true, encoding: .utf8)
+        let hook = try helperHook(f, """
+            holders-after-canary) mv "$2" "$2.orig" && mkdir -p "$2/sub" && echo decoy > "$2/sub/other" ;;
+            holders-after-walk) mv "$2" "$2.decoy" && mv "$2.orig" "$2" ;;
+            """)
+        let helper = repoRoot.appendingPathComponent("Scripts/launch-check-helper.pl").path
+        let env = ["PATH": "/usr/bin:/bin:/usr/sbin", "HOME": f.home.path, "STUB_MARK": f.mark.path,
+                   "LAUNCH_CHECK_TEST_HOOKS_ALLOWED": "1"].merging(hook) { $1 }
+        let handle = try FileHandle(forReadingFrom: dir.appendingPathComponent("sub/file"))
+        defer { try? handle.close() }
+
+        let ran = try await runTool("/usr/bin/perl", [helper, "holders", dir.path], environment: env)
+        #expect(helperHookCalls(f)?.hasPrefix("holders-after-canary\n") == true)
+        #expect(helperHookCalls(f)?.hasSuffix("holders-after-walk\n") == true)
+        #expect(ran.status == 2, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.split(separator: "\n").contains { $0.hasPrefix("\(getpid()) ") && $0.hasSuffix("/sub/file") }, "\(ran.stdout)")
+        #expect(read(dir.appendingPathComponent("sub/file")) == "x")
+    }
+
+    /// The decoy left at the name after the walk: the listing is not of
+    /// the folder at DIR, so holders is 1.
+    @Test func aFolderSwappedDuringTheHoldersWalkIsNotComplete() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let dir = f.directory.appendingPathComponent("held")
+        try FileManager.default.createDirectory(at: dir.appendingPathComponent("sub"), withIntermediateDirectories: true)
+        try "x".write(to: dir.appendingPathComponent("sub/file"), atomically: true, encoding: .utf8)
+        let hook = try helperHook(f, """
+            holders-after-canary) mv "$2" "$2.orig" && mkdir -p "$2/sub" && echo decoy > "$2/sub/other" ;;
+            """)
+        let helper = repoRoot.appendingPathComponent("Scripts/launch-check-helper.pl").path
+        let env = ["PATH": "/usr/bin:/bin:/usr/sbin", "HOME": f.home.path, "STUB_MARK": f.mark.path,
+                   "LAUNCH_CHECK_TEST_HOOKS_ALLOWED": "1"].merging(hook) { $1 }
+
+        let ran = try await runTool("/usr/bin/perl", [helper, "holders", dir.path], environment: env)
+        #expect(helperHookCalls(f)?.hasPrefix("holders-after-canary\n") == true)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.isEmpty)
+        #expect(ran.stderr.contains("changed while it was read"), "\(ran.stderr)")
+        #expect(read(f.directory.appendingPathComponent("held.orig/sub/file")) == "x")
+    }
+
+    /// Between directories: a folder inside is read (lstat), then, before
+    /// the walk opens it, the hook swaps a decoy in at its name. The open
+    /// folder is checked against what was read: holders is 1, and the file
+    /// this test holds in the original is not taken for unheld.
+    @Test func aFolderInsideSwappedBeforeItIsOpenedIsNotComplete() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let dir = f.directory.appendingPathComponent("held")
+        try FileManager.default.createDirectory(at: dir.appendingPathComponent("sub"), withIntermediateDirectories: true)
+        try "x".write(to: dir.appendingPathComponent("sub/file"), atomically: true, encoding: .utf8)
+        let hook = try helperHook(f, """
+            holders-before-descend) case "$2" in */sub) mv "$2" "$2.orig" && mkdir "$2" && echo decoy > "$2/other" ;; esac ;;
+            """)
+        let helper = repoRoot.appendingPathComponent("Scripts/launch-check-helper.pl").path
+        let env = ["PATH": "/usr/bin:/bin:/usr/sbin", "HOME": f.home.path, "STUB_MARK": f.mark.path,
+                   "LAUNCH_CHECK_TEST_HOOKS_ALLOWED": "1"].merging(hook) { $1 }
+        let handle = try FileHandle(forReadingFrom: dir.appendingPathComponent("sub/file"))
+        defer { try? handle.close() }
+
+        let ran = try await runTool("/usr/bin/perl", [helper, "holders", dir.path], environment: env)
+        #expect(helperHookCalls(f)?.contains("holders-before-descend\n") == true)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("changed while it was read"), "\(ran.stderr)")
+        #expect(read(dir.appendingPathComponent("sub.orig/file")) == "x")
+    }
+
+    /// End to end (Astra's case): a process of our own holds a file in a
+    /// folder inside the cache. During the walk the set-aside folder is
+    /// swapped for a decoy, and put back after it, so the name and the
+    /// contents match the record again. The holder is still found: nothing
+    /// is deleted, its file is still there, the check fails.
+    @Test func aHolderInAFolderSwappedDuringTheWalkKeepsItsFile() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let sub = f.cache.appendingPathComponent("logs")
+        try FileManager.default.createDirectory(at: sub, withIntermediateDirectories: true)
+        let original = #"{"written":"before the check"}"#
+        try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        try "early\n".write(to: sub.appendingPathComponent("late.log"), atomically: true, encoding: .utf8)
+        let inode = try FileManager.default.attributesOfItem(atPath: sub.appendingPathComponent("late.log").path)[.systemFileNumber] as? NSNumber
+        let holder = try OwnedChild.spawn(try await buildHolder(in: f.directory).path,
+                                          [sub.appendingPathComponent("late.log").path, f.mark.path])
+        defer { killNow(holder) }
+        let opened = await waitUntilTrue(within: 10) { FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("opened").path) }
+        if !opened { await stop(holder) }
+        try #require(opened, "the holder did not open late.log")
+        let hook = try helperHook(f, """
+            holders-after-canary) mv "$2" "$2.orig" && mkdir -p "$2/logs" ;;
+            holders-after-walk) rmdir "$2/logs" && rmdir "$2" && mv "$2.orig" "$2" ;;
+            """)
+
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
+        #expect(helperHookCalls(f)?.hasPrefix("holders-after-canary\n") == true)
+        #expect(helperHookCalls(f)?.contains("holders-after-walk\n") == true)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): a process (pid \(holder.processIdentifier)) has a file open in it"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("nothing in it was deleted"))
+        // The very file it holds (not a copy of it), and its late write lands.
+        #expect(try FileManager.default.attributesOfItem(atPath: sub.appendingPathComponent("late.log").path)[.systemFileNumber] as? NSNumber == inode)
+        #expect(read(f.cache.appendingPathComponent("status.json"))?.contains("by the launch") == true)
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+        #expect(try heldFolders(f).isEmpty)
+        #expect(holder.isRunning)
+        try Data().write(to: f.mark.appendingPathComponent("go"))
+        #expect(await waitUntilTrue(within: 10) { FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("written").path) })
+        #expect(read(sub.appendingPathComponent("late.log")) == "early\nlate\n")
+        await stop(holder)
+    }
+
+    /// A read error part-way through a folder's listing (injected, under
+    /// the hook guard: `LAUNCH_CHECK_TEST_READDIR_FAIL` names an entry
+    /// after which reading fails with EIO) is not the end of it: holders
+    /// and manifest are both 1. Not allowed, the variable does nothing.
+    @Test func aReadErrorPartWayThroughAListingIsNotComplete() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let dir = f.directory.appendingPathComponent("held")
+        try FileManager.default.createDirectory(at: dir.appendingPathComponent("sub"), withIntermediateDirectories: true)
+        for name in ["a", "fail-here", "z"] {
+            try "x".write(to: dir.appendingPathComponent("sub/\(name)"), atomically: true, encoding: .utf8)
+        }
+        let helper = repoRoot.appendingPathComponent("Scripts/launch-check-helper.pl").path
+        let base = ["PATH": "/usr/bin:/bin:/usr/sbin", "HOME": f.home.path, "LAUNCH_CHECK_TEST_READDIR_FAIL": "fail-here"]
+        let allowed = base.merging(["LAUNCH_CHECK_TEST_HOOKS_ALLOWED": "1"]) { $1 }
+
+        for command in ["holders", "manifest"] {
+            let failed = try await runTool("/usr/bin/perl", [helper, command, dir.path], environment: allowed)
+            #expect(failed.status == 1, "\(command): \(failed.stdout)\n\(failed.stderr)")
+            #expect(failed.stdout.isEmpty, "\(command)")
+            #expect(failed.stderr.contains("could not list \(dir.path)/sub"), "\(command): \(failed.stderr)")
+            let inert = try await runTool("/usr/bin/perl", [helper, command, dir.path], environment: base)
+            #expect(inert.status == 0, "\(command): \(inert.stdout)\n\(inert.stderr)")
+        }
+        #expect(names(dir.appendingPathComponent("sub")) == ["a", "fail-here", "z"])
+    }
+
+    /// 0.9.4 review (round 9, Sol): Perl's st_dev is signed (a device with
+    /// the high bit set is negative), lsof's D is unsigned hex. The
+    /// helper's test-only `listing-match` (honoured only when allowed)
+    /// matches an lsof -F listing on stdin against device:inode ids as the
+    /// holders walk keys them: the signed and the unsigned spelling of the
+    /// same device both match `D0xbb2100e2`, the canary on it is seen, and
+    /// a holder on it is found; another device with the same inode is not.
+    @Test func aHighBitDeviceMatchesItsLsofRecord() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let helper = repoRoot.appendingPathComponent("Scripts/launch-check-helper.pl").path
+        let listing = f.directory.appendingPathComponent("listing")
+        try """
+            p999
+            f7
+            D0xbb2100e2
+            i333
+            n/dev/canary
+            p1234
+            f3
+            D0xbb2100e2
+            i334
+            n/dev/held
+            f4
+            D0x3b2100e2
+            i334
+            n/other/device
+            """.appending("\n").write(to: listing, atomically: true, encoding: .utf8)
+        let env = ["PATH": "/usr/bin:/bin", "LAUNCH_CHECK_TEST_HOOKS_ALLOWED": "1"]
+        for (canary, held) in [("-1155464990:333", "-1155464990:334"), ("3139502306:333", "3139502306:334")] {
+            let ran = try await runTool("/bin/sh", ["-c", "exec /usr/bin/perl \"$0\" listing-match 999 7 \(canary) \(held) < \"$1\"",
+                                                    helper, listing.path], environment: env)
+            #expect(ran.status == 0, "\(canary): \(ran.stderr)")
+            #expect(ran.stdout == "1234 3 /dev/held\ncanary seen\n", "\(canary): \(ran.stdout)")
+        }
+        let refused = try await runTool("/bin/sh", ["-c", "exec /usr/bin/perl \"$0\" listing-match 999 7 1:1 < \"$1\"", helper, listing.path],
+                                        environment: ["PATH": "/usr/bin:/bin"])
+        #expect(refused.status != 0)
+        #expect(refused.stdout.isEmpty)
+    }
+
+    /// And for real, where this Mac has such a device (devfs: Perl's
+    /// st_dev of /dev/null negative): a child of ours holds /dev/null (its
+    /// stdin); the real lsof's record of it matches the id the helper
+    /// reads for /dev/null itself (`@PATH`: lstat, keyed as the walk keys).
+    /// (holders on /dev itself can't be the test: /dev/fd lists this
+    /// process's own descriptors, so /dev is never read all the way down.)
+    @Test func aHolderOnAHighBitDeviceIsFound() async throws {
+        let ranStat = try await runTool("/usr/bin/perl", ["-e", "my @s = lstat('/dev/null'); print $s[0]"], environment: ["PATH": "/usr/bin:/bin"])
+        guard ranStat.stdout.hasPrefix("-") else {
+            print("no high-bit device for /dev/null here (st_dev \(ranStat.stdout)); only the listing-match check applies")
+            return
+        }
+        let sleeper = try OwnedChild.spawn("/bin/sleep", ["30"])
+        defer { killNow(sleeper) }
+        let helper = repoRoot.appendingPathComponent("Scripts/launch-check-helper.pl").path
+        let ran = try await runTool("/bin/sh", ["-c", "/usr/sbin/lsof -nP -w -F pfDin -p \(sleeper.processIdentifier) | /usr/bin/perl \"$0\" listing-match 0 none @/dev/null",
+                                                helper], environment: ["PATH": "/usr/bin:/bin:/usr/sbin", "LAUNCH_CHECK_TEST_HOOKS_ALLOWED": "1"])
+        #expect(ran.status == 0, "\(ran.stderr)")
+        #expect(ran.stdout.split(separator: "\n").contains("\(sleeper.processIdentifier) 0 /dev/null"), "\(ran.stdout)")
+        await stop(sleeper)
+    }
+
+    /// Should-fix (round 9): a failed listing (status 1) that did list a
+    /// holder is still not complete: 1, not 2, with the holder printed.
+    @Test func aFailedListingWithAHolderIsStillNotComplete() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let dir = f.directory.appendingPathComponent("held")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try "x".write(to: dir.appendingPathComponent("file"), atomically: true, encoding: .utf8)
+        let lsof = try canaryThenFailLsof(f)
+        let helper = repoRoot.appendingPathComponent("Scripts/launch-check-helper.pl").path
+        let env = ["PATH": "/usr/bin:/bin:/usr/sbin", "HOME": f.home.path, "STUB_MARK": f.mark.path,
+                   "LAUNCH_CHECK_TEST_LSOF": lsof.path, "LAUNCH_CHECK_TEST_HOOKS_ALLOWED": "1"]
+        let handle = try FileHandle(forReadingFrom: dir.appendingPathComponent("file"))
+        defer { try? handle.close() }
+
+        let ran = try await runTool("/usr/bin/perl", [helper, "holders", dir.path], environment: env)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.split(separator: "\n").contains { $0.hasPrefix("\(getpid()) ") && $0.hasSuffix("/file") }, "\(ran.stdout)")
+        #expect(ran.stderr.contains("not complete"))
     }
 
     /// 0.9.4 review (round 7): restoring stays on the folder that was
