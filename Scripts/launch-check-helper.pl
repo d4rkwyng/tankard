@@ -48,15 +48,19 @@
 #       opened is still matched: an open file (for reading too), a folder
 #       (an openat() base), a working directory, a mapped file. Exit 0
 #       when there is none, 2 when there are, 1 when DIR is not a folder,
-#       lsof could not be run, or its listing is not known to be complete.
-#       A listing counts as complete only when lsof exits 0 and it shows
-#       a handle this process holds on DIR itself (a canary, open while
-#       lsof runs). lsof's status 1 is both "nothing matched" and "failed",
-#       and a listing can show the canary and then fail, so any non-zero
-#       status is an error (exit 1), never "no holders", even when the
-#       canary was listed and no other holder was (the canary always
-#       matches, so a good listing exits 0). A listing without the canary
-#       (lsof stopped before it got to it) is an error too.
+#       can't be read all the way down, lsof could not be run, or its
+#       listing is not known to be complete.
+#       The device:inode of DIR and of everything in it (not following
+#       links) is read first; then lsof lists every open file it can see
+#       (no file names given), and those records are matched against that
+#       set. With names to search for (+D), lsof exits 1 for each one
+#       nothing has open, so on a folder with any file not open its status
+#       could not tell a complete listing from a failed one. Without them,
+#       a complete listing exits 0. So a listing counts as complete only
+#       when lsof exits 0 and it shows a handle this process holds on DIR
+#       itself (a canary, open while lsof runs). Any non-zero status is an
+#       error (exit 1), never "no holders", even when the canary was listed
+#       and no other holder was; so is a listing without the canary.
 #
 #   putback HELD DIR ID
 #       Renames the set-aside folder HELD (next to DIR), which must be the
@@ -317,27 +321,56 @@ sub holders {
     my $canary;
     unless (sysopen($canary, $dir, O_RDONLY | O_DIRECTORY)) { print STDERR "launch-check-helper.pl: could not open $dir: $!\n"; return 1 }
     my @cst = stat($canary);
-    unless (@cst && "$cst[0]:$cst[1]" eq "$st[0]:$st[1]") { print STDERR "launch-check-helper.pl: $dir changed as it was opened\n"; return 1 }
+    my $dir_id = "$st[0]:$st[1]";
+    unless (@cst && "$cst[0]:$cst[1]" eq $dir_id) { print STDERR "launch-check-helper.pl: $dir changed as it was opened\n"; return 1 }
     my $canary_fd = fileno($canary);
-    my $lsof = open(my $out, '-|', $LSOF, '-nP', '-w', '-F', 'pfn', '+D', $dir);
+    # DIR and everything in it, by device:inode (lstat: a link is itself).
+    my %in = ($dir_id => 1);
+    my $ok = 1;
+    my $walk;
+    $walk = sub {
+        my ($path) = @_;
+        my $dh;
+        unless (opendir($dh, $path)) { $ok = 0; print STDERR "launch-check-helper.pl: could not list $path: $!\n"; return }
+        my @names = grep { $_ ne '.' && $_ ne '..' } readdir $dh;
+        closedir $dh;
+        for my $name (@names) {
+            my @e = lstat("$path/$name");
+            unless (@e) { $ok = 0; print STDERR "launch-check-helper.pl: could not read $path/$name: $!\n"; next }
+            $in{"$e[0]:$e[1]"} = 1;
+            $walk->("$path/$name") if -d _;
+        }
+    };
+    $walk->($dir);
+    unless ($ok) { print STDERR "launch-check-helper.pl: $dir could not be read all the way down, so its holders are not known\n"; return 1 }
+    my $lsof = open(my $out, '-|', $LSOF, '-nP', '-w', '-F', 'pfDin');
     unless ($lsof) { print STDERR "launch-check-helper.pl: lsof: $!\n"; return 1 }
-    my ($pid, $fd, @found);
+    my ($pid, %file, @found);
     my $seen = 0;
+    # One file's record (f, then D, i, n) is complete at the next f or p.
+    my $flush = sub {
+        return unless defined $pid && defined $file{f};
+        my %r = %file;
+        %file = ();
+        return if $pid == $lsof;
+        return unless defined $r{D} && defined $r{i} && $r{D} =~ /^0x[0-9a-f]+\z/i && $r{i} =~ /^\d+\z/;
+        my $id = hex($r{D}) . ":$r{i}";
+        return unless $in{$id};
+        if ($pid == $$ && $r{f} eq $canary_fd && $id eq $dir_id) { $seen = 1; return }
+        push @found, "$pid $r{f} " . ($r{n} // '?');
+    };
     while (my $line = <$out>) {
         chomp $line;
         my ($tag, $value) = (substr($line, 0, 1), substr($line, 1));
-        if ($tag eq 'p') { $pid = $value; $fd = undef }
-        elsif ($tag eq 'f') { $fd = $value }
-        elsif ($tag eq 'n' && defined $pid && $pid != $lsof) {
-            if ($pid == $$ && defined $fd && $fd eq $canary_fd) { $seen = 1; next }
-            push @found, "$pid " . ($fd // '?') . " $value";
-        }
+        if ($tag eq 'p') { $flush->(); $pid = $value; %file = () }
+        elsif ($tag eq 'f') { $flush->(); $file{f} = $value }
+        elsif ($tag eq 'D' || $tag eq 'i' || $tag eq 'n') { $file{$tag} = $value if defined $file{f} }
     }
+    $flush->();
     close $out;
     close $canary;
-    # Only 0 is a complete listing (see above): 1 may be a failure, even
-    # after the canary was listed; anything else (not run, killed) tells
-    # nothing. Holders it did list are holders either way.
+    # Only 0 is a complete listing (see above); anything else (1, not run,
+    # killed) tells nothing. Holders it did list are holders either way.
     my $rc = $? & 127 ? 255 : $? >> 8;
     print "$_\n" for @found;
     return 2 if @found;
