@@ -253,20 +253,22 @@ NEED_BASELINE=0  # 1: a launch is under way; take the baseline once it is gone
 #      checked folder is at $HELD (unless CACHE_MADE and already removed)
 #   6  the folder could not be read or set aside: nothing deleted
 #   7  the set-aside folder (or the folder it is in) was moved or replaced
-#      before it was put back: it was not put back, nothing at its old
-#      name was written into, and nothing was left at $CACHE_DIR (what
-#      took its place may have been there for a moment: the helper's
-#      `Putting back`); it may have been emptied, and refilled, already;
-#      or, with PUTBACK_REFUSED=1, it was being put back untouched after
-#      one of the refusals above, and nothing in it was deleted.
-#      PUTBACK_WHERE says where each folder is now
+#      before it was put back: it was not put back, and nothing at its old
+#      name was written into (what took its place may have been at
+#      $CACHE_DIR for a moment: the helper's `Putting back`); with
+#      PUTBACK_REFUSED=1, it was being put back untouched after one of the
+#      refusals above, and nothing in it was deleted; otherwise the helper
+#      says what restore had done to it by then.
+#      PUTBACK_WHERE: the helper's line, only what it checked: where the
+#      checked folder is (or that it could not be told) and what is at
+#      $CACHE_DIR
 #   8  the same, but what took its place was moved to $CACHE_DIR by the
 #      rename and could not be moved off it again: what is there is not
-#      the checked folder (PUTBACK_WHERE says where that is); nothing in
-#      it (or in what took its place) was deleted
+#      the checked folder (checked; PUTBACK_WHERE says where that is);
+#      nothing in what took its place was deleted
 #   9  (PUTBACK_REFUSED=1 only) it could not be put back for another
-#      reason (the helper's message says why): it is still at $HELD,
-#      nothing in it deleted
+#      reason (the helper's message says why); nothing in it deleted, and
+#      PUTBACK_WHERE (when the helper got that far) says where it is
 #   other: emptying it or copying back failed
 # A folder that is simply gone is made again (nothing to lose there: made
 # privately next to it and renamed into place exclusively, the helper's
@@ -334,7 +336,8 @@ something_at() { [ -e "$1" ] || [ -L "$1" ]; }
 # folder it is in) is not that folder any more, so it was not put back
 # and nothing was left at $1; 8 when what was moved to $1 is not that
 # folder and could not be moved off it; 9 when it could not be put back
-# otherwise. PUTBACK_WHERE: the helper's line on where each folder is.
+# otherwise. PUTBACK_WHERE: the helper's line on where each folder is
+# (empty when it stopped before it could tell).
 PUTBACK_REFUSED=0
 PUTBACK_WHERE=
 put_back_held() {
@@ -385,7 +388,7 @@ restore_cache() {
         return
     fi
     rc=0
-    HOLDERS=$(helper holders "$HELD") || rc=$?
+    HOLDERS=$(helper holders "$HELD" "$CACHE_ID") || rc=$?
     if [ $rc != 0 ]; then
         [ -n "$HOLDERS" ] || HOLDERS="(could not list the open files)"
         put_back_held "$place"
@@ -450,6 +453,10 @@ finish() {
     fi
     # Why it was being put back untouched (8 is also restore's).
     [ $PUTBACK_REFUSED = 1 ] && why="$other_msg, and "
+    # Where a folder that could not be restored is: the helper's checked
+    # line when it printed one, otherwise its hidden name.
+    local left=${HELD:+, in $HELD}
+    [ -z "$PUTBACK_WHERE" ] || left=": $PUTBACK_WHERE"
     if [ $CACHE_MADE = 1 ]; then
         # No copy to keep: the folder was empty when the check made it.
         [ $restored = 0 ] || rm -rf "$WORK"
@@ -459,11 +466,11 @@ finish() {
             4) echo "launch-check.sh: did not remove $CACHE_DIR: $other_msg; nothing in it was deleted" >&2 ;;
             5) echo "launch-check.sh: did not remove $CACHE_DIR: another folder appeared there during the cleanup (another Tankard made it); nothing in it was deleted${HELD:+. The folder the check made is in $HELD}" >&2 ;;
             6) echo "launch-check.sh: did not remove $CACHE_DIR, made for the check: it could not be read or set aside; nothing in it was deleted" >&2 ;;
-            7) if [ $PUTBACK_REFUSED = 1 ]; then echo "launch-check.sh: did not remove $CACHE_DIR: $other_msg, and once set aside as $HELD it was moved or replaced (or the folder it is in was), so it was not put back and nothing was left at $CACHE_DIR; nothing in it was deleted: ${PUTBACK_WHERE:-the folder made for the check is left where it was moved}" >&2; else
-               echo "launch-check.sh: did not remove the folder made for the check: once set aside as $HELD it was moved or replaced (or the folder it is in was), so nothing at that name was removed and nothing was left at $CACHE_DIR: ${PUTBACK_WHERE:-the folder made for the check may be left, emptied, where it was moved}" >&2; fi ;;
-            8) echo "launch-check.sh: did not remove $CACHE_DIR: ${why}once set aside as $HELD it was replaced right before it was put back, so what is at $CACHE_DIR now is not the checked folder (it took that folder's place, was moved there by the rename back and could not be moved off it again); nothing in it was deleted, nor in what took its place: ${PUTBACK_WHERE:-where the folder made for the check is could not be told}" >&2 ;;
-            9) echo "launch-check.sh: did not remove $CACHE_DIR: $other_msg, and it could not be moved back from $HELD (see above), where it still is; nothing in it was deleted" >&2 ;;
-            *) echo "launch-check.sh: could not remove $CACHE_DIR, made for the check (there was none before); it may be partly emptied${HELD:+, in $HELD}" >&2 ;;
+            7) if [ $PUTBACK_REFUSED = 1 ]; then echo "launch-check.sh: did not remove $CACHE_DIR: $other_msg, and once set aside as $HELD it was moved or replaced (or the folder it is in was), so it was not put back; nothing in it was deleted: ${PUTBACK_WHERE:-where it is now could not be told}" >&2; else
+               echo "launch-check.sh: did not remove the folder made for the check: once set aside as $HELD it was moved or replaced (or the folder it is in was), so nothing at that name was removed: ${PUTBACK_WHERE:-where it is now, and whether it was emptied, could not be told}" >&2; fi ;;
+            8) echo "launch-check.sh: did not remove $CACHE_DIR: ${why}once set aside as $HELD it was replaced right before it was put back, so what is at $CACHE_DIR now is not the checked folder (the rename back moved it there and it could not be moved off it again); nothing in it was deleted, nor in what took its place: ${PUTBACK_WHERE:-where the folder made for the check is could not be told}" >&2 ;;
+            9) echo "launch-check.sh: did not remove $CACHE_DIR: $other_msg, and it could not be moved back from $HELD (see above); nothing in it was deleted: ${PUTBACK_WHERE:-where it is now was not checked}" >&2 ;;
+            *) echo "launch-check.sh: could not remove $CACHE_DIR, made for the check (there was none before); it may be partly emptied$left" >&2 ;;
         esac
         [ $restored = 0 ] || exit 1
     else
@@ -473,11 +480,12 @@ finish() {
             4) echo "launch-check.sh: did not put back $CACHE_DIR: $other_msg; nothing in it was deleted. The copy from before the check is in $WORK/cache" >&2 ;;
             5) echo "launch-check.sh: did not put back $CACHE_DIR: another folder appeared there during the cleanup (another Tankard made it); nothing in it was deleted.${HELD:+ The checked folder is in $HELD.} The copy from before the check is in $WORK/cache" >&2 ;;
             6) echo "launch-check.sh: did not put back $CACHE_DIR: it could not be read or set aside; nothing in it was deleted. The copy from before the check is in $WORK/cache" >&2 ;;
-            7) if [ $PUTBACK_REFUSED = 1 ]; then echo "launch-check.sh: did not put back $CACHE_DIR: $other_msg, and once set aside as $HELD the checked folder was moved or replaced (or the folder it is in was), so it was not put back and nothing was left at $CACHE_DIR; nothing in it was deleted: ${PUTBACK_WHERE:-the checked folder is left where it was moved}. The copy from before the check is in $WORK/cache" >&2; else
-               echo "launch-check.sh: did not put back $CACHE_DIR: once set aside as $HELD the checked folder was moved or replaced (or the folder it is in was), so nothing at that name was written into and nothing was left at $CACHE_DIR: ${PUTBACK_WHERE:-the checked folder may be left, emptied or refilled, where it was moved}. The copy from before the check is in $WORK/cache" >&2; fi ;;
-            8) echo "launch-check.sh: did not put back $CACHE_DIR: ${why}once set aside as $HELD the checked folder was replaced right before it was put back, so what is at $CACHE_DIR now is not the checked folder (it took that folder's place, was moved there by the rename back and could not be moved off it again); nothing in it was deleted, nor in what took its place: ${PUTBACK_WHERE:-where the checked folder is could not be told}. The copy from before the check is in $WORK/cache" >&2 ;;
-            9) echo "launch-check.sh: did not put back $CACHE_DIR: $other_msg, and it could not be moved back from $HELD (see above), where it still is; nothing in it was deleted. The copy from before the check is in $WORK/cache" >&2 ;;
-            *) echo "launch-check.sh: could not put back $CACHE_DIR (it may be empty or partly restored${HELD:+, in $HELD}). The copy from before the check is in $WORK/cache" >&2 ;;
+            7) if [ $PUTBACK_REFUSED = 1 ]; then echo "launch-check.sh: did not put back $CACHE_DIR: $other_msg, and once set aside as $HELD the checked folder was moved or replaced (or the folder it is in was), so it was not put back; nothing in it was deleted: ${PUTBACK_WHERE:-where it is now could not be told}. The copy from before the check is in $WORK/cache" >&2; else
+               echo "launch-check.sh: did not put back $CACHE_DIR: once set aside as $HELD the checked folder was moved or replaced (or the folder it is in was), so nothing at that name was written into: ${PUTBACK_WHERE:-where it is now, and whether it was emptied or refilled, could not be told}. The copy from before the check is in $WORK/cache" >&2; fi ;;
+            8) if [ $PUTBACK_REFUSED = 1 ]; then echo "launch-check.sh: did not put back $CACHE_DIR: ${why}once set aside as $HELD the checked folder was replaced right before it was put back, so what is at $CACHE_DIR now is not the checked folder (the rename back moved it there and it could not be moved off it again); nothing in it was deleted, nor in what took its place: ${PUTBACK_WHERE:-where the checked folder is could not be told}. The copy from before the check is in $WORK/cache" >&2; else
+               echo "launch-check.sh: did not put back $CACHE_DIR: once set aside as $HELD the checked folder was replaced right before it was put back, so what is at $CACHE_DIR now is not the checked folder (the rename back moved it there and it could not be moved off it again); nothing in what took its place was deleted: ${PUTBACK_WHERE:-the checked folder was emptied and refilled from the copy; where it is now could not be told}. The copy from before the check is in $WORK/cache" >&2; fi ;;
+            9) echo "launch-check.sh: did not put back $CACHE_DIR: $other_msg, and it could not be moved back from $HELD (see above); nothing in it was deleted: ${PUTBACK_WHERE:-where it is now was not checked}. The copy from before the check is in $WORK/cache" >&2 ;;
+            *) echo "launch-check.sh: could not put back $CACHE_DIR (it may be empty or partly restored$left). The copy from before the check is in $WORK/cache" >&2 ;;
         esac
         [ $restored = 0 ] || exit 1
     fi
