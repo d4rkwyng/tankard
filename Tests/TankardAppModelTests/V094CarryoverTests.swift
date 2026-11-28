@@ -1430,6 +1430,118 @@ struct V094LaunchCheckCacheTests {
         #expect(held.stdout.split(separator: "\n").contains { $0.hasPrefix("\(getpid()) ") && $0.hasSuffix("/file") })
     }
 
+    /// 0.9.4 review (round 8): lsof can list the canary and still fail
+    /// (status 1 is also its error status). An lsof that runs the real one,
+    /// passes its listing through (so the canary is in it) and then exits 1
+    /// is not a complete listing: holders is 1, not 0.
+    @Test func aListingThatShowsTheCanaryButFailsIsNotComplete() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let dir = f.directory.appendingPathComponent("held")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try "x".write(to: dir.appendingPathComponent("file"), atomically: true, encoding: .utf8)
+        let lsof = try canaryThenFailLsof(f)
+        let helper = repoRoot.appendingPathComponent("Scripts/launch-check-helper.pl").path
+        let env = ["PATH": "/usr/bin:/bin:/usr/sbin", "HOME": f.home.path, "STUB_MARK": f.mark.path,
+                   "LAUNCH_CHECK_TEST_LSOF": lsof.path, "LAUNCH_CHECK_TEST_HOOKS_ALLOWED": "1"]
+
+        let ran = try await runTool("/usr/bin/perl", [helper, "holders", dir.path], environment: env)
+        #expect(listedTheCanary(f, of: "held"), "\(read(f.mark.appendingPathComponent("lsof-out")) ?? "(no listing)")")
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.isEmpty)
+        #expect(ran.stderr.contains("not complete"))
+        #expect(read(dir.appendingPathComponent("file")) == "x")
+    }
+
+    /// The same lsof in a whole check: the folder goes back as it is,
+    /// nothing in it is deleted, the check fails and keeps the copy.
+    @Test func aListingThatShowsTheCanaryButFailsDeletesNothing() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let original = #"{"written":"before the check"}"#
+        try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        let lsof = try canaryThenFailLsof(f)
+
+        let ran = try await launchCheck(f, testHooks: true, extra: ["LAUNCH_CHECK_TEST_LSOF": lsof.path])
+        #expect(listedTheCanary(f, of: ".tankard-launch-check.held."),
+                "\(read(f.mark.appendingPathComponent("lsof-out")) ?? "(no listing)")")
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): the files open in it could not be listed"))
+        #expect(ran.stderr.contains("nothing in it was deleted"))
+        #expect(read(f.cache.appendingPathComponent("status.json"))?.contains("by the launch") == true)
+        #expect(FileManager.default.fileExists(atPath: f.cache.appendingPathComponent("insights.json").path))
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+        #expect(try heldFolders(f).isEmpty)
+    }
+
+    /// An lsof that runs the real one with the same arguments, records and
+    /// passes through what it printed, and exits 1.
+    private func canaryThenFailLsof(_ f: Fixture) throws -> URL {
+        let lsof = f.directory.appendingPathComponent("lsof-canary-then-fail")
+        try writeScript("""
+            #!/bin/sh
+            /usr/sbin/lsof "$@" > "$STUB_MARK/lsof-out"
+            cat "$STUB_MARK/lsof-out"
+            exit 1
+            """, to: lsof)
+        return lsof
+    }
+
+    /// Whether the recorded listing has a name record for the folder
+    /// listed itself (whose last component starts with `name`): the
+    /// helper's canary handle.
+    private func listedTheCanary(_ f: Fixture, of name: String) -> Bool {
+        let lines = (read(f.mark.appendingPathComponent("lsof-out")) ?? "").split(separator: "\n")
+        return lines.contains { $0.hasPrefix("n") && ($0.split(separator: "/").last ?? "").hasPrefix(name) }
+    }
+
+    /// 0.9.4 review (round 8): putting the folder back early (here after a
+    /// failing open-file listing) stays on the folder that was checked, not
+    /// its name. The lsof moves the set-aside folder away, puts a decoy
+    /// (with a file of its own) at its hidden name, and fails. The decoy is
+    /// not moved into the cache's place; the checked folder is left, with
+    /// what is in it, where it was moved; the check fails, nothing deleted.
+    @Test func aSetAsideFolderReplacedDuringAFailedListingIsNotPutBack() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let original = #"{"written":"before the check"}"#
+        try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        let moved = f.directory.appendingPathComponent("moved-held")
+        let lsof = f.directory.appendingPathComponent("lsof-swap")
+        try writeScript("""
+            #!/bin/sh
+            for a; do h=$a; done
+            echo "$h" > "$STUB_MARK/decoy"
+            mv "$h" "\(moved.path)" && mkdir "$h" && echo decoy > "$h/status.json"
+            exit 1
+            """, to: lsof)
+
+        let ran = try await launchCheck(f, testHooks: true, extra: ["LAUNCH_CHECK_TEST_LSOF": lsof.path])
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
+        #expect(ran.stderr.contains("did not put back \(f.cache.path)"))
+        #expect(ran.stderr.contains("was moved or replaced"))
+        #expect(ran.stderr.contains("nothing in it was deleted"))
+        let decoy = URL(fileURLWithPath: try #require(read(f.mark.appendingPathComponent("decoy")))
+            .trimmingCharacters(in: .whitespacesAndNewlines))
+        #expect(decoy.lastPathComponent.hasPrefix(".tankard-launch-check.held."))
+        // The decoy stays at the hidden name, untouched.
+        #expect((try? FileManager.default.contentsOfDirectory(atPath: decoy.path)) == ["status.json"])
+        #expect(read(decoy.appendingPathComponent("status.json")) == "decoy\n")
+        // The public place is not the decoy (nothing was put there).
+        #expect(read(f.cache.appendingPathComponent("status.json")) != "decoy\n")
+        #expect(!FileManager.default.fileExists(atPath: f.cache.path))
+        // The checked folder is where it was moved, with what is in it.
+        #expect(read(moved.appendingPathComponent("status.json"))?.contains("by the launch") == true)
+        #expect(FileManager.default.fileExists(atPath: moved.appendingPathComponent("insights.json").path))
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
+    }
+
     /// 0.9.4 review (round 7): restoring stays on the folder that was
     /// checked, not its name. Here, right after the set-aside folder is
     /// emptied, the hook moves it away and puts another folder (a decoy,

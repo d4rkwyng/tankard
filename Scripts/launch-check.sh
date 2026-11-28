@@ -249,7 +249,9 @@ NEED_BASELINE=0  # 1: a launch is under way; take the baseline once it is gone
 #   6  the folder could not be read or set aside: nothing deleted
 #   7  the set-aside folder (or the folder it is in) was moved or replaced
 #      before it was put back: nothing at its old name, or in its place,
-#      was touched (it may have been emptied, and refilled, already)
+#      was touched (it may have been emptied, and refilled, already; or,
+#      with PUTBACK_REFUSED=1, it was being put back untouched after one
+#      of the refusals above, and nothing in it was deleted)
 #   other: emptying it or copying back failed
 # A folder that is simply gone is made again (nothing to lose there: made
 # privately next to it and renamed into place exclusively, the helper's
@@ -273,7 +275,10 @@ NEED_BASELINE=0  # 1: a launch is under way; take the baseline once it is gone
 # or any change to the contents since they were recorded (a
 # Tankard that wrote and exited in between; read after the handle check,
 # so a writer that closed its handle before it is seen there) means
-# another writer: nothing is deleted.
+# another writer: nothing is deleted. The set-aside folder then goes back
+# untouched (put_back_held), anchored to the folder itself as below: if its
+# hidden name, or the folder it is in, is not that folder any more,
+# nothing is moved into the old place (return 7).
 # Only then is the set-aside folder emptied and refilled with the copy (or,
 # when made here, removed), and renamed back, exclusively: if a folder has
 # appeared at the old place by then, both are left as they are. All of it
@@ -302,6 +307,24 @@ others_running() {
     [ -n "$OTHERS" ]
 }
 something_at() { [ -e "$1" ] || [ -L "$1" ]; }
+# Puts the set-aside folder back at $1 untouched, when the cleanup stops
+# before anything is deleted (the helper's putback: anchored to the folder
+# itself, as restore is, so it must still be $CACHE_ID at $HELD in the
+# same parent folder; a name or parent replaced meanwhile is never moved
+# into its place). Returns restore_cache's code: 4 when put back, 7 when
+# what is at $HELD (or the folder it is in) is not that folder any more,
+# and nothing was moved (PUTBACK_REFUSED=1), 5 otherwise (a folder
+# appeared at $1: both are left as they are).
+PUTBACK_REFUSED=0
+put_back_held() {
+    local rc=0
+    /usr/bin/perl "$HELPER" putback "$HELD" "$1" "$CACHE_ID" || rc=$?
+    case $rc in
+        0) HELD=; return 4 ;;
+        7) PUTBACK_REFUSED=1; return 7 ;;
+        *) return 5 ;;
+    esac
+}
 restore_cache() {
     local place before after
     if ! something_at "$CACHE_DIR" && [ -z "$CACHE_LINK" ]; then
@@ -335,21 +358,21 @@ restore_cache() {
     # Made again at the old place: another Tankard's folder.
     something_at "$place" && return 5
     if others_running; then
-        /usr/bin/perl "$HELPER" putback "$HELD" "$place" && HELD= || return 5
-        return 4
+        put_back_held "$place"
+        return
     fi
     rc=0
     HOLDERS=$(helper holders "$HELD") || rc=$?
     if [ $rc != 0 ]; then
         [ -n "$HOLDERS" ] || HOLDERS="(could not list the open files)"
-        /usr/bin/perl "$HELPER" putback "$HELD" "$place" && HELD= || return 5
-        return 4
+        put_back_held "$place"
+        return
     fi
     after=$(/usr/bin/perl "$HELPER" manifest "$HELD") || after="(could not be read)"
     if [ "$after" != "$before" ]; then
         OTHER_WROTE=1
-        /usr/bin/perl "$HELPER" putback "$HELD" "$place" && HELD= || return 5
-        return 4
+        put_back_held "$place"
+        return
     fi
     cache_hook before-delete
     rc=0
@@ -411,7 +434,8 @@ finish() {
             4) echo "launch-check.sh: did not remove $CACHE_DIR: $other_msg; nothing in it was deleted" >&2 ;;
             5) echo "launch-check.sh: did not remove $CACHE_DIR: another folder appeared there during the cleanup (another Tankard made it); nothing in it was deleted${HELD:+. The folder the check made is in $HELD}" >&2 ;;
             6) echo "launch-check.sh: did not remove $CACHE_DIR, made for the check: it could not be read or set aside; nothing in it was deleted" >&2 ;;
-            7) echo "launch-check.sh: did not remove the folder made for the check: once set aside as $HELD it was moved or replaced (or the folder it is in was), so nothing at that name or at $CACHE_DIR was touched; the folder made for the check may be left, emptied, where it was moved" >&2 ;;
+            7) if [ $PUTBACK_REFUSED = 1 ]; then echo "launch-check.sh: did not remove $CACHE_DIR: $other_msg, and once set aside as $HELD it was moved or replaced (or the folder it is in was), so it was not put back: nothing at that name or at $CACHE_DIR was touched, and nothing in it was deleted; the folder made for the check is left where it was moved" >&2; else
+               echo "launch-check.sh: did not remove the folder made for the check: once set aside as $HELD it was moved or replaced (or the folder it is in was), so nothing at that name or at $CACHE_DIR was touched; the folder made for the check may be left, emptied, where it was moved" >&2; fi ;;
             *) echo "launch-check.sh: could not remove $CACHE_DIR, made for the check (there was none before); it may be partly emptied${HELD:+, in $HELD}" >&2 ;;
         esac
         [ $restored = 0 ] || exit 1
@@ -422,7 +446,8 @@ finish() {
             4) echo "launch-check.sh: did not put back $CACHE_DIR: $other_msg; nothing in it was deleted. The copy from before the check is in $WORK/cache" >&2 ;;
             5) echo "launch-check.sh: did not put back $CACHE_DIR: another folder appeared there during the cleanup (another Tankard made it); nothing in it was deleted.${HELD:+ The checked folder is in $HELD.} The copy from before the check is in $WORK/cache" >&2 ;;
             6) echo "launch-check.sh: did not put back $CACHE_DIR: it could not be read or set aside; nothing in it was deleted. The copy from before the check is in $WORK/cache" >&2 ;;
-            7) echo "launch-check.sh: did not put back $CACHE_DIR: once set aside as $HELD the checked folder was moved or replaced (or the folder it is in was), so nothing at that name or at $CACHE_DIR was touched; the checked folder may be left, emptied or refilled, where it was moved. The copy from before the check is in $WORK/cache" >&2 ;;
+            7) if [ $PUTBACK_REFUSED = 1 ]; then echo "launch-check.sh: did not put back $CACHE_DIR: $other_msg, and once set aside as $HELD the checked folder was moved or replaced (or the folder it is in was), so it was not put back: nothing at that name or at $CACHE_DIR was touched, and nothing in it was deleted; the checked folder is left where it was moved. The copy from before the check is in $WORK/cache" >&2; else
+               echo "launch-check.sh: did not put back $CACHE_DIR: once set aside as $HELD the checked folder was moved or replaced (or the folder it is in was), so nothing at that name or at $CACHE_DIR was touched; the checked folder may be left, emptied or refilled, where it was moved. The copy from before the check is in $WORK/cache" >&2; fi ;;
             *) echo "launch-check.sh: could not put back $CACHE_DIR (it may be empty or partly restored${HELD:+, in $HELD}). The copy from before the check is in $WORK/cache" >&2 ;;
         esac
         [ $restored = 0 ] || exit 1
