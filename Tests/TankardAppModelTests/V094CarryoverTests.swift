@@ -40,17 +40,21 @@ private func runTool(_ executable: String, _ arguments: [String], environment: [
 /// `runTool`'s body. Blocks its thread; only `runTool` calls it.
 private func runToolBlocking(_ executable: String, _ arguments: [String], environment: [String: String],
                              timeout: TimeInterval) throws -> Ran {
-    let p = Process()
-    p.executableURL = URL(fileURLWithPath: executable)
-    p.arguments = arguments
-    p.currentDirectoryURL = repoRoot
-    p.environment = environment
     let out = Pipe(), err = Pipe()
-    p.standardOutput = out
-    p.standardError = err
-    p.standardInput = FileHandle.nullDevice
-    let exited = DispatchSemaphore(value: 0)
-    p.terminationHandler = { _ in exited.signal() }
+    let p: OwnedChild
+    do {
+        p = try OwnedChild.spawn(executable, arguments, environment: environment, directory: repoRoot,
+                                 stdout: out.fileHandleForWriting.fileDescriptor,
+                                 stderr: err.fileHandleForWriting.fileDescriptor)
+    } catch {
+        try? out.fileHandleForWriting.close()
+        try? err.fileHandleForWriting.close()
+        throw error
+    }
+    // Only the child (and anything it leaves holding them) writes to them
+    // now, so they reach end of file once it is gone.
+    try? out.fileHandleForWriting.close()
+    try? err.fileHandleForWriting.close()
     let outBox = DataBox(), errBox = DataBox()
     let drained = DispatchGroup()
     for (pipe, box) in [(out, outBox), (err, errBox)] {
@@ -66,63 +70,176 @@ private func runToolBlocking(_ executable: String, _ arguments: [String], enviro
             }
         }
     }
-    do { try p.run() } catch {
-        for pipe in [out, err] { pipe.fileHandleForReading.readabilityHandler = nil }
-        throw error
-    }
-    if exited.wait(timeout: .now() + timeout) == .timedOut {
-        stopBlocking(p, exited: exited)
+    if !p.waitGone(within: timeout) {
+        stopBlocking(p)
     }
     if drained.wait(timeout: .now() + 5) == .timedOut {
         for pipe in [out, err] { pipe.fileHandleForReading.readabilityHandler = nil }
     }
-    guard !p.isRunning else { throw StillRunning(pid: p.processIdentifier) }
-    return Ran(status: p.terminationStatus,
+    guard let status = p.terminationStatus else { throw StillRunning(pid: p.processIdentifier) }
+    return Ran(status: status,
                stdout: String(data: outBox.get(), encoding: .utf8) ?? "",
                stderr: String(data: errBox.get(), encoding: .utf8) ?? "")
 }
 
-/// SIGTERM, up to 2s, SIGKILL, up to 5s, awaited off the cooperative pool.
-/// Returns whether it is gone.
-@discardableResult
-private func stop(_ p: Process) async -> Bool {
-    let box = ProcessBox(p)
-    return await offCooperativePool { stopBlocking(box.process) }
-}
+/// A child process this file spawns (posix_spawn) and alone reaps
+/// (waitpid on its pid). Foundation's `Process` reaps its child on its own,
+/// at any moment after it exits, so `isRunning` and then
+/// `kill(processIdentifier)` can signal a pid the kernel has already handed
+/// to another process. Here, until the child is reaped its pid stays
+/// reserved, even once it has exited (a zombie), so a signal to that pid
+/// reaches it and nothing else. Each signal is sent only after a WNOHANG
+/// waitpid, under the same lock, found it not yet reaped; once reaped,
+/// nothing is sent to it again (as the launch-check helper's `supervise`).
+/// Nothing else in this process waits for it (Foundation waits only for
+/// its own `Process` children, by pid).
+private final class OwnedChild: @unchecked Sendable {
+    let processIdentifier: pid_t
+    private let lock = NSLock()
+    /// The wait status, once reaped (-1: could not be told).
+    private var waitStatus: Int32?
+    /// How a signal is sent: `kill`, or (in the tests of this type) a
+    /// recorder in front of it.
+    private let send: @Sendable (pid_t, Int32) -> Void
 
-/// For a `defer`, which can't await: SIGKILL if it is still running, and
-/// no wait. A test's own `await stop(...)` has normally stopped it already.
-private func killNow(_ p: Process) {
-    if p.isRunning { kill(p.processIdentifier, SIGKILL) }
-}
-
-/// `stop`'s body. Blocks its thread. With `exited` (signalled by the
-/// process's terminationHandler) it waits on that; otherwise it polls.
-@discardableResult
-private func stopBlocking(_ p: Process, exited: DispatchSemaphore? = nil) -> Bool {
-    func gone(within seconds: TimeInterval) -> Bool {
-        if let exited { return exited.wait(timeout: .now() + seconds) == .success || !p.isRunning }
-        let deadline = Date().addingTimeInterval(seconds)
-        while p.isRunning, Date() < deadline { Thread.sleep(forTimeInterval: 0.05) }
-        return !p.isRunning
+    private init(pid: pid_t, send: @escaping @Sendable (pid_t, Int32) -> Void) {
+        processIdentifier = pid
+        self.send = send
     }
-    guard p.isRunning else { return true }
-    p.terminate()
-    if gone(within: 2) { return true }
-    if p.isRunning { kill(p.processIdentifier, SIGKILL) }
-    return gone(within: 5)
+
+    /// Starts `executable` (an absolute path) with `arguments`, in
+    /// `directory` (else this process's), with exactly `environment` (else
+    /// this process's), stdin from /dev/null, and stdout/stderr to the
+    /// given descriptors (else /dev/null). No other descriptor is
+    /// inherited; signal dispositions and the mask are the defaults.
+    static func spawn(_ executable: String, _ arguments: [String], environment: [String: String]? = nil,
+                      directory: URL? = nil, stdout: Int32? = nil, stderr: Int32? = nil,
+                      send: @escaping @Sendable (pid_t, Int32) -> Void = { _ = kill($0, $1) }) throws -> OwnedChild {
+        var actions: posix_spawn_file_actions_t?
+        posix_spawn_file_actions_init(&actions)
+        defer { posix_spawn_file_actions_destroy(&actions) }
+        posix_spawn_file_actions_addopen(&actions, 0, "/dev/null", O_RDONLY, 0)
+        if let stdout { posix_spawn_file_actions_adddup2(&actions, stdout, 1) } else {
+            posix_spawn_file_actions_addopen(&actions, 1, "/dev/null", O_WRONLY, 0)
+        }
+        if let stderr { posix_spawn_file_actions_adddup2(&actions, stderr, 2) } else {
+            posix_spawn_file_actions_addopen(&actions, 2, "/dev/null", O_WRONLY, 0)
+        }
+        if let directory { posix_spawn_file_actions_addchdir_np(&actions, directory.path) }
+        var attributes: posix_spawnattr_t?
+        posix_spawnattr_init(&attributes)
+        defer { posix_spawnattr_destroy(&attributes) }
+        var all = sigset_t(), none = sigset_t()
+        sigfillset(&all)
+        sigemptyset(&none)
+        posix_spawnattr_setsigdefault(&attributes, &all)
+        posix_spawnattr_setsigmask(&attributes, &none)
+        posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_CLOEXEC_DEFAULT | POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETSIGMASK))
+        let env = (environment ?? ProcessInfo.processInfo.environment).map { "\($0.key)=\($0.value)" }
+        let argv = ([executable] + arguments).map { strdup($0) } + [nil]
+        let envp = env.map { strdup($0) } + [nil]
+        defer { for p in argv + envp { free(p) } }
+        var pid: pid_t = 0
+        let rc = posix_spawn(&pid, executable, &actions, &attributes, argv, envp)
+        guard rc == 0 else { throw POSIXError(POSIXErrorCode(rawValue: rc) ?? .EINVAL) }
+        return OwnedChild(pid: pid, send: send)
+    }
+
+    /// Reaps it if it has exited (WNOHANG). Call with `lock` held. True
+    /// once it is reaped (its pid is no longer ours).
+    private func reapedLocked() -> Bool {
+        if waitStatus != nil { return true }
+        var st: Int32 = 0
+        while true {
+            let r = waitpid(processIdentifier, &st, WNOHANG)
+            if r == processIdentifier { waitStatus = st; return true }
+            if r == 0 { return false }
+            if errno == EINTR { continue }
+            // Not our child (ECHILD): never signal that pid.
+            waitStatus = -1
+            return true
+        }
+    }
+
+    /// Whether it is still running (not yet exited and reaped). Reaps it
+    /// if it has exited.
+    var isRunning: Bool { lock.withLock { !reapedLocked() } }
+
+    /// Whether it has been reaped (without trying to reap it).
+    var isReaped: Bool { lock.withLock { waitStatus != nil } }
+
+    /// Sends `sig`, unless it has been reaped (an exited child not yet
+    /// reaped is reaped here instead, and not signalled). Returns whether
+    /// it was sent.
+    @discardableResult
+    func signal(_ sig: Int32) -> Bool {
+        lock.withLock {
+            if reapedLocked() { return false }
+            send(processIdentifier, sig)
+            return true
+        }
+    }
+
+    /// Polls (reaping) for up to `seconds`; true once it is reaped.
+    func waitGone(within seconds: TimeInterval) -> Bool {
+        let deadline = Date().addingTimeInterval(seconds)
+        var pause = 0.001
+        while true {
+            if !isRunning { return true }
+            if Date() >= deadline { return false }
+            Thread.sleep(forTimeInterval: pause)
+            pause = min(pause * 2, 0.05)
+        }
+    }
+
+    /// As `Process.terminationStatus`: the exit status, or the signal that
+    /// ended it; nil until reaped (or when it could not be told).
+    var terminationStatus: Int32? {
+        lock.withLock {
+            guard let st = waitStatus, st != -1 else { return nil }
+            let low = st & 0x7f
+            return low == 0 ? (st >> 8) & 0xff : low
+        }
+    }
+
+    /// Whether a signal ended it (once reaped).
+    var wasSignalled: Bool {
+        lock.withLock {
+            guard let st = waitStatus, st != -1 else { return false }
+            let low = st & 0x7f
+            return low != 0 && low != 0x7f
+        }
+    }
+}
+
+/// SIGTERM, up to 2s, SIGKILL, up to 5s, awaited off the cooperative pool.
+/// Returns whether it is gone (reaped).
+@discardableResult
+private func stop(_ p: OwnedChild) async -> Bool {
+    await offCooperativePool { stopBlocking(p) }
+}
+
+/// For a `defer`, which can't await: SIGKILL unless it is already gone
+/// (then nothing is sent), and up to 5s for it to be reaped. A test's own
+/// `await stop(...)` has normally stopped it already.
+private func killNow(_ p: OwnedChild) {
+    if p.signal(SIGKILL) { _ = p.waitGone(within: 5) }
+}
+
+/// `stop`'s body. Blocks its thread. Every signal goes through
+/// `OwnedChild.signal`, so none is sent once it is reaped, and it is
+/// reaped (by `waitGone`) only after the last signal it may get.
+@discardableResult
+private func stopBlocking(_ p: OwnedChild) -> Bool {
+    guard p.signal(SIGTERM) else { return true }
+    if p.waitGone(within: 2) { return true }
+    p.signal(SIGKILL)
+    return p.waitGone(within: 5)
 }
 
 private struct StillRunning: Error, CustomStringConvertible {
     var pid: Int32
     var description: String { "process \(pid) still running after SIGKILL" }
-}
-
-/// A Process handed to `blockingWaits` (Process is not Sendable; nothing
-/// else touches it while the wait runs).
-private final class ProcessBox: @unchecked Sendable {
-    let process: Process
-    init(_ process: Process) { self.process = process }
 }
 
 /// Polls `condition` every 50ms until it holds or `seconds` pass, with
@@ -484,7 +601,7 @@ struct V094LaunchCheckCacheTests {
     /// `home` / `target`: see `buildSleeper` for a binary whose environment
     /// `ps -E` will show.
     private func startSleeper(at path: URL, seconds: Int = 60, home: URL? = nil,
-                              target: URL = URL(fileURLWithPath: "/bin/sleep")) async throws -> Process {
+                              target: URL = URL(fileURLWithPath: "/bin/sleep")) async throws -> OwnedChild {
         try FileManager.default.createDirectory(at: path.deletingLastPathComponent(), withIntermediateDirectories: true)
         if target.path == "/bin/sleep" {
             try FileManager.default.createSymbolicLink(at: path, withDestinationURL: target)
@@ -494,18 +611,9 @@ struct V094LaunchCheckCacheTests {
             }
             try FileManager.default.copyItem(at: target, to: path)
         }
-        let p = Process()
-        p.executableURL = path
-        p.arguments = [String(seconds)]
-        if let home {
-            var environment = ProcessInfo.processInfo.environment
-            environment["HOME"] = home.path
-            p.environment = environment
-        }
-        p.standardInput = FileHandle.nullDevice
-        p.standardOutput = FileHandle.nullDevice
-        p.standardError = FileHandle.nullDevice
-        try p.run()
+        var environment = ProcessInfo.processInfo.environment
+        if let home { environment["HOME"] = home.path }
+        let p = try OwnedChild.spawn(path.path, [String(seconds)], environment: environment)
         let pid = p.processIdentifier
         // Require a table hit: discarding a missed wait let
         // anotherTankardBuildRunningStopsTheCheck pass the check (status 0)
@@ -537,7 +645,7 @@ struct V094LaunchCheckCacheTests {
     /// for appending (argv[1]), records `opened` in `mark` (argv[2]),
     /// waits (up to 120s) for `mark/go`, writes "late" through that handle,
     /// records `written`, then sleeps 60s. The test starts it as its own
-    /// child (a Process), so it alone stops it.
+    /// child (an `OwnedChild`), so it alone signals and reaps it.
     private func buildHolder(in directory: URL) async throws -> URL {
         let source = directory.appendingPathComponent("holder.c")
         let binary = directory.appendingPathComponent("holder-\(UUID().uuidString)")
@@ -892,16 +1000,9 @@ struct V094LaunchCheckCacheTests {
         defer { try? FileManager.default.removeItem(at: f.directory) }
         let elsewhere = f.directory.appendingPathComponent("elsewhere-home")
         try FileManager.default.createDirectory(at: elsewhere, withIntermediateDirectories: true)
-        let other = Process()
-        other.executableURL = try await buildSleeper(in: f.directory)
-        other.arguments = ["60"]
         var environment = ProcessInfo.processInfo.environment
         environment["HOME"] = elsewhere.path
-        other.environment = environment
-        other.standardInput = FileHandle.nullDevice
-        other.standardOutput = FileHandle.nullDevice
-        other.standardError = FileHandle.nullDevice
-        try other.run()
+        let other = try OwnedChild.spawn(try await buildSleeper(in: f.directory).path, ["60"], environment: environment)
         defer { killNow(other) }
         let ps = f.directory.appendingPathComponent("ps")
         try writeScript("""
@@ -943,13 +1044,7 @@ struct V094LaunchCheckCacheTests {
             out=$(/bin/ps "$@") || exit $?
             printf '%s\\n' "$out" | awk -v p="$STUB_FAKE_PID" -v c="$STUB_FAKE_COMM" '$1 == p { print $1, $2, c; next } { print }'
             """, to: ps)
-        let other = Process()
-        other.executableURL = try await buildSleeper(in: f.directory)
-        other.arguments = ["60"]
-        other.standardInput = FileHandle.nullDevice
-        other.standardOutput = FileHandle.nullDevice
-        other.standardError = FileHandle.nullDevice
-        try other.run()
+        let other = try OwnedChild.spawn(try await buildSleeper(in: f.directory).path, ["60"])
         defer { killNow(other) }
         let extra = ["LAUNCH_CHECK_TEST_PS": ps.path, "STUB_FAKE_PID": String(other.processIdentifier),
                      "STUB_FAKE_COMM": f.otherTankard.path, "STUB_FAKE_HOME": elsewhere.path]
@@ -1250,13 +1345,8 @@ struct V094LaunchCheckCacheTests {
         let original = #"{"written":"before the check"}"#
         try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
         try "early\n".write(to: f.cache.appendingPathComponent("late.log"), atomically: true, encoding: .utf8)
-        let holder = Process()
-        holder.executableURL = try await buildHolder(in: f.directory)
-        holder.arguments = [f.cache.appendingPathComponent("late.log").path, f.mark.path]
-        holder.standardInput = FileHandle.nullDevice
-        holder.standardOutput = FileHandle.nullDevice
-        holder.standardError = FileHandle.nullDevice
-        try holder.run()
+        let holder = try OwnedChild.spawn(try await buildHolder(in: f.directory).path,
+                                          [f.cache.appendingPathComponent("late.log").path, f.mark.path])
         defer { killNow(holder) }
         let opened = await waitUntilTrue(within: 10) { FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("opened").path) }
         if !opened { await stop(holder) }
@@ -1380,7 +1470,7 @@ struct V094LaunchCheckCacheTests {
             """, to: lsof)
 
         let ran = try await launchCheck(f, testHooks: true, extra: ["LAUNCH_CHECK_TEST_LSOF": lsof.path])
-        #expect(read(f.mark.appendingPathComponent("lsof"))?.contains("+D") == true)
+        #expect(read(f.mark.appendingPathComponent("lsof"))?.contains("-F pfDin") == true)
         #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
         #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
         #expect(ran.stderr.contains("did not put back \(f.cache.path): the files open in it could not be listed"))
@@ -1514,7 +1604,8 @@ struct V094LaunchCheckCacheTests {
         let lsof = f.directory.appendingPathComponent("lsof-swap")
         try writeScript("""
             #!/bin/sh
-            for a; do h=$a; done
+            h=$(ls -d "$HOME/Library/Caches"/.tankard-launch-check.held.* | head -1)
+            [ -n "$h" ] || exit 2
             echo "$h" > "$STUB_MARK/decoy"
             mv "$h" "\(moved.path)" && mkdir "$h" && echo decoy > "$h/status.json"
             exit 1
@@ -1764,15 +1855,8 @@ struct V094LaunchCheckCacheTests {
         let original = #"{"written":"before the check"}"#
         try original.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
 
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/bin/bash")
-        p.arguments = ["Scripts/launch-check.sh", "--app", f.app.path, "--runs", "1", "--seconds", "60"]
-        p.currentDirectoryURL = repoRoot
-        p.environment = f.environment
-        p.standardInput = FileHandle.nullDevice
-        p.standardOutput = FileHandle.nullDevice
-        p.standardError = FileHandle.nullDevice
-        try p.run()
+        let p = try OwnedChild.spawn("/bin/bash", ["Scripts/launch-check.sh", "--app", f.app.path, "--runs", "1", "--seconds", "60"],
+                                     environment: f.environment, directory: repoRoot)
         defer { killNow(p) }
 
         // Wait for the stub to have rewritten the cache (its last step).
@@ -1782,7 +1866,7 @@ struct V094LaunchCheckCacheTests {
         #expect(read(f.cache.appendingPathComponent("status.json"))?.contains("by the launch") == true)
         let pid = try #require(Int32(read(f.mark.appendingPathComponent("pid"))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""))
 
-        p.terminate()
+        p.signal(SIGTERM)
         _ = await waitUntilTrue(within: 30) { !p.isRunning }
         try #require(!p.isRunning)
         #expect(p.terminationStatus == 143)
@@ -1935,5 +2019,99 @@ struct V094LaunchCheckCacheTests {
         // The real launch is unchanged: no demo, no snapshot, real brew.
         #expect(text.contains(#"for v in $(env | sed -n 's/^\(TANKARD_[A-Z_]*\)=.*/\1/p'); do ENV_CLEAN+=(-u "$v"); done"#))
         #expect(!text.contains("sandbox-exec"))
+    }
+}
+
+/// 0.9.4 review (round 8): the tests' own children (sleepers, holders,
+/// launch-check runs) are spawned and reaped here only (`OwnedChild`), and
+/// a signal is sent only after a WNOHANG waitpid found the child not yet
+/// reaped, so its pid is still reserved: no signal from teardown can reach
+/// a reused pid. Each signal goes through a recorder (which forwards to
+/// `kill`), so what was sent is known exactly.
+@Suite(.serialized)
+struct V094OwnedChildTests {
+    private final class Sent: @unchecked Sendable {
+        private let lock = NSLock()
+        private var signals: [Int32] = []
+        func record(_ pid: pid_t, _ sig: Int32) { lock.withLock { signals.append(sig) }; _ = kill(pid, sig) }
+        var all: [Int32] { lock.withLock { signals } }
+    }
+
+    /// Blocks until `pid` has exited, without reaping it (WNOWAIT): it is
+    /// then a zombie, its pid still ours.
+    private func waitExitedNotReaped(_ pid: pid_t) -> Bool {
+        var info = siginfo_t()
+        while true {
+            if waitid(P_PID, id_t(pid), &info, WEXITED | WNOWAIT) == 0 { return true }
+            if errno != EINTR { return false }
+        }
+    }
+
+    @Test func aChildThatHasAlreadyExitedIsReapedAndNeverSignalled() throws {
+        let sent = Sent()
+        let p = try OwnedChild.spawn("/bin/sh", ["-c", "exit 3"], send: sent.record)
+        try #require(waitExitedNotReaped(p.processIdentifier))
+        #expect(!p.isReaped)
+        killNow(p)
+        #expect(sent.all.isEmpty)
+        #expect(p.isReaped)
+        #expect(p.terminationStatus == 3)
+        #expect(stopBlocking(p))
+        #expect(!p.signal(SIGKILL))
+        #expect(sent.all.isEmpty)
+    }
+
+    @Test func aStoppedChildThatHasAlreadyExitedIsNeverSignalled() throws {
+        let sent = Sent()
+        let p = try OwnedChild.spawn("/bin/sh", ["-c", "exit 0"], send: sent.record)
+        try #require(waitExitedNotReaped(p.processIdentifier))
+        #expect(stopBlocking(p))
+        #expect(sent.all.isEmpty)
+        #expect(p.isReaped)
+        #expect(p.terminationStatus == 0)
+    }
+
+    @Test func aLiveChildIsSignalledAndThenReaped() throws {
+        let sent = Sent()
+        let p = try OwnedChild.spawn("/bin/sleep", ["60"], send: sent.record)
+        #expect(p.isRunning)
+        #expect(stopBlocking(p))
+        #expect(sent.all == [SIGTERM])
+        #expect(p.isReaped)
+        #expect(p.wasSignalled)
+        #expect(p.terminationStatus == SIGTERM)
+        // Reaped: nothing more is sent.
+        killNow(p)
+        #expect(!p.signal(SIGKILL))
+        #expect(sent.all == [SIGTERM])
+    }
+
+    @Test func aLiveChildForADeferIsKilledAndThenReaped() throws {
+        let sent = Sent()
+        let p = try OwnedChild.spawn("/bin/sleep", ["60"], send: sent.record)
+        killNow(p)
+        #expect(sent.all == [SIGKILL])
+        #expect(p.isReaped)
+        #expect(p.terminationStatus == SIGKILL)
+        killNow(p)
+        #expect(sent.all == [SIGKILL])
+    }
+
+    /// One that ignores SIGTERM (set before it says it is ready) gets
+    /// SIGKILL after 2s, and is reaped only after that last signal.
+    @Test func aChildIgnoringTermGetsKillThenIsReaped() throws {
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let ready = dir.appendingPathComponent("ready")
+        let sent = Sent()
+        let p = try OwnedChild.spawn("/bin/sh", ["-c", "trap '' TERM; : > \"$1\"; exec /bin/sleep 60", "sh", ready.path],
+                                     send: sent.record)
+        let deadline = Date().addingTimeInterval(10)
+        while !FileManager.default.fileExists(atPath: ready.path), Date() < deadline { Thread.sleep(forTimeInterval: 0.02) }
+        try #require(FileManager.default.fileExists(atPath: ready.path))
+        #expect(stopBlocking(p))
+        #expect(sent.all == [SIGTERM, SIGKILL])
+        #expect(p.isReaped)
+        #expect(p.terminationStatus == SIGKILL)
     }
 }
