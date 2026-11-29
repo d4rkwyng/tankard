@@ -90,12 +90,15 @@
 #       still be ID; then it is put back as `Putting back` below says.
 #       Exit 0 when done (a lookup of DIR finds ID); 4, leaving both as
 #       they are, when the exclusive rename finds something at DIR's name;
-#       7 when it was not put back because a lookup found that HELD, or
-#       the folder they are in, is not that folder any more (or what was
-#       moved to DIR's name went from it again); 8 when what was moved to
-#       DIR's name is not that folder and could not be moved off it again;
-#       1 on any other failure, a lookup that failed (so nothing is known)
-#       among them. Nothing is ever deleted. With 7, 8 and 1 (once the
+#       7 when a lookup found that HELD, or the folder they are in, is not
+#       that folder any more (before the rename: nothing was moved), or,
+#       right after the rename, that DIR's name holds something else, or
+#       nothing, and that was moved off again (or was gone by then); 8
+#       when, right after the rename, a lookup found something that is not
+#       that folder under DIR's name and it could not be moved off it; 1
+#       on any other failure, a lookup that failed (so nothing is known)
+#       among them: opening the folder they are in fails with ELOOP (a
+#       link loop on the way, as look() says unknown) is 1, not 7. Nothing is ever deleted. With 7, 8 and 1 (once the
 #       arguments are read), one line on stdout says where things are, as
 #       `What a message may say` below.
 #
@@ -103,16 +106,21 @@
 #       name, so whatever took HELD's name after the last check is what
 #       moves. So it is renamed with renameatx_np(RENAME_EXCL), both names
 #       relative to the handle of the folder they are in, and what is at
-#       DIR is then checked: ID is done. Anything else (it took HELD's
-#       name between the check and the rename) is moved straight off DIR's
-#       name again, exclusively and relative to that same handle: back to
+#       DIR is then checked: ID is done. Anything else is moved straight
+#       off DIR's name again (it may have taken HELD's name between the
+#       check and the rename, or DIR's name after it: which, the lookups
+#       made after the rename can't tell, so no message says), exclusively and relative to that same handle: back to
 #       HELD's name, or, when something has taken that by then, to a new
 #       hidden name next to it (.tankard-launch-check.decoy.*). It is at
 #       DIR for that moment only, and the checked folder (wherever it was
 #       moved: its handle tells, F_GETPATH) is never touched. Only when no
 #       rename is possible any more does it stay under DIR's name (exit 8,
 #       said so); if it is gone from there by then (moved by something
-#       else), that is 7, and where it is is not known.
+#       else), that is 7, and where it is is not known. Every clause about
+#       it starts from what was found ("right after the rename of HELD to
+#       DIR in the folder that was PARENT, a lookup of that name found
+#       …"); "what took its place" is what was found in the checked
+#       folder's place there, whenever it came there.
 #
 #   What a message may say (putback, restore; launch-check.sh's cleanup
 #       messages follow the same rule through `look`). Every lookup has
@@ -591,9 +599,9 @@ sub detach {
         # back, untouched. Only what a lookup finds is said to be at a path.
         my $code = defined $at->{unknown} ? 1 : 3;
         my $what = "what the rename moved from $dir to $held is not known to be the folder $id (" . fact($at) . ')';
-        return $fail->($code, "$what; it was renamed back to $dir") if rename_excl($held, $dir);
+        return $fail->($code, "$what; what was under $held was renamed back to $dir") if rename_excl($held, $dir);
         my $e = errtext();
-        return $fail->($code, "$what, and it could not be renamed back ($e); now: " . fact(look($held)) . '; ' . fact(look($dir)));
+        return $fail->($code, "$what, and renaming what is under $held back to $dir failed ($e); now: " . fact(look($held)) . '; ' . fact(look($dir)));
     }
     print "$held\n";
     return 0;
@@ -749,10 +757,11 @@ sub open_checked {
     my $held_name = basename($held);
     my ($p, $parent_id, $h);
     my $stop = sub { return (undef, undef, undef, @_, $p, $parent_id, $h) };
-    # Not there (or not a folder, or a link) is seen; anything else is not.
-    my $seen = sub { return $! == ENOENT || $! == ENOTDIR || $! == ELOOP ? 7 : 1 };
+    # The parent path: nothing there (ENOENT, ENOTDIR) is seen, as look()
+    # says absent; anything else, a link loop on the way (ELOOP) among
+    # them, tells nothing (look() says unknown), so it is 1, never 7.
     unless (sysopen($p, $parent, O_RDONLY | O_DIRECTORY)) {
-        my $code = $seen->();
+        my $code = $! == ENOENT || $! == ENOTDIR ? 7 : 1;
         undef $p;
         return $stop->($code, "could not open $parent: " . errtext());
     }
@@ -760,8 +769,11 @@ sub open_checked {
     return $stop->(1, "could not read the folder opened at $parent: " . errtext()) unless @pst;
     $parent_id = devino(@pst[0, 1]);
     chdir($p) or return $stop->(1, "could not enter $parent: " . errtext());
+    # HELD's name (one name in the folder entered): nothing there, not a
+    # folder, or a link (O_NOFOLLOW's ELOOP: the name itself is a link) is
+    # seen; anything else is not.
     unless (sysopen($h, $held_name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW)) {
-        my $code = $seen->();
+        my $code = $! == ENOENT || $! == ENOTDIR || $! == ELOOP ? 7 : 1;
         my $e = errtext();
         undef $h;
         return $stop->($code, $code == 7 ? "no folder is under $held_name in the folder opened at $parent ($e)" : "could not open $held_name in the folder opened at $parent ($e)");
@@ -839,7 +851,7 @@ sub place_back {
         return 4 if $n == EEXIST;
         if ($n == ENOENT) {
             $say->("nothing was moved (the rename found no $held_name $there: $e)");
-            return $fail->(7, "$held_name was gone $there before it was put back ($e)");
+            return $fail->(7, "the rename of $held_name to $dir_name $there found nothing under $held_name ($e), so nothing was moved");
         }
         $say->("nothing was moved (the rename of $held_name to $dir_name $there failed: $e)");
         return $fail->(1, "could not rename $held_name to $dir_name $there: $e");
@@ -851,24 +863,31 @@ sub place_back {
     $first->{when} = 'right after the rename';
     my $moved = $pin->($dir_name);
     $moved->{when} = 'right after the rename';
+    # What the rename moved is whatever had HELD's name at that moment; all
+    # that is known of it is what these lookups, made after it, found. So
+    # every clause below says what was found after the rename, and when.
+    my $after = "right after the rename of $held_name to $dir_name $there, a lookup of that name";
     if (is_id($moved, $id)) {
         if (defined $first->{unknown}) {
-            $say->("the checked folder was renamed to $dir_name $there, but $dir could not be looked up, so whether it is back there is not known");
+            $say->("$after found the checked folder, but $dir could not be looked up, so whether it is at that path is not known");
             return $fail->(1, "$dir could not be looked up after $held_name was renamed to $dir_name $there ($first->{unknown})");
         }
-        $say->("the checked folder was renamed to $dir_name $there, but a lookup of $dir does not find it");
-        return $fail->(7, "$held_name was renamed to $dir_name $there, but a lookup of $dir does not find the checked folder");
+        $say->("$after found the checked folder, but a lookup of $dir does not find it");
+        return $fail->(7, "after $held_name was renamed to $dir_name $there, a lookup of that name found the checked folder, but a lookup of $dir does not");
     }
     if (defined $moved->{unknown}) {
-        $say->("something was renamed from $held_name to $dir_name $there, and what it is could not be looked up ($moved->{unknown}); it was left under that name");
-        return $fail->(1, "what was renamed to $dir_name $there could not be looked up ($moved->{unknown})");
+        $say->("$after failed ($moved->{unknown}), so what is under it is not known; nothing more was moved");
+        return $fail->(1, "after $held_name was renamed to $dir_name $there, what is under that name could not be looked up ($moved->{unknown})");
     }
     if ($moved->{absent}) {
-        $say->("something was renamed from $held_name to $dir_name $there and went from that name before it could be looked at; what it was, and where it is now is not known");
-        return $fail->(7, "what was renamed to $dir_name $there went from that name before it could be looked at");
+        $say->("$after found nothing under it; what the rename moved is not known, and where it is now is not known either");
+        return $fail->(7, "after $held_name was renamed to $dir_name $there, a lookup of that name found nothing under it");
     }
-    # Not the checked folder: it took HELD's name between the check and
-    # the rename. Off DIR's name again, at once, never over anything.
+    # Something that is not the checked folder is under DIR's name: what
+    # took the checked folder's place there (when it came there, before
+    # the rename or after it, is not known). Off DIR's name again, at once,
+    # never over anything.
+    my $found = "$after found $moved->{id}, not the checked folder (what the rename moved, and when what is there now came there, is not known)";
     my $decoy = "what took its place ($moved->{id}, not the checked one)";
     my ($off, $e);
     if (rename_excl_in($pfd, $dir_name, $held_name)) {
@@ -885,48 +904,49 @@ sub place_back {
         }
     }
     if (defined $off) {
+        # Moved off by name, too: what is under $off now is looked up.
         my $now = $pin->($off);
         if (is_id($now, $moved->{id})) {
             my $path = $path_of_name->($off, $moved->{id});
             if (defined $path) {
-                $say->("$decoy is at $path");
+                $say->($found, "what was under that name was renamed to $off $there, and $decoy is at $path");
             } else {
                 $unsure = 1;
-                $say->("$decoy was moved off again to the name $off $there; no lookup by path finds it, so where that is now could not be told");
+                $say->($found, "what was under that name was renamed to $off $there, where a lookup through that folder's handle finds it; no lookup by path finds it, so where that is now could not be told");
             }
         } else {
             # Something else is under that name by now (the checked
             # folder, even): only what the lookups found is said.
             $unsure = 1;
-            $say->("$decoy was moved off again to the name $off $there, where a lookup now finds " . result($now));
+            $say->($found, "what was under that name was renamed to $off $there, where a lookup now finds " . result($now));
         }
-        return $fail->(7, "what was at $held_name $there was not the checked folder when it was renamed to $dir_name; it was moved off that name again");
+        return $fail->(7, "after $held_name was renamed to $dir_name $there, a lookup of that name found $moved->{id}, not the checked folder; what was under that name was renamed to $off");
     }
-    # Not moved off. What is under DIR's name there now: nothing (it was
-    # moved away by something else meanwhile; where to is not known) is
-    # 7; something that is not the checked folder is 8.
+    # Not moved off. What is under DIR's name there now: nothing (moved
+    # away by something else meanwhile; where to is not known) is 7;
+    # something that is not the checked folder is 8.
     my $now = $pin->($dir_name);
     if ($now->{absent}) {
-        $say->("$decoy was moved to $dir_name $there by the rename and then went from that name before it could be moved off ($e); where it is now is not known");
-        return $fail->(7, "what was at $held_name $there was not the checked folder when it was renamed to $dir_name; it went from that name before it could be moved off");
+        $say->($found, "renaming it off that name failed ($e), and a lookup then found nothing under it, so where it is now is not known");
+        return $fail->(7, "after $held_name was renamed to $dir_name $there, a lookup of that name found $moved->{id}, not the checked folder; renaming it off failed ($e), and then nothing was under that name");
     }
     if (defined $now->{id} && $now->{id} ne $id) {
         my $who = $now->{id} eq $moved->{id} ? $decoy : "something else ($now->{id}, not the checked folder)";
         my $path = $path_of_name->($dir_name, $now->{id});
         if (defined $path && $path eq $dir) {
-            $say->("$who is at $dir: it could not be moved off it ($e)");
+            $say->($found, "$who is at $dir: it could not be moved off it ($e)");
         } elsif (defined $path) {
             $unsure = 1;
-            $say->("$who is at $path, which is $dir_name $there (a lookup of $dir does not find it): it could not be moved off that name ($e)");
+            $say->($found, "$who is at $path, which is $dir_name $there (a lookup of $dir does not find it): it could not be moved off that name ($e)");
         } else {
             $unsure = 1;
-            $say->("$who is under the name $dir_name $there and could not be moved off that name ($e); no lookup by path finds it, so where that is now could not be told");
+            $say->($found, "$who is under the name $dir_name $there and could not be moved off that name ($e); no lookup by path finds it, so where that is now could not be told");
         }
-        return $fail->(8, "what was at $held_name $there was not the checked folder when it was renamed to $dir_name, and it could not be moved off that name ($e)");
+        return $fail->(8, "after $held_name was renamed to $dir_name $there, a lookup of that name found $moved->{id}, not the checked folder, and it could not be renamed off that name ($e)");
     }
     $unsure = 1;
-    $say->("$decoy was moved to $dir_name $there by the rename and could not be moved off ($e); a lookup of that name there then found " . result($now));
-    return $fail->(1, "what was renamed to $dir_name $there could not be moved off that name ($e), and what is there now is not what was moved (" . result($now) . ')');
+    $say->($found, "renaming it off that name failed ($e), and a lookup of that name then found " . result($now));
+    return $fail->(1, "after $held_name was renamed to $dir_name $there, what was under that name could not be renamed off it ($e), and a lookup of it then found " . result($now) . ', not what it found before');
 }
 
 # Empties the working folder (already entered through its handle).
@@ -1036,7 +1056,7 @@ sub recreate {
         my ($code, $why) = @_;
         my $gone = chdir($t) && empty_here() && chdir($p) && is_id(look($tmp), $id) && rmdir($tmp);
         return $code unless defined $why;
-        return $fail->($code, "$why; the private folder $tmp ($id) made $there " . ($gone ? 'was removed again' : 'could not be removed again'));
+        return $fail->($code, "$why; the private folder $tmp ($id) made $there " . ($gone ? 'was removed again (emptied through its handle, then its name removed right after a lookup of it found that folder)' : 'could not be removed again'));
     };
     chdir($t) or return $drop->(1, "could not enter the private folder: " . errtext());
     system('/usr/bin/ditto', "$copy/", './') == 0 or return $drop->(1, "could not copy $copy into the private folder");
@@ -1058,8 +1078,8 @@ sub recreate {
     my $what = "the folder made ($id) was renamed to $dir_name $there, but a lookup of $dir does not find it (" . fact($at) . ')';
     my $under = look($dir_name);
     return $fail->(1, "$what; under that name there: " . result($under) . '; nothing more was moved') unless defined $under->{id} && !is_id($under, $id);
-    return $fail->(1, "$what; what is under that name there ($under->{id}) was renamed back to $tmp") if rename_excl($dir_name, $tmp);
-    return $fail->(1, "$what; what is under that name there ($under->{id}) could not be renamed back to $tmp (" . errtext() . ')');
+    return $fail->(1, "$what; a lookup of that name there found $under->{id}, and what was under it was renamed to $tmp") if rename_excl($dir_name, $tmp);
+    return $fail->(1, "$what; a lookup of that name there found $under->{id}, and renaming what is under it to $tmp failed (" . errtext() . ')');
 }
 
 sub rc_of {
