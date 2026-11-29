@@ -275,7 +275,7 @@ struct V094MultiSelectTests {
 
     @Test func theStatusBarHasOneAdaptiveUpgradeButton() throws {
         let bar = try source("StatusBar.swift", from: "struct StatusBar: View")
-        #expect(bar.contains("store.upgradeFromBar()"))
+        #expect(bar.contains("store.upgradeFromBar(button)"))
         #expect(!bar.contains("store.requestUpgrade()"))
         #expect(bar.components(separatedBy: ".buttonStyle(.primaryAction)").count == 2)
         #expect(bar.contains(".accessibilityLabel(Text(button.accessibilityLabel))"))
@@ -295,7 +295,8 @@ struct V094MultiSelectTests {
 
     @Test func theMenusUseTheSelection() throws {
         let menu = try source("TankardApp.swift", from: "Button(\"Upgrade All…\")")
-        #expect(menu.contains("UpgradeMenu.selectedTitle(store.selectedUpgradeTargets)"))
+        #expect(menu.contains("let shown = store.selectedUpgradeTargets"))
+        #expect(menu.contains("UpgradeMenu.selectedTitle(shown)"))
         let src = try String(contentsOf: packageRoot.appendingPathComponent("Sources/TankardApp/ContextMenus.swift"), encoding: .utf8)
         #expect(src.contains("ContextMenus.installedSelection("))
         #expect(src.contains("case .upgradeSelected"))

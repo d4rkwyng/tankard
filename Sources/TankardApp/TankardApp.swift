@@ -405,13 +405,16 @@ struct HomebrewCommands: View {
         Button("Upgrade All…") { store.requestUpgradeAllPlan() }
             .keyboardShortcut("u", modifiers: [.command, .shift])
             .disabled(store.upgradable.isEmpty || store.menuActionsBlocked || store.isRefreshing)
-        // 0.9.4: follows the selection, one row or several.
-        Button(UpgradeMenu.selectedTitle(store.selectedUpgradeTargets)) {
-            let targets = store.selectedUpgradeTargets
-            if !targets.isEmpty { store.requestUpgrade(targets) }
+        // 0.9.4: follows the selection, one row or several. One snapshot
+        // for the title, the enabled state and the click: the click
+        // upgrades the targets the title named (those still upgradable),
+        // never a selection re-read since.
+        let shown = store.selectedUpgradeTargets
+        Button(UpgradeMenu.selectedTitle(shown)) {
+            if !shown.isEmpty { store.requestUpgrade(shown) }
         }
         .keyboardShortcut("u", modifiers: .command)
-        .disabled(store.selectedUpgradeTargets.isEmpty || store.menuActionsBlocked || store.isRefreshing)
+        .disabled(shown.isEmpty || store.menuActionsBlocked || store.isRefreshing)
         Divider()
         Button("Scan for Vulnerabilities") { store.scanVulnerabilitiesNow() }
             .disabled(store.insights.scanState == .running || store.report == nil || store.menuActionsBlocked)
