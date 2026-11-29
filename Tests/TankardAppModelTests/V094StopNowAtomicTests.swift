@@ -24,8 +24,9 @@ import TankardCore
 // canceller mark the remaining ids late and pass on the bug.
 //
 // Where the canceller is held: in `CommandQueue.afterRunningTaskCancel`
-// (an internal hook, see there), or, for the one test that needs nothing
-// from the queue, in the iterator of the id list it passes. That iterator
+// (an internal hook of debug builds only, see there), or, for the one test
+// that needs nothing from the queue, in the iterator of the id list it
+// passes. That iterator
 // holds only if the running task was already cancelled when the next id
 // is asked for (its cancel handler notes it), so a `cancel` that reads
 // the whole list first is never held, and one that cancels the task
@@ -33,6 +34,12 @@ import TankardCore
 // (Not in the stopped step's `onCancel` handler: a task can't leave
 // `withTaskCancellationHandler` while its handler runs, so the stopped
 // step would not end and the worker would not move on.)
+//
+// The hook is compiled only `#if DEBUG` (a release build has no such
+// symbol), so everything here that names it is under the same condition:
+// `CancelWindow.install`, the queue tests that use the hook and both
+// session tests. `swift test` is a debug build and runs all of them. The
+// iterator test and the test below need no hook and are always compiled.
 //
 // One test has no hold and no sentinel: `cancelOfAListStillSkipsAnIdEnqueuedLater`
 // checks a promise of `cancel(id)` (an id not enqueued yet is skipped
@@ -83,10 +90,12 @@ final class CancelWindow: Sendable {
         }
     }
 
+    #if DEBUG
     /// Holds every cancel of `queue`'s running task.
     func install(on queue: CommandQueue) {
         queue.afterRunningTaskCancel.withLock { $0 = { [self] in hold() } }
     }
+    #endif
 }
 
 /// An id list whose iterator, once the running id `after` was handed out
@@ -136,7 +145,11 @@ extension CommandQueueTests {
             return 0
         }
         let queue = CommandQueue(runner: runner)
+        #if DEBUG
         if hook { window.install(on: queue) }
+        #else
+        try #require(!hook, "the queue's hook exists in debug builds only")
+        #endif
         let events = Events()
         var enqueued: [String: UUID] = [:]
         for name in names + ["bystander"] {
@@ -172,6 +185,7 @@ extension CommandQueueTests {
         #expect(r.events.terminal("bystander") == .finished(exitCode: 0))
     }
 
+    #if DEBUG
     /// The running id first, as Stop Now lists a run's steps: the waiting
     /// ids after it are skipped although the worker moves on while the
     /// running task is being cancelled.
@@ -180,6 +194,7 @@ extension CommandQueueTests {
         let r = try await stopRace(names, cancel: [["running", "w1", "w2"]])
         expectOnlyTheRunningStepRan(r, names)
     }
+    #endif
 
     /// The same with nothing from the queue: the id list's own iterator
     /// holds the canceller after the running id if that task is cancelled
@@ -192,6 +207,7 @@ extension CommandQueueTests {
         expectOnlyTheRunningStepRan(r, names, holds: 0)
     }
 
+    #if DEBUG
     /// The running id between two waiting ones: the one listed after it is
     /// skipped too.
     @Test(.timeLimit(.minutes(1))) func cancelOfAListSkipsEveryWaitingIdWhenTheRunningIdIsInTheMiddle() async throws {
@@ -217,6 +233,7 @@ extension CommandQueueTests {
         let r = try await stopRace(names, cancel: [["fetch1", "fetch2"], ["step1", "step2"]])
         expectOnlyTheRunningStepRan(r, names)
     }
+    #endif
 
     /// What `cancel(id)` promises holds for a list too: an id that is not
     /// enqueued yet is skipped when it arrives. (No hold: nothing runs
@@ -243,6 +260,7 @@ extension CommandQueueTests {
     }
 }
 
+#if DEBUG
 extension AppStoreTests {
     /// The sentinel: enqueued on the store's queue after every step of the
     /// run (a run enqueues its downloads and steps at once, at start),
@@ -325,3 +343,4 @@ extension AppStoreTests {
         #expect(session.title == "Upgrade stopped")
     }
 }
+#endif

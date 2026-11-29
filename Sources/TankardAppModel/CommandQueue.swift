@@ -82,13 +82,16 @@ public final class CommandQueue: Sendable {
     private let worker: Task<Void, Never>
     private let observer: Observer?
 
-    /// Test hook: called on the canceller's thread right after `cancel`
-    /// cancelled the running command's task, with no lock held. nil in the
-    /// app. V094StopNowAtomicTests holds the canceller here until the
-    /// worker has moved on, to show that every waiting id of the same
-    /// `cancel` call was marked before. Internal and always compiled (no
-    /// `#if DEBUG`): the release-config build has the same symbols.
+    #if DEBUG
+    /// Test hook, debug builds only: called on the canceller's thread right
+    /// after `cancel` cancelled the running command's task, with no lock
+    /// held. Never set by the app. V094StopNowAtomicTests holds the
+    /// canceller here until the worker has moved on, to show that every
+    /// waiting id of the same `cancel` call was marked before. A release
+    /// build has neither the property nor its call in `cancel`, so every
+    /// use, in Sources and in Tests, must be under `#if DEBUG` too.
     let afterRunningTaskCancel = OSAllocatedUnfairLock<(@Sendable () -> Void)?>(initialState: nil)
+    #endif
 
     public init(runner: StreamingCommandRunning, observer: Observer? = nil) {
         self.observer = observer
@@ -178,7 +181,9 @@ public final class CommandQueue: Sendable {
         }
         guard let task else { return }
         task.cancel()
+        #if DEBUG
         afterRunningTaskCancel.withLock { $0 }?()
+        #endif
     }
 
     /// 0.9.2: skips a command that hasn't started; one the queue is
