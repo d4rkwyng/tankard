@@ -82,6 +82,14 @@ public final class CommandQueue: Sendable {
     private let worker: Task<Void, Never>
     private let observer: Observer?
 
+    /// Test hook: called on the canceller's thread right after `cancel`
+    /// cancelled the running command's task, with no lock held. nil in the
+    /// app. V094StopNowAtomicTests holds the canceller here until the
+    /// worker has moved on, to show that every waiting id of the same
+    /// `cancel` call was marked before. Internal and always compiled (no
+    /// `#if DEBUG`): the release-config build has the same symbols.
+    let afterRunningTaskCancel = OSAllocatedUnfairLock<(@Sendable () -> Void)?>(initialState: nil)
+
     public init(runner: StreamingCommandRunning, observer: Observer? = nil) {
         self.observer = observer
         let (stream, continuation) = AsyncStream.makeStream(of: Job.self, bufferingPolicy: .unbounded)
@@ -152,7 +160,9 @@ public final class CommandQueue: Sendable {
             if s.running?.id != id { s.cancelled.insert(id) }
             return s.running?.id == id ? s.running?.task : nil
         }
-        task?.cancel()
+        guard let task else { return }
+        task.cancel()
+        afterRunningTaskCancel.withLock { $0 }?()
     }
 
     public func cancel(_ ids: some Sequence<UUID>) {
