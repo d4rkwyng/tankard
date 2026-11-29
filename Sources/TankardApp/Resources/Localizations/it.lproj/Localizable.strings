@@ -319,6 +319,7 @@
 "Chromium version: reading…" = "Versione di Chromium: lettura…";
 "Chromium version: unknown" = "Versione di Chromium: sconosciuta";
 "Clean Up" = "Pulisci";
+"Clean Up is off. Tankard can't confirm that Homebrew's autoremove stays off, so Clean Up could also uninstall formulae this preview doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "Pulisci è disattivato. Tankard non può confermare che l'autoremove di Homebrew resti disattivato, quindi Pulisci potrebbe disinstallare anche formule che questa anteprima non elenca. Controlla %@: il file deve essere leggibile, con HOMEBREW_NO_AUTOREMOVE=1 o senza quella riga, e ogni riga HOMEBREW_XDG_CONFIG_HOME deve indicare un percorso completo.";
 "Clean Up…" = "Pulisci…";
 "Clean up" = "Pulisci";
 "Clean up Homebrew" = "Pulisci Homebrew";

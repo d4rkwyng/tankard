@@ -130,7 +130,7 @@ struct V094CleanupKeepGuardTests {
         let s = try #require(store.upgrade, "a legitimately empty keep list runs")
         #expect(s.action == .cleanup)
         #expect(s.items.first?.command.environment[CleanupKeep.key] == nil)
-        #expect(s.items.first?.command.display == "brew cleanup")
+        #expect(s.items.first?.command.display == "HOMEBREW_NO_AUTOREMOVE=1 brew cleanup")
         #expect(await waitUntil { s.isFinished })
         #expect(log.count("cleanup") == 1)
     }
