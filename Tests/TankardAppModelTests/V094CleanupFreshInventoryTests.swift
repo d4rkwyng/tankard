@@ -327,3 +327,45 @@ struct V094CleanupUpgradeDuringReadTests {
         #expect(keep.split(separator: ",").map(String.init).contains(Self.formula))
     }
 }
+
+// MARK: R6 round 2 (review note): the open preview's config home
+
+// A scheduled check or Refresh reads the shell profiles again. When only
+// the config home changed (same inventory, same keep values), the open
+// preview stayed: its dry run had read another config home's brew.env than
+// the Clean Up command then ran with.
+@MainActor
+struct V094CleanupPreviewConfigHomeTests {
+    @Test func aNewConfigHomeMakesThePreviewAgain() async throws {
+        var deps = Demo.dependencies(.intelbrew, pace: 0, pinned: ["ruby"])
+        deps.streamRunner = FakeStreamRunner(log: CallLog()) { _, _ in 0 }
+        deps.brewEnvFiles = { _ in [] }
+        let a = "/tmp/tankard-r6r2-config-a", b = "/tmp/tankard-r6r2-config-b"
+        _ = try v094WrapStatus(&deps) { c in c.sources.process[EnvFileParser.xdgConfigHomeKey] = a }
+        deps.reloadSources = { c in
+            var s = c.sources
+            s.process[EnvFileParser.xdgConfigHomeKey] = b
+            return s
+        }
+        let store = AppStore(deps: deps, settings: testSettings())
+        await store.start()
+        store.openCleanup()
+        let old = try #require(store.cleanup)
+        #expect(await waitUntil { old.phase == .ready })
+        try #require(old.env[EnvFileParser.xdgConfigHomeKey] == a)
+        await store.refresh(manual: true)
+        #expect(await waitUntil { !store.isRefreshing })
+        try #require(store.brewSources?.process[EnvFileParser.xdgConfigHomeKey] == b)
+
+        store.startCleanup()
+        #expect(store.upgrade == nil, "the preview's dry run read config home a; brew now runs with b")
+        let fresh = try #require(store.cleanup)
+        #expect(fresh !== old)
+        #expect(fresh.env[EnvFileParser.xdgConfigHomeKey] == b)
+        #expect(await waitUntil { fresh.phase == .ready })
+        store.startCleanup()
+        let s = try #require(store.upgrade)
+        #expect(s.action == .cleanup)
+        #expect(s.items.first?.command.environment[EnvFileParser.xdgConfigHomeKey] == b)
+    }
+}
