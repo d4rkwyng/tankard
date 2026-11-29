@@ -206,7 +206,9 @@ public final class AppStore {
             d.backgroundUpdates = true
             d.downloadMonitor = { client, env in DownloadMonitor.live(client: client, env: env) }
             d.askpassHelper = AdminPassword.liveHelper()
-            d.brewEnvFiles = { EnvironmentSources.load(prefix: $0.installation.prefix, process: $0.sources.process).brewEnvFiles }
+            // 0.9.4 (QA hold R6): at the config home the client's commands
+            // get, not the one a shell profile edited since launch names.
+            d.brewEnvFiles = { EnvironmentSources.brewEnvFilesNow(prefix: $0.installation.prefix, sources: $0.sources) }
             d.reloadSources = { EnvironmentSources.load(prefix: $0.installation.prefix, process: $0.sources.process) }
             d.updateFeed = .live()
             d.lockWait = .live
@@ -1557,6 +1559,9 @@ public final class AppStore {
         /// which a Refresh reads again): Tankard's list is added to it, so
         /// the command carries it. nil when unset.
         var inheritedKeep: String?
+        /// 0.9.4 (R6): the config home brew gets (its brew.env is the one
+        /// the dry run and the command read).
+        var configHome: [String: String]
     }
 
     @ObservationIgnored var cleanupInputs: CleanupInputs?
@@ -1573,7 +1578,8 @@ public final class AppStore {
             inventory: Self.cleanupInventory(packages),
             keepPrevious: restorePoints.settings.keepPreviousVersion,
             brewEnvKeep: EnvironmentSources.brewEnvSetting(CleanupKeep.key, files: deps.brewEnvFiles(client))?.value,
-            inheritedKeep: client.environment(for: detection)[CleanupKeep.key])
+            inheritedKeep: client.environment(for: detection)[CleanupKeep.key],
+            configHome: client.sources.configHomeEnvironment())
     }
 
     /// 0.9.4 (bug hunt R3): the open Clean Up preview was worked out from
@@ -1639,6 +1645,15 @@ public final class AppStore {
         // panel's unread run says why first, as startSession would.
         guard !progressPanelBlocksNewRun() else { return }
         guard !cleanupWaitsForRead else { return rereadStaleStatus() }
+        // 0.9.4 (QA hold R6): nor when brew's folders changed after the
+        // list on screen was read (an upgrade in Terminal that left a
+        // previous version the list, and so the keep list, doesn't have):
+        // the list is stale until a read begun now succeeds, and the
+        // preview is made again from it.
+        if homebrewChangedSinceRead {
+            markStatusStale()
+            return rereadStaleStatus()
+        }
         // 0.9.4 (bug hunt R4): only a finished preview's Clean Up runs (a
         // replacement dry run still pending has shown nothing yet), and
         // only one worked out from the inventory and retention settings
