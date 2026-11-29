@@ -1559,6 +1559,9 @@ public final class AppStore {
         /// which a Refresh reads again): Tankard's list is added to it, so
         /// the command carries it. nil when unset.
         var inheritedKeep: String?
+        /// 0.9.4 (R6): the config home brew gets (its brew.env is the one
+        /// the dry run and the command read).
+        var configHome: [String: String]
     }
 
     @ObservationIgnored var cleanupInputs: CleanupInputs?
@@ -1575,7 +1578,8 @@ public final class AppStore {
             inventory: Self.cleanupInventory(packages),
             keepPrevious: restorePoints.settings.keepPreviousVersion,
             brewEnvKeep: EnvironmentSources.brewEnvSetting(CleanupKeep.key, files: deps.brewEnvFiles(client))?.value,
-            inheritedKeep: client.environment(for: detection)[CleanupKeep.key])
+            inheritedKeep: client.environment(for: detection)[CleanupKeep.key],
+            configHome: client.sources.configHomeEnvironment())
     }
 
     /// 0.9.4 (bug hunt R3): the open Clean Up preview was worked out from
