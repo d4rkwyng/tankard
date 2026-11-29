@@ -1617,9 +1617,12 @@ public final class AppStore {
     /// one worked out now exactly as a preview would. A start with no
     /// preview used to pass none, and removed the versions "Keep the
     /// previous version" keeps.
-    func cleanupKeepForRun() -> [String: String] {
+    /// Fix R1 (hardening): nil when no keep list can be worked out, never
+    /// an empty one in its place (an empty list that was worked out, with
+    /// nothing to keep, is still a list). Clean Up then starts nothing.
+    func cleanupKeepForRun() -> [String: String]? {
         if let c = cleanup { return c.extraEnvironment }
-        return cleanupStoreNow()?.0.extraEnvironment ?? [:]
+        return cleanupStoreNow()?.0.extraEnvironment
     }
 
     /// The real `brew cleanup`, through the queue and the live log.
@@ -1944,6 +1947,16 @@ public final class AppStore {
         // 0.5: an automatic run has the queue; its commands go first.
         guard !isUpgrading, !autoUpdate.isRunning, !selfReplaced, let client = try? resolvedClient() else { return }
         guard !targets.isEmpty, let detection = report?.intelbrew else { return }
+        // Fix R1 (hardening): Clean Up runs only with a keep list, checked
+        // here before anything else happens; the run carries this one.
+        // Other actions add no keep list.
+        let cleanupKeepList: [String: String]
+        if action == .cleanup {
+            guard let k = cleanupKeepForRun() else { return }
+            cleanupKeepList = k
+        } else {
+            cleanupKeepList = [:]
+        }
         // 0.9.4 (bug hunt R4): every upgrade, planned or not (a selected
         // package's or the menu bar's Upgrade starts without a plan), waits
         // for a status read later than brew's last change.
@@ -1971,7 +1984,7 @@ public final class AppStore {
             makeCommand: { [dontQuit = insights.settings.dontQuitAppsDuringUpgrade,
                             keep = restorePoints.settings.keepPreviousVersion,
                             askpass = deps.askpassHelper, foreign,
-                            cleanupKeep = action == .cleanup ? cleanupKeepForRun() : [:]] p in
+                            cleanupKeep = cleanupKeepList] p in
                 let args = BrewCommands.arguments(action, for: p)
                 // 0.4: "Don't quit running apps" adds brew's own variable for cask upgrades.
                 // 0.7: "Keep the previous version" adds HOMEBREW_NO_INSTALL_CLEANUP to every
