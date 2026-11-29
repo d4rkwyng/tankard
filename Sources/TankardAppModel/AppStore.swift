@@ -136,6 +136,11 @@ public final class AppStore {
         /// reads every brew.env bin/brew would with it, to be sure none
         /// turns brew's autoremove back on.
         public var readBrewEnvFile: @Sendable (String) -> BrewEnvFileRead = { _ in .missing }
+        /// 0.9.4 (QA hold A1, round 2): a folder with every link in it
+        /// resolved, as bin/brew's `pwd -P` gives it (bin/brew:79), nil when
+        /// it cannot be. The live app asks the disk; default, for tests and
+        /// demo mode: the folder as given (no links).
+        public var resolveBrewDirectory: @Sendable (String) -> String? = { $0 }
         /// 0.8.8 (gauntlet 3, B6): reads brew's settings (shell profiles,
         /// brew.env) again, for a Refresh. The client kept the ones read at
         /// launch, so a proxy removed from ~/.zprofile still broke every
@@ -216,6 +221,7 @@ public final class AppStore {
             // get, not the one a shell profile edited since launch names.
             d.brewEnvFiles = { EnvironmentSources.brewEnvFilesNow(prefix: $0.installation.prefix, sources: $0.sources) }
             d.readBrewEnvFile = { BrewEnvFileRead.fromDisk($0) }
+            d.resolveBrewDirectory = { CleanupAutoremoveProof.physicalDirectory($0) }
             d.reloadSources = { EnvironmentSources.load(prefix: $0.installation.prefix, process: $0.sources.process) }
             d.updateFeed = .live()
             d.lockWait = .live

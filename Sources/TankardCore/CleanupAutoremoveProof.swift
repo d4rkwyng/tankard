@@ -111,6 +111,17 @@ public enum CleanupAutoremoveProof {
         return nil
     }
 
+    /// `path` with every link resolved, as `cd path && pwd -P` gives it
+    /// (bin/brew:79); nil when it is not there or not a folder.
+    public static func physicalDirectory(_ path: String) -> String? {
+        guard let resolved = realpath(path, nil) else { return nil }
+        defer { free(resolved) }
+        var isDirectory: ObjCBool = false
+        let result = String(cString: resolved)
+        guard FileManager.default.fileExists(atPath: result, isDirectory: &isDirectory), isDirectory.boolValue else { return nil }
+        return result
+    }
+
     struct Scan: Equatable {
         /// The last HOMEBREW_XDG_CONFIG_HOME line's folder, if any.
         var configHome: String?
