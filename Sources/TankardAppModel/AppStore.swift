@@ -130,6 +130,17 @@ public final class AppStore {
         /// Checked for a foreign SUDO_ASKPASS (ForeignAskpass) when a sheet
         /// starts and again right before each sudo-capable step.
         public var brewEnvFiles: @Sendable (BrewClient) -> [(String, [String: String])] = { $0.sources.brewEnvFiles }
+        /// 0.9.4 (QA hold A1): one brew.env file, by path, as it is on disk
+        /// now (the live app reads the disk; default, for tests and demo
+        /// mode, which never read this Mac's files: no such file). Clean Up
+        /// reads every brew.env bin/brew would with it, to be sure none
+        /// turns brew's autoremove back on.
+        public var readBrewEnvFile: @Sendable (String) -> BrewEnvFileRead = { _ in .missing }
+        /// 0.9.4 (QA hold A1, round 2): a folder with every link in it
+        /// resolved, as bin/brew's `pwd -P` gives it (bin/brew:79), nil when
+        /// it cannot be. The live app asks the disk; default, for tests and
+        /// demo mode: the folder as given (no links).
+        public var resolveBrewDirectory: @Sendable (String) -> String? = { $0 }
         /// 0.8.8 (gauntlet 3, B6): reads brew's settings (shell profiles,
         /// brew.env) again, for a Refresh. The client kept the ones read at
         /// launch, so a proxy removed from ~/.zprofile still broke every
@@ -209,6 +220,8 @@ public final class AppStore {
             // 0.9.4 (QA hold R6): at the config home the client's commands
             // get, not the one a shell profile edited since launch names.
             d.brewEnvFiles = { EnvironmentSources.brewEnvFilesNow(prefix: $0.installation.prefix, sources: $0.sources) }
+            d.readBrewEnvFile = { BrewEnvFileRead.fromDisk($0) }
+            d.resolveBrewDirectory = { CleanupAutoremoveProof.physicalDirectory($0) }
             d.reloadSources = { EnvironmentSources.load(prefix: $0.installation.prefix, process: $0.sources.process) }
             d.updateFeed = .live()
             d.lockWait = .live
@@ -1567,6 +1580,10 @@ public final class AppStore {
         /// 0.9.4 (R6): the config home brew gets (its brew.env is the one
         /// the dry run and the command read).
         var configHome: [String: String]
+        /// 0.9.4 (QA hold A1): why Clean Up cannot run (a brew.env may turn
+        /// brew's autoremove back on); nil when it can. Read from the disk
+        /// each time, so an edit while the sheet is open makes a new preview.
+        var autoremoveRefusal: String?
     }
 
     @ObservationIgnored var cleanupInputs: CleanupInputs?
@@ -1584,7 +1601,49 @@ public final class AppStore {
             keepPrevious: restorePoints.settings.keepPreviousVersion,
             brewEnvKeep: EnvironmentSources.brewEnvSetting(CleanupKeep.key, files: deps.brewEnvFiles(client))?.value,
             inheritedKeep: client.environment(for: detection)[CleanupKeep.key],
-            configHome: client.sources.configHomeEnvironment())
+            configHome: client.sources.configHomeEnvironment(),
+            autoremoveRefusal: cleanupAutoremoveRefusal(client, detection))
+    }
+
+    /// 0.9.4 (QA hold A1): why a Clean Up started now is refused, as the
+    /// sheet says it; nil when Tankard can prove brew's autoremove stays off
+    /// (CleanupAutoremoveProof), with the brew.env files read now.
+    func cleanupAutoremoveRefusal(_ client: BrewClient, _ detection: IntelbrewDetection) -> String? {
+        let env = client.environment(for: detection, readOnly: false).merging(Self.cleanupEnvironment(.cleanup)) { $1 }
+        return Self.cleanupAutoremoveRefusal(environment: env, installation: client.installation,
+                                             resolve: deps.resolveBrewDirectory, read: deps.readBrewEnvFile)
+    }
+
+    nonisolated static func cleanupAutoremoveRefusal(environment: [String: String], installation: BrewInstallation,
+                                                     resolve: (String) -> String?,
+                                                     read: (String) -> BrewEnvFileRead) -> String? {
+        guard let doubt = CleanupAutoremoveProof.doubt(environment: environment, brewPath: installation.brewPath,
+                                                       nominalPrefix: installation.prefix,
+                                                       resolveDirectory: resolve, read: read) else { return nil }
+        let subject = doubt.subject
+        return String(localized: "Clean Up is off. Tankard can't confirm that Homebrew's autoremove stays off, so Clean Up could also uninstall formulae this preview doesn't list. Check \(subject): it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path.")
+    }
+
+    /// The same check right before the queued step starts (the queue's
+    /// precondition), on the environment the step carries: brew.env edited
+    /// after Clean Up was clicked, while something ran ahead of it, still
+    /// stops it. nil for every other action.
+    ///
+    /// 0.9.4 (round 2): the queue also runs it as the step's launch check,
+    /// right before it starts brew, each time (a lock retry starts brew
+    /// again after a wait). That narrows the gap and does not close it: a
+    /// brew.env replaced after the last read and before bin/brew's own
+    /// read (process start and bash's first 150 lines of bin/brew) still
+    /// counts. Nothing Tankard can pass makes bin/brew skip the files or
+    /// keep its own value over theirs (bin/brew:128-181).
+    nonisolated static func cleanupAutoremovePrecondition(_ action: SessionAction, environment: [String: String],
+                                                          installation: BrewInstallation,
+                                                          resolve: @escaping @Sendable (String) -> String?,
+                                                          read: @escaping @Sendable (String) -> BrewEnvFileRead)
+        -> ((Package) -> (@Sendable () -> String?)?)? {
+        guard action == .cleanup else { return nil }
+        let checked = environment.merging(cleanupEnvironment(action)) { $1 }
+        return { _ in { cleanupAutoremoveRefusal(environment: checked, installation: installation, resolve: resolve, read: read) } }
     }
 
     /// 0.9.4 (bug hunt R3): the open Clean Up preview was worked out from
@@ -1619,7 +1678,7 @@ public final class AppStore {
         // 0.8.5 (HK-47 review): brew.env's own list wins over Tankard's.
         let c = CleanupStore(client: client, env: client.environment(for: detection),
                              kept: CleanupKeep.keptFormulae(packages, keepPrevious: keep), keepPrevious: keep,
-                             brewEnvSetsKeep: inputs.brewEnvSetsKeep)
+                             brewEnvSetsKeep: inputs.brewEnvSetsKeep, autoremoveRefusal: inputs.autoremoveRefusal)
         return (c, inputs)
     }
 
@@ -1668,6 +1727,10 @@ public final class AppStore {
         // would: its keep list is worked out now (cleanupKeepForRun).
         if let c = cleanup, c.phase != .ready { return }
         guard !rebuildCleanupIfInventoryChanged() else { return }
+        // 0.9.4 (QA hold A1): nor unless brew's autoremove is sure to stay
+        // off (brew.env read again now; an edit since the preview has just
+        // made a new one above). The sheet stays and says why.
+        guard currentCleanupInputs()?.autoremoveRefusal == nil else { return }
         showCleanupSheet = false
         startSession(.cleanup, packages: [Package.command("brew cleanup")])
     }
@@ -1972,6 +2035,9 @@ public final class AppStore {
         // Other actions add no keep list.
         let cleanupKeepList: [String: String]
         if action == .cleanup {
+            // 0.9.4 (QA hold A1): and only when no brew.env can turn brew's
+            // autoremove back on (a direct start and a Retry come here too).
+            guard cleanupAutoremoveRefusal(client, detection) == nil else { return }
             guard let k = cleanupKeepForRun() else { return }
             cleanupKeepList = k
         } else {
@@ -2013,6 +2079,7 @@ public final class AppStore {
                     .merging(RollbackSettings.extraEnvironment(action, p, keep: keep)) { $1 }
                     .merging(Self.uninstallEnvironment(action)) { $1 }
                     .merging(cleanupKeep) { $1 }
+                    .merging(Self.cleanupEnvironment(action)) { $1 }
                 let display = BrewCommands.display(args, environment: extra)
                 // 0.8.3: a cask change may run sudo: Tankard's password dialog
                 // (not in the command shown or copied).
@@ -2027,7 +2094,14 @@ public final class AppStore {
             // 0.8.5 (HK-47 review): the same for Remove Unused: a failed keep
             // step skips the autoremove, which would remove what it kept.
             chainKey: (action == .uninstall || action == .autoremove) && targets.count > 1 ? { _ in action.rawValue } : nil,
-            precondition: foreignAskpassPrecondition(client, action: action, foreignAtStart: foreign),
+            // 0.9.4 (QA hold A1): Clean Up's own last look at brew.env (it
+            // never runs sudo, so the password check has nothing for it).
+            precondition: Self.cleanupAutoremovePrecondition(action, environment: env, installation: client.installation,
+                                                             resolve: deps.resolveBrewDirectory, read: deps.readBrewEnvFile)
+                ?? foreignAskpassPrecondition(client, action: action, foreignAtStart: foreign),
+            // 0.9.4 (QA hold A1, round 2): the same, right before every start of brew.
+            launchCheck: Self.cleanupAutoremovePrecondition(action, environment: env, installation: client.installation,
+                                                            resolve: deps.resolveBrewDirectory, read: deps.readBrewEnvFile),
             skipCheck: skipCheck,
             downloads: deps.downloadMonitor?(client, env),
             // 0.8.3: several packages: one `brew fetch` downloads them all first, in parallel.
@@ -2096,6 +2170,15 @@ public final class AppStore {
     /// on the Mac; Remove Unused Dependencies is the place for that.
     public nonisolated static func uninstallEnvironment(_ action: SessionAction) -> [String: String] {
         action == .uninstall ? [RestorePlan.noAutoremoveKey: "1"] : [:]
+    }
+
+    /// 0.9.4 (QA hold A1): Clean Up removes what its preview lists and
+    /// nothing else. `brew cleanup` with no arguments also autoremoves
+    /// unneeded formulae unless HOMEBREW_NO_AUTOREMOVE is set (cleanup.rb
+    /// `clean!`, the dry run and the real run alike), which the sheet never
+    /// listed. On the preview's dry run and on the queued command.
+    public nonisolated static func cleanupEnvironment(_ action: SessionAction) -> [String: String] {
+        action == .cleanup ? [RestorePlan.noAutoremoveKey: "1"] : [:]
     }
 
     /// 0.7: a sheet run whose commands come from the caller (a restore).

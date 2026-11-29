@@ -322,6 +322,7 @@
 "Chromium version: reading…" = "Chromiumのバージョン: 読み込み中…";
 "Chromium version: unknown" = "Chromiumのバージョン: 不明";
 "Clean Up" = "クリーンアップ";
+"Clean Up is off. Tankard can't confirm that Homebrew's autoremove stays off, so Clean Up could also uninstall formulae this preview doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "クリーンアップはオフです。Homebrew の autoremove がオフのままであることを Tankard が確認できないため、クリーンアップがこのプレビューにないフォーミュラもアンインストールする可能性があります。%@ を確認してください：読み取り可能で、HOMEBREW_NO_AUTOREMOVE=1 があるかその行がなく、HOMEBREW_XDG_CONFIG_HOME の行はフルパスである必要があります。";
 "Clean Up…" = "クリーンアップ…";
 "Clean up" = "クリーンアップ";
 "Clean up Homebrew" = "Homebrewをクリーンアップ";

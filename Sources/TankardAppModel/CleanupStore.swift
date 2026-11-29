@@ -36,10 +36,14 @@ public final class CleanupStore {
     /// what is kept. Tankard then adds nothing and says so (only when it
     /// would have kept something).
     public let brewEnvDecides: Bool
+    /// 0.9.4 (QA hold A1): why Clean Up cannot run from this sheet (plain
+    /// text for the sheet); nil when it can.
+    public let autoremoveRefusal: String?
 
     /// `brewEnvSetsKeep`: a brew.env file sets HOMEBREW_NO_CLEANUP_FORMULAE.
     public init(client: BrewClient, env: [String: String], kept: [String] = [], keepPrevious: Bool = false,
-                brewEnvSetsKeep: Bool = false) {
+                brewEnvSetsKeep: Bool = false, autoremoveRefusal: String? = nil) {
+        self.autoremoveRefusal = autoremoveRefusal
         self.client = client
         self.env = env
         self.kept = brewEnvSetsKeep ? [] : kept
@@ -48,8 +52,9 @@ public final class CleanupStore {
         extraEnvironment = CleanupKeep.environment(self.kept, existing: env[CleanupKeep.key])
     }
 
-    /// `brew cleanup` exactly as it will run (copyable).
-    public var command: String { BrewCommands.display(BrewCommands.cleanupArguments, environment: extraEnvironment) }
+    // 0.9.4 (QA hold A1): no copyable `brew cleanup` here. Pasted into a
+    // terminal it runs under that shell's environment and brew.env, where
+    // brew's autoremove may be on, and uninstalls formulae no preview listed.
     public var dryRunCommand: String { BrewCommands.display(BrewCommands.cleanupDryRunArguments) }
 
     /// 0.8.5 (M1): old versions this Clean Up would remove, as "xz 5.8.1".
@@ -80,16 +85,23 @@ public final class CleanupStore {
         return lines.prefix(3).joined(separator: "\n")
     }
 
+    /// What the dry run gets: the keep list, and HOMEBREW_NO_AUTOREMOVE=1
+    /// as the real run has it (over an inherited value), so the preview is
+    /// what runs.
+    var dryRunEnvironment: [String: String] {
+        env.merging(extraEnvironment) { $1 }.merging(AppStore.cleanupEnvironment(.cleanup)) { $1 }
+    }
+
     public func load() async {
         guard phase != .running else { return }
         phase = .running
-        let client = self.client, env = self.env
+        let client = self.client, env = self.env, dryRunEnvironment = self.dryRunEnvironment
         let cache = await client.cachePath(env: env)
         cachePath = cache
         measuringCache = cache != nil
         async let size: Int64? = cache == nil ? nil : client.diskUsage(cache!)
         do {
-            let (d, code) = try await client.cleanupDryRun(env: env.merging(extraEnvironment) { $1 }, cachePath: cache)
+            let (d, code) = try await client.cleanupDryRun(env: dryRunEnvironment, cachePath: cache)
             dryRun = d
             exitCode = code
             phase = .ready

@@ -579,12 +579,17 @@ struct CleanupSheet: View {
             .font(.system(size: 12))
             .help("Space used by Homebrew's downloaded files")
 
-            VStack(alignment: .leading, spacing: 5) {
-                Text("Command").font(.system(size: 11)).foregroundStyle(.secondary)
-                CommandBox(command: cleanup.command)
-            }
-
+            // 0.9.4 (QA hold A1): no command to copy here (CleanupStore).
             Spacer(minLength: 0)
+            // And why Clean Up is off, in full, when a brew.env may turn
+            // brew's autoremove back on (both buttons below are off then,
+            // so Return does nothing).
+            if let refusal = cleanup.autoremoveRefusal {
+                HStack(alignment: .top, spacing: 6) {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                    Text(verbatim: refusal).font(.system(size: 11)).fixedSize(horizontal: false, vertical: true)
+                }
+            }
             // 0.9.4 (bug hunt R4): Clean Up waits for a fresh read; the way to it.
             if store.statusStale {
                 StaleStatusNote(store: store)
@@ -604,14 +609,14 @@ struct CleanupSheet: View {
                     }
                     .buttonStyle(.primaryAction)
                     .keyboardShortcut(.defaultAction)
-                    .disabled(cleanup.phase != .ready || store.statusStale || store.inventoryUnsettled || (cleanup.dryRun?.items.isEmpty ?? true) || store.newRunBlocked)
+                    .disabled(cleanup.phase != .ready || store.statusStale || cleanup.autoremoveRefusal != nil || store.inventoryUnsettled || (cleanup.dryRun?.items.isEmpty ?? true) || store.newRunBlocked)
                 } else {
                     Button {
                         store.startCleanup()
                     } label: {
                         Text("Clean Up")
                     }
-                    .disabled(cleanup.phase != .ready || store.statusStale || store.inventoryUnsettled || (cleanup.dryRun?.items.isEmpty ?? true) || store.newRunBlocked)
+                    .disabled(cleanup.phase != .ready || store.statusStale || cleanup.autoremoveRefusal != nil || store.inventoryUnsettled || (cleanup.dryRun?.items.isEmpty ?? true) || store.newRunBlocked)
                 }
             }
         }
@@ -655,7 +660,7 @@ struct CleanupSheet: View {
                 }
                 .padding(10)
             }
-            .frame(height: cleanup.removesRollbackVersions.isEmpty && cleanup.keptNote == nil ? 150 : 110)
+            .frame(height: cleanup.removesRollbackVersions.isEmpty && cleanup.keptNote == nil && cleanup.autoremoveRefusal == nil ? 150 : 110)
             .background(RoundedRectangle(cornerRadius: 8).fill(theme.logBackground))
         }
         // 0.8.5 (M1): what Restore Points loses, said before it happens.

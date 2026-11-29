@@ -322,6 +322,7 @@
 "Chromium version: reading…" = "Chromium 버전: 읽는 중…";
 "Chromium version: unknown" = "Chromium 버전: 알 수 없음";
 "Clean Up" = "정리";
+"Clean Up is off. Tankard can't confirm that Homebrew's autoremove stays off, so Clean Up could also uninstall formulae this preview doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "정리가 꺼져 있습니다. Tankard가 Homebrew의 autoremove가 꺼진 상태로 유지되는지 확인할 수 없어, 정리가 이 미리보기에 없는 포뮬러도 제거할 수 있습니다. %@ 항목을 확인하세요: 읽을 수 있어야 하고, HOMEBREW_NO_AUTOREMOVE=1이 있거나 해당 줄이 없어야 하며, HOMEBREW_XDG_CONFIG_HOME 줄은 전체 경로여야 합니다.";
 "Clean Up…" = "정리…";
 "Clean up" = "정리";
 "Clean up Homebrew" = "Homebrew 정리";

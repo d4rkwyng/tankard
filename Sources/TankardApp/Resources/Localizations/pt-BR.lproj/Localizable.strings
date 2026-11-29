@@ -322,6 +322,7 @@
 "Chromium version: reading…" = "Versão do Chromium: lendo…";
 "Chromium version: unknown" = "Versão do Chromium: desconhecida";
 "Clean Up" = "Limpar";
+"Clean Up is off. Tankard can't confirm that Homebrew's autoremove stays off, so Clean Up could also uninstall formulae this preview doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "Limpar está desativado. O Tankard não consegue confirmar que o autoremove do Homebrew continua desativado, então Limpar também poderia desinstalar fórmulas que esta prévia não lista. Verifique %@: o arquivo precisa ser legível, com HOMEBREW_NO_AUTOREMOVE=1 ou sem essa linha, e qualquer linha HOMEBREW_XDG_CONFIG_HOME precisa ter um caminho completo.";
 "Clean Up…" = "Limpar…";
 "Clean up" = "Limpar";
 "Clean up Homebrew" = "Limpar o Homebrew";

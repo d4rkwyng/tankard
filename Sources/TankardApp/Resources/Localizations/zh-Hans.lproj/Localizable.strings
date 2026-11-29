@@ -322,6 +322,7 @@
 "Chromium version: reading…" = "Chromium 版本：正在读取…";
 "Chromium version: unknown" = "Chromium 版本：未知";
 "Clean Up" = "清理";
+"Clean Up is off. Tankard can't confirm that Homebrew's autoremove stays off, so Clean Up could also uninstall formulae this preview doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "清理已关闭。Tankard 无法确认 Homebrew 的 autoremove 保持关闭，因此清理可能还会卸载此预览未列出的 formula。请检查 %@：该文件必须可读，其中 HOMEBREW_NO_AUTOREMOVE=1 或没有这一行，并且任何 HOMEBREW_XDG_CONFIG_HOME 行都必须是完整路径。";
 "Clean Up…" = "清理…";
 "Clean up" = "清理";
 "Clean up Homebrew" = "清理 Homebrew";
