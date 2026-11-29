@@ -348,6 +348,7 @@ public final class UpgradeSession: Identifiable {
          makeCommand: (Package) -> QueuedCommand, logURL: URL?,
          chainKey: ((Package) -> String?)? = nil,
          precondition: ((Package) -> (@Sendable () -> String?)?)? = nil,
+         launchCheck: ((Package) -> CommandQueue.Precondition?)? = nil,
          skipCheck: ((Package) -> CommandQueue.SkipCheck?)? = nil,
          downloads: DownloadMonitor? = nil,
          prefetch: [PrefetchStep] = [],
@@ -425,6 +426,7 @@ public final class UpgradeSession: Identifiable {
             // runWaitingForLock when lockWait is nil).
             let waitForLock = action == .replaceApp ? nil : lockWait
             queue.enqueue(item.command, id: itemID, precondition: precondition?(item.package),
+                          launchCheck: launchCheck?(item.package),
                           skipCheck: skipCheck?(item.package), lockWait: waitForLock) { [queue] event in
                 if !rest.isEmpty {
                     switch event {

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import TankardCore
+@testable import TankardCore
 @testable import TankardAppModel
 
 // 0.9.4 (QA hold A1, review round 2). Two ways the round-1 proof could pass
@@ -235,5 +235,49 @@ struct V094CleanupAutoremoveLinkedBinTests {
         #expect(CleanupAutoremoveProof.physicalDirectory(given) == pwdP)
         #expect(pwdP.hasSuffix("/real/homebrew/bin"))
         #expect(CleanupAutoremoveProof.physicalDirectory(root.appendingPathComponent("missing").path) == nil)
+    }
+}
+
+/// The prefix arithmetic of bin/brew:79-87, on its own.
+struct V094CleanupAutoremovePrefixTests {
+    @Test func thePhysicalPrefixIsTwoLevelsAboveTheResolvedFolder() {
+        let same: (String) -> String? = { $0 }
+        #expect(CleanupAutoremoveProof.physicalPrefix(brewPath: "/opt/homebrew/bin/brew", resolveDirectory: same) == "/opt/homebrew")
+        #expect(CleanupAutoremoveProof.physicalPrefix(brewPath: "/opt/homebrew/bin/brew",
+                                                      resolveDirectory: { _ in "/Volumes/Real/hb/bin" }) == "/Volumes/Real/hb")
+        // "${HOMEBREW_BREW_FILE%/*/*}" empty, or no match: "/".
+        #expect(CleanupAutoremoveProof.physicalPrefix(brewPath: "/bin/brew", resolveDirectory: same) == "/")
+        #expect(CleanupAutoremoveProof.physicalPrefix(brewPath: "/x/brew", resolveDirectory: { _ in "/" }) == "/")
+        #expect(CleanupAutoremoveProof.prefixFile("/") == "/etc/homebrew/brew.env")
+    }
+
+    @Test func aPathTankardCannotWorkOutRefuses() {
+        let env = ["HOMEBREW_NO_AUTOREMOVE": "1", "HOME": "/Users/you"]
+        for path in ["opt/homebrew/bin/brew", "/opt/homebrew/../homebrew/bin/brew", "/opt/./homebrew/bin/brew"] {
+            #expect(CleanupAutoremoveProof.doubt(environment: env, brewPath: path, nominalPrefix: "/opt/homebrew",
+                                                 resolveDirectory: { $0 }, read: { _ in .missing }) != nil, "\(path)")
+        }
+        #expect(CleanupAutoremoveProof.doubt(environment: env, brewPath: "/opt/homebrew/bin/brew", nominalPrefix: "/opt/homebrew",
+                                             resolveDirectory: { $0 }, read: { _ in .missing }) == nil, "control")
+    }
+
+    /// Every branch's files are read: the physical prefix's, the nominal
+    /// one's, /usr/local's, and each branch's user file.
+    @Test func everyBranchIsRead() {
+        let reads = CallLog()
+        let env = ["HOMEBREW_NO_AUTOREMOVE": "1", "HOME": "/Users/you"]
+        let files: [String: BrewEnvFileRead] = [
+            "/etc/homebrew/brew.env": .text("HOMEBREW_XDG_CONFIG_HOME=/a\n"),
+            "/opt/homebrew/etc/homebrew/brew.env": .text("HOMEBREW_XDG_CONFIG_HOME=/b\n"),
+            "/real/etc/homebrew/brew.env": .text("HOMEBREW_XDG_CONFIG_HOME=/c\n"),
+        ]
+        let d = CleanupAutoremoveProof.doubt(environment: env, brewPath: "/opt/homebrew/bin/brew", nominalPrefix: "/opt/homebrew",
+                                             resolveDirectory: { _ in "/real/bin" },
+                                             read: { reads.add([$0]); return files[$0] ?? .missing })
+        #expect(d == nil)
+        let read = Set(reads.calls.map { $0[0] })
+        #expect(read == ["/etc/homebrew/brew.env", "/real/etc/homebrew/brew.env", "/opt/homebrew/etc/homebrew/brew.env",
+                         "/usr/local/etc/homebrew/brew.env", "/a/homebrew/brew.env", "/b/homebrew/brew.env",
+                         "/c/homebrew/brew.env"])
     }
 }

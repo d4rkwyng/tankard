@@ -66,6 +66,10 @@ public final class CommandQueue: Sendable {
         var id: UUID
         var command: QueuedCommand
         var precondition: Precondition?
+        /// 0.9.4: checked inside the step's task right before each start
+        /// of the process (the first and every lock retry); a non-nil
+        /// result stops it there and it ends as `.failed` with that message.
+        var launchCheck: Precondition?
         var skipCheck: SkipCheck?
         var lockWait: BrewLockWait?
         var handler: Handler
@@ -114,7 +118,7 @@ public final class CommandQueue: Sendable {
     /// for it arrive on `handler`, from a background thread.
     @discardableResult
     public func enqueue(_ command: QueuedCommand, id: UUID = UUID(), precondition: Precondition? = nil,
-                        skipCheck: SkipCheck? = nil, lockWait: BrewLockWait? = nil,
+                        launchCheck: Precondition? = nil, skipCheck: SkipCheck? = nil, lockWait: BrewLockWait? = nil,
                         handler: @escaping Handler) -> UUID {
         var handler = handler
         if let observer {
@@ -128,8 +132,8 @@ public final class CommandQueue: Sendable {
         // the order of enqueue calls even from different threads.
         state.withLockUnchecked { s in
             s.pending.append(id)
-            continuation.yield(Job(id: id, command: command, precondition: precondition, skipCheck: skipCheck,
-                                   lockWait: lockWait, handler: handler))
+            continuation.yield(Job(id: id, command: command, precondition: precondition, launchCheck: launchCheck,
+                                   skipCheck: skipCheck, lockWait: lockWait, handler: handler))
         }
         return id
     }
@@ -229,15 +233,18 @@ public final class CommandQueue: Sendable {
                 return nil
             }
             let lockWait = job.lockWait
+            let launchCheck = job.launchCheck
             let t = Task<Int32, Error> {
                 // Sent from inside the task so it always precedes any output.
                 handler(.started)
                 guard let lockWait else {
+                    try Self.checkLaunch(launchCheck)
                     return try await runner.stream(command.executable, command.arguments, environment: command.environment) { data in
                         handler(.output(data))
                     }
                 }
-                return try await Self.runWaitingForLock(command, runner: runner, wait: lockWait, handler: handler)
+                return try await Self.runWaitingForLock(command, runner: runner, wait: lockWait, launchCheck: launchCheck,
+                                                        handler: handler)
             }
             s.running = (job.id, t)
             return t
@@ -271,13 +278,16 @@ extension CommandQueue {
     /// 0.8.3: runs `command`; while it fails on brew's lock, waits for the
     /// lock to be free (cancellable: the wait is the running task's) and
     /// runs it again. The last run's exit code.
+    /// 0.9.4: `launchCheck` runs right before every start, the retries too.
     static func runWaitingForLock(_ command: QueuedCommand, runner: StreamingCommandRunning, wait: BrewLockWait,
+                                  launchCheck: Precondition? = nil,
                                   handler: @escaping Handler) async throws -> Int32 {
         let start = ContinuousClock.now
         let prefix = BrewLock.prefix(ofBrew: command.executable)
         var attempts = 0
         while true {
             let tail = OutputTail()
+            try checkLaunch(launchCheck)
             let code = try await runner.stream(command.executable, command.arguments, environment: command.environment) { data in
                 tail.add(data)
                 handler(.output(data))
@@ -293,6 +303,14 @@ extension CommandQueue {
             try Task.checkCancellation()
             handler(.lockWait(nil))
         }
+    }
+}
+
+extension CommandQueue {
+    /// Throws the launch check's refusal, if it has one (the step then ends
+    /// as `.failed` with exactly that message).
+    static func checkLaunch(_ check: Precondition?) throws {
+        if let refusal = check?() { throw CommandQueueError.failed(refusal) }
     }
 }
 

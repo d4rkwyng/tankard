@@ -1605,12 +1605,16 @@ public final class AppStore {
     /// (CleanupAutoremoveProof), with the brew.env files read now.
     func cleanupAutoremoveRefusal(_ client: BrewClient, _ detection: IntelbrewDetection) -> String? {
         let env = client.environment(for: detection, readOnly: false).merging(Self.cleanupEnvironment(.cleanup)) { $1 }
-        return Self.cleanupAutoremoveRefusal(environment: env, prefix: client.installation.prefix, read: deps.readBrewEnvFile)
+        return Self.cleanupAutoremoveRefusal(environment: env, installation: client.installation,
+                                             resolve: deps.resolveBrewDirectory, read: deps.readBrewEnvFile)
     }
 
-    nonisolated static func cleanupAutoremoveRefusal(environment: [String: String], prefix: String,
+    nonisolated static func cleanupAutoremoveRefusal(environment: [String: String], installation: BrewInstallation,
+                                                     resolve: (String) -> String?,
                                                      read: (String) -> BrewEnvFileRead) -> String? {
-        guard let doubt = CleanupAutoremoveProof.doubt(environment: environment, prefix: prefix, read: read) else { return nil }
+        guard let doubt = CleanupAutoremoveProof.doubt(environment: environment, brewPath: installation.brewPath,
+                                                       nominalPrefix: installation.prefix,
+                                                       resolveDirectory: resolve, read: read) else { return nil }
         let subject = doubt.subject
         return String(localized: "Clean Up is off. Tankard can't confirm that Homebrew's autoremove stays off, so Clean Up could also uninstall formulae this preview doesn't list. Check \(subject): it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path.")
     }
@@ -1619,12 +1623,22 @@ public final class AppStore {
     /// precondition), on the environment the step carries: brew.env edited
     /// after Clean Up was clicked, while something ran ahead of it, still
     /// stops it. nil for every other action.
-    nonisolated static func cleanupAutoremovePrecondition(_ action: SessionAction, environment: [String: String], prefix: String,
+    ///
+    /// 0.9.4 (round 2): the queue also runs it as the step's launch check,
+    /// right before it starts brew, each time (a lock retry starts brew
+    /// again after a wait). That narrows the gap and does not close it: a
+    /// brew.env replaced after the last read and before bin/brew's own
+    /// read (process start and bash's first 150 lines of bin/brew) still
+    /// counts. Nothing Tankard can pass makes bin/brew skip the files or
+    /// keep its own value over theirs (bin/brew:128-181).
+    nonisolated static func cleanupAutoremovePrecondition(_ action: SessionAction, environment: [String: String],
+                                                          installation: BrewInstallation,
+                                                          resolve: @escaping @Sendable (String) -> String?,
                                                           read: @escaping @Sendable (String) -> BrewEnvFileRead)
         -> ((Package) -> (@Sendable () -> String?)?)? {
         guard action == .cleanup else { return nil }
         let checked = environment.merging(cleanupEnvironment(action)) { $1 }
-        return { _ in { cleanupAutoremoveRefusal(environment: checked, prefix: prefix, read: read) } }
+        return { _ in { cleanupAutoremoveRefusal(environment: checked, installation: installation, resolve: resolve, read: read) } }
     }
 
     /// 0.9.4 (bug hunt R3): the open Clean Up preview was worked out from
@@ -2077,9 +2091,12 @@ public final class AppStore {
             chainKey: (action == .uninstall || action == .autoremove) && targets.count > 1 ? { _ in action.rawValue } : nil,
             // 0.9.4 (QA hold A1): Clean Up's own last look at brew.env (it
             // never runs sudo, so the password check has nothing for it).
-            precondition: Self.cleanupAutoremovePrecondition(action, environment: env, prefix: client.installation.prefix,
-                                                             read: deps.readBrewEnvFile)
+            precondition: Self.cleanupAutoremovePrecondition(action, environment: env, installation: client.installation,
+                                                             resolve: deps.resolveBrewDirectory, read: deps.readBrewEnvFile)
                 ?? foreignAskpassPrecondition(client, action: action, foreignAtStart: foreign),
+            // 0.9.4 (QA hold A1, round 2): the same, right before every start of brew.
+            launchCheck: Self.cleanupAutoremovePrecondition(action, environment: env, installation: client.installation,
+                                                            resolve: deps.resolveBrewDirectory, read: deps.readBrewEnvFile),
             skipCheck: skipCheck,
             downloads: deps.downloadMonitor?(client, env),
             // 0.8.3: several packages: one `brew fetch` downloads them all first, in parallel.

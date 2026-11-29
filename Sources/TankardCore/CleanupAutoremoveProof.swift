@@ -72,43 +72,92 @@ public enum CleanupAutoremoveProof {
     }
 
     /// nil: proven. `environment` is exactly what the brew process gets,
-    /// `prefix` its HOMEBREW_PREFIX, `read` a brew.env by path.
-    public static func doubt(environment env: [String: String], prefix: String,
+    /// `brewPath` the executable it is started as, `nominalPrefix` the prefix
+    /// Tankard works with (two levels above `brewPath`), `resolveDirectory`
+    /// a folder with its links resolved (`physicalDirectory` on the disk),
+    /// `read` a brew.env by path.
+    ///
+    /// bin/brew picks its prefix itself, and Tankard does not bet on
+    /// knowing which: every prefix it can end up with is a branch, each
+    /// with its own prefix file and the user file that branch chooses, and
+    /// every branch must be proven.
+    ///   - the physical one: `pwd -P` of the executable's folder, two
+    ///     levels up (bin/brew:79-87);
+    ///   - the nominal one (the same unless a folder on the way is a link);
+    ///   - /usr/local, which bin/brew:98-106 switches to when
+    ///     /usr/local/bin/brew links into the same repository and the
+    ///     prefix's Cellar is not a link. Tankard does not work that
+    ///     condition out: when /usr/local is not one of the two above, its
+    ///     file must also move nothing.
+    public static func doubt(environment env: [String: String], brewPath: String, nominalPrefix: String,
+                             resolveDirectory: (String) -> String?,
+                             read: (String) -> BrewEnvFileRead) -> Doubt? {
+        guard let physical = physicalPrefix(brewPath: brewPath, resolveDirectory: resolveDirectory) else {
+            return Doubt(subject: (brewPath as NSString).deletingLastPathComponent)
+        }
+        var prefixes: [String] = []
+        for p in [physical, nominalPrefix] where !prefixes.contains(p) { prefixes.append(p) }
+        return doubt(environment: env, prefixes: prefixes, read: read)
+    }
+
+    /// The same for a known list of prefixes brew can take (/usr/local's
+    /// fallback is added here).
+    public static func doubt(environment env: [String: String], prefixes: [String],
                              read: (String) -> BrewEnvFileRead) -> Doubt? {
         guard let own = env[key], plainlyOn.contains(own.lowercased()) else { return Doubt(subject: key) }
         guard let home = env["HOME"], home.hasPrefix("/") else { return Doubt(subject: "HOME") }
-        // Files 1 and 2, in order: a later HOMEBREW_XDG_CONFIG_HOME line
+        // File 1, the same for every branch.
+        guard let system = scan(read(systemFile), followsConfigHome: true) else { return Doubt(subject: systemFile) }
+        let usrLocal = "/usr/local"
+        let fallback = !prefixes.contains(usrLocal)
+        // File 2 of each branch: a later HOMEBREW_XDG_CONFIG_HOME line
         // replaces an earlier one and the value brew was started with.
-        var configHome = env[configHomeKey] ?? ""
-        for path in [systemFile, prefix + "/etc/homebrew/brew.env"] {
-            guard let found = scan(read(path), followsConfigHome: true) else { return Doubt(subject: path) }
-            if let moved = found.configHome { configHome = moved }
+        var configHomes: [String] = []
+        for prefix in prefixes + (fallback ? [usrLocal] : []) {
+            let path = prefixFile(prefix)
+            guard let found = scan(read(path), followsConfigHome: true),
+                  !(fallback && prefix == usrLocal && found.configHome != nil) else { return Doubt(subject: path) }
+            let configHome = found.configHome ?? system.configHome ?? env[configHomeKey] ?? ""
+            if !configHomes.contains(configHome) { configHomes.append(configHome) }
         }
-        // bin/brew:98-106 makes /usr/local the prefix of a brew elsewhere
-        // when /usr/local/bin/brew links to it. Tankard does not work that
-        // out: /usr/local's file must be harmless too, and move nothing.
-        let usrLocal = "/usr/local/etc/homebrew/brew.env"
-        if prefix != "/usr/local" {
-            guard let found = scan(read(usrLocal), followsConfigHome: true), found.configHome == nil else {
-                return Doubt(subject: usrLocal)
+        // File 3 of each branch. No brew.env line can set XDG_CONFIG_HOME
+        // itself (bin/brew:137 takes only HOMEBREW_*, SUDO_ASKPASS and
+        // proxy lines).
+        for configHome in configHomes {
+            let folder: String
+            if let xdg = env["XDG_CONFIG_HOME"], !xdg.isEmpty {
+                guard isFullPath(xdg) else { return Doubt(subject: "XDG_CONFIG_HOME") }
+                folder = xdg + "/homebrew"
+            } else if !configHome.isEmpty {
+                guard isFullPath(configHome) else { return Doubt(subject: configHomeKey) }
+                folder = configHome + "/homebrew"
+            } else {
+                folder = home + "/.homebrew"
             }
+            let user = folder + "/brew.env"
+            // Its own HOMEBREW_XDG_CONFIG_HOME line moves nothing: it is already chosen.
+            guard scan(read(user), followsConfigHome: false) != nil else { return Doubt(subject: user) }
         }
-        // File 3. No brew.env line can set XDG_CONFIG_HOME itself (bin/brew:137
-        // takes only HOMEBREW_*, SUDO_ASKPASS and proxy lines).
-        let folder: String
-        if let xdg = env["XDG_CONFIG_HOME"], !xdg.isEmpty {
-            guard isFullPath(xdg) else { return Doubt(subject: "XDG_CONFIG_HOME") }
-            folder = xdg + "/homebrew"
-        } else if !configHome.isEmpty {
-            guard isFullPath(configHome) else { return Doubt(subject: configHomeKey) }
-            folder = configHome + "/homebrew"
-        } else {
-            folder = home + "/.homebrew"
-        }
-        let user = folder + "/brew.env"
-        // Its own HOMEBREW_XDG_CONFIG_HOME line moves nothing: it is already chosen.
-        guard scan(read(user), followsConfigHome: false) != nil else { return Doubt(subject: user) }
         return nil
+    }
+
+    /// `${HOMEBREW_PREFIX}/etc/homebrew/brew.env` (bin/brew:162).
+    static func prefixFile(_ prefix: String) -> String {
+        (prefix == "/" ? "" : prefix) + "/etc/homebrew/brew.env"
+    }
+
+    /// bin/brew:79-87: `cd "${0%/*}/" && pwd -P`, then the executable's
+    /// path with two components dropped ("/" when nothing is left). nil:
+    /// not worked out. A path with `.` or `..` in it is not worked out:
+    /// bash's `cd` drops those by name before it follows links, realpath
+    /// after.
+    static func physicalPrefix(brewPath: String, resolveDirectory: (String) -> String?) -> String? {
+        guard brewPath.hasPrefix("/") else { return nil }
+        let folder = (brewPath as NSString).deletingLastPathComponent
+        guard !folder.split(separator: "/").contains(where: { $0 == "." || $0 == ".." }),
+              let physical = resolveDirectory(folder), physical.hasPrefix("/") else { return nil }
+        let parent = (physical as NSString).deletingLastPathComponent
+        return parent.isEmpty ? "/" : parent
     }
 
     /// `path` with every link resolved, as `cd path && pwd -P` gives it
