@@ -8,6 +8,7 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ### Added
 - **Upgrade only the packages you pick.** In Installed, ⌘-click (or ⇧-click) to select several packages; the status bar's Upgrade button then reads "Upgrade 3 Selected" and upgrades only those, through the same plan and confirmation as before. Rows without an upgrade and pinned ones don't count. With nothing upgradable selected the button upgrades everything, as before. Right-clicking the selection offers the same, and Homebrew ▸ Upgrade (⌘U) follows the selection. Esc clears the selection. The detail pane shows the last package you clicked.
+- **The upgrade sheet shows the download speed and time left.** While brew downloads, the status line adds how fast the data arrives and, once the speed is steady and the size is known, about how long is left: "Downloading 10 of 11 · 2.1 of 2.3 GB (91%) · 4.2 MB/s · about 50 sec left". The speed is an average over the last few seconds, so it follows a slow-down. When no new data has arrived for about 5 seconds, the line says "Waiting for data…" instead, so a stalled download no longer looks like a slow one. VoiceOver reads the line as a sentence ("4.2 megabytes per second") without announcing every change.
 
 ### Changed
 - **No Upgrade button in the detail pane.** Select a package and use the status bar's "Upgrade 1 Selected", its right-click menu or ⌘U. The pane still shows the upgrade command and Skip Version.
