@@ -20,6 +20,7 @@
 "%@ %lld package" = "%@ %lld pacchetto";
 "%@ %lld packages" = "%@ %lld pacchetti";
 "%@ (%lld of %lld)" = "%@ (%lld di %lld)";
+"%@ (hidden by filter)" = "%@ (nascosto dal filtro)";
 "%@ and %lld more" = "%@ e altri %lld";
 "%@ and more" = "%@ e altri";
 "%@ can't be uninstalled" = "%@ non può essere disinstallato";
@@ -74,6 +75,7 @@
 "%@ → %@: versions can't be compared, so only \"All versions\" upgrades it; upgrade by hand" = "%@ → %@: le versioni non sono confrontabili, quindi solo \"Tutte le versioni\" lo aggiorna; aggiorna manualmente";
 "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled." = "%@, ma brew non ha potuto rimuovere il servizio in background (%@) perché la finestra della password è stata annullata.";
 "%@, but brew skipped a step that needed your password (the password dialog was cancelled)." = "%@, ma brew ha saltato un passaggio che richiedeva la password (la finestra della password è stata annullata).";
+"%@, including %@" = "%@, incluso %@";
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@. In scadenza: viene eseguito quando il Mac è alimentato e inattivo";
 "%@. Next run: %@" = "%@. Prossima esecuzione: %@";
 "%@: %@ %@." = "%@: %@ %@.";
@@ -120,6 +122,7 @@
 "%lld min ago" = "%lld min fa";
 "%lld minutes" = "%lld minuti";
 "%lld missing from this Mac" = "%lld mancanti su questo Mac";
+"%lld more" = "altri %lld";
 "%lld new upgrades" = "%lld nuovi aggiornamenti";
 "%lld newer" = "%lld più recenti";
 "%lld no bottle" = "%lld senza bottle";
@@ -991,6 +994,7 @@
 "Select %@" = "Seleziona %@";
 "Select a package" = "Seleziona un pacchetto";
 "Select a service" = "Seleziona un servizio";
+"Selected but not shown in the list: %@" = "Selezionato ma non mostrato nell’elenco: %@";
 "Self-updating apps are included only when \"Include self-updating apps\" is on, or when you chose \"Homebrew updates it\" for that app; never when you chose \"App updates itself\"." = "Le app che si aggiornano da sole sono incluse solo se \"Includi app che si aggiornano da sole\" è attivo, o se per quell'app hai scelto \"Homebrew\"; mai se hai scelto \"L'app stessa\".";
 "Self-updating apps not checked: %@" = "App che si aggiornano da sole non controllate: %@";
 "Sends your installed formula names and versions to OSV.dev (via brew vulns)." = "Invia i nomi e le versioni delle formula installate a OSV.dev (tramite brew vulns).";
@@ -1294,6 +1298,7 @@
 "Upgrade finished" = "Aggiornamento terminato";
 "Upgrade finished with problems" = "Aggiornamento terminato con problemi";
 "Upgrade only the %lld selected packages that have a newer version" = "Aggiorna solo i %lld pacchetti selezionati che hanno una versione più recente";
+"Upgrade only what is selected, including rows the list does not show: %@" = "Aggiorna solo la selezione, incluse le righe che l’elenco non mostra: %@";
 "Upgrade packages automatically" = "Aggiorna i pacchetti automaticamente";
 "Upgrade ready: %@ → %@" = "Aggiornamento pronto: %@ → %@";
 "Upgrade the %lld packages that have a newer version, one at a time" = "Aggiorna i %lld pacchetti che hanno una versione più recente, uno alla volta";

@@ -407,6 +407,8 @@ bar's button reads **Upgrade N Selected** (**Upgrade 1 Selected** for one); it u
 those. Rows without an upgrade, and pinned ones, don't count. The detail pane still shows
 the last package you clicked. Right-click the selection for **Upgrade N Selected**, or
 press ⌘U. Esc clears the selection, and the button goes back to upgrading everything.
+A single selected package stays selected when a search hides its row; the button and ⌘U
+then name it, as in **Upgrade wget (hidden by filter)**, and so does the upgrade plan.
 Right-click a single package and choose **Upgrade <name>** to upgrade just that one.
 
 The upgrade sheet shows each package, the exact command and brew's live output. Packages

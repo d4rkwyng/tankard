@@ -274,7 +274,7 @@ struct V094UpgradeSelectedNoFallthroughTests {
         let end = try #require(src.range(of: "Divider()", range: begin.upperBound..<src.endIndex))
         let command = src[begin.upperBound..<end.lowerBound]
         #expect(!command.contains("store.selectedUpgradeTargets"), "the title, the state and the click share the snapshot")
-        #expect(command.contains("Button(UpgradeMenu.selectedTitle(shown)) {"))
+        #expect(command.contains("Button(UpgradeMenu.selectedTitle(shown, hidden: store.hiddenSelectedUpgradeTargets(among: shown))) {"))
         #expect(command.contains("store.requestUpgrade(shown)"))
         #expect(command.contains(".keyboardShortcut(\"u\", modifiers: .command)"))
         #expect(command.contains(".disabled(shown.isEmpty || store.menuActionsBlocked || store.isRefreshing)"))

@@ -408,9 +408,10 @@ struct HomebrewCommands: View {
         // 0.9.4: follows the selection, one row or several. One snapshot
         // for the title, the enabled state and the click: the click
         // upgrades the targets the title named (those still upgradable),
-        // never a selection re-read since.
+        // never a selection re-read since. 0.9.4 (QA hold, R3): the title
+        // names the targets the filter or the search hides.
         let shown = store.selectedUpgradeTargets
-        Button(UpgradeMenu.selectedTitle(shown)) {
+        Button(UpgradeMenu.selectedTitle(shown, hidden: store.hiddenSelectedUpgradeTargets(among: shown))) {
             if !shown.isEmpty { store.requestUpgrade(shown) }
         }
         .keyboardShortcut("u", modifiers: .command)

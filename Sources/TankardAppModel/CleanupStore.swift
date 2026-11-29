@@ -188,6 +188,9 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     /// 0.9.4 (bug hunt R1 review): set when a read while the plan was open
     /// changed what it runs (an automatic update upgraded some of it).
     public var changedNote: String?
+    /// 0.9.4 (QA hold, R3): the packages in this plan that were selected
+    /// while the filter or the search hid their rows.
+    public var hiddenIDs: Set<Package.ID> = []
 
     public init(packages: [Package], classifier: CompileClassifier) {
         // 0.8.5: in the order the run takes (password casks last).
@@ -235,6 +238,14 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
         return names.count == 1
             ? String(localized: "This app will be closed during the upgrade and opened again afterwards: \(list). Save your work in it first.")
             : String(localized: "These apps will be closed during the upgrade and opened again afterwards: \(list). Save your work in them first.")
+    }
+
+    /// 0.9.4 (QA hold, R3): the plan page's line naming the packages the
+    /// list does not show ("wget (hidden by filter)"). nil when none.
+    public var hiddenNote: String? {
+        let names = rows.map(\.package).filter { hiddenIDs.contains($0.id) }.map(\.name)
+        guard !names.isEmpty else { return nil }
+        return String(localized: "Selected but not shown in the list: \(UpgradeMenu.hiddenMarked(names))", bundle: L10n.bundle)
     }
 
     /// 0.9.4 (bug hunt R1 review): the same packages, versions, bottles and

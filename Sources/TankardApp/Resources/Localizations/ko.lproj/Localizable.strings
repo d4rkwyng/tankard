@@ -20,6 +20,7 @@
 "%@ %lld package" = "%@ 패키지 %lld개";
 "%@ %lld packages" = "%@ 패키지 %lld개";
 "%@ (%lld of %lld)" = "%@ (%lld/%lld)";
+"%@ (hidden by filter)" = "%@(필터로 숨겨짐)";
 "%@ and %lld more" = "%@ 외 %lld개";
 "%@ and more" = "%@ 등";
 "%@ can't be uninstalled" = "%@을(를) 제거할 수 없음";
@@ -74,6 +75,7 @@
 "%@ → %@: versions can't be compared, so only \"All versions\" upgrades it; upgrade by hand" = "%@ → %@: 버전을 비교할 수 없어 \"모든 버전\"에서만 업그레이드됩니다. 직접 업그레이드하세요";
 "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled." = "%@. 하지만 암호 대화상자가 취소되어 brew가 백그라운드 서비스(%@)를 제거하지 못했습니다.";
 "%@, but brew skipped a step that needed your password (the password dialog was cancelled)." = "%@. 하지만 brew가 암호가 필요한 단계를 건너뛰었습니다(암호 대화상자가 취소됨).";
+"%@, including %@" = "%@, %@ 포함";
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@. 실행 시점: Mac이 AC 전원에 연결되어 유휴 상태일 때 실행됩니다";
 "%@. Next run: %@" = "%@. 다음 실행: %@";
 "%@: %@ %@." = "%@: %@ %@.";
@@ -120,6 +122,7 @@
 "%lld min ago" = "%lld분 전";
 "%lld minutes" = "%lld분";
 "%lld missing from this Mac" = "이 Mac에 없음 %lld개";
+"%lld more" = "외 %lld개";
 "%lld new upgrades" = "새 업그레이드 %lld개";
 "%lld newer" = "더 최신 %lld개";
 "%lld no bottle" = "bottle 없음 %lld개";
@@ -991,6 +994,7 @@
 "Select %@" = "%@ 선택";
 "Select a package" = "패키지 선택";
 "Select a service" = "서비스 선택";
+"Selected but not shown in the list: %@" = "선택되었지만 목록에 표시되지 않음: %@";
 "Self-updating apps are included only when \"Include self-updating apps\" is on, or when you chose \"Homebrew updates it\" for that app; never when you chose \"App updates itself\"." = "자체 업데이트 앱은 \"자체 업데이트 앱 포함\"이 켜져 있거나 해당 앱에 \"Homebrew가 업데이트\"를 선택한 경우에만 포함됩니다. \"앱이 직접 업데이트\"를 선택한 경우에는 포함되지 않습니다.";
 "Self-updating apps not checked: %@" = "자체 업데이트 앱을 확인하지 않음: %@";
 "Sends your installed formula names and versions to OSV.dev (via brew vulns)." = "설치된 formula 이름과 버전을 OSV.dev로 보냅니다(brew vulns 사용).";
@@ -1294,6 +1298,7 @@
 "Upgrade finished" = "업그레이드 완료";
 "Upgrade finished with problems" = "업그레이드 완료 (문제 있음)";
 "Upgrade only the %lld selected packages that have a newer version" = "선택한 패키지 중 새 버전이 있는 %lld개만 업그레이드";
+"Upgrade only what is selected, including rows the list does not show: %@" = "선택한 항목만 업그레이드합니다(목록에 표시되지 않는 행 포함): %@";
 "Upgrade packages automatically" = "패키지 자동 업그레이드";
 "Upgrade ready: %@ → %@" = "업그레이드 준비됨: %@ → %@";
 "Upgrade the %lld packages that have a newer version, one at a time" = "새 버전이 있는 패키지 %lld개를 하나씩 업그레이드";

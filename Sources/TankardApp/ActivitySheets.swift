@@ -81,6 +81,17 @@ struct UpgradePlanView: View {
                 .font(.system(size: 12))
                 .padding(.top, 12)
             }
+            // 0.9.4 (QA hold, R3): selected rows the filter or the search
+            // hides are in this plan: named, with the button's marker.
+            if let note = plan.hiddenNote {
+                Label {
+                    Text(note).fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "eye.slash").foregroundStyle(.orange)
+                }
+                .font(.system(size: 12))
+                .padding(.top, 12)
+            }
             // 0.9.4 (bug hunt R1 review): a read while it was open changed it.
             if let note = plan.changedNote {
                 Label {

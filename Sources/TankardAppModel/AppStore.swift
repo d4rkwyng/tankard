@@ -1361,6 +1361,10 @@ public final class AppStore {
         plan.skipCompiling = skipCompiling
         // 0.8.5: and when brew would close an app that is open now.
         plan.runningApps = runningCaskApps(targets)
+        // 0.9.4 (QA hold, R3): the plan names the selected targets the
+        // filter or the search hides (a label only: whether the plan shows
+        // and what it runs are as before). Not for Upgrade All.
+        if packages != nil { plan.hiddenIDs = Set(hiddenSelectedUpgradeTargets(among: targets).map(\.id)) }
         // 0.8.3: also when a cask's installer will ask for the password.
         if plan.needsConfirmation {
             upgradePlan = plan
@@ -1407,6 +1411,7 @@ public final class AppStore {
         var fresh = UpgradePlan(packages: kept, classifier: deps.classifier)
         fresh.id = plan.id
         fresh.skipCompiling = plan.skipCompiling
+        fresh.hiddenIDs = plan.hiddenIDs
         fresh.runningApps = plan.runningApps.filter { a in kept.contains { $0.id == a.packageID } }
         // 0.9.4 (bug hunt): and the apps open now. "Don't quit running apps
         // during upgrades" turned off (or an app opened) while the plan was
