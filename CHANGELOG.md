@@ -20,6 +20,7 @@ are its section below (`Scripts/changelog-section.sh`).
 - **Upgrade stays off while Auto-update is running.** When Auto-update is holding the queue, the window and menu-bar Upgrade actions stay disabled, and an open upgrade plan is left as it is.
 - **A lock-wait timeout says Homebrew is locked.** If another Homebrew command keeps brew's lock until the wait runs out, Tankard reports that it's locked and to retry once that command has finished, instead of a generic failure.
 - **Vulnerability counts follow what's installed now.** The scan summary and the menu-bar new-vulnerabilities notice drop packages you've already upgraded or uninstalled, instead of keeping the count from when the scan ended.
+- **Stop Now stops everything.** Pressing Stop Now while a download or package was running could let a short package waiting behind it (such as an upgrade) start and finish anyway, because the waiting ones were cancelled one at a time. Stop Now now cancels the running command and everything waiting in one step, so nothing starts after it. Stop After Current skips the downloads and packages still waiting in one step too.
 
 ## [0.9.3] - 2026-11-24
 
