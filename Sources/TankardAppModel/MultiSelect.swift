@@ -91,20 +91,36 @@ extension AppStore {
     }
 
     /// The status bar's Upgrade button: its label, help and VoiceOver name.
+    /// The bar reads it when it renders; the store keeps what it returned
+    /// (`upgradeBarShown`) so the click acts on what the bar showed.
     public var upgradeBarButton: UpgradeBarButton {
         let selected = selectedUpgradeTargets
-        if !selected.isEmpty {
-            return UpgradeBarButton(scope: .selected, count: selected.count, blockedNote: windowBrewActionsNote)
-        }
-        return UpgradeBarButton(scope: .all, count: upgradable.count, blockedNote: windowBrewActionsNote)
+        let button = selected.isEmpty
+            ? UpgradeBarButton(scope: .all, count: upgradable.count, blockedNote: windowBrewActionsNote)
+            : UpgradeBarButton(scope: .selected, count: selected.count, blockedNote: windowBrewActionsNote,
+                               targetIDs: selected.map(\.id))
+        upgradeBarShown = button
+        return button
     }
 
-    /// The status bar's Upgrade: the selected upgrade targets when there
-    /// are any, else everything upgradable. The same plan and confirmation
-    /// path either way (`requestUpgrade`).
+    /// The status bar's Upgrade, as the bar last showed it. "Upgrade":
+    /// everything upgradable. "Upgrade N Selected": only the rows it named
+    /// that are still upgradable, and nothing at all when none is (0.9.4,
+    /// QA hold: a refresh, Auto-update or scan landing between the render
+    /// and the click re-read the selection as empty, and the click became
+    /// an Upgrade All, unconfirmed when nothing needed the plan). Never
+    /// more than the bar named. The same plan and confirmation path
+    /// either way (`requestUpgrade`).
     public func upgradeFromBar() {
-        let selected = selectedUpgradeTargets
-        requestUpgrade(selected.isEmpty ? nil : selected)
+        let shown = upgradeBarShown ?? upgradeBarButton
+        switch shown.scope {
+        case .all:
+            requestUpgrade(nil)
+        case .selected:
+            let targets = upgradeTargets(Set(shown.targetIDs))
+            guard !targets.isEmpty else { return }
+            requestUpgrade(targets)
+        }
     }
 }
 
@@ -116,11 +132,15 @@ public struct UpgradeBarButton: Equatable, Sendable {
     public var count: Int
     /// Why brew buttons are off now (the progress panel), for the help.
     public var blockedNote: String?
+    /// The rows "Upgrade N Selected" names (empty for all upgrades): its
+    /// click upgrades no others.
+    public var targetIDs: [Package.ID]
 
-    public init(scope: Scope, count: Int, blockedNote: String? = nil) {
+    public init(scope: Scope, count: Int, blockedNote: String? = nil, targetIDs: [Package.ID] = []) {
         self.scope = scope
         self.count = count
         self.blockedNote = blockedNote
+        self.targetIDs = targetIDs
     }
 
     /// Nothing to upgrade: "Up to date", disabled.

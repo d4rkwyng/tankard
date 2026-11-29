@@ -405,10 +405,12 @@ struct HomebrewCommands: View {
         Button("Upgrade All…") { store.requestUpgradeAllPlan() }
             .keyboardShortcut("u", modifiers: [.command, .shift])
             .disabled(store.upgradable.isEmpty || store.menuActionsBlocked || store.isRefreshing)
-        // 0.9.4: follows the selection, one row or several.
+        // 0.9.4: follows the selection, one row or several. The click
+        // upgrades the targets the title named (those still upgradable),
+        // never a selection re-read since.
+        let shown = store.selectedUpgradeTargets
         Button(UpgradeMenu.selectedTitle(store.selectedUpgradeTargets)) {
-            let targets = store.selectedUpgradeTargets
-            if !targets.isEmpty { store.requestUpgrade(targets) }
+            if !shown.isEmpty { store.requestUpgrade(shown) }
         }
         .keyboardShortcut("u", modifiers: .command)
         .disabled(store.selectedUpgradeTargets.isEmpty || store.menuActionsBlocked || store.isRefreshing)

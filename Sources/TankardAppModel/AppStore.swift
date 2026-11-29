@@ -435,6 +435,10 @@ public final class AppStore {
     public internal(set) var selectedIDs: Set<Package.ID> = []
     /// 0.9.4: `selectRows` is setting `selection`; `selectedIDs` is already right.
     @ObservationIgnored var adoptingRowSelection = false
+    /// 0.9.4 (QA hold): the Upgrade button the status bar last rendered
+    /// (`upgradeBarButton`); its click acts on this, not on a re-read
+    /// selection. Ignored by observation: the bar sets it while rendering.
+    @ObservationIgnored var upgradeBarShown: UpgradeBarButton?
     /// 0.8.3: bumped when something asks the Installed table to scroll its
     /// selection into view (a menu-bar package row; see MenuBarNavigation).
     public internal(set) var revealRequest = 0
