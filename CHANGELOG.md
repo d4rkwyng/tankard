@@ -13,6 +13,14 @@ are its section below (`Scripts/changelog-section.sh`).
 ### Changed
 - **No Upgrade button in the detail pane.** Select a package and use the status bar's "Upgrade 1 Selected", its right-click menu or ⌘U. The pane still shows the upgrade command and Skip Version.
 
+### Fixed
+- **Esc closes the bottle banner.** When the window shows "A bottle is available", Esc dismisses the banner, unless a sheet, alert, popover or a text field is in front.
+- **VoiceOver announces the bottle banner when it appears.** It is read once when the banner shows, and again when another formula is added to it.
+- **A failed scheduled check no longer clears a Refresh error.** If a quiet background check can't reach `brew update`, the window keeps the earlier Refresh error banner and the saved failure, instead of dropping them.
+- **Upgrade stays off while Auto-update is running.** When Auto-update is holding the queue, the window and menu-bar Upgrade actions stay disabled, and an open upgrade plan is left as it is.
+- **A lock-wait timeout says Homebrew is locked.** If another Homebrew command keeps brew's lock until the wait runs out, Tankard reports that it's locked and to retry once that command has finished, instead of a generic failure.
+- **Vulnerability counts follow what's installed now.** The scan summary and the menu-bar new-vulnerabilities notice drop packages you've already upgraded or uninstalled, instead of keeping the count from when the scan ended.
+
 ## [0.9.3] - 2026-11-24
 
 ### Fixed
