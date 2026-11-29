@@ -20,6 +20,7 @@
 "%@ %lld package" = "%@ %lld 个软件包";
 "%@ %lld packages" = "%@ %lld 个软件包";
 "%@ (%lld of %lld)" = "%@ (%lld / %lld)";
+"%@ (hidden by filter)" = "%@（已被筛选隐藏）";
 "%@ and %lld more" = "%@ 及另外 %lld 个";
 "%@ and more" = "%@ 等";
 "%@ can't be uninstalled" = "无法卸载 %@";
@@ -74,6 +75,7 @@
 "%@ → %@: versions can't be compared, so only \"All versions\" upgrades it; upgrade by hand" = "%@ → %@：无法比较版本，因此只有“所有版本”会升级它；请手动升级";
 "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled." = "%@，但由于密码对话框被取消，brew 无法移除其后台服务（%@）。";
 "%@, but brew skipped a step that needed your password (the password dialog was cancelled)." = "%@，但 brew 跳过了一个需要密码的步骤（密码对话框已取消）。";
+"%@, including %@" = "%@，包括 %@";
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@。已到期：Mac 接通交流电且空闲时运行";
 "%@. Next run: %@" = "%@。下次运行：%@";
 "%@: %@ %@." = "%@：%@ %@。";
@@ -120,6 +122,7 @@
 "%lld min ago" = "%lld 分钟前";
 "%lld minutes" = "%lld 分钟";
 "%lld missing from this Mac" = "%lld 个这台 Mac 上缺失";
+"%lld more" = "另外 %lld 个";
 "%lld new upgrades" = "%lld 个新升级";
 "%lld newer" = "%lld 个较新";
 "%lld no bottle" = "%lld 个无 bottle";
@@ -990,6 +993,7 @@
 "Select %@" = "选择 %@";
 "Select a package" = "选择软件包";
 "Select a service" = "选择服务";
+"Selected but not shown in the list: %@" = "已选择但未在列表中显示：%@";
 "Self-updating apps are included only when \"Include self-updating apps\" is on, or when you chose \"Homebrew updates it\" for that app; never when you chose \"App updates itself\"." = "只有开启“包含自行更新的 App”，或为该 App 选择了“由 Homebrew 更新”时，才会包含自行更新的 App；选择“App 自行更新”时则永不包含。";
 "Self-updating apps not checked: %@" = "未检查可自行更新的 App：%@";
 "Sends your installed formula names and versions to OSV.dev (via brew vulns)." = "将你已安装的 formula 名称和版本发送到 OSV.dev（通过 brew vulns）。";
@@ -1293,6 +1297,7 @@
 "Upgrade finished" = "升级已完成";
 "Upgrade finished with problems" = "升级已完成，但有问题";
 "Upgrade only the %lld selected packages that have a newer version" = "仅升级所选的、有新版本的 %lld 个软件包";
+"Upgrade only what is selected, including rows the list does not show: %@" = "仅升级所选项目，包括列表未显示的行：%@";
 "Upgrade packages automatically" = "自动升级软件包";
 "Upgrade ready: %@ → %@" = "升级已就绪：%@ → %@";
 "Upgrade the %lld packages that have a newer version, one at a time" = "逐个升级有新版本的 %lld 个软件包";

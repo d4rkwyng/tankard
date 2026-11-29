@@ -97,7 +97,11 @@ extension AppStore {
     /// Homebrew ▸ Upgrade and the plan name such a target instead of
     /// counting it. In the list's order. Reading it changes nothing.
     public func hiddenSelectedUpgradeTargets(among targets: [Package]) -> [Package] {
-        []
+        guard tab == .installed else { return [] }
+        let selected = targets.filter { selectedIDs.contains($0.id) }
+        guard !selected.isEmpty else { return [] }
+        let shown = Set(visiblePackages.map(\.id))
+        return selected.filter { !shown.contains($0.id) }
     }
 
     /// The status bar's Upgrade button: its label, help and VoiceOver name.
@@ -108,7 +112,8 @@ extension AppStore {
         return selected.isEmpty
             ? UpgradeBarButton(scope: .all, count: upgradable.count, blockedNote: windowBrewActionsNote)
             : UpgradeBarButton(scope: .selected, count: selected.count, blockedNote: windowBrewActionsNote,
-                               targetIDs: selected.map(\.id))
+                               targetIDs: selected.map(\.id),
+                               hiddenNames: hiddenSelectedUpgradeTargets(among: selected).map(\.name))
     }
 
     /// The status bar's Upgrade, for the button the bar rendered (the one
@@ -166,12 +171,13 @@ public struct UpgradeBarButton: Equatable, Sendable {
     public var isUpToDate: Bool { count == 0 }
 
     /// The button's text: "Upgrade" (the count pill beside it), "Upgrade
-    /// N Selected", or "Up to date".
+    /// N Selected", or "Up to date". 0.9.4 (QA hold, R3): "Upgrade wget
+    /// (hidden by filter)" when the filter or the search hides the rows.
     public var title: String {
         if isUpToDate { return String(localized: "Up to date") }
         switch scope {
         case .all: return String(localized: "Upgrade")
-        case .selected: return UpgradeMenu.selectionTitle(count: count)
+        case .selected: return UpgradeMenu.hiddenTitle(count: count, hiddenNames: hiddenNames) ?? UpgradeMenu.selectionTitle(count: count)
         }
     }
 
@@ -186,6 +192,10 @@ public struct UpgradeBarButton: Equatable, Sendable {
             return count == 1 ? String(localized: "Upgrade the 1 package that has a newer version")
                 : String(localized: "Upgrade the \(count) packages that have a newer version, one at a time")
         case .selected:
+            if !hiddenNames.isEmpty {
+                return String(localized: "Upgrade only what is selected, including rows the list does not show: \(UpgradeMenu.hiddenMarked(hiddenNames))",
+                              bundle: L10n.bundle)
+            }
             return String(localized: "Upgrade only the \(count) selected packages that have a newer version", bundle: L10n.bundle)
         }
     }
@@ -196,7 +206,7 @@ public struct UpgradeBarButton: Equatable, Sendable {
         if isUpToDate { return String(localized: "Up to date") }
         switch scope {
         case .all: return String(localized: "Upgrade all \(count) packages", bundle: L10n.bundle)
-        case .selected: return UpgradeMenu.selectionTitle(count: count)
+        case .selected: return title
         }
     }
 }
@@ -217,6 +227,41 @@ extension UpgradeMenu {
     /// 0.9.4 (QA hold, R3): the same, naming the targets the filter or the
     /// search hides (`hidden`, among `targets`).
     public static func selectedTitle(_ targets: [Package], hidden: [Package]) -> String {
-        selectedTitle(targets)
+        hiddenTitle(count: targets.count, hiddenNames: hidden.map(\.name)) ?? selectedTitle(targets)
+    }
+
+    /// 0.9.4 (QA hold, R3): the title that names upgrade targets the filter
+    /// or the search hides, nil when none is hidden. Every target hidden:
+    /// "Upgrade wget (hidden by filter)". Some of `count`: "Upgrade 3
+    /// Selected, including wget (hidden by filter)".
+    public static func hiddenTitle(count: Int, hiddenNames: [String]) -> String? {
+        guard !hiddenNames.isEmpty else { return nil }
+        let marked = hiddenMarked(hiddenNames)
+        return hiddenNames.count >= count
+            ? String(localized: "Upgrade \(marked)")
+            : String(localized: "\(selectionTitle(count: count)), including \(marked)", bundle: L10n.bundle)
+    }
+
+    /// "wget (hidden by filter)": the names by `hiddenNameList`'s rule,
+    /// with the marker every surface uses (the button, ⌘U, the plan).
+    public static func hiddenMarked(_ names: [String]) -> String {
+        String(localized: "\(hiddenNameList(names)) (hidden by filter)", bundle: L10n.bundle)
+    }
+
+    /// The most names a label lists before "N more".
+    public static let hiddenNamesShown = 3
+
+    /// The names sorted as the Finder sorts, the first three, then "N
+    /// more" for the rest, as the system writes a list: "ack, curl, git,
+    /// and 2 more".
+    public static func hiddenNameList(_ names: [String]) -> String {
+        let sorted = names.sorted {
+            let order = $0.localizedStandardCompare($1)
+            return order == .orderedSame ? $0 < $1 : order == .orderedAscending
+        }
+        var items = Array(sorted.prefix(hiddenNamesShown))
+        let more = sorted.count - items.count
+        if more > 0 { items.append(String(localized: "\(more) more", bundle: L10n.bundle)) }
+        return ListFormatter.localizedString(byJoining: items)
     }
 }

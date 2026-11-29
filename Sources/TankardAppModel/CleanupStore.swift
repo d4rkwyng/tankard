@@ -231,7 +231,9 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     /// 0.9.4 (QA hold, R3): the plan page's line naming the packages the
     /// list does not show ("wget (hidden by filter)"). nil when none.
     public var hiddenNote: String? {
-        nil
+        let names = rows.map(\.package).filter { hiddenIDs.contains($0.id) }.map(\.name)
+        guard !names.isEmpty else { return nil }
+        return String(localized: "Selected but not shown in the list: \(UpgradeMenu.hiddenMarked(names))", bundle: L10n.bundle)
     }
 
     /// 0.9.4 (bug hunt R1 review): the same packages, versions, bottles and

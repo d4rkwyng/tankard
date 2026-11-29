@@ -20,6 +20,7 @@
 "%@ %lld package" = "%@ %lld個のパッケージ";
 "%@ %lld packages" = "%@ %lld個のパッケージ";
 "%@ (%lld of %lld)" = "%@ (%lld/%lld)";
+"%@ (hidden by filter)" = "%@（フィルタで非表示）";
 "%@ and %lld more" = "%@ ほか%lld件";
 "%@ and more" = "%@ など";
 "%@ can't be uninstalled" = "%@ はアンインストールできません";
@@ -74,6 +75,7 @@
 "%@ → %@: versions can't be compared, so only \"All versions\" upgrades it; upgrade by hand" = "%@ → %@: バージョンを比較できないため、「すべてのバージョン」でのみアップグレードされます。手動でアップグレードしてください";
 "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled." = "%@。ただしパスワードダイアログがキャンセルされたため、brewはバックグラウンドサービス(%@)を削除できませんでした。";
 "%@, but brew skipped a step that needed your password (the password dialog was cancelled)." = "%@。ただしパスワードが必要な手順をbrewがスキップしました(パスワードダイアログがキャンセルされました)。";
+"%@, including %@" = "%@（%@を含む）";
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@。期限到来: MacがAC電源に接続され、アイドル状態のときに実行されます";
 "%@. Next run: %@" = "%@。次回の実行: %@";
 "%@: %@ %@." = "%@: %@ %@。";
@@ -120,6 +122,7 @@
 "%lld min ago" = "%lld分前";
 "%lld minutes" = "%lld分";
 "%lld missing from this Mac" = "%lld個がこのMacにありません";
+"%lld more" = "ほか%lld件";
 "%lld new upgrades" = "新しいアップグレード %lld 件";
 "%lld newer" = "%lld個が新しい";
 "%lld no bottle" = "%lld個はbottleなし";
@@ -990,6 +993,7 @@
 "Select %@" = "%@を選択";
 "Select a package" = "パッケージを選択";
 "Select a service" = "サービスを選択";
+"Selected but not shown in the list: %@" = "選択されていますが、リストに表示されていません: %@";
 "Self-updating apps are included only when \"Include self-updating apps\" is on, or when you chose \"Homebrew updates it\" for that app; never when you chose \"App updates itself\"." = "自己更新するアプリが含まれるのは、「自己更新するアプリを含める」がオンのとき、またはそのアプリで「Homebrew が更新」を選んだときだけです。「アプリが更新」を選んだ場合は含まれません。";
 "Self-updating apps not checked: %@" = "自己アップデートするアプリは確認されていません: %@";
 "Sends your installed formula names and versions to OSV.dev (via brew vulns)." = "インストール済みformulaの名前とバージョンをOSV.dev（brew vulns経由）に送信します。";
@@ -1293,6 +1297,7 @@
 "Upgrade finished" = "アップグレード完了";
 "Upgrade finished with problems" = "アップグレード完了 (問題あり)";
 "Upgrade only the %lld selected packages that have a newer version" = "選択したうち新しいバージョンがある%lld個のパッケージだけをアップグレードします";
+"Upgrade only what is selected, including rows the list does not show: %@" = "選択した項目のみをアップグレードします（リストに表示されていない行を含む）: %@";
 "Upgrade packages automatically" = "パッケージを自動でアップグレード";
 "Upgrade ready: %@ → %@" = "アップグレードの準備完了：%@ → %@";
 "Upgrade the %lld packages that have a newer version, one at a time" = "新しいバージョンがある%lld個のパッケージを1つずつアップグレードします";
