@@ -150,12 +150,15 @@ public enum CleanupAutoremoveProof {
     /// path with two components dropped ("/" when nothing is left). nil:
     /// not worked out. A path with `.` or `..` in it is not worked out:
     /// bash's `cd` drops those by name before it follows links, realpath
-    /// after.
+    /// after. Nor is a physical folder that ends in a newline.
     static func physicalPrefix(brewPath: String, resolveDirectory: (String) -> String?) -> String? {
         guard brewPath.hasPrefix("/") else { return nil }
         let folder = (brewPath as NSString).deletingLastPathComponent
         guard !folder.split(separator: "/").contains(where: { $0 == "." || $0 == ".." }),
-              let physical = resolveDirectory(folder), physical.hasPrefix("/") else { return nil }
+              let physical = resolveDirectory(folder), physical.hasPrefix("/"),
+              // `$(... pwd -P)` strips trailing newlines (bin/brew:79): a
+              // folder whose name ends in one gives bash another path.
+              !physical.hasSuffix("\n") else { return nil }
         let parent = (physical as NSString).deletingLastPathComponent
         return parent.isEmpty ? "/" : parent
     }

@@ -261,6 +261,24 @@ struct V094CleanupAutoremovePrefixTests {
                                              resolveDirectory: { $0 }, read: { _ in .missing }) == nil, "control")
     }
 
+    /// bin/brew:79 takes `pwd -P` in a command substitution, which strips
+    /// trailing newlines, then bin/brew:81 drops the last two components.
+    /// A physical folder whose last component is a newline therefore gives
+    /// bash another prefix than the one Tankard would take from the same
+    /// text. Not worked out: refuse.
+    @Test func aPhysicalFolderEndingInANewlineRefuses() {
+        let endsInNewline: (String) -> String? = { _ in "/Volumes/Brew/slot/\n" }
+        #expect(CleanupAutoremoveProof.physicalPrefix(brewPath: "/opt/homebrew/bin/brew", resolveDirectory: endsInNewline) == nil)
+        let env = ["HOMEBREW_NO_AUTOREMOVE": "1", "HOME": "/Users/you"]
+        #expect(CleanupAutoremoveProof.doubt(environment: env, brewPath: "/opt/homebrew/bin/brew", nominalPrefix: "/opt/homebrew",
+                                             resolveDirectory: endsInNewline, read: { _ in .missing }) != nil)
+        // Controls: a newline inside the path, not at its end, and an
+        // ordinary folder, are still worked out.
+        #expect(CleanupAutoremoveProof.physicalPrefix(brewPath: "/opt/homebrew/bin/brew",
+                                                      resolveDirectory: { _ in "/Volumes/a\nb/hb/bin" }) == "/Volumes/a\nb/hb")
+        #expect(CleanupAutoremoveProof.physicalPrefix(brewPath: "/opt/homebrew/bin/brew", resolveDirectory: { $0 }) == "/opt/homebrew")
+    }
+
     /// Every branch's files are read: the physical prefix's, the nominal
     /// one's, /usr/local's, and each branch's user file.
     @Test func everyBranchIsRead() {
