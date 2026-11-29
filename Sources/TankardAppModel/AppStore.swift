@@ -206,7 +206,9 @@ public final class AppStore {
             d.backgroundUpdates = true
             d.downloadMonitor = { client, env in DownloadMonitor.live(client: client, env: env) }
             d.askpassHelper = AdminPassword.liveHelper()
-            d.brewEnvFiles = { EnvironmentSources.load(prefix: $0.installation.prefix, process: $0.sources.process).brewEnvFiles }
+            // 0.9.4 (QA hold R6): at the config home the client's commands
+            // get, not the one a shell profile edited since launch names.
+            d.brewEnvFiles = { EnvironmentSources.brewEnvFilesNow(prefix: $0.installation.prefix, sources: $0.sources) }
             d.reloadSources = { EnvironmentSources.load(prefix: $0.installation.prefix, process: $0.sources.process) }
             d.updateFeed = .live()
             d.lockWait = .live
