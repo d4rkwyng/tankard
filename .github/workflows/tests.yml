@@ -1,13 +1,14 @@
 name: Tests
 
-# Runs the test suite on pushes to main and release branches and on pull
-# requests, so a flaky or failing test shows up before a release tag is
-# pushed (the Release workflow runs the same `swift test` again). No secrets,
-# no signing, read-only token. Docs-only changes don't trigger it.
+# Runs the test suite on pushes to main and release branches (release-* and
+# release/*) and on pull requests, so a flaky or failing test shows up before
+# a release tag is pushed (the Release workflow runs the same `swift test`
+# again). No secrets, no signing, read-only token. Docs-only changes don't
+# trigger it.
 
 on:
   push:
-    branches: [main, "release-*"]
+    branches: [main, "release-*", "release/*"]
     paths-ignore: ["**.md", "docs/**", "LICENSE"]
   pull_request:
     paths-ignore: ["**.md", "docs/**", "LICENSE"]
