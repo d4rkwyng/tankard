@@ -296,7 +296,7 @@ struct V094MultiSelectTests {
     @Test func theMenusUseTheSelection() throws {
         let menu = try source("TankardApp.swift", from: "Button(\"Upgrade All…\")")
         #expect(menu.contains("let shown = store.selectedUpgradeTargets"))
-        #expect(menu.contains("UpgradeMenu.selectedTitle(shown)"))
+        #expect(menu.contains("UpgradeMenu.selectedTitle(shown, hidden: store.hiddenSelectedUpgradeTargets(among: shown))"))
         let src = try String(contentsOf: packageRoot.appendingPathComponent("Sources/TankardApp/ContextMenus.swift"), encoding: .utf8)
         #expect(src.contains("ContextMenus.installedSelection("))
         #expect(src.contains("case .upgradeSelected"))
