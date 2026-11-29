@@ -737,8 +737,12 @@ public final class UpgradeSession: Identifiable {
         stopRequested = true
         // 0.9.2: only what the queue hasn't started. A step shown as
         // waiting may be running already (its `.started` not applied yet).
-        queue.cancelIfWaiting(prefetchIDs.filter { fetchStates[$0] == .waiting })
-        queue.cancelIfWaiting(items.filter { $0.state == .waiting }.map(\.id))
+        // 0.9.4: one call for the downloads and the steps, so the queue is
+        // read at one instant: what it runs then finishes, nothing after
+        // it starts. In two calls it could end the download and start a
+        // step between them, and that step would be left to run too.
+        queue.cancelIfWaiting(prefetchIDs.filter { fetchStates[$0] == .waiting }
+            + items.filter { $0.state == .waiting }.map(\.id))
     }
 
     /// Stops the running command too (its whole process group).
