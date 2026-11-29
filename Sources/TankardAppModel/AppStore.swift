@@ -2008,6 +2008,7 @@ public final class AppStore {
                     .merging(RollbackSettings.extraEnvironment(action, p, keep: keep)) { $1 }
                     .merging(Self.uninstallEnvironment(action)) { $1 }
                     .merging(cleanupKeep) { $1 }
+                    .merging(Self.cleanupEnvironment(action)) { $1 }
                 let display = BrewCommands.display(args, environment: extra)
                 // 0.8.3: a cask change may run sudo: Tankard's password dialog
                 // (not in the command shown or copied).
@@ -2091,6 +2092,15 @@ public final class AppStore {
     /// on the Mac; Remove Unused Dependencies is the place for that.
     public nonisolated static func uninstallEnvironment(_ action: SessionAction) -> [String: String] {
         action == .uninstall ? [RestorePlan.noAutoremoveKey: "1"] : [:]
+    }
+
+    /// 0.9.4 (QA hold A1): Clean Up removes what its preview lists and
+    /// nothing else. `brew cleanup` with no arguments also autoremoves
+    /// unneeded formulae unless HOMEBREW_NO_AUTOREMOVE is set (cleanup.rb
+    /// `clean!`, the dry run and the real run alike), which the sheet never
+    /// listed. On the preview's dry run and on the queued command.
+    public nonisolated static func cleanupEnvironment(_ action: SessionAction) -> [String: String] {
+        action == .cleanup ? [RestorePlan.noAutoremoveKey: "1"] : [:]
     }
 
     /// 0.7: a sheet run whose commands come from the caller (a restore).

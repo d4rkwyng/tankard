@@ -568,11 +568,7 @@ struct CleanupSheet: View {
             .font(.system(size: 12))
             .help("Space used by Homebrew's downloaded files")
 
-            VStack(alignment: .leading, spacing: 5) {
-                Text("Command").font(.system(size: 11)).foregroundStyle(.secondary)
-                CommandBox(command: cleanup.command)
-            }
-
+            // 0.9.4 (QA hold A1): no command to copy here (CleanupStore).
             Spacer(minLength: 0)
             // 0.9.4 (bug hunt R4): Clean Up waits for a fresh read; the way to it.
             if store.statusStale {
