@@ -36,10 +36,14 @@ public final class CleanupStore {
     /// what is kept. Tankard then adds nothing and says so (only when it
     /// would have kept something).
     public let brewEnvDecides: Bool
+    /// 0.9.4 (QA hold A1): why Clean Up cannot run from this sheet (plain
+    /// text for the sheet); nil when it can.
+    public let autoremoveRefusal: String?
 
     /// `brewEnvSetsKeep`: a brew.env file sets HOMEBREW_NO_CLEANUP_FORMULAE.
     public init(client: BrewClient, env: [String: String], kept: [String] = [], keepPrevious: Bool = false,
-                brewEnvSetsKeep: Bool = false) {
+                brewEnvSetsKeep: Bool = false, autoremoveRefusal: String? = nil) {
+        self.autoremoveRefusal = autoremoveRefusal
         self.client = client
         self.env = env
         self.kept = brewEnvSetsKeep ? [] : kept

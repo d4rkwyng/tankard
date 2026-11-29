@@ -130,6 +130,12 @@ public final class AppStore {
         /// Checked for a foreign SUDO_ASKPASS (ForeignAskpass) when a sheet
         /// starts and again right before each sudo-capable step.
         public var brewEnvFiles: @Sendable (BrewClient) -> [(String, [String: String])] = { $0.sources.brewEnvFiles }
+        /// 0.9.4 (QA hold A1): one brew.env file, by path, as it is on disk
+        /// now (the live app reads the disk; default, for tests and demo
+        /// mode, which never read this Mac's files: no such file). Clean Up
+        /// reads every brew.env bin/brew would with it, to be sure none
+        /// turns brew's autoremove back on.
+        public var readBrewEnvFile: @Sendable (String) -> BrewEnvFileRead = { _ in .missing }
         /// 0.8.8 (gauntlet 3, B6): reads brew's settings (shell profiles,
         /// brew.env) again, for a Refresh. The client kept the ones read at
         /// launch, so a proxy removed from ~/.zprofile still broke every
@@ -209,6 +215,7 @@ public final class AppStore {
             // 0.9.4 (QA hold R6): at the config home the client's commands
             // get, not the one a shell profile edited since launch names.
             d.brewEnvFiles = { EnvironmentSources.brewEnvFilesNow(prefix: $0.installation.prefix, sources: $0.sources) }
+            d.readBrewEnvFile = { BrewEnvFileRead.fromDisk($0) }
             d.reloadSources = { EnvironmentSources.load(prefix: $0.installation.prefix, process: $0.sources.process) }
             d.updateFeed = .live()
             d.lockWait = .live
