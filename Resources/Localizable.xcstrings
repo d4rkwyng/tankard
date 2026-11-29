@@ -20349,6 +20349,58 @@
         }
       }
     },
+    "Clean Up is off. Tankard can't confirm that Homebrew's autoremove stays off, so Clean Up could also uninstall formulae this preview doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Aufräumen“ ist aus. Tankard kann nicht sicherstellen, dass Homebrews Autoremove ausgeschaltet bleibt; „Aufräumen“ könnte daher auch Formeln deinstallieren, die diese Vorschau nicht auflistet. Prüfe %@: Die Datei muss lesbar sein und HOMEBREW_NO_AUTOREMOVE=1 oder keine solche Zeile enthalten, und jede Zeile mit HOMEBREW_XDG_CONFIG_HOME muss einen vollständigen Pfad angeben."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nettoyer est désactivé. Tankard ne peut pas confirmer que l'autoremove de Homebrew reste désactivé ; Nettoyer pourrait donc aussi désinstaller des formules que cet aperçu ne liste pas. Vérifiez %@ : le fichier doit être lisible, contenir HOMEBREW_NO_AUTOREMOVE=1 ou aucune ligne de ce type, et toute ligne HOMEBREW_XDG_CONFIG_HOME doit indiquer un chemin complet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpiar está desactivado. Tankard no puede confirmar que el autoremove de Homebrew siga desactivado, así que Limpiar también podría desinstalar fórmulas que esta vista previa no muestra. Revisa %@: el archivo debe poder leerse, con HOMEBREW_NO_AUTOREMOVE=1 o sin esa línea, y cualquier línea HOMEBREW_XDG_CONFIG_HOME debe indicar una ruta completa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリーンアップはオフです。Homebrew の autoremove がオフのままであることを Tankard が確認できないため、クリーンアップがこのプレビューにないフォーミュラもアンインストールする可能性があります。%@ を確認してください：読み取り可能で、HOMEBREW_NO_AUTOREMOVE=1 があるかその行がなく、HOMEBREW_XDG_CONFIG_HOME の行はフルパスである必要があります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理已关闭。Tankard 无法确认 Homebrew 的 autoremove 保持关闭，因此清理可能还会卸载此预览未列出的 formula。请检查 %@：该文件必须可读，其中 HOMEBREW_NO_AUTOREMOVE=1 或没有这一行，并且任何 HOMEBREW_XDG_CONFIG_HOME 行都必须是完整路径。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpar está desativado. O Tankard não consegue confirmar que o autoremove do Homebrew continua desativado, então Limpar também poderia desinstalar fórmulas que esta prévia não lista. Verifique %@: o arquivo precisa ser legível, com HOMEBREW_NO_AUTOREMOVE=1 ou sem essa linha, e qualquer linha HOMEBREW_XDG_CONFIG_HOME precisa ter um caminho completo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulisci è disattivato. Tankard non può confermare che l'autoremove di Homebrew resti disattivato, quindi Pulisci potrebbe disinstallare anche formule che questa anteprima non elenca. Controlla %@: il file deve essere leggibile, con HOMEBREW_NO_AUTOREMOVE=1 o senza quella riga, e ogni riga HOMEBREW_XDG_CONFIG_HOME deve indicare un percorso completo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정리가 꺼져 있습니다. Tankard가 Homebrew의 autoremove가 꺼진 상태로 유지되는지 확인할 수 없어, 정리가 이 미리보기에 없는 포뮬러도 제거할 수 있습니다. %@ 항목을 확인하세요: 읽을 수 있어야 하고, HOMEBREW_NO_AUTOREMOVE=1이 있거나 해당 줄이 없어야 하며, HOMEBREW_XDG_CONFIG_HOME 줄은 전체 경로여야 합니다."
+          }
+        }
+      }
+    },
     "Clean Up…": {
       "localizations": {
         "de": {
