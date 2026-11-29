@@ -1636,6 +1636,15 @@ public final class AppStore {
         // panel's unread run says why first, as startSession would.
         guard !progressPanelBlocksNewRun() else { return }
         guard !cleanupWaitsForRead else { return rereadStaleStatus() }
+        // 0.9.4 (QA hold R6): nor when brew's folders changed after the
+        // list on screen was read (an upgrade in Terminal that left a
+        // previous version the list, and so the keep list, doesn't have):
+        // the list is stale until a read begun now succeeds, and the
+        // preview is made again from it.
+        if homebrewChangedSinceRead {
+            markStatusStale()
+            return rereadStaleStatus()
+        }
         // 0.9.4 (bug hunt R4): only a finished preview's Clean Up runs (a
         // replacement dry run still pending has shown nothing yet), and
         // only one worked out from the inventory and retention settings
