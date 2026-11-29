@@ -261,3 +261,69 @@ struct V094CleanupKeepReadsBrewsEnvTests {
         #expect(s.items.first?.command.environment[CleanupKeep.key] == nil)
     }
 }
+
+// MARK: R6 round 2: an upgrade that lands while a read is under way
+
+// The report's time was stamped when the whole read ended, after
+// `brew info --installed` had already captured the inventory. An upgrade
+// outside Tankard that finished in between left the old list on screen with
+// a time newer than the upgrade, so "brew changed since the read" said no
+// and Clean Up ran with a keep list that lacked the upgraded formula.
+@MainActor
+struct V094CleanupUpgradeDuringReadTests {
+    nonisolated static let formula = V094CleanupFreshInventoryTests.formula
+
+    @Test func anUpgradeAfterBrewInfoAnsweredStillWaitsForTheNextRead() async throws {
+        var deps = Demo.dependencies(.intelbrew, pace: 0, pinned: ["ruby"])
+        deps.streamRunner = FakeStreamRunner(log: CallLog()) { _, _ in 0 }
+        deps.brewEnvFiles = { _ in [] }
+        let changed = V094FreshChanged(), second = V094FreshFlag()
+        deps.homebrewChangedAt = { _ in changed.value }
+        let reads = try v094WrapStatus(&deps)
+        defer { reads.releaseAll() }
+        reads.transform = { data in
+            second.on ? V094R5InheritedKeepListTests.addOldVersion(of: Self.formula, to: data) : data
+        }
+        let store = AppStore(deps: deps, settings: testSettings())
+        await store.start()
+        store.restorePoints.settings.keepPreviousVersion = true
+        try #require(store.packages.first { $0.name == Self.formula }?.installedVersions.count == 1)
+        store.openCleanup()
+        let old = try #require(store.cleanup)
+        #expect(await waitUntil { old.phase == .ready })
+        #expect(old.kept.isEmpty)
+
+        // A read starts; `brew info --installed` answers with one version.
+        let hold = reads.arm()
+        let read = Task { await store.refresh(manual: false) }
+        #expect(await waitUntil { hold.sampled.isOpen })
+        // Then the upgrade outside Tankard finishes (the previous version
+        // stays on disk), and only then does the read end.
+        try await Task.sleep(for: .milliseconds(5))
+        second.on = true
+        changed.value = Date()
+        try await Task.sleep(for: .milliseconds(5))
+        hold.gate.release()
+        await read.value
+        #expect(await waitUntil { !store.isRefreshing })
+        try #require(store.packages.first { $0.name == Self.formula }?.installedVersions.count == 1,
+                     "the list on screen is the one brew info gave before the upgrade")
+
+        #expect(store.homebrewChangedSinceRead, "the change came after brew info read the list")
+        let readsBefore = store.refreshesStarted
+        store.startCleanup()
+        #expect(store.upgrade == nil, "no brew cleanup with a keep list that lacks the upgraded formula")
+
+        // The next read sees the second version and Clean Up keeps it.
+        #expect(await waitUntil { store.refreshesStarted > readsBefore && !store.isRefreshing && !store.cleanupWaitsForRead })
+        try #require(store.packages.first { $0.name == Self.formula }?.installedVersions.count == 2)
+        let fresh = try #require(store.cleanup)
+        #expect(await waitUntil { fresh.phase == .ready })
+        #expect(fresh.kept == [Self.formula])
+        store.startCleanup()
+        let s = try #require(store.upgrade)
+        #expect(s.action == .cleanup)
+        let keep = s.items.first?.command.environment[CleanupKeep.key] ?? ""
+        #expect(keep.split(separator: ",").map(String.init).contains(Self.formula))
+    }
+}
