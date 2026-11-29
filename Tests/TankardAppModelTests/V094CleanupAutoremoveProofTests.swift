@@ -40,6 +40,8 @@ struct V094AutoremoveScenario: Sendable, CustomTestStringConvertible {
     var variant: Demo.Variant = .intelbrew
     /// The file the sheet names (nil: not checked).
     var blames: String?
+    /// 0.9.4 (round 2): how the brew executable's folder resolves (nil: as given).
+    var resolve: (@Sendable (String) -> String?)?
     var testDescription: String { name }
 }
 
@@ -64,6 +66,7 @@ struct V094CleanupAutoremoveProofTests {
         deps.streamRunner = FakeStreamRunner(log: log) { _, _ in 0 }
         let disk = V094BrewEnvDisk(s.files)
         deps.readBrewEnvFile = { disk.read($0) }
+        if let resolve = s.resolve { deps.resolveBrewDirectory = resolve }
         if !s.process.isEmpty {
             let make = deps.makeClient
             let extra = s.process

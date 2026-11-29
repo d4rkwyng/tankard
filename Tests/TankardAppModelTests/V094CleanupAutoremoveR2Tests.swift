@@ -171,3 +171,69 @@ struct V094CleanupAutoremoveR2Tests {
         #expect(session.failedItems.count == 0)
     }
 }
+
+// MARK: 1b. a brew whose bin folder is a link (bin/brew:79-81, `pwd -P`)
+
+@MainActor
+struct V094CleanupAutoremoveLinkedBinTests {
+    typealias Scenario = V094AutoremoveScenario
+    nonisolated static let key = "HOMEBREW_NO_AUTOREMOVE"
+    nonisolated static let redirect = "HOMEBREW_XDG_CONFIG_HOME"
+    nonisolated static func text(_ lines: String...) -> BrewEnvFileRead { .text(lines.map { $0 + "\n" }.joined()) }
+    /// /opt/homebrew/bin is a link to /Volumes/Real/homebrew/bin: bin/brew's
+    /// prefix is /Volumes/Real/homebrew, and it reads that prefix's file.
+    nonisolated static let linked: @Sendable (String) -> String? = { $0 == "/opt/homebrew/bin" ? "/Volumes/Real/homebrew/bin" : $0 }
+    nonisolated static let realFile = "/Volumes/Real/homebrew/etc/homebrew/brew.env"
+
+    let base = V094CleanupAutoremoveProofTests()
+
+    nonisolated static let refused: [Scenario] = [
+        Scenario(name: "the real prefix's file is off", files: [realFile: text("\(key)=0")],
+                 variant: .arm64, blames: realFile, resolve: linked),
+        Scenario(name: "the real prefix's file moves the user file, off there",
+                 files: [realFile: text("\(redirect)=/c"), "/c/homebrew/brew.env": text("\(key)=0")],
+                 variant: .arm64, blames: "/c/homebrew/brew.env", resolve: linked),
+        Scenario(name: "the brew folder cannot be resolved", variant: .arm64, resolve: { _ in nil }),
+    ]
+
+    @Test(arguments: refused)
+    func aLinkedBinFolderIsFollowed(_ s: Scenario) async throws {
+        try await base.expectRefusedEverywhere(s)
+    }
+
+    /// Control: the link followed, nothing off anywhere: Clean Up runs.
+    @Test func aLinkedBinFolderWithNothingOffRuns() async throws {
+        try await base.expectRuns(Scenario(name: "linked, harmless",
+                                           files: [Self.realFile: .text("HOMEBREW_NO_ANALYTICS=1\n")],
+                                           variant: .arm64, resolve: Self.linked))
+    }
+
+    /// The live resolver gives what bin/brew's `cd "${0%/*}/" && pwd -P`
+    /// gives, for a bin folder that is a link (in a temporary folder).
+    @Test func theLiveResolverMatchesPwdP() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent("tankard-a1r2-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: root) }
+        let realBin = root.appendingPathComponent("real/homebrew/bin")
+        try fm.createDirectory(at: realBin, withIntermediateDirectories: true)
+        let nominal = root.appendingPathComponent("opt/homebrew")
+        try fm.createDirectory(at: nominal, withIntermediateDirectories: true)
+        try fm.createSymbolicLink(at: nominal.appendingPathComponent("bin"), withDestinationURL: realBin)
+        let given = nominal.appendingPathComponent("bin").path
+
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/bin/bash")
+        p.arguments = ["-c", "CDPATH='' cd -- \"$1/\" && pwd -P", "pwd-p", given]
+        let pipe = Pipe()
+        p.standardOutput = pipe
+        try p.run()
+        let out = pipe.fileHandleForReading.readDataToEndOfFile()
+        p.waitUntilExit()
+        let pwdP = String(decoding: out, as: UTF8.self).trimmingCharacters(in: .newlines)
+        #expect(p.terminationStatus == 0)
+        #expect(!pwdP.isEmpty)
+        #expect(CleanupAutoremoveProof.physicalDirectory(given) == pwdP)
+        #expect(pwdP.hasSuffix("/real/homebrew/bin"))
+        #expect(CleanupAutoremoveProof.physicalDirectory(root.appendingPathComponent("missing").path) == nil)
+    }
+}
