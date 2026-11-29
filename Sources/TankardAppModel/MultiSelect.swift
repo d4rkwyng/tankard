@@ -91,36 +91,40 @@ extension AppStore {
     }
 
     /// The status bar's Upgrade button: its label, help and VoiceOver name.
-    /// The bar reads it when it renders; the store keeps what it returned
-    /// (`upgradeBarShown`) so the click acts on what the bar showed.
+    /// The bar reads it when it renders and hands the same value to its
+    /// click (`upgradeFromBar(_:)`). Reading it changes nothing.
     public var upgradeBarButton: UpgradeBarButton {
         let selected = selectedUpgradeTargets
-        let button = selected.isEmpty
+        return selected.isEmpty
             ? UpgradeBarButton(scope: .all, count: upgradable.count, blockedNote: windowBrewActionsNote)
             : UpgradeBarButton(scope: .selected, count: selected.count, blockedNote: windowBrewActionsNote,
                                targetIDs: selected.map(\.id))
-        upgradeBarShown = button
-        return button
     }
 
-    /// The status bar's Upgrade, as the bar last showed it. "Upgrade":
-    /// everything upgradable. "Upgrade N Selected": only the rows it named
-    /// that are still upgradable, and nothing at all when none is (0.9.4,
-    /// QA hold: a refresh, Auto-update or scan landing between the render
-    /// and the click re-read the selection as empty, and the click became
-    /// an Upgrade All, unconfirmed when nothing needed the plan). Never
-    /// more than the bar named. The same plan and confirmation path
+    /// The status bar's Upgrade, for the button the bar rendered (the one
+    /// its label came from). "Upgrade": everything upgradable. "Upgrade N
+    /// Selected": only the rows it named that are still upgradable, and
+    /// nothing at all when none is (0.9.4, QA hold: a refresh, Auto-update
+    /// or scan landing between the render and the click re-read the
+    /// selection as empty, and the click became an Upgrade All, unconfirmed
+    /// when nothing needed the plan). Never more than the button named,
+    /// whatever the selection is now. The same plan and confirmation path
     /// either way (`requestUpgrade`).
-    public func upgradeFromBar() {
-        let shown = upgradeBarShown ?? upgradeBarButton
-        switch shown.scope {
+    public func upgradeFromBar(_ button: UpgradeBarButton) {
+        switch button.scope {
         case .all:
             requestUpgrade(nil)
         case .selected:
-            let targets = upgradeTargets(Set(shown.targetIDs))
+            let targets = upgradeTargets(Set(button.targetIDs))
             guard !targets.isEmpty else { return }
             requestUpgrade(targets)
         }
+    }
+
+    /// The same with the button as it is now: the label and the action
+    /// from one instant. No view calls it (the bar passes its own button).
+    public func upgradeFromBar() {
+        upgradeFromBar(upgradeBarButton)
     }
 }
 

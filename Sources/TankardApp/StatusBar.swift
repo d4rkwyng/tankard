@@ -91,7 +91,8 @@ struct StatusBar: View {
                 Label(note, systemImage: "pin").lineLimit(1).help("Pinned packages stay at their version. Unpin one to include it.")
             }
             Button {
-                store.upgradeFromBar()
+                // The click is this button's: what the label said.
+                store.upgradeFromBar(button)
             } label: {
                 HStack(spacing: 6) {
                     // 0.8.8 (gauntlet 3, B7): the icons are decoration

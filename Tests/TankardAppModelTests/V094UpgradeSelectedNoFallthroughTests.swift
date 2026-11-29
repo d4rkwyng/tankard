@@ -340,10 +340,3 @@ struct V094UpgradeSelectedNoFallthroughTests {
         #expect(queued(s) == Set(ups.map(\.id)))
     }
 }
-
-// Tests-first shim, removed by the fix: before it, the store's click took
-// no button and decided for itself (on 0.9.4-r2 it re-read the selection).
-// With it these tests compile against, and fail on, the unfixed sources.
-extension AppStore {
-    func upgradeFromBar(_ button: UpgradeBarButton) { upgradeFromBar() }
-}
