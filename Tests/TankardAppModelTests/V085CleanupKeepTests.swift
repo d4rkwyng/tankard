@@ -37,7 +37,7 @@ struct V085CleanupKeepTests {
         let c = CleanupStore(client: makeClient(runner), env: ["PATH": "/usr/bin"], kept: ["bh-b"], keepPrevious: true)
         await c.load()
         #expect(runner.cleanupEnv?["HOMEBREW_NO_CLEANUP_FORMULAE"] == "bh-b")
-        #expect(c.command == "HOMEBREW_NO_CLEANUP_FORMULAE=bh-b brew cleanup")
+        #expect(c.extraEnvironment == ["HOMEBREW_NO_CLEANUP_FORMULAE": "bh-b"])
         #expect(c.removesRollbackVersions.isEmpty)
         #expect(c.cleanUpIsDefault)
         #expect(c.keptNote == "Keeps the old versions of bh-b for Restore Points, because “Keep the previous version after upgrades” is on.")
@@ -53,7 +53,7 @@ struct V085CleanupKeepTests {
         let c = CleanupStore(client: makeClient(runner), env: [:])
         await c.load()
         #expect(runner.cleanupEnv?["HOMEBREW_NO_CLEANUP_FORMULAE"] == nil)
-        #expect(c.command == "brew cleanup")
+        #expect(c.extraEnvironment == [:])
         #expect(c.removesRollbackVersions == ["bh-b 1.0"])
         #expect(!c.cleanUpIsDefault)
         #expect(c.keptNote == nil)
@@ -76,7 +76,7 @@ struct V085CleanupKeepTests {
         let session = try #require(store.upgrade)
         #expect(session.items[0].command.arguments == ["cleanup"])
         #expect(session.items[0].command.environment["HOMEBREW_NO_CLEANUP_FORMULAE"] == name)
-        #expect(session.items[0].command.display == "HOMEBREW_NO_CLEANUP_FORMULAE=\(name) brew cleanup")
+        #expect(session.items[0].command.display == "HOMEBREW_NO_AUTOREMOVE=1 HOMEBREW_NO_CLEANUP_FORMULAE=\(name) brew cleanup")
         #expect(await waitUntil { session.isFinished })
     }
 
@@ -96,7 +96,7 @@ struct V085CleanupKeepTests {
         store.report = report
         store.openCleanup()
         let c = try #require(store.cleanup)
-        #expect(c.command == "brew cleanup")
+        #expect(c.extraEnvironment == [:])
         #expect(c.keptNote?.contains("Keeps the old versions") != true)
         #expect(c.keptNote == "Your Homebrew settings (brew.env) decide which old versions Clean Up keeps.")
         #expect(c.extraEnvironment.isEmpty && c.kept.isEmpty)

@@ -366,7 +366,7 @@ struct V094R5NoPreviewTests {
         store.startCleanup()
         let s = try #require(store.upgrade)
         #expect(s.items.first?.command.environment[CleanupKeep.key] == nil)
-        #expect(s.items.first?.command.display == "brew cleanup")
+        #expect(s.items.first?.command.display == "HOMEBREW_NO_AUTOREMOVE=1 brew cleanup")
     }
 }
 
