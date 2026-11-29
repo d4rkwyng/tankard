@@ -46,17 +46,17 @@ struct V094AutoremoveScenario: Sendable, CustomTestStringConvertible {
 @MainActor
 struct V094CleanupAutoremoveProofTests {
     typealias Scenario = V094AutoremoveScenario
-    static let key = "HOMEBREW_NO_AUTOREMOVE"
-    static let redirect = "HOMEBREW_XDG_CONFIG_HOME"
+    nonisolated static let key = "HOMEBREW_NO_AUTOREMOVE"
+    nonisolated static let redirect = "HOMEBREW_XDG_CONFIG_HOME"
     // The demo's Intel brew: prefix /usr/local, HOME /Users/demo.
-    static let system = "/etc/homebrew/brew.env"
-    static let prefixFile = "/usr/local/etc/homebrew/brew.env"
-    static let user = "/Users/demo/.homebrew/brew.env"
-    static let three = [("system", system), ("prefix", prefixFile), ("user", user)]
-    static let others = "HOMEBREW_NO_ANALYTICS=1\nHOMEBREW_CASK_OPTS=--require-sha\n# a comment\n\n"
-    static let cleanupRow = [Package.command("brew cleanup")]
+    nonisolated static let system = "/etc/homebrew/brew.env"
+    nonisolated static let prefixFile = "/usr/local/etc/homebrew/brew.env"
+    nonisolated static let user = "/Users/demo/.homebrew/brew.env"
+    nonisolated static let three = [("system", system), ("prefix", prefixFile), ("user", user)]
+    nonisolated static let others = "HOMEBREW_NO_ANALYTICS=1\nHOMEBREW_CASK_OPTS=--require-sha\n# a comment\n\n"
+    nonisolated static let cleanupRow = [Package.command("brew cleanup")]
 
-    static func text(_ lines: String...) -> BrewEnvFileRead { .text(lines.map { $0 + "\n" }.joined()) }
+    nonisolated static func text(_ lines: String...) -> BrewEnvFileRead { .text(lines.map { $0 + "\n" }.joined()) }
 
     func rig(_ s: Scenario) async -> (AppStore, CallLog, V094BrewEnvDisk) {
         var deps = Demo.dependencies(s.variant, pace: 0)
@@ -133,7 +133,7 @@ struct V094CleanupAutoremoveProofTests {
 
     // MARK: a brew.env line that is not plainly on, in each file
 
-    static let offValues: [Scenario] = three.flatMap { label, path in
+    nonisolated static let offValues: [Scenario] = three.flatMap { label, path in
         ["0", "", "false", "no", "off", "nil", "FALSE", "Off"].map { v in
             Scenario(name: "\(label) file: \(key)=\(v)", files: [path: text("HOMEBREW_NO_ANALYTICS=1", "\(key)=\(v)")], blames: path)
         }
@@ -146,7 +146,7 @@ struct V094CleanupAutoremoveProofTests {
 
     /// Lines Tankard will not vouch for: anything but exactly NAME=1 (or
     /// true, yes, on).
-    static let notPlainlyOn: [Scenario] = three.flatMap { label, path in
+    nonisolated static let notPlainlyOn: [Scenario] = three.flatMap { label, path in
         [
             ("no equals sign", BrewEnvFileRead.text("\(key)\n")),
             ("indented, off", .text(" \t\(key)=0 \n")),
@@ -170,7 +170,7 @@ struct V094CleanupAutoremoveProofTests {
 
     // MARK: a file that cannot be read
 
-    static let unreadable: [Scenario] = three.map { label, path in
+    nonisolated static let unreadable: [Scenario] = three.map { label, path in
         Scenario(name: "\(label) file unreadable", files: [path: .unreadable], blames: path)
     } + [
         Scenario(name: "the redirected user file unreadable",
@@ -185,7 +185,7 @@ struct V094CleanupAutoremoveProofTests {
 
     // MARK: the user file somewhere else (bin/brew:164-175)
 
-    static let redirected: [Scenario] = [
+    nonisolated static let redirected: [Scenario] = [
         Scenario(name: "the prefix file moves the user file, off there",
                  files: [prefixFile: text("\(redirect)=/alt"), "/alt/homebrew/brew.env": text("\(key)=0"),
                          user: text("\(key)=1")],
@@ -224,7 +224,7 @@ struct V094CleanupAutoremoveProofTests {
     }
 
     /// Where the user file is cannot be worked out: nothing else is off.
-    static let unresolvable: [Scenario] = [(system, "system"), (prefixFile, "prefix")].flatMap { path, label in
+    nonisolated static let unresolvable: [Scenario] = [(system, "system"), (prefixFile, "prefix")].flatMap { path, label in
         [
             ("a relative folder", BrewEnvFileRead.text("\(redirect)=config/dir\n")),
             ("a tilde", .text("\(redirect)=~/.config\n")),
@@ -247,7 +247,7 @@ struct V094CleanupAutoremoveProofTests {
 
     // MARK: HOMEBREW_SYSTEM_ENV_TAKES_PRIORITY (bin/brew:155-159, 177-181)
 
-    static let priority: [Scenario] = [
+    nonisolated static let priority: [Scenario] = [
         Scenario(name: "the system file is read again last and turns it off after the user file turned it on",
                  files: [system: text("HOMEBREW_SYSTEM_ENV_TAKES_PRIORITY=1", "\(key)=0"),
                          prefixFile: text("\(key)=1"), user: text("\(key)=1")],
@@ -266,7 +266,7 @@ struct V094CleanupAutoremoveProofTests {
 
     // MARK: the other prefix (bin/brew:98-106 can make /usr/local the prefix)
 
-    static let otherPrefix: [Scenario] = [
+    nonisolated static let otherPrefix: [Scenario] = [
         Scenario(name: "Apple silicon brew, /usr/local's file is off",
                  files: ["/usr/local/etc/homebrew/brew.env": text("\(key)=0")], variant: .arm64,
                  blames: "/usr/local/etc/homebrew/brew.env"),
@@ -356,7 +356,7 @@ struct V094CleanupAutoremoveProofTests {
 
     // MARK: controls: Clean Up runs as before
 
-    static let fine: [Scenario] = [
+    nonisolated static let fine: [Scenario] = [
         Scenario(name: "no brew.env at all"),
         Scenario(name: "brew.env files with other variables",
                  files: [system: .text(others), prefixFile: .text(others), user: .text(others)]),
@@ -416,7 +416,7 @@ struct V094CleanupAutoremoveProofTests {
 
     // MARK: controls: Uninstall and Remove Unused are unchanged
 
-    static let off: [String: BrewEnvFileRead] = [system: text("\(key)=0"), prefixFile: .unreadable, user: text("\(key)=")]
+    nonisolated static let off: [String: BrewEnvFileRead] = [system: text("\(key)=0"), prefixFile: .unreadable, user: text("\(key)=")]
 
     @Test func uninstallStillRunsUnderAnOffBrewEnv() async throws {
         let (store, log, _) = await rig(Scenario(name: "uninstall", files: Self.off))
