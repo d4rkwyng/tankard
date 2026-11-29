@@ -38,8 +38,9 @@
 #       not a link), aside: renameatx_np(RENAME_EXCL) to a new hidden name
 #       next to it (.tankard-launch-check.held.*), which is printed. No
 #       Tankard writes there (they write to DIR), and anything that makes
-#       DIR again makes another folder. Exit 3 when DIR is not that folder
-#       (nothing moved, or moved straight back), 1 on any other failure.
+#       DIR again makes another folder. Exit 3 when a lookup found that DIR
+#       is not that folder (nothing moved, or moved straight back), 1 on
+#       any other failure (DIR could not be looked up, say).
 #
 #   holders DIR ID
 #       Prints "pid fd path" for every handle any process (that lsof can
@@ -87,31 +88,71 @@
 #       opened from there (O_NOFOLLOW) and must be ID, that folder must
 #       still be the one at DIR's parent path and the name HELD in it must
 #       still be ID; then it is put back as `Putting back` below says.
-#       Exit 0 when done; 4, leaving both as they are, when anything is at
-#       DIR by then; 7 when it was not put back (HELD or its parent is not
-#       that folder any more) and nothing was left at DIR; 8 when what was
-#       moved to DIR is not that folder and could not be moved off it
-#       again; 1 on any other failure. Nothing is ever deleted. With 7, 8
-#       and a failed rename (1), one line on stdout says only what was
-#       checked: where the checked folder is (HELD or DIR by lstat, else
-#       where its handle says, F_GETPATH, if that is it; otherwise that it
-#       could not be told) and what is at DIR (nothing, or not the checked
-#       folder, by device:inode).
+#       Exit 0 when done (a lookup of DIR finds ID); 4, leaving both as
+#       they are, when the exclusive rename finds something at DIR's name;
+#       7 when a lookup found that HELD, or the folder they are in, is not
+#       that folder any more (before the rename: nothing was moved), or,
+#       right after the rename, that DIR's name holds something else, or
+#       nothing, and that was moved off again (or was gone by then); 8
+#       when, right after the rename, a lookup found something that is not
+#       that folder under DIR's name and it could not be moved off it; 1
+#       on any other failure, a lookup that failed (so nothing is known)
+#       among them: opening the folder they are in fails with ELOOP (a
+#       link loop on the way, as look() says unknown) is 1, not 7. Nothing is ever deleted. With 7, 8 and 1 (once the
+#       arguments are read), one line on stdout says where things are, as
+#       `What a message may say` below.
 #
 #   Putting back (putback, restore): rename then verify. A rename goes by
 #       name, so whatever took HELD's name after the last check is what
 #       moves. So it is renamed with renameatx_np(RENAME_EXCL), both names
 #       relative to the handle of the folder they are in, and what is at
-#       DIR is then checked: ID is done. Anything else (it took HELD's
-#       name between the check and the rename) is moved straight off DIR
-#       again, exclusively and relative to that same handle: back to
+#       DIR is then checked: ID is done. Anything else is moved straight
+#       off DIR's name again (it may have taken HELD's name between the
+#       check and the rename, or DIR's name after it: which, the lookups
+#       made after the rename can't tell, so no message says), exclusively and relative to that same handle: back to
 #       HELD's name, or, when something has taken that by then, to a new
 #       hidden name next to it (.tankard-launch-check.decoy.*). It is at
 #       DIR for that moment only, and the checked folder (wherever it was
 #       moved: its handle tells, F_GETPATH) is never touched. Only when no
-#       rename is possible any more does it stay at DIR (exit 8, said so);
-#       if it is gone from DIR by then (moved by something else), that is
-#       7, and where it is is not known.
+#       rename is possible any more does it stay under DIR's name (exit 8,
+#       said so); if it is gone from there by then (moved by something
+#       else), that is 7, and where it is is not known. Every clause about
+#       it starts from what was found ("right after the rename of HELD to
+#       DIR in the folder that was PARENT, a lookup of that name found
+#       …"); "what took its place" is what was found in the checked
+#       folder's place there, whenever it came there.
+#
+#   What a message may say (putback, restore; launch-check.sh's cleanup
+#       messages follow the same rule through `look`). Every lookup has
+#       one of three results: found (its device:inode), absent (the
+#       lookup said ENOENT or ENOTDIR), or unknown (it failed any other
+#       way: EACCES, say; the error is kept). Only `absent` is ever said
+#       as "nothing is at PATH"; `unknown` is said as "could not be told",
+#       with the error. A path is named as where something is ("X is at
+#       PATH") only when a lookup of that very path, made for that line,
+#       found X's device:inode. What was seen only through the handle of
+#       the folder they were in (the renames, the names in it) is said as
+#       "NAME in the folder that was PARENT" (PARENT being its path when
+#       the command started), never as a path; where that folder is now is
+#       given by its handle (F_GETPATH) and named only when a lookup there
+#       finds what is claimed. The line ends with `[facts: …]`: the
+#       checked folder's device:inode and every lookup made for the line
+#       with its result (`lstat PATH = device:inode`, `= absent`, or
+#       `= unknown (EACCES, Permission denied)`), the handles' paths, and
+#       what was seen through the handle; a lookup made earlier in the
+#       command says when (`right after the rename, lstat …`), and backs
+#       no "is at". When a lookup was unknown, the
+#       checked folder was not found, or what was seen through the handle
+#       is not found by path, the line says to look at each of them before
+#       deleting anything.
+#
+#   look ID PATH
+#       For launch-check.sh's messages: what is at PATH now against the
+#       folder ID, as one line of three tab-separated fields: `checked`
+#       (it is ID), `folder` (another folder), `other` (not a folder),
+#       `absent` (ENOENT or ENOTDIR) or `unknown` (any other error); the
+#       device:inode found (or the error, or -); and the lookups made, as
+#       facts. A link is looked through once (stat). Always exit 0.
 #
 #   restore HELD DIR ID [COPY]
 #       Empties the set-aside folder HELD (next to DIR), which must be the
@@ -123,26 +164,30 @@
 #       must be ID, and the emptying and the copy run inside it (entered
 #       through that handle). Before the rename or rmdir, the name HELD (in
 #       that same folder) must still be ID, and that folder must still be
-#       the one at DIR's parent path; after the rename, DIR must be ID (if
-#       not, it goes straight back). So a name or a parent folder replaced
-#       meanwhile is never written into, emptied or removed. The rename
-#       back is as `Putting back` above. Exit 0 when done; 4 when
-#       something is at DIR by then (HELD is left, refilled); 7 when HELD
-#       or its parent is not that folder any more (from then on nothing is
-#       done, nothing at those names is written into, and nothing is left
-#       at DIR); 8 as putback's; 1 on any other failure. With 7 and 8 (and
-#       a failed rename), one line on stdout says, as putback's, where each
-#       folder is, and first what restore did to the checked folder by
-#       then (nothing yet, emptied, or emptied and refilled from COPY).
+#       the one at DIR's parent path; after the rename, a lookup of DIR
+#       must find ID (if not, what was moved goes straight back). So a
+#       name or a parent folder replaced meanwhile is never written into,
+#       emptied or removed. The rename back is as `Putting back` above.
+#       Exit 0 when done; 4 when something is at DIR's name by then (HELD
+#       is left, refilled); 7 when a lookup found that HELD or its parent
+#       is not that folder any more (from then on nothing is done, and
+#       nothing at those names is written into); 8 as putback's; 1 on any
+#       other failure (a failed lookup among them). With 7, 8 and 1, one
+#       line on stdout says, as putback's, where things are, and first
+#       what restore did to the checked folder by then (nothing yet,
+#       emptied, or emptied and refilled from COPY; or that the emptying
+#       or the refilling did not finish).
 #
 #   recreate COPY DIR
 #       Makes DIR again, with COPY's contents, for a folder that was copied
 #       and then went away: a private folder next to it is made, entered
 #       through its handle and filled (ditto), then renamed to DIR with
 #       RENAME_EXCL, so nothing that appears at DIR meanwhile is written
-#       into. Exit 0 when done, 4 when something is at DIR by then (the
-#       private folder is removed again), 7 when DIR's parent was replaced
-#       meanwhile, 1 otherwise.
+#       into. Exit 0 when done (a lookup of DIR finds the folder made), 4
+#       when something is at DIR by then (the private folder is removed
+#       again), 7 when DIR's parent is not there or was replaced
+#       meanwhile, 1 otherwise; the message says whether the private
+#       folder was removed again.
 #
 #   supervise RESULT STOPFILE SECONDS LOG -- COMMAND...
 #       Launches COMMAND (stdout and stderr to LOG) as this process's child,
@@ -189,7 +234,7 @@
 use strict;
 use warnings;
 use Fcntl qw(O_RDONLY O_DIRECTORY O_NOFOLLOW);
-use POSIX qw(WNOHANG WIFEXITED WEXITSTATUS WIFSIGNALED WTERMSIG _exit EIO);
+use POSIX qw(WNOHANG WIFEXITED WEXITSTATUS WIFSIGNALED WTERMSIG _exit EIO ENOENT ENOTDIR EEXIST ELOOP);
 use Time::HiRes qw(sleep time);
 use File::Basename qw(dirname basename);
 use Cwd qw(abs_path getcwd);
@@ -213,6 +258,7 @@ elsif ($cmd eq 'holders') { exit holders(@ARGV) }
 elsif ($cmd eq 'putback') { exit putback(@ARGV) }
 elsif ($cmd eq 'restore') { exit restore(@ARGV) }
 elsif ($cmd eq 'recreate') { exit recreate(@ARGV) }
+elsif ($cmd eq 'look') { exit look_cmd(@ARGV) }
 elsif ($cmd eq 'supervise') { exit supervise(@ARGV) }
 elsif ($cmd eq 'listing-match' && $HOOKS) { exit listing_match(@ARGV) }
 else { die "launch-check-helper.pl: unknown command '$cmd'\n" }
@@ -243,23 +289,127 @@ sub absolute {
     return defined $cwd ? "$cwd/$path" : undef;
 }
 
-# What putback and restore print about where things are: only what is
-# checked now. The checked folder ID is at DIR or HELD (lstat), or where
-# its handle $h says it is (F_GETPATH, then lstat: it must be ID there);
-# otherwise where it is could not be told. And what is at DIR: nothing,
-# or something that is not the checked folder (its device:inode).
-sub locate {
-    my ($h, $id, $held, $dir) = @_;
-    my $at;
-    for my $c ($dir, $held) { if (id_at($c) eq $id) { $at = $c; last } }
-    if (!defined $at && defined $h) {
-        my $p = path_of($h);
-        $at = $p if defined $p && id_at($p) eq $id;
+# The last error ($!) as "EACCES, Permission denied". Call it right after
+# the failure.
+sub errtext {
+    my ($n, $text) = ($! + 0, "$!");
+    local $! = $n;
+    my ($name) = grep { $!{$_} } keys %!;
+    return ($name // "errno $n") . ", $text";
+}
+
+# What is at PATH now (lstat; with $follow, stat), as one of three results,
+# never fewer (see `What a message may say` in the header):
+#   { id => 'device:inode', folder => 0|1, link => 0|1 }   it was found
+#   { absent => 1 }               the lookup said ENOENT or ENOTDIR
+#   { unknown => 'EACCES, Permission denied' }   it could not be looked up
+# each with `path` and `how` (lstat or stat) for the facts a message prints.
+sub look {
+    my ($path, $follow) = @_;
+    my %o = (path => $path, how => $follow ? 'stat' : 'lstat');
+    my @st = $follow ? stat($path) : lstat($path);
+    if (@st) {
+        @o{qw(id folder link)} = (devino(@st[0, 1]), (-d _ ? 1 : 0), (!$follow && -l _ ? 1 : 0));
+    } elsif ($! == ENOENT || $! == ENOTDIR) {
+        $o{absent} = 1;
+    } else {
+        $o{unknown} = errtext();
     }
-    my $line = defined $at ? "the checked folder is at $at" : 'where the checked folder is now could not be told';
-    return $line if defined $at && $at eq $dir;
-    my $d = id_at($dir);
-    return "$line; " . ($d eq '' ? "nothing is at $dir" : "what is at $dir ($d) is not the checked folder");
+    return \%o;
+}
+
+# The same for NAME in the folder open as $p (entered through its handle),
+# which was at the path $was when the command started: what is seen this
+# way says nothing about any path, and is printed as such.
+sub look_in {
+    my ($p, $name, $was) = @_;
+    unless (chdir($p)) {
+        return { path => "$name (in the folder that was $was)", how => 'lstat', unknown => errtext() };
+    }
+    my $o = look($name);
+    $o->{path} = "$name (in the folder that was $was)";
+    return $o;
+}
+
+sub is_id { my ($o, $id) = @_; return defined $o->{id} && $o->{id} eq $id }
+
+# A lookup's result, and the lookup with its result, as a message's facts
+# print them: `lstat PATH = device:inode`, `= absent` or `= unknown (…)`.
+sub result { my ($o) = @_; return defined $o->{id} ? $o->{id} : $o->{absent} ? 'absent' : "unknown ($o->{unknown})" }
+# A lookup made earlier in the command than the line it is printed in
+# carries when (`when`), and is printed after it: true then, not now.
+sub fact { my ($o) = @_; return (defined $o->{when} ? "$o->{when}, " : '') . "$o->{how} $o->{path} = " . result($o) }
+
+# The one line putback and restore print about where things are (see `What
+# a message may say`). $c: h (the checked folder's handle, if open), id
+# (the checked folder), held, dir, p and parent_id (the handle and
+# device:inode of the folder they were in, if open), done (what was done
+# before, said first), looks (lookups the caller made for its own clauses),
+# pinned (what the caller saw through p), unsure (the caller's clauses
+# don't add up to a place). @clauses: what happened, from the caller.
+# Every path it names as a place was looked up here, by that path.
+sub where_line {
+    my ($c, @clauses) = @_;
+    my ($id, $dir, $held) = @$c{qw(id dir held)};
+    my @looks;
+    my $see = sub { my $o = look(@_); push @looks, $o; return $o };
+    my ($at_dir, $at_held) = ($see->($dir), $see->($held));
+    my ($at, $hp);
+    if (is_id($at_dir, $id)) { $at = $dir }
+    elsif (is_id($at_held, $id)) { $at = $held }
+    elsif (defined $c->{h}) {
+        $hp = path_of($c->{h});
+        $at = $hp if defined $hp && is_id($see->($hp), $id);
+    }
+    my @line = grep { defined } $c->{done};
+    push @line, defined $at ? "the checked folder is at $at" : 'where the checked folder is now could not be told';
+    unless (defined $at && $at eq $dir) {
+        push @line, $at_dir->{absent} ? "nothing is at $dir"
+            : defined $at_dir->{id} ? "what is at $dir ($at_dir->{id}) is not the checked folder"
+            : "what is at $dir, if anything, could not be told (the lookup failed: $at_dir->{unknown})";
+    }
+    push @line, @clauses;
+    my @facts = ("the checked folder = $id");
+    push @facts, map { fact($_) } @looks;
+    push @facts, "the checked folder's handle says " . ($hp // 'no path') if defined $c->{h} && !(defined $at && !defined $hp);
+    if (defined $c->{p}) {
+        my $parent = dirname($dir);
+        my $pp = path_of($c->{p});
+        my $now = $see->($parent, 1);
+        push @facts, "the folder they were in = $c->{parent_id}", fact($now), "that folder's handle says " . ($pp // 'no path');
+    }
+    my @more = (@{ $c->{looks} // [] }, @{ $c->{pinned} // [] });
+    push @facts, map { fact($_) } @more;
+    my $unsure = $c->{unsure} || !defined $at || grep { defined $_->{unknown} } @looks, @more;
+    push @line, 'look at each of these before deleting anything' if $unsure;
+    return join('; ', @line) . ' [facts: ' . join('; ', @facts) . ']';
+}
+
+# look ID PATH (launch-check.sh's own lookups): one line, three fields
+# with tabs between: what is at PATH now against the checked folder ID
+# (checked, folder: another folder, other: not a folder, absent, unknown),
+# its device:inode (or the error, or -), and the lookups as facts. A link
+# is looked through once more (stat), and what it leads to is what counts.
+sub look_cmd {
+    my ($id, $path) = @_;
+    die "launch-check-helper.pl look: bad arguments\n" unless defined $path;
+    $id = norm_id($id);
+    my $o = look($path);
+    my @facts = (fact($o));
+    my $link = $o->{link};
+    if ($link) {
+        my $to = look($path, 1);
+        push @facts, fact($to);
+        $o = $to unless $to->{absent};
+    }
+    my ($state, $detail) =
+        defined $o->{unknown} ? ('unknown', $o->{unknown})
+        : $o->{absent} ? ('absent', '-')
+        : is_id($o, $id) ? ('checked', $o->{id})
+        : $o->{folder} ? ('folder', $o->{id} . ($link ? ', through a link' : ''))
+        : ('other', $o->{id} . ($o->{link} ? ', a link to nothing' : ', not a folder'));
+    print join("\t", $state, $detail, join('; ', @facts)), "\n";
+    return 0;
 }
 
 # device:inode, the device as its unsigned 32 bits (see holders): Perl's
@@ -376,18 +526,19 @@ sub mkcache {
     }
     my $id = devino(@st[0, 1]);
     unless (rename_excl($tmp, $dir)) {
-        my $e = $!{EEXIST} ? 'it appeared meanwhile' : "$!";
+        my $e = $!{EEXIST} ? 'the exclusive rename found something there: it appeared meanwhile, or was there already' : errtext();
         rmdir $tmp;
         return $fail->("could not make $dir ($e)");
     }
-    my @at = lstat($dir);
-    return $fail->("$dir is not the folder just made") unless @at && -d _ && devino(@at[0, 1]) eq $id;
+    my $at = look($dir);
+    return $fail->("the folder just made ($id) was renamed to $dir, but a lookup there does not find it: " . fact($at))
+        unless is_id($at, $id);
     # Empty, read through the handle (the folder itself, wherever it is).
     chdir($dh) or return $fail->("could not enter the folder made: $!");
     opendir(my $list, '.') or return $fail->("could not list the folder made: $!");
     my $in = read_names($list) or return $fail->("could not list the folder made: $!");
-    return $fail->("$dir was written to while it was made") if @$in;
-    chmod(0777 & ~umask, $dh) or return $fail->("could not set the mode of $dir: $!");
+    return $fail->("the folder made for $dir ($id) already has something in it (@$in)") if @$in;
+    chmod(0777 & ~umask, $dh) or return $fail->("could not set the mode of the folder made for $dir: $!");
     print "$id\n";
     return 0;
 }
@@ -397,7 +548,8 @@ sub manifest {
     my @root = Time::HiRes::lstat($dir);
     # Through a link to the folder, as launch-check uses it.
     @root = Time::HiRes::stat($dir) if @root && -l _;
-    unless (@root && -d _) { print STDERR "launch-check-helper.pl: $dir is not a folder\n"; return 1 }
+    unless (@root) { print STDERR "launch-check-helper.pl: $dir could not be looked up (" . errtext() . ")\n"; return 1 }
+    unless (-d _) { print STDERR "launch-check-helper.pl: $dir is not a folder\n"; return 1 }
     my @out = (sprintf("%s %o %.9f", devino(@root[0, 1]), $root[2], $root[9]));
     my $ok = 1;
     my $walk;
@@ -427,24 +579,29 @@ sub detach {
     my ($dir, $id) = @_;
     my $fail = sub { print STDERR "launch-check-helper.pl: $_[1]\n"; return $_[0] };
     $id = norm_id($id);
-    my @st = lstat($dir);
-    return $fail->(3, "$dir is not the folder $id") unless @st && -d _ && devino(@st[0, 1]) eq $id;
+    my $was = look($dir);
+    return $fail->(1, "$dir could not be looked up ($was->{unknown}), so it was not moved aside") if defined $was->{unknown};
+    return $fail->(3, "$dir is not the folder $id (" . fact($was) . ')') unless is_id($was, $id) && $was->{folder};
     my $parent = dirname($dir);
     my $held;
     for (1 .. 20) {
         my $try = sprintf('%s/.tankard-launch-check.held.%d.%06d', $parent, $$, int(rand(1_000_000)));
         if (rename_excl($dir, $try)) { $held = $try; last }
         next if $!{EEXIST};
-        return $fail->(3, "$dir went away") if $!{ENOENT};
-        return $fail->(1, "could not move $dir aside: $!");
+        return $fail->(3, "nothing was at $dir to move aside any more (the rename failed: " . errtext() . ')') if $!{ENOENT};
+        return $fail->(1, "could not move $dir aside: " . errtext());
     }
-    return $fail->(1, "could not move $dir aside") unless defined $held;
-    my @at = lstat($held);
-    unless (@at && -d _ && devino(@at[0, 1]) eq $id) {
-        # Something took the folder's place between the check and the
-        # rename: it goes straight back, untouched.
-        return $fail->(3, "$dir changed as it was moved aside; it was put back") if rename_excl($held, $dir);
-        return $fail->(3, "$dir changed as it was moved aside, and could not be put back: it is at $held");
+    return $fail->(1, "could not move $dir aside (20 hidden names next to it were all taken)") unless defined $held;
+    my $at = look($held);
+    unless (is_id($at, $id) && $at->{folder}) {
+        # Not the folder (something took its place between the check and
+        # the rename), or it can't be told: what was moved goes straight
+        # back, untouched. Only what a lookup finds is said to be at a path.
+        my $code = defined $at->{unknown} ? 1 : 3;
+        my $what = "what the rename moved from $dir to $held is not known to be the folder $id (" . fact($at) . ')';
+        return $fail->($code, "$what; what was under $held was renamed back to $dir") if rename_excl($held, $dir);
+        my $e = errtext();
+        return $fail->($code, "$what, and renaming what is under $held back to $dir failed ($e); now: " . fact(look($held)) . '; ' . fact(look($dir)));
     }
     print "$held\n";
     return 0;
@@ -461,14 +618,15 @@ sub holders {
     $dir = absolute($dir) // return $fail->("could not tell where $given is (the working folder can't be read)");
     hook('holders-before-canary', $dir);
     my @st = stat($dir);
-    return $fail->("$dir is not a folder") unless @st && -d _;
+    return $fail->("$dir could not be looked up (" . errtext() . '), so its holders are not known') unless @st;
+    return $fail->("$dir is not a folder") unless -d _;
     # The canary: a handle of our own on DIR, which a complete listing
     # shows. The walk starts from it. It must be the folder ID itself: a
     # folder put at the name before it was opened is not inventoried.
     my $canary;
-    sysopen($canary, $dir, O_RDONLY | O_DIRECTORY) or return $fail->("could not open $dir: $!");
+    sysopen($canary, $dir, O_RDONLY | O_DIRECTORY) or return $fail->("could not open $dir: " . errtext());
     my @cst = stat($canary);
-    return $fail->("$dir is not the folder $dir_id (it was replaced), so its holders are not known")
+    return $fail->("the folder opened at $dir is not the folder $dir_id (it is " . (@cst ? devino(@cst[0, 1]) : 'not readable: ' . errtext()) . '), so its holders are not known')
         unless @cst && devino(@cst[0, 1]) eq $dir_id;
     my $canary_fd = fileno($canary);
     hook('holders-after-canary', $dir);
@@ -515,9 +673,10 @@ sub holders {
     hook('holders-after-walk', $dir);
     # What was walked is the folder open as the canary; the name DIR must
     # still be it, or the listing is of a folder no longer there.
-    my @now = lstat($dir);
-    return $fail->("$dir changed while it was read, so its holders are not known")
-        unless @now && -d _ && devino(@now[0, 1]) eq $dir_id;
+    my $now = look($dir);
+    return $fail->("$dir could not be looked up after it was read ($now->{unknown}), so its holders are not known") if defined $now->{unknown};
+    return $fail->("$dir changed while it was read (" . fact($now) . ", not $dir_id), so its holders are not known")
+        unless is_id($now, $dir_id) && $now->{folder};
     my $lsof = open(my $out, '-|', $LSOF, '-nP', '-w', '-F', 'pfDin');
     return $fail->("lsof: $!") unless $lsof;
     my ($found, $seen) = scan_listing($out, \%in, $lsof, $$, $canary_fd, $dir_id);
@@ -528,7 +687,7 @@ sub holders {
     close $canary;
     print "$_\n" for @$found;
     return $fail->("lsof failed ($rc), so its listing of $dir is not complete") if $rc != 0;
-    return $fail->("lsof did not list this process's own handle on $dir, so its listing is not complete") unless $seen;
+    return $fail->("lsof did not list this process's own handle on the folder $dir_id (opened at $dir), so its listing is not complete") unless $seen;
     return 2 if @$found;
     return 0;
 }
@@ -584,6 +743,56 @@ sub listing_match {
     return 0;
 }
 
+# Opens the folder they are in ($parent) and, from inside it, HELD's name,
+# and checks what putback and restore need before anything is touched:
+# the folder open at HELD's name is ID, the folder entered is still the
+# one at $parent, and HELD's name in it is still ID. Returns ($p,
+# $parent_id, $h) or, when it stops, (undef, undef, undef, CODE, WHY, $p,
+# $parent_id, $h as far as they got): 7 when a lookup found something
+# else (or nothing) there, 1 when a lookup or an open failed for another
+# reason, so nothing is known.
+sub open_checked {
+    my ($held, $dir, $id) = @_;
+    my $parent = dirname($dir);
+    my $held_name = basename($held);
+    my ($p, $parent_id, $h);
+    my $stop = sub { return (undef, undef, undef, @_, $p, $parent_id, $h) };
+    # The parent path: nothing there (ENOENT, ENOTDIR) is seen, as look()
+    # says absent; anything else, a link loop on the way (ELOOP) among
+    # them, tells nothing (look() says unknown), so it is 1, never 7.
+    unless (sysopen($p, $parent, O_RDONLY | O_DIRECTORY)) {
+        my $code = $! == ENOENT || $! == ENOTDIR ? 7 : 1;
+        undef $p;
+        return $stop->($code, "could not open $parent: " . errtext());
+    }
+    my @pst = stat($p);
+    return $stop->(1, "could not read the folder opened at $parent: " . errtext()) unless @pst;
+    $parent_id = devino(@pst[0, 1]);
+    chdir($p) or return $stop->(1, "could not enter $parent: " . errtext());
+    # HELD's name (one name in the folder entered): nothing there, not a
+    # folder, or a link (O_NOFOLLOW's ELOOP: the name itself is a link) is
+    # seen; anything else is not.
+    unless (sysopen($h, $held_name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW)) {
+        my $code = $! == ENOENT || $! == ENOTDIR || $! == ELOOP ? 7 : 1;
+        my $e = errtext();
+        undef $h;
+        return $stop->($code, $code == 7 ? "no folder is under $held_name in the folder opened at $parent ($e)" : "could not open $held_name in the folder opened at $parent ($e)");
+    }
+    my @hst = stat($h);
+    unless (@hst && devino(@hst[0, 1]) eq $id) {
+        my $is = @hst ? devino(@hst[0, 1]) : 'not readable';
+        undef $h;
+        return $stop->(@hst ? 7 : 1, "the folder opened under $held_name in the folder opened at $parent is not the folder $id (it is $is)");
+    }
+    my $now = look($parent, 1);
+    return $stop->(1, "$parent could not be looked up ($now->{unknown})") if defined $now->{unknown};
+    return $stop->(7, "$parent is not the folder that was opened there, $parent_id (" . fact($now) . ')') unless is_id($now, $parent_id);
+    my $name = look_in($p, $held_name, $parent);
+    return $stop->(1, "$held_name could not be looked up in the folder that was $parent ($name->{unknown})") if defined $name->{unknown};
+    return $stop->(7, 'what is under the set-aside name is not the folder ' . "$id any more (" . fact($name) . ')') unless is_id($name, $id);
+    return ($p, $parent_id, $h);
+}
+
 sub putback {
     my ($held, $dir, $id) = @_;
     my $fail = sub { print STDERR "launch-check-helper.pl: $_[1]\n"; return $_[0] };
@@ -591,104 +800,154 @@ sub putback {
     $id = norm_id($id);
     ($held, $dir) = (absolute($held), absolute($dir));
     return $fail->(1, 'putback: the working folder can\'t be read') unless defined $held && defined $dir;
-    my $parent = dirname($dir);
-    return $fail->(1, "$held is not next to $dir") unless dirname($held) eq $parent;
-    my $held_name = basename($held);
-    # Refused before anything moved: says so, and where the checked
-    # folder is when its handle tells.
-    my $refuse = sub {
-        my ($why, $h) = @_;
-        print 'nothing was moved; ' . locate($h, $id, $held, $dir) . "\n";
-        return $fail->(7, $why);
-    };
-    my $p;
-    sysopen($p, $parent, O_RDONLY | O_DIRECTORY) or return $refuse->("could not open $parent: $!");
-    my @pst = stat($p);
-    my $parent_id = devino(@pst[0, 1]);
-    chdir($p) or return $refuse->("could not enter $parent: $!");
-    my $h;
-    sysopen($h, $held_name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW) or return $refuse->("$held is not a folder any more: $!");
-    my @hst = stat($h);
-    return $refuse->("$held is not the folder $id any more") unless @hst && devino(@hst[0, 1]) eq $id;
-    my @now = stat($parent);
-    return $refuse->("$parent is not the folder it was any more", $h) unless @now && devino(@now[0, 1]) eq $parent_id;
-    return $refuse->("$held is not the folder $id any more", $h) unless id_at($held_name) eq $id;
+    return $fail->(1, "$held is not next to $dir") unless dirname($held) eq dirname($dir);
+    my ($p, $parent_id, $h, $code, $why, @got) = open_checked($held, $dir, $id);
+    if (defined $code) {
+        # Stopped before anything moved: says so, and where things are.
+        print where_line({ h => $got[2], id => $id, held => $held, dir => $dir, p => $got[0], parent_id => $got[1],
+                           done => 'nothing was moved' }) . "\n";
+        return $fail->($code, $why);
+    }
     return place_back('putback', $p, $parent_id, $h, $held, $dir, $id, undef);
 }
 
 # `Putting back` (see the header): renames HELD's name to DIR's, both in
 # the folder open as $p (the folder at $parent_id), where $h is the
 # checked folder ID (just checked to be at HELD), then checks what it
-# moved. Returns 0, 4, 7, 8 or 1 as putback; with 7, 8 and a failed
-# rename (1) prints one line: $done (what was done to the checked folder
-# before, if anything), then what locate checks, then what happened.
+# moved. Returns 0, 4, 7, 8 or 1 as putback; with 7, 8 and 1 prints one
+# line (where_line): $done (what was done to the checked folder before, if
+# anything), where things are by lookup, what happened here, the facts.
+# What is seen through $p is said to be "in the folder that was PARENT":
+# a path is named as a place only when a lookup of that path found it.
 sub place_back {
     my ($what, $p, $parent_id, $h, $held, $dir, $id, $done) = @_;
     my $fail = sub { print STDERR "launch-check-helper.pl: $_[1]\n"; return $_[0] };
     my $parent = dirname($dir);
     my ($held_name, $dir_name) = (basename($held), basename($dir));
     my $pfd = fileno($p);
-    my $say = sub { print join('; ', grep { defined } $done, locate($h, $id, $held, $dir), @_) . "\n" };
+    my $there = "in the folder that was $parent";
+    my (@pinned, @looks, $unsure);
+    my $pin = sub { my $o = look_in($p, $_[0], $parent); push @pinned, $o; return $o };
+    my $see = sub { my $o = look($_[0]); push @looks, $o; return $o };
+    my $say = sub {
+        print where_line({ h => $h, id => $id, held => $held, dir => $dir, p => $p, parent_id => $parent_id, done => $done,
+                           looks => \@looks, pinned => \@pinned, unsure => $unsure }, @_) . "\n";
+    };
+    # A path at which a lookup finds $want, which was seen under $name in
+    # the folder open as $p: next to DIR, or where that folder's handle
+    # says it is now. undef when neither lookup finds it.
+    my $path_of_name = sub {
+        my ($name, $want) = @_;
+        my $pp = path_of($p);
+        for my $try ("$parent/$name", defined $pp && $pp ne $parent ? "$pp/$name" : ()) {
+            return $try if is_id($see->($try), $want);
+        }
+        return undef;
+    };
     hook("$what-before-rename", $held, $dir);
     unless (rename_excl_in($pfd, $held_name, $dir_name)) {
-        return 4 if $!{EEXIST};
-        my $e = "$!";
-        if ($!{ENOENT}) {
-            $say->("nothing was moved ($held went away before the rename)");
-            return $fail->(7, "$held went away before it was put back");
+        my $n = $! + 0;
+        my $e = errtext();
+        return 4 if $n == EEXIST;
+        if ($n == ENOENT) {
+            $say->("nothing was moved (the rename found no $held_name $there: $e)");
+            return $fail->(7, "the rename of $held_name to $dir_name $there found nothing under $held_name ($e), so nothing was moved");
         }
-        $say->("nothing was moved (the rename of $held to $dir failed: $e)");
-        return $fail->(1, "could not rename $held to $dir: $e");
+        $say->("nothing was moved (the rename of $held_name to $dir_name $there failed: $e)");
+        return $fail->(1, "could not rename $held_name to $dir_name $there: $e");
     }
     hook("$what-after-rename", $held, $dir);
-    chdir($p) or return $fail->(1, "could not enter $parent: $!");
-    if (id_at($dir_name) eq $id) {
-        my @now = stat($parent);
-        return 0 if @now && devino(@now[0, 1]) eq $parent_id;
-        $say->("the folder it is in was moved as it was put back");
-        return $fail->(7, "$parent was moved as $held was put back");
+    # Done only when a lookup of DIR itself finds the checked folder.
+    my $first = $see->($dir);
+    return 0 if is_id($first, $id);
+    $first->{when} = 'right after the rename';
+    my $moved = $pin->($dir_name);
+    $moved->{when} = 'right after the rename';
+    # What the rename moved is whatever had HELD's name at that moment; all
+    # that is known of it is what these lookups, made after it, found. So
+    # every clause below says what was found after the rename, and when.
+    my $after = "right after the rename of $held_name to $dir_name $there, a lookup of that name";
+    if (is_id($moved, $id)) {
+        if (defined $first->{unknown}) {
+            $say->("$after found the checked folder, but $dir could not be looked up, so whether it is at that path is not known");
+            return $fail->(1, "$dir could not be looked up after $held_name was renamed to $dir_name $there ($first->{unknown})");
+        }
+        $say->("$after found the checked folder, but a lookup of $dir does not find it");
+        return $fail->(7, "after $held_name was renamed to $dir_name $there, a lookup of that name found the checked folder, but a lookup of $dir does not");
     }
-    # Not the checked folder: it took HELD's name between the check and
-    # the rename. Off DIR again, at once, never over anything.
+    if (defined $moved->{unknown}) {
+        $say->("$after failed ($moved->{unknown}), so what is under it is not known; nothing more was moved");
+        return $fail->(1, "after $held_name was renamed to $dir_name $there, what is under that name could not be looked up ($moved->{unknown})");
+    }
+    if ($moved->{absent}) {
+        $say->("$after found nothing under it; what the rename moved is not known, and where it is now is not known either");
+        return $fail->(7, "after $held_name was renamed to $dir_name $there, a lookup of that name found nothing under it");
+    }
+    # Something that is not the checked folder is under DIR's name: what
+    # took the checked folder's place there (when it came there, before
+    # the rename or after it, is not known). Off DIR's name again, at once,
+    # never over anything.
+    my $found = "$after found $moved->{id}, not the checked folder (what the rename moved, and when what is there now came there, is not known)";
+    my $decoy = "what took its place ($moved->{id}, not the checked one)";
     my ($off, $e);
     if (rename_excl_in($pfd, $dir_name, $held_name)) {
         $off = $held_name;
     } else {
-        $e = "$!";
+        $e = errtext();
         if ($!{EEXIST}) {
             for (1 .. 20) {
                 my $try = sprintf('.tankard-launch-check.decoy.%d.%06d', $$, int(rand(1_000_000)));
                 if (rename_excl_in($pfd, $dir_name, $try)) { $off = $try; last }
-                $e = "$!";
+                $e = errtext();
                 last unless $!{EEXIST};
             }
         }
     }
     if (defined $off) {
-        my $off_path = "$parent/$off";
-        if (id_at($off) eq $id) {
-            # The checked folder itself was back at DIR by then: it is
-            # where it was moved off to (locate says so).
-            $say->();
+        # Moved off by name, too: what is under $off now is looked up.
+        my $now = $pin->($off);
+        if (is_id($now, $moved->{id})) {
+            my $path = $path_of_name->($off, $moved->{id});
+            if (defined $path) {
+                $say->($found, "what was under that name was renamed to $off $there, and $decoy is at $path");
+            } else {
+                $unsure = 1;
+                $say->($found, "what was under that name was renamed to $off $there, where a lookup through that folder's handle finds it; no lookup by path finds it, so where that is now could not be told");
+            }
         } else {
-            $say->("what took its place at $held (not the checked one) is at $off_path");
+            # Something else is under that name by now (the checked
+            # folder, even): only what the lookups found is said.
+            $unsure = 1;
+            $say->($found, "what was under that name was renamed to $off $there, where a lookup now finds " . result($now));
         }
-        return $fail->(7, "$held was replaced just before it was put back; what took its place was moved off $dir again");
+        return $fail->(7, "after $held_name was renamed to $dir_name $there, a lookup of that name found $moved->{id}, not the checked folder; what was under that name was renamed to $off");
     }
-    # Not moved off. What is at DIR now (locate says): nothing (it was
-    # moved away by something else meanwhile; where to is not known) is
-    # 7; anything else is 8.
-    if (id_at($dir_name) ne '' && id_at($dir_name) ne $id) {
-        $say->("it could not be moved off $dir ($e)");
-        return $fail->(8, "$held was replaced just before it was put back, and what is at $dir is not the checked folder: it could not be moved off it ($e)");
+    # Not moved off. What is under DIR's name there now: nothing (moved
+    # away by something else meanwhile; where to is not known) is 7;
+    # something that is not the checked folder is 8.
+    my $now = $pin->($dir_name);
+    if ($now->{absent}) {
+        $say->($found, "renaming it off that name failed ($e), and a lookup then found nothing under it, so where it is now is not known");
+        return $fail->(7, "after $held_name was renamed to $dir_name $there, a lookup of that name found $moved->{id}, not the checked folder; renaming it off failed ($e), and then nothing was under that name");
     }
-    $say->("what took its place at $held (not the checked one) was moved to $dir by the rename and then went from there before it could be moved off ($e); where it is now is not known");
-    return $fail->(7, "$held was replaced just before it was put back; what took its place went from $dir before it could be moved off");
+    if (defined $now->{id} && $now->{id} ne $id) {
+        my $who = $now->{id} eq $moved->{id} ? $decoy : "something else ($now->{id}, not the checked folder)";
+        my $path = $path_of_name->($dir_name, $now->{id});
+        if (defined $path && $path eq $dir) {
+            $say->($found, "$who is at $dir: it could not be moved off it ($e)");
+        } elsif (defined $path) {
+            $unsure = 1;
+            $say->($found, "$who is at $path, which is $dir_name $there (a lookup of $dir does not find it): it could not be moved off that name ($e)");
+        } else {
+            $unsure = 1;
+            $say->($found, "$who is under the name $dir_name $there and could not be moved off that name ($e); no lookup by path finds it, so where that is now could not be told");
+        }
+        return $fail->(8, "after $held_name was renamed to $dir_name $there, a lookup of that name found $moved->{id}, not the checked folder, and it could not be renamed off that name ($e)");
+    }
+    $unsure = 1;
+    $say->($found, "renaming it off that name failed ($e), and a lookup of that name then found " . result($now));
+    return $fail->(1, "after $held_name was renamed to $dir_name $there, what was under that name could not be renamed off it ($e), and a lookup of it then found " . result($now) . ', not what it found before');
 }
-
-# The device:inode of what NAME (relative to the working folder) is,
-# without following a link; '' when there is nothing.
-sub id_at { my @st = lstat($_[0]); return @st ? devino(@st[0, 1]) : '' }
 
 # Empties the working folder (already entered through its handle).
 sub empty_here {
@@ -712,39 +971,46 @@ sub restore {
     return $fail->(1, "$held is not next to $dir") unless dirname($held) eq $parent;
     my ($held_name, $dir_name) = (basename($held), basename($dir));
     # What has been done to the checked folder so far, for the line on
-    # where things are (7, 8, a failed rename).
+    # where things are (every stop but 4).
     my $done = 'nothing in the checked folder was emptied';
-    my $h;
-    my $refuse = sub {
-        print join('; ', $done, 'nothing was moved to ' . $dir, locate($h, $id, $held, $dir)) . "\n";
-        return $fail->(7, $_[0]);
+    my ($p, $parent_id, $h, $code, $why, @got) = open_checked($held, $dir, $id);
+    ($p, $parent_id, $h) = @got if defined $code;
+    # Stops (nothing was renamed to DIR by this call so far): says what
+    # was done, and where things are.
+    my $stop = sub {
+        my ($c, $w) = @_;
+        print where_line({ h => $h, id => $id, held => $held, dir => $dir, p => $p, parent_id => $parent_id,
+                           done => "$done; nothing was moved to $dir" }) . "\n";
+        return $fail->($c, $w);
     };
-    my $p;
-    sysopen($p, $parent, O_RDONLY | O_DIRECTORY) or return $refuse->("could not open $parent: $!");
-    my @pst = stat($p);
-    my $parent_id = devino(@pst[0, 1]);
-    chdir($p) or return $refuse->("could not enter $parent: $!");
-    sysopen($h, $held_name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW) or do { my $e = "$!"; undef $h; return $refuse->("$held is not a folder any more: $e") };
-    my @hst = stat($h);
-    unless (@hst && devino(@hst[0, 1]) eq $id) { undef $h; return $refuse->("$held is not the folder $id any more") }
-    chdir($h) or return $fail->(1, "could not enter $held: $!");
+    return $stop->($code, $why) if defined $code;
+    chdir($h) or return $stop->(1, "could not enter the checked folder: " . errtext());
     my @here = stat('.');
-    return $refuse->("$held is not the folder $id any more") unless @here && devino(@here[0, 1]) eq $id;
-    empty_here() or return $fail->(1, "could not empty $held");
+    return $stop->(7, "the folder entered through the checked folder's handle is not the folder $id") unless @here && devino(@here[0, 1]) eq $id;
+    unless (empty_here()) {
+        $done = 'emptying the checked folder was started and did not finish (it may be partly emptied)';
+        return $stop->(1, "could not empty the checked folder ($id)");
+    }
     $done = 'the checked folder was emptied';
     system($CLEANUP_HOOK, 'after-empty') if defined $CLEANUP_HOOK;
     if (defined $copy) {
-        system('/usr/bin/ditto', "$copy/", './') == 0 or return $fail->(1, "could not copy $copy back into $held");
+        unless (system('/usr/bin/ditto', "$copy/", './') == 0) {
+            $done = "the checked folder was emptied, and refilling it from the copy in $copy did not finish (it may be partly refilled)";
+            return $stop->(1, "could not copy $copy back into the checked folder ($id)");
+        }
         $done = "the checked folder was emptied and refilled from the copy in $copy";
     }
     # Back in the folder they are in; it must still be DIR's parent, and
     # HELD in it must still be the folder emptied.
-    chdir($p) or return $fail->(1, "could not enter $parent: $!");
-    my @now = stat($parent);
-    return $refuse->("$parent is not the folder it was any more") unless @now && devino(@now[0, 1]) eq $parent_id;
-    return $refuse->("$held is not the folder $id any more") unless id_at($held_name) eq $id;
+    chdir($p) or return $stop->(1, "could not enter $parent: " . errtext());
+    my $now = look($parent, 1);
+    return $stop->(1, "$parent could not be looked up ($now->{unknown})") if defined $now->{unknown};
+    return $stop->(7, "$parent is not the folder that was opened there, $parent_id (" . fact($now) . ')') unless is_id($now, $parent_id);
+    my $name = look_in($p, $held_name, $parent);
+    return $stop->(1, "$held_name could not be looked up in the folder that was $parent ($name->{unknown})") if defined $name->{unknown};
+    return $stop->(7, 'what is under the set-aside name is not the folder ' . "$id any more (" . fact($name) . ')') unless is_id($name, $id);
     unless (defined $copy) {
-        rmdir($held_name) or return $fail->(1, "could not remove $held: $!");
+        rmdir($held_name) or return $stop->(1, "could not remove $held_name in the folder that was $parent: " . errtext());
         return 0;
     }
     return place_back('restore', $p, $parent_id, $h, $held, $dir, $id, $done);
@@ -754,48 +1020,66 @@ sub recreate {
     my ($copy, $dir) = @_;
     my $fail = sub { print STDERR "launch-check-helper.pl: $_[1]\n"; return $_[0] };
     return $fail->(1, 'recreate: bad arguments') unless defined $dir;
+    # Absolute: both are used after chdir.
+    ($copy, $dir) = (absolute($copy), absolute($dir));
+    return $fail->(1, 'recreate: the working folder can\'t be read') unless defined $copy && defined $dir;
     my $parent = dirname($dir);
     my $dir_name = basename($dir);
     my @cst = stat($copy);
-    return $fail->(1, "$copy is not a folder") unless @cst && -d _;
+    return $fail->(1, "$copy could not be looked up (" . errtext() . ')') unless @cst;
+    return $fail->(1, "$copy is not a folder") unless -d _;
     my $p;
-    sysopen($p, $parent, O_RDONLY | O_DIRECTORY) or return $fail->(7, "could not open $parent: $!");
+    sysopen($p, $parent, O_RDONLY | O_DIRECTORY)
+        or return $fail->($! == ENOENT || $! == ENOTDIR ? 7 : 1, "could not open $parent: " . errtext());
     my @pst = stat($p);
+    return $fail->(1, "could not read the folder opened at $parent: " . errtext()) unless @pst;
     my $parent_id = devino(@pst[0, 1]);
-    chdir($p) or return $fail->(7, "could not enter $parent: $!");
+    chdir($p) or return $fail->(1, "could not enter $parent: " . errtext());
+    my $there = "in the folder that was $parent";
     my $tmp;
     for (1 .. 20) {
         my $try = sprintf('.tankard-launch-check.new.%d.%06d', $$, int(rand(1_000_000)));
         if (mkdir($try, 0700)) { $tmp = $try; last }
-        return $fail->(1, "could not make a folder in $parent: $!") unless $!{EEXIST};
+        return $fail->(1, "could not make a folder in $parent: " . errtext()) unless $!{EEXIST};
     }
-    return $fail->(1, "could not make a folder in $parent") unless defined $tmp;
+    return $fail->(1, "could not make a folder in $parent (20 hidden names were all taken)") unless defined $tmp;
     my $t;
-    sysopen($t, $tmp, O_RDONLY | O_DIRECTORY | O_NOFOLLOW) or return $fail->(1, "could not open $parent/$tmp: $!");
+    sysopen($t, $tmp, O_RDONLY | O_DIRECTORY | O_NOFOLLOW)
+        or return $fail->(1, "could not open $tmp, just made $there: " . errtext() . '; it was left');
     my @tst = stat($t);
-    return $fail->(1, "$parent/$tmp is not this user's folder") unless @tst && -d _ && $tst[4] == $<;
+    return $fail->(1, "the folder opened at $tmp $there is not this user's folder; it was left") unless @tst && -d _ && $tst[4] == $<;
     my $id = devino(@tst[0, 1]);
     # Removes the private folder again (only it: by its handle, then by
-    # its name only while that is still it).
+    # its name only while that is still it), and adds whether it did to
+    # the message.
     my $drop = sub {
-        chdir($t) && empty_here() && chdir($p) && id_at($tmp) eq $id && rmdir($tmp);
-        return $_[0];
+        my ($code, $why) = @_;
+        my $gone = chdir($t) && empty_here() && chdir($p) && is_id(look($tmp), $id) && rmdir($tmp);
+        return $code unless defined $why;
+        return $fail->($code, "$why; the private folder $tmp ($id) made $there " . ($gone ? 'was removed again (emptied through its handle, then its name removed right after a lookup of it found that folder)' : 'could not be removed again'));
     };
-    chdir($t) or return $drop->($fail->(1, "could not enter $parent/$tmp: $!"));
-    system('/usr/bin/ditto', "$copy/", './') == 0 or return $drop->($fail->(1, "could not copy $copy into $parent/$tmp"));
-    chmod($cst[2] & 07777, $t) or return $drop->($fail->(1, "could not set the mode of $parent/$tmp: $!"));
-    chdir($p) or return $fail->(1, "could not enter $parent: $!");
+    chdir($t) or return $drop->(1, "could not enter the private folder: " . errtext());
+    system('/usr/bin/ditto', "$copy/", './') == 0 or return $drop->(1, "could not copy $copy into the private folder");
+    chmod($cst[2] & 07777, $t) or return $drop->(1, "could not set the mode of the private folder: " . errtext());
+    chdir($p) or return $fail->(1, "could not enter $parent again: " . errtext() . "; the private folder $tmp ($id) made $there was left, filled");
     system($CLEANUP_HOOK, 'after-fill') if defined $CLEANUP_HOOK;
-    my @now = stat($parent);
-    return $drop->($fail->(7, "$parent is not the folder it was any more")) unless @now && devino(@now[0, 1]) eq $parent_id;
-    return $fail->(1, "$parent/$tmp is not the folder made any more") unless id_at($tmp) eq $id;
+    my $now = look($parent, 1);
+    return $drop->(1, "$parent could not be looked up ($now->{unknown})") if defined $now->{unknown};
+    return $drop->(7, "$parent is not the folder that was opened there, $parent_id (" . fact($now) . ')') unless is_id($now, $parent_id);
+    my $made = look($tmp);
+    return $fail->(1, "$tmp $there is not the folder made, $id, any more (" . result($made) . '); nothing was renamed') unless is_id($made, $id);
     unless (rename_excl($tmp, $dir_name)) {
         return $drop->(4) if $!{EEXIST};
-        return $drop->($fail->(1, "could not rename $parent/$tmp to $dir: $!"));
+        return $drop->(1, "could not rename $tmp to $dir_name $there: " . errtext());
     }
-    return 0 if id_at($dir_name) eq $id;
-    return $fail->(1, "$dir changed as it was made; it was moved back to $parent/$tmp") if rename_excl($dir_name, $tmp);
-    return $fail->(1, "$dir changed as it was made");
+    # Made again only when a lookup of DIR itself finds the folder made.
+    my $at = look($dir);
+    return 0 if is_id($at, $id);
+    my $what = "the folder made ($id) was renamed to $dir_name $there, but a lookup of $dir does not find it (" . fact($at) . ')';
+    my $under = look($dir_name);
+    return $fail->(1, "$what; under that name there: " . result($under) . '; nothing more was moved') unless defined $under->{id} && !is_id($under, $id);
+    return $fail->(1, "$what; a lookup of that name there found $under->{id}, and what was under it was renamed to $tmp") if rename_excl($dir_name, $tmp);
+    return $fail->(1, "$what; a lookup of that name there found $under->{id}, and renaming what is under it to $tmp failed (" . errtext() . ')');
 }
 
 sub rc_of {
