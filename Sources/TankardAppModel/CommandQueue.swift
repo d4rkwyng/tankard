@@ -156,17 +156,29 @@ public final class CommandQueue: Sendable {
     /// while its later steps are still being enqueued, and that cancel
     /// must still skip them. An id that never arrives costs one set entry.
     public func cancel(_ id: UUID) {
+        cancel(CollectionOfOne(id))
+    }
+
+    /// Cancels several commands as one step. 0.9.4 (CI run 46210661019):
+    /// every waiting id is marked in the same lock acquisition that picks
+    /// the running one's task, and that task is cancelled only after. Taken
+    /// one id at a time, the worker could end the stopped command and start
+    /// the next id before it was marked: a short step ran to the end after
+    /// Stop Now. Ids of several groups (a run's downloads and its steps)
+    /// go in one call for the same reason.
+    public func cancel(_ ids: some Sequence<UUID>) {
+        // Read outside the lock: a sequence may run the caller's code.
+        let ids = Array(ids)
         let task: Task<Int32, Error>? = state.withLockUnchecked { s in
-            if s.running?.id != id { s.cancelled.insert(id) }
-            return s.running?.id == id ? s.running?.task : nil
+            var task: Task<Int32, Error>?
+            for id in ids {
+                if s.running?.id == id { task = s.running?.task } else { s.cancelled.insert(id) }
+            }
+            return task
         }
         guard let task else { return }
         task.cancel()
         afterRunningTaskCancel.withLock { $0 }?()
-    }
-
-    public func cancel(_ ids: some Sequence<UUID>) {
-        for id in ids { cancel(id) }
     }
 
     /// 0.9.2: skips a command that hasn't started; one the queue is

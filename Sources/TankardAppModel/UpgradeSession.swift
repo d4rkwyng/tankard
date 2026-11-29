@@ -744,9 +744,11 @@ public final class UpgradeSession: Identifiable {
     /// Stops the running command too (its whole process group).
     public func stopNow() {
         stopRequested = true
-        queue.cancel(prefetchIDs.filter { fetchStates[$0]?.isTerminal == false })
         if current != nil { stoppingNow = true }
-        queue.cancel(items.filter { !$0.state.isTerminal }.map(\.id))
+        // 0.9.4: one call for the downloads and the steps. In two calls the
+        // queue could start a step between them, after the download's stop.
+        queue.cancel(prefetchIDs.filter { fetchStates[$0]?.isTerminal == false }
+            + items.filter { !$0.state.isTerminal }.map(\.id))
     }
 
     // MARK: events
