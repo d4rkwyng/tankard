@@ -250,6 +250,10 @@ public struct BrewClient: Sendable {
         let env = environment(for: detection)
         let tDetect = clock.now
 
+        // 0.9.4 (R6): the report's time is when `brew info` started, not
+        // when the read ended. A change brew made after `brew info` captured
+        // the list must still count as newer than the list.
+        let inventoryReadAt = Date()
         async let infoTask = timedThrowing { try await brewJSON(BrewInfoJSON.self, ["info", "--json=v2", "--installed"], env: env) }
         async let forkTask = timed { await forkStatus(checkRemote: checkRemote) }
 
@@ -276,7 +280,7 @@ public struct BrewClient: Sendable {
                             repository: installation.repository, platform: platform,
                             bottleTag: platform.bottleTag)
         return StatusReport(
-            generatedAt: Date(), host: host, intelbrew: detection, fork: fork, packages: packages,
+            generatedAt: inventoryReadAt, host: host, intelbrew: detection, fork: fork, packages: packages,
             timingsMs: [
                 "detect": ms(tDetect - t0),
                 "info": ms(infoTime),
