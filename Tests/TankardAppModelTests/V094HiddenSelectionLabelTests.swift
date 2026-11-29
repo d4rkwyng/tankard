@@ -68,22 +68,32 @@ struct V094HiddenSelectionLabelTests {
         #expect(!b.isUpToDate)
     }
 
+    /// Changing the filter still drops a lone selection it hides (0.8.8,
+    /// `dropSelectionHiddenByFilter`), so a filter hides a lone selection
+    /// only when the selection comes after it (Show in Installed, a scan
+    /// landing). Here: selected under the filter.
     @Test func aLoneSelectionHiddenByTheFilterIsNamedOnTheButton() async throws {
         let (s, _) = try await store()
         let up = try #require(s.upgradable.first)
-        s.selectRows([up.id])
         // An upgrade target is never pinned: the Pinned filter hides it.
         s.filter = .pinned
+        s.selectRows([up.id])
         #expect(!s.visiblePackages.contains { $0.id == up.id })
         #expect(s.selectedIDs == [up.id])
         let b = s.upgradeBarButton
         #expect(b.title == "Upgrade \(up.name) (hidden by filter)")
-        #expect(b.accessibilityLabel == b.title)
+        #expect(b.accessibilityLabel == "Upgrade \(up.name) (hidden by filter)")
         #expect(b.targetIDs == [up.id])
         // Back in view: the old label.
         s.filter = .all
+        #expect(s.selectedIDs == [up.id])
         #expect(s.upgradeBarButton.title == "Upgrade 1 Selected")
         #expect(s.upgradeBarButton.hiddenNames.isEmpty)
+        // As before: a filter change that hides a lone selection drops it.
+        s.filter = .pinned
+        #expect(s.selectedIDs.isEmpty)
+        #expect(s.selection == nil)
+        #expect(s.upgradeBarButton.scope == .all)
     }
 
     @Test func theHiddenTargetsAreTheSelectedOnesTheTableDoesNotShow() async throws {
