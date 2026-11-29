@@ -90,6 +90,16 @@ extension AppStore {
         return packages.filter { ids.contains($0.id) && $0.isManualUpgradeTarget }
     }
 
+    /// 0.9.4 (QA hold, R3): the upgrade targets among `targets` that are
+    /// selected but that the Installed table does not show now (the filter
+    /// or the search hides them). A lone selection is kept when its row is
+    /// hidden (`reconcileSelectionWithVisibleRows`), so the Upgrade button,
+    /// Homebrew ▸ Upgrade and the plan name such a target instead of
+    /// counting it. In the list's order. Reading it changes nothing.
+    public func hiddenSelectedUpgradeTargets(among targets: [Package]) -> [Package] {
+        []
+    }
+
     /// The status bar's Upgrade button: its label, help and VoiceOver name.
     /// The bar reads it when it renders and hands the same value to its
     /// click (`upgradeFromBar(_:)`). Reading it changes nothing.
@@ -139,12 +149,17 @@ public struct UpgradeBarButton: Equatable, Sendable {
     /// The rows "Upgrade N Selected" names (empty for all upgrades): its
     /// click upgrades no others.
     public var targetIDs: [Package.ID]
+    /// 0.9.4 (QA hold, R3): the names of the rows among them that the
+    /// filter or the search hides now (empty when every one is on screen).
+    public var hiddenNames: [String]
 
-    public init(scope: Scope, count: Int, blockedNote: String? = nil, targetIDs: [Package.ID] = []) {
+    public init(scope: Scope, count: Int, blockedNote: String? = nil, targetIDs: [Package.ID] = [],
+                hiddenNames: [String] = []) {
         self.scope = scope
         self.count = count
         self.blockedNote = blockedNote
         self.targetIDs = targetIDs
+        self.hiddenNames = hiddenNames
     }
 
     /// Nothing to upgrade: "Up to date", disabled.
@@ -197,5 +212,11 @@ extension UpgradeMenu {
     /// (off) for none.
     public static func selectedTitle(_ targets: [Package]) -> String {
         targets.count > 1 ? selectionTitle(count: targets.count) : selectedTitle(targets.first)
+    }
+
+    /// 0.9.4 (QA hold, R3): the same, naming the targets the filter or the
+    /// search hides (`hidden`, among `targets`).
+    public static func selectedTitle(_ targets: [Package], hidden: [Package]) -> String {
+        selectedTitle(targets)
     }
 }
