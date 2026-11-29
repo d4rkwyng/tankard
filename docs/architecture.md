@@ -1254,7 +1254,13 @@ found: every lookup is one of found (device:inode), absent (ENOENT/ENOTDIR) or u
 path found it, what was seen only through the open handle of the folder it was in is said
 as "NAME in the folder that was PARENT", and the message ends with those lookups
 (`[facts: …]`). An unknown lookup is never taken for "gone" (nothing is made again or
-removed on it), and the message then says to look before deleting anything.
+removed on it), and the message then says to look before deleting anything. A link
+loop on the way (ELOOP), the parent folder's included, is unknown too, never "moved or
+replaced". A rename goes by name, so after the rename back the message says only what a
+lookup made after it found under the cache folder's name, never what the rename moved or
+when that came there. Something found at the cache folder's place (code 5) is named at
+the path where it was found: with a linked cache folder, where the link led, not the
+link's own name.
 Each launch is supervised by the helper (Perl), which alone sends the Quit and any
 SIGTERM/SIGKILL, and reaps the app only once it will send it nothing more: until then the
 app's pid stays reserved (a zombie if it has exited), so a reused pid is never signalled.
