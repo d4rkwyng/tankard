@@ -1,0 +1,173 @@
+import Foundation
+import Testing
+import TankardCore
+@testable import TankardAppModel
+
+// 0.9.4 (QA hold A1, review round 2). Two ways the round-1 proof could pass
+// while bin/brew reads a brew.env that turns autoremove back on:
+//
+// 1. The wrong prefix. bin/brew works out its own HOMEBREW_PREFIX
+//    (bin/brew:79-81, `pwd -P` of the executable's folder, two levels up)
+//    and can switch it to /usr/local (bin/brew:98-106). The prefix file it
+//    then reads can move the user file somewhere the proof never looked.
+// 2. The last check is not the last moment. The queue's precondition reads
+//    brew.env, then the step's task starts brew; a lock retry starts brew
+//    again after a wait with no new check at all.
+
+/// The brew.env files "on disk", by path. `flip(path, to:)`: the next read
+/// of `path` still sees the old text, every read after it the new one (a
+/// file atomically replaced right after a check read it).
+final class V094FlipDisk: @unchecked Sendable {
+    private let lock = NSLock()
+    private var files: [String: BrewEnvFileRead]
+    private var pending: (path: String, value: BrewEnvFileRead)?
+    private var _reads: [String] = []
+    init(_ files: [String: BrewEnvFileRead] = [:]) { self.files = files }
+    func read(_ path: String) -> BrewEnvFileRead {
+        lock.withLock {
+            _reads.append(path)
+            let now = files[path] ?? .missing
+            if let p = pending, p.path == path {
+                files[path] = p.value
+                pending = nil
+            }
+            return now
+        }
+    }
+    func set(_ path: String, _ value: BrewEnvFileRead?) { lock.withLock { files[path] = value } }
+    func flip(_ path: String, to value: BrewEnvFileRead) { lock.withLock { pending = (path, value) } }
+    func readCount(_ path: String) -> Int { lock.withLock { _reads.filter { $0 == path }.count } }
+}
+
+@MainActor
+struct V094CleanupAutoremoveR2Tests {
+    typealias Scenario = V094AutoremoveScenario
+    nonisolated static let key = "HOMEBREW_NO_AUTOREMOVE"
+    nonisolated static let redirect = "HOMEBREW_XDG_CONFIG_HOME"
+    nonisolated static let system = "/etc/homebrew/brew.env"
+    nonisolated static let optFile = "/opt/homebrew/etc/homebrew/brew.env"
+    nonisolated static let usrLocalFile = "/usr/local/etc/homebrew/brew.env"
+    // The demo's Intel brew: prefix /usr/local, HOME /Users/demo.
+    nonisolated static let intelUser = "/Users/demo/.homebrew/brew.env"
+    nonisolated static let others = "HOMEBREW_NO_ANALYTICS=1\nHOMEBREW_CASK_OPTS=--require-sha\n"
+    nonisolated static func text(_ lines: String...) -> BrewEnvFileRead { .text(lines.map { $0 + "\n" }.joined()) }
+    nonisolated static let lockedLine = "Error: A `brew upgrade` process has already locked /usr/local/Cellar/xz.\n"
+
+    let base = V094CleanupAutoremoveProofTests()
+
+    // MARK: 1. every prefix bin/brew can end up with
+
+    /// Sol's case: the system file moves the user file to /a, the Apple
+    /// silicon prefix's file moves it on to /b, /usr/local's file is absent.
+    /// When bin/brew takes its /usr/local fallback it never reads the
+    /// /opt/homebrew file, so it reads /a's file, which turns autoremove on.
+    /// Round 1 followed only the /opt/homebrew chain and checked /b.
+    @Test func theUsrLocalFallbackSkipsTheNominalPrefixsRedirect() async throws {
+        try await base.expectRefusedEverywhere(Scenario(
+            name: "system to /a, /opt/homebrew to /b, off only in /a",
+            files: [Self.system: Self.text("\(Self.redirect)=/a"), Self.optFile: Self.text("\(Self.redirect)=/b"),
+                    "/a/homebrew/brew.env": Self.text("\(Self.key)=0"), "/b/homebrew/brew.env": .text(Self.others)],
+            variant: .arm64, blames: "/a/homebrew/brew.env"))
+    }
+
+    /// The same chain with no system redirect: the /usr/local branch reads
+    /// the default user file, which is off; the /opt/homebrew branch reads /b.
+    @Test func theUsrLocalFallbackReadsTheDefaultUserFile() async throws {
+        try await base.expectRefusedEverywhere(Scenario(
+            name: "/opt/homebrew to /b, off only in ~/.homebrew",
+            files: [Self.optFile: Self.text("\(Self.redirect)=/b"), "/b/homebrew/brew.env": .text(Self.others),
+                    "/Users/you/.homebrew/brew.env": Self.text("\(Self.key)=0")],
+            variant: .arm64, blames: "/Users/you/.homebrew/brew.env"))
+    }
+
+    /// Control: the same files with every branch's user file harmless runs.
+    @Test func everyBranchHarmlessRuns() async throws {
+        try await base.expectRuns(Scenario(
+            name: "system to /a, /opt/homebrew to /b, both on",
+            files: [Self.system: Self.text("\(Self.redirect)=/a"), Self.optFile: Self.text("\(Self.redirect)=/b"),
+                    "/a/homebrew/brew.env": Self.text("\(Self.key)=1"), "/b/homebrew/brew.env": .text(Self.others)],
+            variant: .arm64))
+    }
+
+    // MARK: 2. checked right before every launch
+
+    /// The file is replaced right after the queue's precondition read it
+    /// (the next read sees the new text). brew cleanup must not start.
+    @Test func aReplaceRightAfterThePreconditionRefuses() async throws {
+        var deps = Demo.dependencies(.intelbrew, pace: 0)
+        let log = CallLog()
+        let gate = Latch()
+        deps.streamRunner = FakeStreamRunner(log: log) { args, _ in
+            if args == ["blocker"] { await gate.wait() }
+            return 0
+        }
+        let disk = V094FlipDisk()
+        deps.readBrewEnvFile = { disk.read($0) }
+        let store = AppStore(deps: deps, settings: testSettings())
+        await store.start()
+        store.queue.enqueue(QueuedCommand(executable: "/usr/bin/true", arguments: ["blocker"], environment: [:],
+                                          display: "blocker")) { _ in }
+        #expect(await waitUntil { log.count("blocker") == 1 })
+
+        store.startCleanup()
+        let session = try #require(store.upgrade, "nothing is wrong yet: Clean Up is queued")
+        let before = disk.readCount(Self.intelUser)
+        disk.flip(Self.intelUser, to: Self.text("\(Self.key)=0"))
+        gate.release()
+
+        #expect(await waitUntil { session.isFinished })
+        #expect(disk.readCount(Self.intelUser) > before + 1, "read again after the precondition")
+        #expect(log.count("cleanup") == 0, "brew cleanup must not start under the replaced file")
+        #expect(session.failedItems.count == 1)
+        #expect(session.log.lines.contains { $0.contains("Clean Up is off.") && $0.contains(Self.intelUser) })
+    }
+
+    func lockRig(_ behaviour: @escaping @Sendable (Int, V094FlipDisk) -> Void) async -> (AppStore, CallLog, V094FlipDisk) {
+        var deps = Demo.dependencies(.intelbrew, pace: 0)
+        let log = CallLog()
+        let disk = V094FlipDisk()
+        deps.readBrewEnvFile = { disk.read($0) }
+        deps.streamRunner = FakeStreamRunner(log: log) { args, out in
+            guard args == ["cleanup"] else { return 0 }
+            let run = log.count("cleanup")
+            behaviour(run, disk)
+            if run == 1 {
+                out(Data(Self.lockedLine.utf8))
+                return 1
+            }
+            return 0
+        }
+        // The lock is free at once: the step runs again after one interval.
+        deps.lockWait = BrewLockWait(interval: .milliseconds(5), limit: .seconds(3600), maxAttempts: 5, holders: { _ in [] })
+        let store = AppStore(deps: deps, settings: testSettings())
+        await store.start()
+        return (store, log, disk)
+    }
+
+    /// The first brew cleanup fails on brew's lock; while it ran (after
+    /// every check so far) brew.env was edited. The retry must not start.
+    @Test(.timeLimit(.minutes(1)))
+    func aLockRetryAfterAnEditRefuses() async throws {
+        let (store, log, _) = await lockRig { run, disk in
+            if run == 1 { disk.set(Self.intelUser, Self.text("\(Self.key)=0")) }
+        }
+        store.startCleanup()
+        let session = try #require(store.upgrade)
+        #expect(await waitUntil { session.isFinished })
+        #expect(log.count("cleanup") == 1, "the retry must not start under the edited file")
+        #expect(session.failedItems.count == 1)
+        #expect(session.log.lines.contains { $0.contains("Clean Up is off.") && $0.contains(Self.intelUser) })
+    }
+
+    /// Control: with nothing edited, the retry runs (the path above is the
+    /// lock retry, not some other failure).
+    @Test(.timeLimit(.minutes(1)))
+    func aLockRetryWithNoEditRuns() async throws {
+        let (store, log, _) = await lockRig { _, _ in }
+        store.startCleanup()
+        let session = try #require(store.upgrade)
+        #expect(await waitUntil { session.isFinished })
+        #expect(log.count("cleanup") == 2)
+        #expect(session.failedItems.count == 0)
+    }
+}
