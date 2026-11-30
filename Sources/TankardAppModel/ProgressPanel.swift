@@ -121,7 +121,7 @@ public extension AppStore {
     /// while brew runs (as before) or the progress panel holds the
     /// activity. 0.9.4 (bug hunt): and while an automatic update runs
     /// (startSession refuses then, so a click did nothing).
-    var windowBrewActionsBlocked: Bool { isUpgrading || autoUpdate.isRunning || progressPanelHoldsActivity }
+    var windowBrewActionsBlocked: Bool { newRunBlocked || progressPanelHoldsActivity }
 
     /// 0.8.5 (HK-47 review): the progress panel holds the activity, so a
     /// new run from anywhere else would replace it: says why (the busy

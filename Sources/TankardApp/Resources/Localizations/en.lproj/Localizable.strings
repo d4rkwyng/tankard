@@ -1057,6 +1057,7 @@
 "So the next upgrade or auto-update doesn't upgrade them again. Unpin later to get updates." = "So the next upgrade or auto-update doesn't upgrade them again. Unpin later to get updates.";
 "Some Homebrew folders aren't writable" = "Some Homebrew folders aren't writable";
 "Some installed tools put commands in sbin; your shell won't find them by name until it's in PATH." = "Some installed tools put commands in sbin; your shell won't find them by name until it's in PATH.";
+"Some installs and upgrades may still ask for your administrator password. Tankard never stores it, and this screen can't grant it ahead of time." = "Some installs and upgrades may still ask for your administrator password. Tankard never stores it, and this screen can't grant it ahead of time.";
 "Some packages are deprecated or disabled" = "Some packages are deprecated or disabled";
 "Some packages are installed but not linked" = "Some packages are installed but not linked";
 "Some packages are missing dependencies" = "Some packages are missing dependencies";
