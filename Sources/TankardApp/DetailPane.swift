@@ -118,7 +118,7 @@ struct PackageDetail: View {
                 }
 
                 Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 7) {
-                    row(String(localized: "Installed"), p.installedVersion)
+                    row(String(localized: "Installed"), p.installedVersionDisplay)
                     if p.installedVersions.count > 1 {
                         row(String(localized: "Kegs"), p.installedVersions.joined(separator: ", "))
                     }

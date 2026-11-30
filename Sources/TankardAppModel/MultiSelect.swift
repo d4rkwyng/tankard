@@ -104,6 +104,11 @@ extension AppStore {
         return selected.filter { !shown.contains($0.id) }
     }
 
+    /// Whether the status bar shows its Upgrade button and the pinned note
+    /// beside it: on Installed only. On Discover it read as an action on
+    /// the package in the detail pane, whose button is Install.
+    public var showsUpgradeBarButton: Bool { tab == .installed }
+
     /// The status bar's Upgrade button: its label, help and VoiceOver name.
     /// The bar reads it when it renders and hands the same value to its
     /// click (`upgradeFromBar(_:)`). Reading it changes nothing.

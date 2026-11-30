@@ -4,6 +4,13 @@ All notable changes to Tankard. The format follows [Keep a Changelog](https://ke
 and Tankard uses [semantic versioning](https://semver.org/). Each release's notes on GitHub
 are its section below (`Scripts/changelog-section.sh`).
 
+## [Unreleased]
+
+### Fixed
+- **An app that updated itself no longer stays in Upgrades.** A cask whose app had already updated itself (Brave, Shottr) could stay listed after Upgrade All, although `brew upgrade` had nothing to do. Tankard compared Homebrew's record of the version it installed, which the app's own updater doesn't change, with the tap's version. It now also reads the app's own version from `brew info`, and adds such an upgrade only when the app itself is clearly older. When Homebrew gives no app version, or one that can't be compared, Tankard goes by Homebrew's own answer.
+- **The Installed version shows what the app is now.** When a self-updating app has moved on from Homebrew's record, the list and the detail pane show both, for example "1.100.59 (Homebrew record: 1.99.56.0)".
+- **An upgrade brew didn't do no longer says "Upgrade complete".** When brew prints "Not upgrading …, no newer app version was detected" and exits successfully, the sheet says "Already up to date (app updated itself)", doesn't count the package as upgraded, and History records no change.
+
 ## [0.9.4]
 
 ### Added
@@ -25,6 +32,7 @@ are its section below (`Scripts/changelog-section.sh`).
 - **Clean Up removes only what its preview lists.** `brew cleanup` also uninstalls formulae nothing needs anymore (autoremove), which the Clean Up sheet never listed, so Clean Up could uninstall software without showing it, such as a dependency left behind after an Uninstall. Clean Up now runs with `HOMEBREW_NO_AUTOREMOVE=1`, for the preview and the real run, and stays off, with the reason in the sheet, whenever a `brew.env` file could turn autoremove back on or can't be read. The sheet no longer offers a command to copy. Remove Unused Dependencies is the place to remove unneeded formulae.
 - **App Management is checked again after the welcome sheet.** If you allowed it and clicked Done without **Check**, Tankard could still show "Allow Tankard to update apps" before your first app install; **Relaunch Tankard** could also skip that sheet when the permission wasn't in effect. Tankard now repeats the check at later launches and at the first-use permission check when an installed Homebrew app is available. Retries and actions that bypass that permission check skip the probe. When the probe gives a clear answer, Tankard uses it to decide whether to show the permission sheet. The welcome sheet doesn't come back, and now says that some installs and upgrades may still ask for your administrator password.
 - **Upgrade names a selected package the list is hiding.** A single selected package stays selected when a search hides its row (changing the filter clears it), and the status bar still read "Upgrade 1 Selected". The button, its tooltip and VoiceOver name, Homebrew > Upgrade and the upgrade plan now name it, as in "Upgrade wget (hidden by filter)". Several hidden packages are listed by name, up to three, then "and N more". What the click upgrades is unchanged.
+- **The Upgrade button shows only in Installed.** Discover and Services also had the status bar's Upgrade button, which in Discover read as an action on the package in the detail pane, where the button is Install. The button and the pinned-upgrades note beside it now show only in Installed. The rest of the status bar is unchanged, as are Homebrew > Upgrade All and the menu-bar icon.
 
 ## [0.9.3] - 2026-11-24
 

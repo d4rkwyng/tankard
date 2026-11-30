@@ -1,0 +1,22 @@
+{
+  "formulae": [],
+  "casks": [
+    {
+      "token": "brave-browser",
+      "full_token": "brave-browser",
+      "name": ["Brave"],
+      "desc": "Web browser focusing on privacy",
+      "tap": "homebrew/cask",
+      "version": "1.100.59.0,200.59",
+      "installed": "1.99.56.0",
+      "installed_time": 1794196439,
+      "bundle_short_version": "1.100.59.0",
+      "bundle_version": "200.59",
+      "outdated": false,
+      "auto_updates": true,
+      "pinned": false,
+      "deprecated": false,
+      "disabled": false
+    }
+  ]
+}

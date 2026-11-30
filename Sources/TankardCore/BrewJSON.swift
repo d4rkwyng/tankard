@@ -204,6 +204,11 @@ public struct BrewInfoJSON: Decodable, Sendable {
         public var installedTime: Double?
         public var outdated: Bool
         public var autoUpdates: Bool?
+        /// The installed app bundle's versions, as brew reads them from
+        /// the app itself (not the Caskroom receipt). nil when brew gives
+        /// none (pkg casks, fonts, command-line tools, older brew).
+        public var bundleShortVersion: String?
+        public var bundleVersion: String?
         public var pinned: Bool?
         public var deprecated: Bool?
         public var disabled: Bool?
@@ -307,6 +312,8 @@ public struct BrewInfoJSON: Decodable, Sendable {
             case fullToken = "full_token"
             case installedTime = "installed_time"
             case autoUpdates = "auto_updates"
+            case bundleShortVersion = "bundle_short_version"
+            case bundleVersion = "bundle_version"
         }
 
         public init(from decoder: Decoder) throws {
@@ -321,6 +328,8 @@ public struct BrewInfoJSON: Decodable, Sendable {
             installedTime = try c.decodeIfPresent(Double.self, forKey: .installedTime)
             outdated = try c.decodeIfPresent(Bool.self, forKey: .outdated) ?? false
             autoUpdates = try c.decodeIfPresent(Bool.self, forKey: .autoUpdates)
+            bundleShortVersion = Formula.nonEmpty(try? c.decodeIfPresent(String.self, forKey: .bundleShortVersion))
+            bundleVersion = Formula.nonEmpty(try? c.decodeIfPresent(String.self, forKey: .bundleVersion))
             pinned = try c.decodeIfPresent(Bool.self, forKey: .pinned)
             deprecated = try c.decodeIfPresent(Bool.self, forKey: .deprecated)
             disabled = try c.decodeIfPresent(Bool.self, forKey: .disabled)
