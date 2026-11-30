@@ -211,6 +211,8 @@ struct TankardApp: App {
         // 0.8: no background brew update in a snapshot run (a shot of real
         // data must not change under it). Demo dependencies never have it.
         if options.snapshot != nil { deps.backgroundUpdates = false }
+        // 0.9.4: nor an App Management probe.
+        if options.snapshot != nil { deps.refreshesAppManagementGrant = false }
         // Check for Tankard Updates…: a file instead of GitHub (e2e, shots);
         // demo mode has no feed otherwise, so the item is disabled there.
         if let feed = env["TANKARD_UPDATE_FEED"], !feed.isEmpty { deps.updateFeed = .file(feed) }

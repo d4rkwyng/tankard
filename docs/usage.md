@@ -325,6 +325,7 @@ Applications. Tankard needs macOS 14 Sonoma or later, on Intel or Apple silicon.
     apps. Click **Open System Settings**, turn on Tankard under Privacy & Security ▸ App
     Management, then click **Check**. If it still says "Not allowed yet", click **Relaunch
     Tankard**. See [App Management](#app-management).
+  - Some installs and upgrades may still ask for your administrator password; this sheet can't grant that ahead of time.
   - **Adopt Apps.** Shown when Tankard finds apps you installed yourself that Homebrew can
     manage. See [Adopt apps you installed yourself](#adopt-apps-you-installed-yourself).
   - Click **Done** to close it for good.
@@ -1121,9 +1122,14 @@ changes an app: installing, upgrading, adopting or uninstalling a cask that has 
 restore point's cask reinstall, and automatic updates. Formulae, fonts and Replace with
 Bottle don't need it.
 
+After you close the welcome sheet, Tankard can repeat its **Check** at later launches and
+when an app change goes through the first-use permission check. The check needs an
+installed Homebrew app for a temporary write that Tankard removes immediately. Retries
+and actions that bypass the first-use permission check skip this write.
+
 **Allow it:**
 
-1. Before the first app change, Tankard shows a sheet. Click **Open System Settings** and
+1. If Tankard needs you to allow App Management, it shows a sheet. Click **Open System Settings** and
    turn on Tankard under App Management.
 2. Click **I've done this**, then **Relaunch Tankard**. macOS applies the permission only
    to an app started after you allowed it.
