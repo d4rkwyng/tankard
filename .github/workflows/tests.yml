@@ -11,7 +11,6 @@ on:
     branches: [main, "release-*", "release/*"]
     paths-ignore: ["**.md", "docs/**", "LICENSE"]
   pull_request:
-    paths-ignore: ["**.md", "docs/**", "LICENSE"]
   workflow_dispatch:
 
 permissions:
