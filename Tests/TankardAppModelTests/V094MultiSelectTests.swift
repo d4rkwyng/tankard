@@ -114,9 +114,16 @@ struct V094MultiSelectTests {
     @Test func onlyTheInstalledTabCounts() async throws {
         let s = try await store()
         cmdClick(s, Array(s.upgradable.prefix(2)))
-        s.tab = .discover
-        #expect(s.selectedUpgradeTargets.isEmpty)
-        #expect(s.upgradeBarButton.scope == .all)
+        #expect(s.showsUpgradeBarButton)
+        for tab in [MainTab.discover, .services] {
+            s.tab = tab
+            #expect(s.selectedUpgradeTargets.isEmpty)
+            #expect(s.upgradeBarButton.scope == .all)
+            #expect(!s.showsUpgradeBarButton, "\(tab.rawValue)")
+        }
+        s.tab = .installed
+        #expect(s.showsUpgradeBarButton)
+        #expect(s.upgradeBarButton.title == "Upgrade 2 Selected")
     }
 
     @Test func aFilterDropsTheHiddenRowsOfASelection() async throws {
@@ -281,6 +288,34 @@ struct V094MultiSelectTests {
         #expect(bar.contains(".accessibilityLabel(Text(button.accessibilityLabel))"))
         #expect(bar.contains(".help(button.help)"))
         #expect(bar.contains(".disabled(button.isUpToDate || store.windowBrewActionsBlocked || store.isRefreshing)"))
+    }
+
+    /// The button and the pinned note are inside the bar's one
+    /// `showsUpgradeBarButton` block, so neither is drawn on another tab.
+    @Test func theStatusBarGatesTheUpgradeButtonOnTheInstalledTab() throws {
+        let bar = try source("StatusBar.swift", from: "struct StatusBar: View")
+        let opening = try #require(bar.range(of: "if store.showsUpgradeBarButton {"))
+        var depth = 1
+        var end = opening.upperBound
+        while depth > 0, end < bar.endIndex {
+            if bar[end] == "{" { depth += 1 }
+            if bar[end] == "}" { depth -= 1 }
+            end = bar.index(after: end)
+        }
+        #expect(depth == 0)
+        let gated = bar[opening.upperBound..<end]
+        let outside = String(bar[..<opening.lowerBound]) + String(bar[end...])
+        for wiring in ["store.upgradeBarButton", "store.pinnedUpgradeNote", "store.upgradeFromBar(button)",
+                       ".accessibilityIdentifier(AccessibilityText.ID.upgradeBar)"] {
+            #expect(gated.contains(wiring), "\(wiring)")
+            #expect(!outside.contains(wiring), "\(wiring)")
+        }
+        // The window's own parts stay on every tab.
+        for wiring in ["store.lastUpdated", "store.refreshPhase", "ScanProgressView(store: store)",
+                       "store.busyNotice", "store.showActivity(windowInFront: true)"] {
+            #expect(outside.contains(wiring), "\(wiring)")
+            #expect(!gated.contains(wiring), "\(wiring)")
+        }
     }
 
     @Test func theTableSelectsManyRowsAndEscClears() throws {
