@@ -22,6 +22,32 @@ private final class FakeProbe: Sendable {
     }
 }
 
+/// The first call signals once it is suspended and waits for the test to answer.
+private actor HeldGrantProbe {
+    private let signal = AsyncStream<Void>.makeStream()
+    private var pending: CheckedContinuation<AppManagementProbe.Result, Never>?
+    private(set) var calls = 0
+
+    func run(_ path: String) async -> AppManagementProbe.Result {
+        calls += 1
+        guard calls == 1 else { return .blocked }
+        return await withCheckedContinuation { continuation in
+            pending = continuation
+            signal.continuation.yield(())
+        }
+    }
+
+    func waitForFirstCall() async {
+        var started = signal.stream.makeAsyncIterator()
+        _ = await started.next()
+    }
+
+    func answer(_ result: AppManagementProbe.Result) {
+        pending?.resume(returning: result)
+        pending = nil
+    }
+}
+
 @MainActor
 struct V094AppManagementGrantTests {
     private func store(_ probe: FakeProbe, settings: AppSettings = testSettings(), refreshes: Bool = true,
@@ -33,6 +59,18 @@ struct V094AppManagementGrantTests {
         deps.appManagementProbeExists = { _ in exists }
         deps.relaunch = relaunch
         let store = AppStore(deps: deps, settings: settings)
+        await store.start()
+        return store
+    }
+
+    private func store(_ probe: HeldGrantProbe, running: [RunningApp] = []) async -> AppStore {
+        var deps = Demo.dependencies(.arm64, pace: 0.01)
+        deps.refreshesAppManagementGrant = true
+        deps.appManagementProbe = { await probe.run($0) }
+        let settings = closedSettings()
+        InsightSettings(defaults: settings.defaults).includeSelfUpdatingApps = true
+        let store = AppStore(deps: deps, settings: settings)
+        store.autoUpdate.conditions = FixedConditions(ac: nil, idle: nil, apps: running)
         await store.start()
         return store
     }
@@ -98,6 +136,85 @@ struct V094AppManagementGrantTests {
         try? await Task.sleep(for: .milliseconds(100))
         #expect(probe.calls == 0)
         #expect(!settings.appManagementExplained)
+    }
+
+    @Test(arguments: [true, false])
+    func installingBeforeWelcomeUsesTheExistingFlag(explained: Bool) async {
+        let settings = testSettings()
+        settings.onboardingDone = false
+        settings.appManagementExplained = explained
+        let probe = FakeProbe(explained ? .blocked : .allowed)
+        let store = await store(probe, settings: settings)
+        store.startInstall(appCask)
+        #expect((store.appManagementPrompt == nil) == explained)
+        #expect((store.upgrade != nil) == explained)
+        #expect(store.appManagementGrantCheck == nil)
+        #expect(probe.calls == 0)
+    }
+
+    @Test func uninstallConfirmationStaysWhileTheInstallProbeRuns() async throws {
+        let probe = HeldGrantProbe()
+        let store = await store(probe)
+        let package = try #require(store.packages.first { $0.name == "google-chrome" })
+        store.requestUninstall(package)
+        store.startInstall(appCask)
+        await probe.waitForFirstCall()
+
+        #expect(store.isBusy)
+        #expect(store.newRunBlocked)
+        #expect(store.windowBrewActionsBlocked)
+        store.startUninstall(package)
+        #expect(store.uninstallCandidate?.id == package.id)
+        #expect(store.upgrade == nil)
+
+        await probe.answer(.allowed)
+        #expect(await waitUntil { store.upgrade != nil })
+        #expect(store.upgrade?.action == .install)
+        #expect(store.uninstallCandidate?.id == package.id)
+        #expect(await probe.calls == 1)
+    }
+
+    @Test func anAllowedProbeRefreshesThePlanWhenAnotherAppOpens() async throws {
+        let probe = HeldGrantProbe()
+        let chrome = V085RunningAppsTests.chrome
+        let canary = RunningApp(path: "/Applications/Google Chrome Canary.app", bundleID: "com.google.Chrome.canary")
+        let store = await store(probe, running: [chrome])
+        let conditions = try #require(store.autoUpdate.conditions as? FixedConditions)
+        var report = try #require(store.report)
+        let index = try #require(report.packages.firstIndex { $0.name == "google-chrome" && $0.isManualUpgradeTarget })
+        report.packages[index].appPaths = ["/Applications/Google Chrome.app", "/Applications/Google Chrome Canary.app"]
+        store.report = report
+        store.requestUpgrade([report.packages[index]])
+        try #require(store.upgradePlan?.runningAppsToRun == ["Google Chrome"])
+
+        store.confirmUpgradePlan()
+        await probe.waitForFirstCall()
+        conditions.apps.append(canary)
+        await probe.answer(.allowed)
+
+        #expect(await waitUntil { store.upgradePlan != nil })
+        #expect(store.settings.appManagementExplained)
+        #expect(store.upgrade == nil)
+        #expect(store.appManagementPrompt == nil)
+        #expect(store.showUpgradeSheet)
+        #expect(Set(store.upgradePlan?.runningAppsToRun ?? []) == ["Google Chrome", "Google Chrome Canary"])
+    }
+
+    @Test func theGateProbeRunsAfterTheLaunchProbe() async {
+        let probe = HeldGrantProbe()
+        let store = await store(probe)
+        store.showOnboardingIfFirstLaunch(allowed: true)
+        await probe.waitForFirstCall()
+
+        store.startInstall(appCask)
+        #expect(store.newRunBlocked)
+        #expect(store.appManagementPrompt == nil)
+        await probe.answer(.allowed)
+        #expect(await waitUntil { store.appManagementPrompt != nil })
+        #expect(await probe.calls == 2)
+        #expect(store.appManagementPrompt?.reason == .firstUse)
+        #expect(!store.settings.appManagementExplained)
+        #expect(store.upgrade == nil)
     }
 
     @Test func anAllowedProbeAtALaterLaunchSetsTheFlag() async throws {

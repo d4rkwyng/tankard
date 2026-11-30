@@ -73,7 +73,9 @@ public final class AppStore {
         public var relaunch: (@MainActor @Sendable () -> Bool)?
         /// 0.8.1: the welcome sheet's App Management check (Onboarding.swift):
         /// the write test, and whether a candidate app exists. Demo fakes both.
-        public var appManagementProbe: @Sendable (String) -> AppManagementProbe.Result = { AppManagementProbe.run(appPath: $0) }
+        public var appManagementProbe: @Sendable (String) async -> AppManagementProbe.Result = { path in
+            await Task.detached { AppManagementProbe.run(appPath: path) }.value
+        }
         public var appManagementProbeExists: @Sendable (String) -> Bool = { FileManager.default.fileExists(atPath: $0) }
         /// 0.9.4: whether the probe also runs on a later launch and at the
         /// first-use gate (`live()`, outside e2e; never demo; tests opt in).
@@ -349,7 +351,8 @@ public final class AppStore {
     /// 0.3: the App Management sheet (shown in the activity sheet).
     public private(set) var appManagementPrompt: AppManagementPrompt?
     /// 0.9.4: set while the gate waits for the probe (Onboarding.swift).
-    @ObservationIgnored var appManagementGrantCheck: AppManagementGrantCheck?
+    var appManagementGrantCheck: AppManagementGrantCheck?
+    @ObservationIgnored var appManagementProbeTask: Task<Void, Never>?
     /// 0.8.1: the "Run again" offer after a relaunch (waits for a click).
     public internal(set) var appManagementResume: AppManagementResume?
     /// 0.8.3: "Relaunch Tankard" started the helper; this instance quits.
@@ -1175,6 +1178,7 @@ public final class AppStore {
     /// autoremove stays off, so nothing else goes), and are skipped if an
     /// earlier step fails.
     public func startUninstall(_ p: Package) {
+        guard appManagementGrantCheck == nil else { return }
         uninstallCandidate = nil
         guard !progressPanelHoldsActivity else { return }
         guard dependents(of: p).isEmpty, !p.pinned else { return }
@@ -1355,7 +1359,7 @@ public final class AppStore {
     func requestUpgradeInActivity(_ packages: [Package]? = nil, skipCompiling: Bool = false) {
         // 0.9.4 (bug hunt): nor while an automatic update has the queue
         // (startSession refuses then; a plan opened now couldn't start).
-        guard !isUpgrading, !autoUpdate.isRunning else { return }
+        guard !newRunBlocked else { return }
         // 0.9.4 (bug hunt R4): nor from a list older than brew's last
         // change (Auto-update's upgrades or its brew update, and the read
         // after them failed): the targets and the plan would be the old
@@ -1445,7 +1449,7 @@ public final class AppStore {
         // 0.9.4 (bug hunt): an automatic update started while the plan
         // was open. startSession would refuse, leaving an empty sheet with
         // no buttons; the plan stays (its Upgrade button waits) instead.
-        guard !autoUpdate.isRunning else { return }
+        guard !newRunBlocked else { return }
         // 0.9.4 (bug hunt R3): Auto-update changed packages and no read
         // begun since has succeeded (its own re-read joined an older one or
         // failed): the plan would be checked against the old list. It waits
@@ -1460,19 +1464,9 @@ public final class AppStore {
             showUpgradeSheet = false
             return
         }
-        let prompt = appManagementPrompt?.id
-        startSession(.upgrade, packages: run, fromActivity: true)
-        // 0.9.4 (bug hunt R3): the App Management explainer took over: it
-        // remembers the open apps this plan named, so its Continue can tell
-        // an app opened since.
-        // 0.9.4: or will, once the gate's probe has answered.
         let ids = Set(run.map(\.id))
         let acknowledged = Set(plan.runningApps.filter { ids.contains($0.packageID) })
-        if let p = appManagementPrompt, p.id != prompt {
-            appManagementPrompt?.acknowledgedApps = acknowledged
-        } else {
-            appManagementGrantCheck?.acknowledgedApps = acknowledged
-        }
+        startSession(.upgrade, packages: run, fromActivity: true, acknowledgedApps: acknowledged)
     }
 
     /// 0.9.4 (bug hunt R3): the App Management prompt's run-now buttons
@@ -1484,6 +1478,10 @@ public final class AppStore {
     /// Returns false when the caller must not start `run` now.
     func appManagementUpgradeStillHolds(_ p: AppManagementPrompt, run: [Package]) -> Bool {
         guard p.action == .upgrade else { return true }
+        return appManagementUpgradeStillHolds(run: run, acknowledgedApps: p.acknowledgedApps)
+    }
+
+    private func appManagementUpgradeStillHolds(run: [Package], acknowledgedApps: Set<RunningCaskApp>) -> Bool {
         guard !statusStale else {
             rereadStaleStatus()
             return false
@@ -1498,7 +1496,7 @@ public final class AppStore {
         let targetsChanged = !fresh.sameTargets(as: asked)
         // 0.9.4 (bug hunt R4): each open app by identity: a second app of
         // a cask whose first app was acknowledged isn't covered by it.
-        let newlyOpen = !Set(fresh.runningApps).isSubset(of: p.acknowledgedApps)
+        let newlyOpen = !Set(fresh.runningApps).isSubset(of: acknowledgedApps)
         guard targetsChanged || newlyOpen else { return true }
         if targetsChanged {
             fresh.changedNote = kept.isEmpty
@@ -2033,14 +2031,18 @@ public final class AppStore {
     /// the App Management pages), which may replace the run it shows.
     func startSession(_ action: SessionAction, packages targets: [Package], isRetry: Bool = false, skipGate: Bool = false,
                       skipCheck: ((Package) -> CommandQueue.SkipCheck?)? = nil, fromActivity: Bool = false,
-                      grantCheck: AppManagementGrantCheck? = nil) {
+                      acknowledgedApps: Set<RunningCaskApp> = [], grantChecked: Bool = false) {
         // 0.8.5 (HK-47 review): nothing else replaces the progress panel's
         // run (a hidden, failed one nobody has read among them): Clean Up,
         // Remove Unused, Taps, Brewfile, Adopt, Turn On Apps say why.
         guard fromActivity || !progressPanelBlocksNewRun() else { return }
-        // 0.5: an automatic run has the queue; its commands go first.
-        guard !isUpgrading, !autoUpdate.isRunning, !selfReplaced, appManagementGrantCheck == nil,
-              let client = try? resolvedClient() else { return }
+        if appManagementGrantCheck != nil, let first = targets.first {
+            let command = BrewCommands.display(BrewCommands.arguments(action, for: first))
+            showBusyNotice(String(localized: "App Management is being checked. Try \(command) again when the check finishes."))
+            return
+        }
+        // An automatic run has the queue until its commands finish.
+        guard !newRunBlocked, let client = try? resolvedClient() else { return }
         guard !targets.isEmpty, let detection = report?.intelbrew else { return }
         // Fix R1 (hardening): Clean Up runs only with a keep list, checked
         // here before anything else happens; the run carries this one.
@@ -2059,18 +2061,20 @@ public final class AppStore {
         // package's or the menu bar's Upgrade starts without a plan), waits
         // for a status read later than brew's last change.
         guard action != .upgrade || !statusStale else { return rereadStaleStatus() }
+        if grantChecked, action == .upgrade,
+           !appManagementUpgradeStillHolds(run: targets, acknowledgedApps: acknowledgedApps) { return }
         if deps.appManagementGate, !skipGate, !isRetry,
            targets.contains(where: { AppManagement.modifiesApps(action, $0) }) {
             // 0.9.4: go by the probe, not only by what was clicked before.
-            if grantCheck == nil, let path = appManagementRefreshTarget() {
-                return refreshAppManagementGrant(path, before: action, targets: targets) { [weak self] check in
+            if !grantChecked, let path = appManagementRefreshTarget() {
+                return refreshAppManagementGrant(path, before: action, targets: targets) { [weak self] in
                     self?.startSession(action, packages: targets, skipCheck: skipCheck, fromActivity: fromActivity,
-                                       grantCheck: check)
+                                       acknowledgedApps: acknowledgedApps, grantChecked: true)
                 }
             }
             if !settings.appManagementExplained {
                 appManagementPrompt = AppManagementPrompt(reason: .firstUse, action: action, packages: targets)
-                appManagementPrompt?.acknowledgedApps = grantCheck?.acknowledgedApps ?? []
+                appManagementPrompt?.acknowledgedApps = acknowledgedApps
                 showUpgradeSheet = true
                 return
             }

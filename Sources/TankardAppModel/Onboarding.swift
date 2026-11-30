@@ -17,11 +17,9 @@ public enum OnboardingCopy {
     public static let passwordNote = String(localized: "Some installs and upgrades may still ask for your administrator password. Tankard never stores it, and this screen can't grant it ahead of time.")
 }
 
-/// 0.9.4: a run waiting at the App Management gate while the probe answers.
+/// A run waiting for the first-use App Management probe.
 struct AppManagementGrantCheck {
-    var action: SessionAction
-    /// An upgrade plan's open apps, for the explainer if it shows.
-    var acknowledgedApps: Set<RunningCaskApp> = []
+    let action: SessionAction
 }
 
 /// What the welcome sheet shows besides its fixed text.
@@ -104,9 +102,7 @@ public extension AppStore {
             return
         }
         state.isChecking = true
-        let probe = deps.appManagementProbe
-        Task { @MainActor in
-            let result = await Task.detached { probe(path) }.value
+        enqueueAppManagementProbe(path) { result in
             state.check = result
             state.isChecking = false
             if result == .allowed { self.settings.appManagementExplained = true }
@@ -119,12 +115,11 @@ public extension AppStore {
 // `appManagementExplained` alone says only what was clicked: Done after
 // allowing it left it off (the explainer still showed), and Relaunch
 // Tankard turned it on whether or not macOS then allowed it. So a later
-// launch, and the gate before an app change, run the probe again.
+// launch and the first-use gate can run the probe again.
 extension AppStore {
-    /// The app to probe now. Nil: nothing to refresh with (off, as in demo,
-    /// script, e2e and snapshot runs, or no Homebrew app).
+    /// The installed app to probe after onboarding, when refreshes are enabled.
     func appManagementRefreshTarget() -> String? {
-        guard deps.refreshesAppManagementGrant else { return nil }
+        guard settings.onboardingDone, deps.refreshesAppManagementGrant else { return nil }
         return AppManagementProbe.target(packages, exists: deps.appManagementProbeExists)
     }
 
@@ -140,32 +135,35 @@ extension AppStore {
     /// The launch's refresh: the flag only, nothing is shown.
     func refreshAppManagementGrant() {
         guard let path = appManagementRefreshTarget() else { return }
-        let probe = deps.appManagementProbe
-        Task { @MainActor in
-            self.applyAppManagementGrant(await Task.detached { probe(path) }.value)
-        }
+        enqueueAppManagementProbe(path) { self.applyAppManagementGrant($0) }
     }
 
-    /// The gate's refresh: probes `path` off the main thread, then calls
-    /// `resume` with the finished check (startSession again, with all its
-    /// checks). Until then no other run starts (`appManagementGrantCheck`).
+    /// Reserve the gate while the probe is queued or running.
     func refreshAppManagementGrant(_ path: String, before action: SessionAction, targets: [Package],
-                                   resume: @escaping @MainActor (AppManagementGrantCheck) -> Void) {
+                                   resume: @escaping @MainActor () -> Void) {
         appManagementGrantCheck = AppManagementGrantCheck(action: action)
-        let probe = deps.appManagementProbe
-        Task { @MainActor in
-            let result = await Task.detached { probe(path) }.value
-            let check = self.appManagementGrantCheck ?? AppManagementGrantCheck(action: action)
+        enqueueAppManagementProbe(path) { result in
             self.appManagementGrantCheck = nil
             self.applyAppManagementGrant(result)
             guard !self.terminating else { return }
             let prompt = self.appManagementPrompt?.id
             let run = self.upgrade?.id
-            resume(check)
+            resume()
             // Neither the explainer nor a new run.
             if self.appManagementPrompt?.id == prompt, self.upgrade?.id == run {
                 self.grantCheckedRunDidNotStart(action, targets: targets)
             }
+        }
+    }
+
+    /// Each probe and its result handler finish before the next probe starts.
+    private func enqueueAppManagementProbe(_ path: String,
+                                           apply: @escaping @MainActor (AppManagementProbe.Result) -> Void) {
+        let previous = appManagementProbeTask
+        let probe = deps.appManagementProbe
+        appManagementProbeTask = Task { @MainActor in
+            await previous?.value
+            apply(await probe(path))
         }
     }
 

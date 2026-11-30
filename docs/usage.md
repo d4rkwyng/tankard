@@ -1121,11 +1121,14 @@ changes an app: installing, upgrading, adopting or uninstalling a cask that has 
 restore point's cask reinstall, and automatic updates. Formulae, fonts and Replace with
 Bottle don't need it.
 
-After you close the welcome sheet, Tankard repeats its **Check** (a harmless write in an app Homebrew installed, removed at once) at later launches and before an app change, so the first-time sheet below follows what macOS allows now.
+After you close the welcome sheet, Tankard can repeat its **Check** at later launches and
+when an app change goes through the first-use permission check. The check needs an
+installed Homebrew app for a temporary write that Tankard removes immediately. Retries
+and actions that bypass the first-use permission check skip this write.
 
 **Allow it:**
 
-1. Before the first app change, Tankard shows a sheet. Click **Open System Settings** and
+1. If Tankard needs you to allow App Management, it shows a sheet. Click **Open System Settings** and
    turn on Tankard under App Management.
 2. Click **I've done this**, then **Relaunch Tankard**. macOS applies the permission only
    to an app started after you allowed it.
