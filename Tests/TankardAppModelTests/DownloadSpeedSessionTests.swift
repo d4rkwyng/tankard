@@ -433,8 +433,9 @@ struct ChangelogExampleTests {
         #expect(line == "Downloading 10 of 11 · 2.1 of 2.3 GB (91%) · 4.2 MB/s · about 50 sec left")
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let changelog = try String(contentsOf: root.appendingPathComponent("CHANGELOG.md"), encoding: .utf8)
-        let unreleased = try #require(changelog.components(separatedBy: "\n## [").dropFirst().first)
-        #expect(unreleased.contains("\"\(line)\""))
+        // The quoted example is in the 0.9.4 notes. Search the whole file so a
+        // later [Unreleased] section does not hide it.
+        #expect(changelog.contains("\"\(line)\""))
     }
 }
 
