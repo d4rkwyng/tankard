@@ -1006,7 +1006,10 @@ available with `HOMEBREW_NO_INSTALL_FROM_API` set.
 changing an app (cask/quarantine.rb): it creates an empty `.tankard-write-test` file at
 the top of an app that an installed cask put in Applications, and deletes it at once. It
 never touches an app Homebrew doesn't manage. The attempt is also what makes macOS list
-Tankard in App Management. Blocks are recognised from brew's "does not have App Management
+Tankard in App Management. Since 0.9.4 the real app also runs it on a launch after the
+welcome sheet was closed and before a cask change that modifies apps ("Allowed" skips the
+first-use sheet, "blocked" shows it, "couldn't tell" changes nothing); never in demo,
+script, e2e or snapshot runs. Blocks are recognised from brew's "does not have App Management
 permissions", macOS's "prevented from modifying apps", or "Operation not permitted" on an
 Applications path. **Relaunch Tankard** saves the operation once the relaunch helper has
 started; if Tankard is still running after about 10 seconds, the helper doesn't open a

@@ -75,6 +75,9 @@ public final class AppStore {
         /// the write test, and whether a candidate app exists. Demo fakes both.
         public var appManagementProbe: @Sendable (String) -> AppManagementProbe.Result = { AppManagementProbe.run(appPath: $0) }
         public var appManagementProbeExists: @Sendable (String) -> Bool = { FileManager.default.fileExists(atPath: $0) }
+        /// 0.9.4: whether the probe also runs on a later launch and at the
+        /// first-use gate (`live()`, outside e2e; never demo; tests opt in).
+        public var refreshesAppManagementGrant = false
         /// 0.3: bottle-or-compile, shared with Discover.
         public var classifier = CompileClassifier()
         /// 0.3: Intelbrew's build times (Intelbrew mode only). When set,
@@ -209,6 +212,7 @@ public final class AppStore {
                 logURL: AppPaths.upgradeLog
             )
             d.appManagementGate = true
+            d.refreshesAppManagementGrant = environment["TANKARD_E2E"] == nil
             d.insightsCache = InsightsCache(url: InsightsCache.defaultURL)
             d.autoUpdateLogURL = AutoUpdateLog.defaultURL
             d.historyURL = HistoryLog.defaultURL
@@ -344,6 +348,8 @@ public final class AppStore {
     public internal(set) var upgradePlan: UpgradePlan?
     /// 0.3: the App Management sheet (shown in the activity sheet).
     public private(set) var appManagementPrompt: AppManagementPrompt?
+    /// 0.9.4: set while the gate waits for the probe (Onboarding.swift).
+    @ObservationIgnored var appManagementGrantCheck: AppManagementGrantCheck?
     /// 0.8.1: the "Run again" offer after a relaunch (waits for a click).
     public internal(set) var appManagementResume: AppManagementResume?
     /// 0.8.3: "Relaunch Tankard" started the helper; this instance quits.
@@ -1459,9 +1465,13 @@ public final class AppStore {
         // 0.9.4 (bug hunt R3): the App Management explainer took over: it
         // remembers the open apps this plan named, so its Continue can tell
         // an app opened since.
+        // 0.9.4: or will, once the gate's probe has answered.
+        let ids = Set(run.map(\.id))
+        let acknowledged = Set(plan.runningApps.filter { ids.contains($0.packageID) })
         if let p = appManagementPrompt, p.id != prompt {
-            let ids = Set(run.map(\.id))
-            appManagementPrompt?.acknowledgedApps = Set(plan.runningApps.filter { ids.contains($0.packageID) })
+            appManagementPrompt?.acknowledgedApps = acknowledged
+        } else {
+            appManagementGrantCheck?.acknowledgedApps = acknowledged
         }
     }
 
@@ -1927,7 +1937,7 @@ public final class AppStore {
             let run = r.packages.filter { !installedIDs.contains($0.id) }
             guard !run.isEmpty else { showUpgradeSheet = false; return }
             startSession(r.action, packages: run, fromActivity: true)
-            if r.action == .adopt, isUpgrading || appManagementPrompt != nil {
+            if r.action == .adopt, isUpgrading || appManagementPrompt != nil || appManagementGrantCheck?.action == .adopt {
                 adopt.policiesToSave = r.policies.compactMapValues(SelfUpdatePolicy.init(rawValue:))
             }
         }
@@ -2022,13 +2032,15 @@ public final class AppStore {
     /// `fromActivity`: started from the activity on screen (its plan, Retry,
     /// the App Management pages), which may replace the run it shows.
     func startSession(_ action: SessionAction, packages targets: [Package], isRetry: Bool = false, skipGate: Bool = false,
-                      skipCheck: ((Package) -> CommandQueue.SkipCheck?)? = nil, fromActivity: Bool = false) {
+                      skipCheck: ((Package) -> CommandQueue.SkipCheck?)? = nil, fromActivity: Bool = false,
+                      grantCheck: AppManagementGrantCheck? = nil) {
         // 0.8.5 (HK-47 review): nothing else replaces the progress panel's
         // run (a hidden, failed one nobody has read among them): Clean Up,
         // Remove Unused, Taps, Brewfile, Adopt, Turn On Apps say why.
         guard fromActivity || !progressPanelBlocksNewRun() else { return }
         // 0.5: an automatic run has the queue; its commands go first.
-        guard !isUpgrading, !autoUpdate.isRunning, !selfReplaced, let client = try? resolvedClient() else { return }
+        guard !isUpgrading, !autoUpdate.isRunning, !selfReplaced, appManagementGrantCheck == nil,
+              let client = try? resolvedClient() else { return }
         guard !targets.isEmpty, let detection = report?.intelbrew else { return }
         // Fix R1 (hardening): Clean Up runs only with a keep list, checked
         // here before anything else happens; the run carries this one.
@@ -2047,11 +2059,21 @@ public final class AppStore {
         // package's or the menu bar's Upgrade starts without a plan), waits
         // for a status read later than brew's last change.
         guard action != .upgrade || !statusStale else { return rereadStaleStatus() }
-        if deps.appManagementGate, !skipGate, !isRetry, !settings.appManagementExplained,
+        if deps.appManagementGate, !skipGate, !isRetry,
            targets.contains(where: { AppManagement.modifiesApps(action, $0) }) {
-            appManagementPrompt = AppManagementPrompt(reason: .firstUse, action: action, packages: targets)
-            showUpgradeSheet = true
-            return
+            // 0.9.4: go by the probe, not only by what was clicked before.
+            if grantCheck == nil, let path = appManagementRefreshTarget() {
+                return refreshAppManagementGrant(path, before: action, targets: targets) { [weak self] check in
+                    self?.startSession(action, packages: targets, skipCheck: skipCheck, fromActivity: fromActivity,
+                                       grantCheck: check)
+                }
+            }
+            if !settings.appManagementExplained {
+                appManagementPrompt = AppManagementPrompt(reason: .firstUse, action: action, packages: targets)
+                appManagementPrompt?.acknowledgedApps = grantCheck?.acknowledgedApps ?? []
+                showUpgradeSheet = true
+                return
+            }
         }
         // 0.7: a restore point before every upgrade session.
         let sessionPoint = action == .upgrade ? saveRestorePoint(.upgrade, upgrading: targets) : nil

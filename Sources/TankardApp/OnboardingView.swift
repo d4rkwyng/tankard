@@ -42,6 +42,9 @@ struct OnboardingSheet: View {
                     Button("Relaunch Tankard") { store.onboardingRelaunch() }
                         .disabled(!store.canRelaunch)
                 }
+                Text(OnboardingCopy.passwordNote)
+                    .font(.system(size: 11)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             if state.showsAdopt, let n = state.adoptable {

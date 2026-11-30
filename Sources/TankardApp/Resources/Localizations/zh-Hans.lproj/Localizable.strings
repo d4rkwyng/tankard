@@ -1057,6 +1057,7 @@
 "So the next upgrade or auto-update doesn't upgrade them again. Unpin later to get updates." = "这样下次升级或自动更新就不会再升级它们。之后可取消固定以获取更新。";
 "Some Homebrew folders aren't writable" = "部分 Homebrew 文件夹不可写入";
 "Some installed tools put commands in sbin; your shell won't find them by name until it's in PATH." = "部分已安装的工具会把命令放在 sbin 中；在其加入 PATH 之前，你的 shell 无法按名称找到它们。";
+"Some installs and upgrades may still ask for your administrator password. Tankard never stores it, and this screen can't grant it ahead of time." = "某些安装和升级仍可能要求输入你的管理员密码。Tankard 绝不存储该密码，此界面也无法提前授权。";
 "Some packages are deprecated or disabled" = "部分软件包已弃用或已停用";
 "Some packages are installed but not linked" = "部分软件包已安装但未链接";
 "Some packages are missing dependencies" = "部分软件包缺少依赖项";

@@ -488,10 +488,12 @@ public extension AppStore {
     /// false when it couldn't start (brew busy or not ready).
     @discardableResult
     func startAdopt(_ items: [AdoptPlanItem]) -> Bool {
-        guard !items.isEmpty, !isUpgrading, !autoUpdate.isRunning, report != nil else { return false }
+        guard !items.isEmpty, !isUpgrading, !autoUpdate.isRunning, appManagementGrantCheck == nil,
+              report != nil else { return false }
         startSession(.adopt, packages: items.map { $0.asPackage() })
         // 0.8.1: or waiting on the App Management explainer (it runs after).
-        guard isUpgrading || appManagementPrompt?.action == .adopt else { return false }
+        // 0.9.4: or on the gate's probe.
+        guard isUpgrading || appManagementPrompt?.action == .adopt || appManagementGrantCheck?.action == .adopt else { return false }
         adopt.policiesToSave = Dictionary(items.filter { $0.autoUpdates && $0.policy != .automatic }.map { ($0.qualifiedName, $0.policy) },
                                           uniquingKeysWith: { $1 })
         return true

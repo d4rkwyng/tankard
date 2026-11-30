@@ -1057,6 +1057,7 @@
 "So the next upgrade or auto-update doesn't upgrade them again. Unpin later to get updates." = "Così il prossimo aggiornamento o aggiornamento automatico non li aggiorna di nuovo. Sblocca più tardi per ricevere gli aggiornamenti.";
 "Some Homebrew folders aren't writable" = "Alcune cartelle di Homebrew non sono scrivibili";
 "Some installed tools put commands in sbin; your shell won't find them by name until it's in PATH." = "Alcuni strumenti installati mettono i comandi in sbin; la tua shell non li troverà per nome finché non è nel PATH.";
+"Some installs and upgrades may still ask for your administrator password. Tankard never stores it, and this screen can't grant it ahead of time." = "Alcune installazioni e aggiornamenti potrebbero comunque richiedere la password di amministratore. Tankard non la memorizza mai e questa schermata non può concederla in anticipo.";
 "Some packages are deprecated or disabled" = "Alcuni pacchetti sono deprecati o disabilitati";
 "Some packages are installed but not linked" = "Alcuni pacchetti sono installati ma non collegati";
 "Some packages are missing dependencies" = "Ad alcuni pacchetti mancano delle dipendenze";

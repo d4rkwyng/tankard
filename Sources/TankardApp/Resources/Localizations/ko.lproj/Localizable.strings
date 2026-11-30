@@ -1057,6 +1057,7 @@
 "So the next upgrade or auto-update doesn't upgrade them again. Unpin later to get updates." = "다음 업그레이드나 자동 업데이트에서 다시 업그레이드되지 않도록 합니다. 업데이트를 받으려면 나중에 고정을 해제하세요.";
 "Some Homebrew folders aren't writable" = "일부 Homebrew 폴더에 쓸 수 없음";
 "Some installed tools put commands in sbin; your shell won't find them by name until it's in PATH." = "설치된 일부 도구는 명령을 sbin에 둡니다. PATH에 추가하기 전에는 셸이 이름으로 찾지 못합니다.";
+"Some installs and upgrades may still ask for your administrator password. Tankard never stores it, and this screen can't grant it ahead of time." = "일부 설치와 업그레이드는 여전히 관리자 암호를 요청할 수 있습니다. Tankard는 암호를 저장하지 않으며, 이 화면에서 미리 허용할 수도 없습니다.";
 "Some packages are deprecated or disabled" = "일부 패키지가 지원 중단되었거나 비활성화됨";
 "Some packages are installed but not linked" = "일부 패키지가 설치되었지만 링크되지 않음";
 "Some packages are missing dependencies" = "일부 패키지에 의존성이 없음";
