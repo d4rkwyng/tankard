@@ -21,7 +21,7 @@ let package = Package(
 
         // 0.8.3: what the sudo password helper and the app share (variable
         // names, reading the request, the dialog's words). Foundation only.
-        .target(name: "AskpassSupport"),
+        .target(name: "AskpassSupport", linkerSettings: [.linkedLibrary("bsm")]),
 
         // 0.8.3: the helper itself, Tankard.app/Contents/MacOS/tankard-askpass
         // (SUDO_ASKPASS for brew's sudo). AppKit; nothing else linked.

@@ -713,8 +713,8 @@ password from its stdout; a non-zero exit makes sudo fail with "no password was 
   A `HOMEBREW_` name because `bin/brew` drops other unknown variables; verified to reach the
   helper through `brew` → `sudo -A` on brew 7.0.14. The context is not secret.
 - *Retry wording.* sudo calls the helper again after a wrong password, from the same sudo
-  process. If that sudo started more than 1.5 s before the helper (sudo waits about 2 s after a wrong password), the dialog says the
-  password was incorrect (kernel process start time via `sysctl`; no state file).
+  process. The session agent tracks deliveries by sudo PID and start time. Without a
+  configured agent, a sudo older than 1.5 s supplies the retry wording.
 - *Why not `osascript`.* `display dialog … with hidden answer` would work, but the dialog
   belongs to osascript (its icon, not Tankard's), the context would have to be passed into
   AppleScript source or read with `system attribute`, there is no clean timeout or
@@ -749,22 +749,22 @@ password from its stdout; a non-zero exit makes sudo fail with "no password was 
     a 0600 UNIX socket in that directory, and holds at most one password in memory
     (`SecretBytes`, wiped with memset_s). It wipes it and exits when its stdin reaches
     end-of-file (Tankard ends the session, or dies) or on SIGTERM/SIGINT/SIGHUP.
+    Tankard waits up to three seconds for the listener's readiness byte before starting brew.
   - Each connection is one request, `GET`, `PUT` or `INVALIDATE`, with the nonce. The
-    agent answers only a peer with the same uid (`getpeereid`) whose pid
-    (`LOCAL_PEERPID`) runs exactly the agent's own executable, whose parent is
-    `/usr/bin/sudo`, with the agent's Tankard and a ticketed brew (not cancelled) above
-    that sudo, and with a Team ID, signed by it: `AskpassGate.decide` over the peer's
-    kernel facts. Code of the same user that only opens the socket, or knows the nonce
-    (it is in brew's environment), gets nothing.
-  - The helper as `SUDO_ASKPASS`, after its gate and the cancel mark: on a retry
-    (*Retry wording*) it sends `INVALIDATE` first, so sudo is never fed the same wrong
-    password again; otherwise `GET`, and a cached password goes to stdout with no
-    window. With none it shows the dialog, which adds "Used for the rest of this run,
-    then forgotten." only when the agent answered; after OK it sends `PUT`, then writes
-    to stdout. Cancel stores nothing. An agent that is gone or doesn't answer within
-    3 s means the dialog asks as before, without the reuse line; the sudo never fails
-    for want of the cache.
-  - The session ends (agent's stdin closed, SIGTERM, socket and directory removed) when
+    agent checks the kernel's UID and audit token, the helper's executable and start
+    time, and the sudo parent's start time. It applies `AskpassGate` with the agent's
+    Tankard and an active brew ticket above that sudo, and rechecks both process
+    identities before serving the request. The helper checks the server's kernel identity,
+    executable and Tankard parent on each connection. It waits for `READY` and rechecks
+    the server identity before sending a `PUT` body.
+  - After its gate and the cancel mark, the helper sends `GET`. A hit goes to sudo
+    without a dialog. If that sudo already received a password, the agent wipes the
+    cache and replies `RETRY`. An explicit retry requires an acknowledged `INVALIDATE`
+    before the helper opens the dialog. An empty cache or an acknowledged wipe opens
+    the dialog with "Used for the rest of this run, then forgotten." Cancel stores nothing.
+    If an ordinary lookup cannot reach the agent, the dialog asks without the reuse
+    line. In-flight requests observe the shutdown pipes and a fixed deadline.
+  - The session ends (agent's stdin closed, socket and directory removed) when
     every step is over, on Stop Now, and when the session is freed. Stop After Current
     keeps it: the running step may still run sudo.
 - *Failure.* `SudoOutcome.classify`: "no password was provided" is a cancel, "N incorrect

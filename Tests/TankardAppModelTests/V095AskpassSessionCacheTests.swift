@@ -1,4 +1,4 @@
-import AskpassSupport
+@testable import AskpassSupport
 import Darwin
 import Foundation
 import os
@@ -23,8 +23,10 @@ final class InProcessAgent: @unchecked Sendable {
     let lifeline: Int32
     private let done = DispatchSemaphore(value: 0)
 
-    init?(socketPath: String, nonce: String, authorize: @escaping @Sendable (AskpassAgentServer.Peer) -> Bool = { _ in true }) {
-        guard let server = AskpassAgentServer(socketPath: socketPath, nonce: nonce, authorize: authorize) else { return nil }
+    init?(socketPath: String, nonce: String,
+          sudoIdentity: @escaping @Sendable (AskpassAgentServer.Peer) -> AskpassTicket.Ticket? = { _ in nil },
+          authorize: @escaping @Sendable (AskpassAgentServer.Peer) -> Bool = { _ in true }) {
+        guard let server = AskpassAgentServer(socketPath: socketPath, nonce: nonce, sudoIdentity: sudoIdentity, authorize: authorize) else { return nil }
         var fds: [Int32] = [-1, -1]
         guard pipe(&fds) == 0 else { return nil }
         self.server = server
@@ -38,9 +40,11 @@ final class InProcessAgent: @unchecked Sendable {
         }.start()
     }
 
-    convenience init?(session: AskpassSession, authorize: @escaping @Sendable (AskpassAgentServer.Peer) -> Bool = { _ in true }) {
+    convenience init?(session: AskpassSession,
+                      sudoIdentity: @escaping @Sendable (AskpassAgentServer.Peer) -> AskpassTicket.Ticket? = { _ in nil },
+                      authorize: @escaping @Sendable (AskpassAgentServer.Peer) -> Bool = { _ in true }) {
         guard let nonce = session.environment[AskpassAgent.nonceKey] else { return nil }
-        self.init(socketPath: session.socketPath, nonce: nonce, authorize: authorize)
+        self.init(socketPath: session.socketPath, nonce: nonce, sudoIdentity: sudoIdentity, authorize: authorize)
     }
 
     /// Waits for the serve loop to end (after the lifeline closed).
@@ -49,6 +53,24 @@ final class InProcessAgent: @unchecked Sendable {
     }
 
     func closeLifeline() { close(lifeline) }
+
+    func launched() -> (pid: pid_t, lifeline: Int32, readiness: Int32)? {
+        var fds: [Int32] = [-1, -1]
+        guard pipe(&fds) == 0 else { closeLifeline(); return nil }
+        acknowledgeReadiness(fds[1])
+        return (pid: 0, lifeline: lifeline, readiness: fds[0])
+    }
+}
+
+private func acknowledgeReadiness(_ fd: Int32) {
+    _ = fcntl(fd, F_SETNOSIGPIPE, 1)
+    var byte = AskpassAgent.readyByte
+    _ = write(fd, &byte, 1)
+    close(fd)
+}
+
+private func testClient(_ environment: [String: String]) -> AskpassAgentClient? {
+    AskpassAgentClient(environment: environment, verifyServer: { $0.pid == getpid() })
 }
 
 /// A session setup whose launcher starts an in-process agent and remembers it.
@@ -71,7 +93,7 @@ final class FakeAgentSetup: @unchecked Sendable {
                 _agents.append(agent)
                 _launches.append(helper)
             }
-            return (pid: 0, lifeline: agent.lifeline)
+            return agent.launched()
         })
     }
 }
@@ -86,26 +108,22 @@ private func put(_ password: String, _ client: AskpassAgentClient?) -> Bool {
     return bytes.withUnsafeBytes { AskpassCachePlan.remember($0, reuse: true, client: client) }
 }
 
-/// A raw request on the agent's socket (what other code of the user's could send).
-private func rawRequest(_ path: String, _ text: String) -> String? {
+private func rawConnect(_ path: String) -> Int32? {
     let fd = socket(AF_UNIX, SOCK_STREAM, 0)
     guard fd >= 0 else { return nil }
+    guard AskpassAgent.withAddress(path, { connect(fd, $0, $1) }) == 0 else {
+        close(fd)
+        return nil
+    }
+    AskpassAgent.setTimeouts(fd, AskpassAgent.clientTimeout)
+    return fd
+}
+
+/// A raw request on the agent's socket (what other code of the user's could send).
+private func rawRequest(_ path: String, _ text: String) -> String? {
+    guard let fd = rawConnect(path) else { return nil }
     defer { close(fd) }
-    var addr = sockaddr_un()
-    addr.sun_family = sa_family_t(AF_UNIX)
-    let bytes = Array(path.utf8)
-    withUnsafeMutableBytes(of: &addr.sun_path) { raw in
-        raw.copyBytes(from: bytes)
-        raw[bytes.count] = 0
-    }
-    let rc = withUnsafePointer(to: &addr) {
-        $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(fd, $0, socklen_t(MemoryLayout<sockaddr_un>.size)) }
-    }
-    guard rc == 0 else { return nil }
-    var tv = timeval(tv_sec: 3, tv_usec: 0)
-    setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
-    let out = Array(text.utf8)
-    _ = out.withUnsafeBytes { write(fd, $0.baseAddress, $0.count) }
+    guard AskpassAgent.writeAll(fd, text) else { return nil }
     var buf = [UInt8](repeating: 0, count: 4096)
     var got: [UInt8] = []
     while true {
@@ -159,7 +177,7 @@ struct HelperLikeRunner: StreamingCommandRunning {
 
     func stream(_ executable: String, _ arguments: [String], environment: [String: String],
                 output: @escaping @Sendable (Data) -> Void) async throws -> Int32 {
-        let client = AskpassAgentClient(environment: environment)
+        let client = testClient(environment)
         var got: [String] = []
         // Two sudos in one brew command (launchctl, then the installer).
         for _ in 0..<2 {
@@ -169,6 +187,8 @@ struct HelperLikeRunner: StreamingCommandRunning {
                 // The dialog's OK.
                 if reuse { put(fakePassword, client) }
                 got.append("dialog")
+            case .retryPrompt, .blocked:
+                Issue.record("unexpected retry from a fresh sudo")
             }
         }
         let result = got
@@ -185,7 +205,8 @@ struct V095AskpassCacheTests {
         let session = try #require(AskpassSession.allocate())
         defer { session.stop() }
         let agent = try #require(InProcessAgent(session: session))
-        let client = AskpassAgentClient(environment: session.environment)
+        defer { agent.closeLifeline(); _ = agent.waitStopped() }
+        let client = testClient(session.environment)
         #expect(client != nil)
         guard case .prompt(let reuse) = AskpassCachePlan.begin(isRetry: false, client: client) else {
             Issue.record("the first sudo must ask")
@@ -215,11 +236,13 @@ struct V095AskpassCacheTests {
             AskpassAgentGate.PeerFacts(peerPath: helperPath, parentPath: AskpassGate.sudoPath,
                                        ancestors: [(pid, ruby), (tankardPID, tankardPath)], ticketMatched: ticket)
         }
-        _ = try #require(InProcessAgent(session: session) { _ in
+        let made = InProcessAgent(session: session, authorize: { @Sendable _ in
             guard let f = current.withLock({ $0 }) else { return false }
             return AskpassAgentGate.decide(f, agentPath: helperPath, tankardPID: tankardPID, agentTeam: nil) == .allow
         })
-        let client = AskpassAgentClient(environment: session.environment)
+        let agent = try #require(made)
+        defer { agent.closeLifeline(); _ = agent.waitStopped() }
+        let client = testClient(session.environment)
         // windows-app's brew asks and caches.
         current.withLock { $0 = brew(101, ticket: true) }
         #expect(put(fakePassword, client))
@@ -274,7 +297,8 @@ struct V095AskpassCacheTests {
         let session = try #require(AskpassSession.allocate())
         defer { session.stop() }
         let agent = try #require(InProcessAgent(session: session))
-        let good = try #require(AskpassAgentClient(environment: session.environment))
+        defer { agent.closeLifeline(); _ = agent.waitStopped() }
+        let good = try #require(testClient(session.environment))
         #expect(put(fakePassword, good))
         let path = session.socketPath
         // Opening the socket and asking, without the nonce or with another.
@@ -282,8 +306,7 @@ struct V095AskpassCacheTests {
         #expect(rawRequest(path, "GET \n") == "DENIED\n")
         #expect(rawRequest(path, "GET " + String(repeating: "0", count: 64) + "\n") == "DENIED\n")
         #expect(rawRequest(path, "INVALIDATE " + AskpassAgent.makeNonce() + "\n") == "DENIED\n")
-        let wrong = try #require(AskpassAgentClient(environment: [AskpassAgent.socketKey: path,
-                                                                  AskpassAgent.nonceKey: AskpassAgent.makeNonce()]))
+        let wrong = try #require(testClient([AskpassAgent.socketKey: path, AskpassAgent.nonceKey: AskpassAgent.makeNonce()]))
         guard case .unavailable = wrong.get() else {
             Issue.record("a wrong nonce must get nothing")
             return
@@ -305,18 +328,19 @@ struct V095AskpassCacheTests {
         let session = try #require(AskpassSession.allocate())
         defer { session.stop() }
         let agent = try #require(InProcessAgent(session: session))
-        let client = AskpassAgentClient(environment: session.environment)
+        defer { agent.closeLifeline(); _ = agent.waitStopped() }
+        let client = testClient(session.environment)
         #expect(put("wrong-one", client))
-        let retry = Askpass.request(arguments: ["a", "Password:"], environment: [:], parentAge: Askpass.retryThreshold + 1)
+        let retry = Askpass.request(arguments: ["a", "Password:"], environment: [Askpass.retryKey: "1"],
+                                    agentConfigured: true)
         #expect(retry.isRetry)
-        guard case .prompt(let reuse) = AskpassCachePlan.begin(isRetry: retry.isRetry, client: client) else {
+        guard case .retryPrompt = AskpassCachePlan.begin(isRetry: retry.isRetry, client: client) else {
             Issue.record("a retry must never send the cached password")
             return
         }
-        #expect(reuse)
         #expect(!agent.server.holdsPassword)
         var shown = retry
-        shown.reuse = reuse
+        shown.reuse = true
         #expect(AskpassText.describe(shown).hasPrefix("Wrong password, try again.\n"))
         // The next sudo (no retry) finds nothing and asks again.
         guard case .prompt = AskpassCachePlan.begin(isRetry: false, client: client) else {
@@ -332,6 +356,233 @@ struct V095AskpassCacheTests {
         #expect(secretString(s) == fakePassword)
     }
 
+    @Test func anUnauthenticatedListenerReceivesNoRequestOrPassword() throws {
+        let session = try #require(AskpassSession.allocate())
+        defer { session.stop() }
+        let listener = socket(AF_UNIX, SOCK_STREAM, 0)
+        try #require(listener >= 0)
+        defer { close(listener) }
+        try #require(AskpassAgent.withAddress(session.socketPath, { bind(listener, $0, $1) }) == 0)
+        try #require(listen(listener, 4) == 0)
+        let client = try #require(AskpassAgentClient(environment: session.environment))
+        guard case .unavailable = client.get() else {
+            Issue.record("GET trusted a listener outside Tankard")
+            return
+        }
+        #expect(!put(fakePassword, client))
+
+        // Both clients must have closed before transmitting even a header.
+        for _ in 0..<2 {
+            var pending = pollfd(fd: listener, events: Int16(POLLIN), revents: 0)
+            try #require(poll(&pending, 1, 1000) == 1)
+            let accepted = accept(listener, nil, nil)
+            try #require(accepted >= 0)
+            defer { close(accepted) }
+            AskpassAgent.setTimeouts(accepted, 1)
+            var byte: UInt8 = 0
+            #expect(read(accepted, &byte, 1) == 0)
+        }
+    }
+
+    @Test func peerRecheckDeniesChangedProcessAndParentGenerations() throws {
+        let session = try #require(AskpassSession.allocate())
+        defer { session.stop() }
+        let agent = try #require(InProcessAgent(session: session))
+        defer { agent.closeLifeline(); _ = agent.waitStopped() }
+        let fd = try #require(rawConnect(session.socketPath))
+        defer { close(fd) }
+        let peer = try #require(AskpassAgentServer.peer(of: fd))
+        #expect(AskpassAgentServer.peerMatches(peer, on: fd))
+        let changedVersion = AskpassAgentServer.Peer(pid: peer.pid, uid: peer.uid, pidVersion: peer.pidVersion &+ 1,
+                                                    start: peer.start, path: peer.path, parent: peer.parent)
+        #expect(!AskpassAgentServer.peerMatches(changedVersion, on: fd))
+        var start = peer.start
+        start.sec += 1
+        let changedStart = AskpassAgentServer.Peer(pid: peer.pid, uid: peer.uid, pidVersion: peer.pidVersion,
+                                                  start: start, path: peer.path, parent: peer.parent)
+        #expect(!AskpassAgentServer.peerMatches(changedStart, on: fd))
+        var parent = peer.parent
+        parent.start.sec += 1
+        let changedParent = AskpassAgentServer.Peer(pid: peer.pid, uid: peer.uid, pidVersion: peer.pidVersion,
+                                                   start: peer.start, path: peer.path, parent: parent)
+        #expect(!AskpassAgentServer.peerMatches(changedParent, on: fd))
+    }
+
+    @Test func aFastRetryFromTheSameSudoWipesAfterHitOrPut() throws {
+        for firstDeliveryWasPUT in [false, true] {
+            let session = try #require(AskpassSession.allocate())
+            defer { session.stop() }
+            let sudo = OSAllocatedUnfairLock(initialState: AskpassTicket.Ticket(pid: 500, start: .init(sec: 1, usec: 0)))
+            let made = InProcessAgent(session: session, sudoIdentity: { @Sendable _ in sudo.withLock { $0 } })
+            let agent = try #require(made)
+            defer { agent.closeLifeline(); _ = agent.waitStopped() }
+            let client = try #require(testClient(session.environment))
+            #expect(put("wrong-one", client))
+            if !firstDeliveryWasPUT {
+                // Reuse the same numeric PID for a different sudo generation.
+                sudo.withLock { $0.start.sec += 1 }
+                guard case .hit = client.get() else {
+                    Issue.record("a new sudo generation should get the cache")
+                    return
+                }
+            }
+            let request = Askpass.request(arguments: ["a"], environment: [:], parentAge: 0.01, agentConfigured: true)
+            #expect(!request.isRetry)
+            guard case .retryPrompt = AskpassCachePlan.begin(isRetry: request.isRetry, client: client) else {
+                Issue.record("a second request from this sudo must wipe the cache before prompting")
+                return
+            }
+            #expect(!agent.server.holdsPassword)
+        }
+    }
+
+    @Test func anOlderFirstSudoStillGetsTheCache() throws {
+        let session = try #require(AskpassSession.allocate())
+        defer { session.stop() }
+        let agent = try #require(InProcessAgent(session: session))
+        defer { agent.closeLifeline(); _ = agent.waitStopped() }
+        let client = try #require(testClient(session.environment))
+        #expect(put(fakePassword, client))
+        let request = Askpass.request(arguments: ["a"], environment: [:],
+                                      parentAge: Askpass.retryThreshold + 1, agentConfigured: true)
+        #expect(!request.isRetry)
+        guard case .send(let secret) = AskpassCachePlan.begin(isRetry: request.isRetry, client: client) else {
+            Issue.record("age alone must not clear the cache")
+            return
+        }
+        #expect(secretString(secret) == fakePassword)
+    }
+
+    @Test func shutdownDuringPutDiscardsItAndDeniesLaterGet() throws {
+        let session = try #require(AskpassSession.allocate())
+        defer { session.stop() }
+        let agent = try #require(InProcessAgent(session: session))
+        var lifelineClosed = false
+        defer {
+            if !lifelineClosed { agent.closeLifeline() }
+        }
+        let client = try #require(testClient(session.environment))
+        #expect(put(fakePassword, client))
+        let fd = try #require(rawConnect(session.socketPath))
+        defer { close(fd) }
+        let nonce = try #require(session.environment[AskpassAgent.nonceKey])
+        try #require(AskpassAgent.writeAll(fd, "PUT \(nonce) 4\n"))
+        try #require(AskpassAgent.readLine(fd) == "READY")
+        try #require(AskpassAgent.writeAll(fd, "ab"))
+        agent.closeLifeline()
+        lifelineClosed = true
+        // If the rest arrives before the serve loop wakes, the stop pipe still wins.
+        _ = AskpassAgent.writeAll(fd, "cd")
+        #expect(AskpassAgent.readLine(fd) == nil)
+        #expect(agent.waitStopped())
+        #expect(!agent.server.holdsPassword)
+        guard case .unavailable = client.get() else {
+            Issue.record("GET answered after shutdown")
+            return
+        }
+    }
+
+    @Test func startWaitsForTheListenerAndTimesOutWithoutReadiness() throws {
+        let session = try #require(AskpassSession.allocate())
+        defer { session.stop() }
+        var ready: [Int32] = [-1, -1]
+        try #require(pipe(&ready) == 0)
+        let readFD = ready[0], writeFD = ready[1]
+        var lifeline: [Int32] = [-1, -1]
+        try #require(pipe(&lifeline) == 0)
+        let stopFD = lifeline[0], keepAlive = lifeline[1]
+        let finished = DispatchSemaphore(value: 0)
+        let start = DispatchTime.now()
+        try #require(session.start(helper: helperPath) { _, session in
+            Thread {
+                Thread.sleep(forTimeInterval: 0.1)
+                guard let server = AskpassAgentServer(socketPath: session.socketPath, nonce: session.nonce,
+                                                      authorize: { _ in true }) else {
+                    close(writeFD)
+                    close(stopFD)
+                    finished.signal()
+                    return
+                }
+                acknowledgeReadiness(writeFD)
+                server.serve(stopFDs: [stopFD])
+                close(stopFD)
+                finished.signal()
+            }.start()
+            return (pid: 0, lifeline: keepAlive, readiness: readFD)
+        })
+        #expect(DispatchTime.now().uptimeNanoseconds - start.uptimeNanoseconds >= 100_000_000)
+        #expect(exists(session.socketPath))
+        #expect(session.start(helper: helperPath) { _, _ in nil })
+        session.stop()
+        #expect(finished.wait(timeout: .now() + 3) == .success)
+
+        let timedOut = try #require(AskpassSession.allocate())
+        defer { timedOut.stop() }
+        try #require(pipe(&ready) == 0)
+        defer { close(ready[1]) }
+        try #require(pipe(&lifeline) == 0)
+        defer { close(lifeline[0]) }
+        let silentRead = ready[0], silentLifeline = lifeline[1]
+        #expect(!timedOut.start(helper: helperPath, readinessTimeout: 0.05) { _, _ in
+            (pid: 0, lifeline: silentLifeline, readiness: silentRead)
+        })
+        #expect(!timedOut.isStarted)
+        #expect(!exists(timedOut.directory))
+        var byte: UInt8 = 0
+        var stopped = pollfd(fd: lifeline[0], events: Int16(POLLIN), revents: 0)
+        try #require(poll(&stopped, 1, 1000) == 1)
+        #expect(read(lifeline[0], &byte, 1) == 0)
+    }
+
+    @Test @MainActor func aReapedAgentClearsItsStoredPIDBeforeStop() async throws {
+        let session = try #require(AskpassSession.allocate())
+        defer { session.stop() }
+        // A fake agent that exits when it receives EOF on its own stdin.
+        var input: [Int32] = [-1, -1]
+        try #require(pipe(&input) == 0)
+        _ = fcntl(input[1], F_SETFD, FD_CLOEXEC)
+        var actions: posix_spawn_file_actions_t?
+        posix_spawn_file_actions_init(&actions)
+        defer { posix_spawn_file_actions_destroy(&actions) }
+        posix_spawn_file_actions_adddup2(&actions, input[0], STDIN_FILENO)
+        posix_spawn_file_actions_addclose(&actions, input[0])
+        let argv = [strdup("/bin/cat"), nil]
+        defer { argv.forEach { free($0) } }
+        var pid: pid_t = 0
+        let spawned = posix_spawn(&pid, "/bin/cat", &actions, nil, argv, [nil])
+        close(input[0])
+        defer { if input[1] >= 0 { close(input[1]) } }
+        try #require(spawned == 0)
+
+        var ready: [Int32] = [-1, -1]
+        try #require(pipe(&ready) == 0)
+        acknowledgeReadiness(ready[1])
+        let child = pid, readyFD = ready[0]
+        try #require(session.start(helper: helperPath) { _, _ in (child, -1, readyFD) })
+        #expect(session.runningAgentPID == child)
+        close(input[1])
+        input[1] = -1
+        #expect(await waitUntil(timeout: .seconds(3)) { session.runningAgentPID == 0 })
+        session.stop()
+        #expect(session.runningAgentPID == 0)
+    }
+
+    @Test func cleanupDoesNotFollowAReplacedSessionDirectory() throws {
+        let session = try #require(AskpassSession.allocate())
+        let decoy = try tempDir()
+        defer {
+            unlink(session.directory)
+            session.stop()
+            try? FileManager.default.removeItem(at: decoy)
+        }
+        let file = decoy.appendingPathComponent(AskpassAgent.socketName)
+        try Data("decoy".utf8).write(to: file)
+        try #require(rmdir(session.directory) == 0)
+        try #require(symlink(decoy.path, session.directory) == 0)
+        session.stop()
+        #expect(try Data(contentsOf: file) == Data("decoy".utf8))
+    }
+
     // 7.
     @Test func cancelMarksTheTicketAndCachesNothing() throws {
         let session = try #require(AskpassSession.allocate())
@@ -343,14 +594,16 @@ struct V095AskpassCacheTests {
         let start = try #require(AskpassTicket.processStart(me))
         let ticket = AskpassTicket.Ticket(pid: me, start: start)
         _ = try #require(AskpassTicket.write(ticket, in: dir, isAlive: { _ in true }))
-        let agent = try #require(InProcessAgent(session: session) { _ in
+        let made = InProcessAgent(session: session, authorize: { @Sendable _ in
             // The agent's own check: a cancelled step's peers are refused.
             let f = AskpassAgentGate.PeerFacts(peerPath: helperPath, parentPath: AskpassGate.sudoPath,
                                                ancestors: [(me, tankardPath)], ticketMatched: true,
                                                ticketCancelled: AskpassTicket.isCancelled(ticket, in: dir))
             return AskpassAgentGate.decide(f, agentPath: helperPath, tankardPID: me, agentTeam: nil) == .allow
         })
-        let client = AskpassAgentClient(environment: session.environment)
+        let agent = try #require(made)
+        defer { agent.closeLifeline(); _ = agent.waitStopped() }
+        let client = testClient(session.environment)
         guard case .prompt(let reuse) = AskpassCachePlan.begin(isRetry: false, client: client) else {
             Issue.record("the first sudo asks")
             return
@@ -385,7 +638,7 @@ struct V095AskpassCacheTests {
     @Test func aDeadAgentMeansTheDialogAsksAndNothingHangs() throws {
         let session = try #require(AskpassSession.allocate())
         defer { session.stop() }
-        let client = AskpassAgentClient(environment: session.environment)
+        let client = testClient(session.environment)
         // Never started: no socket.
         var t = Date()
         guard case .prompt(let reuse) = AskpassCachePlan.begin(isRetry: false, client: client) else {
@@ -393,11 +646,10 @@ struct V095AskpassCacheTests {
             return
         }
         #expect(!reuse)
-        guard case .prompt(let retryReuse) = AskpassCachePlan.begin(isRetry: true, client: client) else {
-            Issue.record("no agent, retry asks")
+        guard case .blocked = AskpassCachePlan.begin(isRetry: true, client: client) else {
+            Issue.record("an explicit retry requires an acknowledged wipe")
             return
         }
-        #expect(!retryReuse)
         #expect(!put(fakePassword, client))
         #expect(Date().timeIntervalSince(t) < 1)
         // An agent that has gone (its stdin closed): nobody answers.
@@ -414,7 +666,7 @@ struct V095AskpassCacheTests {
         // A socket that accepts but never answers: given up after the timeout.
         let stuckPath = session.directory + "/stuck.sock"
         let fd = socket(AF_UNIX, SOCK_STREAM, 0)
-        defer { close(fd) }
+        defer { close(fd); unlink(stuckPath) }
         var addr = sockaddr_un()
         addr.sun_family = sa_family_t(AF_UNIX)
         let bytes = Array(stuckPath.utf8)
@@ -426,8 +678,7 @@ struct V095AskpassCacheTests {
             $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(fd, $0, socklen_t(MemoryLayout<sockaddr_un>.size)) }
         }
         #expect(bound == 0 && listen(fd, 4) == 0)
-        let stuck = AskpassAgentClient(environment: [AskpassAgent.socketKey: stuckPath,
-                                                     AskpassAgent.nonceKey: AskpassAgent.makeNonce()])
+        let stuck = testClient([AskpassAgent.socketKey: stuckPath, AskpassAgent.nonceKey: AskpassAgent.makeNonce()])
         t = Date()
         guard case .prompt(let stuckReuse) = AskpassCachePlan.begin(isRetry: false, client: stuck) else {
             Issue.record("a silent agent gives nothing")
@@ -449,9 +700,9 @@ struct V095AskpassCacheTests {
         var st = stat()
         #expect(lstat(session.directory, &st) == 0 && st.st_mode & 0o777 == 0o700 && st.st_uid == getuid())
         let agent = try #require(InProcessAgent(session: session))
-        #expect(session.start(helper: helperPath) { _, _ in (pid: 0, lifeline: agent.lifeline) })
+        #expect(session.start(helper: helperPath) { _, _ in agent.launched() })
         #expect(lstat(session.socketPath, &st) == 0 && st.st_mode & S_IFMT == S_IFSOCK && st.st_mode & 0o777 == 0o600)
-        let client = AskpassAgentClient(environment: session.environment)
+        let client = testClient(session.environment)
         #expect(put(fakePassword, client))
         // Never on disk under the session directory; the environment holds
         // only the socket and the nonce.
@@ -472,7 +723,7 @@ struct V095AskpassCacheTests {
             return
         }
         // Stopped is final: no restart.
-        #expect(!session.start(helper: helperPath) { _, _ in (pid: 0, lifeline: -1) })
+        #expect(!session.start(helper: helperPath) { _, _ in nil })
     }
 
     // 3. (the run): the whole run shares one cache; it ends with the run.

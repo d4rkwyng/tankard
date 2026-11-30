@@ -123,21 +123,20 @@ enum AgentSignal {
 func agentAllows(_ peer: AskpassAgentServer.Peer, ownPath: String, tankardPID: pid_t,
                  ownTeam: String?, ticketDir: String?) -> Bool {
     OffMain.assertOffMain("agentAllows")
-    guard let info = procInfo(peer.pid) else { return false }
-    let sudoPID = info.kp_eproc.e_ppid
+    let sudoPID = peer.parent.pid
     let above = ancestors(above: sudoPID, limit: AskpassGate.maxAncestors)
     let tickets = ticketDir.map { AskpassTicket.read(in: $0, pids: above.map(\.pid)) } ?? []
     let matched = AskpassTicket.matching(tickets: tickets,
                                          ancestors: above.map { (pid: $0.pid, start: AskpassTicket.processStart($0.pid)) })
     let facts = AskpassAgentGate.PeerFacts(
-        peerPath: executablePath(peer.pid), parentPath: executablePath(sudoPID), ancestors: above,
+        peerPath: peer.path, parentPath: executablePath(sudoPID), ancestors: above,
         peerTeam: ownTeam == nil ? nil : runningTeamID(peer.pid),
         tankardTeam: ownTeam == nil ? nil : runningTeamID(tankardPID),
         ticketMatched: matched != nil,
         ticketCancelled: matched.map { t in ticketDir.map { AskpassTicket.isCancelled(t, in: $0) } ?? false } ?? false)
     let decision = AskpassAgentGate.decide(facts, agentPath: ownPath, tankardPID: tankardPID, agentTeam: ownTeam)
-    // Still the same process under the same sudo.
-    return decision == .allow && procInfo(peer.pid)?.kp_eproc.e_ppid == sudoPID
+    // The server rechecks the connection's process and sudo generations.
+    return decision == .allow
 }
 
 /// `tankard-askpass --agent`: started only by Tankard (its parent must be
@@ -160,6 +159,7 @@ func runAgent() -> Never {
     guard tankardOK else { fail("agent: refused: Tankard is not signed by this helper's team.") }
     var signalPipe: [Int32] = [-1, -1]
     guard pipe(&signalPipe) == 0 else { fail("agent: no pipe.") }
+    guard fcntl(signalPipe[1], F_SETFL, O_NONBLOCK) == 0 else { fail("agent: no signal pipe.") }
     AgentSignal.fd = signalPipe[1]
     for sig in [SIGTERM, SIGINT, SIGHUP, SIGQUIT] {
         signal(sig) { _ in
@@ -172,6 +172,19 @@ func runAgent() -> Never {
     guard let server = AskpassAgentServer(socketPath: config.socketPath, nonce: config.nonce, authorize: { peer in
         agentAllows(peer, ownPath: ownPath, tankardPID: tankardPID, ownTeam: ownTeam, ticketDir: ticketDir)
     }) else { fail("agent: couldn't listen.") }
+    var ready = AskpassAgent.readyByte
+    guard write(STDOUT_FILENO, &ready, 1) == 1 else {
+        server.shutdown()
+        fail("agent: couldn't acknowledge readiness.")
+    }
+    // Release the readiness pipe but keep fd 1 occupied, so a later accepted
+    // client can never become stdout.
+    let devNull = open("/dev/null", O_WRONLY)
+    if devNull >= 0 {
+        if devNull != STDOUT_FILENO { dup2(devNull, STDOUT_FILENO); close(devNull) }
+    } else {
+        close(STDOUT_FILENO)
+    }
     // Off the main thread: the peer checks read signatures (OffMain).
     let stopFDs = [STDIN_FILENO, signalPipe[0]]
     _ = OffMain.run {
@@ -226,9 +239,10 @@ if let matchedTicket, let ticketDir, AskpassTicket.isCancelled(matchedTicket, in
     fail("the password dialog was already cancelled for this step.")
 }
 
-var request = Askpass.request(arguments: CommandLine.arguments, environment: env, parentAge: parentAge(ppid))
 // 0.9.5: the session's password cache (AskpassAgent), when Tankard set one up.
 let agent = AskpassAgentClient(environment: env)
+var request = Askpass.request(arguments: CommandLine.arguments, environment: env,
+                              parentAge: agent == nil ? parentAge(ppid) : nil, agentConfigured: agent != nil)
 
 if env[Askpass.describeKey] == "1" {
     // Text only, to stderr: nothing on stdout, so sudo could never take it
@@ -254,6 +268,11 @@ if snapshotPath == nil {
         exit(ok ? 0 : 1)
     case .prompt(let reuse):
         request.reuse = reuse
+    case .retryPrompt:
+        request.isRetry = true
+        request.reuse = true
+    case .blocked:
+        fail("the session password could not be cleared after a rejected attempt.")
     }
 } else {
     request.reuse = agent != nil

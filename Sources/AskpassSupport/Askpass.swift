@@ -57,12 +57,8 @@ public enum Askpass {
     /// The dialog gives up (exit 1, as Cancel) after this long, so a
     /// forgotten dialog doesn't hold brew and the queue forever.
     public static let timeout: TimeInterval = 300
-    /// sudo calls the helper again after a wrong password, from the same
-    /// sudo process. If that sudo has been running longer than this when
-    /// the helper starts, the dialog says the last password was wrong. The
-    /// first call comes well under a second after sudo starts; a retry
-    /// comes after sudo's ~2 s failure delay (measured: 2 s even when the
-    /// wrong answer is instant) plus the user's typing.
+    /// Without a session agent, sudo's failure delay supplies the retry wording.
+    /// With an agent, the agent tracks which sudo process received a password.
     public static let retryThreshold: TimeInterval = 1.5
 
     /// The environment for one brew command that may run sudo: the helper
@@ -118,12 +114,12 @@ public enum Askpass {
     /// `arguments` is the full argv (argv[0] first). `parentAge`: how long
     /// the calling sudo has been running, when known.
     public static func request(arguments: [String], environment: [String: String],
-                               parentAge: TimeInterval? = nil) -> Request {
+                               parentAge: TimeInterval? = nil, agentConfigured: Bool = false) -> Request {
         let raw = arguments.count > 1 ? arguments[1] : ""
         var prompt = sanitize(raw, limit: maxPromptLength)
         if prompt.isEmpty { prompt = "Password:" }
         let context = environment[contextKey].map { sanitize($0, limit: maxContextLength) }.flatMap { $0.isEmpty ? nil : $0 }
-        let retry = environment[retryKey] == "1" || (parentAge.map { $0 > retryThreshold } ?? false)
+        let retry = environment[retryKey] == "1" || (!agentConfigured && (parentAge.map { $0 > retryThreshold } ?? false))
         return Request(prompt: prompt, context: context, isRetry: retry)
     }
 
