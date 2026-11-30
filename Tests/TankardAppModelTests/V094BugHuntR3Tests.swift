@@ -549,6 +549,10 @@ struct V094TrustFreshReadTests {
     func change(_ store: AppStore, _ reads: V094StatusRunner, to trusted: Bool) async throws {
         let tap = try #require(store.taps.taps.first { $0.name == Self.tap })
         try #require((tap.trusted ?? false) != trusted)
+        // The last read's caller clears `refreshTask` a hop after
+        // `isRefreshing` goes false. An automatic read begun in between
+        // joins the finished one, and nothing reaches the hold.
+        try #require(await waitUntil { store.refreshTask == nil && !store.isRefreshing }, "no read left over")
         let hold = reads.arm()
         let reading = Task { await store.refresh(manual: false) }
         // 0.9.4 (bug hunt R4): bounded: a read that never reaches the fake

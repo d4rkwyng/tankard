@@ -4,6 +4,11 @@ All notable changes to Tankard. The format follows [Keep a Changelog](https://ke
 and Tankard uses [semantic versioning](https://semver.org/). Each release's notes on GitHub
 are its section below (`Scripts/changelog-section.sh`).
 
+## [0.9.6] - Unreleased
+
+### Notes
+- **A new build of the same version isn't added to Upgrades.** When Homebrew doesn't itself report a self-updating app as outdated, and the app's version matches the tap's with only the build number different, Tankard leaves it out of Upgrades: the number after the comma in a cask version isn't always a build number. With "Include self-updating apps" on, or "Homebrew updates it" chosen for the app, Tankard still goes by `brew outdated --greedy`. This has been so since 0.9.5.
+
 ## [0.9.5] - 2026-11-30
 
 ### Fixed
