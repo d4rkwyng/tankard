@@ -246,16 +246,32 @@ public enum BrewRefusal {
     /// <tap>/x 1.2 already installed" and exits 0. Only when nothing was
     /// upgraded, poured or built in the same output.
     public static func alreadyInstalled<S: Sequence>(_ lines: S) -> Bool where S.Element == String {
-        var already = false
+        onlyWarned(lines) { l in
+            l.hasPrefix("Warning: ") && (l.hasSuffix(" already installed") || l.hasSuffix(" already installed."))
+        }
+    }
+
+    /// brew had nothing to do because the app already updated itself: a
+    /// named `brew upgrade --cask x` of an `auto_updates` cask whose app is
+    /// current, with a receipt that isn't, prints "Warning: Not upgrading
+    /// x, no newer app version was detected" and exits 0. Only when nothing
+    /// was upgraded, poured or built in the same output.
+    public static func appUpdatedItself<S: Sequence>(_ lines: S) -> Bool where S.Element == String {
+        onlyWarned(lines) { $0.wholeMatch(of: /Warning: Not upgrading [^ ,]+, no newer app version was detected\.?/) != nil }
+    }
+
+    /// A line matches `warning` and no line says brew did any work.
+    private static func onlyWarned<S: Sequence>(_ lines: S, _ warning: (String) -> Bool) -> Bool where S.Element == String {
+        var warned = false
         for line in lines {
             let l = line.trimmingCharacters(in: .whitespaces)
             if l.hasPrefix("==> Upgrading") || l.hasPrefix("==> Pouring") || l.hasPrefix("==> Installing")
                 || l.hasPrefix("==> Summary") || l.hasPrefix("==> Moving App") || l.hasPrefix("==> Downloading") {
                 return false
             }
-            if l.hasPrefix("Warning: "), l.hasSuffix(" already installed") || l.hasSuffix(" already installed.") { already = true }
+            if warning(l) { warned = true }
         }
-        return already
+        return warned
     }
 
     /// 0.8.8: the packages one brew command upgraded or poured, by name as

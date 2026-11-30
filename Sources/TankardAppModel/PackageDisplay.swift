@@ -117,6 +117,14 @@ public extension Package {
         return String(id[id.index(after: colon)...])
     }
 
+    /// The Installed version as the list and the detail pane show it:
+    /// Homebrew's receipt, or, for a self-updating app that has moved on
+    /// from it, the app's own version with the receipt beside it.
+    var installedVersionDisplay: String {
+        guard let app = appVersionBeyondReceipt else { return installedVersion }
+        return String(localized: "\(app) (Homebrew record: \(installedVersion))")
+    }
+
     var badgeKind: BadgeKind {
         switch status {
         case .bottle: return .bottle

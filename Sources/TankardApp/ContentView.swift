@@ -709,7 +709,7 @@ struct PackageTable: View {
             .width(min: 150, ideal: 200)
 
             TableColumn("Installed", value: \Package.installedVersion, comparator: .localizedStandard) { p in
-                VersionText(text: p.installedVersion)
+                VersionText(text: p.installedVersionDisplay)
             }
             .width(min: 80, ideal: 130)
 

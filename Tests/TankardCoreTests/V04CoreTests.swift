@@ -234,11 +234,23 @@ struct SelfUpdatingCaskTests {
         report = SelfUpdatingCasks.recoverFromInfoVersions(unmarked)
         let recovered = try #require(report.packages.first { $0.name == "tailscale-app" })
         #expect(tailscale.installedVersion == "1.104.5" && tailscale.currentVersion == "1.104.7")
+        // The app itself is older than the tap, not only the receipt.
+        #expect(tailscale.bundleShortVersion == "1.104.5")
         #expect(recovered.upgradeAvailable)
         #expect(recovered.selfUpdatingUpgrade == true)
 
+        // The app updated itself and the receipt is stale: not an upgrade.
+        var selfUpdated = tailscale
+        selfUpdated.bundleShortVersion = tailscale.currentVersion
+        selfUpdated.bundleVersion = tailscale.currentVersion
+        selfUpdated.upgradeAvailable = false
+        report.packages = [selfUpdated]
+        #expect(!SelfUpdatingCasks.recoverFromInfoVersions(report).packages[0].upgradeAvailable)
+
         var current = tailscale
         current.installedVersion = try #require(current.currentVersion)
+        current.bundleShortVersion = current.currentVersion
+        current.bundleVersion = current.currentVersion
         current.upgradeAvailable = false
         report.packages = [current]
         #expect(!SelfUpdatingCasks.recoverFromInfoVersions(report).packages[0].upgradeAvailable)
