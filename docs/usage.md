@@ -90,11 +90,11 @@ More: [The Installed list at a glance](#the-installed-list-at-a-glance).
 
 ### 4. Upgrade
 
-Click **Upgrade N** at the bottom right of the window to upgrade everything that's ready, or
-select packages (⌘-click to add more) and the same button reads **Upgrade N Selected**. The sheet shows each package, the exact
-command and brew's live output; one failure doesn't stop the rest. Anything that would
-compile from source is shown in a plan first, so you can skip it. **Hide** keeps the run
-going in the background.
+In Installed, click **Upgrade N** at the bottom right of the window to upgrade everything
+that's ready, or select packages (⌘-click to add more) and the same button reads **Upgrade N
+Selected**. The sheet shows each package, the exact command and brew's live output; one
+failure doesn't stop the rest. Anything that would compile from source is shown in a plan
+first, so you can skip it. **Hide** keeps the run going in the background.
 
 ![The upgrade sheet during a run: the packages with their state, the command, and brew's live output](images/help/qs-4-upgrade.png)
 
@@ -367,7 +367,8 @@ you start still report every failure in full.
 - **Detail pane:** everything about the selected package: versions, where it came from,
   what it depends on and what uses it, notes from brew, and the buttons for what you can
   do with it. Each button shows the exact brew command it runs.
-- **Status bar:** when the list was last updated, and the green **Upgrade N** button.
+- **Status bar:** when the list was last updated and, in Installed, the green **Upgrade N**
+  button.
 
 **Source badges:**
 
@@ -399,8 +400,8 @@ from it only when you open that app's details. On any other Mac it checks nothin
 
 ## Upgrade packages
 
-**Upgrade everything:** click the green **Upgrade N** in the status bar, or **Upgrade All**
-in the menu-bar icon.
+**Upgrade everything:** in Installed, click the green **Upgrade N** in the status bar, or
+**Upgrade All** in the menu-bar icon.
 
 **Upgrade some packages:** select one, ⌘-click (or ⇧-click) to add more, and the status
 bar's button reads **Upgrade N Selected** (**Upgrade 1 Selected** for one); it upgrades only
