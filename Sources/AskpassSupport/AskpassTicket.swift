@@ -21,7 +21,8 @@ import Foundation
 /// as the user could write a ticket of its own. It closes the window to
 /// "while Tankard runs a step that may need a password" and to that step's
 /// own brew; a boundary against same-user code would need a channel such
-/// code can't write, which Tankard (no XPC, no sockets) doesn't have.
+/// code can't write, which Tankard (no XPC) doesn't have. (0.9.5: the
+/// session cache's agent socket, AskpassAgent, adds its own peer checks.)
 public enum AskpassTicket {
     /// A process's start time (`proc_pidinfo` PROC_PIDTBSDINFO).
     public struct ProcessStart: Equatable, Hashable, Sendable {

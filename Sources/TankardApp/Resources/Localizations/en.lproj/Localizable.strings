@@ -1313,6 +1313,7 @@
 "Upgrades the packages that don't change apps; the apps wait until next time" = "Upgrades the packages that don't change apps; the apps wait until next time";
 "Upgrading" = "Upgrading";
 "Used by" = "Used by";
+"Used for the rest of this run, then forgotten." = "Used for the rest of this run, then forgotten.";
 "User" = "User";
 "Uses disk space. Clean Up leaves these old versions alone while this is on." = "Uses disk space. Clean Up leaves these old versions alone while this is on.";
 "Usually harmless" = "Usually harmless";

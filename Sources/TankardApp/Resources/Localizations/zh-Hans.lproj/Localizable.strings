@@ -1313,6 +1313,7 @@
 "Upgrades the packages that don't change apps; the apps wait until next time" = "升级不更改 App 的软件包；App 留到下次";
 "Upgrading" = "正在升级";
 "Used by" = "被以下项使用";
+"Used for the rest of this run, then forgotten." = "在本次运行的剩余部分使用，之后即被遗忘。";
 "User" = "用户";
 "Uses disk space. Clean Up leaves these old versions alone while this is on." = "会占用磁盘空间。此项开启时，“清理”不会动这些旧版本。";
 "Usually harmless" = "通常无害";

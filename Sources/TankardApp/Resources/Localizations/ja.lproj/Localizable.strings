@@ -1313,6 +1313,7 @@
 "Upgrades the packages that don't change apps; the apps wait until next time" = "アプリを変更しないパッケージをアップグレードします。アプリは次回まで待ちます";
 "Upgrading" = "アップグレード中";
 "Used by" = "使用元";
+"Used for the rest of this run, then forgotten." = "この実行の残りで使われ、その後破棄されます。";
 "User" = "ユーザ";
 "Uses disk space. Clean Up leaves these old versions alone while this is on." = "ディスク容量を使用します。この設定がオンの間、クリーンアップはこれらの古いバージョンを削除しません。";
 "Usually harmless" = "通常は問題ありません";

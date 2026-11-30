@@ -481,8 +481,9 @@ Tankard shows a password dialog, "Tankard needs your password", with one line fo
 is for ("To upgrade windows-app.") and the brew command under **Details**. Type your Mac's
 login password and click **OK**:
 
-- The password goes from the dialog straight to sudo. Tankard doesn't keep it, log it or
-  save it anywhere.
+- The password goes from the dialog to sudo. It is never written to disk, a log, settings
+  or the Keychain. For the rest of the run it is held only in memory by a small helper
+  process, so later steps don't ask again (below); it is wiped when the run ends.
 - **Cancel** stops that step for good (the dialog doesn't come back for it): the sheet says
   **Install cancelled** (or the same for an upgrade) and shows the command to run in
   Terminal instead.
@@ -491,9 +492,16 @@ login password and click **OK**:
   **Stop Now**) and use Terminal.
 - A wrong password brings the dialog back ("Wrong password, try again."); after three
   wrong tries sudo gives up and the sheet shows the Terminal command.
-- Each brew command asks at most once: brew clears sudo's remembered password before its
-  first sudo, and later sudo steps of the same command don't ask again. Upgrading two such
-  casks asks twice.
+- One run asks once. One brew command can run sudo several times (a background
+  service, package receipts, the installer), and each package of an Upgrade All (or a
+  multi-package install, uninstall, reinstall or restore) is its own brew command. The
+  first sudo that needs the password shows the dialog, which adds "Used for the rest of
+  this run, then forgotten."; every later sudo of the same run gets the password without
+  a dialog. The password is wiped when the run finishes or on **Stop Now** (**Stop After
+  Current** keeps it until the running step is done). A wrong password is forgotten
+  before the dialog asks again. If you cancel the first dialog, nothing is kept, and a
+  later package of the run may ask again. If the helper that holds the password isn't
+  running, each sudo asks as before.
 - These casks show a small lock at the end of their row in Installed and Discover, in the
   upgrade plan and in the running upgrade ("Needs your password to upgrade"). Casks whose
   uninstall removes a background service, package receipts, a kernel extension or system

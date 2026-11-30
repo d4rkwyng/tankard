@@ -301,6 +301,9 @@ public enum AskpassProcess {
         let count = pids.withUnsafeMutableBytes { proc_listallpids($0.baseAddress, Int32($0.count)) }
         guard count > 0 else { return nil }
         for pid in pids.prefix(Int(count)) where pid > 1 && path(pid) == helperPath {
+            // 0.9.5: not the session's password agent (`--agent`, Tankard's
+            // own child, never a dialog); the dialog is sudo's child.
+            if parent(pid) == ancestor { continue }
             if descends(pid, from: ancestor, maxDepth: maxDepth) { return pid }
         }
         return nil

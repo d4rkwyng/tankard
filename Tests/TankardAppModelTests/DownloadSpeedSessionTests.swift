@@ -433,8 +433,9 @@ struct ChangelogExampleTests {
         #expect(line == "Downloading 10 of 11 · 2.1 of 2.3 GB (91%) · 4.2 MB/s · about 50 sec left")
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let changelog = try String(contentsOf: root.appendingPathComponent("CHANGELOG.md"), encoding: .utf8)
-        let unreleased = try #require(changelog.components(separatedBy: "\n## [").dropFirst().first)
-        #expect(unreleased.contains("\"\(line)\""))
+        // 0.9.5: the 0.9.4 section (an [Unreleased] one may come first).
+        let section = try #require(changelog.components(separatedBy: "\n## [").first { $0.hasPrefix("0.9.4]") })
+        #expect(section.contains("\"\(line)\""))
     }
 }
 

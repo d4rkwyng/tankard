@@ -73291,6 +73291,58 @@
         }
       }
     },
+    "Used for the rest of this run, then forgotten.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird für den Rest dieses Laufs verwendet, dann vergessen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisé pour le reste de cette exécution, puis oublié."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se usa durante el resto de esta ejecución y luego se olvida."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この実行の残りで使われ、その後破棄されます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在本次运行的剩余部分使用，之后即被遗忘。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usada no restante desta execução e depois esquecida."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usata per il resto di questa esecuzione, poi dimenticata."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이번 실행이 끝날 때까지 사용되고, 그 후 잊힙니다."
+          }
+        }
+      }
+    },
     "User": {
       "localizations": {
         "de": {

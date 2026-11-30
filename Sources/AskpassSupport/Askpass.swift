@@ -103,11 +103,15 @@ public enum Askpass {
         /// run some other way) or empty.
         public var context: String?
         public var isRetry: Bool
+        /// 0.9.5: the session's agent answered, so the password is cached
+        /// for the rest of the run (AskpassAgent); the dialog says so.
+        public var reuse: Bool
 
-        public init(prompt: String, context: String?, isRetry: Bool) {
+        public init(prompt: String, context: String?, isRetry: Bool, reuse: Bool = false) {
             self.prompt = prompt
             self.context = context
             self.isRetry = isRetry
+            self.reuse = reuse
         }
     }
 
@@ -181,6 +185,8 @@ public enum AskpassText {
     public static var retryTitle: String { String(localized: "Wrong password, try again.") }
     /// Where the password goes.
     public static var promise: String { String(localized: "Goes only to sudo, never stored.") }
+    /// 0.9.5: the session cache (AskpassAgent), only when it will hold the password.
+    public static var reuse: String { String(localized: "Used for the rest of this run, then forgotten.") }
     /// The disclosure that shows the command.
     public static var details: String { String(localized: "Details") }
     public static var ok: String { String(localized: "OK") }
@@ -222,9 +228,10 @@ public enum AskpassText {
         return String(localized: "\(shown) and \(step.names.count - shownWhenMore) more")
     }
 
-    /// The text under the title: two short lines.
+    /// The text under the title: two short lines (0.9.5: three when the
+    /// password is kept for the rest of the run).
     public static func body(_ r: Askpass.Request) -> String {
-        purpose(r) + "\n" + promise
+        r.reuse ? purpose(r) + "\n" + reuse + "\n" + promise : purpose(r) + "\n" + promise
     }
 
     /// What Details shows: the command, as Tankard displays it; nil without one.

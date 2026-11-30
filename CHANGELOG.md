@@ -4,6 +4,11 @@ All notable changes to Tankard. The format follows [Keep a Changelog](https://ke
 and Tankard uses [semantic versioning](https://semver.org/). Each release's notes on GitHub
 are its section below (`Scripts/changelog-section.sh`).
 
+## [Unreleased]
+
+### Changed
+- **The password dialog asks once per run.** Upgrading several casks that need your administrator password asked once for each, and some casks asked two or three times for one upgrade (Hiddenbar did), because brew runs sudo several times for one package. Now the first time brew's sudo needs the password, the dialog asks and adds "Used for the rest of this run, then forgotten."; the rest of the run (Upgrade All, or an install, uninstall, reinstall or restore of several packages) uses it without asking again. The password is held only in memory by a small helper process for that run, never written to disk, a log, settings or the Keychain, and it is wiped when the run ends or when you click Stop Now. A wrong password is forgotten before the dialog asks again. Cancel works as before and keeps nothing. Formulae and Auto-update never ask.
+
 ## [0.9.4]
 
 ### Added

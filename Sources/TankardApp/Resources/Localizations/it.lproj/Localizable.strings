@@ -1313,6 +1313,7 @@
 "Upgrades the packages that don't change apps; the apps wait until next time" = "Aggiorna i pacchetti che non modificano app; le app aspettano la prossima volta";
 "Upgrading" = "Aggiornamento in corso";
 "Used by" = "Usato da";
+"Used for the rest of this run, then forgotten." = "Usata per il resto di questa esecuzione, poi dimenticata.";
 "User" = "Utente";
 "Uses disk space. Clean Up leaves these old versions alone while this is on." = "Occupa spazio su disco. Pulisci lascia stare queste vecchie versioni finché questa opzione è attiva.";
 "Usually harmless" = "Di solito innocuo";

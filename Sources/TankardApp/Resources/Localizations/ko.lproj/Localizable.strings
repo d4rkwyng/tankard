@@ -1313,6 +1313,7 @@
 "Upgrades the packages that don't change apps; the apps wait until next time" = "앱을 변경하지 않는 패키지를 업그레이드합니다. 앱은 다음에 업그레이드합니다";
 "Upgrading" = "업그레이드 중";
 "Used by" = "사용처";
+"Used for the rest of this run, then forgotten." = "이번 실행이 끝날 때까지 사용되고, 그 후 잊힙니다.";
 "User" = "사용자";
 "Uses disk space. Clean Up leaves these old versions alone while this is on." = "디스크 공간을 차지합니다. 이 설정이 켜져 있는 동안 정리는 이 이전 버전들을 건드리지 않습니다.";
 "Usually harmless" = "대개 무해함";

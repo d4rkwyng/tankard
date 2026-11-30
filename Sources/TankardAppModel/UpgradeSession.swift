@@ -343,6 +343,10 @@ public final class UpgradeSession: Identifiable {
     public private(set) var upgradedOverAnotherPackage: Set<UUID> = []
     /// The output of each upgrade step brew exited non-zero for.
     @ObservationIgnored private var failedStepOutput: [UUID: [String]] = [:]
+    /// 0.9.5: the run's password cache (UpgradeSession+Askpass.swift): its
+    /// agent starts with the first step that may ask and stops when the run
+    /// is over or on Stop Now. nil when no step uses the dialog.
+    let askpassSession: AskpassSession?
 
     init(packages: [Package], intelbrewMode: Bool, action: SessionAction = .upgrade, queue: CommandQueue,
          makeCommand: (Package) -> QueuedCommand, logURL: URL?,
@@ -355,6 +359,7 @@ public final class UpgradeSession: Identifiable {
          lockWait: BrewLockWait? = nil,
          upgradeCheck: (@Sendable ([Package]) async -> [String: InstalledNow]?)? = nil,
          passwordFocus: AskpassFocus? = nil,
+         askpassCache: AskpassCacheSetup = .live,
          onFinish: @escaping @MainActor (UpgradeSession) -> Void) {
         self.chainKey = chainKey
         self.upgradeCheck = upgradeCheck
@@ -368,8 +373,10 @@ public final class UpgradeSession: Identifiable {
         self.logURL = logURL
         self.logFile = logURL.map(LogFile.init)
         self.onFinish = onFinish
-        self.items = packages.map { p in
-            Item(id: UUID(), package: p, command: makeCommand(p), state: .waiting)
+        let (commands, askpassSession) = Self.attachAskpassSession(packages.map(makeCommand), setup: askpassCache)
+        self.askpassSession = askpassSession
+        self.items = zip(packages, commands).map { p, command in
+            Item(id: UUID(), package: p, command: command, state: .waiting)
         }
         for id in prefetchIDs { fetchStates[id] = .waiting }
 
@@ -425,9 +432,17 @@ public final class UpgradeSession: Identifiable {
             // A lock failure stops the run (CommandQueue skips
             // runWaitingForLock when lockWait is nil).
             let waitForLock = action == .replaceApp ? nil : lockWait
+            // 0.9.5: the cache's agent, started as the first step that may
+            // ask starts (on the queue's thread, before brew gets to sudo).
+            let agentHelper = askpassSession != nil && Self.usesAskpassAgent(item.command.environment)
+                ? item.command.environment[Askpass.askpassKey] : nil
+            let launcher = askpassCache.launcher
             queue.enqueue(item.command, id: itemID, precondition: precondition?(item.package),
                           launchCheck: launchCheck?(item.package),
                           skipCheck: skipCheck?(item.package), lockWait: waitForLock) { [queue] event in
+                if case .started = event, let agentHelper, let askpassSession {
+                    askpassSession.start(helper: agentHelper, launcher: launcher)
+                }
                 if !rest.isEmpty {
                     switch event {
                     case .finished(let code) where code != 0: queue.cancel(rest)
@@ -750,6 +765,9 @@ public final class UpgradeSession: Identifiable {
     /// Stops the running command too (its whole process group).
     public func stopNow() {
         stopRequested = true
+        // 0.9.5: the cached password goes now (Stop After Current keeps it
+        // until the run ends: the running step may still run sudo).
+        askpassSession?.stop()
         if current != nil { stoppingNow = true }
         // 0.9.4: one call for the downloads and the steps. In two calls the
         // queue could start a step between them, after the download's stop.
@@ -1074,6 +1092,8 @@ public final class UpgradeSession: Identifiable {
 
     private func finishIfDone() {
         if !isFinished && items.allSatisfy({ $0.state.isTerminal }) && fetchStates.values.allSatisfy(\.isTerminal) {
+            // 0.9.5: no step is left to run sudo: the cached password goes.
+            askpassSession?.stop()
             if startUpgradeCheck() { return }
             if startReplaceCheck() { return }
             isFinished = true

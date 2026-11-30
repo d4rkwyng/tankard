@@ -12,6 +12,8 @@
 //   has focus;
 // - the context text comes from HOMEBREW_TANKARD_ASKPASS_CONTEXT, cleaned
 //   to one short line; nothing from the environment is ever executed.
+// - 0.9.5: with `--agent` (Tankard only) it is the session's password
+//   cache instead (AskpassAgent); as SUDO_ASKPASS it asks that agent first.
 import AppKit
 import AskpassSupport
 import Darwin
@@ -90,19 +92,97 @@ func fail(_ message: String) -> Never {
     exit(1)
 }
 
-/// Writes the password and a newline to stdout, then overwrites the bytes.
+/// Writes the password and a newline to stdout. The caller wipes its bytes.
 /// (The NSSecureTextField's own string can't be wiped; this process exits
 /// right after.)
-func sendPassword(_ password: String) -> Bool {
-    var bytes = Array(password.utf8)
-    bytes.append(0x0A)
-    defer { _ = bytes.withUnsafeMutableBytes { memset_s($0.baseAddress, $0.count, 0, $0.count) } }
-    var written = 0
-    while written < bytes.count {
-        let n = bytes.withUnsafeBytes { write(STDOUT_FILENO, $0.baseAddress! + written, $0.count - written) }
-        if n > 0 { written += n } else if n < 0 && errno == EINTR { continue } else { return false }
+func sendPassword(_ bytes: UnsafeRawBufferPointer) -> Bool {
+    func writeAll(_ buf: UnsafeRawBufferPointer) -> Bool {
+        var written = 0
+        while written < buf.count {
+            let n = write(STDOUT_FILENO, buf.baseAddress! + written, buf.count - written)
+            if n > 0 { written += n } else if n < 0 && errno == EINTR { continue } else { return false }
+        }
+        return true
     }
-    return true
+    var newline: UInt8 = 0x0A
+    return writeAll(bytes) && withUnsafeBytes(of: &newline) { writeAll($0) }
+}
+
+// MARK: 0.9.5: agent mode (AskpassAgent), the session password cache
+
+/// The self-pipe a signal writes to, so the agent wipes and exits.
+enum AgentSignal {
+    nonisolated(unsafe) static var fd: Int32 = -1
+}
+
+/// The agent's check of a connecting peer: the kernel's facts about it for
+/// AskpassAgentGate (this bundle's tankard-askpass, run by /usr/bin/sudo,
+/// with the agent's Tankard and a ticketed, not cancelled brew above that
+/// sudo, and with a Team ID signed by it). The uid and the nonce are checked
+/// by AskpassAgentServer.
+func agentAllows(_ peer: AskpassAgentServer.Peer, ownPath: String, tankardPID: pid_t,
+                 ownTeam: String?, ticketDir: String?) -> Bool {
+    OffMain.assertOffMain("agentAllows")
+    guard let info = procInfo(peer.pid) else { return false }
+    let sudoPID = info.kp_eproc.e_ppid
+    let above = ancestors(above: sudoPID, limit: AskpassGate.maxAncestors)
+    let tickets = ticketDir.map { AskpassTicket.read(in: $0, pids: above.map(\.pid)) } ?? []
+    let matched = AskpassTicket.matching(tickets: tickets,
+                                         ancestors: above.map { (pid: $0.pid, start: AskpassTicket.processStart($0.pid)) })
+    let facts = AskpassAgentGate.PeerFacts(
+        peerPath: executablePath(peer.pid), parentPath: executablePath(sudoPID), ancestors: above,
+        peerTeam: ownTeam == nil ? nil : runningTeamID(peer.pid),
+        tankardTeam: ownTeam == nil ? nil : runningTeamID(tankardPID),
+        ticketMatched: matched != nil,
+        ticketCancelled: matched.map { t in ticketDir.map { AskpassTicket.isCancelled(t, in: $0) } ?? false } ?? false)
+    let decision = AskpassAgentGate.decide(facts, agentPath: ownPath, tankardPID: tankardPID, agentTeam: ownTeam)
+    // Still the same process under the same sudo.
+    return decision == .allow && procInfo(peer.pid)?.kp_eproc.e_ppid == sudoPID
+}
+
+/// `tankard-askpass --agent`: started only by Tankard (its parent must be
+/// this bundle's Tankard executable), never as SUDO_ASKPASS. Reads the
+/// socket path and nonce from stdin, serves until stdin ends (Tankard
+/// stopped the session, or died) or a signal comes, then wipes and exits.
+func runAgent() -> Never {
+    let tankardPID = getppid()
+    let ownPath = executablePath(getpid()) ?? ""
+    guard let expected = AskpassGate.expectedTankard(helperPath: ownPath), executablePath(tankardPID) == expected else {
+        fail("agent: refused: not started by this bundle's Tankard.")
+    }
+    guard isatty(STDIN_FILENO) == 0, let config = AskpassSession.readLaunchConfig(STDIN_FILENO) else {
+        fail("agent: refused: no session from Tankard.")
+    }
+    let (ownTeam, tankardOK): (String?, Bool) = OffMain.run {
+        let team = ownTeamID()
+        return (team, team == nil || runningTeamID(tankardPID) == team)
+    }
+    guard tankardOK else { fail("agent: refused: Tankard is not signed by this helper's team.") }
+    var signalPipe: [Int32] = [-1, -1]
+    guard pipe(&signalPipe) == 0 else { fail("agent: no pipe.") }
+    AgentSignal.fd = signalPipe[1]
+    for sig in [SIGTERM, SIGINT, SIGHUP, SIGQUIT] {
+        signal(sig) { _ in
+            var b: UInt8 = 1
+            _ = write(AgentSignal.fd, &b, 1)
+        }
+    }
+    signal(SIGPIPE, SIG_IGN)
+    let ticketDir = AskpassTicket.liveHome().map { AskpassTicket.directory(home: $0) }
+    guard let server = AskpassAgentServer(socketPath: config.socketPath, nonce: config.nonce, authorize: { peer in
+        agentAllows(peer, ownPath: ownPath, tankardPID: tankardPID, ownTeam: ownTeam, ticketDir: ticketDir)
+    }) else { fail("agent: couldn't listen.") }
+    // Off the main thread: the peer checks read signatures (OffMain).
+    let stopFDs = [STDIN_FILENO, signalPipe[0]]
+    _ = OffMain.run {
+        server.serve(stopFDs: stopFDs)
+        return true
+    }
+    exit(0)
+}
+
+if CommandLine.arguments.count == 2, CommandLine.arguments[1] == AskpassAgent.agentFlag {
+    runAgent()
 }
 
 // 0.8.8 (security review #1): the TANKARD_ASKPASS_* debug hooks only in a
@@ -146,17 +226,37 @@ if let matchedTicket, let ticketDir, AskpassTicket.isCancelled(matchedTicket, in
     fail("the password dialog was already cancelled for this step.")
 }
 
-let request = Askpass.request(arguments: CommandLine.arguments, environment: env, parentAge: parentAge(ppid))
+var request = Askpass.request(arguments: CommandLine.arguments, environment: env, parentAge: parentAge(ppid))
+// 0.9.5: the session's password cache (AskpassAgent), when Tankard set one up.
+let agent = AskpassAgentClient(environment: env)
 
 if env[Askpass.describeKey] == "1" {
     // Text only, to stderr: nothing on stdout, so sudo could never take it
-    // for a password.
+    // for a password. Never asks the agent (no password is read here); the
+    // reuse line shows when a session is configured.
+    request.reuse = agent != nil
     FileHandle.standardError.write(Data(AskpassText.describe(request).utf8))
     exit(1)
 }
 let snapshotPath = env[Askpass.snapshotKey].flatMap { $0.isEmpty ? nil : $0 }
 if snapshotPath == nil && isatty(STDOUT_FILENO) == 1 {
     fail("this is sudo's password helper (SUDO_ASKPASS); its output is a password, so it won't write to a terminal.")
+}
+
+// 0.9.5: a retry invalidates the cache first (never the same wrong password
+// again); otherwise a cached password goes to sudo with no window. With no
+// agent to reach, the dialog asks as before and doesn't promise reuse.
+if snapshotPath == nil {
+    switch AskpassCachePlan.begin(isRetry: request.isRetry, client: agent) {
+    case .send(let secret):
+        let ok = secret.withBytes { sendPassword($0) }
+        secret.wipe()
+        exit(ok ? 0 : 1)
+    case .prompt(let reuse):
+        request.reuse = reuse
+    }
+} else {
+    request.reuse = agent != nil
 }
 
 let app = NSApplication.shared
@@ -377,6 +477,11 @@ if snapshotPath == nil, response != .OK, let matchedTicket, let ticketDir {
     AskpassTicket.markCancelled(matchedTicket, in: ticketDir)
 }
 guard snapshotPath == nil, response == .OK else { exit(1) }
-let ok = sendPassword(field.stringValue)
+var password = Array(field.stringValue.utf8)
 field.stringValue = ""
+// 0.9.5: cached for the rest of the run only when the dialog said so (and
+// never after Cancel, which exited above). A failed PUT changes nothing.
+_ = password.withUnsafeBytes { AskpassCachePlan.remember($0, reuse: request.reuse, client: agent) }
+let ok = password.withUnsafeBytes { sendPassword($0) }
+_ = password.withUnsafeMutableBytes { memset_s($0.baseAddress, $0.count, 0, $0.count) }
 exit(ok ? 0 : 1)

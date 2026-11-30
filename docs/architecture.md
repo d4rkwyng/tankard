@@ -669,8 +669,8 @@ password from its stdout; a non-zero exit makes sudo fail with "no password was 
   `NSPanel` laid out like a modern alert (0.8.4: centered icon, title and text; NSAlert
   left-aligns everything once it has an accessory view), run with `runModal(for:)`, with an
   `NSSecureTextField` (no echo, no copy, secure keyboard entry while
-  focused). OK writes the password plus a newline to stdout once and wipes that byte
-  buffer; Cancel, a 5-minute timeout, or the calling sudo going away exit 1. Stop Now's
+  focused). OK writes the password plus a newline to stdout once (0.9.5: after handing it
+  to the session cache, *Session cache*) and wipes that byte buffer; Cancel, a 5-minute timeout, or the calling sudo going away exit 1. Stop Now's
   signals to brew's process group (SIGINT, then SIGTERM) reach sudo and the helper too (brew starts sudo without
   a new process group: `pgroup: sudo? ? nil : true` in system_command.rb; sudo itself
   ignores SIGTERM while it waits for a password, the helper doesn't). It
@@ -730,9 +730,43 @@ password from its stdout; a non-zero exit makes sudo fail with "no password was 
 - *Auto-update.* Safe mode skips `required` casks (`AutoUpdateSkip.needsPassword`) and every
   automatic command gets `HOMEBREW_NO_SUDO=1` and no `SUDO_ASKPASS`, even one from
   brew.env: brew then refuses sudo ("…requires sudo, but HOMEBREW_NO_SUDO is set").
-- *Timestamp.* Before its first sudo, brew runs `sudo --reset-timestamp`
-  (`utils/sudo.sh`), so every brew command asks once; later sudo calls from the same brew
-  process reuse sudo's ppid-keyed timestamp (no tty), so they don't ask again.
+- *Session cache (0.9.5, `AskpassAgent.swift`).* sudo's own timestamp doesn't spare the
+  dialog: brew runs `sudo --reset-timestamp` (`utils/sudo.sh`) before its first sudo, one
+  brew command can run several sudos (launchctl, pkgutil, the pkg installer; hiddenbar
+  asked three times), and every package of a run is its own brew command. So the run
+  keeps the password instead, never in Tankard's own process:
+  - `UpgradeSession` (so install, uninstall, reinstall and restore runs too) allocates,
+    once, when a step's environment has `SUDO_ASKPASS` and no `HOMEBREW_NO_SUDO`, a 0700
+    directory under the user's private temporary folder (`confstr
+    _CS_DARWIN_USER_TEMP_DIR`) and a random 32-byte nonce, and merges
+    `HOMEBREW_TANKARD_ASKPASS_SOCKET` and `HOMEBREW_TANKARD_ASKPASS_NONCE` into those
+    steps' environments (bin/brew keeps `HOMEBREW_*`). Formula steps and automatic
+    updates never get a session.
+  - When the first such step starts, Tankard spawns `tankard-askpass --agent` (only the
+    helper of its own bundle) as its child, with the socket path and nonce on its stdin
+    (never argv or the environment) and nothing else inherited. The agent refuses unless
+    its parent is this bundle's Tankard (with a Team ID: validly signed by it), listens on
+    a 0600 UNIX socket in that directory, and holds at most one password in memory
+    (`SecretBytes`, wiped with memset_s). It wipes it and exits when its stdin reaches
+    end-of-file (Tankard ends the session, or dies) or on SIGTERM/SIGINT/SIGHUP.
+  - Each connection is one request, `GET`, `PUT` or `INVALIDATE`, with the nonce. The
+    agent answers only a peer with the same uid (`getpeereid`) whose pid
+    (`LOCAL_PEERPID`) runs exactly the agent's own executable, whose parent is
+    `/usr/bin/sudo`, with the agent's Tankard and a ticketed brew (not cancelled) above
+    that sudo, and with a Team ID, signed by it: `AskpassGate.decide` over the peer's
+    kernel facts. Code of the same user that only opens the socket, or knows the nonce
+    (it is in brew's environment), gets nothing.
+  - The helper as `SUDO_ASKPASS`, after its gate and the cancel mark: on a retry
+    (*Retry wording*) it sends `INVALIDATE` first, so sudo is never fed the same wrong
+    password again; otherwise `GET`, and a cached password goes to stdout with no
+    window. With none it shows the dialog, which adds "Used for the rest of this run,
+    then forgotten." only when the agent answered; after OK it sends `PUT`, then writes
+    to stdout. Cancel stores nothing. An agent that is gone or doesn't answer within
+    3 s means the dialog asks as before, without the reuse line; the sudo never fails
+    for want of the cache.
+  - The session ends (agent's stdin closed, SIGTERM, socket and directory removed) when
+    every step is over, on Stop Now, and when the session is freed. Stop After Current
+    keeps it: the running step may still run sudo.
 - *Failure.* `SudoOutcome.classify`: "no password was provided" is a cancel, "N incorrect
   password attempts" a wrong password; both keep the Terminal command in the sheet.
 - *Signing.* `bundle-app.sh` builds and copies the helper (lipo for universal);
