@@ -44,6 +44,16 @@ struct AppSelfUpdatedTests {
         #expect(p.installedVersionDisplay == "1.99.56.0")
     }
 
+    /// Same short version, newer build: the receipt "4.2,420" contains
+    /// "4.2", but the app is not the recorded one.
+    @Test func installedShowsTheAppWhenOnlyTheBuildMovedOn() throws {
+        var p = try brave(short: "4.2", build: "421")
+        p.installedVersion = "4.2,420"
+        #expect(p.installedVersionDisplay == "4.2,421 (Homebrew record: 4.2,420)")
+        p.bundleVersion = "420"
+        #expect(p.installedVersionDisplay == "4.2,420")
+    }
+
     @Test func aRunWhereTheAppHadUpdatedItselfIsNotAnUpgrade() async throws {
         let s = session([try brave()]) { _ in Self.notNewer }
         #expect(await waitUntil { s.isFinished })

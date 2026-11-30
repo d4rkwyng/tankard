@@ -135,8 +135,8 @@ public enum CaskBundleVersion {
     /// Whether the app bundle is clearly older than cask version `cask`:
     /// the short version against the part before the first comma, the build
     /// against the part after it. False when either says the app is current
-    /// or newer, when the versions can't be compared, and when brew gave
-    /// none.
+    /// or newer, when the versions can't be compared, when brew gave none,
+    /// and when only the build can be compared.
     public static func isOlder(short: String?, build: String?, than cask: String) -> Bool {
         let parts = cask.split(separator: ",", omittingEmptySubsequences: false).map(String.init)
         let primary = parts.first ?? cask
@@ -153,7 +153,10 @@ public enum CaskBundleVersion {
             if let a, let b, a.count == b.count, a.count > 1 { byBuild = compare(build, secondary) }
         }
         if let byShort { return byShort == -1 && (byBuild ?? -1) == -1 }
-        return byBuild == -1
+        // No comparable short version: a build against the part after the
+        // comma is no evidence, since that part may be a download id that
+        // only happens to look like a build.
+        return false
     }
 
     /// -1, 0 or 1 for two dotted numbers ("1.100.59"). nil when either is
@@ -167,7 +170,7 @@ public enum CaskBundleVersion {
         return c
     }
 
-    private static func components(_ s: String) -> [String]? {
+    fileprivate static func components(_ s: String) -> [String]? {
         let parts = s.split(separator: ".", omittingEmptySubsequences: false).map(String.init)
         let numeric = parts.allSatisfy { !$0.isEmpty && $0.allSatisfy { $0.isASCII && $0.isNumber } }
         return numeric ? parts : nil
@@ -176,15 +179,28 @@ public enum CaskBundleVersion {
 
 public extension Package {
     /// A self-updating cask's app version, when it is clearly not the one
-    /// in Homebrew's receipt (`installedVersion`). nil when the app and the
-    /// receipt agree, when they can't be compared, when brew gave no short
-    /// version, and for every other package.
+    /// in Homebrew's receipt (`installedVersion`): the short version when it
+    /// differs from the receipt's part before the first comma, or the short
+    /// version and build ("4.2,421") when only the build differs from the
+    /// part after it. Parts are compared exactly, never by substring. nil
+    /// when the app and the receipt agree, when they can't be compared,
+    /// when brew gave no short version, and for every other package.
     var appVersionBeyondReceipt: String? {
         guard kind == .cask, autoUpdates == true, let short = bundleShortVersion else { return nil }
         let parts = installedVersion.split(separator: ",", omittingEmptySubsequences: false).map(String.init)
-        let recorded = [installedVersion] + parts.prefix(2)
-        if recorded.contains(short) || bundleVersion.map({ recorded.contains($0) }) == true { return nil }
-        guard let primary = parts.first, let c = CaskBundleVersion.compare(short, primary), c != 0 else { return nil }
-        return short
+        let primary = parts.first ?? installedVersion
+        let secondary = parts.count > 1 ? parts[1] : nil
+        // A build-numbered cask ("4180") records the build, not the short version.
+        if secondary == nil, bundleVersion == installedVersion { return nil }
+        if short != primary {
+            guard let c = CaskBundleVersion.compare(short, primary) else { return nil }
+            if c != 0 { return short }
+        }
+        // The short version agrees; tell whether the build moved on. Only a
+        // build of the same dotted shape as the recorded one is compared.
+        guard let secondary, let build = bundleVersion, build != secondary,
+              let a = CaskBundleVersion.components(build), let b = CaskBundleVersion.components(secondary),
+              a.count == b.count else { return nil }
+        return "\(short),\(build)"
     }
 }

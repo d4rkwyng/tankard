@@ -64,7 +64,7 @@ struct AppSelfUpdatedCoreTests {
     }
 
     @Test(arguments: [
-        ("1.99.56.0", "199.56"), ("1.99.56.0", nil), ("1.99.56", "199.56"), (nil, "199.56"),
+        ("1.99.56.0", "199.56"), ("1.99.56.0", nil), ("1.99.56", "199.56"),
     ] as [(String?, String?)])
     func anOlderAppIsRecovered(short: String?, build: String?) throws {
         var p = try brave()
@@ -82,6 +82,9 @@ struct AppSelfUpdatedCoreTests {
         ("1.100", nil),
         // A build alone says nothing about the part before the comma.
         (nil, "5956"),
+        // Even one shaped like the part after the comma: that part may be a
+        // download id.
+        (nil, "199.56"),
         // The two disagree.
         ("1.99.56.0", "201.1"),
     ] as [(String?, String?)])
@@ -111,6 +114,9 @@ struct AppSelfUpdatedCoreTests {
         #expect(!CaskBundleVersion.isOlder(short: "3.2", build: nil, than: "20261101"))
         // Same short version: the part after the comma may be a download id.
         #expect(!CaskBundleVersion.isOlder(short: "4.2", build: "420", than: "4.2,12345"))
+        // No short version: a build against the part after the comma is
+        // incomparable, though the two have the same dotted shape.
+        #expect(!CaskBundleVersion.isOlder(short: nil, build: "199.56", than: "4.3,200.59"))
     }
 
     @Test func appVersionBeyondTheReceipt() throws {
@@ -127,6 +133,28 @@ struct AppSelfUpdatedCoreTests {
         #expect(p.appVersionBeyondReceipt == nil)
         p = try brave()
         p.autoUpdates = nil
+        #expect(p.appVersionBeyondReceipt == nil)
+    }
+
+    /// The app kept its short version but its build moved on: "4.2,420"
+    /// contains "4.2", yet the app is not the recorded one.
+    @Test func onlyTheBuildMovedOnShowsTheApp() throws {
+        var p = try brave()
+        p.installedVersion = "4.2,420"
+        p.bundleShortVersion = "4.2"
+        p.bundleVersion = "421"
+        #expect(p.appVersionBeyondReceipt == "4.2,421")
+        p.bundleVersion = "420" // both parts agree: the receipt alone
+        #expect(p.appVersionBeyondReceipt == nil)
+        p.bundleVersion = nil
+        #expect(p.appVersionBeyondReceipt == nil)
+        p.bundleShortVersion = "4.3"
+        p.bundleVersion = "430"
+        #expect(p.appVersionBeyondReceipt == "4.3")
+        // A build-numbered cask records the build.
+        p.installedVersion = "4180"
+        p.bundleShortVersion = "4.18"
+        p.bundleVersion = "4180"
         #expect(p.appVersionBeyondReceipt == nil)
     }
 
