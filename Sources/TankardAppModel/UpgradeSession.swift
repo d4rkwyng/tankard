@@ -453,11 +453,16 @@ public final class UpgradeSession: Identifiable {
     /// Finished with nothing wrong: no failed step, nothing left installed,
     /// and no replace that brew reported an error for after the app was replaced.
     public var hasProblems: Bool { !failedItems.isEmpty || !stillInstalled.isEmpty || !replacedDespiteError.isEmpty }
-    public var succeededCount: Int { items.filter { $0.state == .done && !doneElsewhere.contains($0.id) }.count }
+    public var succeededCount: Int { items.filter { $0.state == .done && !unchanged.contains($0.id) }.count }
     /// 0.8.6 (M3): steps brew found already done ("already installed",
     /// exit 0): another Homebrew command, often in Terminal while Tankard
     /// waited for brew's lock, did the work. Not counted as Tankard's.
     public private(set) var doneElsewhere: Set<UUID> = []
+    /// Steps brew did nothing for because the app had already updated
+    /// itself ("no newer app version was detected", exit 0). Not an upgrade.
+    public private(set) var appUpdatedItself: Set<UUID> = []
+    /// Steps that ended done with nothing changed by this run.
+    private var unchanged: Set<UUID> { doneElsewhere.union(appUpdatedItself) }
     /// 0.8.8 (VM retest): steps brew found "already installed" because an
     /// earlier step of this same run upgraded them (as a dependency or a
     /// dependent of what it upgraded); the value is that step's package.
@@ -559,7 +564,11 @@ public final class UpgradeSession: Identifiable {
             // 0.8.10: the app is the cask's version; brew's exit is a warning.
             if !replacedDespiteError.isEmpty { return String(localized: "\(verb) finished with a warning") }
             if !stillInstalled.isEmpty { return String(localized: "Uninstall incomplete") }
-            if !doneElsewhere.isEmpty, succeededCount == 0 { return String(localized: "Already up to date (done elsewhere)") }
+            if !unchanged.isEmpty, succeededCount == 0 {
+                if appUpdatedItself.isEmpty { return String(localized: "Already up to date (done elsewhere)") }
+                if doneElsewhere.isEmpty { return String(localized: "Already up to date (app updated itself)") }
+                return String(localized: "Already up to date")
+            }
             return String(localized: "\(verb) complete")
         }
         if action == .cleanup { return String(localized: "Cleaning up") }
@@ -605,10 +614,10 @@ public final class UpgradeSession: Identifiable {
         // the plan: a failed download said "1 build from source" although
         // nothing was built. Nothing done: why, when brew's output says.
         // 0.8.6 (M3): steps brew found already done aren't Tankard's work.
-        var packages = items.filter { !doneElsewhere.contains($0.id) }.map(\.package)
-        let already = items.filter { doneElsewhere.contains($0.id) }.count
+        var packages = items.filter { !unchanged.contains($0.id) }.map(\.package)
+        let already = unchanged.count
         if isFinished && !failedItems.isEmpty {
-            packages = items.filter { $0.state == .done && !doneElsewhere.contains($0.id) }.map(\.package)
+            packages = items.filter { $0.state == .done && !unchanged.contains($0.id) }.map(\.package)
             if packages.isEmpty {
                 if passwordCancelledOnly { return String(localized: "The password dialog was cancelled, so brew didn't run the step that needed it.") }
                 return failureKinds.last?.title ?? String(localized: "The log below shows what brew printed")
@@ -697,7 +706,7 @@ public final class UpgradeSession: Identifiable {
                     String(localized: "\(n) \(stillInstalled[n, default: []].joined(separator: ", ")) still installed")
                 }.joined(separator: ", "))
             }
-            if !doneElsewhere.isEmpty { parts.append(String(localized: "\(doneElsewhere.count) already up to date")) }
+            if !unchanged.isEmpty { parts.append(String(localized: "\(unchanged.count) already up to date")) }
             if !failedItems.isEmpty { parts.append(String(localized: "\(failedItems.count) failed")) }
             let skipped = items.filter { $0.state == .cancelled }.count
             if skipped > 0 { parts.append(String(localized: "\(skipped) stopped")) }
@@ -845,6 +854,10 @@ public final class UpgradeSession: Identifiable {
                     doneElsewhere.insert(items[i].id)
                     note("Already up to date: brew says \(name) is already installed, so another Homebrew command (in Terminal, perhaps) did it. Tankard changed nothing.")
                 }
+            }
+            if code == 0, !refused, action == .upgrade || action == .install, BrewRefusal.appUpdatedItself(commandLines) {
+                appUpdatedItself.insert(items[i].id)
+                note("Already up to date: brew did not upgrade \(items[i].package.name) because the app already updated itself. Tankard changed nothing.")
             }
             if action == .upgrade || action == .install {
                 for n in BrewRefusal.upgradedNames(commandLines) where upgradedThisRun[n] == nil {

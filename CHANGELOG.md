@@ -4,6 +4,13 @@ All notable changes to Tankard. The format follows [Keep a Changelog](https://ke
 and Tankard uses [semantic versioning](https://semver.org/). Each release's notes on GitHub
 are its section below (`Scripts/changelog-section.sh`).
 
+## [Unreleased]
+
+### Fixed
+- **An app that updated itself no longer stays in Upgrades.** A cask whose app had already updated itself (Brave, Shottr) could stay listed after Upgrade All, although `brew upgrade` had nothing to do. Tankard compared Homebrew's record of the version it installed, which the app's own updater doesn't change, with the tap's version. It now also reads the app's own version from `brew info`, and adds such an upgrade only when the app itself is clearly older. When Homebrew gives no app version, or one that can't be compared, Tankard goes by Homebrew's own answer.
+- **The Installed version shows what the app is now.** When a self-updating app has moved on from Homebrew's record, the list and the detail pane show both, for example "1.100.59 (Homebrew record: 1.99.56.0)".
+- **An upgrade brew didn't do no longer says "Upgrade complete".** When brew prints "Not upgrading …, no newer app version was detected" and exits successfully, the sheet says "Already up to date (app updated itself)", doesn't count the package as upgraded, and History records no change.
+
 ## [0.9.4]
 
 ### Added

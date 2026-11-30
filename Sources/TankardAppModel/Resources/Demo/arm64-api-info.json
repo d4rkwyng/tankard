@@ -493,6 +493,8 @@
       "version": "1.104.7",
       "installed": "1.104.5",
       "installed_time": 1794196439,
+      "bundle_short_version": "1.104.5",
+      "bundle_version": "1.104.5",
       "outdated": false,
       "auto_updates": true,
       "pinned": false,

@@ -233,7 +233,10 @@ public struct BrewClient: Sendable {
     /// environment), then `brew info` and the git probes concurrently.
     /// Upgrade-available is brew's own `outdated` flag from `brew info`
     /// (identical to `brew outdated --json=v2` on real data, one brew launch
-    /// cheaper); Tankard never decides "outdated" by comparing versions.
+    /// cheaper); this read never decides "outdated" by comparing versions.
+    /// The one exception is applied later, by the app:
+    /// `SelfUpdatingCasks.recoverFromInfoVersions` also marks a
+    /// self-updating cask whose app bundle is older than the tap's version.
     ///
     /// 0.8: `detection`, when the caller already has it (the app detects
     /// first so it can start `brew info --sizes` beside this read).
