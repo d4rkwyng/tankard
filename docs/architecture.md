@@ -738,25 +738,70 @@ password from its stdout; a non-zero exit makes sudo fail with "no password was 
   - `UpgradeSession` (so install, uninstall, reinstall and restore runs too) allocates,
     once, when a step's environment has `SUDO_ASKPASS` and no `HOMEBREW_NO_SUDO`, a 0700
     directory under the user's private temporary folder (`confstr
-    _CS_DARWIN_USER_TEMP_DIR`) and a random 32-byte nonce, and merges
-    `HOMEBREW_TANKARD_ASKPASS_SOCKET` and `HOMEBREW_TANKARD_ASKPASS_NONCE` into those
-    steps' environments (bin/brew keeps `HOMEBREW_*`). Formula steps and automatic
-    updates never get a session.
+    _CS_DARWIN_USER_TEMP_DIR`) and a random 32-byte capability, which it writes to a 0600
+    file (`capability`) in that directory. It merges only
+    `HOMEBREW_TANKARD_ASKPASS_SOCKET` (the socket's path, a locator) into those steps'
+    environments (bin/brew keeps `HOMEBREW_*`). Formula steps and automatic updates never
+    get a session.
   - When the first such step starts, Tankard spawns `tankard-askpass --agent` (only the
-    helper of its own bundle) as its child, with the socket path and nonce on its stdin
-    (never argv or the environment) and nothing else inherited. The agent refuses unless
+    helper of its own bundle) as its child, with the socket path and the capability on its
+    stdin (never argv or the environment) and nothing else inherited. The agent refuses unless
     its parent is this bundle's Tankard (with a Team ID: validly signed by it), listens on
     a 0600 UNIX socket in that directory, and holds at most one password in memory
     (`SecretBytes`, wiped with memset_s). It wipes it and exits when its stdin reaches
     end-of-file (Tankard ends the session, or dies) or on SIGTERM/SIGINT/SIGHUP.
     Tankard waits up to three seconds for the listener's readiness byte before starting brew.
-  - Each connection is one request, `GET`, `PUT` or `INVALIDATE`, with the nonce. The
-    agent checks the kernel's UID and audit token, the helper's executable and start
-    time, and the sudo parent's start time. It applies `AskpassGate` with the agent's
-    Tankard and an active brew ticket above that sudo, and rechecks both process
-    identities before serving the request. The helper checks the server's kernel identity,
-    executable and Tankard parent on each connection. It waits for `READY` and rechecks
-    the server identity before sending a `PUT` body.
+  - *What grants access: the capability, proved on each connection.* Process identity
+    does not: the kernel answers "who is the peer" (`LOCAL_PEERPID`, `LOCAL_PEERTOKEN`)
+    by looking up the process that has the peer's pid now, so if the peer exits with its
+    end still open and the pid is reused before the first look, every later check agrees
+    on the wrong process. Each connection is one request. The agent sends a fresh
+    32-byte challenge (`HELLO`); the helper answers `GET`, `PUT` or `INVALIDATE` with a
+    challenge of its own and HMAC-SHA256, keyed by the capability, over the protocol
+    name, both challenges, its role, the verb and the byte count. The agent compares in
+    constant time and answers `DENIED` to anything else, before any process check or
+    ticket read. Every answer (`HIT`, `EMPTY`, `RETRY`, `READY`, `OK`) carries the
+    agent's HMAC over the same challenges, the verb and the status, and the helper sends
+    or accepts nothing without it. So a peer that only looks like the helper gets no
+    `HIT`, and a listener that only looks like the agent gets no `PUT` and can't pose as
+    an empty or filled cache or acknowledge a wipe. A proof is good for one connection
+    and one verb. The password bytes cross the socket XORed with an HMAC-SHA256 counter
+    key stream under the capability and both challenges, followed by an HMAC tag that is
+    checked first, so a process that sits between the two and passes their proofs along
+    sees only sealed bytes (and their length). CommonCrypto's `CCHmac`; `AskpassProof`.
+  - *Why the capability is in a file.* What reaches the helper is decided by sudo
+    (macOS ships 1.9.17p2). `sudo_askpass()` in `src/tgetpass.c` runs it, in a forked
+    child whose stdout is the password pipe, with `closefrom(STDERR_FILENO + 1)` and then
+    `execl(askpass, askpass, prompt, (char *)NULL)`. So no descriptor above stderr
+    survives (nothing can be handed down as an inherited descriptor), argv is the
+    helper's path and sudo's prompt, and the environment is sudo's own, which is brew's
+    (`sudo -A -E`): a secret placed there to reach the helper is as readable in brew and
+    everything brew runs (`KERN_PROCARGS2`, `sudo -E` children) as in the helper. No
+    channel reaches the helper and nothing else. The next best is a file only this user
+    can read, which Tankard alone creates (exclusively, 0600, in the 0700 session
+    directory) and removes with the session. The helper finds it next to the socket
+    named in its environment and reads it as it reads tickets (below). The agent's copy
+    never touches a file: it comes on its stdin.
+  - *Residual risk.* A process of the same user that can read that 0600 file can prove
+    possession too, and one that controls the helper's environment can point it at a
+    directory and capability of its own. The process checks below still stand in its
+    way, but they are not a boundary against it (see the pid reuse above). Malware of
+    the same user with debugger rights can read the agent's memory outright and is out
+    of scope.
+  - *Process checks, defense in depth.* They can refuse a peer that has proved the
+    capability; they never admit one. The agent checks the kernel's UID and audit token,
+    the helper's executable and start time, and the sudo parent's start time, applies
+    `AskpassGate` with the agent's Tankard and an active, not cancelled brew ticket above
+    that sudo, and rechecks both process identities before serving the request. The
+    helper checks the listener's kernel identity, executable and Tankard parent before it
+    sends anything, and again before a `PUT` body.
+  - *Ticket and capability files never block.* The agent reads tickets and cancel marks
+    on its one serving thread while it holds the password. `AskpassTicket.readPrivateFile`
+    opens with `O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC` and checks the opened
+    descriptor with `fstat` (a regular file of this user's, mode 0600, one link, under
+    256 bytes) before a read bounded by that size. A path swapped for a FIFO after any
+    earlier look opens at once and is refused, instead of waiting for a writer while
+    Stop Now goes unseen. Socket I/O keeps its deadline and the stop-descriptor checks.
   - After its gate and the cancel mark, the helper sends `GET`. A hit goes to sudo
     without a dialog. If that sudo already received a password, the agent wipes the
     cache and replies `RETRY`. An explicit retry requires an acknowledged `INVALIDATE`

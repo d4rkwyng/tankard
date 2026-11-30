@@ -1,3 +1,4 @@
+import CommonCrypto
 import Darwin
 import Darwin.bsm.libbsm
 import Foundation
@@ -18,26 +19,40 @@ import Foundation
 ///   which is also what happens when Tankard dies. Tankard itself never
 ///   holds the password.
 /// - It listens on a UNIX socket (0600) in a fresh directory (0700) under
-///   the user's private temporary folder. The socket path and a random
-///   nonce reach the helper in `HOMEBREW_TANKARD_ASKPASS_SOCKET` and
-///   `HOMEBREW_TANKARD_ASKPASS_NONCE` (bin/brew keeps `HOMEBREW_*`; sudo
-///   hands its environment to the helper). They reach the agent on its
-///   stdin, never on its argv.
-/// - The agent answers only a peer with this user's uid that presents the
-///   nonce and that is, by the kernel's account, this bundle's
+///   the user's private temporary folder. Only the socket path reaches the
+///   helper in the environment (`HOMEBREW_TANKARD_ASKPASS_SOCKET`; bin/brew
+///   keeps `HOMEBREW_*`, and sudo hands its environment to the helper). It
+///   is a locator, not a secret: brew and everything under it can read it.
+/// - What grants access is the session capability: 32 random bytes Tankard
+///   mints per run. The agent gets it on its stdin (never argv, never an
+///   environment). The helper reads it from a 0600 file Tankard creates in
+///   that 0700 directory (`AskpassSession.readCapability`). It is never in
+///   brew's environment: sudo runs the helper with every descriptor above
+///   stderr closed, argv of only the prompt, and its own environment, which
+///   brew holds too, so no channel reaches the helper and nothing else.
+/// - On every connection the two sides prove to each other that they hold
+///   the capability (HMAC-SHA256 over fresh challenges from both), and the
+///   password bytes cross the socket sealed with a key only its holders can
+///   derive (`AskpassProof`). Without that proof the agent answers DENIED
+///   and the helper sends nothing, whatever the kernel says about the
+///   process at the other end.
+/// - The process checks stay as a second lock that can only refuse: a peer
+///   with this user's uid that is, by the kernel's account, this bundle's
 ///   tankard-askpass run by /usr/bin/sudo for a ticketed brew of this
-///   Tankard (the same AskpassGate the helper applies to itself). Code of
-///   the same user that only opens the socket gets nothing.
+///   Tankard (the same AskpassGate the helper applies to itself). They
+///   never grant: a pid can be reused before it is first looked at.
 /// - Never in an environment variable, a file, a log, defaults, argv or the
-///   Keychain: the password. Only on the socket, between the helper and the
-///   agent, and on the pipe to sudo.
+///   Keychain: the password. Only on the socket (sealed), between the
+///   helper and the agent, and on the pipe to sudo.
 public enum AskpassAgent {
     public static let socketKey = "HOMEBREW_TANKARD_ASKPASS_SOCKET"
-    public static let nonceKey = "HOMEBREW_TANKARD_ASKPASS_NONCE"
     /// The helper's argv[1] in agent mode (used only by Tankard).
     public static let agentFlag = "--agent"
     public static let socketName = "agent.sock"
-    /// Random bytes in the nonce (hex on the wire: twice as many characters).
+    /// The capability's file, next to the socket (0600, written by Tankard).
+    public static let capabilityName = "capability"
+    /// Random bytes in the capability and in each challenge (hex on the
+    /// wire and in the file: twice as many characters).
     public static let nonceBytes = 32
     public static let maxPassword = 1024
     /// sockaddr_un.sun_path holds 104 bytes with the terminating NUL.
@@ -50,21 +65,37 @@ public enum AskpassAgent {
 
     // MARK: the wire (one request per connection)
     //
-    //   GET <nonce>\n              → HIT <n>\n<n bytes> | EMPTY\n | RETRY\n
-    //   PUT <nonce> <n>\n          → READY\n, then <n bytes> → OK\n
-    //   INVALIDATE <nonce>\n       → OK\n
-    //   anything else, a wrong nonce or a refused peer → DENIED\n
+    //   agent, on accept:              HELLO <sc>\n
+    //   GET <cc> <proof>\n            → HIT <proof> <n>\n<n sealed bytes><tag> | EMPTY <proof>\n | RETRY <proof>\n
+    //   PUT <cc> <proof> <n>\n        → READY <proof>\n, then <n sealed bytes><tag> → OK <proof>\n
+    //   INVALIDATE <cc> <proof>\n     → OK <proof>\n
+    //   anything else, a wrong proof or a refused peer → DENIED\n
+    //
+    // <sc> and <cc> are the agent's and the helper's fresh challenges, and
+    // every <proof> and <tag> is an HMAC under the session capability that
+    // covers both (AskpassProof), so nothing replays on another connection.
 
-    /// Lowercase hex, `nonceBytes` random bytes.
+    /// Lowercase hex, `nonceBytes` random bytes: a challenge, or the capability.
     public static func makeNonce() -> String {
         var bytes = [UInt8](repeating: 0, count: nonceBytes)
         arc4random_buf(&bytes, bytes.count)
         defer { _ = bytes.withUnsafeMutableBytes { memset_s($0.baseAddress, $0.count, 0, $0.count) } }
-        return bytes.map { String(format: "%02x", $0) }.joined()
+        return hex(bytes)
     }
 
     static func validNonce(_ s: String) -> Bool {
         s.utf8.count == nonceBytes * 2 && s.utf8.allSatisfy { (0x30...0x39).contains($0) || (0x61...0x66).contains($0) }
+    }
+
+    static func hex(_ bytes: [UInt8]) -> String {
+        bytes.map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// The bytes of a `validNonce` string (the capability as an HMAC key).
+    static func bytes(fromHex s: String) -> [UInt8]? {
+        guard validNonce(s) else { return nil }
+        let digits = s.utf8.map { $0 <= 0x39 ? $0 - 0x30 : $0 - 0x61 + 10 }
+        return stride(from: 0, to: digits.count, by: 2).map { digits[$0] << 4 | digits[$0 + 1] }
     }
 
     static func validSocketPath(_ s: String) -> Bool {
@@ -149,6 +180,61 @@ public enum AskpassAgent {
     }
 }
 
+/// What one connection proves and seals with the session capability.
+///
+/// `transcript` names the protocol and both fresh challenges, so every value
+/// here belongs to one connection. All of it is HMAC-SHA256 (CommonCrypto)
+/// keyed by the capability's 32 bytes:
+/// - `proof`: "I hold the capability, and this is my request (or answer)".
+///   The role, the verb, the status and the byte count are in the message,
+///   so a proof made for one of them is not a proof of another.
+/// - `crypt`: the password XORed with HMAC in counter mode. A process that
+///   sits between the helper and the agent and passes their proofs along
+///   sees only this, and can't derive the key stream without the capability.
+/// - `tag`: HMAC over the sealed bytes, checked before they are unsealed.
+enum AskpassProof {
+    static let version = "tankard-askpass-agent 2"
+    static let macBytes = Int(CC_SHA256_DIGEST_LENGTH)
+
+    static func hmac(_ key: [UInt8], _ message: [UInt8]) -> [UInt8] {
+        var out = [UInt8](repeating: 0, count: macBytes)
+        CCHmac(CCHmacAlgorithm(kCCHmacAlgSHA256), key, key.count, message, message.count, &out)
+        return out
+    }
+
+    /// Both challenges must be `validNonce` (fixed length, hex only), so the
+    /// fields after them start at a fixed place.
+    static func transcript(server: String, client: String) -> [UInt8] {
+        Array("\(version)\n\(server)\n\(client)\n".utf8)
+    }
+
+    /// `role` is "client" (the helper's request; `status` empty) or "server"
+    /// (the agent's answer to `verb`). Lowercase hex.
+    static func proof(key: [UInt8], transcript: [UInt8], role: String, verb: String, status: String = "", count: String = "") -> String {
+        AskpassAgent.hex(hmac(key, transcript + Array("\(role)\n\(verb)\n\(status)\n\(count)\n".utf8)))
+    }
+
+    /// Seals or unseals `buf` in place (the same operation). `verb` is the
+    /// direction: GET (agent to helper) or PUT (helper to agent). One buffer
+    /// per connection and direction, so a key stream is never used twice.
+    static func crypt(key: [UInt8], transcript: [UInt8], verb: String, _ buf: UnsafeMutableRawBufferPointer) {
+        let label = transcript + Array("seal\n\(verb)\n".utf8)
+        var offset = 0
+        var counter: UInt32 = 0
+        while offset < buf.count {
+            var block = hmac(key, label + withUnsafeBytes(of: counter.bigEndian) { Array($0) })
+            for i in 0..<min(block.count, buf.count - offset) { buf[offset + i] ^= block[i] }
+            _ = block.withUnsafeMutableBytes { memset_s($0.baseAddress, $0.count, 0, $0.count) }
+            offset += macBytes
+            counter += 1
+        }
+    }
+
+    static func tag(key: [UInt8], transcript: [UInt8], verb: String, _ sealed: UnsafeRawBufferPointer) -> [UInt8] {
+        hmac(key, transcript + Array("tag\n\(verb)\n\(sealed.count)\n".utf8) + Array(sealed))
+    }
+}
+
 /// Password bytes in memory of their own (not a Swift String or Array,
 /// which can be copied where they can't be wiped), overwritten with
 /// memset_s when wiped or freed.
@@ -212,7 +298,8 @@ public final class AskpassAgentServer: @unchecked Sendable {
     }
 
     public let socketPath: String
-    private let nonce: [UInt8]
+    /// The session capability's bytes: the key of every proof.
+    private let key: [UInt8]
     private let authorize: @Sendable (Peer) -> Bool
     private let sudoIdentity: @Sendable (Peer) -> AskpassTicket.Ticket?
     private let listenFD: Int32
@@ -223,12 +310,13 @@ public final class AskpassAgentServer: @unchecked Sendable {
     private var closed = false
 
     /// Binds `socketPath` (mode 0600) inside its directory, which must be a
-    /// real directory of this user's with mode 0700. `authorize` is the
-    /// peer check beyond the uid (which is always checked) and the nonce.
-    public init?(socketPath: String, nonce: String,
+    /// real directory of this user's with mode 0700. `capability` (hex) is
+    /// what a peer must prove it holds. `authorize` is the process check on
+    /// top of that proof and the uid: it can refuse a peer, never admit one.
+    public init?(socketPath: String, capability: String,
                  sudoIdentity: @escaping @Sendable (Peer) -> AskpassTicket.Ticket? = AskpassAgentServer.callingSudo,
                  authorize: @escaping @Sendable (Peer) -> Bool) {
-        guard AskpassAgent.validNonce(nonce), AskpassAgent.validSocketPath(socketPath) else { return nil }
+        guard let key = AskpassAgent.bytes(fromHex: capability), AskpassAgent.validSocketPath(socketPath) else { return nil }
         let dir = (socketPath as NSString).deletingLastPathComponent
         guard AskpassSession.isPrivateDirectory(dir) else { return nil }
         let directoryFD = open(dir, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
@@ -247,7 +335,7 @@ public final class AskpassAgentServer: @unchecked Sendable {
         }
         self.directoryFD = directoryFD
         self.socketPath = socketPath
-        self.nonce = Array(nonce.utf8)
+        self.key = key
         self.authorize = authorize
         self.sudoIdentity = sudoIdentity
         self.listenFD = fd
@@ -354,57 +442,99 @@ public final class AskpassAgentServer: @unchecked Sendable {
             AskpassAgent.writeAll(fd, line, ready: { ready(Int16(POLLOUT)) })
         }
 
-        guard let peer = Self.peer(of: fd),
+        // The process the kernel names for this connection, sampled before
+        // anything is read. Defense in depth only (see `authorize` below).
+        guard let peer = Self.peer(of: fd) else {
+            _ = reply("DENIED\n")
+            return
+        }
+        let challenge = AskpassAgent.makeNonce()
+        guard reply("HELLO \(challenge)\n"),
               let header = AskpassAgent.readLine(fd, ready: { ready(Int16(POLLIN)) }) else {
             _ = reply("DENIED\n")
             return
         }
+        // <verb> <client challenge> <proof> [<n>]
         let words = header.split(separator: " ", omittingEmptySubsequences: false).map(String.init)
-        guard words.count >= 2, AskpassAgent.constantTimeEqual(Array(words[1].utf8), nonce), authorize(peer),
-              Self.peerMatches(peer, on: fd) else {
+        guard words.count == 3 || words.count == 4, AskpassAgent.validNonce(words[1]) else {
             _ = reply("DENIED\n")
             return
         }
+        let verb = words[0]
+        let transcript = AskpassProof.transcript(server: challenge, client: words[1])
+        let expected = AskpassProof.proof(key: key, transcript: transcript, role: "client", verb: verb,
+                                          count: words.count == 4 ? words[3] : "")
+        // The grant: this connection's peer holds the session capability.
+        // Nothing below is reached without it, whoever the process is.
+        guard AskpassAgent.constantTimeEqual(Array(words[2].utf8), Array(expected.utf8)) else {
+            _ = reply("DENIED\n")
+            return
+        }
+        // The process checks can still refuse (a formula step's sudo, a
+        // cancelled step, another program), but they admit no one.
+        guard authorize(peer), Self.peerMatches(peer, on: fd) else {
+            _ = reply("DENIED\n")
+            return
+        }
+        func answer(_ status: String, count: String = "") -> String {
+            let proof = AskpassProof.proof(key: key, transcript: transcript, role: "server", verb: verb,
+                                           status: status, count: count)
+            return count.isEmpty ? "\(status) \(proof)\n" : "\(status) \(proof) \(count)\n"
+        }
         let sudo = sudoIdentity(peer)
-        switch (words[0], words.count) {
-        case ("GET", 2):
+        switch (verb, words.count) {
+        case ("GET", 3):
             lock.withLock {
                 guard !closed, ready(0), Self.peerMatches(peer, on: fd) else { return }
                 if let sudo, delivered.contains(sudo) {
                     clearCache()
-                    _ = reply("RETRY\n")
+                    _ = reply(answer("RETRY"))
                 } else if let cache {
-                    if reply("HIT \(cache.count)\n"), Self.peerMatches(peer, on: fd),
-                       cache.withBytes({ AskpassAgent.writeAll(fd, $0, ready: { ready(Int16(POLLOUT)) }) }) {
+                    // A sealed copy; the cache itself stays as it is.
+                    let sealed = cache.withBytes { SecretBytes(copying: $0) }
+                    sealed.withMutableBytes { AskpassProof.crypt(key: key, transcript: transcript, verb: verb, $0) }
+                    let tag = sealed.withBytes { AskpassProof.tag(key: key, transcript: transcript, verb: verb, $0) }
+                    if reply(answer("HIT", count: String(cache.count))), Self.peerMatches(peer, on: fd),
+                       sealed.withBytes({ AskpassAgent.writeAll(fd, $0, ready: { ready(Int16(POLLOUT)) }) }),
+                       tag.withUnsafeBytes({ AskpassAgent.writeAll(fd, $0, ready: { ready(Int16(POLLOUT)) }) }) {
                         if let sudo { delivered.insert(sudo) }
                     }
                 } else {
-                    _ = reply("EMPTY\n")
+                    _ = reply(answer("EMPTY"))
                 }
             }
-        case ("PUT", 3):
-            guard let n = Int(words[2]), n > 0, n <= AskpassAgent.maxPassword else {
+        case ("PUT", 4):
+            guard let n = Int(words[3]), String(n) == words[3], n > 0, n <= AskpassAgent.maxPassword else {
                 _ = reply("DENIED\n")
                 return
             }
-            guard lock.withLock({ !closed && reply("READY\n") }) else { return }
+            guard lock.withLock({ !closed && reply(answer("READY")) }) else { return }
             let incoming = SecretBytes(count: n)
-            guard incoming.withMutableBytes({ AskpassAgent.readExactly(fd, $0, ready: { ready(Int16(POLLIN)) }) }) else { return }
+            var tag = [UInt8](repeating: 0, count: AskpassProof.macBytes)
+            guard incoming.withMutableBytes({ AskpassAgent.readExactly(fd, $0, ready: { ready(Int16(POLLIN)) }) }),
+                  tag.withUnsafeMutableBytes({ AskpassAgent.readExactly(fd, $0, ready: { ready(Int16(POLLIN)) }) }) else { return }
+            // Sealed by a holder of the capability for this connection, or dropped.
+            let wanted = incoming.withBytes { AskpassProof.tag(key: key, transcript: transcript, verb: verb, $0) }
+            guard AskpassAgent.constantTimeEqual(tag, wanted) else {
+                _ = reply("DENIED\n")
+                return
+            }
+            incoming.withMutableBytes { AskpassProof.crypt(key: key, transcript: transcript, verb: verb, $0) }
             lock.withLock {
                 guard !closed, Self.peerMatches(peer, on: fd), ready(0) else { return }
                 clearCache()
                 cache = incoming
-                guard reply("OK\n") else {
+                guard reply(answer("OK")) else {
                     clearCache()
                     return
                 }
                 if let sudo { delivered.insert(sudo) }
             }
-        case ("INVALIDATE", 2):
+        case ("INVALIDATE", 3):
             lock.withLock {
                 guard !closed, ready(0) else { return }
                 clearCache()
-                _ = reply("OK\n")
+                _ = reply(answer("OK"))
             }
         default:
             _ = reply("DENIED\n")
@@ -435,7 +565,8 @@ private func executablePath(_ pid: pid_t) -> String? {
 
 /// The agent's peer check, as a pure function over what the kernel says
 /// about the connecting process (gathered in tankard-askpass/main.swift).
-/// The uid and the nonce are checked by `AskpassAgentServer` itself.
+/// `AskpassAgentServer` checks the capability proof (the grant) and the uid
+/// itself, and asks this only of a peer that has given that proof.
 public enum AskpassAgentGate {
     public struct PeerFacts: Sendable {
         /// The peer's resolved executable path.
@@ -486,14 +617,15 @@ public enum AskpassAgentGate {
 
 // MARK: the helper's side
 
-/// The helper's connection to the session's agent, from its environment.
+/// The helper's connection to the session's agent: the socket path from its
+/// environment (a locator), the capability from the session's 0600 file.
 /// Socket operations time out. An explicit retry requires a confirmed wipe.
 public struct AskpassAgentClient: Sendable {
     public let socketPath: String
-    let nonce: String
     private let verifyServer: @Sendable (AskpassAgentServer.Peer) -> Bool
+    private let capability: @Sendable (String) -> [UInt8]?
 
-    /// nil without both variables, or with values that aren't Tankard's.
+    /// nil without the socket variable, or with a value that isn't Tankard's.
     public init?(environment: [String: String]) {
         self.init(environment: environment, verifyServer: { peer in
             guard let ownPath = executablePath(getpid()), peer.path == ownPath,
@@ -502,13 +634,16 @@ public struct AskpassAgentClient: Sendable {
         })
     }
 
+    /// `verifyServer`: the process check on the listener (it can refuse,
+    /// never admit). `capability`: the session capability for a socket path
+    /// (the file next to it; tests can give another).
     public init?(environment: [String: String],
-                 verifyServer: @escaping @Sendable (AskpassAgentServer.Peer) -> Bool) {
-        guard let path = environment[AskpassAgent.socketKey], let nonce = environment[AskpassAgent.nonceKey],
-              AskpassAgent.validSocketPath(path), AskpassAgent.validNonce(nonce) else { return nil }
+                 verifyServer: @escaping @Sendable (AskpassAgentServer.Peer) -> Bool,
+                 capability: @escaping @Sendable (String) -> [UInt8]? = { AskpassSession.readCapability(socketPath: $0) }) {
+        guard let path = environment[AskpassAgent.socketKey], AskpassAgent.validSocketPath(path) else { return nil }
         self.socketPath = path
-        self.nonce = nonce
         self.verifyServer = verifyServer
+        self.capability = capability
     }
 
     public enum Lookup {
@@ -545,41 +680,97 @@ public struct AskpassAgentClient: Sendable {
         return (fd, peer)
     }
 
-    public func get() -> Lookup {
-        guard let (fd, peer) = connect() else { return .unavailable }
-        defer { close(fd) }
-        guard AskpassAgent.writeAll(fd, "GET \(nonce)\n"), let line = AskpassAgent.readLine(fd),
-              peer.isCurrent() else { return .unavailable }
-        if line == "RETRY" { return .retry }
-        if line == "EMPTY" { return .empty }
-        let words = line.split(separator: " ")
-        guard words.count == 2, words[0] == "HIT", let n = Int(words[1]), n > 0, n <= AskpassAgent.maxPassword else {
-            return .unavailable
+    /// A connection on which both sides have proved they hold the capability.
+    private struct Exchange {
+        let fd: Int32
+        let peer: AskpassAgentServer.Peer
+        let key: [UInt8]
+        let transcript: [UInt8]
+        let verb: String
+        /// The agent's answer, already proved to be its answer to this request.
+        let status: String
+        let count: String
+
+        /// `line` is "<status> <proof>" from the agent, for this connection and verb.
+        func proves(_ line: String?, status expected: String) -> Bool {
+            guard let words = line?.split(separator: " ", omittingEmptySubsequences: false).map(String.init),
+                  words.count == 2, words[0] == expected else { return false }
+            let wanted = AskpassProof.proof(key: key, transcript: transcript, role: "server", verb: verb, status: expected)
+            return AskpassAgent.constantTimeEqual(Array(words[1].utf8), Array(wanted.utf8))
         }
-        let secret = SecretBytes(count: n)
-        guard secret.withMutableBytes({ AskpassAgent.readExactly(fd, $0) }), peer.isCurrent() else { return .unavailable }
-        return .hit(secret)
+    }
+
+    /// Connects, answers the agent's challenge with a proof for `verb`, and
+    /// returns only when the agent's answer carries its own proof for this
+    /// connection. A listener without the capability (another program on
+    /// the socket path, whatever process it appears to be) ends here, before
+    /// any password byte is sent or accepted. The caller closes `fd`.
+    private func request(_ verb: String, count: String = "") -> Exchange? {
+        guard let key = capability(socketPath), key.count == AskpassAgent.nonceBytes,
+              let (fd, peer) = connect() else { return nil }
+        var keep = false
+        defer { if !keep { close(fd) } }
+        guard let hello = AskpassAgent.readLine(fd)?.split(separator: " ", omittingEmptySubsequences: false).map(String.init),
+              hello.count == 2, hello[0] == "HELLO", AskpassAgent.validNonce(hello[1]) else { return nil }
+        let challenge = AskpassAgent.makeNonce()
+        let transcript = AskpassProof.transcript(server: hello[1], client: challenge)
+        let proof = AskpassProof.proof(key: key, transcript: transcript, role: "client", verb: verb, count: count)
+        guard AskpassAgent.writeAll(fd, "\(verb) \(challenge) \(proof)" + (count.isEmpty ? "" : " \(count)") + "\n"),
+              let answer = AskpassAgent.readLine(fd)?.split(separator: " ", omittingEmptySubsequences: false).map(String.init),
+              answer.count == 2 || answer.count == 3 else { return nil }
+        let answered = answer.count == 3 ? answer[2] : ""
+        let wanted = AskpassProof.proof(key: key, transcript: transcript, role: "server", verb: verb,
+                                        status: answer[0], count: answered)
+        guard AskpassAgent.constantTimeEqual(Array(answer[1].utf8), Array(wanted.utf8)) else { return nil }
+        keep = true
+        return Exchange(fd: fd, peer: peer, key: key, transcript: transcript, verb: verb, status: answer[0], count: answered)
+    }
+
+    public func get() -> Lookup {
+        guard let x = request("GET") else { return .unavailable }
+        defer { close(x.fd) }
+        guard x.peer.isCurrent() else { return .unavailable }
+        switch (x.status, x.count) {
+        case ("RETRY", ""): return .retry
+        case ("EMPTY", ""): return .empty
+        case ("HIT", _):
+            guard let n = Int(x.count), String(n) == x.count, n > 0, n <= AskpassAgent.maxPassword else { return .unavailable }
+            let secret = SecretBytes(count: n)
+            var tag = [UInt8](repeating: 0, count: AskpassProof.macBytes)
+            guard secret.withMutableBytes({ AskpassAgent.readExactly(x.fd, $0) }),
+                  tag.withUnsafeMutableBytes({ AskpassAgent.readExactly(x.fd, $0) }), x.peer.isCurrent() else { return .unavailable }
+            let wanted = secret.withBytes { AskpassProof.tag(key: x.key, transcript: x.transcript, verb: x.verb, $0) }
+            guard AskpassAgent.constantTimeEqual(tag, wanted) else { return .unavailable }
+            secret.withMutableBytes { AskpassProof.crypt(key: x.key, transcript: x.transcript, verb: x.verb, $0) }
+            return .hit(secret)
+        default: return .unavailable
+        }
     }
 
     /// Caches `password` for the rest of the session. False when not cached.
     @discardableResult
     public func put(_ password: UnsafeRawBufferPointer) -> Bool {
-        guard password.count > 0, password.count <= AskpassAgent.maxPassword, let (fd, peer) = connect() else { return false }
-        defer { close(fd) }
-        guard AskpassAgent.writeAll(fd, "PUT \(nonce) \(password.count)\n"),
-              AskpassAgent.readLine(fd) == "READY", AskpassAgentServer.peerMatches(peer, on: fd),
-              AskpassAgent.writeAll(fd, password) else { return false }
-        return AskpassAgent.readLine(fd) == "OK" && peer.isCurrent()
+        guard password.count > 0, password.count <= AskpassAgent.maxPassword,
+              let x = request("PUT", count: String(password.count)) else { return false }
+        defer { close(x.fd) }
+        // READY came with the agent's proof; only now does the password
+        // leave, sealed for the holders of the capability.
+        guard x.status == "READY", x.count.isEmpty, AskpassAgentServer.peerMatches(x.peer, on: x.fd) else { return false }
+        let sealed = SecretBytes(copying: password)
+        sealed.withMutableBytes { AskpassProof.crypt(key: x.key, transcript: x.transcript, verb: x.verb, $0) }
+        let tag = sealed.withBytes { AskpassProof.tag(key: x.key, transcript: x.transcript, verb: x.verb, $0) }
+        guard sealed.withBytes({ AskpassAgent.writeAll(x.fd, $0) }),
+              tag.withUnsafeBytes({ AskpassAgent.writeAll(x.fd, $0) }) else { return false }
+        return x.proves(AskpassAgent.readLine(x.fd), status: "OK") && x.peer.isCurrent()
     }
 
     /// Forgets the cached password (a retry after a wrong one). False when
     /// the agent couldn't be told (it is gone, or refused).
     @discardableResult
     public func invalidate() -> Bool {
-        guard let (fd, peer) = connect() else { return false }
-        defer { close(fd) }
-        return AskpassAgent.writeAll(fd, "INVALIDATE \(nonce)\n")
-            && AskpassAgent.readLine(fd) == "OK" && peer.isCurrent()
+        guard let x = request("INVALIDATE") else { return false }
+        defer { close(x.fd) }
+        return x.status == "OK" && x.count.isEmpty && x.peer.isCurrent()
     }
 }
 
@@ -620,12 +811,14 @@ public enum AskpassCachePlan {
 
 // MARK: the app's side
 
-/// One session's agent: its private directory, socket path and nonce (all
-/// Tankard holds; never the password), and the agent process.
+/// One session's agent: its private directory, socket path and capability
+/// (all Tankard holds; never the password), and the agent process.
 public final class AskpassSession: @unchecked Sendable {
     public let directory: String
     public let socketPath: String
-    let nonce: String
+    /// 32 random bytes (hex) for this run. To the agent on its stdin, to the
+    /// helper through the 0600 file in `directory`; never in an environment.
+    let capability: String
     private let lock = NSLock()
     private var agentPID: pid_t = 0
     private var lifeline: Int32 = -1
@@ -634,9 +827,10 @@ public final class AskpassSession: @unchecked Sendable {
     private var stopped = false
     private var onStop: (@Sendable () -> Void)?
 
-    /// What a step's environment gets: the socket and the nonce, nothing else.
+    /// What a step's environment gets: where the socket is, nothing else.
+    /// brew and everything it runs can read this, so it grants nothing.
     public var environment: [String: String] {
-        [AskpassAgent.socketKey: socketPath, AskpassAgent.nonceKey: nonce]
+        [AskpassAgent.socketKey: socketPath]
     }
 
     /// Returns the child pid, its stdin's write end and the readiness pipe's read end.
@@ -644,10 +838,10 @@ public final class AskpassSession: @unchecked Sendable {
     public typealias Launcher = @Sendable (_ helper: String, _ session: AskpassSession)
         -> (pid: pid_t, lifeline: Int32, readiness: Int32)?
 
-    init(directory: String, nonce: String) {
+    init(directory: String, capability: String) {
         self.directory = directory
         self.socketPath = directory + "/" + AskpassAgent.socketName
-        self.nonce = nonce
+        self.capability = capability
     }
 
     /// The user's private temporary folder (confstr _CS_DARWIN_USER_TEMP_DIR,
@@ -664,18 +858,66 @@ public final class AskpassSession: @unchecked Sendable {
         return "/tmp"
     }
 
-    /// A new 0700 directory and nonce, or nil (then the run asks per sudo,
-    /// as before 0.9.5).
+    /// A new 0700 directory with a new capability in its 0600 file, or nil
+    /// (then the run asks per sudo, as before 0.9.5).
     public static func allocate(base: String = defaultBase()) -> AskpassSession? {
         var template = Array((base + "/tankard-askpass.XXXXXX").utf8CString)
         guard template.withUnsafeMutableBufferPointer({ mkdtemp($0.baseAddress) }) != nil else { return nil }
         let dir = String(cString: template)
+        let capability = AskpassAgent.makeNonce()
         guard chmod(dir, 0o700) == 0, isPrivateDirectory(dir),
-              AskpassAgent.validSocketPath(dir + "/" + AskpassAgent.socketName) else {
-            rmdir(dir)
+              AskpassAgent.validSocketPath(dir + "/" + AskpassAgent.socketName),
+              writeCapability(capability, in: dir) else {
+            removeTree(dir)
             return nil
         }
-        return AskpassSession(directory: dir, nonce: AskpassAgent.makeNonce())
+        return AskpassSession(directory: dir, capability: capability)
+    }
+
+    /// Opens `dir` itself (never through a symlink) when it is a directory
+    /// of this user's with mode 0700, as the opened descriptor says.
+    static func openPrivateDirectory(_ dir: String) -> Int32? {
+        let fd = open(dir, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+        guard fd >= 0 else { return nil }
+        var st = stat()
+        guard fstat(fd, &st) == 0, st.st_mode & S_IFMT == S_IFDIR, st.st_uid == getuid(),
+              st.st_mode & 0o777 == 0o700 else {
+            close(fd)
+            return nil
+        }
+        return fd
+    }
+
+    /// Tankard's side: the capability's file, created here and only here
+    /// (exclusively, never through a symlink), mode 0600.
+    static func writeCapability(_ capability: String, in dir: String) -> Bool {
+        guard AskpassAgent.validNonce(capability), let dirFD = openPrivateDirectory(dir) else { return false }
+        defer { close(dirFD) }
+        let fd = openat(dirFD, AskpassAgent.capabilityName, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o600)
+        guard fd >= 0 else { return false }
+        defer { close(fd) }
+        let bytes = Array((capability + "\n").utf8)
+        guard fchmod(fd, 0o600) == 0,
+              bytes.withUnsafeBytes({ Darwin.write(fd, $0.baseAddress, $0.count) }) == bytes.count else {
+            unlinkat(dirFD, AskpassAgent.capabilityName, 0)
+            return false
+        }
+        return true
+    }
+
+    /// The helper's side: the capability of the session whose socket is
+    /// `socketPath`, from the file next to it. The directory must be a 0700
+    /// directory of this user's and the file a 0600 regular file of this
+    /// user's, both checked on the opened descriptors; the file is opened
+    /// non-blocking and without following a symlink
+    /// (`AskpassTicket.readPrivateFile`). nil otherwise.
+    public static func readCapability(socketPath: String) -> [UInt8]? {
+        guard AskpassAgent.validSocketPath(socketPath),
+              let dirFD = openPrivateDirectory((socketPath as NSString).deletingLastPathComponent) else { return nil }
+        defer { close(dirFD) }
+        guard let bytes = AskpassTicket.readPrivateFile(at: dirFD, AskpassAgent.capabilityName),
+              let text = String(bytes: bytes, encoding: .utf8), text.hasSuffix("\n") else { return nil }
+        return AskpassAgent.bytes(fromHex: String(text.dropLast()))
     }
 
     /// A real directory (not a symlink) of this user's, mode 0700.
@@ -770,28 +1012,29 @@ public final class AskpassSession: @unchecked Sendable {
 
     deinit { stop() }
 
-    /// Removes only the session socket and its directory.
+    /// Removes only the session's socket and capability file, and its directory.
     static func removeTree(_ dir: String) {
         let fd = open(dir, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
         guard fd >= 0 else { return }
         unlinkat(fd, AskpassAgent.socketName, 0)
+        unlinkat(fd, AskpassAgent.capabilityName, 0)
         close(fd)
         rmdir(dir)
     }
 
     /// The real agent: `helper --agent`, its stdin a pipe whose first two
-    /// lines are the socket path and the nonce. Its stdout sends a single
+    /// lines are the socket path and the capability. Its stdout sends a single
     /// readiness byte, and stderr goes to /dev/null. Only the helper inside the running
     /// app's own bundle (`ownHelper`), never another path from an environment.
     public static let liveLauncher: Launcher = { helper, session in
         guard let own = ownHelper, own == helper else { return nil }
-        return spawnAgent(helper: helper, socketPath: session.socketPath, nonce: session.nonce)
+        return spawnAgent(helper: helper, socketPath: session.socketPath, capability: session.capability)
     }
 
     /// The running app's helper, when this process is Tankard.app.
     public static let ownHelper: String? = Askpass.helperPath(appBundle: Bundle.main.bundleURL)
 
-    static func spawnAgent(helper: String, socketPath: String, nonce: String) -> (pid: pid_t, lifeline: Int32, readiness: Int32)? {
+    static func spawnAgent(helper: String, socketPath: String, capability: String) -> (pid: pid_t, lifeline: Int32, readiness: Int32)? {
         var fds: [Int32] = [-1, -1]
         var readiness: [Int32] = [-1, -1]
         guard pipe(&fds) == 0 else { return nil }
@@ -821,7 +1064,7 @@ public final class AskpassSession: @unchecked Sendable {
         sigfillset(&defaults)
         posix_spawnattr_setsigdefault(&attr, &defaults)
 
-        // No nonce here: argv is the path and the flag, the environment PATH only.
+        // No capability here: argv is the path and the flag, the environment PATH only.
         let argv = [strdup(helper), strdup(AskpassAgent.agentFlag), nil]
         let envp = [strdup("PATH=/usr/bin:/bin"), nil]
         defer {
@@ -837,7 +1080,7 @@ public final class AskpassSession: @unchecked Sendable {
             close(readiness[0])
             return nil
         }
-        guard AskpassAgent.writeAll(fds[1], socketPath + "\n" + nonce + "\n") else {
+        guard AskpassAgent.writeAll(fds[1], socketPath + "\n" + capability + "\n") else {
             close(fds[1])
             close(readiness[0])
             reap(pid)
@@ -857,12 +1100,12 @@ public final class AskpassSession: @unchecked Sendable {
         thread.start()
     }
 
-    /// The agent's side of `spawnAgent`: the socket path and nonce from the
-    /// first two lines of `fd` (stdin). nil when they aren't Tankard's.
-    public static func readLaunchConfig(_ fd: Int32) -> (socketPath: String, nonce: String)? {
+    /// The agent's side of `spawnAgent`: the socket path and capability from
+    /// the first two lines of `fd` (stdin). nil when they aren't Tankard's.
+    public static func readLaunchConfig(_ fd: Int32) -> (socketPath: String, capability: String)? {
         guard let path = AskpassAgent.readLine(fd, limit: AskpassAgent.maxSocketPath + 1),
-              let nonce = AskpassAgent.readLine(fd, limit: AskpassAgent.nonceBytes * 2 + 1),
-              AskpassAgent.validSocketPath(path), AskpassAgent.validNonce(nonce) else { return nil }
-        return (path, nonce)
+              let capability = AskpassAgent.readLine(fd, limit: AskpassAgent.nonceBytes * 2 + 1),
+              AskpassAgent.validSocketPath(path), AskpassAgent.validNonce(capability) else { return nil }
+        return (path, capability)
     }
 }

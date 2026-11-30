@@ -111,25 +111,52 @@ public enum AskpassTicket {
         let fd = open(cancelPath(t, in: dir), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o600)
         guard fd >= 0 else { return errno == EEXIST }
         defer { close(fd) }
+        guard fchmod(fd, 0o600) == 0 else { return false }
         let bytes = Array("\(cancelMagic) \(t.pid) \(t.start.sec) \(t.start.usec)\n".utf8)
         return bytes.withUnsafeBytes { Darwin.write(fd, $0.baseAddress, $0.count) } == bytes.count
     }
 
     /// Whether `t`'s step was cancelled: a mark naming exactly this process,
-    /// a plain 0600 file of this user's in a 0700 folder of this user's.
+    /// a plain 0600 file of this user's in a 0700 folder of this user's
+    /// (`readPrivateFile`: checked on the opened descriptor, never blocking).
     public static func isCancelled(_ t: Ticket, in dir: String) -> Bool {
-        var st = stat()
-        guard lstat(dir, &st) == 0, st.st_mode & S_IFMT == S_IFDIR, st.st_uid == getuid(), st.st_mode & 0o077 == 0 else { return false }
-        let path = cancelPath(t, in: dir)
-        guard lstat(path, &st) == 0, st.st_mode & S_IFMT == S_IFREG, st.st_uid == getuid(),
-              st.st_mode & 0o077 == 0, st.st_size < 256 else { return false }
-        let fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
-        guard fd >= 0 else { return false }
-        var buf = [UInt8](repeating: 0, count: 256)
-        let n = buf.withUnsafeMutableBytes { Darwin.read(fd, $0.baseAddress, $0.count) }
-        close(fd)
-        guard n > 0, let text = String(bytes: buf[0..<n], encoding: .utf8) else { return false }
+        guard folderIsPrivate(dir), let bytes = readPrivateFile(cancelPath(t, in: dir)),
+              let text = String(bytes: bytes, encoding: .utf8) else { return false }
         return text.trimmingCharacters(in: .whitespacesAndNewlines) == "\(cancelMagic) \(t.pid) \(t.start.sec) \(t.start.usec)"
+    }
+
+    // MARK: 0.9.5: reading a ticket, a cancel mark or the session capability
+
+    /// Files read here are smaller than this many bytes.
+    static let maxPrivateFile = 256
+
+    /// The bytes of a small private file, or nil. The only way a ticket, a
+    /// cancel mark or the session capability is read.
+    ///
+    /// Never blocks and never trusts a check made on the path before the
+    /// open: the file is opened `O_NONBLOCK | O_NOFOLLOW` (a FIFO put at the
+    /// path opens at once instead of waiting for a writer; a symlink fails),
+    /// and what is checked is the opened descriptor (`fstat`): a regular
+    /// file of this user's, mode exactly 0600, one link, not empty and
+    /// smaller than `limit`. The read is bounded by that size. The agent's
+    /// serving thread runs this while it holds the password, so a file
+    /// swapped for a FIFO must not keep it from seeing Stop Now.
+    static func readPrivateFile(at directoryFD: Int32 = AT_FDCWD, _ path: String, limit: Int = maxPrivateFile) -> [UInt8]? {
+        let fd = openat(directoryFD, path, O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC)
+        guard fd >= 0 else { return nil }
+        defer { close(fd) }
+        var st = stat()
+        guard fstat(fd, &st) == 0, st.st_mode & S_IFMT == S_IFREG, st.st_uid == getuid(),
+              st.st_mode & 0o7777 == 0o600, st.st_nlink == 1, st.st_size > 0, st.st_size < off_t(limit) else { return nil }
+        var buf = [UInt8](repeating: 0, count: limit)
+        var done = 0
+        while done < limit {
+            let n = buf.withUnsafeMutableBytes { Darwin.read(fd, $0.baseAddress! + done, limit - done) }
+            if n > 0 { done += n } else if n == 0 { break } else if errno == EINTR { continue } else { return nil }
+        }
+        // Grew to the limit after the fstat: not one of Tankard's.
+        guard done > 0, done < limit else { return nil }
+        return Array(buf[0..<done])
     }
 
     public static func processStart(_ pid: Int32) -> ProcessStart? {
@@ -226,17 +253,11 @@ public enum AskpassTicket {
         return pid
     }
 
-    /// One ticket file: a plain 0600 file of this user's, naming `pid`.
+    /// One ticket file: a plain 0600 file of this user's, naming `pid`
+    /// (`readPrivateFile`: checked on the opened descriptor, never blocking).
     static func readOne(_ path: String, pid: Int32) -> Ticket? {
-        var st = stat()
-        guard lstat(path, &st) == 0, st.st_mode & S_IFMT == S_IFREG, st.st_uid == getuid(),
-              st.st_mode & 0o077 == 0, st.st_size < 256 else { return nil }
-        let fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
-        guard fd >= 0 else { return nil }
-        var buf = [UInt8](repeating: 0, count: 256)
-        let n = buf.withUnsafeMutableBytes { Darwin.read(fd, $0.baseAddress, $0.count) }
-        close(fd)
-        guard n > 0, let text = String(bytes: buf[0..<n], encoding: .utf8), let t = decode(text), t.pid == pid else { return nil }
+        guard let bytes = readPrivateFile(path), let text = String(bytes: bytes, encoding: .utf8),
+              let t = decode(text), t.pid == pid else { return nil }
         return t
     }
 

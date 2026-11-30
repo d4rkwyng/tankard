@@ -2,7 +2,7 @@ import AskpassSupport
 import Foundation
 
 /// 0.9.5: how a session sets up the password cache (AskpassAgent): where it
-/// allocates the agent's directory and nonce, and how it starts the agent.
+/// allocates the agent's directory and capability, and how it starts the agent.
 /// Tests inject a temporary base and an in-process agent.
 public struct AskpassCacheSetup: Sendable {
     public var allocate: @Sendable () -> AskpassSession?
@@ -30,7 +30,7 @@ extension UpgradeSession {
         return (environment[Askpass.noSudoKey] ?? "").isEmpty
     }
 
-    /// The commands with the session's socket and nonce merged into each one
+    /// The commands with the session's socket path merged into each one
     /// that may use the dialog; the session is allocated once, only when one
     /// does. Nothing else in a command changes.
     nonisolated static func attachAskpassSession(_ commands: [QueuedCommand], setup: AskpassCacheSetup)

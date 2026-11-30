@@ -118,8 +118,9 @@ enum AgentSignal {
 /// The agent's check of a connecting peer: the kernel's facts about it for
 /// AskpassAgentGate (this bundle's tankard-askpass, run by /usr/bin/sudo,
 /// with the agent's Tankard and a ticketed, not cancelled brew above that
-/// sudo, and with a Team ID signed by it). The uid and the nonce are checked
-/// by AskpassAgentServer.
+/// sudo, and with a Team ID signed by it). The server asks this only of a
+/// peer that has already proved it holds the session capability; this check
+/// can refuse such a peer, never admit another.
 func agentAllows(_ peer: AskpassAgentServer.Peer, ownPath: String, tankardPID: pid_t,
                  ownTeam: String?, ticketDir: String?) -> Bool {
     OffMain.assertOffMain("agentAllows")
@@ -141,7 +142,7 @@ func agentAllows(_ peer: AskpassAgentServer.Peer, ownPath: String, tankardPID: p
 
 /// `tankard-askpass --agent`: started only by Tankard (its parent must be
 /// this bundle's Tankard executable), never as SUDO_ASKPASS. Reads the
-/// socket path and nonce from stdin, serves until stdin ends (Tankard
+/// socket path and capability from stdin, serves until stdin ends (Tankard
 /// stopped the session, or died) or a signal comes, then wipes and exits.
 func runAgent() -> Never {
     let tankardPID = getppid()
@@ -169,7 +170,7 @@ func runAgent() -> Never {
     }
     signal(SIGPIPE, SIG_IGN)
     let ticketDir = AskpassTicket.liveHome().map { AskpassTicket.directory(home: $0) }
-    guard let server = AskpassAgentServer(socketPath: config.socketPath, nonce: config.nonce, authorize: { peer in
+    guard let server = AskpassAgentServer(socketPath: config.socketPath, capability: config.capability, authorize: { peer in
         agentAllows(peer, ownPath: ownPath, tankardPID: tankardPID, ownTeam: ownTeam, ticketDir: ticketDir)
     }) else { fail("agent: couldn't listen.") }
     var ready = AskpassAgent.readyByte

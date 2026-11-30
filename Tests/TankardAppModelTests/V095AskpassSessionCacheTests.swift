@@ -23,10 +23,10 @@ final class InProcessAgent: @unchecked Sendable {
     let lifeline: Int32
     private let done = DispatchSemaphore(value: 0)
 
-    init?(socketPath: String, nonce: String,
+    init?(socketPath: String, capability: String,
           sudoIdentity: @escaping @Sendable (AskpassAgentServer.Peer) -> AskpassTicket.Ticket? = { _ in nil },
           authorize: @escaping @Sendable (AskpassAgentServer.Peer) -> Bool = { _ in true }) {
-        guard let server = AskpassAgentServer(socketPath: socketPath, nonce: nonce, sudoIdentity: sudoIdentity, authorize: authorize) else { return nil }
+        guard let server = AskpassAgentServer(socketPath: socketPath, capability: capability, sudoIdentity: sudoIdentity, authorize: authorize) else { return nil }
         var fds: [Int32] = [-1, -1]
         guard pipe(&fds) == 0 else { return nil }
         self.server = server
@@ -43,8 +43,8 @@ final class InProcessAgent: @unchecked Sendable {
     convenience init?(session: AskpassSession,
                       sudoIdentity: @escaping @Sendable (AskpassAgentServer.Peer) -> AskpassTicket.Ticket? = { _ in nil },
                       authorize: @escaping @Sendable (AskpassAgentServer.Peer) -> Bool = { _ in true }) {
-        guard let nonce = session.environment[AskpassAgent.nonceKey] else { return nil }
-        self.init(socketPath: session.socketPath, nonce: nonce, sudoIdentity: sudoIdentity, authorize: authorize)
+        // As the real agent gets it: from Tankard (its stdin), not an environment.
+        self.init(socketPath: session.socketPath, capability: session.capability, sudoIdentity: sudoIdentity, authorize: authorize)
     }
 
     /// Waits for the serve loop to end (after the lifeline closed).
@@ -69,6 +69,8 @@ private func acknowledgeReadiness(_ fd: Int32) {
     close(fd)
 }
 
+/// The helper's client as it is (the capability from the session's file),
+/// with only the listener's process check replaced: the agent is this test.
 private func testClient(_ environment: [String: String]) -> AskpassAgentClient? {
     AskpassAgentClient(environment: environment, verifyServer: { $0.pid == getpid() })
 }
@@ -119,11 +121,28 @@ private func rawConnect(_ path: String) -> Int32? {
     return fd
 }
 
-/// A raw request on the agent's socket (what other code of the user's could send).
-private func rawRequest(_ path: String, _ text: String) -> String? {
+/// The agent's greeting on a raw connection: its challenge.
+private func rawHello(_ fd: Int32) -> String? {
+    guard let words = AskpassAgent.readLine(fd)?.split(separator: " ").map(String.init),
+          words.count == 2, words[0] == "HELLO", AskpassAgent.validNonce(words[1]) else { return nil }
+    return words[1]
+}
+
+/// A request line whose proof is made with `key` (the session's, or not)
+/// for the agent's challenge `server`.
+private func requestLine(_ verb: String, key: [UInt8], server: String, count: String = "") -> (line: String, transcript: [UInt8]) {
+    let client = AskpassAgent.makeNonce()
+    let transcript = AskpassProof.transcript(server: server, client: client)
+    let proof = AskpassProof.proof(key: key, transcript: transcript, role: "client", verb: verb, count: count)
+    return ("\(verb) \(client) \(proof)" + (count.isEmpty ? "" : " \(count)") + "\n", transcript)
+}
+
+/// A raw request on the agent's socket (what other code of the user's could
+/// send): `text` gets the agent's challenge; the result is all it answers.
+private func rawRequest(_ path: String, _ text: (String) -> String) -> String? {
     guard let fd = rawConnect(path) else { return nil }
     defer { close(fd) }
-    guard AskpassAgent.writeAll(fd, text) else { return nil }
+    guard let challenge = rawHello(fd), AskpassAgent.writeAll(fd, text(challenge)) else { return nil }
     var buf = [UInt8](repeating: 0, count: 4096)
     var got: [UInt8] = []
     while true {
@@ -132,6 +151,51 @@ private func rawRequest(_ path: String, _ text: String) -> String? {
         got += buf[0..<n]
     }
     return String(decoding: got, as: UTF8.self)
+}
+
+/// Another program listening on a socket path: `handler` runs for each
+/// connection, on the listener's thread.
+final class TestListener: @unchecked Sendable {
+    private let fd: Int32
+    private let path: String
+    private let stopped = OSAllocatedUnfairLock(initialState: false)
+    private let done = DispatchSemaphore(value: 0)
+
+    init?(path: String, handler: @escaping @Sendable (Int32) -> Void) {
+        let fd = socket(AF_UNIX, SOCK_STREAM, 0)
+        guard fd >= 0 else { return nil }
+        guard AskpassAgent.withAddress(path, { bind(fd, $0, $1) }) == 0, listen(fd, 4) == 0 else {
+            close(fd)
+            return nil
+        }
+        self.fd = fd
+        self.path = path
+        let stopped = self.stopped, done = self.done
+        Thread {
+            while !stopped.withLock({ $0 }) {
+                var p = pollfd(fd: fd, events: Int16(POLLIN), revents: 0)
+                guard poll(&p, 1, 50) == 1 else { continue }
+                let client = accept(fd, nil, nil)
+                guard client >= 0 else { continue }
+                AskpassAgent.setTimeouts(client, 1)
+                handler(client)
+                close(client)
+            }
+            done.signal()
+        }.start()
+    }
+
+    /// Idempotent.
+    func stop() {
+        let already = stopped.withLock { was -> Bool in
+            defer { was = true }
+            return was
+        }
+        guard !already else { return }
+        _ = done.wait(timeout: .now() + 3)
+        close(fd)
+        unlink(path)
+    }
 }
 
 /// Every regular file under `dir` (the socket is not one).
@@ -292,34 +356,279 @@ struct V095AskpassCacheTests {
         #expect(AskpassAgentGate.decide(f, agentPath: helperPath, tankardPID: 9, agentTeam: "TEAM1") != .allow)
     }
 
-    // 4.
-    @Test func noNonceOrAWrongNonceIsDenied() throws {
+    // 4. (r4, finding 1) The grant is the capability proof on this
+    // connection, not the process: the agent's process check here accepts
+    // every peer (an identity substituted to look like the real helper),
+    // and a peer without the capability still gets nothing.
+    @Test func aPeerWithoutTheCapabilityGetsNothingWhateverProcessItIs() throws {
         let session = try #require(AskpassSession.allocate())
         defer { session.stop() }
-        let agent = try #require(InProcessAgent(session: session))
+        let accepting = InProcessAgent(session: session, authorize: { @Sendable _ in true })
+        let agent = try #require(accepting)
         defer { agent.closeLifeline(); _ = agent.waitStopped() }
         let good = try #require(testClient(session.environment))
         #expect(put(fakePassword, good))
         let path = session.socketPath
-        // Opening the socket and asking, without the nonce or with another.
-        #expect(rawRequest(path, "GET\n") == "DENIED\n")
-        #expect(rawRequest(path, "GET \n") == "DENIED\n")
-        #expect(rawRequest(path, "GET " + String(repeating: "0", count: 64) + "\n") == "DENIED\n")
-        #expect(rawRequest(path, "INVALIDATE " + AskpassAgent.makeNonce() + "\n") == "DENIED\n")
-        let wrong = try #require(testClient([AskpassAgent.socketKey: path, AskpassAgent.nonceKey: AskpassAgent.makeNonce()]))
+        // The helper's way to the capability: the 0600 file next to the socket.
+        let key = try #require(AskpassSession.readCapability(socketPath: path))
+        #expect(AskpassAgent.hex(key) == session.capability)
+        var st = stat()
+        #expect(lstat(session.directory + "/" + AskpassAgent.capabilityName, &st) == 0
+            && st.st_mode & S_IFMT == S_IFREG && st.st_mode & 0o7777 == 0o600 && st.st_uid == getuid())
+        let wrongKey = try #require(AskpassAgent.bytes(fromHex: AskpassAgent.makeNonce()))
+        let zeros = String(repeating: "0", count: 64)
+
+        // No proof, the old "GET <nonce>" shape, a made-up proof.
+        #expect(rawRequest(path) { _ in "GET\n" } == "DENIED\n")
+        #expect(rawRequest(path) { _ in "GET \(zeros)\n" } == "DENIED\n")
+        #expect(rawRequest(path) { _ in "GET \(AskpassAgent.makeNonce()) \(zeros)\n" } == "DENIED\n")
+        // What the environment holds (the socket path) proves nothing.
+        #expect(rawRequest(path) { _ in "GET \(AskpassAgent.makeNonce()) \(path)\n" } == "DENIED\n")
+        // A proof made with another capability: no HIT, no READY, no wipe.
+        #expect(rawRequest(path) { requestLine("GET", key: wrongKey, server: $0).line } == "DENIED\n")
+        #expect(rawRequest(path) { requestLine("INVALIDATE", key: wrongKey, server: $0).line } == "DENIED\n")
+        #expect(rawRequest(path) { requestLine("PUT", key: wrongKey, server: $0, count: "5").line } == "DENIED\n")
+        // The right capability, but a proof for another connection's
+        // challenge (a replay), or for another verb.
+        let elsewhere = AskpassAgent.makeNonce()
+        #expect(rawRequest(path) { _ in requestLine("GET", key: key, server: elsewhere).line } == "DENIED\n")
+        #expect(rawRequest(path) { "INVALIDATE" + String(requestLine("GET", key: key, server: $0).line.dropFirst(3)) } == "DENIED\n")
+        // A PUT with the right proof whose body isn't sealed with the capability.
+        #expect(rawRequest(path) { challenge in
+            requestLine("PUT", key: key, server: challenge, count: "5").line + "other" + String(repeating: "x", count: AskpassProof.macBytes)
+        }?.hasSuffix("\nDENIED\n") == true)
+        #expect(agent.server.holdsPassword)
+
+        // The helper's own client with the wrong capability, or with none.
+        let wrongClient = AskpassAgentClient(environment: session.environment, verifyServer: { _ in true },
+                                             capability: { _ in wrongKey })
+        let wrong = try #require(wrongClient)
         guard case .unavailable = wrong.get() else {
-            Issue.record("a wrong nonce must get nothing")
+            Issue.record("a wrong capability must get nothing")
             return
         }
+        #expect(!put("other", wrong))
         #expect(!wrong.invalidate())
-        // Without the nonce variable there is no client at all.
-        #expect(AskpassAgentClient(environment: [AskpassAgent.socketKey: path]) == nil)
-        #expect(AskpassAgentClient(environment: [AskpassAgent.socketKey: path, AskpassAgent.nonceKey: "short"]) == nil)
-        // Still cached for the right nonce.
-        #expect(agent.server.holdsPassword)
-        guard case .hit = good.get() else {
-            Issue.record("the right nonce still gets it")
+        let noClient = AskpassAgentClient(environment: session.environment, verifyServer: { _ in true },
+                                          capability: { _ in nil })
+        let without = try #require(noClient)
+        guard case .unavailable = without.get() else {
+            Issue.record("no capability must get nothing")
             return
+        }
+        #expect(!put("other", without))
+        // The environment alone (all brew and its children have) is no client that can ask.
+        #expect(Set(session.environment.keys) == [AskpassAgent.socketKey])
+        #expect(AskpassAgentClient(environment: [:]) == nil)
+
+        // Still cached and unchanged for a peer that proves the capability,
+        // through the client and on a raw connection alike.
+        guard case .hit(let secret) = good.get() else {
+            Issue.record("the capability still gets it")
+            return
+        }
+        #expect(secretString(secret) == fakePassword)
+        let fd = try #require(rawConnect(path))
+        defer { close(fd) }
+        let challenge = try #require(rawHello(fd))
+        try #require(AskpassAgent.writeAll(fd, requestLine("GET", key: key, server: challenge).line))
+        #expect(AskpassAgent.readLine(fd)?.hasPrefix("HIT ") == true)
+    }
+
+    // (r4, finding 1) The other direction: a listener that replaced the
+    // socket and passes the helper's process check (substituted here) but
+    // doesn't hold the capability collects no password and can't pose as
+    // an agent with an empty or a filled cache.
+    @Test func aListenerWithoutTheCapabilityCollectsNoPassword() throws {
+        let session = try #require(AskpassSession.allocate())
+        defer { session.stop() }
+        let fakePath = session.directory + "/fake.sock"
+        let afterHeader = OSAllocatedUnfairLock<[UInt8]>(initialState: [])
+        let headers = OSAllocatedUnfairLock<[String]>(initialState: [])
+        let made = TestListener(path: fakePath) { fd in
+            guard AskpassAgent.writeAll(fd, "HELLO \(AskpassAgent.makeNonce())\n"),
+                  let header = AskpassAgent.readLine(fd) else { return }
+            headers.withLock { $0.append(header) }
+            // What a real agent would say, with a proof it can't make.
+            let proof = AskpassAgent.makeNonce()
+            if header.hasPrefix("PUT ") {
+                _ = AskpassAgent.writeAll(fd, "READY \(proof)\n")
+            } else if header.hasPrefix("GET ") {
+                _ = AskpassAgent.writeAll(fd, (headers.withLock { $0.count } == 1 ? "EMPTY \(proof)\n" : "HIT \(proof) 5\nhello")
+                    + String(repeating: "x", count: AskpassProof.macBytes))
+            } else {
+                _ = AskpassAgent.writeAll(fd, "OK \(proof)\n")
+            }
+            var buf = [UInt8](repeating: 0, count: 4096)
+            while true {
+                let n = buf.withUnsafeMutableBytes { read(fd, $0.baseAddress, $0.count) }
+                if n <= 0 { break }
+                let chunk = Array(buf[0..<n])
+                afterHeader.withLock { $0 += chunk }
+            }
+        }
+        let listener = try #require(made)
+        defer { listener.stop() }
+        // The real capability file is next to it; the process check says yes.
+        let trusting = AskpassAgentClient(environment: [AskpassAgent.socketKey: fakePath], verifyServer: { _ in true })
+        let client = try #require(trusting)
+        // "EMPTY" without a proof: no promise of reuse, so no PUT follows.
+        guard case .prompt(let reuse) = AskpassCachePlan.begin(isRetry: false, client: client) else {
+            Issue.record("an unproved answer must count as no agent")
+            return
+        }
+        #expect(!reuse)
+        // "HIT" without a proof: nothing is taken for a password.
+        guard case .unavailable = client.get() else {
+            Issue.record("an unproved HIT was accepted")
+            return
+        }
+        // "READY" without a proof: the password never leaves.
+        #expect(!put(fakePassword, client))
+        // "OK" without a proof: not an acknowledged wipe.
+        #expect(!client.invalidate())
+        guard case .blocked = AskpassCachePlan.begin(isRetry: true, client: client) else {
+            Issue.record("an unproved OK was taken for a wipe")
+            return
+        }
+        listener.stop()
+        #expect(headers.withLock { $0.count } == 5)
+        #expect(afterHeader.withLock { $0.isEmpty })
+        #expect(!headers.withLock { $0.joined() }.contains(fakePassword))
+        #expect(!headers.withLock { $0.joined() }.contains(session.capability))
+    }
+
+    // (r4, finding 1) A process between the helper and the real agent that
+    // passes their proofs along sees the password only sealed.
+    @Test func aRelayBetweenHelperAndAgentSeesOnlySealedBytes() throws {
+        let session = try #require(AskpassSession.allocate())
+        defer { session.stop() }
+        let agent = try #require(InProcessAgent(session: session))
+        defer { agent.closeLifeline(); _ = agent.waitStopped() }
+        let real = session.socketPath
+        let relayPath = session.directory + "/relay.sock"
+        let wire = OSAllocatedUnfairLock<[UInt8]>(initialState: [])
+        let made = TestListener(path: relayPath) { down in
+            guard let up = rawConnect(real) else { return }
+            defer { close(up) }
+            var buf = [UInt8](repeating: 0, count: 4096)
+            while true {
+                var fds = [pollfd(fd: down, events: Int16(POLLIN), revents: 0), pollfd(fd: up, events: Int16(POLLIN), revents: 0)]
+                guard poll(&fds, 2, 2000) > 0 else { return }
+                for (i, other) in [(0, up), (1, down)] where fds[i].revents != 0 {
+                    let n = buf.withUnsafeMutableBytes { read(fds[i].fd, $0.baseAddress, $0.count) }
+                    guard n > 0 else { return }
+                    let chunk = Array(buf[0..<n])
+                    wire.withLock { $0 += chunk }
+                    guard chunk.withUnsafeBytes({ AskpassAgent.writeAll(other, $0) }) else { return }
+                }
+            }
+        }
+        let relay = try #require(made)
+        defer { relay.stop() }
+        let trusting = AskpassAgentClient(environment: [AskpassAgent.socketKey: relayPath], verifyServer: { _ in true })
+        let client = try #require(trusting)
+        #expect(put(fakePassword, client))
+        #expect(agent.server.holdsPassword)
+        guard case .hit(let secret) = client.get() else {
+            Issue.record("the relayed GET must still work")
+            return
+        }
+        #expect(secretString(secret) == fakePassword)
+        relay.stop()
+        let seen = Data(wire.withLock { $0 })
+        #expect(seen.count > 2 * fakePassword.utf8.count)
+        #expect(seen.range(of: Data(fakePassword.utf8)) == nil)
+        #expect(seen.range(of: Data(session.capability.utf8)) == nil)
+    }
+
+    // (r4, finding 2) The agent's check reads the ticket and the cancel
+    // mark on its one serving thread. A path swapped for a FIFO (directly,
+    // and in the gap after any check of the path) must not hold that thread
+    // in open(2): Stop still wipes at once.
+    @Test func aTicketSwappedForAFIFOCannotKeepTheAgentFromWipingOnStop() throws {
+        let session = try #require(AskpassSession.allocate())
+        defer { session.stop() }
+        let base = try tempDir()
+        defer { try? FileManager.default.removeItem(at: base) }
+        let dir = base.appendingPathComponent("askpass-tickets").path
+        let me = getpid()
+        let ticket = AskpassTicket.Ticket(pid: me, start: try #require(AskpassTicket.processStart(me)))
+        let ticketPath = try #require(AskpassTicket.write(ticket, in: dir, isAlive: { _ in true }))
+        let markPath = AskpassTicket.cancelPath(ticket, in: dir)
+        #expect(AskpassTicket.read(in: dir, pids: [me]) == [ticket])
+        let made = InProcessAgent(session: session, authorize: { @Sendable _ in
+            // What the real agent's check reads for every request (agentAllows).
+            _ = AskpassTicket.read(in: dir, pids: [me])
+            _ = AskpassTicket.isCancelled(ticket, in: dir)
+            return true
+        })
+        let agent = try #require(made)
+        var lifelineClosed = false
+        defer { if !lifelineClosed { agent.closeLifeline() } }
+        let client = try #require(testClient(session.environment))
+        #expect(put(fakePassword, client))
+
+        // Directly at the open path: FIFOs with no writer.
+        try #require(unlink(ticketPath) == 0 && mkfifo(ticketPath, 0o600) == 0 && mkfifo(markPath, 0o600) == 0)
+        var began = Date()
+        #expect(AskpassTicket.readPrivateFile(ticketPath) == nil)
+        #expect(AskpassTicket.read(in: dir, pids: [me]).isEmpty)
+        #expect(!AskpassTicket.isCancelled(ticket, in: dir))
+        guard case .hit = client.get() else {
+            Issue.record("the request must be answered, not stuck on a FIFO")
+            return
+        }
+        #expect(Date().timeIntervalSince(began) < 1)
+
+        // The race: each path flips between a valid 0600 file and a FIFO
+        // (rename, so there is no moment without one) while requests are checked.
+        let flipping = OSAllocatedUnfairLock(initialState: true)
+        let flipped = DispatchSemaphore(value: 0)
+        let spare = base.path + "/spare"
+        let contents = [ticketPath: AskpassTicket.encode(ticket), markPath: "tankard-askpass-cancelled 1 0 0 0\n"]
+        Thread {
+            while flipping.withLock({ $0 }) {
+                for (path, text) in contents {
+                    let fd = open(spare, O_WRONLY | O_CREAT | O_EXCL, 0o600)
+                    if fd >= 0 {
+                        _ = AskpassAgent.writeAll(fd, text)
+                        close(fd)
+                        rename(spare, path)
+                    }
+                    if mkfifo(spare, 0o600) == 0 { rename(spare, path) }
+                }
+            }
+            flipped.signal()
+        }.start()
+        began = Date()
+        var answered = 0
+        while answered < 400, Date().timeIntervalSince(began) < 1.5 {
+            guard case .hit = client.get() else { break }
+            answered += 1
+        }
+        flipping.withLock { $0 = false }
+        #expect(flipped.wait(timeout: .now() + 3) == .success)
+        #expect(answered > 0)
+        #expect(agent.server.holdsPassword)
+
+        // Both paths end as FIFOs. Stop, with a request in flight.
+        let inFlight = DispatchSemaphore(value: 0)
+        Thread {
+            _ = client.get()
+            inFlight.signal()
+        }.start()
+        began = Date()
+        agent.closeLifeline()
+        lifelineClosed = true
+        #expect(agent.waitStopped(timeout: 2))
+        #expect(Date().timeIntervalSince(began) < 2)
+        #expect(!agent.server.holdsPassword)
+        #expect(inFlight.wait(timeout: .now() + AskpassAgent.clientTimeout + 2) == .success)
+        // Lets go of a thread that did get stuck opening a FIFO (the old readers).
+        for path in [ticketPath, markPath] {
+            let writer = open(path, O_WRONLY | O_NONBLOCK)
+            if writer >= 0 { close(writer) }
         }
     }
 
@@ -465,9 +774,10 @@ struct V095AskpassCacheTests {
         #expect(put(fakePassword, client))
         let fd = try #require(rawConnect(session.socketPath))
         defer { close(fd) }
-        let nonce = try #require(session.environment[AskpassAgent.nonceKey])
-        try #require(AskpassAgent.writeAll(fd, "PUT \(nonce) 4\n"))
-        try #require(AskpassAgent.readLine(fd) == "READY")
+        let key = try #require(AskpassSession.readCapability(socketPath: session.socketPath))
+        let challenge = try #require(rawHello(fd))
+        try #require(AskpassAgent.writeAll(fd, requestLine("PUT", key: key, server: challenge, count: "4").line))
+        try #require(AskpassAgent.readLine(fd)?.hasPrefix("READY ") == true)
         try #require(AskpassAgent.writeAll(fd, "ab"))
         agent.closeLifeline()
         lifelineClosed = true
@@ -496,7 +806,7 @@ struct V095AskpassCacheTests {
         try #require(session.start(helper: helperPath) { _, session in
             Thread {
                 Thread.sleep(forTimeInterval: 0.1)
-                guard let server = AskpassAgentServer(socketPath: session.socketPath, nonce: session.nonce,
+                guard let server = AskpassAgentServer(socketPath: session.socketPath, capability: session.capability,
                                                       authorize: { _ in true }) else {
                     close(writeFD)
                     close(stopFD)
@@ -576,11 +886,17 @@ struct V095AskpassCacheTests {
             try? FileManager.default.removeItem(at: decoy)
         }
         let file = decoy.appendingPathComponent(AskpassAgent.socketName)
+        let other = decoy.appendingPathComponent(AskpassAgent.capabilityName)
         try Data("decoy".utf8).write(to: file)
+        try Data("decoy".utf8).write(to: other)
+        try #require(unlink(session.directory + "/" + AskpassAgent.capabilityName) == 0)
         try #require(rmdir(session.directory) == 0)
         try #require(symlink(decoy.path, session.directory) == 0)
+        // Through the symlink there is no capability to read, either.
+        #expect(AskpassSession.readCapability(socketPath: session.socketPath) == nil)
         session.stop()
         #expect(try Data(contentsOf: file) == Data("decoy".utf8))
+        #expect(try Data(contentsOf: other) == Data("decoy".utf8))
     }
 
     // 7.
@@ -678,7 +994,7 @@ struct V095AskpassCacheTests {
             $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(fd, $0, socklen_t(MemoryLayout<sockaddr_un>.size)) }
         }
         #expect(bound == 0 && listen(fd, 4) == 0)
-        let stuck = testClient([AskpassAgent.socketKey: stuckPath, AskpassAgent.nonceKey: AskpassAgent.makeNonce()])
+        let stuck = testClient([AskpassAgent.socketKey: stuckPath])
         t = Date()
         guard case .prompt(let stuckReuse) = AskpassCachePlan.begin(isRetry: false, client: stuck) else {
             Issue.record("a silent agent gives nothing")
@@ -704,13 +1020,15 @@ struct V095AskpassCacheTests {
         #expect(lstat(session.socketPath, &st) == 0 && st.st_mode & S_IFMT == S_IFSOCK && st.st_mode & 0o777 == 0o600)
         let client = testClient(session.environment)
         #expect(put(fakePassword, client))
-        // Never on disk under the session directory; the environment holds
-        // only the socket and the nonce.
+        // Never on disk under the session directory (the socket and the
+        // capability file are all it has); the environment holds only the
+        // socket path, not the capability.
         #expect(!filesContain(session.directory, fakePassword))
         let names = try FileManager.default.contentsOfDirectory(atPath: session.directory)
-        #expect(names == [AskpassAgent.socketName])
-        #expect(Set(session.environment.keys) == [AskpassAgent.socketKey, AskpassAgent.nonceKey])
-        #expect(!session.environment.values.contains { $0.contains(fakePassword) })
+        #expect(Set(names) == [AskpassAgent.socketName, AskpassAgent.capabilityName])
+        #expect(filesContain(session.directory, session.capability))
+        #expect(Set(session.environment.keys) == [AskpassAgent.socketKey])
+        #expect(!session.environment.values.contains { $0.contains(fakePassword) || $0.contains(session.capability) })
         #expect(!UserDefaults.standard.dictionaryRepresentation().description.contains(fakePassword))
 
         session.stop()
@@ -739,12 +1057,14 @@ struct V095AskpassCacheTests {
         let session = try #require(s.askpassSession)
         #expect(fake.allocations == 1)
         let dir = session.directory
-        // Every step carries the same socket and nonce, next to the helper and context.
+        // Every step carries the same socket path, next to the helper and
+        // context, and nowhere the capability (brew's environment grants nothing).
         for item in s.items {
             #expect(item.command.environment[AskpassAgent.socketKey] == session.socketPath)
-            #expect(item.command.environment[AskpassAgent.nonceKey] == session.environment[AskpassAgent.nonceKey])
             #expect(item.command.environment[Askpass.contextKey] == item.command.display)
-            #expect(!item.command.display.contains(AskpassAgent.nonceKey))
+            #expect(!item.command.environment.contains { $0.key.contains("NONCE") || $0.value.contains(session.capability) })
+            #expect(!item.command.arguments.contains { $0.contains(session.capability) })
+            #expect(!item.command.display.contains(session.capability))
         }
         #expect(await waitUntil { s.isFinished })
         let calls = seen.withLock { $0 }
@@ -761,7 +1081,8 @@ struct V095AskpassCacheTests {
         let log = (try? String(contentsOf: logURL, encoding: .utf8)) ?? ""
         #expect(!log.contains(fakePassword))
         #expect(!s.log.lines.joined(separator: "\n").contains(fakePassword))
-        #expect(!log.contains(session.environment[AskpassAgent.nonceKey] ?? "-"))
+        #expect(!log.contains(session.capability))
+        #expect(!s.log.lines.joined(separator: "\n").contains(session.capability))
     }
 
     // 3. (Stop Now and Stop After Current).
@@ -810,7 +1131,7 @@ struct V095AskpassCacheTests {
                                                                      display: p.name) },
                                    logURL: nil, askpassCache: fake.setup, onFinish: { _ in })
         #expect(plain.askpassSession == nil)
-        #expect(plain.items.allSatisfy { $0.command.environment[AskpassAgent.socketKey] == nil && $0.command.environment[AskpassAgent.nonceKey] == nil })
+        #expect(plain.items.allSatisfy { $0.command.environment[AskpassAgent.socketKey] == nil })
         #expect(await waitUntil { plain.isFinished })
         // Automatic updates: HOMEBREW_NO_SUDO, even next to a SUDO_ASKPASS.
         let unattended = QueuedCommand(executable: "/b", arguments: ["upgrade", "--cask", "x"],
