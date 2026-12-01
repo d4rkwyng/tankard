@@ -159,6 +159,9 @@ struct V097GateLaunchProbeTests {
 
 // MARK: S3/B5: Stop Now and the password dialog
 
+// Review (labels): Stop Now requests are kept per process (pid + start); these
+// tests all use this test process's own ticket, so they run one at a time.
+@Suite(.serialized)
 struct V097GateStopRequestTests {
     func privateDir() throws -> String {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("v097-tickets-\(UUID().uuidString)").path
