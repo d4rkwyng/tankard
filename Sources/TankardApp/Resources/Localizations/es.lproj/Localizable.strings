@@ -1224,13 +1224,13 @@
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "Este paso requiere derechos de administrador, que Tankard no puede pedir. Ejecuta esto en Terminal:";
 "This tap isn't trusted yet" = "Este tap aún no es de confianza";
 "Time of the automatic update" = "Hora de la actualización automática";
-"To install %@ (about %lld of %lld that need your password)." = "Para instalar %@ (unos %lld de %lld que necesitan tu contraseña).";
+"To install %@ (about %lld of %lld that need your password)." = "Para instalar %@ (aprox. %lld de %lld que necesitan tu contraseña).";
 "To install %@." = "Para instalar %@.";
-"To reinstall %@ (about %lld of %lld that need your password)." = "Para reinstalar %@ (unos %lld de %lld que necesitan tu contraseña).";
+"To reinstall %@ (about %lld of %lld that need your password)." = "Para reinstalar %@ (aprox. %lld de %lld que necesitan tu contraseña).";
 "To reinstall %@." = "Para reinstalar %@.";
-"To uninstall %@ (about %lld of %lld that need your password)." = "Para desinstalar %@ (unos %lld de %lld que necesitan tu contraseña).";
+"To uninstall %@ (about %lld of %lld that need your password)." = "Para desinstalar %@ (aprox. %lld de %lld que necesitan tu contraseña).";
 "To uninstall %@." = "Para desinstalar %@.";
-"To upgrade %@ (about %lld of %lld that need your password)." = "Para actualizar %@ (unos %lld de %lld que necesitan tu contraseña).";
+"To upgrade %@ (about %lld of %lld that need your password)." = "Para actualizar %@ (aprox. %lld de %lld que necesitan tu contraseña).";
 "To upgrade %@." = "Para actualizar %@.";
 "Top 200 results for “%@”" = "Los 200 mejores resultados para “%@”";
 "Tries a harmless write in an app Homebrew installed, as Homebrew does, and removes it at once" = "Prueba una escritura inofensiva en una app instalada por Homebrew, como hace Homebrew, y la elimina al instante";

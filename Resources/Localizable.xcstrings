@@ -68218,7 +68218,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para instalar %@ (unos %lld de %lld que necesitan tu contraseña)."
+            "value": "Para instalar %@ (aprox. %lld de %lld que necesitan tu contraseña)."
           }
         },
         "fr": {
@@ -68322,7 +68322,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para reinstalar %@ (unos %lld de %lld que necesitan tu contraseña)."
+            "value": "Para reinstalar %@ (aprox. %lld de %lld que necesitan tu contraseña)."
           }
         },
         "fr": {
@@ -68426,7 +68426,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para desinstalar %@ (unos %lld de %lld que necesitan tu contraseña)."
+            "value": "Para desinstalar %@ (aprox. %lld de %lld que necesitan tu contraseña)."
           }
         },
         "fr": {
@@ -68530,7 +68530,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para actualizar %@ (unos %lld de %lld que necesitan tu contraseña)."
+            "value": "Para actualizar %@ (aprox. %lld de %lld que necesitan tu contraseña)."
           }
         },
         "fr": {
