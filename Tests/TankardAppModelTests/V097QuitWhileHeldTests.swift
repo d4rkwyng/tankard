@@ -132,6 +132,58 @@ struct V097QuitWhileHeldTests {
         #expect(store.refreshesCompleted >= 1)
     }
 
+    /// Round 4b: a fresh cache isn't trusted after the gate waited or a
+    /// marker was corrupt: the launch read runs; idle, it doesn't.
+    func launchWithFreshCache(markerData: Data?, busy: OSAllocatedUnfairLock<Bool>) async throws
+        -> (AppStore, Task<Void, Never>, CallLog, URL) {
+        let now = Date()
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("v097-gate-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let cache = StatusCache(url: dir.appendingPathComponent("status.json"))
+        var report = try await makeClient(FakeInfoRunner(log: CallLog(), info: Demo.fixtureInfo(.intelbrew))).status()
+        report.generatedAt = now.addingTimeInterval(-60)
+        try cache.save(report)
+        let log = CallLog()
+        let client = makeClient(FakeInfoRunner(log: log, info: demoIntelInfo()))
+        var deps = AppStore.Dependencies(makeClient: { client }, streamRunner: FakeStreamRunner(log: log) { _, _ in 0 },
+                                         cache: cache, logURL: nil, ttl: 3600, now: { now })
+        deps.processTable = ToggleTable()
+        deps.lastSessionPoll = .milliseconds(20)
+        deps.homebrewBusy = { _ in busy.withLock { $0 } }
+        let settings = testSettings()
+        if let markerData { settings.defaults.set(markerData, forKey: HeldInstallMarker.key) }
+        let store = AppStore(deps: deps, settings: settings)
+        return (store, Task { await store.start() }, log, dir)
+    }
+
+    @Test func afterAnUnmarkedWaitTheLaunchReadRunsDespiteAFreshCache() async throws {
+        let busy = OSAllocatedUnfairLock(initialState: true)
+        let (store, task, log, dir) = try await launchWithFreshCache(markerData: nil, busy: busy)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        #expect(await waitUntil { store.lastSessionInstall == .running([]) })
+        #expect(log.count("info") == 0, "nothing read while it waits")
+        busy.withLock { $0 = false }
+        await task.value
+        #expect(log.count("info") >= 1, "a full read, the fresh cache notwithstanding")
+        #expect(!store.reportFromCache)
+    }
+
+    @Test func aCorruptMarkerForcesTheLaunchRead() async throws {
+        let (store, task, log, dir) = try await launchWithFreshCache(markerData: Data("{x".utf8), busy: OSAllocatedUnfairLock(initialState: false))
+        defer { try? FileManager.default.removeItem(at: dir) }
+        await task.value
+        #expect(log.count("info") >= 1)
+        #expect(store.settings.defaults.data(forKey: HeldInstallMarker.key) == nil)
+    }
+
+    @Test func idleWithoutAMarkerKeepsTheFreshCache() async throws {
+        let (store, task, log, dir) = try await launchWithFreshCache(markerData: nil, busy: OSAllocatedUnfairLock(initialState: false))
+        defer { try? FileManager.default.removeItem(at: dir) }
+        await task.value
+        #expect(log.count("info") == 0, "unchanged: a fresh cache is shown without asking brew")
+        #expect(store.reportFromCache)
+    }
+
     @Test func homebrewIdleDoesNotGate() async throws {
         let (store, task, _) = await launchUnmarked(markerData: nil, busy: OSAllocatedUnfairLock(initialState: false))
         await task.value

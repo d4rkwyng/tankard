@@ -101,10 +101,11 @@ extension AppStore {
     /// (`deps.homebrewBusy`, which never takes the lock). Returns the
     /// marker to report on once read; a missing or corrupt marker means
     /// "packages unknown": the launch read re-reads everything.
-    func waitForLastSessionInstall() async -> HeldInstallMarker? {
+    func waitForLastSessionInstall() async -> LaunchGate {
         let data = settings.defaults.data(forKey: HeldInstallMarker.key)
         let marker = data.flatMap(HeldInstallMarker.decode)
-        if data != nil, marker == nil { settings.defaults.removeObject(forKey: HeldInstallMarker.key) }
+        let corrupt = data != nil && marker == nil
+        if corrupt { settings.defaults.removeObject(forKey: HeldInstallMarker.key) }
         let names = marker?.packages.map(\.name) ?? []
         let client = try? resolvedClient()
         func busy() -> Bool {
@@ -115,12 +116,24 @@ extension AppStore {
         }
         guard busy() else {
             if marker != nil { lastSessionInstall = .checking(names) }
-            return marker
+            return LaunchGate(marker: marker, mustReread: marker != nil || corrupt)
         }
         lastSessionInstall = .running(names)
         while busy() { try? await Task.sleep(for: deps.lastSessionPoll) }
         lastSessionInstall = marker == nil ? nil : .checking(names)
-        return marker
+        // Round 4b: something ran while Tankard waited: the cached list is
+        // not to be trusted, whatever its age.
+        return LaunchGate(marker: marker, mustReread: true)
+    }
+
+    /// What the launch gate found (round 4b).
+    struct LaunchGate {
+        /// The last session's marker, to report on.
+        var marker: HeldInstallMarker?
+        /// The launch read must run, however fresh the cached list: the
+        /// gate waited (brew ran meanwhile), or a marker was there (valid or
+        /// corrupt).
+        var mustReread: Bool
     }
 
     /// Reads the marker's packages again and reports what each one is, then

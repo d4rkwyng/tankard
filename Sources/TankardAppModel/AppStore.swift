@@ -660,7 +660,8 @@ public final class AppStore {
     public func start() async {
         // 0.9.7 (round 3): an install the last session left running (Quit
         // Anyway): start nothing until it has ended.
-        let held = await waitForLastSessionInstall()
+        let gate = await waitForLastSessionInstall()
+        let held = gate.marker
         if report == nil, let cached = deps.cache?.load() {
             report = insights.decorate(cached)
             reportFromCache = true
@@ -679,7 +680,7 @@ public final class AppStore {
         // 0.8.8: also when a relaunch for App Management left its operation
         // (it is offered against what brew says now, not the saved list).
         let pendingRetry = settings.appManagementPendingRetry != nil
-        if stale || changed || journal || pendingRetry || held != nil {
+        if stale || changed || journal || pendingRetry || gate.mustReread {
             LaunchTiming.note("launch read: stale=\(stale) changed=\(changed) journal=\(journal) retry=\(pendingRetry)")
             await refresh(manual: false)
         } else {
