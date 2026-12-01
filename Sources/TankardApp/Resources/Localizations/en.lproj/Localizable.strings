@@ -20,6 +20,7 @@
 "%@ %lld package" = "%@ %lld package";
 "%@ %lld packages" = "%@ %lld packages";
 "%@ (%lld of %lld)" = "%@ (%lld of %lld)";
+"%@ (Homebrew record: %@)" = "%@ (Homebrew record: %@)";
 "%@ (hidden by filter)" = "%@ (hidden by filter)";
 "%@ and %lld more" = "%@ and %lld more";
 "%@ and more" = "%@ and more";
@@ -214,6 +215,8 @@
 "Already above in this branch" = "Already above in this branch";
 "Already have apps from the web? Once Homebrew runs, Homebrew ▸ Adopt Apps… lets brew keep them up to date." = "Already have apps from the web? Once Homebrew runs, Homebrew ▸ Adopt Apps… lets brew keep them up to date.";
 "Already installed" = "Already installed";
+"Already up to date" = "Already up to date";
+"Already up to date (app updated itself)" = "Already up to date (app updated itself)";
 "Already up to date (done elsewhere)" = "Already up to date (done elsewhere)";
 "Also" = "Also";
 "Also remove these" = "Also remove these";
@@ -229,6 +232,7 @@
 "Another installer put files in Homebrew's prefix. They can confuse builds from source." = "Another installer put files in Homebrew's prefix. They can confuse builds from source.";
 "Another old version is installed" = "Another old version is installed";
 "Another older version is also on this Mac, and Homebrew would switch to that one instead." = "Another older version is also on this Mac, and Homebrew would switch to that one instead.";
+"App Management is being checked. Try %@ again when the check finishes." = "App Management is being checked. Try %@ again when the check finishes.";
 "App Store apps" = "App Store apps";
 "App updates itself" = "App updates itself";
 "Appearance" = "Appearance";
@@ -671,6 +675,7 @@
 "Matched by name and website" = "Matched by name and website";
 "Matched by name only — check before adopting" = "Matched by name only — check before adopting";
 "Medium" = "Medium";
+"Menu bar and Dock" = "Menu bar and Dock";
 "Minor and patch only" = "Minor and patch only";
 "Missing dependencies" = "Missing dependencies";
 "More" = "More";
@@ -842,7 +847,6 @@
 "Pinned at %@" = "Pinned at %@";
 "Pinned packages are skipped, and so are packages whose dependencies are pinned." = "Pinned packages are skipped, and so are packages whose dependencies are pinned.";
 "Pinned packages stay at their version. Unpin one to include it." = "Pinned packages stay at their version. Unpin one to include it.";
-"Pinned: unpin it first" = "Pinned: unpin it first";
 "Pinned: upgrades leave it at this version" = "Pinned: upgrades leave it at this version";
 "Plist" = "Plist";
 "Post-install notes" = "Post-install notes";
@@ -851,6 +855,7 @@
 "Poured from the %@ release" = "Poured from the %@ release";
 "Press Refresh to ask Homebrew." = "Press Refresh to ask Homebrew.";
 "Preview from %@ (changes nothing)." = "Preview from %@ (changes nothing).";
+"Preview of the %@ theme" = "Preview of the %@ theme";
 "Private" = "Private";
 "Put %@ back" = "Put %@ back";
 "Puts back the version Homebrew has now, which may be newer than %@." = "Puts back the version Homebrew has now, which may be newer than %@.";
@@ -1069,6 +1074,7 @@
 "Start" = "Start";
 "Start also registers it to launch at login." = "Start also registers it to launch at login.";
 "Starts now without the permission. macOS may stop the steps that change apps; Tankard then says so." = "Starts now without the permission. macOS may stop the steps that change apps; Tankard then says so.";
+"Startup" = "Startup";
 "Status" = "Status";
 "Still to upgrade: %@." = "Still to upgrade: %@.";
 "Stop" = "Stop";
@@ -1195,6 +1201,7 @@
 "The upgrade window is open. Close it, or click Show in Tankard, first." = "The upgrade window is open. Close it, or click Show in Tankard, first.";
 "The variables are unset first, so this brew update doesn't put the fork back." = "The variables are unset first, so this brew update doesn't put the fork back.";
 "Their commands and libraries aren't in Homebrew's prefix. Usually an install or upgrade was interrupted." = "Their commands and libraries aren't in Homebrew's prefix. Usually an install or upgrade was interrupted.";
+"Theme" = "Theme";
 "There are broken links in Homebrew's folders" = "There are broken links in Homebrew's folders";
 "There's no space left to download or unpack. Free some space (Clean Up helps), then retry." = "There's no space left to download or unpack. Free some space (Clean Up helps), then retry.";
 "These apps will be closed during the upgrade and opened again afterwards: %@. Save your work in them first." = "These apps will be closed during the upgrade and opened again afterwards: %@. Save your work in them first.";
@@ -1276,6 +1283,7 @@
 "Update" = "Update";
 "Updated %@" = "Updated %@";
 "Updates" = "Updates";
+"Updates and notifications" = "Updates and notifications";
 "Updates itself" = "Updates itself";
 "Updates itself (auto_updates).\nUpdates: %@" = "Updates itself (auto_updates).\nUpdates: %@";
 "Upgrade" = "Upgrade";

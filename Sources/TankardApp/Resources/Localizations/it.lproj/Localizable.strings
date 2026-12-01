@@ -20,6 +20,7 @@
 "%@ %lld package" = "%@ %lld pacchetto";
 "%@ %lld packages" = "%@ %lld pacchetti";
 "%@ (%lld of %lld)" = "%@ (%lld di %lld)";
+"%@ (Homebrew record: %@)" = "%@ (record di Homebrew: %@)";
 "%@ (hidden by filter)" = "%@ (nascosto dal filtro)";
 "%@ and %lld more" = "%@ e altri %lld";
 "%@ and more" = "%@ e altri";
@@ -214,6 +215,8 @@
 "Already above in this branch" = "Già sopra in questo ramo";
 "Already have apps from the web? Once Homebrew runs, Homebrew ▸ Adopt Apps… lets brew keep them up to date." = "Hai già app scaricate dal web? Quando Homebrew è attivo, Homebrew ▸ Adotta app… permette a brew di tenerle aggiornate.";
 "Already installed" = "Già installato";
+"Already up to date" = "Già aggiornato";
+"Already up to date (app updated itself)" = "Già aggiornato (l’app si è aggiornata da sola)";
 "Already up to date (done elsewhere)" = "Già aggiornato (fatto altrove)";
 "Also" = "Anche";
 "Also remove these" = "Rimuovi anche queste";
@@ -229,6 +232,7 @@
 "Another installer put files in Homebrew's prefix. They can confuse builds from source." = "Un altro installer ha messo file nel prefisso di Homebrew. Possono confondere le compilazioni dai sorgenti.";
 "Another old version is installed" = "È installata un'altra versione precedente";
 "Another older version is also on this Mac, and Homebrew would switch to that one instead." = "Su questo Mac c'è anche un'altra versione precedente, e Homebrew passerebbe invece a quella.";
+"App Management is being checked. Try %@ again when the check finishes." = "Gestione app è in fase di controllo. Riprova %@ quando il controllo è finito.";
 "App Store apps" = "App dell'App Store";
 "App updates itself" = "L'app stessa";
 "Appearance" = "Aspetto";
@@ -671,6 +675,7 @@
 "Matched by name and website" = "Trovata per nome e sito web";
 "Matched by name only — check before adopting" = "Trovata solo per nome — controlla prima di adottare";
 "Medium" = "Media";
+"Menu bar and Dock" = "Barra dei menu e Dock";
 "Minor and patch only" = "Solo minori e patch";
 "Missing dependencies" = "Dipendenze mancanti";
 "More" = "Altro";
@@ -842,7 +847,6 @@
 "Pinned at %@" = "Bloccato a %@";
 "Pinned packages are skipped, and so are packages whose dependencies are pinned." = "I pacchetti bloccati vengono saltati, così come i pacchetti le cui dipendenze sono bloccate.";
 "Pinned packages stay at their version. Unpin one to include it." = "I pacchetti bloccati restano alla loro versione. Sbloccane uno per includerlo.";
-"Pinned: unpin it first" = "Bloccato: sbloccalo prima";
 "Pinned: upgrades leave it at this version" = "Bloccato: gli aggiornamenti lo lasciano a questa versione";
 "Plist" = "Plist";
 "Post-install notes" = "Note post-installazione";
@@ -851,6 +855,7 @@
 "Poured from the %@ release" = "Installato dalla release di %@";
 "Press Refresh to ask Homebrew." = "Premi Aggiorna per chiedere a Homebrew.";
 "Preview from %@ (changes nothing)." = "Anteprima da %@ (non modifica nulla).";
+"Preview of the %@ theme" = "Anteprima del tema %@";
 "Private" = "Privato";
 "Put %@ back" = "Ripristina %@";
 "Puts back the version Homebrew has now, which may be newer than %@." = "Ripristina la versione che Homebrew ha ora, che potrebbe essere più recente di %@.";
@@ -1069,6 +1074,7 @@
 "Start" = "Avvia";
 "Start also registers it to launch at login." = "Avvia lo registra anche per l'apertura al login.";
 "Starts now without the permission. macOS may stop the steps that change apps; Tankard then says so." = "Avvia ora senza il permesso. macOS potrebbe bloccare i passaggi che modificano le app; in quel caso Tankard lo segnala.";
+"Startup" = "Avvio";
 "Status" = "Stato";
 "Still to upgrade: %@." = "Da aggiornare ancora: %@.";
 "Stop" = "Arresta";
@@ -1195,6 +1201,7 @@
 "The upgrade window is open. Close it, or click Show in Tankard, first." = "La finestra di aggiornamento è aperta. Chiudila prima, oppure fai clic su Mostra in Tankard.";
 "The variables are unset first, so this brew update doesn't put the fork back." = "Le variabili vengono prima rimosse, così questo brew update non rimette il fork.";
 "Their commands and libraries aren't in Homebrew's prefix. Usually an install or upgrade was interrupted." = "I loro comandi e le loro librerie non sono nel prefisso di Homebrew. Di solito un'installazione o un aggiornamento è stato interrotto.";
+"Theme" = "Tema";
 "There are broken links in Homebrew's folders" = "Ci sono collegamenti interrotti nelle cartelle di Homebrew";
 "There's no space left to download or unpack. Free some space (Clean Up helps), then retry." = "Non c'è spazio per scaricare o decomprimere. Libera dello spazio (Pulisci aiuta), poi riprova.";
 "These apps will be closed during the upgrade and opened again afterwards: %@. Save your work in them first." = "Queste app verranno chiuse durante l'aggiornamento e riaperte dopo: %@. Salva prima il tuo lavoro.";
@@ -1276,6 +1283,7 @@
 "Update" = "Aggiorna";
 "Updated %@" = "Aggiornato %@";
 "Updates" = "Aggiorna";
+"Updates and notifications" = "Aggiornamenti e notifiche";
 "Updates itself" = "Si aggiorna da solo";
 "Updates itself (auto_updates).\nUpdates: %@" = "Si aggiorna da solo (auto_updates).\nAggiornamenti: %@";
 "Upgrade" = "Aggiorna";

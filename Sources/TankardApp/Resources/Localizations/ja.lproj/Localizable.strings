@@ -20,6 +20,7 @@
 "%@ %lld package" = "%@ %lld個のパッケージ";
 "%@ %lld packages" = "%@ %lld個のパッケージ";
 "%@ (%lld of %lld)" = "%@ (%lld/%lld)";
+"%@ (Homebrew record: %@)" = "%@（Homebrewの記録: %@）";
 "%@ (hidden by filter)" = "%@（フィルタで非表示）";
 "%@ and %lld more" = "%@ ほか%lld件";
 "%@ and more" = "%@ など";
@@ -214,6 +215,8 @@
 "Already above in this branch" = "このブランチの上位にすでにあります";
 "Already have apps from the web? Once Homebrew runs, Homebrew ▸ Adopt Apps… lets brew keep them up to date." = "Web から入手したアプリがありますか？ Homebrew が動作したら、Homebrew ▸ アプリを引き継ぐ… で brew に最新の状態を保たせることができます。";
 "Already installed" = "インストール済み";
+"Already up to date" = "すでに最新";
+"Already up to date (app updated itself)" = "すでに最新（アプリが自己更新済み）";
 "Already up to date (done elsewhere)" = "すでに最新（ほかで実行済み）";
 "Also" = "その他";
 "Also remove these" = "これらも削除";
@@ -229,6 +232,7 @@
 "Another installer put files in Homebrew's prefix. They can confuse builds from source." = "別のインストーラがHomebrewのプレフィックスにファイルを置きました。ソースからのビルドに支障が出ることがあります。";
 "Another old version is installed" = "別の古いバージョンがインストールされています";
 "Another older version is also on this Mac, and Homebrew would switch to that one instead." = "このMacには別の古いバージョンもあり、Homebrewはそちらに切り替えてしまいます。";
+"App Management is being checked. Try %@ again when the check finishes." = "App管理を確認しています。確認が終わったら%@をもう一度お試しください。";
 "App Store apps" = "App Storeのアプリ";
 "App updates itself" = "アプリが更新";
 "Appearance" = "外観";
@@ -671,6 +675,7 @@
 "Matched by name and website" = "名前とWebサイトで一致";
 "Matched by name only — check before adopting" = "名前のみで一致 — 引き継ぐ前に確認してください";
 "Medium" = "中";
+"Menu bar and Dock" = "メニューバーとDock";
 "Minor and patch only" = "マイナーとパッチのみ";
 "Missing dependencies" = "不足している依存関係";
 "More" = "その他";
@@ -842,7 +847,6 @@
 "Pinned at %@" = "%@でピン留め";
 "Pinned packages are skipped, and so are packages whose dependencies are pinned." = "ピン留めされたパッケージはスキップされ、依存関係がピン留めされているパッケージもスキップされます。";
 "Pinned packages stay at their version. Unpin one to include it." = "ピン留めされたパッケージは今のバージョンのままです。含めるにはピン留めを解除してください。";
-"Pinned: unpin it first" = "ピン留め済み: 先にピン留めを解除してください";
 "Pinned: upgrades leave it at this version" = "ピン留め: アップグレードしてもこのバージョンのままです";
 "Plist" = "Plist";
 "Post-install notes" = "インストール後のメモ";
@@ -851,6 +855,7 @@
 "Poured from the %@ release" = "%@ のリリースから取得";
 "Press Refresh to ask Homebrew." = "「更新」を押してHomebrewに問い合わせます。";
 "Preview from %@ (changes nothing)." = "%@からのプレビュー（何も変更されません）。";
+"Preview of the %@ theme" = "%@テーマのプレビュー";
 "Private" = "非公開";
 "Put %@ back" = "%@ を元に戻す";
 "Puts back the version Homebrew has now, which may be newer than %@." = "Homebrewにある現在のバージョンに戻します。%@ より新しい場合があります。";
@@ -1069,6 +1074,7 @@
 "Start" = "開始";
 "Start also registers it to launch at login." = "開始すると、ログイン時の起動にも登録されます。";
 "Starts now without the permission. macOS may stop the steps that change apps; Tankard then says so." = "許可なしで今すぐ開始します。アプリを変更する手順は macOS に止められることがあり、その場合は Tankard が知らせます。";
+"Startup" = "起動";
 "Status" = "状況";
 "Still to upgrade: %@." = "残りのアップグレード: %@。";
 "Stop" = "停止";
@@ -1195,6 +1201,7 @@
 "The upgrade window is open. Close it, or click Show in Tankard, first." = "アップグレードのウインドウが開いています。先に閉じるか、「Tankard で表示」をクリックしてください。";
 "The variables are unset first, so this brew update doesn't put the fork back." = "この変数は先に解除されるため、このbrew updateでフォークが元に戻ることはありません。";
 "Their commands and libraries aren't in Homebrew's prefix. Usually an install or upgrade was interrupted." = "それらのコマンドとライブラリはHomebrewのprefix内にありません。通常はインストールまたはアップグレードが中断されたことが原因です。";
+"Theme" = "テーマ";
 "There are broken links in Homebrew's folders" = "Homebrewのフォルダに壊れたリンクがあります";
 "There's no space left to download or unpack. Free some space (Clean Up helps), then retry." = "ダウンロードや展開に使える容量がありません。容量を空けて（クリーンアップが役立ちます）から再試行してください。";
 "These apps will be closed during the upgrade and opened again afterwards: %@. Save your work in them first." = "次のアプリはアップグレード中に閉じられ、その後また開かれます: %@。先に作業内容を保存してください。";
@@ -1276,6 +1283,7 @@
 "Update" = "アップデート";
 "Updated %@" = "更新: %@";
 "Updates" = "アップデート";
+"Updates and notifications" = "アップデートと通知";
 "Updates itself" = "自己アップデート";
 "Updates itself (auto_updates).\nUpdates: %@" = "自己アップデート (auto_updates)。\nアップデート: %@";
 "Upgrade" = "アップグレード";
