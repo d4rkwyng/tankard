@@ -60,6 +60,39 @@ struct AppearanceTab: View {
     @Bindable var appearance: AppearanceSettings
 
     var body: some View {
+        if SettingsLayout.active == .twoColumn {
+            HStack(alignment: .top, spacing: 20) {
+                VStack(alignment: .leading, spacing: 8) {
+                    SettingsSectionHeader("Theme")
+                    Picker("Appearance", selection: $appearance.theme) {
+                        ForEach(AppTheme.allCases) { t in
+                            Text(t.title + (t == .default ? String(localized: " (default)") : "")).tag(t)
+                        }
+                    }
+                    .pickerStyle(.radioGroup)
+                    .labelsHidden()
+                    .accessibilityLabel(Text("Appearance"))
+                }
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+                Divider()
+                VStack(alignment: .leading, spacing: 8) {
+                    SettingsSectionHeader("About this theme")
+                    Text(appearance.theme.help)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .settingsFitProbe("appearance")
+        } else {
+            currentBody
+        }
+    }
+
+    private var currentBody: some View {
         Form {
             Picker("Appearance", selection: $appearance.theme) {
                 ForEach(AppTheme.allCases) { t in
@@ -95,6 +128,119 @@ struct GeneralSettings: View {
     /// rows didn't wrap: French lost the "V" of "Vérifier toutes les" and
     /// the "Off: …" line ran off the right edge.
     var body: some View {
+        if SettingsLayout.active == .twoColumn {
+            HStack(alignment: .top, spacing: 20) {
+                VStack(alignment: .leading, spacing: 8) {
+                    SettingsSectionHeader("Menu bar and Dock")
+            ExplainedRow(help: SettingsHelp.showMenuBarIcon) {
+                Toggle("Show Tankard in the menu bar", isOn: $settings.showMenuBarIcon)
+            }
+            // 0.8.6: the count next to the icon.
+            ExplainedRow(help: SettingsHelp.showMenuBarCount) {
+                Toggle("Show the number of upgrades in the menu bar", isOn: $settings.showMenuBarCount)
+                    .disabled(!settings.showMenuBarIcon)
+            }
+            // 0.8.1: only with the menu-bar icon (else Tankard would be unreachable).
+            ExplainedRow(help: SettingsHelp.hideDockIcon) {
+                Toggle("Hide Dock icon when the window is closed", isOn: $settings.hideDockIconWhenClosed)
+                    .disabled(!DockIconPolicy.optionAvailable(showMenuBarIcon: settings.showMenuBarIcon))
+            }
+
+
+                    SettingsSectionDivider()
+                    SettingsSectionHeader("Startup")
+            ExplainedRow(help: SettingsHelp.openAtLogin) {
+                Toggle("Open Tankard at login", isOn: Binding(
+                    get: { loginOn.wrappedValue ?? loginItem.isEnabled },
+                    set: { on in
+                        do { try loginItem.setEnabled(on) } catch {}
+                        loginOn.wrappedValue = loginItem.isEnabled
+                        loginNote.wrappedValue = loginItem.statusNote
+                    }))
+            }
+            if let note = loginNote.wrappedValue ?? loginItem.statusNote {
+                SettingsNote(note)
+            }
+                }
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+                Divider()
+                VStack(alignment: .leading, spacing: 8) {
+                    SettingsSectionHeader("Updates and notifications")
+            // 0.8.8 (gauntlet 3, B9): with HOMEBREW_NO_AUTO_UPDATE the
+            // checkbox showed checked (and dimmed) under "Off: …"; it now
+            // shows what happens: unchecked and dimmed. The saved choice is
+            // kept for when the setting goes away.
+            ExplainedRow(help: SettingsHelp.backgroundUpdate) {
+                Toggle("Check for new versions in the background", isOn: Binding(
+                    get: { BackgroundUpdateSetting.shownOn(saved: settings.backgroundUpdate, optOut: backgroundUpdateOptOut) },
+                    set: { if backgroundUpdateOptOut == nil { settings.backgroundUpdate = $0 } }))
+                    .disabled(backgroundUpdateOptOut != nil)
+            }
+            if let source = backgroundUpdateOptOut {
+                SettingsNote(String(localized: "Off: your Homebrew settings turn this off (in \(source))."))
+            }
+            ExplainedRow(help: SettingsHelp.notifyNewUpgrades) {
+                Toggle("Notify me about new upgrades", isOn: Binding(
+                    get: { settings.notifyNewUpgrades },
+                    set: { on in
+                        if on {
+                            // Ask macOS only now, when the user turns it on.
+                            Task {
+                                let ok = await notifier.requestAuthorization()
+                                settings.notifyNewUpgrades = ok
+                                notificationNote.wrappedValue = ok ? nil : await notifier.authorizationText()
+                                notificationsDenied.wrappedValue = await notifier.isDenied()
+                            }
+                        } else {
+                            settings.notifyNewUpgrades = false
+                        }
+                    }))
+            }
+            HStack(spacing: 6) {
+                // 0.8.9 (confirm run on 26): VoiceOver read "Check every,
+                // Check every": the picker's own label and its
+                // accessibilityLabel, joined. The picker has no label of its
+                // own now, and this text is for the eye only.
+                Text("Check every").accessibilityHidden(true)
+                Picker(selection: $settings.checkIntervalHours) {
+                    ForEach([1, 3, 6, 12, 24, 48], id: \.self) { h in Text(String(localized: "\(h) hours", bundle: L10n.bundle)).tag(h) }
+                } label: { EmptyView() }
+                .labelsHidden()
+                .fixedSize()
+                .accessibilityLabel(Text("Check every"))
+                .help(SettingsHelp.checkInterval)
+                InfoButton(text: SettingsHelp.checkInterval)
+            }
+            .disabled(!BackgroundUpdateSetting.intervalEnabled(notify: settings.notifyNewUpgrades, saved: settings.backgroundUpdate,
+                                                               optOut: backgroundUpdateOptOut))
+            // 0.8.2: also when it was allowed once and later turned off in
+            // System Settings (the toggle stays on, but nothing would show).
+            if let note = notificationNote.wrappedValue
+                ?? (notificationsDenied.wrappedValue && settings.notifyNewUpgrades
+                    ? String(localized: "Off for Tankard in System Settings → Notifications") : nil) {
+                HStack(spacing: 8) {
+                    Text(note).font(.system(size: 11)).foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if notificationsDenied.wrappedValue {
+                        Button("Open Notification Settings") { SystemNotifier.openSystemSettings() }
+                            .controlSize(.small)
+                    }
+                }
+            }
+
+                }
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .settingsFitProbe("general")
+            .task { notificationsDenied.wrappedValue = await notifier.isDenied() }
+        } else {
+            currentBody
+        }
+    }
+
+    private var currentBody: some View {
         VStack(alignment: .leading, spacing: 8) {
             ExplainedRow(help: SettingsHelp.showMenuBarIcon) {
                 Toggle("Show Tankard in the menu bar", isOn: $settings.showMenuBarIcon)
