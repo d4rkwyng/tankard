@@ -280,6 +280,12 @@ struct AdminPasswordNote: View {
                     Text(text.plain)
                         .font(.system(size: 11)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    // 0.9.6: each password dialog is its own prompt.
+                    if names.count > 1 {
+                        Text(AdminPassword.separatePasswordNote)
+                            .font(.system(size: 11)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     DisclosureGroup {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(text.details)

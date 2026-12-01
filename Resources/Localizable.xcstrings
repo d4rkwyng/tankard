@@ -26069,6 +26069,58 @@
         }
       }
     },
+    "Each of these asks for your password separately.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedes davon fragt separat nach deinem Passwort."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada uno pide tu contraseña por separado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chacun demande votre mot de passe séparément."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ognuno chiede la password separatamente."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "それぞれ別々にパスワードを求めます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "각각 별도로 암호를 요청합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada um pede sua senha separadamente."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每一项都会单独询问你的密码。"
+          }
+        }
+      }
+    },
     "Each runs as its own brew upgrade, one at a time.": {
       "localizations": {
         "de": {
@@ -68155,6 +68207,58 @@
         }
       }
     },
+    "To install %@ (about %lld of %lld that need your password).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Installieren von %@ (etwa %lld von %lld, die dein Passwort brauchen)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para instalar %@ (aprox. %lld de %lld que necesitan tu contraseña)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour installer %@ (environ %lld sur %lld qui ont besoin de votre mot de passe)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per installare %@ (circa %lld di %lld che richiedono la password)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@をインストールするため（パスワードが必要な約%lld/%lld）。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 설치용(암호가 필요한 약 %lld/%lld)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para instalar %@ (cerca de %lld de %lld que precisam da sua senha)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用于安装 %@（约 %lld/%lld 个需要你的密码）。"
+          }
+        }
+      }
+    },
     "To install %@.": {
       "localizations": {
         "de": {
@@ -68203,6 +68307,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 설치를 위해."
+          }
+        }
+      }
+    },
+    "To reinstall %@ (about %lld of %lld that need your password).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Neuinstallieren von %@ (etwa %lld von %lld, die dein Passwort brauchen)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para reinstalar %@ (aprox. %lld de %lld que necesitan tu contraseña)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour réinstaller %@ (environ %lld sur %lld qui ont besoin de votre mot de passe)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per reinstallare %@ (circa %lld di %lld che richiedono la password)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@を再インストールするため（パスワードが必要な約%lld/%lld）。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 재설치용(암호가 필요한 약 %lld/%lld)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para reinstalar %@ (cerca de %lld de %lld que precisam da sua senha)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用于重新安装 %@（约 %lld/%lld 个需要你的密码）。"
           }
         }
       }
@@ -68259,6 +68415,58 @@
         }
       }
     },
+    "To uninstall %@ (about %lld of %lld that need your password).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Deinstallieren von %@ (etwa %lld von %lld, die dein Passwort brauchen)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para desinstalar %@ (aprox. %lld de %lld que necesitan tu contraseña)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour désinstaller %@ (environ %lld sur %lld qui ont besoin de votre mot de passe)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per disinstallare %@ (circa %lld di %lld che richiedono la password)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@をアンインストールするため（パスワードが必要な約%lld/%lld）。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 제거용(암호가 필요한 약 %lld/%lld)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para desinstalar %@ (cerca de %lld de %lld que precisam da sua senha)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用于卸载 %@（约 %lld/%lld 个需要你的密码）。"
+          }
+        }
+      }
+    },
     "To uninstall %@.": {
       "localizations": {
         "de": {
@@ -68307,6 +68515,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 제거를 위해."
+          }
+        }
+      }
+    },
+    "To upgrade %@ (about %lld of %lld that need your password).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Aktualisieren von %@ (etwa %lld von %lld, die dein Passwort brauchen)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para actualizar %@ (aprox. %lld de %lld que necesitan tu contraseña)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour mettre à jour %@ (environ %lld sur %lld qui ont besoin de votre mot de passe)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per aggiornare %@ (circa %lld di %lld che richiedono la password)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@をアップグレードするため（パスワードが必要な約%lld/%lld）。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 업그레이드용(암호가 필요한 약 %lld/%lld)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para atualizar %@ (cerca de %lld de %lld que precisam da sua senha)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用于升级 %@（约 %lld/%lld 个需要你的密码）。"
           }
         }
       }

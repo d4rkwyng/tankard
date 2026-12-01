@@ -429,6 +429,7 @@
 "Due: waiting for brew to finish" = "대기 중: brew가 끝나기를 기다리는 중";
 "Due: waiting until the Mac is idle" = "대기 중: Mac이 유휴 상태가 되기를 기다리는 중";
 "Each file is backed up first, next to itself (….%@). These lines are removed:" = "각 파일은 먼저 같은 위치에 백업됩니다(….%@). 다음 줄이 제거됩니다:";
+"Each of these asks for your password separately." = "각각 별도로 암호를 요청합니다.";
 "Each runs as its own brew upgrade, one at a time." = "각각 별도의 brew upgrade로 하나씩 실행됩니다.";
 "Edits in Homebrew's checkout can stop brew update. Resetting it discards them." = "Homebrew 체크아웃을 편집하면 brew update가 중단될 수 있습니다. 재설정하면 편집 내용이 삭제됩니다.";
 "Electron app" = "Electron 앱";
@@ -1223,9 +1224,13 @@
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "이 단계에는 관리자 권한이 필요하며 Tankard가 요청할 수 없습니다. 터미널에서 실행하세요:";
 "This tap isn't trusted yet" = "이 Tap은 아직 신뢰되지 않았습니다";
 "Time of the automatic update" = "자동 업데이트 시간";
+"To install %@ (about %lld of %lld that need your password)." = "%@ 설치용(암호가 필요한 약 %lld/%lld).";
 "To install %@." = "%@ 설치를 위해.";
+"To reinstall %@ (about %lld of %lld that need your password)." = "%@ 재설치용(암호가 필요한 약 %lld/%lld).";
 "To reinstall %@." = "%@ 재설치를 위해.";
+"To uninstall %@ (about %lld of %lld that need your password)." = "%@ 제거용(암호가 필요한 약 %lld/%lld).";
 "To uninstall %@." = "%@ 제거를 위해.";
+"To upgrade %@ (about %lld of %lld that need your password)." = "%@ 업그레이드용(암호가 필요한 약 %lld/%lld).";
 "To upgrade %@." = "%@ 업그레이드를 위해.";
 "Top 200 results for “%@”" = "“%@” 상위 200개 결과";
 "Tries a harmless write in an app Homebrew installed, as Homebrew does, and removes it at once" = "Homebrew처럼 Homebrew가 설치한 앱에 무해한 쓰기를 시도하고 바로 제거합니다";

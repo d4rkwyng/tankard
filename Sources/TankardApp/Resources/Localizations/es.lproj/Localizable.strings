@@ -429,6 +429,7 @@
 "Due: waiting for brew to finish" = "Pendiente: esperando a que brew termine";
 "Due: waiting until the Mac is idle" = "Pendiente: esperando a que el Mac esté inactivo";
 "Each file is backed up first, next to itself (….%@). These lines are removed:" = "Cada archivo se respalda antes, junto a sí mismo (….%@). Se quitan estas líneas:";
+"Each of these asks for your password separately." = "Cada uno pide tu contraseña por separado.";
 "Each runs as its own brew upgrade, one at a time." = "Cada uno se ejecuta como su propio brew upgrade, uno a la vez.";
 "Edits in Homebrew's checkout can stop brew update. Resetting it discards them." = "Las ediciones en el checkout de Homebrew pueden detener brew update. Restablecerlo las descarta.";
 "Electron app" = "App de Electron";
@@ -1223,9 +1224,13 @@
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "Este paso requiere derechos de administrador, que Tankard no puede pedir. Ejecuta esto en Terminal:";
 "This tap isn't trusted yet" = "Este tap aún no es de confianza";
 "Time of the automatic update" = "Hora de la actualización automática";
+"To install %@ (about %lld of %lld that need your password)." = "Para instalar %@ (aprox. %lld de %lld que necesitan tu contraseña).";
 "To install %@." = "Para instalar %@.";
+"To reinstall %@ (about %lld of %lld that need your password)." = "Para reinstalar %@ (aprox. %lld de %lld que necesitan tu contraseña).";
 "To reinstall %@." = "Para reinstalar %@.";
+"To uninstall %@ (about %lld of %lld that need your password)." = "Para desinstalar %@ (aprox. %lld de %lld que necesitan tu contraseña).";
 "To uninstall %@." = "Para desinstalar %@.";
+"To upgrade %@ (about %lld of %lld that need your password)." = "Para actualizar %@ (aprox. %lld de %lld que necesitan tu contraseña).";
 "To upgrade %@." = "Para actualizar %@.";
 "Top 200 results for “%@”" = "Los 200 mejores resultados para “%@”";
 "Tries a harmless write in an app Homebrew installed, as Homebrew does, and removes it at once" = "Prueba una escritura inofensiva en una app instalada por Homebrew, como hace Homebrew, y la elimina al instante";

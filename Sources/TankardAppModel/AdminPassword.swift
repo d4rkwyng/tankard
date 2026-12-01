@@ -95,6 +95,28 @@ public enum AdminPassword {
         return packages.filter { !last.contains($0.id) } + packages.filter { last.contains($0.id) }
     }
 
+    /// 0.9.6: N/M for the password dialog when several steps need it. M is
+    /// how many packages in `packages` need the password (`required`); N is
+    /// each one's 1-based position among those, in list order. Empty when
+    /// M ≤ 1 (no counter). Dependents that `passwordStepsLast` moves with a
+    /// password cask do not count unless they need the password themselves.
+    public static func passwordStepCounts(_ packages: [Package]) -> [String: Askpass.PasswordOf] {
+        let needing = packages.filter(required)
+        let m = needing.count
+        guard m > 1 else { return [:] }
+        var out: [String: Askpass.PasswordOf] = [:]
+        for (i, p) in needing.enumerated() {
+            out[p.id] = Askpass.PasswordOf(n: i + 1, m: m)
+        }
+        return out
+    }
+
+    /// 0.9.6: the plan sheet's extra line when more than one package will
+    /// ask for the password (each dialog is its own prompt).
+    public static var separatePasswordNote: String {
+        String(localized: "Each of these asks for your password separately.")
+    }
+
     /// 0.8.4: brew's output says it is about to run sudo: "Running
     /// installer for x with `sudo` (which may request your password)", or
     /// a `/usr/bin/sudo` command line (uninstall's pkgutil, launchctl, rm).
@@ -108,15 +130,18 @@ public enum AdminPassword {
     /// (the Terminal fallback must not pop Tankard's dialog). 0.8.4: the
     /// context is the command as displayed; the dialog derives its words
     /// ("To upgrade windows-app.") from it and shows it under Details.
+    /// 0.9.6: `passwordOf` (N of M, M > 1) is carried in the same context
+    /// (`Askpass.context`) so the dialog can say "about N of M".
     ///
     /// 0.8.4: with a `foreign` helper in brew.env, never Tankard's own (brew.env
     /// would replace it anyway): `HOMEBREW_NO_SUDO=1` instead, so brew fails
     /// before running `sudo -A` with that helper. See `ForeignAskpass`.
     public static func environment(helper: String?, arguments: [String], display: String,
-                                   foreign: ForeignAskpass? = nil) -> [String: String] {
+                                   foreign: ForeignAskpass? = nil,
+                                   passwordOf: Askpass.PasswordOf? = nil) -> [String: String] {
         guard mayNeedSudo(arguments) else { return [:] }
         if foreign != nil { return unattendedEnvironment }
-        return Askpass.environment(helper: helper, context: display)
+        return Askpass.environment(helper: helper, context: Askpass.context(command: display, passwordOf: passwordOf))
     }
 
     /// 0.8.4: why a sudo-capable step must not run from Tankard, checked
