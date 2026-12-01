@@ -8,3 +8,6 @@ Package.resolved
 .env
 *.env.local
 dist/
+
+# Spotlight marker from the External worktree volume
+.metadata_never_index
