@@ -125,8 +125,9 @@ public final class AppStore {
         /// (nil: not checked; `live()` reads the lock files with lsof).
         public var brewLockHeld: (@Sendable (BrewClient) -> Bool)?
         /// 0.9.7 (round 4): at every launch, marker or not: Homebrew is busy
-        /// (its lock held, or a brew of this user running), read without
-        /// taking the lock. nil: not checked (tests); `live()` sets it.
+        /// (gate F1: a brew of this user running; the lock files are
+        /// `brewLockHeld`), read without taking the lock and off the main
+        /// actor. nil: not checked (tests); `live()` sets it.
         public var homebrewBusy: (@Sendable (BrewClient) -> Bool)?
         /// 0.9.7 (round 4): Quit Anyway's handoff of brew's output pipe.
         /// true only when the reader is spawned and running.
@@ -231,7 +232,9 @@ public final class AppStore {
                 // 0.8.8 (gauntlet 3, B2): and counts the steps whose dialog was cancelled.
                 streamRunner: StreamingProcessRunner(onSpawn: { pid, env in
                     AskpassTicket.issue(pid: pid, environment: env, cancelledWithReason: { AskpassCancels.record(reason: $0) })
-                }, cancelPasswordDialog: { pid in AskpassTicket.cancelDialog(pid: pid) }),
+                }, cancelPasswordDialog: { pid in AskpassTicket.cancelDialog(pid: pid) },
+                   passwordDialogCancelled: { pid in AskpassTicket.dialogStopOutcome(pid: pid) == .cancelled },
+                   withdrawPasswordStop: { pid in AskpassTicket.withdrawDialogStop(pid: pid) }),
                 cache: StatusCache(url: StatusCache.defaultURL),
                 logURL: AppPaths.upgradeLog
             )
@@ -255,9 +258,11 @@ public final class AppStore {
             d.lockWait = .live
             d.brewLockHeld = { LockHolders.anyHeld(prefix: $0.installation.prefix) }
             d.sudoReset = { await SudoReset.run() }
+            // Gate F1: the process scan only; the lock files are
+            // `brewLockHeld` (one lsof), looked at only when no brew runs.
+            // Both run off the main actor (HomebrewBusyProbe).
             d.homebrewBusy = { client in
-                LockHolders.anyHeld(prefix: client.installation.prefix)
-                    || HomebrewProcesses.running(prefix: client.installation.prefix, table: SystemProcessTable())
+                HomebrewProcesses.running(prefix: client.installation.prefix, table: SystemProcessTable())
             }
             d.electronGPU = .live
             d.homebrewChangedAt = { HomebrewChanges.latest(client: $0) }
@@ -451,6 +456,8 @@ public final class AppStore {
     /// 0.8.8: History entries to mark "upgraded earlier in this run" once
     /// they arrive (entry id → the earlier step's package).
     @ObservationIgnored var pendingUpgradedEarlier: [UUID: String] = [:]
+    /// 0.9.7 (gate): a password group's member outcomes, until its entry arrives.
+    @ObservationIgnored var pendingGroupMembers: [UUID: [HistoryEntry.Member]] = [:]
     /// 0.8.6 (L7): the restore point saved before each upgrade session.
     @ObservationIgnored var sessionRestorePoints: [UUID: RestorePoint.ID] = [:]
     /// 0.8.5: how the last scheduled `brew update` went (auto-update reads it).
@@ -2311,6 +2318,10 @@ public final class AppStore {
         // 0.8.8: steps an earlier step of the run had already upgraded.
         for (id, by) in session.doneByEarlierStep where !history.markUpgradedEarlier(id, by: by) {
             pendingUpgradedEarlier[id] = by
+        }
+        // 0.9.7 (gate): the password group's entry names each member's outcome.
+        if case let (id, members)? = session.groupHistoryMembers, !history.markMembers(id, members) {
+            pendingGroupMembers[id] = members
         }
         runJournalSessionFinished(session)
         recordBuilds(session)

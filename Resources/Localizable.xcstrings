@@ -2497,6 +2497,58 @@
         }
       }
     },
+    "%@ is being changed now and can't be interrupted safely. The password group is one Homebrew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Tankard then checks each app.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wird gerade geändert und kann nicht sicher unterbrochen werden. Die Passwortgruppe ist ein einziger Homebrew-Befehl, er kann also mit den anderen Apps der Gruppe weitermachen; Tankard schließt jeden Passwortdialog, den er zeigt. Tankard prüft dann jede App."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est en cours de modification et ne peut pas être interrompu sans risque. Le groupe du mot de passe est une seule commande Homebrew : elle peut donc passer aux autres apps du groupe ; Tankard ferme toute fenêtre de mot de passe qu’elle affiche. Tankard vérifie ensuite chaque app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ se está modificando ahora y no se puede interrumpir de forma segura. El grupo de la contraseña es un solo comando de Homebrew, así que puede seguir con las demás apps del grupo; Tankard cierra cualquier cuadro de contraseña que muestre. Después Tankard comprueba cada app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は現在変更中のため、安全に中断できません。パスワードグループは 1 つの Homebrew コマンドなので、グループのほかのアプリへ進むことがあります。表示されるパスワードダイアログは Tankard が閉じます。そのあと Tankard が各アプリを確認します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 正在被更改，无法安全中断。密码组是一条 Homebrew 命令，因此它可能会继续处理该组的其他应用；它显示的任何密码对话框都会被 Tankard 关闭。随后 Tankard 会逐个检查这些应用。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está sendo alterado agora e não pode ser interrompido com segurança. O grupo da senha é um único comando do Homebrew, então ele pode seguir para os outros apps do grupo; o Tankard fecha qualquer caixa de senha que ele mostrar. Em seguida, o Tankard verifica cada app."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è in fase di modifica e non può essere interrotto in sicurezza. Il gruppo della password è un unico comando Homebrew, quindi può proseguire con le altre app del gruppo; Tankard chiude ogni finestra della password che mostra. Tankard controlla quindi ogni app."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 지금 변경 중이라 안전하게 중단할 수 없습니다. 암호 그룹은 하나의 Homebrew 명령이므로 그룹의 다른 앱으로 계속 진행할 수 있으며, 표시되는 암호 대화상자는 Tankard가 닫습니다. 그런 다음 Tankard가 각 앱을 확인합니다."
+          }
+        }
+      }
+    },
     "%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts.": {
       "localizations": {
         "de": {
@@ -44923,58 +44975,6 @@
         }
       }
     },
-    "Nothing has been changed for %@ yet. Stopping now cancels the password request, and nothing after it starts.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "An %@ wurde noch nichts geändert. Stoppen bricht jetzt die Passwortabfrage ab, und danach startet nichts mehr."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rien n’a encore été modifié pour %@. Arrêter maintenant annule la demande de mot de passe, et rien ne démarre ensuite."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aún no se ha cambiado nada de %@. Detener ahora cancela la solicitud de contraseña, y no empieza nada más después."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ はまだ何も変更されていません。今停止するとパスワードの要求が取り消され、その後は何も開始されません。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 尚未发生任何更改。现在停止会取消密码请求，之后不会再开始任何操作。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nada foi alterado em %@ ainda. Parar agora cancela o pedido de senha, e nada mais começa depois."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Per %@ non è ancora cambiato nulla. Arrestare ora annulla la richiesta della password, e dopo non parte nient’altro."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@에는 아직 아무것도 변경되지 않았습니다. 지금 중지하면 암호 요청이 취소되고, 이후에는 아무것도 시작되지 않습니다."
-          }
-        }
-      }
-    },
     "Nothing here": {
       "localizations": {
         "de": {
@@ -61853,54 +61853,54 @@
         }
       }
     },
-    "Stop at the next safe point: a download stops at once, a package being installed finishes first, and nothing after it starts": {
+    "Stop at the next safe point: a download stops at once, an open password dialog closes, and a package being installed finishes first": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Am nächsten sicheren Punkt stoppen: Ein Download stoppt sofort, ein Paket, das gerade installiert wird, wird zuerst fertiggestellt, und danach startet nichts mehr"
+            "value": "Am nächsten sicheren Punkt stoppen: Ein Download stoppt sofort, ein offener Passwortdialog wird geschlossen, und ein Paket, das gerade installiert wird, wird zuerst fertiggestellt"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arrêter au prochain point sûr : un téléchargement s’arrête immédiatement, un paquet en cours d’installation se termine d’abord, et rien ne démarre ensuite"
+            "value": "Arrêter au prochain point sûr : un téléchargement s’arrête immédiatement, une fenêtre de mot de passe ouverte se ferme, et un paquet en cours d’installation se termine d’abord"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Detener en el próximo punto seguro: una descarga se detiene de inmediato, un paquete que se está instalando termina primero, y después no empieza nada más"
+            "value": "Detener en el próximo punto seguro: una descarga se detiene de inmediato, un cuadro de contraseña abierto se cierra, y un paquete que se está instalando termina primero"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "次の安全な時点で停止します：ダウンロードはすぐに停止し、インストール中のパッケージはまず完了し、その後は何も開始されません"
+            "value": "次の安全な時点で停止します：ダウンロードはすぐに停止し、開いているパスワードダイアログは閉じられ、インストール中のパッケージはまず完了します"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在下一个安全点停止：下载会立即停止，正在安装的软件包会先完成，之后不会再开始任何操作"
+            "value": "在下一个安全点停止：下载会立即停止，打开的密码对话框会关闭，正在安装的软件包会先完成"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parar no próximo ponto seguro: um download para imediatamente, um pacote sendo instalado termina primeiro, e nada mais começa depois"
+            "value": "Parar no próximo ponto seguro: um download para imediatamente, uma caixa de senha aberta é fechada, e um pacote sendo instalado termina primeiro"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arresta al prossimo punto sicuro: un download si ferma subito, un pacchetto in fase di installazione viene completato prima, e dopo non parte nient’altro"
+            "value": "Arresta al prossimo punto sicuro: un download si ferma subito, una finestra della password aperta si chiude, e un pacchetto in fase di installazione viene completato prima"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "다음 안전한 지점에서 중지: 다운로드는 즉시 중지되고, 설치 중인 패키지는 먼저 완료되며, 이후에는 아무것도 시작되지 않습니다"
+            "value": "다음 안전한 지점에서 중지: 다운로드는 즉시 중지되고, 열려 있는 암호 대화상자는 닫히며, 설치 중인 패키지는 먼저 완료됩니다"
           }
         }
       }
@@ -62421,6 +62421,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 중지 중…"
+          }
+        }
+      }
+    },
+    "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and nothing after it starts. Tankard then checks what is installed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppen schließt jetzt den Passwortdialog, Homebrew bricht %@ also mit seinem eigenen Rollback ab, und danach startet nichts mehr. Tankard prüft dann, was installiert ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter maintenant ferme la fenêtre du mot de passe : Homebrew arrête donc %@ avec son propre retour en arrière, et rien ne démarre ensuite. Tankard vérifie ensuite ce qui est installé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener ahora cierra el cuadro de la contraseña, así que Homebrew detiene %@ con su propia reversión, y no empieza nada más después. Después Tankard comprueba qué está instalado."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今停止するとパスワードダイアログが閉じられ、Homebrew は独自のロールバックで %@ を中止し、その後は何も開始されません。そのあと Tankard がインストール状態を確認します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现在停止会关闭密码对话框，因此 Homebrew 会以自身的回滚停止 %@，之后不会再开始任何操作。随后 Tankard 会检查安装情况。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar agora fecha a caixa de senha, então o Homebrew interrompe %@ com sua própria reversão, e nada mais começa depois. Em seguida, o Tankard verifica o que está instalado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrestare ora chiude la finestra della password, quindi Homebrew interrompe %@ con il proprio ripristino, e dopo non parte nient’altro. Tankard controlla quindi cosa è installato."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금 중지하면 암호 대화상자가 닫히므로 Homebrew가 자체 롤백으로 %@ 작업을 중단하고, 이후에는 아무것도 시작되지 않습니다. 그런 다음 Tankard가 설치 상태를 확인합니다."
+          }
+        }
+      }
+    },
+    "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and the group's other apps don't get the password. Tankard then checks each app.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppen schließt jetzt den Passwortdialog, Homebrew bricht %@ also mit seinem eigenen Rollback ab, und die anderen Apps der Gruppe bekommen das Passwort nicht. Tankard prüft dann jede App."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter maintenant ferme la fenêtre du mot de passe : Homebrew arrête donc %@ avec son propre retour en arrière, et les autres apps du groupe n’obtiennent pas le mot de passe. Tankard vérifie ensuite chaque app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener ahora cierra el cuadro de la contraseña, así que Homebrew detiene %@ con su propia reversión, y las demás apps del grupo no reciben la contraseña. Después Tankard comprueba cada app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今停止するとパスワードダイアログが閉じられ、Homebrew は独自のロールバックで %@ を中止し、グループのほかのアプリにはパスワードが渡されません。そのあと Tankard が各アプリを確認します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现在停止会关闭密码对话框，因此 Homebrew 会以自身的回滚停止 %@，该组的其他应用也不会获得密码。随后 Tankard 会逐个检查这些应用。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar agora fecha a caixa de senha, então o Homebrew interrompe %@ com sua própria reversão, e os outros apps do grupo não recebem a senha. Em seguida, o Tankard verifica cada app."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrestare ora chiude la finestra della password, quindi Homebrew interrompe %@ con il proprio ripristino, e le altre app del gruppo non ricevono la password. Tankard controlla quindi ogni app."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금 중지하면 암호 대화상자가 닫히므로 Homebrew가 자체 롤백으로 %@ 작업을 중단하고, 그룹의 다른 앱은 암호를 받지 않습니다. 그런 다음 Tankard가 각 앱을 확인합니다."
           }
         }
       }
@@ -66699,6 +66803,58 @@
         }
       }
     },
+    "The apps in the password group run as one brew upgrade; the rest run one at a time.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Apps der Passwortgruppe laufen als ein einziges brew upgrade, der Rest nacheinander."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les apps du groupe du mot de passe s’exécutent en un seul brew upgrade ; les autres, une à la fois."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las apps del grupo de la contraseña se ejecutan como un solo brew upgrade; el resto, una a la vez."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスワードグループのアプリは 1 つの brew upgrade として実行され、残りは 1 つずつ実行されます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密码组中的应用作为一个 brew upgrade 运行；其余的依次运行。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os apps do grupo da senha são executados como um único brew upgrade; o restante, um por vez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le app del gruppo della password vengono eseguite come un unico brew upgrade; le altre, una alla volta."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "암호 그룹의 앱은 하나의 brew upgrade로 실행되고, 나머지는 하나씩 실행됩니다."
+          }
+        }
+      }
+    },
     "The build from source failed": {
       "localizations": {
         "de": {
@@ -68255,6 +68411,111 @@
           "stringUnit": {
             "state": "translated",
             "value": "암호 대화상자가 취소되어 이 단계가 실행되지 않았습니다. 직접 실행하려면 터미널을 사용하세요:"
+          }
+        }
+      }
+    },
+    "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Passwortabfrage wurde abgebrochen, weil der Bildschirm gesperrt wurde. Es wurde nichts geändert; führe es erneut aus, wenn du bereit bist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La demande de mot de passe a été annulée parce que l’écran s’est verrouillé. Rien n’a été modifié ; relancez l’opération quand vous serez prêt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se canceló la solicitud de contraseña porque la pantalla se bloqueó. No se cambió nada; vuelve a ejecutarlo cuando quieras."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面がロックされたため、パスワードの要求はキャンセルされました。何も変更されていません。準備ができたらもう一度実行してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由于屏幕已锁定，密码请求已取消。未做任何更改；准备好后请再运行一次。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A solicitação de senha foi cancelada porque a tela foi bloqueada. Nada foi alterado; execute novamente quando estiver pronto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La richiesta della password è stata annullata perché lo schermo si è bloccato. Non è stato modificato nulla; eseguilo di nuovo quando sei pronto."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면이 잠겨서 암호 요청이 취소되었습니다. 변경된 내용은 없습니다. 준비되면 다시 실행하세요."
+          }
+        }
+      }
+    },
+    "The password request was cancelled because the screen locked. Nothing was changed; use Retry.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Passwortabfrage wurde abgebrochen, weil der Bildschirm gesperrt wurde. Es wurde nichts geändert; verwende „Wiederholen“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La demande de mot de passe a été annulée parce que l’écran s’est verrouillé. Rien n’a été modifié ; utilisez « Réessayer »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se canceló la solicitud de contraseña porque la pantalla se bloqueó. No se cambió nada; usa Reintentar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La richiesta della password è stata annullata perché lo schermo si è bloccato. Non è stato modificato nulla; usa Riprova."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A solicitação de senha foi cancelada porque a tela foi bloqueada. Nada foi alterado; use Tentar Novamente."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面がロックされたため、パスワードの要求はキャンセルされました。何も変更されていません。「再試行」を使ってください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由于屏幕已锁定，密码请求已取消。未做任何更改；请使用“重试”。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면이 잠겨서 암호 요청이 취소되었습니다. 변경된 내용은 없습니다. ‘다시 시도’를 사용하세요."
           }
         }
       }
@@ -81919,6 +82180,58 @@
         }
       }
     },
+    "brew uninstall --cask removes what this cask installed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew uninstall --cask entfernt, was dieser Cask installiert hat"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew uninstall --cask supprime ce que ce cask a installé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew uninstall --cask elimina lo que instaló este cask"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew uninstall --cask はこの cask がインストールしたものを削除します"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew uninstall --cask 会移除这个 cask 安装的内容"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew uninstall --cask remove o que este cask instalou"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew uninstall --cask rimuove ciò che questo cask ha installato"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew uninstall --cask는 이 cask가 설치한 항목을 제거합니다"
+          }
+        }
+      }
+    },
     "brew update didn't run": {
       "localizations": {
         "de": {
@@ -85663,6 +85976,58 @@
         }
       }
     },
+    "not run": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nicht ausgeführt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "non exécuté"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no ejecutado"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未実行"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未运行"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não executado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "non eseguito"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실행 안 됨"
+          }
+        }
+      }
+    },
     "pin changed": {
       "localizations": {
         "de": {
@@ -87739,59 +88104,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "· 측정 중…"
-          }
-        }
-      }
-    },
-    "The password request was cancelled because the screen locked. Nothing was changed; use Retry.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Passwortabfrage wurde abgebrochen, weil der Bildschirm gesperrt wurde. Es wurde nichts geändert; verwende „Wiederholen“."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La demande de mot de passe a été annulée parce que l’écran s’est verrouillé. Rien n’a été modifié ; utilisez « Réessayer »."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se canceló la solicitud de contraseña porque la pantalla se bloqueó. No se cambió nada; usa Reintentar."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La richiesta della password è stata annullata perché lo schermo si è bloccato. Non è stato modificato nulla; usa Riprova."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A solicitação de senha foi cancelada porque a tela foi bloqueada. Nada foi alterado; use Tentar Novamente."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "画面がロックされたため、パスワードの要求はキャンセルされました。何も変更されていません。「再試行」を使ってください。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "由于屏幕已锁定，密码请求已取消。未做任何更改；请使用“重试”。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "화면이 잠겨서 암호 요청이 취소되었습니다. 변경된 내용은 없습니다. ‘다시 시도’를 사용하세요."
           }
         }
       }

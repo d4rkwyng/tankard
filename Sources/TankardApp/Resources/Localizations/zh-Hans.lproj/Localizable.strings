@@ -47,6 +47,7 @@
 "%@ installed" = "已安装 %@";
 "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade." = "%@ 已可用，但此软件包已固定：brew upgrade 和“全部升级”会跳过它。取消固定后即可升级。";
 "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed." = "%@ 正在被更改，无法安全中断。如果停止，它会先完成，之后不会再开始任何操作。随后 Tankard 会检查安装情况。";
+"%@ is being changed now and can't be interrupted safely. The password group is one Homebrew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Tankard then checks each app." = "%@ 正在被更改，无法安全中断。密码组是一条 Homebrew 命令，因此它可能会继续处理该组的其他应用；它显示的任何密码对话框都会被 Tankard 关闭。随后 Tankard 会逐个检查这些应用。";
 "%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts." = "%@ 正在从源代码构建。现在停止会中断构建，Homebrew 会移除未完成的构建，之后不会再开始任何操作。";
 "%@ is installed" = "%@ 已安装";
 "%@ is now %@: it was already being changed, so Tankard let it finish." = "%@ 现在是 %@：它已在更改中，因此 Tankard 让它完成了。";
@@ -785,7 +786,6 @@
 "Notes from %lld %@ packages" = "来自 %lld 个 %@ 软件包的说明";
 "Notes from brew" = "来自 brew 的说明";
 "Nothing changed since then" = "此后没有变化";
-"Nothing has been changed for %@ yet. Stopping now cancels the password request, and nothing after it starts." = "%@ 尚未发生任何更改。现在停止会取消密码请求，之后不会再开始任何操作。";
 "Nothing here" = "这里没有内容";
 "Nothing here can be restored automatically" = "这里的内容无法自动恢复";
 "Nothing installed comes from it. brew deletes its local copy and stops trusting it; if you add it again later, Tankard asks again." = "没有已安装的内容来自它。brew 会删除其本地副本并不再信任它；以后再次添加时，Tankard 会再次询问。";
@@ -1104,7 +1104,7 @@
 "Stop Trusting" = "取消信任";
 "Stop Trusting…" = "取消信任…";
 "Stop also unregisters it from launching at login." = "停止时也会取消其登录时启动的注册。";
-"Stop at the next safe point: a download stops at once, a package being installed finishes first, and nothing after it starts" = "在下一个安全点停止：下载会立即停止，正在安装的软件包会先完成，之后不会再开始任何操作";
+"Stop at the next safe point: a download stops at once, an open password dialog closes, and a package being installed finishes first" = "在下一个安全点停止：下载会立即停止，打开的密码对话框会关闭，正在安装的软件包会先完成";
 "Stop came too late: %@ was updated to %@. Tankard kept a copy of the old version at %@." = "停止得太晚了：%1$@ 已更新到 %2$@。Tankard 在 %3$@ 保留了旧版本的副本。";
 "Stop now?" = "立即停止?";
 "Stop the security check. The last result is kept." = "停止安全检查。保留上次的结果。";
@@ -1115,6 +1115,8 @@
 "Stopped before anything changed. %@ isn't installed." = "在任何更改之前已停止。%@ 未安装。";
 "Stopped: auto-update was turned off during the run" = "已停止：运行期间自动更新被关闭";
 "Stopping %@…" = "正在停止 %@…";
+"Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and nothing after it starts. Tankard then checks what is installed." = "现在停止会关闭密码对话框，因此 Homebrew 会以自身的回滚停止 %@，之后不会再开始任何操作。随后 Tankard 会检查安装情况。";
+"Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and the group's other apps don't get the password. Tankard then checks each app." = "现在停止会关闭密码对话框，因此 Homebrew 会以自身的回滚停止 %@，该组的其他应用也不会获得密码。随后 Tankard 会逐个检查这些应用。";
 "Stops by itself after 60 seconds." = "60 秒后自动停止。";
 "Sunday" = "星期日";
 "Swaps source build for bottle" = "将源码构建替换为 bottle";
@@ -1195,6 +1197,7 @@
 "The app at %@ isn't %@ %@, so Tankard kept the copy of the old version at %@." = "%1$@ 处的应用不是 %2$@ %3$@，因此 Tankard 在 %4$@ 保留了旧版本的副本。";
 "The app has no version brew can compare." = "该 App 没有 brew 可比较的版本。";
 "The app's ID (its bundle identifier) is one the cask names." = "应用的 ID(其 Bundle 标识符)是 cask 列出的 ID 之一。";
+"The apps in the password group run as one brew upgrade; the rest run one at a time." = "密码组中的应用作为一个 brew upgrade 运行；其余的依次运行。";
 "The build from source failed" = "从源码构建失败";
 "The cask always downloads the newest version, so brew compares after downloading; if they differ, it leaves the app alone." = "此 cask 总是下载最新版本，因此 brew 会在下载后比较；如果不同，就不会改动该 App。";
 "The cask installs to %@; brew adopts only an app at that exact place." = "此 cask 安装到 %@；brew 只接管正好位于该位置的 App。";
@@ -1225,6 +1228,8 @@
 "The other apps are checked: if a download doesn't match, brew stops for that app and leaves it as it was." = "其他 App 会被检查：如果下载内容不一致，brew 会停止处理该 App 并保持原样。";
 "The password dialog was cancelled, so brew didn't run the step that needed it." = "密码对话框已取消，所以 brew 没有运行需要密码的那一步。";
 "The password dialog was cancelled, so this step didn't run. To run it yourself, use Terminal:" = "密码对话框已取消，所以这一步没有运行。要自己运行，请使用“终端”：";
+"The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready." = "由于屏幕已锁定，密码请求已取消。未做任何更改；准备好后请再运行一次。";
+"The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "由于屏幕已锁定，密码请求已取消。未做任何更改；请使用“重试”。";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "服务器对该软件包的下载返回了 404（未找到）。用同一地址重试会以同样方式失败；brew update 可能会带来新的地址。";
 "The upgrade finished" = "升级已完成";
 "The upgrade finished with problems" = "升级已完成，但有问题";
@@ -1457,6 +1462,7 @@
 "brew tap-info printed something Tankard couldn't read." = "brew tap-info 输出了 Tankard 无法读取的内容。";
 "brew tap-info printed something Tankard couldn't read:\n%@" = "brew tap-info 输出了 Tankard 无法读取的内容：\n%@";
 "brew trust: \"Trust non-official tap formulae, casks or commands so Homebrew may load them.\" They are its author's Ruby code. Trust only taps whose author you trust." = "brew trust：“Trust non-official tap formulae, casks or commands so Homebrew may load them.” 它们是作者的 Ruby 代码。请只信任你信任其作者的 tap。";
+"brew uninstall --cask removes what this cask installed" = "brew uninstall --cask 会移除这个 cask 安装的内容";
 "brew update didn't run" = "brew update 未运行";
 "brew update failed (exit %d)" = "brew update 失败（退出代码 %d）";
 "brew update needs administrator rights" = "brew update 需要管理员权限";
@@ -1529,6 +1535,7 @@
 "not installed" = "未安装";
 "not loaded" = "未载入";
 "not on Tankard's list of cask options" = "不在 Tankard 的 cask 选项列表中";
+"not run" = "未运行";
 "pin changed" = "固定状态已更改";
 "pinned" = "已固定";
 "reinstalled" = "已重新安装";
@@ -1569,4 +1576,3 @@
 "· %@ on disk (brew info --sizes: kegs and Caskroom folders, apps through their links)" = "· 磁盘上 %@（brew info --sizes：keg 和 Caskroom 文件夹，App 通过其链接计算）";
 "· fetched %@" = "· 已获取 %@";
 "· measuring…" = "· 正在测量…";
-"The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "由于屏幕已锁定，密码请求已取消。未做任何更改；请使用“重试”。";

@@ -288,7 +288,8 @@ struct V097StopTextTests {
             .map { UpgradeSession.stopNowWarning(name: "s0-c2", kind: $0) }
         #expect(texts == [
             "s0-c2 is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed.",
-            "Nothing has been changed for s0-c2 yet. Stopping now cancels the password request, and nothing after it starts.",
+            // Gate S3/B5: the dialog closes also after a package started, so no "Nothing has been changed yet".
+            "Stopping now closes the password dialog, so Homebrew stops s0-c2 with its own rollback, and nothing after it starts. Tankard then checks what is installed.",
             "s0-c2 is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts.",
             "Stop will wait for this build of s0-c2 to finish, then nothing after it starts. Tankard then checks what is installed.",
         ])
@@ -303,7 +304,8 @@ struct V097StopTextTests {
         let f = UpgradeSession.stopKind
         #expect(f(.idle, true, false, true) == .cancelPassword)
         #expect(f(.fetching, true, false, true) == .cancelPassword)
-        #expect(f(.installing, true, false, true) == .hold, "after a package line the dialog isn't a safe point")
+        // Gate S3/B5 (HK-47, option b): the dialog is a safe point also after a package line.
+        #expect(f(.installing, true, false, true) == .cancelPassword, "after a package line the dialog is still cancelled")
         #expect(f(.fetching, false, false, true) == .hold, "a download inside an install step holds")
         #expect(f(.installing, false, true, true) == .interruptBuild)
         #expect(f(.installing, false, true, false) == .waitForBuild, "the switch off: the build is waited for")
@@ -347,7 +349,7 @@ struct V097StopTextTests {
         #expect(!live.keys.contains { $0.contains("stays as it was") })
         let newKeys = [
             "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed.",
-            "Nothing has been changed for %@ yet. Stopping now cancels the password request, and nothing after it starts.",
+            "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and nothing after it starts. Tankard then checks what is installed.",
             "%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts.",
             "Stop will wait for this build of %@ to finish, then nothing after it starts. Tankard then checks what is installed.",
             "Quit Anyway",
@@ -359,7 +361,7 @@ struct V097StopTextTests {
             "Checking what the stop left…",
             "The macOS installer failed",
             "Quitting now cancels a download at once; a package being installed finishes first.",
-            "Stop at the next safe point: a download stops at once, a package being installed finishes first, and nothing after it starts",
+            "Stop at the next safe point: a download stops at once, an open password dialog closes, and a package being installed finishes first",
         ]
         for k in newKeys {
             let entry = try #require(live[k], "missing key: \(k)")

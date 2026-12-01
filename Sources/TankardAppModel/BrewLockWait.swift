@@ -98,10 +98,23 @@ public struct BrewLockWait: Sendable {
 enum LockHolders {
     /// 0.9.7 (round 3): some process holds one of brew's lock files now
     /// (HOMEBREW_PREFIX/var/homebrew/locks). Tankard never takes the lock.
-    static func anyHeld(prefix: String) -> Bool {
+    ///
+    /// 0.9.7 (gate F1): ONE `lsof -t` over every lock file, not one per file.
+    /// The VMs had 91 lock files, so the old sweep spawned 91 lsof runs
+    /// (twice per look, on the main actor) and froze the window for 10-17 s
+    /// at launch. lsof only reads the kernel's open-file tables: it never
+    /// opens, locks or changes a lock file. A file that vanishes between the
+    /// listing and lsof is reported on stderr and skipped; the others are
+    /// still answered. `run` is the process runner (tests count its calls).
+    /// Blocking: call it off the main actor (`HomebrewBusyProbe`).
+    static func anyHeld(prefix: String,
+                        run: (_ executable: String, _ arguments: [String]) -> String? = { LockHolders.run($0, $1) }) -> Bool {
         let dir = prefix + "/var/homebrew/locks"
-        guard let names = try? FileManager.default.contentsOfDirectory(atPath: dir) else { return false }
-        return names.contains { lsof(dir + "/" + $0)?.isEmpty == false }
+        guard let names = try? FileManager.default.contentsOfDirectory(atPath: dir), !names.isEmpty else { return false }
+        let files = names.sorted().map { dir + "/" + $0 }
+        // nil: lsof can't run; as before, that reads as "not held".
+        guard let out = run("/usr/sbin/lsof", ["-t", "--"] + files) else { return false }
+        return out.split(whereSeparator: \.isNewline).contains { Int32($0.trimmingCharacters(in: .whitespaces)) != nil }
     }
 
     /// "pid command" for each process with `file` open; nil if lsof can't run.
@@ -115,7 +128,7 @@ enum LockHolders {
         return rows.isEmpty ? pids : rows
     }
 
-    private static func run(_ executable: String, _ arguments: [String]) -> String? {
+    static func run(_ executable: String, _ arguments: [String]) -> String? {
         guard FileManager.default.isExecutableFile(atPath: executable) else { return nil }
         let p = Process()
         p.executableURL = URL(fileURLWithPath: executable)

@@ -604,6 +604,11 @@ struct HistoryRow: View {
             }
             .font(.system(size: 11)).foregroundStyle(.secondary)
             .padding(.leading, 24)
+            // 0.9.7 (gate): a password group's members, each with its outcome.
+            if let members = e.membersText {
+                Text(verbatim: members).font(.system(size: 11)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true).padding(.leading, 24)
+            }
             if let k = e.failureKind, e.quietReason == nil {
                 Text(verbatim: "\(k.title). \(k.explanation)").font(.system(size: 11)).foregroundStyle(w.text)
                     .fixedSize(horizontal: false, vertical: true).padding(.leading, 24)

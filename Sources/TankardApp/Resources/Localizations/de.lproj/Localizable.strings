@@ -47,6 +47,7 @@
 "%@ installed" = "%@ installiert";
 "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade." = "%@ ist verfügbar, aber dieses Paket ist fixiert: brew upgrade und „Alle upgraden“ überspringen es. Löse die Fixierung, um es zu upgraden.";
 "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed." = "%@ wird gerade geändert und kann nicht sicher unterbrochen werden. Wenn du stoppst, wird es zuerst fertiggestellt, danach startet nichts mehr. Tankard prüft dann, was installiert ist.";
+"%@ is being changed now and can't be interrupted safely. The password group is one Homebrew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Tankard then checks each app." = "%@ wird gerade geändert und kann nicht sicher unterbrochen werden. Die Passwortgruppe ist ein einziger Homebrew-Befehl, er kann also mit den anderen Apps der Gruppe weitermachen; Tankard schließt jeden Passwortdialog, den er zeigt. Tankard prüft dann jede App.";
 "%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts." = "%@ wird aus dem Quellcode gebaut. Stoppen unterbricht jetzt den Build, Homebrew entfernt den unfertigen Build, und danach startet nichts mehr.";
 "%@ is installed" = "%@ ist installiert";
 "%@ is now %@: it was already being changed, so Tankard let it finish." = "%@ ist jetzt %@: Es wurde bereits geändert, daher hat Tankard es fertigstellen lassen.";
@@ -785,7 +786,6 @@
 "Notes from %lld %@ packages" = "Hinweise von %lld %@-Paketen";
 "Notes from brew" = "Hinweise von brew";
 "Nothing changed since then" = "Seitdem nichts geändert";
-"Nothing has been changed for %@ yet. Stopping now cancels the password request, and nothing after it starts." = "An %@ wurde noch nichts geändert. Stoppen bricht jetzt die Passwortabfrage ab, und danach startet nichts mehr.";
 "Nothing here" = "Nichts vorhanden";
 "Nothing here can be restored automatically" = "Nichts davon lässt sich automatisch wiederherstellen";
 "Nothing installed comes from it. brew deletes its local copy and stops trusting it; if you add it again later, Tankard asks again." = "Nichts Installiertes stammt daraus. brew löscht die lokale Kopie und vertraut dem Tap nicht mehr; fügst du ihn später wieder hinzu, fragt Tankard erneut.";
@@ -1104,7 +1104,7 @@
 "Stop Trusting" = "Vertrauen entziehen";
 "Stop Trusting…" = "Vertrauen entziehen…";
 "Stop also unregisters it from launching at login." = "„Stoppen“ hebt auch die Registrierung für den Start bei der Anmeldung auf.";
-"Stop at the next safe point: a download stops at once, a package being installed finishes first, and nothing after it starts" = "Am nächsten sicheren Punkt stoppen: Ein Download stoppt sofort, ein Paket, das gerade installiert wird, wird zuerst fertiggestellt, und danach startet nichts mehr";
+"Stop at the next safe point: a download stops at once, an open password dialog closes, and a package being installed finishes first" = "Am nächsten sicheren Punkt stoppen: Ein Download stoppt sofort, ein offener Passwortdialog wird geschlossen, und ein Paket, das gerade installiert wird, wird zuerst fertiggestellt";
 "Stop came too late: %@ was updated to %@. Tankard kept a copy of the old version at %@." = "Das Stoppen kam zu spät: %1$@ wurde auf %2$@ aktualisiert. Tankard hat eine Kopie der alten Version unter %3$@ behalten.";
 "Stop now?" = "Jetzt stoppen?";
 "Stop the security check. The last result is kept." = "Sicherheitsprüfung stoppen. Das letzte Ergebnis bleibt erhalten.";
@@ -1115,6 +1115,8 @@
 "Stopped before anything changed. %@ isn't installed." = "Gestoppt, bevor sich etwas geändert hat. %@ ist nicht installiert.";
 "Stopped: auto-update was turned off during the run" = "Gestoppt: Auto-Update wurde während des Laufs deaktiviert";
 "Stopping %@…" = "%@ wird gestoppt…";
+"Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and nothing after it starts. Tankard then checks what is installed." = "Stoppen schließt jetzt den Passwortdialog, Homebrew bricht %@ also mit seinem eigenen Rollback ab, und danach startet nichts mehr. Tankard prüft dann, was installiert ist.";
+"Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and the group's other apps don't get the password. Tankard then checks each app." = "Stoppen schließt jetzt den Passwortdialog, Homebrew bricht %@ also mit seinem eigenen Rollback ab, und die anderen Apps der Gruppe bekommen das Passwort nicht. Tankard prüft dann jede App.";
 "Stops by itself after 60 seconds." = "Stoppt von selbst nach 60 Sekunden.";
 "Sunday" = "Sonntag";
 "Swaps source build for bottle" = "Tauscht Quell-Build gegen Bottle";
@@ -1195,6 +1197,7 @@
 "The app at %@ isn't %@ %@, so Tankard kept the copy of the old version at %@." = "Die App unter %1$@ ist nicht %2$@ %3$@, daher hat Tankard die Kopie der alten Version unter %4$@ behalten.";
 "The app has no version brew can compare." = "Die App hat keine Version, die brew vergleichen kann.";
 "The app's ID (its bundle identifier) is one the cask names." = "Die ID der App (ihr Bundle-Identifier) ist eine, die der Cask nennt.";
+"The apps in the password group run as one brew upgrade; the rest run one at a time." = "Die Apps der Passwortgruppe laufen als ein einziges brew upgrade, der Rest nacheinander.";
 "The build from source failed" = "Das Kompilieren aus dem Quellcode ist fehlgeschlagen";
 "The cask always downloads the newest version, so brew compares after downloading; if they differ, it leaves the app alone." = "Das Cask lädt immer die neueste Version, also vergleicht brew nach dem Download; bei Abweichung bleibt die App unangetastet.";
 "The cask installs to %@; brew adopts only an app at that exact place." = "Das Cask installiert nach %@; brew übernimmt nur eine App genau an diesem Ort.";
@@ -1225,6 +1228,8 @@
 "The other apps are checked: if a download doesn't match, brew stops for that app and leaves it as it was." = "Die übrigen Apps werden geprüft: Passt ein Download nicht, bricht brew für die App ab und lässt sie unverändert.";
 "The password dialog was cancelled, so brew didn't run the step that needed it." = "Passwortdialog abgebrochen, brew hat den Schritt, der es brauchte, nicht ausgeführt.";
 "The password dialog was cancelled, so this step didn't run. To run it yourself, use Terminal:" = "Passwortdialog abgebrochen, der Schritt lief nicht. Selbst ausführen im Terminal:";
+"The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready." = "Die Passwortabfrage wurde abgebrochen, weil der Bildschirm gesperrt wurde. Es wurde nichts geändert; führe es erneut aus, wenn du bereit bist.";
+"The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "Die Passwortabfrage wurde abgebrochen, weil der Bildschirm gesperrt wurde. Es wurde nichts geändert; verwende „Wiederholen“.";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "Der Server antwortete beim Download des Pakets mit 404 (nicht gefunden). Dieselbe Adresse schlägt erneut genauso fehl; brew update bringt vielleicht eine neue.";
 "The upgrade finished" = "Das Upgrade ist fertig";
 "The upgrade finished with problems" = "Das Upgrade ist mit Problemen fertig";
@@ -1457,6 +1462,7 @@
 "brew tap-info printed something Tankard couldn't read." = "brew tap-info hat etwas ausgegeben, das Tankard nicht lesen konnte.";
 "brew tap-info printed something Tankard couldn't read:\n%@" = "brew tap-info hat etwas ausgegeben, das Tankard nicht lesen konnte:\n%@";
 "brew trust: \"Trust non-official tap formulae, casks or commands so Homebrew may load them.\" They are its author's Ruby code. Trust only taps whose author you trust." = "brew trust: „Trust non-official tap formulae, casks or commands so Homebrew may load them.“ Es ist der Ruby-Code des Autors. Vertraue nur Taps, deren Autor du vertraust.";
+"brew uninstall --cask removes what this cask installed" = "brew uninstall --cask entfernt, was dieser Cask installiert hat";
 "brew update didn't run" = "brew update lief nicht";
 "brew update failed (exit %d)" = "brew update fehlgeschlagen (Exit %d)";
 "brew update needs administrator rights" = "brew update erfordert Administratorrechte";
@@ -1529,6 +1535,7 @@
 "not installed" = "nicht installiert";
 "not loaded" = "nicht geladen";
 "not on Tankard's list of cask options" = "nicht auf Tankards Liste der Cask-Optionen";
+"not run" = "nicht ausgeführt";
 "pin changed" = "Fixierung geändert";
 "pinned" = "fixiert";
 "reinstalled" = "neu installiert";
@@ -1569,4 +1576,3 @@
 "· %@ on disk (brew info --sizes: kegs and Caskroom folders, apps through their links)" = "· %@ auf dem Datenträger (brew info --sizes: Kegs und Caskroom-Ordner, Apps über ihre Verknüpfungen)";
 "· fetched %@" = "· geladen %@";
 "· measuring…" = "· wird gemessen…";
-"The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "Die Passwortabfrage wurde abgebrochen, weil der Bildschirm gesperrt wurde. Es wurde nichts geändert; verwende „Wiederholen“.";

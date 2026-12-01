@@ -107,11 +107,63 @@ public enum AskpassTicket {
     public enum CancelReason: String, Sendable, Equatable {
         /// The screen locked, the display slept or the session resigned.
         case screenLocked
+        /// 0.9.7 (gate S3/B5): Tankard's Stop Now asked for it
+        /// (`requestStop`), and that was the dialog's first decision.
+        case stopNow
     }
 
     static let reasonMagic = "tankard-askpass-cancel-reason 1"
 
     public static func reasonPath(_ t: Ticket, in dir: String) -> String { dir + "/\(t.pid).cancelreason" }
+
+    // MARK: 0.9.7 (gate S3/B5): Stop Now's request
+
+    /// Stop Now asks the helper to cancel its dialog with this file, next to
+    /// the ticket. It is only a request: the helper takes it through its one
+    /// decision (`AskpassDecision`, first wins) as `.stopNow`, exactly as a
+    /// screen lock is taken, and only then writes the ordinary cancel mark
+    /// (with the reason `stopNow`), which is what refuses the step's later
+    /// sudos. When the user's OK came first, the helper sends the password,
+    /// removes the request and writes no mark, and Stop Now holds as usual.
+    /// So "the dialog was cancelled" is exactly "the mark is there".
+    static let stopMagic = "tankard-askpass-stop-request 1"
+
+    public static func stopRequestPath(_ t: Ticket, in dir: String) -> String { dir + "/\(t.pid).stoprequest" }
+
+    /// The app (0600, exclusive, never through a symlink, only in a private
+    /// folder). An existing request counts as written.
+    @discardableResult
+    public static func requestStop(_ t: Ticket, in dir: String) -> Bool {
+        guard folderIsPrivate(dir) else { return false }
+        let fd = open(stopRequestPath(t, in: dir), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o600)
+        guard fd >= 0 else { return errno == EEXIST && stopRequested(t, in: dir) }
+        defer { close(fd) }
+        let bytes = Array("\(stopMagic) \(t.pid) \(t.start.sec) \(t.start.usec)\n".utf8)
+        return bytes.withUnsafeBytes { Darwin.write(fd, $0.baseAddress, $0.count) } == bytes.count
+    }
+
+    /// The helper's watch: a request naming exactly this process, a plain
+    /// 0600 file of this user's in a 0700 folder of this user's.
+    public static func stopRequested(_ t: Ticket, in dir: String) -> Bool {
+        guard folderIsPrivate(dir) else { return false }
+        var st = stat()
+        let path = stopRequestPath(t, in: dir)
+        guard lstat(path, &st) == 0, st.st_mode & S_IFMT == S_IFREG, st.st_uid == getuid(),
+              st.st_mode & 0o077 == 0, st.st_size < 256 else { return false }
+        let fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+        guard fd >= 0 else { return false }
+        var buf = [UInt8](repeating: 0, count: 256)
+        let n = buf.withUnsafeMutableBytes { Darwin.read(fd, $0.baseAddress, $0.count) }
+        close(fd)
+        guard n > 0, let text = String(bytes: buf[0..<n], encoding: .utf8) else { return false }
+        return text.trimmingCharacters(in: .whitespacesAndNewlines) == "\(stopMagic) \(t.pid) \(t.start.sec) \(t.start.usec)"
+    }
+
+    /// The request is gone: the user's OK won (the helper), or the app saw
+    /// the helper end without a cancel.
+    public static func withdrawStop(_ t: Ticket, in dir: String) {
+        unlink(stopRequestPath(t, in: dir))
+    }
 
     /// The helper, after Cancel: the mark (0600, created exclusively, never
     /// through a symlink). An existing mark is left as it is. Only in a
@@ -185,15 +237,41 @@ public enum AskpassTicket {
 
     // MARK: the app's side
 
-    /// 0.9.7 (round 2): Stop Now in the password dialog. Marks the step of
-    /// brew process `pid` cancelled, exactly as the helper's own Cancel
-    /// does; the helper watches the mark while its dialog is up and then
-    /// exits non-zero, so sudo fails and brew handles an ordinary error
-    /// (its `rescue => e` rollback). No signal. false: no mark written.
+    /// 0.9.7 (round 2; gate S3/B5): Stop Now in the password dialog. Asks
+    /// the helper of brew process `pid`'s step to cancel (`requestStop`);
+    /// the helper watches for it while its dialog is up and, if that is its
+    /// first decision, ends as its own Cancel does: it marks the step
+    /// cancelled (reason `stopNow`) and exits non-zero, so sudo fails and
+    /// brew handles an ordinary error (its `rescue => e` rollback). No
+    /// signal. false: no request written. Whether it won is
+    /// `dialogStopOutcome`.
     @discardableResult
     public static func cancelDialog(pid: Int32, directory dir: String? = liveHome().map(directory(home:))) -> Bool {
         guard let dir, let start = processStart(pid) else { return false }
-        return markCancelled(Ticket(pid: pid, start: start), in: dir)
+        return requestStop(Ticket(pid: pid, start: start), in: dir)
+    }
+
+    /// What became of a Stop Now request.
+    public enum DialogStopOutcome: Sendable, Equatable {
+        /// The step's dialog was cancelled (the mark is there).
+        case cancelled
+        /// Not decided yet (the helper is still up), or the request was
+        /// never seen.
+        case pending
+    }
+
+    /// The mark is the proof: the helper writes it, before it exits, only
+    /// when its dialog ended cancelled.
+    public static func dialogStopOutcome(pid: Int32, directory dir: String? = liveHome().map(directory(home:))) -> DialogStopOutcome {
+        guard let dir, let start = processStart(pid) else { return .pending }
+        return isCancelled(Ticket(pid: pid, start: start), in: dir) ? .cancelled : .pending
+    }
+
+    /// The app: the helper ended without a cancel (the user's OK came
+    /// first): the request goes, so no later dialog of the step is refused.
+    public static func withdrawDialogStop(pid: Int32, directory dir: String? = liveHome().map(directory(home:))) {
+        guard let dir, let start = processStart(pid) else { return }
+        withdrawStop(Ticket(pid: pid, start: start), in: dir)
     }
 
     /// For a step whose environment has SUDO_ASKPASS: writes `pid`'s ticket
@@ -211,11 +289,13 @@ public enum AskpassTicket {
         guard let path = write(ticket, in: dir) else { return nil }
         let mark = cancelPath(ticket, in: dir)
         let reasonFile = reasonPath(ticket, in: dir)
+        let stopFile = stopRequestPath(ticket, in: dir)
         return {
             if isCancelled(ticket, in: dir) {
                 cancelledWithReason?(cancelReason(ticket, in: dir))
                 cancelled?()
             }
+            unlink(stopFile)
             unlink(reasonFile)
             unlink(mark)
             unlink(path)
@@ -230,12 +310,14 @@ public enum AskpassTicket {
         for (path, old) in readAll(in: dir, deleteStray: true) where !isAlive(old) {
             unlink(cancelPath(old, in: dir))
             unlink(reasonPath(old, in: dir))
+            unlink(stopRequestPath(old, in: dir))
             unlink(path)
         }
         let path = dir + "/\(t.pid)"
         unlink(path) // a stale ticket of an earlier process with this pid
         unlink(cancelPath(t, in: dir)) // and its cancel mark
         unlink(reasonPath(t, in: dir)) // and the mark's reason
+        unlink(stopRequestPath(t, in: dir)) // and a Stop Now request
         let fd = open(path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o600)
         guard fd >= 0 else { return nil }
         defer { close(fd) }
@@ -316,7 +398,8 @@ public enum AskpassTicket {
                 pids.append(pid)
             } else if deleteStray,
                       !(name.hasSuffix(".cancelled") && pid(fromName: String(name.dropLast(".cancelled".count))) != nil),
-                      !(name.hasSuffix(".cancelreason") && pid(fromName: String(name.dropLast(".cancelreason".count))) != nil) {
+                      !(name.hasSuffix(".cancelreason") && pid(fromName: String(name.dropLast(".cancelreason".count))) != nil),
+                      !(name.hasSuffix(".stoprequest") && pid(fromName: String(name.dropLast(".stoprequest".count))) != nil) {
                 unlink(dir + "/" + name)
             }
         }

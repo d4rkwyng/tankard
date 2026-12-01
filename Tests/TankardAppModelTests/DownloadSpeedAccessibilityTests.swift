@@ -331,12 +331,14 @@ struct StatusLineAccessibilityTests {
 
     /// The once-a-second redraw is there only while a download runs; the
     /// rest of the time the line is drawn as before, from the session.
+    /// 0.9.7 (gate S1): also while Stop Now holds ("(0:35)"); the condition
+    /// is `statusTicks`, which is exactly those two.
     @Test func timelineOnlyWhileDownloading() throws {
         let sheet = try source("UpgradeSheet.swift", from: "struct UpgradeSheet: View")
         // Lines compared without their indentation.
         let flat = sheet.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: "\n")
         #expect(flat.contains([
-            "if session.download != nil {",
+            "if session.statusTicks {",
             "TimelineView(.periodic(from: .now, by: 1)) { context in",
             "SessionStatusText(session: session, behindBrewUpdate: store.sessionWaitsForBrewUpdate, tick: context.date)",
             "}",

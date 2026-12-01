@@ -76,8 +76,9 @@ struct V097StopDecisionTests {
     @Test func ourPasswordDialogIsCancelledNotSignalled() {
         #expect(decide(v097PasswordTree) == .cancelPassword(helper: v097PasswordTree[1]))
         #expect(decide(v097PasswordTree, .fetching) == .cancelPassword(helper: v097PasswordTree[1]))
-        // Once brew has started a package: hold (HK-47, round 2 (d)).
-        #expect(decide(v097PasswordTree, .installing) == .hold(.installing))
+        // Gate S3/B5 (HK-47, option b, superseding round 2 (d)): also once
+        // brew has started a package, the dialog is cancelled.
+        #expect(decide(v097PasswordTree, .installing) == .cancelPassword(helper: v097PasswordTree[1]))
     }
 
     @Test func onlyTankardsOwnHelperCounts() {
@@ -265,16 +266,37 @@ struct V097ProcessTrackingTests {
     }
 
     @Test func realGroupGoesFromAliveToGone() async throws {
+        // CI #42 (Swift 6.1.2): with `sleep 0.4` as the child, a loaded
+        // runner sampled the group 2.6 s after the start, when it had already
+        // ended. The child now lives until the test has sampled it: `cat`
+        // reads a FIFO the test opens for writing (and closes) only after
+        // the asserts, as b6be51d did for the runner's stop tests.
         let table = SystemProcessTable()
         let sink = TextSink()
         let runner = StreamingProcessRunner()
-        let task = Task { try await runner.stream("/bin/sh", ["-c", "sleep 0.4 & echo PG $$; wait"], environment: [:]) { sink.add($0) } }
+        let fifo = FileManager.default.temporaryDirectory.appendingPathComponent("v097-group-\(UUID().uuidString)").path
+        #expect(mkfifo(fifo, 0o600) == 0)
+        defer { unlink(fifo) }
+        let task = Task { try await runner.stream("/bin/sh", ["-c", "cat \"$1\" >/dev/null & echo PG $$; wait", "sh", fifo], environment: [:]) { sink.add($0) } }
         let deadline = ContinuousClock.now + .seconds(10)
         while !sink.text.contains("\n"), ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(10)) }
         let pgid = pid_t(sink.text.split(separator: "\n").first?.dropFirst(3) ?? "") ?? 0
         #expect(pgid > 1)
+        // cat is started before the echo (`&`), but may not have been
+        // exec'd yet: wait (bounded) for both members to be visible.
+        while table.members(ofGroup: pgid).count < 2, ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(10)) }
         #expect(table.group(pgid) == .alive)
-        #expect(table.members(ofGroup: pgid).count == 2, "sh and its sleep")
+        #expect(table.members(ofGroup: pgid).count == 2, "sh and its cat")
+        // Release the child: a non-blocking open for writing succeeds once
+        // cat has opened the FIFO (ENXIO before; bounded, never hangs); the
+        // close is cat's EOF.
+        var fd: Int32 = -1
+        while fd < 0, ContinuousClock.now < deadline + .seconds(10) {
+            fd = open(fifo, O_WRONLY | O_NONBLOCK)
+            if fd < 0 { try await Task.sleep(for: .milliseconds(10)) }
+        }
+        #expect(fd >= 0, "cat opened the FIFO")
+        if fd >= 0 { close(fd) } else { task.cancel() }
         _ = try await task.value
         #expect(table.group(pgid) == .gone)
     }

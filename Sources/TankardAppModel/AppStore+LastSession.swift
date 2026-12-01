@@ -114,19 +114,17 @@ extension AppStore {
         let corrupt = data != nil && marker == nil
         if corrupt { settings.defaults.removeObject(forKey: HeldInstallMarker.key) }
         let names = marker?.packages.map(\.name) ?? []
-        let client = try? resolvedClient()
-        func busy() -> Bool {
-            if marker?.brew.isAlive(in: deps.processTable) == true { return true }
-            guard let client else { return false }
-            if deps.brewLockHeld?(client) == true { return true }
-            return deps.homebrewBusy?(client) == true
-        }
-        guard busy() else {
+        // Gate F1: every look runs off the main actor (lsof and the process
+        // scan block for a while); the window keeps working meanwhile, and
+        // the answer comes back here.
+        let probe = HomebrewBusyProbe(heldBrew: marker?.brew, table: deps.processTable, client: try? resolvedClient(),
+                                      processesBusy: deps.homebrewBusy, lockHeld: deps.brewLockHeld)
+        guard await probe.check() else {
             if marker != nil { lastSessionInstall = .checking(names) }
             return LaunchGate(marker: marker, mustReread: marker != nil || corrupt)
         }
         lastSessionInstall = .running(names)
-        while busy() { try? await Task.sleep(for: deps.lastSessionPoll) }
+        while await probe.check() { try? await Task.sleep(for: deps.lastSessionPoll) }
         lastSessionInstall = marker == nil ? nil : .checking(names)
         // Round 4b: something ran while Tankard waited: the cached list is
         // not to be trusted, whatever its age.
@@ -178,6 +176,36 @@ extension AppStore {
 
     public func dismissLastSessionInstall() {
         if case .report = lastSessionInstall { lastSessionInstall = nil }
+    }
+}
+
+/// 0.9.7 (gate F1): the launch gate's look at Homebrew, one per poll.
+/// `check()` runs it on a GCD queue, never on the main actor: the
+/// marker's brew (sysctl), then a brew of this user (`processesBusy`, the
+/// process table), and only when neither, Homebrew's lock files
+/// (`lockHeld`, one lsof). None of them takes brew's lock.
+struct HomebrewBusyProbe: Sendable {
+    var heldBrew: HeldBrew?
+    var table: ProcessTable
+    var client: BrewClient?
+    var processesBusy: (@Sendable (BrewClient) -> Bool)?
+    var lockHeld: (@Sendable (BrewClient) -> Bool)?
+
+    /// Blocking; `check()` is the caller's way in.
+    func checkNow() -> Bool {
+        if heldBrew?.isAlive(in: table) == true { return true }
+        guard let client else { return false }
+        if processesBusy?(client) == true { return true }
+        return lockHeld?(client) == true
+    }
+
+    /// On a GCD queue, not the Swift concurrency pool: lsof blocks, and a
+    /// blocked pool thread would hold up other tasks.
+    func check() async -> Bool {
+        let probe = self
+        return await withCheckedContinuation { c in
+            DispatchQueue.global(qos: .userInitiated).async { c.resume(returning: probe.checkNow()) }
+        }
     }
 }
 

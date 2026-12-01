@@ -140,7 +140,14 @@ struct UpgradePlanView: View {
             }
 
             HStack {
-                Text("Each runs as its own brew upgrade, one at a time.")
+                // 0.9.7 (gate nit): not under the one-dialog group note.
+                Group {
+                    if store.planPasswordGroup(plan).isEmpty {
+                        Text("Each runs as its own brew upgrade, one at a time.")
+                    } else {
+                        Text("The apps in the password group run as one brew upgrade; the rest run one at a time.")
+                    }
+                }
                     .font(.system(size: 11)).foregroundStyle(.secondary)
                 Spacer()
                 Button("Cancel") { store.cancelUpgradePlan() }

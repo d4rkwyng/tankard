@@ -22,8 +22,8 @@ public struct AskpassDecision: Equatable, Sendable {
         return true
     }
 
-    /// Cancel, timeout, parent gone, Stop Now (reason nil) or a lock
-    /// (`.screenLocked`). true: this call decided, so the caller ends the
+    /// Cancel, timeout, parent gone (reason nil), Stop Now (`.stopNow`,
+    /// gate S3/B5) or a lock (`.screenLocked`). true: this call decided, so the caller ends the
     /// modal; false: already decided, so the caller does nothing.
     @discardableResult
     public mutating func decideCancel(_ reason: AskpassTicket.CancelReason? = nil) -> Bool {
