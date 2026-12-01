@@ -154,6 +154,8 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
                                 if r.rc == 0 {
                                     s.pid = r.pid
                                     s.start = settings.table.info(r.pid)?.start
+                                    // Round 2b: "it ran", under the same lock.
+                                    settings.report(.spawned(pid: r.pid, start: s.start))
                                 }
                                 return r
                             }

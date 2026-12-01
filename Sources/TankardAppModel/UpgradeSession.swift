@@ -229,7 +229,9 @@ public final class UpgradeSession: Identifiable {
     /// 0.9.7: that read is running; the run isn't finished until it answers.
     public private(set) var checkingStopped = false
     @ObservationIgnored private var stopChecked = false
-    /// 0.9.7: steps that were running when they were stopped.
+    /// 0.9.7 (batching round 2b): steps whose brew was spawned.
+    public private(set) var spawnedItems: Set<UUID> = []
+    /// 0.9.7: steps whose brew ran (spawned) when they were stopped.
     public private(set) var stoppedWhileRunning: Set<UUID> = []
     /// 0.9.7: brew's own exit code after a stop, and whether a signal was sent.
     @ObservationIgnored private(set) var stopEnded: [UUID: (code: Int32, signalled: Bool)] = [:]
@@ -979,10 +981,12 @@ public final class UpgradeSession: Identifiable {
             flush()
             if wasRunning { lockWait = nil }
             items[i].state = .cancelled
+            // Round 2b: "it ran" is the runner's `.spawned`, never `.started`
+            // (a cancel between the two leaves nothing spawned).
+            if spawnedItems.contains(itemID) { stoppedWhileRunning.insert(itemID) }
             if wasRunning {
-                stoppedWhileRunning.insert(itemID)
                 finishingBeforeStop = false
-                note("Stopped.")
+                note(spawnedItems.contains(itemID) ? "Stopped." : "Stopped before brew started.")
             }
         case .stopProgress(let progress):
             applyStopProgress(progress, item: i)
@@ -1470,10 +1474,6 @@ extension UpgradeSession {
             logFile?.append(["", "=== \(ISO8601DateFormatter().string(from: Date())) \(header)"])
             note("One password dialog for \(members.count) apps (\(members.map { items[$0].package.name }.joined(separator: ", "))). Once started, this group runs to its end; Tankard then checks each app.")
         case .output(let data):
-            if !g.brewRan {
-                g.brewRan = true
-                group = g
-            }
             let lines = log.feed(data)
             commandLines += lines
             logFile?.append(lines)
@@ -1488,7 +1488,8 @@ extension UpgradeSession {
                 itemStartedAt[items[j].id] = now()
             }
         case .stopProgress(let progress):
-            if case .brewProcess = progress, !g.brewRan {
+            // Round 2b: the group's brew ran only once it was spawned.
+            if case .spawned = progress, !g.brewRan {
                 g.brewRan = true
                 group = g
             }
@@ -1507,6 +1508,9 @@ extension UpgradeSession {
             // it printed or a stop saw its process. Never spawned: no read
             // (a version changed by something else must not count as this
             // run's), no sudo -k; its members are "not run".
+            // An exit code exists only for a process that ran (the runner's
+            // contract; runners without the stop context, the demo's, send
+            // no `.spawned`).
             if case .finished = event, !g.brewRan { g.brewRan = true }
             g.state = event == .cancelled ? .cancelled : .done
             group = g
@@ -1678,6 +1682,8 @@ extension UpgradeSession {
             note("\(name) is still running after 10 minutes. Tankard won't interrupt it, and keeps watching.")
         case .brewProcess:
             break
+        case .spawned:
+            spawnedItems.insert(items[i].id)
         case .ended(let code, let signalled):
             stopEnded[items[i].id] = (code, signalled)
             finishingBeforeStop = false

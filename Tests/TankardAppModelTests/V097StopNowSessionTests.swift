@@ -51,6 +51,8 @@ struct V097StopNowSessionTests {
                  receipts: (@Sendable ([String]) async -> [String: ReceiptState])? = nil,
                  asked: Box<[String]>? = nil) -> UpgradeSession {
         let runner = FakeStreamRunner(log: CallLog()) { args, out in
+            // As the real runner: brew was spawned (round 2b).
+            StopContext.current?.report(.spawned(pid: 4242, start: nil))
             out(Data("==> Upgrading \(args.last ?? "")\n".utf8))
             while !Task.isCancelled { try? await Task.sleep(for: .milliseconds(10)) }
             let report = StopContext.current?.report ?? { _ in }
@@ -156,6 +158,31 @@ struct V097StopNowSessionTests {
         #expect(s.stopOutcomes[s.items[1].id] == nil)
         #expect(s.stopOutcomeLines == ["xz is now 1.1: it was already being changed, so Tankard let it finish."])
         #expect(s.statusLine == "1 upgraded, 1 stopped")
+    }
+
+    /// Round 2b: Stop Now between `.started` and the spawn: the runner
+    /// spawns nothing and sends no `.spawned`; the step is "not run": no
+    /// read, no outcome, no "Stopped." as if brew had run.
+    @Test func aCancelBetweenStartedAndTheSpawnIsNotRun() async {
+        let asked = Box<[String]>([])
+        let runner = FakeStreamRunner(log: CallLog()) { _, _ in
+            while !Task.isCancelled { try? await Task.sleep(for: .milliseconds(10)) }
+            throw ProcessRunnerError.cancelled
+        }
+        let s = UpgradeSession(packages: [formula("xz")], intelbrewMode: false, action: .upgrade, queue: CommandQueue(runner: runner),
+                               makeCommand: { p in QueuedCommand(executable: "/x/brew", arguments: ["upgrade", p.name], environment: [:], display: "") },
+                               logURL: nil, upgradeCheck: { packages in
+                                   let names = packages.map(\.name)
+                                   await MainActor.run { asked.value += names }
+                                   return ["formula:xz": "1.1"]
+                               }, onFinish: { _ in })
+        await stopWhenRunning(s)
+        #expect(await waitUntil { s.isFinished })
+        #expect(s.items[0].state == .cancelled)
+        #expect(asked.value.isEmpty, "no read for a brew that was never spawned")
+        #expect(s.stoppedWhileRunning.isEmpty && s.spawnedItems.isEmpty)
+        #expect(s.stopOutcomeLines.isEmpty)
+        #expect(s.log.lines.contains("tankard: Stopped before brew started."))
     }
 
     @Test func notFinishedUntilTheReadAnswers() async {

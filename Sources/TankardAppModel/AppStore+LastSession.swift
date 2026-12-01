@@ -80,7 +80,8 @@ extension AppStore {
             handoffFailed = true
             return false
         }
-        let running = upgrade?.items.filter { $0.state == .running } ?? []
+        // Round 2b: the steps whose brew was spawned, not merely started.
+        let running = upgrade.map { u in u.items.filter { $0.state == .running && u.spawnedItems.contains($0.id) } } ?? []
         let entries = running.map { item in
             HeldInstallMarker.Entry(id: item.package.id, name: item.package.name, isCask: item.package.kind == .cask,
                                     before: item.package.installedVersion,

@@ -186,6 +186,7 @@ struct V097PasswordGroupTests {
         let gate = Latch()
         let s = session(calls: calls, brew: { args, out in
             guard args.count > 3 else { return 0 }
+            StopContext.current?.report(.spawned(pid: 4242, start: nil))
             out(Data("==> Upgrading a\n".utf8))
             while !Task.isCancelled { try? await Task.sleep(for: .milliseconds(10)) }
             // The runner holds: no safe point once the password is given.

@@ -433,8 +433,23 @@ struct V097RunnerSafeStopTests {
         var threw = false
         do { _ = try await task.value } catch ProcessRunnerError.cancelled { threw = true }
         let all = reports.all
-        let actions = all.filter { if case .brewProcess = $0 { return false }; return true }
+        let actions = all.filter {
+            switch $0 {
+            case .brewProcess, .spawned: return false
+            default: return true
+            }
+        }
         return Run(sent: sent.all, reports: actions, all: all, elapsed: ContinuousClock.now - start, threw: threw)
+    }
+
+    /// Round 2b: `.spawned` comes only after posix_spawn succeeded (and
+    /// before any stop report); none when nothing was spawned
+    /// (`aCancelBeforeTheSpawnSpawnsNothing` sees no reports at all).
+    @Test func spawnedIsReportedOnceAfterTheSpawn() async throws {
+        let r = try await run("trap 'exit 130' INT TERM; echo '==> Pouring x'; echo READY; sleep 0.3; exit 0")
+        let spawned = r.all.filter { if case .spawned = $0 { return true }; return false }
+        #expect(spawned.count == 1)
+        #expect(r.all.first.map { if case .spawned = $0 { return true }; return false } == true)
     }
 
     @Test func aRootInstallerIsNeverSignalled() async throws {
@@ -447,7 +462,8 @@ struct V097RunnerSafeStopTests {
         #expect(r.reports.last == .ended(exitCode: 0, signalled: false))
         #expect(r.elapsed >= .milliseconds(900), "the stream waited for brew to finish")
         #expect(r.threw, "still a cancel for the queue (the session reads the truth)")
-        #expect(r.all.first.map { if case .brewProcess = $0 { return true }; return false } == true, "round 3: which brew, first")
+        #expect(r.all.dropFirst().first.map { if case .brewProcess = $0 { return true }; return false } == true,
+                "round 3: which brew, right after `.spawned` (round 2b)")
     }
 
     @Test func aPackageLineAloneHoldsWithoutEscalation() async throws {
