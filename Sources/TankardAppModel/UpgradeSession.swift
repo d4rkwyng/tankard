@@ -205,8 +205,10 @@ public final class UpgradeSession: Identifiable {
     public private(set) var cancelledByScreenLock = false
     /// Only a reason recorded since this step started counts (`cancelsAtStart`);
     /// without that start count, no reason: the normal cancel text.
-    private func lockCancelReason() -> Bool {
-        guard let since = cancelsAtStart else { return false }
+    /// Shared by the single-step path (`cancelsAtStart`) and the password
+    /// group (`groupCancelsAtStart`): one rule, one helper.
+    private func lockCancelReason(since: Int?) -> Bool {
+        guard let since else { return false }
         return (passwordFocus?.cancelReason ?? { AskpassCancels.reason(since: $0) })(since) == .screenLocked
     }
     /// 0.3: cask steps macOS blocked (App Management), by item id.
@@ -960,7 +962,7 @@ public final class UpgradeSession: Identifiable {
                     if let f = foreignAskpass, sudoOutcome == .sudoDisabled { sudoOutcome = .foreignHelper(f.helper) }
                     switch sudoOutcome {
                     case .cancelled:
-                        cancelledByScreenLock = lockCancelReason()
+                        cancelledByScreenLock = lockCancelReason(since: cancelsAtStart)
                         note(cancelledByScreenLock ? "The password request was cancelled because the screen locked; sudo didn't run." : "The password dialog was cancelled; sudo didn't run.")
                     case .wrongPassword: note("macOS didn't accept the password.")
                     default: break
@@ -1618,7 +1620,10 @@ extension UpgradeSession {
         if !failedMembers.isEmpty, SudoDetector.needsSudo(lines) || sudo != nil || cancelRose {
             sudoCommand = BrewCommands.display(AdminPassword.groupArguments(failedMembers.map { items[$0].package }))
             sudoOutcome = sudo ?? (cancelRose ? .cancelled : .noPrompt)
-            if sudoOutcome == .cancelled { note("The password dialog was cancelled; sudo didn't run.") }
+            if sudoOutcome == .cancelled {
+                cancelledByScreenLock = lockCancelReason(since: groupCancelsAtStart)
+                note(cancelledByScreenLock ? "The password request was cancelled because the screen locked; sudo didn't run." : "The password dialog was cancelled; sudo didn't run.")
+            }
         }
         failureKinds = items.compactMap { failureKindByItem[$0.id] }
         // Review round 2: `sudo -k` after the LAST step of the group that

@@ -1,3 +1,4 @@
+import AskpassSupport
 import Foundation
 import os
 import Testing
@@ -112,7 +113,7 @@ struct V097PasswordGroupTests {
     }
 
     /// a, b, c in one group after a formula step.
-    func session(group: Bool = true, calls: Calls,
+    func session(group: Bool = true, calls: Calls, focus: AskpassFocus? = nil,
                  brew: @escaping @Sendable ([String], @escaping @Sendable (Data) -> Void) async throws -> Int32,
                  found: @escaping @Sendable ([Package]) async -> [String: InstalledNow]?) -> UpgradeSession {
         let pkgs = [formula("xz"), cask("a"), cask("b"), cask("c")]
@@ -130,7 +131,7 @@ struct V097PasswordGroupTests {
                                                                 environment: [:], display: "brew upgrade \(p.name)") },
                               logURL: nil, upgradeCheck: { packages in reads.read(); return await found(packages) },
                               passwordGroup: group ? groupPlan : nil,
-                              sudoReset: group ? reset : nil, onFinish: { _ in })
+                              sudoReset: group ? reset : nil, passwordFocus: focus, onFinish: { _ in })
     }
 
     nonisolated static let groupArgs = ["upgrade", "--cask", "a", "b", "c"]
@@ -220,6 +221,35 @@ struct V097PasswordGroupTests {
         #expect(s.sudoCommand == "brew upgrade --cask a b c")
         #expect(calls.brews.count == 2, "a Cancel isn't asked again one by one")
         #expect(calls.resetCount == 1)
+    }
+
+    /// A focus whose cancel count rises on every read (a cancel was recorded
+    /// during the group) and whose reason is `reason`.
+    nonisolated static func risingFocus(reason: AskpassTicket.CancelReason?) -> AskpassFocus {
+        let n = OSAllocatedUnfairLock(initialState: 0)
+        return AskpassFocus(find: { nil }, yield: { _ in }, cancelCount: { n.withLock { $0 += 1; return $0 } },
+                            cancelReason: { _ in reason })
+    }
+
+    @Test func aGroupCancelledByAScreenLockShowsTheLockMessageAndAPlainCancelDoesNot() async {
+        for lock in [true, false] {
+            let calls = Calls()
+            let s = session(calls: calls, focus: Self.risingFocus(reason: lock ? .screenLocked : nil), brew: { args, out in
+                guard args.count > 3 else { return 0 }
+                out(Data("==> Upgrading a\nsudo: no password was provided\nsudo: a password is required\n".utf8))
+                return 1
+            }, found: { _ in ["cask:a": "1", "cask:b": "1", "cask:c": "1"] })
+            #expect(await waitUntil { s.isFinished })
+            #expect(s.items.dropFirst().allSatisfy { $0.state == .failed(1) }, "every member fails cleanly")
+            #expect(s.sudoOutcome == .cancelled)
+            #expect(s.cancelledByScreenLock == lock)
+            let shown = (s.sudoOutcome ?? .noPrompt).message(lockCancelled: s.cancelledByScreenLock)
+            #expect(shown == (lock ? SudoOutcome.screenLockedMessage : SudoOutcome.cancelled.message))
+            #expect(s.log.lines.contains { $0.contains("cancelled because the screen locked") } == lock)
+            #expect(calls.brews.count == 2, "no fallback reruns")
+            #expect(calls.all.last == ["sudo", "-k"], "sudo -k last")
+            #expect(calls.resetCount == 1)
+        }
     }
 
     @Test func anAmbiguousGroupFallsBackToOneByOne() async {
