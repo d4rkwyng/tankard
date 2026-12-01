@@ -4,9 +4,10 @@ All notable changes to Tankard. The format follows [Keep a Changelog](https://ke
 and Tankard uses [semantic versioning](https://semver.org/). Each release's notes on GitHub
 are its section below (`Scripts/changelog-section.sh`).
 
-## [Unreleased]
+## [0.9.6] - 2026-12-01
 
 ### Changed
+- **The password dialog says how many to expect.** During Upgrade All, when several apps need your administrator password, each dialog now says which one it is, for example "To upgrade windows-app (about 2 of 4 that need your password)". The plan notes that each of these asks separately. A single password step looks as before.
 - **Settings: a wider two-column window.** General, Upgrades and Appearance share one 760 pt layout: related options sit side by side instead of in a tall single column. Appearance shows a live preview of the selected theme beside the theme list.
 
 ## [0.9.5] - 2026-11-30
