@@ -93,47 +93,99 @@ struct AppearanceTab: View {
 /// `Theme.of` so palette and system themes share one colour source.
 struct ThemePreview: View {
     var theme: AppTheme
+    private static let cornerRadius: CGFloat = 8
+    /// Narrow column: icon + a short text-like bar per main tab.
+    private static let stripWidth: CGFloat = 40
 
     var body: some View {
         let colors = Theme.of(theme)
-        let window = colors.window ?? Color(nsColor: .windowBackgroundColor)
         let table = colors.table ?? colors.pane
         // Custom themes map primary text to `logText`; system themes use the label colour.
         let rowText = colors.isCustom ? colors.logText : Color(nsColor: .labelColor)
         let badge = colors.badge(.bottle)
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                Rectangle()
-                    .fill(colors.strip)
-                    .frame(width: 36)
-                VStack(alignment: .leading, spacing: 6) {
-                    previewRow(name: "wget", version: "1.21 → 1.25",
-                               text: rowText, upgrade: colors.upgrade, badge: badge, table: table)
-                    previewRow(name: "node", version: "22.11.0",
-                               text: rowText, upgrade: colors.versionSame, badge: badge, table: table)
-                    HStack {
-                        Spacer(minLength: 0)
-                        Text("Upgrade")
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(colors.isCustom ? colors.onAction : Color.white)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(RoundedRectangle(cornerRadius: 5)
-                                .fill(colors.isCustom ? colors.action : colors.accent))
-                    }
-                }
-                .padding(8)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .background(table)
+        let card = RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
+        // Table pane only in the card body; the sidebar (with its mini tab
+        // rows) is painted after clipShape so a sharp strip under the clip
+        // can't leave a window-coloured gutter at the rounded left edge.
+        VStack(alignment: .leading, spacing: 6) {
+            previewRow(name: "wget", version: "1.21 → 1.25",
+                       text: rowText, upgrade: colors.upgrade, badge: badge, table: table)
+            previewRow(name: "node", version: "22.11.0",
+                       text: rowText, upgrade: colors.versionSame, badge: badge, table: table)
+            HStack {
+                Spacer(minLength: 0)
+                Text("Upgrade")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(colors.isCustom ? colors.onAction : Color.white)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(RoundedRectangle(cornerRadius: 5, style: .continuous)
+                        .fill(colors.isCustom ? colors.action : colors.accent))
             }
-            .frame(height: 96)
-            .background(window)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8)
-                .strokeBorder(Color(nsColor: .separatorColor), lineWidth: 1))
         }
+        .padding(8)
+        .padding(.leading, Self.stripWidth)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(table)
+        .frame(height: 96)
+        .clipShape(card)
+        .overlay(alignment: .leading) {
+            sidebar(colors)
+                .allowsHitTesting(false)
+        }
+        .overlay(card.strokeBorder(Color(nsColor: .separatorColor), lineWidth: 1))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "Preview of the \(theme.title) theme"))
+    }
+
+    /// Mini Installed / Discover / Services: SF Symbol + a short bar (no
+    /// labels, so no new strings). Colours come from `Theme.of`: primary /
+    /// secondary text and the selection fill.
+    @ViewBuilder
+    private func sidebar(_ colors: Theme) -> some View {
+        let primary = colors.isCustom ? colors.logText : Color(nsColor: .labelColor)
+        UnevenRoundedRectangle(
+            topLeadingRadius: Self.cornerRadius,
+            bottomLeadingRadius: Self.cornerRadius,
+            bottomTrailingRadius: 0,
+            topTrailingRadius: 0,
+            style: .continuous
+        )
+        .fill(colors.strip)
+        .frame(width: Self.stripWidth)
+        .overlay(alignment: .topLeading) {
+            VStack(alignment: .leading, spacing: 2) {
+                sidebarRow(icon: "shippingbox", bar: 14, selected: true,
+                           primary: primary, secondary: colors.secondary, selection: colors.selection)
+                sidebarRow(icon: "magnifyingglass", bar: 12, selected: false,
+                           primary: primary, secondary: colors.secondary, selection: colors.selection)
+                sidebarRow(icon: "gearshape.2", bar: 10, selected: false,
+                           primary: primary, secondary: colors.secondary, selection: colors.selection)
+            }
+            .padding(.top, 7)
+            .padding(.horizontal, 3)
+        }
+    }
+
+    private func sidebarRow(icon: String, bar: CGFloat, selected: Bool,
+                            primary: Color, secondary: Color, selection: Color) -> some View {
+        let fg = selected ? primary : secondary
+        return HStack(spacing: 3) {
+            Image(systemName: icon)
+                .font(.system(size: 7, weight: .semibold))
+                .foregroundStyle(fg)
+                .frame(width: 8, height: 8)
+            RoundedRectangle(cornerRadius: 1, style: .continuous)
+                .fill(fg.opacity(selected ? 0.9 : 0.55))
+                .frame(width: bar, height: 3)
+        }
+        .padding(.horizontal, 3)
+        .padding(.vertical, 3)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                .fill(selected ? selection : Color.clear)
+        )
     }
 
     private func previewRow(name: String, version: String, text: Color, upgrade: Color,

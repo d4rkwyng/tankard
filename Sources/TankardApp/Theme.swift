@@ -110,6 +110,11 @@ struct Theme {
     var segmentSelectedText: Color
     /// Under the selected segment (Light's white one needs it to stand out).
     var segmentShadow: Color
+    /// Secondary text (lavender on palette themes); used by the Appearance
+    /// preview's mini sidebar for unselected rows.
+    var secondary: Color
+    /// Active selection fill (table selection on palette themes).
+    var selection: Color
     /// The palette for Tankard and Dracula; nil for the system themes. All
     /// themes share the same layout code: a palette only changes colours.
     var palette: TankardColors?
@@ -147,6 +152,8 @@ struct Theme {
         segmentText: Color(nsColor: .labelColor),
         segmentSelectedText: Color(nsColor: .labelColor),
         segmentShadow: Color(light: NSColor(white: 0, alpha: 0.18), dark: NSColor(white: 0, alpha: 0)),
+        secondary: Color(nsColor: .secondaryLabelColor),
+        selection: Color(nsColor: .selectedContentBackgroundColor),
         palette: nil)
 
     /// A palette theme (Tankard, Dracula).
@@ -177,6 +184,8 @@ struct Theme {
             segmentText: Color(hex: p.foam),
             segmentSelectedText: Color(hex: p.onAccent),
             segmentShadow: .clear,
+            secondary: Color(hex: p.lavender),
+            selection: Color(hex: p.selection),
             palette: p)
     }
 
