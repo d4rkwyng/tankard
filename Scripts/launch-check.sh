@@ -129,7 +129,7 @@ while [ $# -gt 0 ]; do
         --allow-host) ALLOW_HOST=1 ;;
         --log) LOG_DIR=$2; shift ;;
         --test-hooks) TEST_HOOKS=1 ;;
-        -h|--help) sed -n '2,94p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,/^set -euo pipefail$/p' "$0" | sed '$d'; exit 0 ;;
         *.app|*.app/) APP=${1%/}; BUILD=0 ;;
         *) echo "launch-check.sh: unknown option $1" >&2; exit 2 ;;
     esac
