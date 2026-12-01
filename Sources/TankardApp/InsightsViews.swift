@@ -478,50 +478,23 @@ struct UpgradeSettings: View {
     private let showLog = State(initialValue: false)
 
     var body: some View {
-        let layout = SettingsLayout.active
-        Group {
-            if layout == .twoColumn {
-                HStack(alignment: .top, spacing: 20) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        whenUpgrading(captions: true)
-                        SettingsSectionDivider()
-                        vulnerability(layout)
+        HStack(alignment: .top, spacing: 20) {
+            VStack(alignment: .leading, spacing: 8) {
+                whenUpgrading
+                SettingsSectionDivider()
+                vulnerability
+            }
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            Divider()
+            VStack(alignment: .leading, spacing: 8) {
+                if let autoUpdater {
+                    SettingsSectionHeader("Automatic updates")
+                    AutoUpdateSettingsSection(updater: autoUpdater, notifier: notifier, appSettings: appSettings) {
+                        showLog.wrappedValue = true
                     }
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
-                    Divider()
-                    VStack(alignment: .leading, spacing: 8) {
-                        if let autoUpdater {
-                            SettingsSectionHeader("Automatic updates")
-                            AutoUpdateSettingsSection(updater: autoUpdater, notifier: notifier, appSettings: appSettings) {
-                                showLog.wrappedValue = true
-                            }
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
-                }
-            } else {
-                VStack(alignment: .leading, spacing: 8) {
-                    whenUpgrading(captions: layout == .current)
-                    if let autoUpdater {
-                        SettingsSectionDivider()
-                        if layout == .compact {
-                            HStack {
-                                SettingsSectionHeader("Automatic updates")
-                                Spacer()
-                                Button("Show Auto-update Log…") { showLog.wrappedValue = true }
-                                    .controlSize(.small)
-                            }
-                        } else {
-                            SettingsSectionHeader("Automatic updates")
-                        }
-                        AutoUpdateSettingsSection(updater: autoUpdater, notifier: notifier, appSettings: appSettings) {
-                            showLog.wrappedValue = true
-                        }
-                    }
-                    SettingsSectionDivider()
-                    vulnerability(layout)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .topLeading)
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -533,7 +506,7 @@ struct UpgradeSettings: View {
         }
     }
 
-    @ViewBuilder private func whenUpgrading(captions: Bool) -> some View {
+    @ViewBuilder private var whenUpgrading: some View {
         SettingsSectionHeader("When upgrading")
         ExplainedRow(help: SettingsHelp.includeSelfUpdatingApps) {
             Toggle("Include self-updating apps", isOn: $settings.includeSelfUpdatingApps)
@@ -542,33 +515,20 @@ struct UpgradeSettings: View {
             Toggle("Don't quit running apps during upgrades", isOn: $settings.dontQuitAppsDuringUpgrade)
         }
         if let rollbackSettings {
-            KeepPreviousVersionToggle(settings: rollbackSettings, showNote: captions)
+            KeepPreviousVersionToggle(settings: rollbackSettings)
         }
     }
 
-    @ViewBuilder private func vulnerability(_ layout: SettingsLayout) -> some View {
+    @ViewBuilder private var vulnerability: some View {
         SettingsSectionHeader("Vulnerability scan")
-        let toggle = ExplainedRow(help: SettingsHelp.scanOnRefresh) {
+        ExplainedRow(help: SettingsHelp.scanOnRefresh) {
             Toggle("Scan for vulnerabilities when refreshing", isOn: $settings.scanVulnerabilitiesOnRefresh)
         }
-        if layout == .compact {
-            // One row: checkbox, Scan Now, status; two lines when one is too narrow.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { toggle; Spacer(minLength: 8); scanControls }
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 8) { toggle; Spacer(minLength: 8); scanButton }
-                    scanStatus.padding(.leading, SettingsNote.indent)
-                }
-            }
-        } else {
-            toggle
-            SettingsNote(InsightSettings.scanPrivacyNote)
-            if store != nil { scanControls.padding(.leading, SettingsNote.indent) }
-        }
+        SettingsNote(InsightSettings.scanPrivacyNote)
+        if store != nil { scanControls.padding(.leading, SettingsNote.indent) }
         ExplainedRow(help: SettingsHelp.notifyNewVulnerabilities) {
             Toggle("Show new vulnerabilities in the menu bar", isOn: $settings.notifyNewVulnerabilities)
         }
-        .padding(.leading, layout == .compact ? SettingsNote.indent : 0)
     }
 
     @ViewBuilder private var scanButton: some View {

@@ -137,7 +137,7 @@ struct ContentView: View {
                     .background(theme.window ?? Color(nsColor: .windowBackgroundColor)))
             case "settings-upgrades":
                 return AnyView(UpgradeSettings(settings: store.insights.settings, store: store)
-                    .frame(width: 460)
+                    .frame(width: SettingsFit.width)
                     .themed(theme)
                     .background(theme.window ?? Color(nsColor: .windowBackgroundColor)))
             default:

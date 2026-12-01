@@ -83,86 +83,49 @@ struct AutoUpdateSettingsSection: View {
 
     var body: some View {
         let settings = updater.settings
-        let layout = SettingsLayout.active
-        let compact = layout == .compact
         VStack(alignment: .leading, spacing: 8) {
-            // B: the toggle's popover also carries the safe-mode rules, and
-            // the row shows the schedule in one line.
-            let toggleHelp = compact ? SettingsHelp.autoUpgrade + "\n\n" + SettingsHelp.safeMode : SettingsHelp.autoUpgrade
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                ExplainedRow(help: toggleHelp) {
-                    Toggle("Upgrade packages automatically", isOn: Binding(
-                        get: { settings.enabled },
-                        set: { on in
-                            guard on != settings.enabled else { return }
-                            settings.enabled = on
-                            // The same permission flow as upgrade notifications:
-                            // macOS asks only now, when the user turns it on.
-                            if on, let notifier {
-                                Task {
-                                    let ok = await notifier.requestAuthorization()
-                                    let text = ok ? nil : String(localized: "Notifications are off for Tankard, so runs are only in the Auto-update log. ")
-                                        + (await notifier.authorizationText())
-                                    if notificationNote.wrappedValue != text { notificationNote.wrappedValue = text }
-                                }
+            ExplainedRow(help: SettingsHelp.autoUpgrade) {
+                Toggle("Upgrade packages automatically", isOn: Binding(
+                    get: { settings.enabled },
+                    set: { on in
+                        guard on != settings.enabled else { return }
+                        settings.enabled = on
+                        // The same permission flow as upgrade notifications:
+                        // macOS asks only now, when the user turns it on.
+                        if on, let notifier {
+                            Task {
+                                let ok = await notifier.requestAuthorization()
+                                let text = ok ? nil : String(localized: "Notifications are off for Tankard, so runs are only in the Auto-update log. ")
+                                    + (await notifier.authorizationText())
+                                if notificationNote.wrappedValue != text { notificationNote.wrappedValue = text }
                             }
-                        }))
-                }
-                if compact {
-                    Spacer(minLength: 8)
-                    Text(scheduleSummary(settings))
-                        .font(.system(size: 11)).foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .opacity(settings.enabled ? 1 : 0.5)
-                }
+                        }
+                    }))
             }
-            if !compact || settings.enabled || notificationNote.wrappedValue != nil {
-                details(settings, layout)
-                    .padding(.leading, SettingsNote.indent)
-            }
+            details(settings)
+                .padding(.leading, SettingsNote.indent)
         }
     }
 
-    /// "Every day at 3:00 AM" (the time in the Mac's own format).
-    private func scheduleSummary(_ s: AutoUpdateSettings) -> String {
-        let date = Calendar.current.date(bySettingHour: s.hour, minute: s.minute, second: 0, of: Date()) ?? Date()
-        let time = date.formatted(date: .omitted, time: .shortened)
-        if s.frequency == .daily { return String(localized: "Every day at \(time)") }
-        let names = Calendar.current.weekdaySymbols
-        let name = names.indices.contains(s.weekday - 1) ? names[s.weekday - 1] : String(localized: "Sunday")
-        return String(localized: "Every \(name) at \(time)")
-    }
-
     // Everything below belongs to the checkbox: indented under its title.
-    @ViewBuilder private func details(_ settings: AutoUpdateSettings, _ layout: SettingsLayout) -> some View {
-        let compact = layout == .compact
+    @ViewBuilder private func details(_ settings: AutoUpdateSettings) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             AutoUpdateScheduleRow(settings: settings)
                 .disabled(!settings.enabled)
             AutoUpdateRulesRows(rules: updater.rules)
                 .disabled(!settings.enabled)
-            // B: "Off" is the unchecked box; the section is hidden then anyway.
-            if !compact {
-                Text(statusLine(settings))
-                    .font(.system(size: 11)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else if settings.enabled {
-                Text(statusLine(settings))
-                    .font(.system(size: 11)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            Text(statusLine(settings))
+                .font(.system(size: 11)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             if appSettings?.showMenuBarIcon == false {
                 Text("The menu-bar icon is off, so Tankard quits when you close its window, and nothing runs then.")
                     .font(.system(size: 11)).foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
             }
             // One short line; the full safe-mode rules are in the ⓘ.
-            // B: the rules are in the toggle's ⓘ instead.
-            if !compact {
-                ExplainedRow(help: SettingsHelp.safeMode) {
-                    Text("Safe mode: bottles only; skips pinned packages and running apps.")
-                        .font(.system(size: 11)).foregroundStyle(.secondary)
-                }
+            ExplainedRow(help: SettingsHelp.safeMode) {
+                Text("Safe mode: bottles only; skips pinned packages and running apps.")
+                    .font(.system(size: 11)).foregroundStyle(.secondary)
             }
             if let note = notificationNote.wrappedValue {
                 Text(note).font(.system(size: 11)).foregroundStyle(.orange)
@@ -172,25 +135,19 @@ struct AutoUpdateSettingsSection: View {
                 Text(line).font(.system(size: 11)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if compact {
-                // The log button is in the section header (always reachable).
-                AutoUpdateSnoozeControl(rules: updater.rules)
-                    .disabled(!settings.enabled)
-            } else {
-                // 0.8.8 (gauntlet 3, B3): on two lines when one is too narrow.
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) {
-                        Button("Show Auto-update Log…", action: showLog)
-                            .controlSize(.small)
-                        AutoUpdateSnoozeControl(rules: updater.rules)
-                            .disabled(!settings.enabled)
-                    }
-                    VStack(alignment: .leading, spacing: 6) {
-                        Button("Show Auto-update Log…", action: showLog)
-                            .controlSize(.small)
-                        AutoUpdateSnoozeControl(rules: updater.rules)
-                            .disabled(!settings.enabled)
-                    }
+            // 0.8.8 (gauntlet 3, B3): on two lines when one is too narrow.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    Button("Show Auto-update Log…", action: showLog)
+                        .controlSize(.small)
+                    AutoUpdateSnoozeControl(rules: updater.rules)
+                        .disabled(!settings.enabled)
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    Button("Show Auto-update Log…", action: showLog)
+                        .controlSize(.small)
+                    AutoUpdateSnoozeControl(rules: updater.rules)
+                        .disabled(!settings.enabled)
                 }
             }
         }
