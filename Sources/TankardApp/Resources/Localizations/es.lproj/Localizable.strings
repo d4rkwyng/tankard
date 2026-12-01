@@ -20,6 +20,7 @@
 "%@ %lld package" = "%@ %lld paquete";
 "%@ %lld packages" = "%@ %lld paquetes";
 "%@ (%lld of %lld)" = "%@ (%lld de %lld)";
+"%@ (hidden by filter)" = "%@ (oculto por el filtro)";
 "%@ and %lld more" = "%@ y %lld más";
 "%@ and more" = "%@ y más";
 "%@ can't be uninstalled" = "%@ no se puede desinstalar";
@@ -34,6 +35,7 @@
 "%@ exited %lld:\n%@" = "%@ terminó con código %lld:\n%@";
 "%@ finished with a warning" = "%@ terminado con una advertencia";
 "%@ finished with problems" = "%@ terminado con problemas";
+"%@ gigabytes per second" = "%@ gigabytes por segundo";
 "%@ has no Intelbrew bottle for this Mac, so brew compiles it and %lld dependencies (%@). That can take a long time on older Macs." = "%@ no tiene bottle de Intelbrew para este Mac, así que brew lo compila junto con %lld dependencias (%@). Puede tardar mucho en Macs más antiguos.";
 "%@ has no Intelbrew bottle for this Mac, so brew compiles it and 1 dependency (%@). That can take a long time on older Macs." = "%@ no tiene bottle de Intelbrew para este Mac, así que brew lo compila junto con 1 dependencia (%@). Puede tardar mucho en Macs más antiguos.";
 "%@ has no Intelbrew bottle for this Mac, so brew compiles it. That can take a long time on older Macs." = "%@ no tiene bottle de Intelbrew para este Mac, así que brew lo compila. Puede tardar mucho en Macs más antiguos.";
@@ -49,7 +51,10 @@
 "%@ is running" = "%@ se está ejecutando";
 "%@ is there but doesn't run. It said:" = "%@ está ahí pero no se ejecuta. Dijo:";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ aún no es de confianza. Ejecuta `%@` en Terminal o haz clic en Confiar en el tap… y vuelve a intentarlo.";
+"%@ kilobytes per second" = "%@ kilobytes por segundo";
+"%@ megabytes per second" = "%@ megabytes por segundo";
 "%@ needs your administrator password" = "%@ necesita tu contraseña de administrador";
+"%@ of %@ %@" = "%@ de %@ %@";
 "%@ of %@ %@ (%lld%%)" = "%@ de %@ %@ (%lld %%)";
 "%@ of %@ bottled" = "%@ de %@ con bottle";
 "%@ on disk" = "%@ en disco";
@@ -70,6 +75,7 @@
 "%@ → %@: versions can't be compared, so only \"All versions\" upgrades it; upgrade by hand" = "%@ → %@: las versiones no se pueden comparar, así que solo \"Todas las versiones\" lo actualiza; actualiza manualmente";
 "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled." = "%@, pero brew no pudo eliminar su servicio en segundo plano (%@) porque se canceló el cuadro de contraseña.";
 "%@, but brew skipped a step that needed your password (the password dialog was cancelled)." = "%@, pero brew omitió un paso que necesitaba tu contraseña (se canceló el cuadro de contraseña).";
+"%@, including %@" = "%@, incluido %@";
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@. Pendiente: se ejecuta cuando el Mac está conectado a la corriente y inactivo";
 "%@. Next run: %@" = "%@. Próxima ejecución: %@";
 "%@: %@ %@." = "%@: %@ %@.";
@@ -114,7 +120,9 @@
 "%lld min" = "%lld min";
 "%lld min %lld s" = "%lld min %lld s";
 "%lld min ago" = "hace %lld min";
+"%lld minutes" = "%lld minutos";
 "%lld missing from this Mac" = "%lld faltan en este Mac";
+"%lld more" = "%lld más";
 "%lld new upgrades" = "%lld actualizaciones nuevas";
 "%lld newer" = "%lld más recientes";
 "%lld no bottle" = "%lld sin bottle";
@@ -124,6 +132,7 @@
 "%lld of %lld versions" = "%lld de %lld versiones";
 "%lld of them Homebrew can't read" = "%lld de ellos no los puede leer Homebrew";
 "%lld packages have no bottle for this Mac and will compile from source, which can take a long time." = "%lld paquetes no tienen bottle para este Mac y se compilarán desde el código fuente, lo que puede tardar mucho.";
+"%lld percent" = "%lld por ciento";
 "%lld pinned upgrades not included (%@)" = "%lld actualizaciones fijadas no incluidas (%@)";
 "%lld ready-made programs" = "%lld programas ya compilados";
 "%lld results for “%@”" = "%lld resultados para “%@”";
@@ -313,6 +322,7 @@
 "Chromium version: reading…" = "Versión de Chromium: leyendo…";
 "Chromium version: unknown" = "Versión de Chromium: desconocida";
 "Clean Up" = "Limpiar";
+"Clean Up is off. Tankard can't confirm that Homebrew's autoremove stays off, so Clean Up could also uninstall formulae this preview doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "Limpiar está desactivado. Tankard no puede confirmar que el autoremove de Homebrew siga desactivado, así que Limpiar también podría desinstalar fórmulas que esta vista previa no muestra. Revisa %@: el archivo debe poder leerse, con HOMEBREW_NO_AUTOREMOVE=1 o sin esa línea, y cualquier línea HOMEBREW_XDG_CONFIG_HOME debe indicar una ruta completa.";
 "Clean Up…" = "Limpiar…";
 "Clean up" = "Limpiar";
 "Clean up Homebrew" = "Limpiar Homebrew";
@@ -404,6 +414,7 @@
 "Download" = "Descargar";
 "Download cache" = "Caché de descargas";
 "Downloaded from the internet" = "Descargado de internet";
+"Downloading %@" = "Descargando %@";
 "Downloading %@…" = "Descargando %@…";
 "Downloading %lld of %lld" = "Descargando %lld de %lld";
 "Downloads" = "Descargas";
@@ -434,6 +445,7 @@
 "Every installed version, one brew uninstall each" = "Cada versión instalada, un brew uninstall por versión";
 "Every week" = "Cada semana";
 "Everything in this Brewfile is installed" = "Todo lo de este Brewfile está instalado";
+"Everything in this plan was upgraded or removed meanwhile. Nothing is left to upgrade." = "Todo lo de este plan se actualizó o se eliminó mientras tanto. No queda nada por actualizar.";
 "Everything is up to date" = "Todo está actualizado";
 "Everything works? Then you can ignore these. They are mostly for people who build software or report problems to Homebrew." = "¿Todo funciona? Entonces puedes ignorarlos. Son sobre todo para quienes compilan software o informan de problemas a Homebrew.";
 "Exit" = "Salida";
@@ -479,6 +491,7 @@
 "Full log saved to %@" = "Registro completo guardado en %@";
 "Full scan" = "Análisis completo";
 "GB" = "GB";
+"GB/s" = "GB/s";
 "General" = "General";
 "GitHub answered HTTP %lld." = "GitHub respondió HTTP %lld.";
 "GitHub lists no release of Tankard." = "GitHub no muestra ninguna versión de Tankard.";
@@ -503,6 +516,7 @@
 "Homebrew can't read this package" = "Homebrew no puede leer este paquete";
 "Homebrew can't read this package any more, so it won't upgrade it." = "Homebrew ya no puede leer este paquete, así que no lo actualizará.";
 "Homebrew can't read this package any more, so it won't upgrade it. brew says: %@" = "Homebrew ya no puede leer este paquete, así que no lo actualizará. brew dice: %@";
+"Homebrew changed packages after this list was read. Refresh it before continuing." = "Homebrew cambió paquetes después de leer esta lista. Actualízala antes de continuar.";
 "Homebrew couldn't reach the network" = "Homebrew no pudo acceder a la red";
 "Homebrew couldn't write to its folders" = "Homebrew no pudo escribir en sus carpetas";
 "Homebrew doesn't list Tankard %@ yet: the tap can take a little while after a release. Try again later, or download it." = "Homebrew aún no muestra Tankard %@: el tap puede tardar un poco tras una versión. Inténtalo más tarde o descárgalo.";
@@ -514,6 +528,7 @@
 "Homebrew installed this copy, so Homebrew upgrades it, through the queue. Tankard keeps running while brew replaces the app, then offers to relaunch." = "Homebrew instaló esta copia, así que Homebrew la actualiza, a través de la cola. Tankard sigue en marcha mientras brew reemplaza la app y luego ofrece reiniciarla.";
 "Homebrew installs from this catalog without adding it. Nothing to do." = "Homebrew instala desde este catálogo sin añadirlo. No hay nada que hacer.";
 "Homebrew installs the cask's newer version in place of this app, and manages it from then on. Your settings and data in ~/Library are not touched." = "Homebrew instala la versión más reciente del cask en lugar de esta app y la gestiona a partir de entonces. Tus ajustes y datos en ~/Library no se tocan.";
+"Homebrew is busy with an automatic update. This can run once it finishes." = "Homebrew está ocupado con una actualización automática. Esto podrá ejecutarse cuando termine.";
 "Homebrew is busy; try again in a moment." = "Homebrew está ocupado; inténtalo de nuevo en un momento.";
 "Homebrew is changing %@ now. If you stop, Homebrew undoes the unfinished step and %@ stays as it was. If anything is left half done, running it again usually fixes it." = "Homebrew está cambiando %1$@ ahora. Si lo detienes, Homebrew deshace el paso sin terminar y %2$@ queda como estaba. Si algo queda a medias, volver a ejecutarlo suele arreglarlo.";
 "Homebrew is still upgrading %@ (%lld of %lld)." = "Homebrew aún está actualizando %@ (%lld de %lld).";
@@ -542,6 +557,7 @@
 "Homebrew's anonymous install analytics (formulae.brew.sh), to %@" = "Estadísticas anónimas de instalación de Homebrew (formulae.brew.sh), hasta el %@";
 "Homebrew's check-up found %lld things to look at" = "La revisión de Homebrew encontró %lld cosas que mirar";
 "Homebrew's check-up has %lld notes" = "La revisión de Homebrew tiene %lld notas";
+"Homebrew's list changed while this was open. The plan now shows what is still outdated." = "La lista de Homebrew cambió mientras esto estaba abierto. El plan muestra ahora lo que sigue desactualizado.";
 "Homebrew's official uninstaller" = "Desinstalador oficial de Homebrew";
 "Homebrew's own check-up. Looking changes nothing." = "La revisión propia de Homebrew. Mirarla no cambia nada.";
 "Homebrew's own files have local changes" = "Los archivos propios de Homebrew tienen cambios locales";
@@ -559,9 +575,12 @@
 "Install" = "Instalar";
 "Install %@" = "Instalar %@";
 "Install %@ (compiles)…" = "Instalar %@ (compila)…";
+"Install %@ (may compile)…" = "Instalar %@ (puede compilar)…";
 "Install %@ from source?" = "¿Instalar %@ desde el código fuente?";
+"Install %@? It may compile." = "¿Instalar %@? Puede que se compile.";
 "Install (checking…)" = "Instalar (comprobando…)";
 "Install (compiles)" = "Instalar (compila)";
+"Install (may compile)" = "Instalar (puede compilar)";
 "Install Intelbrew (recommended for Intel Macs)" = "Instalar Intelbrew (recomendado para Macs Intel)";
 "Install again from Discover or the package's details." = "Vuelve a instalar desde Descubrir o desde los detalles del paquete.";
 "Install command" = "Comando de instalación";
@@ -607,6 +626,7 @@
 "Its dependencies stay installed (brew autoremove removes unused ones)" = "Sus dependencias siguen instaladas (brew autoremove elimina las que no se usan)";
 "Its tap has no bottle for this Mac, so reinstalling or upgrading builds it from source." = "Su tap no tiene bottle para este Mac, así que reinstalarlo o actualizarlo lo compila desde el código fuente.";
 "KB" = "KB";
+"KB/s" = "KB/s";
 "Keep Old Versions" = "Conservar versiones antiguas";
 "Keep Open" = "Mantener abierta";
 "Keep Running" = "Seguir";
@@ -642,6 +662,7 @@
 "Look at the last upgrade's results first: click its button at the bottom right of this window." = "Primero revisa los resultados de la última actualización: haz clic en su botón, abajo a la derecha de esta ventana.";
 "Low" = "Baja";
 "MB" = "MB";
+"MB/s" = "MB/s";
 "Made by d4rkwyng" = "Creado por d4rkwyng";
 "Marked from the cask's pkg artifact. Other casks may still ask for a password." = "Marcado a partir del artefacto pkg del cask. Otros casks aún pueden pedir una contraseña.";
 "Matched by app ID" = "Coincide por ID de app";
@@ -674,6 +695,7 @@
 "No Homebrew cask installs these apps." = "Ningún cask de Homebrew instala estas apps.";
 "No Homebrew status to work from" = "Sin estado de Homebrew con el que trabajar";
 "No Intelbrew bottle yet." = "Aún no hay bottle de Intelbrew.";
+"No Upgrades Selected" = "No hay actualizaciones seleccionadas";
 "No apps to adopt: everything in Applications is from Homebrew, the App Store or Apple." = "No hay apps que adoptar: todo lo que hay en Aplicaciones es de Homebrew, del App Store o de Apple.";
 "No automatic runs yet." = "Aún no hay ejecuciones automáticas.";
 "No bottle" = "Sin bottle";
@@ -972,11 +994,13 @@
 "Select %@" = "Seleccionar %@";
 "Select a package" = "Selecciona un paquete";
 "Select a service" = "Selecciona un servicio";
+"Selected but not shown in the list: %@" = "Seleccionado, pero no se muestra en la lista: %@";
 "Self-updating apps are included only when \"Include self-updating apps\" is on, or when you chose \"Homebrew updates it\" for that app; never when you chose \"App updates itself\"." = "Las apps que se actualizan solas solo se incluyen si «Incluir apps que se actualizan solas» está activado, o si elegiste «Homebrew» para esa app; nunca si elegiste «La propia app».";
 "Self-updating apps not checked: %@" = "Apps con actualización propia no comprobadas: %@";
 "Sends your installed formula names and versions to OSV.dev (via brew vulns)." = "Envía los nombres y versiones de tus formulae instaladas a OSV.dev (mediante brew vulns).";
 "Service" = "Servicio";
 "Services" = "Servicios";
+"Services needs Homebrew's status first" = "Servicios necesita primero el estado de Homebrew";
 "Set by Intelbrew mode." = "Definida por el modo Intelbrew.";
 "Set by Tankard for checks and upgrades: Tankard decides when brew update runs." = "Definida por Tankard para comprobaciones y actualizaciones: Tankard decide cuándo se ejecuta brew update.";
 "Set by Tankard: it reads brew's output." = "Definida por Tankard: lee la salida de brew.";
@@ -1033,6 +1057,7 @@
 "So the next upgrade or auto-update doesn't upgrade them again. Unpin later to get updates." = "Así la próxima actualización o actualización automática no vuelve a actualizarlos. Desfija más tarde para recibir actualizaciones.";
 "Some Homebrew folders aren't writable" = "Algunas carpetas de Homebrew no tienen permiso de escritura";
 "Some installed tools put commands in sbin; your shell won't find them by name until it's in PATH." = "Algunas herramientas instaladas ponen comandos en sbin; tu shell no los encontrará por nombre hasta que esté en el PATH.";
+"Some installs and upgrades may still ask for your administrator password. Tankard never stores it, and this screen can't grant it ahead of time." = "Algunas instalaciones y actualizaciones pueden seguir pidiendo tu contraseña de administrador. Tankard nunca la guarda, y esta pantalla no puede concederla por adelantado.";
 "Some packages are deprecated or disabled" = "Algunos paquetes están obsoletos o desactivados";
 "Some packages are installed but not linked" = "Algunos paquetes están instalados pero no enlazados";
 "Some packages are missing dependencies" = "Faltan dependencias en algunos paquetes";
@@ -1080,6 +1105,8 @@
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard no puede pedirla aquí. En Detalles se explica qué hacer.";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard compara la versión de cada app con la de Homebrew. Cuando coinciden, Homebrew se encarga de las actualizaciones sin mover la app.";
 "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it." = "Tankard no pudo comprobar la copia de seguridad de la app %@ (tiene demasiados archivos), así que no la reemplazó.";
+"Tankard couldn't check whether %@ has a bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard no pudo comprobar si %@ tiene un bottle para este Mac. Si no lo tiene, brew lo compila, lo que puede tardar mucho en Macs antiguos.";
+"Tankard couldn't check whether %@ has an Intelbrew bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard no pudo comprobar si %@ tiene un bottle de Intelbrew para este Mac. Si no lo tiene, brew lo compila, lo que puede tardar mucho en Macs antiguos.";
 "Tankard couldn't load Homebrew's list of packages. Try again in a moment." = "Tankard no pudo cargar la lista de paquetes de Homebrew. Inténtalo de nuevo en un momento.";
 "Tankard couldn't make a reliable safety copy of %@, so it didn't replace it." = "Tankard no pudo hacer una copia de seguridad fiable de la app %@, así que no la reemplazó.";
 "Tankard couldn't make a safety copy of %@, so it didn't replace it: %@" = "Tankard no pudo hacer una copia de seguridad de %@, así que no la reemplazó: %@";
@@ -1254,6 +1281,7 @@
 "Upgrade %@…" = "Actualizar %@…";
 "Upgrade %lld" = "Actualizar %lld";
 "Upgrade %lld (skip %lld)" = "Actualizar %lld (omitir %lld)";
+"Upgrade %lld Selected" = "Actualizar %lld seleccionados";
 "Upgrade %lld packages?" = "¿Actualizar %lld paquetes?";
 "Upgrade %lld without building from source" = "Actualizar %lld sin compilar desde el código fuente";
 "Upgrade All" = "Actualizar todo";
@@ -1263,12 +1291,15 @@
 "Upgrade Plan" = "Plan de actualización";
 "Upgrade Tankard now. Automatic updates never upgrade Tankard itself." = "Actualiza Tankard ahora. Las actualizaciones automáticas nunca actualizan el propio Tankard.";
 "Upgrade again the usual way: compile warnings, pins and skipped versions still apply" = "Actualiza de nuevo de la forma habitual: siguen aplicando las advertencias de compilación, los fijados y las versiones omitidas";
+"Upgrade all %lld packages" = "Actualizar los %lld paquetes";
 "Upgrade available: %@" = "Actualización disponible: %@";
 "Upgrade builds from source" = "Actualizar compilaciones desde el código fuente";
 "Upgrade command" = "Comando de actualización";
 "Upgrade everything except what would build from source: %@. Shows the plan first." = "Actualizar todo excepto lo que se compilaría desde el código fuente: %@. Muestra primero el plan.";
 "Upgrade finished" = "Actualización terminada";
 "Upgrade finished with problems" = "Actualización terminada con problemas";
+"Upgrade only the %lld selected packages that have a newer version" = "Actualizar solo los %lld paquetes seleccionados que tienen una versión más nueva";
+"Upgrade only what is selected, including rows the list does not show: %@" = "Actualizar solo la selección, incluidas las filas que la lista no muestra: %@";
 "Upgrade packages automatically" = "Actualizar paquetes automáticamente";
 "Upgrade ready: %@ → %@" = "Actualización lista: %@ → %@";
 "Upgrade the %lld packages that have a newer version, one at a time" = "Actualizar los %lld paquetes que tienen una versión más nueva, uno a uno";
@@ -1303,6 +1334,7 @@
 "Waiting for approval in System Settings → General → Login Items." = "Esperando aprobación en Ajustes del Sistema → General → Ítems de inicio de sesión.";
 "Waiting for brew update to finish…" = "Esperando a que termine brew update…";
 "Waiting for brew…" = "Esperando a brew…";
+"Waiting for data…" = "Esperando datos…";
 "Waiting for your password in the Tankard dialog. Don't see it? Cancel it and run this in Terminal:" = "Esperando tu contraseña en el cuadro de Tankard. ¿No lo ves? Cancélalo y ejecuta esto en Terminal:";
 "Welcome to Tankard" = "Te damos la bienvenida a Tankard";
 "What %@ needs, and what those need in turn" = "Lo que necesita %@, y lo que esos necesitan a su vez";
@@ -1331,7 +1363,16 @@
 "Your Homebrew settings use a different password program, so Tankard can't ask for your password here. Run this step in Terminal:" = "Tus ajustes de Homebrew usan otro programa de contraseñas, así que Tankard no puede pedirte la contraseña aquí. Ejecuta este paso en Terminal:";
 "Your PATH finds other tools before Homebrew's" = "Tu PATH encuentra otras herramientas antes que las de Homebrew";
 "Your settings and data in ~/Library are not touched." = "Tus ajustes y datos en ~/Library no se tocan.";
+"a few seconds left" = "quedan unos segundos";
 "a symlink to %@: that file is backed up and edited" = "un enlace simbólico a %@: se hace copia de seguridad de ese archivo y se edita";
+"about %lld hours and %@ left" = "quedan unas %lld horas y %@";
+"about %lld hours left" = "quedan unas %lld horas";
+"about %lld hr %lld min left" = "quedan unas %lld h %lld min";
+"about %lld hr left" = "quedan unas %lld h";
+"about %lld min left" = "quedan unos %lld min";
+"about %lld minutes left" = "quedan unos %lld minutos";
+"about %lld sec left" = "quedan unos %lld s";
+"about %lld seconds left" = "quedan unos %lld segundos";
 "adopted" = "adoptadas";
 "and %lld more" = "y %lld más";
 "and %lld more…" = "y %lld más…";

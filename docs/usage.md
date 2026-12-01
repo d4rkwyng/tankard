@@ -90,11 +90,11 @@ More: [The Installed list at a glance](#the-installed-list-at-a-glance).
 
 ### 4. Upgrade
 
-Click **Upgrade N** at the bottom right of the window to upgrade everything that's ready, or
-select one package and click **Upgrade <name>**. The sheet shows each package, the exact
-command and brew's live output; one failure doesn't stop the rest. Anything that would
-compile from source is shown in a plan first, so you can skip it. **Hide** keeps the run
-going in the background.
+In Installed, click **Upgrade N** at the bottom right of the window to upgrade everything
+that's ready, or select packages (⌘-click to add more) and the same button reads **Upgrade N
+Selected**. The sheet shows each package, the exact command and brew's live output; one
+failure doesn't stop the rest. Anything that would compile from source is shown in a plan
+first, so you can skip it. **Hide** keeps the run going in the background.
 
 ![The upgrade sheet during a run: the packages with their state, the command, and brew's live output](images/help/qs-4-upgrade.png)
 
@@ -325,6 +325,7 @@ Applications. Tankard needs macOS 14 Sonoma or later, on Intel or Apple silicon.
     apps. Click **Open System Settings**, turn on Tankard under Privacy & Security ▸ App
     Management, then click **Check**. If it still says "Not allowed yet", click **Relaunch
     Tankard**. See [App Management](#app-management).
+  - Some installs and upgrades may still ask for your administrator password; this sheet can't grant that ahead of time.
   - **Adopt Apps.** Shown when Tankard finds apps you installed yourself that Homebrew can
     manage. See [Adopt apps you installed yourself](#adopt-apps-you-installed-yourself).
   - Click **Done** to close it for good.
@@ -367,7 +368,8 @@ you start still report every failure in full.
 - **Detail pane:** everything about the selected package: versions, where it came from,
   what it depends on and what uses it, notes from brew, and the buttons for what you can
   do with it. Each button shows the exact brew command it runs.
-- **Status bar:** when the list was last updated, and the green **Upgrade N** button.
+- **Status bar:** when the list was last updated and, in Installed, the green **Upgrade N**
+  button.
 
 **Source badges:**
 
@@ -399,18 +401,26 @@ from it only when you open that app's details. On any other Mac it checks nothin
 
 ## Upgrade packages
 
-**Upgrade everything:** click the green **Upgrade N** in the status bar, or **Upgrade All**
-in the menu-bar icon.
+**Upgrade everything:** in Installed, click the green **Upgrade N** in the status bar, or
+**Upgrade All** in the menu-bar icon.
 
-**Upgrade one package:** select it and click **Upgrade <name>** in the detail pane, or
-right-click it and choose **Upgrade <name>**.
+**Upgrade some packages:** select one, ⌘-click (or ⇧-click) to add more, and the status
+bar's button reads **Upgrade N Selected** (**Upgrade 1 Selected** for one); it upgrades only
+those. Rows without an upgrade, and pinned ones, don't count. The detail pane still shows
+the last package you clicked. Right-click the selection for **Upgrade N Selected**, or
+press ⌘U. Esc clears the selection, and the button goes back to upgrading everything.
+A single selected package stays selected when a search hides its row; the button and ⌘U
+then name it, as in **Upgrade wget (hidden by filter)**, and so does the upgrade plan.
+Right-click a single package and choose **Upgrade <name>** to upgrade just that one.
 
 The upgrade sheet shows each package, the exact command and brew's live output. Packages
 upgrade one at a time; a failure doesn't stop the rest.
 
 When several packages need downloading, one `brew fetch` downloads them all first, in
-parallel ("Downloading 4 of 9 · 120.0 of 410.0 MB (29%)"); each upgrade then installs from brew's
-cache. A download that fails there is tried again by that package's own upgrade, and
+parallel ("Downloading 4 of 9 · 120.0 of 410.0 MB (29%) · 4.2 MB/s · about 1 min left"); each
+upgrade then installs from brew's cache. The speed is an average over the last few seconds; the
+time left appears once the speed is steady and the total size is known. When no new data has
+arrived for about 5 seconds, the line says "Waiting for data…" instead. A download that fails there is tried again by that package's own upgrade, and
 `HOMEBREW_DOWNLOAD_CONCURRENCY=1` makes brew download one at a time.
 
 - **Stop Now** stops brew straight away, for one package or many. brew undoes the step it
@@ -694,7 +704,7 @@ and the ⓘ when those show too. Homebrew 7 lists one as outdated by itself when
 on disk is older than the cask (its own updater fell behind), so `brew upgrade` in Terminal
 replaces it. Tankard, by default, leaves them to their own updater: they still show their
 newer version, but Upgrade All, the counts, notifications and automatic updates leave them
-out. Select one and click **Upgrade** to upgrade it anyway.
+out. Select one and click **Upgrade 1 Selected** to upgrade it anyway.
 
 - **For all apps:** turn on **Settings ▸ Upgrades ▸ Include self-updating apps** to count
   and upgrade them like any other package (and also list the ones only
@@ -834,7 +844,8 @@ A mug in the menu bar with the number of upgrades ready. Click it for:
 
 The panel closes after Open Tankard, Check Now or a click on a package. Click an upgrade to
 open Tankard on it: the Installed tab's Upgrades list, with the search cleared and the
-package selected, so its details show **Upgrade** and any compile warning. A long new
+package selected, so the status bar's button reads **Upgrade 1 Selected** and its details
+show its upgrade command and any compile warning. A long new
 version is always shown whole; the old one is shortened in the middle instead. Click "N upgrades ready" for the Upgrades list, or the finished scan's line
 ("Scanned 11 · found 2") for the Vulnerable list. **Upgrade All** is the only thing the menu
 runs itself.
@@ -970,7 +981,8 @@ machine translations; corrections are welcome.
 - **View:** **Installed** (⌘1), **Discover** (⌘2), **Services** (⌘3).
 - **Homebrew:**
   - **Refresh** (⌘R), **Upgrade All…** (⇧⌘U, shows the plan first), **Upgrade <name>** (⌘U,
-    the package selected in Installed; **Upgrade Package**, grayed out, when none is),
+    the package selected in Installed, or **Upgrade N Selected** for several; **Upgrade
+    Package**, grayed out, when none is),
     **Scan for Vulnerabilities**
   - **Health…**, **History…**
   - **Clean Up…**, **Remove Unused Dependencies…**
@@ -1110,9 +1122,14 @@ changes an app: installing, upgrading, adopting or uninstalling a cask that has 
 restore point's cask reinstall, and automatic updates. Formulae, fonts and Replace with
 Bottle don't need it.
 
+After you close the welcome sheet, Tankard can repeat its **Check** at later launches and
+when an app change goes through the first-use permission check. The check needs an
+installed Homebrew app for a temporary write that Tankard removes immediately. Retries
+and actions that bypass the first-use permission check skip this write.
+
 **Allow it:**
 
-1. Before the first app change, Tankard shows a sheet. Click **Open System Settings** and
+1. If Tankard needs you to allow App Management, it shows a sheet. Click **Open System Settings** and
    turn on Tankard under App Management.
 2. Click **I've done this**, then **Relaunch Tankard**. macOS applies the permission only
    to an app started after you allowed it.

@@ -119,8 +119,9 @@ public extension AppStore {
 
     /// 0.8.5 (review): the main window's buttons that start brew: off
     /// while brew runs (as before) or the progress panel holds the
-    /// activity.
-    var windowBrewActionsBlocked: Bool { isUpgrading || progressPanelHoldsActivity }
+    /// activity. 0.9.4 (bug hunt): and while an automatic update runs
+    /// (startSession refuses then, so a click did nothing).
+    var windowBrewActionsBlocked: Bool { newRunBlocked || progressPanelHoldsActivity }
 
     /// 0.8.5 (HK-47 review): the progress panel holds the activity, so a
     /// new run from anywhere else would replace it: says why (the busy
@@ -246,8 +247,10 @@ public extension UpgradeSession {
     /// clean upgrade.
     var doneNotification: UpgradeNotificationDiff.Message? {
         guard action == .upgrade, finishedCleanly else { return nil }
-        let names = packages.map(\.name)
+        // Not the apps that had already updated themselves: nothing to claim.
+        let names = items.filter { !appUpdatedItself.contains($0.id) }.map(\.package.name)
         let n = names.count
+        guard n > 0 else { return nil }
         let title = String(localized: "Tankard upgraded \(n) packages", bundle: L10n.bundle)
         let body = names.prefix(4).joined(separator: ", ") + (n > 4 ? String(localized: " and \(n - 4) more") : "")
         return UpgradeNotificationDiff.Message(title: title, body: body, newKeys: ["upgrade@\(id.uuidString)"], kind: .upgradeDone)

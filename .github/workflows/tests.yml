@@ -1,16 +1,16 @@
 name: Tests
 
-# Runs the test suite on pushes to main and release branches and on pull
-# requests, so a flaky or failing test shows up before a release tag is
-# pushed (the Release workflow runs the same `swift test` again). No secrets,
-# no signing, read-only token. Docs-only changes don't trigger it.
+# Runs the test suite on pushes to main and release branches (release-* and
+# release/*) and on pull requests, so a flaky or failing test shows up before
+# a release tag is pushed (the Release workflow runs the same `swift test`
+# again). No secrets, no signing, read-only token. Docs-only changes don't
+# trigger it.
 
 on:
   push:
-    branches: [main, "release-*"]
+    branches: [main, "release-*", "release/*"]
     paths-ignore: ["**.md", "docs/**", "LICENSE"]
   pull_request:
-    paths-ignore: ["**.md", "docs/**", "LICENSE"]
   workflow_dispatch:
 
 permissions:
@@ -30,5 +30,49 @@ jobs:
       - name: Toolchain
         run: swift --version && sw_vers
 
+
       - name: Tests
         run: swift test
+
+  # Same unsigned build release.sh uses, then the same launch-check
+  # invocation (Scripts/launch-check.sh dist/Tankard.app --runs 5 --seconds 10).
+  # release.sh would Developer ID-sign; this job ad-hoc signs so the check
+  # can launch. No secrets. GitHub Actions only — do not run this job's
+  # launch-check on a developer Mac (it would launch against that Mac's
+  # Homebrew). The steps call bundle-app.sh and launch-check.sh as they
+  # stand: they do not depend on PR #12. Cherry-picked onto a branch
+  # without #12, launch-check is main's script (no cache snapshot/restore).
+  release-config:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
+
+      - name: Toolchain
+        run: swift --version && sw_vers
+
+      - name: Release-config build (unsigned, as release.sh)
+        run: Scripts/bundle-app.sh --no-sign --universal
+
+      - name: Ad-hoc sign (release.sh uses Developer ID)
+        run: |
+          codesign -s - --force --deep dist/Tankard.app
+          codesign --verify --deep --strict dist/Tankard.app
+
+      - name: Launch check (same invocation as Scripts/release.sh)
+        run: Scripts/launch-check.sh dist/Tankard.app --runs 5 --seconds 10
+
+      - name: Screenshot if the launch check failed
+        if: failure()
+        run: |
+          mkdir -p launch-check-failure
+          screencapture -x launch-check-failure/screen.png || true
+          ls -la dist launch-check-failure || true
+
+      - name: Keep launch-check failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: launch-check-failure
+          path: launch-check-failure
+          if-no-files-found: ignore

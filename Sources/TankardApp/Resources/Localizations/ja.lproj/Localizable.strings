@@ -20,6 +20,7 @@
 "%@ %lld package" = "%@ %lld個のパッケージ";
 "%@ %lld packages" = "%@ %lld個のパッケージ";
 "%@ (%lld of %lld)" = "%@ (%lld/%lld)";
+"%@ (hidden by filter)" = "%@（フィルタで非表示）";
 "%@ and %lld more" = "%@ ほか%lld件";
 "%@ and more" = "%@ など";
 "%@ can't be uninstalled" = "%@ はアンインストールできません";
@@ -34,6 +35,7 @@
 "%@ exited %lld:\n%@" = "%@ が終了コード %lld で終了しました:\n%@";
 "%@ finished with a warning" = "%@ 完了 (警告あり)";
 "%@ finished with problems" = "%@ 完了 (問題あり)";
+"%@ gigabytes per second" = "毎秒%@ギガバイト";
 "%@ has no Intelbrew bottle for this Mac, so brew compiles it and %lld dependencies (%@). That can take a long time on older Macs." = "%@ にはこの Mac 用の Intelbrew bottle がないため、brew が %lld 個の依存関係（%@）とあわせてコンパイルします。古い Mac では時間がかかる場合があります。";
 "%@ has no Intelbrew bottle for this Mac, so brew compiles it and 1 dependency (%@). That can take a long time on older Macs." = "%@ にはこの Mac 用の Intelbrew bottle がないため、brew が依存関係 1 個（%@）とあわせてコンパイルします。古い Mac では時間がかかる場合があります。";
 "%@ has no Intelbrew bottle for this Mac, so brew compiles it. That can take a long time on older Macs." = "%@ にはこの Mac 用の Intelbrew bottle がないため、brew がコンパイルします。古い Mac では時間がかかる場合があります。";
@@ -49,7 +51,10 @@
 "%@ is running" = "%@ は実行中です";
 "%@ is there but doesn't run. It said:" = "%@ はありますが、実行できません。出力:";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ はまだ信頼されていません。ターミナルで `%@` を実行するか、「Tapを信頼…」をクリックしてから、もう一度お試しください。";
+"%@ kilobytes per second" = "毎秒%@キロバイト";
+"%@ megabytes per second" = "毎秒%@メガバイト";
 "%@ needs your administrator password" = "%@には管理者パスワードが必要です";
+"%@ of %@ %@" = "%@ / %@ %@";
 "%@ of %@ %@ (%lld%%)" = "%@ / %@ %@（%lld%%）";
 "%@ of %@ bottled" = "%@ / %@ がbottle済み";
 "%@ on disk" = "ディスク上 %@";
@@ -70,6 +75,7 @@
 "%@ → %@: versions can't be compared, so only \"All versions\" upgrades it; upgrade by hand" = "%@ → %@: バージョンを比較できないため、「すべてのバージョン」でのみアップグレードされます。手動でアップグレードしてください";
 "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled." = "%@。ただしパスワードダイアログがキャンセルされたため、brewはバックグラウンドサービス(%@)を削除できませんでした。";
 "%@, but brew skipped a step that needed your password (the password dialog was cancelled)." = "%@。ただしパスワードが必要な手順をbrewがスキップしました(パスワードダイアログがキャンセルされました)。";
+"%@, including %@" = "%@（%@を含む）";
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@。期限到来: MacがAC電源に接続され、アイドル状態のときに実行されます";
 "%@. Next run: %@" = "%@。次回の実行: %@";
 "%@: %@ %@." = "%@: %@ %@。";
@@ -114,7 +120,9 @@
 "%lld min" = "%lld分";
 "%lld min %lld s" = "%lld分%lld秒";
 "%lld min ago" = "%lld分前";
+"%lld minutes" = "%lld分";
 "%lld missing from this Mac" = "%lld個がこのMacにありません";
+"%lld more" = "ほか%lld件";
 "%lld new upgrades" = "新しいアップグレード %lld 件";
 "%lld newer" = "%lld個が新しい";
 "%lld no bottle" = "%lld個はbottleなし";
@@ -124,6 +132,7 @@
 "%lld of %lld versions" = "%lld/%lld バージョン";
 "%lld of them Homebrew can't read" = "うち %lld 個は Homebrew が読み込めません";
 "%lld packages have no bottle for this Mac and will compile from source, which can take a long time." = "%lld 個のパッケージはこの Mac 用の bottle がなく、ソースからコンパイルされます。時間がかかる場合があります。";
+"%lld percent" = "%lldパーセント";
 "%lld pinned upgrades not included (%@)" = "%lld件のピン留めされたアップグレードは含まれません(%@)";
 "%lld ready-made programs" = "ビルド済みプログラム%lld個";
 "%lld results for “%@”" = "「%2$@」の結果: %1$lld件";
@@ -313,6 +322,7 @@
 "Chromium version: reading…" = "Chromiumのバージョン: 読み込み中…";
 "Chromium version: unknown" = "Chromiumのバージョン: 不明";
 "Clean Up" = "クリーンアップ";
+"Clean Up is off. Tankard can't confirm that Homebrew's autoremove stays off, so Clean Up could also uninstall formulae this preview doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "クリーンアップはオフです。Homebrew の autoremove がオフのままであることを Tankard が確認できないため、クリーンアップがこのプレビューにないフォーミュラもアンインストールする可能性があります。%@ を確認してください：読み取り可能で、HOMEBREW_NO_AUTOREMOVE=1 があるかその行がなく、HOMEBREW_XDG_CONFIG_HOME の行はフルパスである必要があります。";
 "Clean Up…" = "クリーンアップ…";
 "Clean up" = "クリーンアップ";
 "Clean up Homebrew" = "Homebrewをクリーンアップ";
@@ -404,6 +414,7 @@
 "Download" = "ダウンロード";
 "Download cache" = "ダウンロードキャッシュ";
 "Downloaded from the internet" = "インターネットからダウンロード";
+"Downloading %@" = "%@をダウンロード中";
 "Downloading %@…" = "%@をダウンロード中…";
 "Downloading %lld of %lld" = "ダウンロード中 %lld / %lld";
 "Downloads" = "ダウンロード";
@@ -434,6 +445,7 @@
 "Every installed version, one brew uninstall each" = "インストール済みの各バージョンを brew uninstall で1つずつ削除";
 "Every week" = "毎週";
 "Everything in this Brewfile is installed" = "このBrewfileの内容はすべてインストール済みです";
+"Everything in this plan was upgraded or removed meanwhile. Nothing is left to upgrade." = "このプランの項目はすべて、その間にアップグレードまたは削除されました。アップグレードするものは残っていません。";
 "Everything is up to date" = "すべて最新です";
 "Everything works? Then you can ignore these. They are mostly for people who build software or report problems to Homebrew." = "問題なく動いていますか? それならこれらは無視してかまいません。主にソフトウェアを開発する人や、Homebrewに問題を報告する人向けです。";
 "Exit" = "終了";
@@ -479,6 +491,7 @@
 "Full log saved to %@" = "完全なログを %@ に保存しました";
 "Full scan" = "フルスキャン";
 "GB" = "GB";
+"GB/s" = "GB/s";
 "General" = "一般";
 "GitHub answered HTTP %lld." = "GitHubの応答: HTTP %lld。";
 "GitHub lists no release of Tankard." = "GitHubにTankardのリリースがありません。";
@@ -503,6 +516,7 @@
 "Homebrew can't read this package" = "Homebrew はこのパッケージを読み込めません";
 "Homebrew can't read this package any more, so it won't upgrade it." = "Homebrew はこのパッケージをもう読み込めないため、アップグレードしません。";
 "Homebrew can't read this package any more, so it won't upgrade it. brew says: %@" = "Homebrew はこのパッケージをもう読み込めないため、アップグレードしません。brew の表示：%@";
+"Homebrew changed packages after this list was read. Refresh it before continuing." = "このリストを読み込んだ後にHomebrewがパッケージを変更しました。続ける前にリストを更新してください。";
 "Homebrew couldn't reach the network" = "Homebrewがネットワークに接続できませんでした";
 "Homebrew couldn't write to its folders" = "Homebrewが自身のフォルダに書き込めませんでした";
 "Homebrew doesn't list Tankard %@ yet: the tap can take a little while after a release. Try again later, or download it." = "HomebrewにはまだTankard %@ がありません。リリース後、tapへの反映には少し時間がかかることがあります。後でもう一度試すか、ダウンロードしてください。";
@@ -514,6 +528,7 @@
 "Homebrew installed this copy, so Homebrew upgrades it, through the queue. Tankard keeps running while brew replaces the app, then offers to relaunch." = "このコピーはHomebrewでインストールされたため、Homebrewがキューを通じてアップグレードします。brewがアプリを置き換える間もTankardは動作し続け、完了後に再起動を提案します。";
 "Homebrew installs from this catalog without adding it. Nothing to do." = "Homebrew はこのカタログを追加せずにインストールできます。操作は不要です。";
 "Homebrew installs the cask's newer version in place of this app, and manages it from then on. Your settings and data in ~/Library are not touched." = "Homebrew が cask の新しいバージョンをこのアプリの代わりにインストールし、以降は Homebrew が管理します。~/Library 内の設定とデータには触れません。";
+"Homebrew is busy with an automatic update. This can run once it finishes." = "Homebrewは自動アップデート中です。完了すると実行できます。";
 "Homebrew is busy; try again in a moment." = "Homebrewがビジー状態です。しばらくしてからもう一度お試しください。";
 "Homebrew is changing %@ now. If you stop, Homebrew undoes the unfinished step and %@ stays as it was. If anything is left half done, running it again usually fixes it." = "Homebrew は今 %1$@ を変更しています。停止すると、Homebrew は途中の手順を元に戻し、%2$@ は元のままです。中途半端に残った場合も、もう一度実行すれば通常は直ります。";
 "Homebrew is still upgrading %@ (%lld of %lld)." = "Homebrew はまだ %@ をアップグレード中です(%lld/%lld)。";
@@ -542,6 +557,7 @@
 "Homebrew's anonymous install analytics (formulae.brew.sh), to %@" = "Homebrew の匿名インストール統計（formulae.brew.sh）、%@ まで";
 "Homebrew's check-up found %lld things to look at" = "Homebrewの点検で確認すべき項目が%lld件見つかりました";
 "Homebrew's check-up has %lld notes" = "Homebrewの点検に%lld件のメモがあります";
+"Homebrew's list changed while this was open. The plan now shows what is still outdated." = "これを開いている間にHomebrewのリストが変わりました。プランには、まだ古いものが表示されています。";
 "Homebrew's official uninstaller" = "Homebrew公式のアンインストーラ";
 "Homebrew's own check-up. Looking changes nothing." = "Homebrew自身の点検です。確認するだけで何も変更されません。";
 "Homebrew's own files have local changes" = "Homebrew自身のファイルにローカルの変更があります";
@@ -559,9 +575,12 @@
 "Install" = "インストール";
 "Install %@" = "%@をインストール";
 "Install %@ (compiles)…" = "%@をインストール（コンパイル）…";
+"Install %@ (may compile)…" = "%@をインストール（コンパイルの可能性あり）…";
 "Install %@ from source?" = "%@をソースからインストールしますか?";
+"Install %@? It may compile." = "%@をインストールしますか？コンパイルされる可能性があります。";
 "Install (checking…)" = "インストール(確認中…)";
 "Install (compiles)" = "インストール(コンパイル)";
+"Install (may compile)" = "インストール（コンパイルの可能性あり）";
 "Install Intelbrew (recommended for Intel Macs)" = "Intelbrewをインストール(Intel Mac推奨)";
 "Install again from Discover or the package's details." = "「見つける」またはパッケージの詳細からもう一度インストールしてください。";
 "Install command" = "インストールコマンド";
@@ -607,6 +626,7 @@
 "Its dependencies stay installed (brew autoremove removes unused ones)" = "依存関係はインストールされたままです(brew autoremove で未使用のものを削除できます)";
 "Its tap has no bottle for this Mac, so reinstalling or upgrading builds it from source." = "この Tap にはこの Mac 用の bottle がないため、再インストールやアップグレードではソースからビルドします。";
 "KB" = "KB";
+"KB/s" = "KB/s";
 "Keep Old Versions" = "古いバージョンを残す";
 "Keep Open" = "開いたままにする";
 "Keep Running" = "続行";
@@ -642,6 +662,7 @@
 "Look at the last upgrade's results first: click its button at the bottom right of this window." = "先に前回のアップグレードの結果を確認してください。このウインドウの右下にあるボタンをクリックします。";
 "Low" = "低";
 "MB" = "MB";
+"MB/s" = "MB/s";
 "Made by d4rkwyng" = "作者: d4rkwyng";
 "Marked from the cask's pkg artifact. Other casks may still ask for a password." = "caskのpkgアーティファクトから判定しています。他のcaskもパスワードを要求する場合があります。";
 "Matched by app ID" = "アプリIDで一致";
@@ -674,6 +695,7 @@
 "No Homebrew cask installs these apps." = "これらのアプリをインストールする Homebrew の cask はありません。";
 "No Homebrew status to work from" = "作業に使えるHomebrewの状態がありません";
 "No Intelbrew bottle yet." = "Intelbrew bottleはまだありません。";
+"No Upgrades Selected" = "アップグレードが選択されていません";
 "No apps to adopt: everything in Applications is from Homebrew, the App Store or Apple." = "引き継ぐアプリはありません。アプリケーション内はすべて Homebrew、App Store、または Apple のものです。";
 "No automatic runs yet." = "自動実行はまだありません。";
 "No bottle" = "Bottle なし";
@@ -972,11 +994,13 @@
 "Select %@" = "%@を選択";
 "Select a package" = "パッケージを選択";
 "Select a service" = "サービスを選択";
+"Selected but not shown in the list: %@" = "選択されていますが、リストに表示されていません: %@";
 "Self-updating apps are included only when \"Include self-updating apps\" is on, or when you chose \"Homebrew updates it\" for that app; never when you chose \"App updates itself\"." = "自己更新するアプリが含まれるのは、「自己更新するアプリを含める」がオンのとき、またはそのアプリで「Homebrew が更新」を選んだときだけです。「アプリが更新」を選んだ場合は含まれません。";
 "Self-updating apps not checked: %@" = "自己アップデートするアプリは確認されていません: %@";
 "Sends your installed formula names and versions to OSV.dev (via brew vulns)." = "インストール済みformulaの名前とバージョンをOSV.dev（brew vulns経由）に送信します。";
 "Service" = "サービス";
 "Services" = "サービス";
+"Services needs Homebrew's status first" = "「サービス」にはまずHomebrewの状態が必要です";
 "Set by Intelbrew mode." = "Intelbrew モードで設定。";
 "Set by Tankard for checks and upgrades: Tankard decides when brew update runs." = "チェックとアップグレード用に Tankard が設定：brew update の実行時期は Tankard が決めます。";
 "Set by Tankard: it reads brew's output." = "Tankard が設定：brew の出力を読み取るためです。";
@@ -1033,6 +1057,7 @@
 "So the next upgrade or auto-update doesn't upgrade them again. Unpin later to get updates." = "次回のアップグレードや自動アップデートで再びアップグレードされないようにします。更新を受け取るには、後でピン留めを解除してください。";
 "Some Homebrew folders aren't writable" = "一部のHomebrewフォルダに書き込めません";
 "Some installed tools put commands in sbin; your shell won't find them by name until it's in PATH." = "インストール済みの一部のツールはコマンドをsbinに置きます。PATHに含まれるまで、シェルは名前でそれらを見つけられません。";
+"Some installs and upgrades may still ask for your administrator password. Tankard never stores it, and this screen can't grant it ahead of time." = "インストールやアップグレードによっては、それでも管理者パスワードを求められる場合があります。Tankardはパスワードを保存しません。また、この画面で事前に許可することはできません。";
 "Some packages are deprecated or disabled" = "一部のパッケージは非推奨または無効です";
 "Some packages are installed but not linked" = "一部のパッケージはインストールされていますがリンクされていません";
 "Some packages are missing dependencies" = "一部のパッケージに依存関係が不足しています";
@@ -1080,6 +1105,8 @@
 "Tankard can't ask for it here. Details says what to do instead." = "Tankardはここではパスワードを尋ねられません。代わりの方法は「詳細」を参照してください。";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankardは各アプリのバージョンをHomebrewのものと照合します。一致すれば、アプリを移動せずにHomebrewがアップデートを引き継ぎます。";
 "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it." = "Tankardは %@ の安全コピーを確認できませんでした（ファイルが多すぎます）。そのため置き換えませんでした。";
+"Tankard couldn't check whether %@ has a bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankardは、%@にこのMac用のボトルがあるか確認できませんでした。ない場合はbrewがコンパイルするため、古いMacでは時間がかかることがあります。";
+"Tankard couldn't check whether %@ has an Intelbrew bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankardは、%@にこのMac用のIntelbrewボトルがあるか確認できませんでした。ない場合はbrewがコンパイルするため、古いMacでは時間がかかることがあります。";
 "Tankard couldn't load Homebrew's list of packages. Try again in a moment." = "TankardはHomebrewのパッケージ一覧を読み込めませんでした。少し待ってからもう一度お試しください。";
 "Tankard couldn't make a reliable safety copy of %@, so it didn't replace it." = "Tankardは %@ の信頼できる安全コピーを作成できなかったため、置き換えませんでした。";
 "Tankard couldn't make a safety copy of %@, so it didn't replace it: %@" = "Tankardは %1$@ の安全コピーを作成できなかったため、置き換えませんでした: %2$@";
@@ -1254,6 +1281,7 @@
 "Upgrade %@…" = "%@をアップグレード…";
 "Upgrade %lld" = "%lld件をアップグレード";
 "Upgrade %lld (skip %lld)" = "%lld件をアップグレード（%lld件をスキップ）";
+"Upgrade %lld Selected" = "選択した%lld個をアップグレード";
 "Upgrade %lld packages?" = "%lld個のパッケージをアップグレードしますか？";
 "Upgrade %lld without building from source" = "ソースからビルドせずに%lld件をアップグレード";
 "Upgrade All" = "すべてアップグレード";
@@ -1263,12 +1291,15 @@
 "Upgrade Plan" = "アップグレードの計画";
 "Upgrade Tankard now. Automatic updates never upgrade Tankard itself." = "今すぐTankardをアップグレードします。自動アップデートでTankard自体がアップグレードされることはありません。";
 "Upgrade again the usual way: compile warnings, pins and skipped versions still apply" = "通常の方法でもう一度アップグレード: コンパイルの警告、ピン留め、スキップしたバージョンは引き続き適用されます";
+"Upgrade all %lld packages" = "%lld個のパッケージをすべてアップグレード";
 "Upgrade available: %@" = "アップグレードあり: %@";
 "Upgrade builds from source" = "ソースからビルドしてアップグレード";
 "Upgrade command" = "アップグレードコマンド";
 "Upgrade everything except what would build from source: %@. Shows the plan first." = "ソースからビルドが必要なもの以外をすべてアップグレード: %@。最初にプランを表示します。";
 "Upgrade finished" = "アップグレード完了";
 "Upgrade finished with problems" = "アップグレード完了 (問題あり)";
+"Upgrade only the %lld selected packages that have a newer version" = "選択したうち新しいバージョンがある%lld個のパッケージだけをアップグレードします";
+"Upgrade only what is selected, including rows the list does not show: %@" = "選択した項目のみをアップグレードします（リストに表示されていない行を含む）: %@";
 "Upgrade packages automatically" = "パッケージを自動でアップグレード";
 "Upgrade ready: %@ → %@" = "アップグレードの準備完了：%@ → %@";
 "Upgrade the %lld packages that have a newer version, one at a time" = "新しいバージョンがある%lld個のパッケージを1つずつアップグレードします";
@@ -1303,6 +1334,7 @@
 "Waiting for approval in System Settings → General → Login Items." = "システム設定 → 一般 → ログイン項目 での承認を待っています。";
 "Waiting for brew update to finish…" = "brew update の完了を待機中…";
 "Waiting for brew…" = "brewを待機中…";
+"Waiting for data…" = "データを待っています…";
 "Waiting for your password in the Tankard dialog. Don't see it? Cancel it and run this in Terminal:" = "Tankardのダイアログでパスワードを待っています。表示されない場合は、キャンセルしてターミナルで次を実行してください:";
 "Welcome to Tankard" = "Tankardへようこそ";
 "What %@ needs, and what those need in turn" = "%@ が必要とするもの、さらにそれらが必要とするもの";
@@ -1331,7 +1363,16 @@
 "Your Homebrew settings use a different password program, so Tankard can't ask for your password here. Run this step in Terminal:" = "Homebrewの設定で別のパスワードプログラムを使っているため、Tankardはここでパスワードを求められません。この手順はターミナルで実行してください:";
 "Your PATH finds other tools before Homebrew's" = "PATHでHomebrewより先に他のツールが見つかります";
 "Your settings and data in ~/Library are not touched." = "~/Library 内の設定とデータには触れません。";
+"a few seconds left" = "残り数秒";
 "a symlink to %@: that file is backed up and edited" = "%@へのシンボリックリンク: そのファイルがバックアップされ、編集されます";
+"about %lld hours and %@ left" = "残り約%lld時間%@";
+"about %lld hours left" = "残り約%lld時間";
+"about %lld hr %lld min left" = "残り約%lld時間%lld分";
+"about %lld hr left" = "残り約%lld時間";
+"about %lld min left" = "残り約%lld分";
+"about %lld minutes left" = "残り約%lld分";
+"about %lld sec left" = "残り約%lld秒";
+"about %lld seconds left" = "残り約%lld秒";
 "adopted" = "引き継ぎ済み";
 "and %lld more" = "ほか%lld個";
 "and %lld more…" = "他%lld件…";

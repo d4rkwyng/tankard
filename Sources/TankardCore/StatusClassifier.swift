@@ -179,7 +179,9 @@ public struct StatusClassifier: Sendable {
             sudoInstaller: c.sudoInstaller,
             sudoUninstall: c.sudoUninstall,
             caskArtifacts: c.artifactKinds,
-            caskOwnership: c.ownership
+            caskOwnership: c.ownership,
+            bundleShortVersion: c.bundleShortVersion,
+            bundleVersion: c.bundleVersion
         )
     }
 

@@ -87,6 +87,17 @@ struct ContentView: View {
             if tab == .discover { openDiscover() }
             if tab == .services { store.openServices() }
         }
+        // 0.9.4 (bug hunt): a tab chosen before brew's status was in (⌘3
+        // during the first read) waited for it forever: its store is made
+        // only on a tab change. Made now, once the status is in.
+        .onChange(of: store.report != nil) { _, ready in
+            guard ready else { return }
+            if store.tab == .discover { openDiscover() }
+            if store.tab == .services { store.openServices() }
+        }
+        // 0.9.4 (bug hunt R3): and a window opened with the tab already
+        // chosen and the status already in (neither changes then).
+        .onAppear { if store.report != nil { openSelectedTabStore() } }
         .onChange(of: store.intelbrewMode, initial: true) { _, intelbrew in
             AppResources.updateDockIcon(intelbrew: intelbrew)
         }
@@ -170,6 +181,11 @@ struct ContentView: View {
                 ServicesView(store: store, services: services)
             } else if store.tab == .discover, let discover = store.discover {
                 DiscoverView(store: store, discover: discover)
+            } else if store.tab == .services {
+                // 0.9.4 (bug hunt): it said "Discover…" on the Services tab.
+                ContentUnavailableView("Services needs Homebrew's status first", systemImage: "gearshape.2",
+                                       description: Text("Waiting for brew…"))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ContentUnavailableView("Discover needs Homebrew's status first", systemImage: "magnifyingglass",
                                        description: Text("Waiting for brew…"))
@@ -178,6 +194,15 @@ struct ContentView: View {
             Divider()
             StatusBar(store: store)
         }
+        // 0.9.4: Esc closes the bottle banner, as its close button does,
+        // unless a sheet, an alert or a popover is in front or text is
+        // being edited (BottleBannerEscape). On the window's content, not
+        // in the banner, so the banner's VoiceOver group stays as it is.
+        .background(BottleBannerEscapeKey(bannerShown: store.bottleNoticeText != nil) { store.dismissBottleNotice() })
+        // 0.9.4: VoiceOver announces the banner when it appears or names a
+        // new formula (its formulae, not only its sentence, which from four
+        // on is just their count), once this window is on screen and key.
+        .background(BottleNoticeAnnouncementKey(notice: store.bottleNoticeAnnouncement))
         .sheet(item: $store.uninstallCandidate) { p in
             UninstallSheet(store: store, package: p).themed(theme)
         }
@@ -228,6 +253,12 @@ struct ContentView: View {
     }
 
     /// Discover loads its catalog when first opened, never at launch.
+    /// The selected tab's store (Discover, Services), once the status is in.
+    private func openSelectedTabStore() {
+        if store.tab == .discover { openDiscover() }
+        if store.tab == .services { store.openServices() }
+    }
+
     private func openDiscover() {
         guard let d = store.openDiscover() else { return }
         Task { await d.activate() }
@@ -289,6 +320,8 @@ struct ContentView: View {
             store.openCleanup()
             if options.demoCleanupRun {
                 try? await Task.sleep(for: .seconds(2))
+                // 0.9.4 (bug hunt R4): Clean Up runs only a finished preview.
+                for _ in 0..<50 where store.cleanup?.phase != .ready { try? await Task.sleep(for: .milliseconds(100)) }
                 store.startCleanup()
             }
         }
@@ -620,7 +653,6 @@ struct PackageTable: View {
     // `State(...)` rather than `@State`: in the macOS 27 SDK `@State` is a
     // macro whose plugin (SwiftUIMacros) ships with Xcode, not the Command
     // Line Tools. The struct itself works the same way everywhere.
-    private let sortState = State(initialValue: [KeyPathComparator(\Package.name, comparator: .localizedStandard)])
     /// 0.8.4: the table shows all its rows (see `firstFill`).
     private let filledState = State(initialValue: false)
     /// 0.8.8: no rows until the table measures none (RowHeightGate).
@@ -642,23 +674,26 @@ struct PackageTable: View {
     /// sure of (a table made with rows kept measuring them).
     static let firstFill = 40
 
-    var rows: [Package] {
-        store.visiblePackages.sorted(using: sortState.wrappedValue)
-    }
+    /// 0.9.4 (review): the store sorts (`tableSortOrder`), so a
+    /// multi-selection's fallback primary is the first survivor on screen.
+    var rows: [Package] { store.tableRows }
 
     private var rowsToken: Int {
         var h = Hasher()
         h.combine(store.selection)
+        // 0.9.4: every selected row is painted (Cmd/Shift-click).
+        h.combine(store.selectedIDs)
         h.combine(rows.map(\.id))
         h.combine(gateState.wrappedValue.ready)
         return h.finalize()
     }
 
     /// The selection, kept while the table holds its rows back (an empty
-    /// table must not clear it).
-    private var selection: Binding<Package.ID?> {
-        Binding(get: { store.selection },
-                set: { v in if gateState.wrappedValue.ready { store.selection = v } })
+    /// table must not clear it). 0.9.4: a set (Cmd- and Shift-click);
+    /// the store keeps the last clicked row as the detail pane's package.
+    private var selection: Binding<Set<Package.ID>> {
+        Binding(get: { store.selectedIDs },
+                set: { v in if gateState.wrappedValue.ready { store.selectRows(v, order: rows.map(\.id)) } })
     }
 
     var body: some View {
@@ -667,14 +702,14 @@ struct PackageTable: View {
         let all = rows
         let staged = filledState.wrappedValue || all.count <= Self.firstFill ? all : Array(all.prefix(Self.firstFill))
         let shown = gateState.wrappedValue.rows(staged)
-        Table(shown, selection: selection, sortOrder: sortState.projectedValue) {
+        Table(shown, selection: selection, sortOrder: $store.tableSortOrder) {
             TableColumn("Package", value: \Package.name, comparator: .localizedStandard) { p in
                 PackageNameCell(store: store, package: p, intelbrew: intelbrew)
             }
             .width(min: 150, ideal: 200)
 
             TableColumn("Installed", value: \Package.installedVersion, comparator: .localizedStandard) { p in
-                VersionText(text: p.installedVersion)
+                VersionText(text: p.installedVersionDisplay)
             }
             .width(min: 80, ideal: 130)
 
@@ -696,6 +731,10 @@ struct PackageTable: View {
         .contextMenu(forSelectionType: Package.ID.self) { ids in
             ContextMenuActions.installed(store: store, ids: ids)
         }
+        // 0.9.4: Esc clears the selection (the table's; a sheet, the plan
+        // and the progress panel keep theirs: see clearSelection).
+        .onExitCommand { store.clearSelection() }
+        .accessibilityIdentifier(AccessibilityText.ID.packageList)
         // One configuration in every theme: changing it makes AppKit drop
         // the visible rows (see TableSelectionStyler). The stripes are
         // painted by the styler, the background is this view's.
@@ -832,6 +871,8 @@ struct PackageNameCell: View {
             TrailingRowMarks(store: store, package: p)
         }
         .frame(maxHeight: PackageRow.content)
+        // 0.9.4: test hook for Cmd-click / Esc scripting; not spoken.
+        .accessibilityIdentifier(AccessibilityText.ID.packageRow(p.id))
     }
 
     /// The width of the name's first NameFit.nameChars characters (the

@@ -274,10 +274,22 @@ public struct EnvironmentSources: Sendable {
             .compactMap { p in read(p).map { (tilde(p), EnvFileParser.parseShell($0, home: home)) } }
         // 0.8.4: the user brew.env that the brew Tankard runs will read. Before,
         // this used Tankard's own XDG_CONFIG_HOME, which brew never got.
-        let configHome = EnvironmentSources(process: process, shellProfiles: profiles).configHomeEnvironment()
-        let brewEnvs = brewEnvPaths(prefix: prefix, home: home, env: configHome)
-            .compactMap { p in read(p).map { (tilde(p), EnvFileParser.parseBrewEnv($0)) } }
-        return EnvironmentSources(process: process, shellProfiles: profiles, brewEnvFiles: brewEnvs)
+        var sources = EnvironmentSources(process: process, shellProfiles: profiles)
+        sources.brewEnvFiles = brewEnvFilesNow(prefix: prefix, sources: sources)
+        return sources
+    }
+
+    /// 0.9.4 (QA hold R6): the brew.env files on disk now, for a brew that
+    /// runs with `sources` (the client's, read at launch or by the last
+    /// Refresh): the user file is in the config home those give brew.
+    /// Reading the shell profiles again here followed a profile edited
+    /// since to a brew.env the running commands never read.
+    public static func brewEnvFilesNow(prefix: String, sources: EnvironmentSources) -> [(String, [String: String])] {
+        let home = sources.process["HOME"] ?? NSHomeDirectory()
+        return brewEnvPaths(prefix: prefix, home: home, env: sources.configHomeEnvironment()).compactMap { p in
+            guard let text = try? String(contentsOfFile: p, encoding: .utf8) else { return nil }
+            return (p.hasPrefix(home + "/") ? "~" + p.dropFirst(home.count) : p, EnvFileParser.parseBrewEnv(text))
+        }
     }
 
     static func loginShell() -> String? {

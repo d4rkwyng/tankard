@@ -84,29 +84,38 @@ struct StatusBar: View {
                 }
                 .controlSize(.small)
             }
-            let n = store.upgradable.count
-            if let note = store.pinnedUpgradeNote {
-                Label(note, systemImage: "pin").lineLimit(1).help("Pinned packages stay at their version. Unpin one to include it.")
-            }
-            Button {
-                store.requestUpgrade()
-            } label: {
-                HStack(spacing: 6) {
-                    // 0.8.8 (gauntlet 3, B7): the icons are decoration
-                    // (VoiceOver read the check as "selected").
-                    if n == 0 {
-                        Image(systemName: "checkmark").accessibilityHidden(true)
-                        Text("Up to date")
-                    } else {
-                        Image(systemName: "arrow.up").accessibilityHidden(true)
-                        Text("Upgrade")
-                        ActionCountPill(count: n)
+            // 0.9.4: Installed only, with the pinned note: they are that
+            // tab's. The rest of the bar is the window's, on every tab.
+            if store.showsUpgradeBarButton {
+                // 0.9.4: one button for both: every upgrade (the count pill),
+                // or only the selected rows' ("Upgrade N Selected").
+                let button = store.upgradeBarButton
+                if let note = store.pinnedUpgradeNote {
+                    Label(note, systemImage: "pin").lineLimit(1).help("Pinned packages stay at their version. Unpin one to include it.")
+                }
+                Button {
+                    // The click is this button's: what the label said.
+                    store.upgradeFromBar(button)
+                } label: {
+                    HStack(spacing: 6) {
+                        // 0.8.8 (gauntlet 3, B7): the icons are decoration
+                        // (VoiceOver read the check as "selected").
+                        if button.isUpToDate {
+                            Image(systemName: "checkmark").accessibilityHidden(true)
+                            Text(button.title)
+                        } else {
+                            Image(systemName: "arrow.up").accessibilityHidden(true)
+                            Text(button.title)
+                            if button.showsCountPill { ActionCountPill(count: button.count) }
+                        }
                     }
                 }
+                .buttonStyle(.primaryAction)
+                .disabled(button.isUpToDate || store.windowBrewActionsBlocked || store.isRefreshing)
+                .help(button.help)
+                .accessibilityLabel(Text(button.accessibilityLabel))
+                .accessibilityIdentifier(AccessibilityText.ID.upgradeBar)
             }
-            .buttonStyle(.primaryAction)
-            .disabled(n == 0 || store.windowBrewActionsBlocked || store.isRefreshing)
-            .help(n > 0 && store.windowBrewActionsNote != nil ? store.windowBrewActionsNote! : n == 0 ? String(localized: "Nothing to upgrade") : (n == 1 ? String(localized: "Upgrade the 1 package that has a newer version") : String(localized: "Upgrade the \(n) packages that have a newer version, one at a time")))
         }
         .font(.system(size: 11.5))
         .foregroundStyle(.secondary)

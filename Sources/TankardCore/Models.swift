@@ -167,6 +167,13 @@ public struct Package: Codable, Sendable, Identifiable, Equatable {
     /// 0.8.6 (VM test L3): an install from a tap formula that downloads a
     /// ready-made program (no bottle, nothing compiles).
     public var prebuiltDownload: Bool? = nil
+    /// Casks: the installed app bundle's short and build versions
+    /// (`bundle_short_version`, `bundle_version` in `brew info`). An app
+    /// that updates itself moves these, not `installedVersion` (Homebrew's
+    /// receipt). nil for formulae, when brew gives none, and in older
+    /// reports.
+    public var bundleShortVersion: String? = nil
+    public var bundleVersion: String? = nil
 
     public var isDependency: Bool { !requested }
 

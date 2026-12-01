@@ -20,6 +20,7 @@
 "%@ %lld package" = "%@ 패키지 %lld개";
 "%@ %lld packages" = "%@ 패키지 %lld개";
 "%@ (%lld of %lld)" = "%@ (%lld/%lld)";
+"%@ (hidden by filter)" = "%@(필터로 숨겨짐)";
 "%@ and %lld more" = "%@ 외 %lld개";
 "%@ and more" = "%@ 등";
 "%@ can't be uninstalled" = "%@을(를) 제거할 수 없음";
@@ -34,6 +35,7 @@
 "%@ exited %lld:\n%@" = "%@ 종료됨(%lld):\n%@";
 "%@ finished with a warning" = "%@ 완료 (경고 있음)";
 "%@ finished with problems" = "%@ 완료 (문제 있음)";
+"%@ gigabytes per second" = "초당 %@기가바이트";
 "%@ has no Intelbrew bottle for this Mac, so brew compiles it and %lld dependencies (%@). That can take a long time on older Macs." = "%@은(는) 이 Mac용 Intelbrew bottle이 없어 brew가 의존성 %lld개(%@)와 함께 컴파일합니다. 오래된 Mac에서는 오래 걸릴 수 있습니다.";
 "%@ has no Intelbrew bottle for this Mac, so brew compiles it and 1 dependency (%@). That can take a long time on older Macs." = "%@은(는) 이 Mac용 Intelbrew bottle이 없어 brew가 의존성 1개(%@)와 함께 컴파일합니다. 오래된 Mac에서는 오래 걸릴 수 있습니다.";
 "%@ has no Intelbrew bottle for this Mac, so brew compiles it. That can take a long time on older Macs." = "%@은(는) 이 Mac용 Intelbrew bottle이 없어 brew가 컴파일합니다. 오래된 Mac에서는 오래 걸릴 수 있습니다.";
@@ -49,7 +51,10 @@
 "%@ is running" = "%@ 실행 중";
 "%@ is there but doesn't run. It said:" = "%@이(가) 있지만 실행되지 않습니다. 출력:";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@은(는) 아직 신뢰되지 않았습니다. 터미널에서 `%@`을(를) 실행하거나 'Tap 신뢰…'를 클릭한 다음 다시 시도하십시오.";
+"%@ kilobytes per second" = "초당 %@킬로바이트";
+"%@ megabytes per second" = "초당 %@메가바이트";
 "%@ needs your administrator password" = "%@에는 관리자 암호가 필요합니다";
+"%@ of %@ %@" = "%@ / %@ %@";
 "%@ of %@ %@ (%lld%%)" = "%@ / %@ %@ (%lld%%)";
 "%@ of %@ bottled" = "%@/%@ bottle 제공";
 "%@ on disk" = "디스크 %@";
@@ -70,6 +75,7 @@
 "%@ → %@: versions can't be compared, so only \"All versions\" upgrades it; upgrade by hand" = "%@ → %@: 버전을 비교할 수 없어 \"모든 버전\"에서만 업그레이드됩니다. 직접 업그레이드하세요";
 "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled." = "%@. 하지만 암호 대화상자가 취소되어 brew가 백그라운드 서비스(%@)를 제거하지 못했습니다.";
 "%@, but brew skipped a step that needed your password (the password dialog was cancelled)." = "%@. 하지만 brew가 암호가 필요한 단계를 건너뛰었습니다(암호 대화상자가 취소됨).";
+"%@, including %@" = "%@, %@ 포함";
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@. 실행 시점: Mac이 AC 전원에 연결되어 유휴 상태일 때 실행됩니다";
 "%@. Next run: %@" = "%@. 다음 실행: %@";
 "%@: %@ %@." = "%@: %@ %@.";
@@ -114,7 +120,9 @@
 "%lld min" = "%lld분";
 "%lld min %lld s" = "%lld분 %lld초";
 "%lld min ago" = "%lld분 전";
+"%lld minutes" = "%lld분";
 "%lld missing from this Mac" = "이 Mac에 없음 %lld개";
+"%lld more" = "외 %lld개";
 "%lld new upgrades" = "새 업그레이드 %lld개";
 "%lld newer" = "더 최신 %lld개";
 "%lld no bottle" = "bottle 없음 %lld개";
@@ -124,6 +132,7 @@
 "%lld of %lld versions" = "%lld/%lld 버전";
 "%lld of them Homebrew can't read" = "그중 %lld개는 Homebrew가 읽을 수 없음";
 "%lld packages have no bottle for this Mac and will compile from source, which can take a long time." = "%lld개 패키지는 이 Mac용 bottle이 없어 소스에서 컴파일되며, 오래 걸릴 수 있습니다.";
+"%lld percent" = "%lld퍼센트";
 "%lld pinned upgrades not included (%@)" = "고정된 업그레이드 %lld개 제외됨(%@)";
 "%lld ready-made programs" = "미리 빌드된 프로그램 %lld개";
 "%lld results for “%@”" = "“%2$@” 결과 %1$lld개";
@@ -313,6 +322,7 @@
 "Chromium version: reading…" = "Chromium 버전: 읽는 중…";
 "Chromium version: unknown" = "Chromium 버전: 알 수 없음";
 "Clean Up" = "정리";
+"Clean Up is off. Tankard can't confirm that Homebrew's autoremove stays off, so Clean Up could also uninstall formulae this preview doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "정리가 꺼져 있습니다. Tankard가 Homebrew의 autoremove가 꺼진 상태로 유지되는지 확인할 수 없어, 정리가 이 미리보기에 없는 포뮬러도 제거할 수 있습니다. %@ 항목을 확인하세요: 읽을 수 있어야 하고, HOMEBREW_NO_AUTOREMOVE=1이 있거나 해당 줄이 없어야 하며, HOMEBREW_XDG_CONFIG_HOME 줄은 전체 경로여야 합니다.";
 "Clean Up…" = "정리…";
 "Clean up" = "정리";
 "Clean up Homebrew" = "Homebrew 정리";
@@ -404,6 +414,7 @@
 "Download" = "다운로드";
 "Download cache" = "다운로드 캐시";
 "Downloaded from the internet" = "인터넷에서 다운로드함";
+"Downloading %@" = "%@ 다운로드 중";
 "Downloading %@…" = "%@ 다운로드 중…";
 "Downloading %lld of %lld" = "다운로드 중 %lld/%lld";
 "Downloads" = "다운로드";
@@ -434,6 +445,7 @@
 "Every installed version, one brew uninstall each" = "설치된 버전마다 brew uninstall을 한 번씩 실행";
 "Every week" = "매주";
 "Everything in this Brewfile is installed" = "이 Brewfile의 모든 항목이 설치되어 있음";
+"Everything in this plan was upgraded or removed meanwhile. Nothing is left to upgrade." = "그 사이에 이 계획의 모든 항목이 업그레이드되었거나 제거되었습니다. 업그레이드할 항목이 남아 있지 않습니다.";
 "Everything is up to date" = "모두 최신 상태입니다";
 "Everything works? Then you can ignore these. They are mostly for people who build software or report problems to Homebrew." = "모두 잘 작동하나요? 그렇다면 무시해도 됩니다. 주로 소프트웨어를 개발하거나 Homebrew에 문제를 보고하는 사람을 위한 내용입니다.";
 "Exit" = "종료";
@@ -479,6 +491,7 @@
 "Full log saved to %@" = "전체 로그가 %@에 저장됨";
 "Full scan" = "전체 검사";
 "GB" = "GB";
+"GB/s" = "GB/s";
 "General" = "일반";
 "GitHub answered HTTP %lld." = "GitHub 응답: HTTP %lld.";
 "GitHub lists no release of Tankard." = "GitHub에 Tankard 릴리스가 없습니다.";
@@ -503,6 +516,7 @@
 "Homebrew can't read this package" = "Homebrew가 이 패키지를 읽을 수 없습니다";
 "Homebrew can't read this package any more, so it won't upgrade it." = "Homebrew가 더 이상 이 패키지를 읽을 수 없어 업그레이드하지 않습니다.";
 "Homebrew can't read this package any more, so it won't upgrade it. brew says: %@" = "Homebrew가 더 이상 이 패키지를 읽을 수 없어 업그레이드하지 않습니다. brew 메시지: %@";
+"Homebrew changed packages after this list was read. Refresh it before continuing." = "이 목록을 읽은 뒤 Homebrew가 패키지를 변경했습니다. 계속하기 전에 새로 고치세요.";
 "Homebrew couldn't reach the network" = "Homebrew가 네트워크에 연결할 수 없음";
 "Homebrew couldn't write to its folders" = "Homebrew가 폴더에 쓸 수 없음";
 "Homebrew doesn't list Tankard %@ yet: the tap can take a little while after a release. Try again later, or download it." = "Homebrew에 아직 Tankard %@이(가) 없습니다. 릴리스 후 tap에 반영되기까지 시간이 걸릴 수 있습니다. 나중에 다시 시도하거나 다운로드하세요.";
@@ -514,6 +528,7 @@
 "Homebrew installed this copy, so Homebrew upgrades it, through the queue. Tankard keeps running while brew replaces the app, then offers to relaunch." = "이 사본은 Homebrew로 설치되었으므로 Homebrew가 대기열을 통해 업그레이드합니다. brew가 앱을 교체하는 동안 Tankard는 계속 실행되며, 완료 후 다시 시작할지 묻습니다.";
 "Homebrew installs from this catalog without adding it. Nothing to do." = "Homebrew는 이 카탈로그를 추가하지 않고도 설치합니다. 할 일이 없습니다.";
 "Homebrew installs the cask's newer version in place of this app, and manages it from then on. Your settings and data in ~/Library are not touched." = "Homebrew가 이 앱 대신 cask의 최신 버전을 설치하고 이후 관리합니다. ~/Library에 있는 설정과 데이터는 건드리지 않습니다.";
+"Homebrew is busy with an automatic update. This can run once it finishes." = "Homebrew가 자동 업데이트 중입니다. 완료되면 실행할 수 있습니다.";
 "Homebrew is busy; try again in a moment." = "Homebrew가 바쁩니다. 잠시 후 다시 시도하세요.";
 "Homebrew is changing %@ now. If you stop, Homebrew undoes the unfinished step and %@ stays as it was. If anything is left half done, running it again usually fixes it." = "Homebrew가 지금 %1$@을(를) 변경하고 있습니다. 중지하면 Homebrew가 끝나지 않은 단계를 되돌리고 %2$@은(는) 그대로 유지됩니다. 어중간하게 남은 것이 있으면 다시 실행하면 대개 해결됩니다.";
 "Homebrew is still upgrading %@ (%lld of %lld)." = "Homebrew가 아직 %@을(를) 업그레이드하고 있습니다(%lld/%lld).";
@@ -542,6 +557,7 @@
 "Homebrew's anonymous install analytics (formulae.brew.sh), to %@" = "Homebrew 익명 설치 통계(formulae.brew.sh), %@까지";
 "Homebrew's check-up found %lld things to look at" = "Homebrew 점검에서 살펴볼 항목 %lld개를 찾았습니다";
 "Homebrew's check-up has %lld notes" = "Homebrew 점검 노트 %lld개";
+"Homebrew's list changed while this was open. The plan now shows what is still outdated." = "이 창이 열려 있는 동안 Homebrew 목록이 바뀌었습니다. 이제 계획에는 아직 오래된 항목이 표시됩니다.";
 "Homebrew's official uninstaller" = "Homebrew 공식 제거 프로그램";
 "Homebrew's own check-up. Looking changes nothing." = "Homebrew 자체 점검입니다. 살펴보기만 하며 아무것도 바꾸지 않습니다.";
 "Homebrew's own files have local changes" = "Homebrew 자체 파일에 로컬 변경 사항이 있음";
@@ -559,9 +575,12 @@
 "Install" = "설치";
 "Install %@" = "%@ 설치";
 "Install %@ (compiles)…" = "%@ 설치(컴파일)…";
+"Install %@ (may compile)…" = "%@ 설치(컴파일할 수 있음)…";
 "Install %@ from source?" = "%@을(를) 소스에서 설치할까요?";
+"Install %@? It may compile." = "%@을(를) 설치할까요? 컴파일될 수 있습니다.";
 "Install (checking…)" = "설치(확인 중…)";
 "Install (compiles)" = "설치(컴파일)";
+"Install (may compile)" = "설치(컴파일할 수 있음)";
 "Install Intelbrew (recommended for Intel Macs)" = "Intelbrew 설치(Intel Mac 권장)";
 "Install again from Discover or the package's details." = "둘러보기 또는 패키지 상세 정보에서 다시 설치하세요.";
 "Install command" = "설치 명령";
@@ -607,6 +626,7 @@
 "Its dependencies stay installed (brew autoremove removes unused ones)" = "종속 항목은 설치된 채로 남습니다(brew autoremove가 사용하지 않는 항목을 제거)";
 "Its tap has no bottle for this Mac, so reinstalling or upgrading builds it from source." = "이 Tap에는 이 Mac용 bottle이 없어 다시 설치하거나 업그레이드하면 소스에서 빌드합니다.";
 "KB" = "KB";
+"KB/s" = "KB/s";
 "Keep Old Versions" = "이전 버전 유지";
 "Keep Open" = "열어 두기";
 "Keep Running" = "계속 실행";
@@ -642,6 +662,7 @@
 "Look at the last upgrade's results first: click its button at the bottom right of this window." = "먼저 지난 업그레이드 결과를 확인하세요. 이 윈도우 오른쪽 아래의 버튼을 클릭하세요.";
 "Low" = "낮음";
 "MB" = "MB";
+"MB/s" = "MB/s";
 "Made by d4rkwyng" = "d4rkwyng 제작";
 "Marked from the cask's pkg artifact. Other casks may still ask for a password." = "cask의 pkg 아티팩트로 표시됩니다. 다른 cask도 암호를 요청할 수 있습니다.";
 "Matched by app ID" = "앱 ID로 일치";
@@ -674,6 +695,7 @@
 "No Homebrew cask installs these apps." = "이 앱들을 설치하는 Homebrew cask가 없습니다.";
 "No Homebrew status to work from" = "작업할 Homebrew 상태가 없음";
 "No Intelbrew bottle yet." = "아직 Intelbrew bottle이 없습니다.";
+"No Upgrades Selected" = "선택한 업그레이드 없음";
 "No apps to adopt: everything in Applications is from Homebrew, the App Store or Apple." = "가져올 앱이 없습니다. 응용 프로그램의 모든 항목이 Homebrew, App Store 또는 Apple에서 왔습니다.";
 "No automatic runs yet." = "아직 자동 실행 기록이 없습니다.";
 "No bottle" = "bottle 없음";
@@ -972,11 +994,13 @@
 "Select %@" = "%@ 선택";
 "Select a package" = "패키지 선택";
 "Select a service" = "서비스 선택";
+"Selected but not shown in the list: %@" = "선택되었지만 목록에 표시되지 않음: %@";
 "Self-updating apps are included only when \"Include self-updating apps\" is on, or when you chose \"Homebrew updates it\" for that app; never when you chose \"App updates itself\"." = "자체 업데이트 앱은 \"자체 업데이트 앱 포함\"이 켜져 있거나 해당 앱에 \"Homebrew가 업데이트\"를 선택한 경우에만 포함됩니다. \"앱이 직접 업데이트\"를 선택한 경우에는 포함되지 않습니다.";
 "Self-updating apps not checked: %@" = "자체 업데이트 앱을 확인하지 않음: %@";
 "Sends your installed formula names and versions to OSV.dev (via brew vulns)." = "설치된 formula 이름과 버전을 OSV.dev로 보냅니다(brew vulns 사용).";
 "Service" = "서비스";
 "Services" = "서비스";
+"Services needs Homebrew's status first" = "서비스에는 먼저 Homebrew 상태가 필요합니다";
 "Set by Intelbrew mode." = "Intelbrew 모드가 설정함.";
 "Set by Tankard for checks and upgrades: Tankard decides when brew update runs." = "확인과 업그레이드를 위해 Tankard가 설정: brew update 실행 시점은 Tankard가 정합니다.";
 "Set by Tankard: it reads brew's output." = "Tankard가 설정: brew 출력을 읽기 때문입니다.";
@@ -1033,6 +1057,7 @@
 "So the next upgrade or auto-update doesn't upgrade them again. Unpin later to get updates." = "다음 업그레이드나 자동 업데이트에서 다시 업그레이드되지 않도록 합니다. 업데이트를 받으려면 나중에 고정을 해제하세요.";
 "Some Homebrew folders aren't writable" = "일부 Homebrew 폴더에 쓸 수 없음";
 "Some installed tools put commands in sbin; your shell won't find them by name until it's in PATH." = "설치된 일부 도구는 명령을 sbin에 둡니다. PATH에 추가하기 전에는 셸이 이름으로 찾지 못합니다.";
+"Some installs and upgrades may still ask for your administrator password. Tankard never stores it, and this screen can't grant it ahead of time." = "일부 설치와 업그레이드는 여전히 관리자 암호를 요청할 수 있습니다. Tankard는 암호를 저장하지 않으며, 이 화면에서 미리 허용할 수도 없습니다.";
 "Some packages are deprecated or disabled" = "일부 패키지가 지원 중단되었거나 비활성화됨";
 "Some packages are installed but not linked" = "일부 패키지가 설치되었지만 링크되지 않음";
 "Some packages are missing dependencies" = "일부 패키지에 의존성이 없음";
@@ -1080,6 +1105,8 @@
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard는 여기서 암호를 물을 수 없습니다. 대신 할 일은 세부사항을 참고하세요.";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard는 각 앱의 버전을 Homebrew의 버전과 비교합니다. 일치하면 앱을 옮기지 않고 Homebrew가 업데이트를 맡습니다.";
 "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it." = "Tankard가 %@의 안전 사본을 확인할 수 없어(파일이 너무 많음) 교체하지 않았습니다.";
+"Tankard couldn't check whether %@ has a bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard가 이 Mac용 %@의 보틀이 있는지 확인하지 못했습니다. 없으면 brew가 컴파일하며, 오래된 Mac에서는 시간이 오래 걸릴 수 있습니다.";
+"Tankard couldn't check whether %@ has an Intelbrew bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard가 이 Mac용 %@의 Intelbrew 보틀이 있는지 확인하지 못했습니다. 없으면 brew가 컴파일하며, 오래된 Mac에서는 시간이 오래 걸릴 수 있습니다.";
 "Tankard couldn't load Homebrew's list of packages. Try again in a moment." = "Tankard가 Homebrew의 패키지 목록을 불러오지 못했습니다. 잠시 후 다시 시도하세요.";
 "Tankard couldn't make a reliable safety copy of %@, so it didn't replace it." = "Tankard가 %@의 신뢰할 수 있는 안전 사본을 만들 수 없어 교체하지 않았습니다.";
 "Tankard couldn't make a safety copy of %@, so it didn't replace it: %@" = "Tankard가 %1$@의 안전 사본을 만들 수 없어 교체하지 않았습니다: %2$@";
@@ -1254,6 +1281,7 @@
 "Upgrade %@…" = "%@ 업그레이드…";
 "Upgrade %lld" = "%lld개 업그레이드";
 "Upgrade %lld (skip %lld)" = "%lld개 업그레이드 (%lld개 건너뜀)";
+"Upgrade %lld Selected" = "선택한 %lld개 업그레이드";
 "Upgrade %lld packages?" = "패키지 %lld개를 업그레이드할까요?";
 "Upgrade %lld without building from source" = "소스 빌드 없이 %lld개 업그레이드";
 "Upgrade All" = "모두 업그레이드";
@@ -1263,12 +1291,15 @@
 "Upgrade Plan" = "업그레이드 계획";
 "Upgrade Tankard now. Automatic updates never upgrade Tankard itself." = "지금 Tankard를 업그레이드합니다. 자동 업데이트는 Tankard 자체를 업그레이드하지 않습니다.";
 "Upgrade again the usual way: compile warnings, pins and skipped versions still apply" = "평소 방식으로 다시 업그레이드: 컴파일 경고, 고정, 건너뛴 버전은 계속 적용됩니다";
+"Upgrade all %lld packages" = "패키지 %lld개 모두 업그레이드";
 "Upgrade available: %@" = "업그레이드 가능: %@";
 "Upgrade builds from source" = "소스에서 빌드하여 업그레이드";
 "Upgrade command" = "업그레이드 명령";
 "Upgrade everything except what would build from source: %@. Shows the plan first." = "소스에서 빌드해야 하는 것을 제외하고 모두 업그레이드: %@. 먼저 계획을 보여 줍니다.";
 "Upgrade finished" = "업그레이드 완료";
 "Upgrade finished with problems" = "업그레이드 완료 (문제 있음)";
+"Upgrade only the %lld selected packages that have a newer version" = "선택한 패키지 중 새 버전이 있는 %lld개만 업그레이드";
+"Upgrade only what is selected, including rows the list does not show: %@" = "선택한 항목만 업그레이드합니다(목록에 표시되지 않는 행 포함): %@";
 "Upgrade packages automatically" = "패키지 자동 업그레이드";
 "Upgrade ready: %@ → %@" = "업그레이드 준비됨: %@ → %@";
 "Upgrade the %lld packages that have a newer version, one at a time" = "새 버전이 있는 패키지 %lld개를 하나씩 업그레이드";
@@ -1303,6 +1334,7 @@
 "Waiting for approval in System Settings → General → Login Items." = "시스템 설정 → 일반 → 로그인 항목에서 승인을 기다리는 중입니다.";
 "Waiting for brew update to finish…" = "brew update가 끝나기를 기다리는 중…";
 "Waiting for brew…" = "brew를 기다리는 중…";
+"Waiting for data…" = "데이터를 기다리는 중…";
 "Waiting for your password in the Tankard dialog. Don't see it? Cancel it and run this in Terminal:" = "Tankard 대화상자에서 암호를 기다리는 중입니다. 보이지 않나요? 취소하고 터미널에서 다음을 실행하세요:";
 "Welcome to Tankard" = "Tankard에 오신 것을 환영합니다";
 "What %@ needs, and what those need in turn" = "%@에 필요한 항목과 그 항목들에 다시 필요한 항목";
@@ -1331,7 +1363,16 @@
 "Your Homebrew settings use a different password program, so Tankard can't ask for your password here. Run this step in Terminal:" = "Homebrew 설정에서 다른 암호 프로그램을 사용하므로, Tankard가 여기서 암호를 요청할 수 없습니다. 이 단계를 터미널에서 실행하세요:";
 "Your PATH finds other tools before Homebrew's" = "PATH에서 Homebrew의 도구보다 다른 도구가 먼저 발견됩니다";
 "Your settings and data in ~/Library are not touched." = "~/Library에 있는 설정과 데이터는 건드리지 않습니다.";
+"a few seconds left" = "몇 초 남음";
 "a symlink to %@: that file is backed up and edited" = "%@에 대한 심볼릭 링크: 해당 파일이 백업된 후 편집됩니다";
+"about %lld hours and %@ left" = "약 %lld시간 %@ 남음";
+"about %lld hours left" = "약 %lld시간 남음";
+"about %lld hr %lld min left" = "약 %lld시간 %lld분 남음";
+"about %lld hr left" = "약 %lld시간 남음";
+"about %lld min left" = "약 %lld분 남음";
+"about %lld minutes left" = "약 %lld분 남음";
+"about %lld sec left" = "약 %lld초 남음";
+"about %lld seconds left" = "약 %lld초 남음";
 "adopted" = "가져옴";
 "and %lld more" = "외 %lld개";
 "and %lld more…" = "외 %lld개…";

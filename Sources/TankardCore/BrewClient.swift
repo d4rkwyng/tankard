@@ -233,7 +233,10 @@ public struct BrewClient: Sendable {
     /// environment), then `brew info` and the git probes concurrently.
     /// Upgrade-available is brew's own `outdated` flag from `brew info`
     /// (identical to `brew outdated --json=v2` on real data, one brew launch
-    /// cheaper); Tankard never decides "outdated" by comparing versions.
+    /// cheaper); this read never decides "outdated" by comparing versions.
+    /// The one exception is applied later, by the app:
+    /// `SelfUpdatingCasks.recoverFromInfoVersions` also marks a
+    /// self-updating cask whose app bundle is older than the tap's version.
     ///
     /// 0.8: `detection`, when the caller already has it (the app detects
     /// first so it can start `brew info --sizes` beside this read).
@@ -250,6 +253,10 @@ public struct BrewClient: Sendable {
         let env = environment(for: detection)
         let tDetect = clock.now
 
+        // 0.9.4 (R6): the report's time is when `brew info` started, not
+        // when the read ended. A change brew made after `brew info` captured
+        // the list must still count as newer than the list.
+        let inventoryReadAt = Date()
         async let infoTask = timedThrowing { try await brewJSON(BrewInfoJSON.self, ["info", "--json=v2", "--installed"], env: env) }
         async let forkTask = timed { await forkStatus(checkRemote: checkRemote) }
 
@@ -276,7 +283,7 @@ public struct BrewClient: Sendable {
                             repository: installation.repository, platform: platform,
                             bottleTag: platform.bottleTag)
         return StatusReport(
-            generatedAt: Date(), host: host, intelbrew: detection, fork: fork, packages: packages,
+            generatedAt: inventoryReadAt, host: host, intelbrew: detection, fork: fork, packages: packages,
             timingsMs: [
                 "detect": ms(tDetect - t0),
                 "info": ms(infoTime),

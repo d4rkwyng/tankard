@@ -66,6 +66,10 @@ public final class CommandQueue: Sendable {
         var id: UUID
         var command: QueuedCommand
         var precondition: Precondition?
+        /// 0.9.4: checked inside the step's task right before each start
+        /// of the process (the first and every lock retry); a non-nil
+        /// result stops it there and it ends as `.failed` with that message.
+        var launchCheck: Precondition?
         var skipCheck: SkipCheck?
         var lockWait: BrewLockWait?
         var handler: Handler
@@ -81,6 +85,17 @@ public final class CommandQueue: Sendable {
     private let continuation: AsyncStream<Job>.Continuation
     private let worker: Task<Void, Never>
     private let observer: Observer?
+
+    #if DEBUG
+    /// Test hook, debug builds only: called on the canceller's thread right
+    /// after `cancel` cancelled the running command's task, with no lock
+    /// held. Never set by the app. V094StopNowAtomicTests holds the
+    /// canceller here until the worker has moved on, to show that every
+    /// waiting id of the same `cancel` call was marked before. A release
+    /// build has neither the property nor its call in `cancel`, so every
+    /// use, in Sources and in Tests, must be under `#if DEBUG` too.
+    let afterRunningTaskCancel = OSAllocatedUnfairLock<(@Sendable () -> Void)?>(initialState: nil)
+    #endif
 
     public init(runner: StreamingCommandRunning, observer: Observer? = nil) {
         self.observer = observer
@@ -103,7 +118,7 @@ public final class CommandQueue: Sendable {
     /// for it arrive on `handler`, from a background thread.
     @discardableResult
     public func enqueue(_ command: QueuedCommand, id: UUID = UUID(), precondition: Precondition? = nil,
-                        skipCheck: SkipCheck? = nil, lockWait: BrewLockWait? = nil,
+                        launchCheck: Precondition? = nil, skipCheck: SkipCheck? = nil, lockWait: BrewLockWait? = nil,
                         handler: @escaping Handler) -> UUID {
         var handler = handler
         if let observer {
@@ -117,8 +132,8 @@ public final class CommandQueue: Sendable {
         // the order of enqueue calls even from different threads.
         state.withLockUnchecked { s in
             s.pending.append(id)
-            continuation.yield(Job(id: id, command: command, precondition: precondition, skipCheck: skipCheck,
-                                   lockWait: lockWait, handler: handler))
+            continuation.yield(Job(id: id, command: command, precondition: precondition, launchCheck: launchCheck,
+                                   skipCheck: skipCheck, lockWait: lockWait, handler: handler))
         }
         return id
     }
@@ -148,15 +163,31 @@ public final class CommandQueue: Sendable {
     /// while its later steps are still being enqueued, and that cancel
     /// must still skip them. An id that never arrives costs one set entry.
     public func cancel(_ id: UUID) {
-        let task: Task<Int32, Error>? = state.withLockUnchecked { s in
-            if s.running?.id != id { s.cancelled.insert(id) }
-            return s.running?.id == id ? s.running?.task : nil
-        }
-        task?.cancel()
+        cancel(CollectionOfOne(id))
     }
 
+    /// Cancels several commands as one step. 0.9.4 (CI run 46210661019):
+    /// every waiting id is marked in the same lock acquisition that picks
+    /// the running one's task, and that task is cancelled only after. Taken
+    /// one id at a time, the worker could end the stopped command and start
+    /// the next id before it was marked: a short step ran to the end after
+    /// Stop Now. Ids of several groups (a run's downloads and its steps)
+    /// go in one call for the same reason.
     public func cancel(_ ids: some Sequence<UUID>) {
-        for id in ids { cancel(id) }
+        // Read outside the lock: a sequence may run the caller's code.
+        let ids = Array(ids)
+        let task: Task<Int32, Error>? = state.withLockUnchecked { s in
+            var task: Task<Int32, Error>?
+            for id in ids {
+                if s.running?.id == id { task = s.running?.task } else { s.cancelled.insert(id) }
+            }
+            return task
+        }
+        guard let task else { return }
+        task.cancel()
+        #if DEBUG
+        afterRunningTaskCancel.withLock { $0 }?()
+        #endif
     }
 
     /// 0.9.2: skips a command that hasn't started; one the queue is
@@ -202,15 +233,18 @@ public final class CommandQueue: Sendable {
                 return nil
             }
             let lockWait = job.lockWait
+            let launchCheck = job.launchCheck
             let t = Task<Int32, Error> {
                 // Sent from inside the task so it always precedes any output.
                 handler(.started)
                 guard let lockWait else {
+                    try Self.checkLaunch(launchCheck)
                     return try await runner.stream(command.executable, command.arguments, environment: command.environment) { data in
                         handler(.output(data))
                     }
                 }
-                return try await Self.runWaitingForLock(command, runner: runner, wait: lockWait, handler: handler)
+                return try await Self.runWaitingForLock(command, runner: runner, wait: lockWait, launchCheck: launchCheck,
+                                                        handler: handler)
             }
             s.running = (job.id, t)
             return t
@@ -244,13 +278,16 @@ extension CommandQueue {
     /// 0.8.3: runs `command`; while it fails on brew's lock, waits for the
     /// lock to be free (cancellable: the wait is the running task's) and
     /// runs it again. The last run's exit code.
+    /// 0.9.4: `launchCheck` runs right before every start, the retries too.
     static func runWaitingForLock(_ command: QueuedCommand, runner: StreamingCommandRunning, wait: BrewLockWait,
+                                  launchCheck: Precondition? = nil,
                                   handler: @escaping Handler) async throws -> Int32 {
         let start = ContinuousClock.now
         let prefix = BrewLock.prefix(ofBrew: command.executable)
         var attempts = 0
         while true {
             let tail = OutputTail()
+            try checkLaunch(launchCheck)
             let code = try await runner.stream(command.executable, command.arguments, environment: command.environment) { data in
                 tail.add(data)
                 handler(.output(data))
@@ -266,6 +303,14 @@ extension CommandQueue {
             try Task.checkCancellation()
             handler(.lockWait(nil))
         }
+    }
+}
+
+extension CommandQueue {
+    /// Throws the launch check's refusal, if it has one (the step then ends
+    /// as `.failed` with exactly that message).
+    static func checkLaunch(_ check: Precondition?) throws {
+        if let refusal = check?() { throw CommandQueueError.failed(refusal) }
     }
 }
 

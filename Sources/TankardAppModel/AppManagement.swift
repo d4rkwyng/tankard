@@ -278,8 +278,10 @@ public struct AppManagementResume: Equatable, Sendable {
 /// cask/quarantine.rb writes its own `<app>/.homebrew-write-test` and treats
 /// EPERM as "no App Management"): Tankard creates an empty
 /// `.tankard-write-test` (`fileName`) at the top of a Homebrew-installed
-/// app bundle and deletes it at once. Run only when the
-/// user asks (Check in the welcome sheet), never at launch, and only on an
+/// app bundle and deletes it at once. Run when the user asks (Check in
+/// the welcome sheet) and, since 0.9.4, on a launch after that sheet was
+/// closed and before an app change (Onboarding.swift's grant refresh):
+/// never on the first launch ahead of Check, and only on an
 /// app from an installed cask's own artifact list: never on an app brew
 /// doesn't manage. The attempt is also what makes macOS show its
 /// "was prevented from modifying apps" notice and list Tankard in
@@ -339,6 +341,13 @@ public struct AppManagementPrompt: Equatable, Sendable, Identifiable {
     public var action: SessionAction
     /// The packages to run (firstUse) or retry (blocked).
     public var packages: [Package]
+    /// 0.9.4 (bug hunt R3): an upgrade's casks whose open app the plan
+    /// named before this prompt (package ids).
+    public var acknowledgedRunningApps: Set<String> { Set(acknowledgedApps.map(\.packageID)) }
+    /// 0.9.4 (bug hunt R4): each open app the plan named, by identity. An
+    /// app open now and not among these (another app of the same cask
+    /// among them) shows the plan again before the run.
+    public var acknowledgedApps: Set<RunningCaskApp> = []
 
     public init(reason: Reason, action: SessionAction, packages: [Package]) {
         self.reason = reason

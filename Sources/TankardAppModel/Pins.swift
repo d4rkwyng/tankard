@@ -56,9 +56,16 @@ public extension Package {
 }
 
 public extension AppStore {
-    /// A brew run is going: a sheet session, a pin/service command, or
-    /// (0.5) an automatic update.
-    var isBusy: Bool { isUpgrading || quickAction != nil || autoUpdate.isRunning || selfReplaced }
+    /// A new run or a pin/service command would conflict with current activity.
+    var isBusy: Bool { newRunBlocked || quickAction != nil }
+
+    /// The controls that call startSession wait for an active run or a
+    /// pending App Management check. They also wait after self-replacement.
+    var newRunBlocked: Bool { isUpgrading || autoUpdate.isRunning || selfReplaced || appManagementGrantCheck != nil }
+
+    /// 0.9.4 (bug hunt R1 review): the menu-bar row's Upgrade is off while
+    /// brew runs, an automatic update among them (as Upgrade All).
+    var menuBarRowBusy: Bool { isUpgrading || autoUpdate.isRunning || isRefreshing || appManagementGrantCheck != nil }
 
     /// 0.8.4: a sheet is up in the main window (each `.sheet` ContentView,
     /// DiscoverView and selfUpdateSheets attach), so it is modal and a menu

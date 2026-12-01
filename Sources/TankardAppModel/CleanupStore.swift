@@ -36,10 +36,14 @@ public final class CleanupStore {
     /// what is kept. Tankard then adds nothing and says so (only when it
     /// would have kept something).
     public let brewEnvDecides: Bool
+    /// 0.9.4 (QA hold A1): why Clean Up cannot run from this sheet (plain
+    /// text for the sheet); nil when it can.
+    public let autoremoveRefusal: String?
 
     /// `brewEnvSetsKeep`: a brew.env file sets HOMEBREW_NO_CLEANUP_FORMULAE.
     public init(client: BrewClient, env: [String: String], kept: [String] = [], keepPrevious: Bool = false,
-                brewEnvSetsKeep: Bool = false) {
+                brewEnvSetsKeep: Bool = false, autoremoveRefusal: String? = nil) {
+        self.autoremoveRefusal = autoremoveRefusal
         self.client = client
         self.env = env
         self.kept = brewEnvSetsKeep ? [] : kept
@@ -48,8 +52,9 @@ public final class CleanupStore {
         extraEnvironment = CleanupKeep.environment(self.kept, existing: env[CleanupKeep.key])
     }
 
-    /// `brew cleanup` exactly as it will run (copyable).
-    public var command: String { BrewCommands.display(BrewCommands.cleanupArguments, environment: extraEnvironment) }
+    // 0.9.4 (QA hold A1): no copyable `brew cleanup` here. Pasted into a
+    // terminal it runs under that shell's environment and brew.env, where
+    // brew's autoremove may be on, and uninstalls formulae no preview listed.
     public var dryRunCommand: String { BrewCommands.display(BrewCommands.cleanupDryRunArguments) }
 
     /// 0.8.5 (M1): old versions this Clean Up would remove, as "xz 5.8.1".
@@ -80,16 +85,23 @@ public final class CleanupStore {
         return lines.prefix(3).joined(separator: "\n")
     }
 
+    /// What the dry run gets: the keep list, and HOMEBREW_NO_AUTOREMOVE=1
+    /// as the real run has it (over an inherited value), so the preview is
+    /// what runs.
+    var dryRunEnvironment: [String: String] {
+        env.merging(extraEnvironment) { $1 }.merging(AppStore.cleanupEnvironment(.cleanup)) { $1 }
+    }
+
     public func load() async {
         guard phase != .running else { return }
         phase = .running
-        let client = self.client, env = self.env
+        let client = self.client, env = self.env, dryRunEnvironment = self.dryRunEnvironment
         let cache = await client.cachePath(env: env)
         cachePath = cache
         measuringCache = cache != nil
         async let size: Int64? = cache == nil ? nil : client.diskUsage(cache!)
         do {
-            let (d, code) = try await client.cleanupDryRun(env: env.merging(extraEnvironment) { $1 }, cachePath: cache)
+            let (d, code) = try await client.cleanupDryRun(env: dryRunEnvironment, cachePath: cache)
             dryRun = d
             exitCode = code
             phase = .ready
@@ -102,13 +114,17 @@ public final class CleanupStore {
 }
 
 /// 0.8.5: a cask in an upgrade whose app is open now.
-public struct RunningCaskApp: Equatable, Sendable {
+public struct RunningCaskApp: Hashable, Sendable {
     public var packageID: String
     /// The app's name as Finder shows it ("Google Chrome").
     public var name: String
-    public init(packageID: String, name: String) {
+    /// 0.9.4 (bug hunt R4): which running app this is (its path, else its
+    /// bundle id): a cask with two apps has one of these for each open one.
+    public var identity: String
+    public init(packageID: String, name: String, identity: String? = nil) {
         self.packageID = packageID
         self.name = name
+        self.identity = identity ?? name
     }
 }
 
@@ -169,6 +185,12 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     /// cask, so the plan page says so before starting. Empty when nothing is
     /// open or "Don't quit running apps during upgrades" is on.
     public var runningApps: [RunningCaskApp] = []
+    /// 0.9.4 (bug hunt R1 review): set when a read while the plan was open
+    /// changed what it runs (an automatic update upgraded some of it).
+    public var changedNote: String?
+    /// 0.9.4 (QA hold, R3): the packages in this plan that were selected
+    /// while the filter or the search hid their rows.
+    public var hiddenIDs: Set<Package.ID> = []
 
     public init(packages: [Package], classifier: CompileClassifier) {
         // 0.8.5: in the order the run takes (password casks last).
@@ -191,9 +213,12 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     /// it on disk while it keeps running, and Tankard then offers to
     /// relaunch (`selfUpgradeNote`); the sheet said it would be "closed
     /// during the upgrade and opened again afterwards".
-    public var runningAppsToRun: [String] {
+    public var runningAppsToRun: [String] { runningCaskAppsToRun.map(\.name) }
+
+    /// 0.9.4 (bug hunt R4): the same, each app with its identity.
+    public var runningCaskAppsToRun: [RunningCaskApp] {
         let run = Set(toRun.filter { !SelfInstall.isTankardCask($0) }.map(\.id))
-        return runningApps.filter { run.contains($0.packageID) }.map(\.name)
+        return runningApps.filter { run.contains($0.packageID) }
     }
 
     /// 0.8.9: what happens to Tankard when the plan upgrades its own cask
@@ -213,6 +238,27 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
         return names.count == 1
             ? String(localized: "This app will be closed during the upgrade and opened again afterwards: \(list). Save your work in it first.")
             : String(localized: "These apps will be closed during the upgrade and opened again afterwards: \(list). Save your work in them first.")
+    }
+
+    /// 0.9.4 (QA hold, R3): the plan page's line naming the packages the
+    /// list does not show ("wget (hidden by filter)"). nil when none.
+    public var hiddenNote: String? {
+        let names = rows.map(\.package).filter { hiddenIDs.contains($0.id) }.map(\.name)
+        guard !names.isEmpty else { return nil }
+        return String(localized: "Selected but not shown in the list: \(UpgradeMenu.hiddenMarked(names))", bundle: L10n.bundle)
+    }
+
+    /// 0.9.4 (bug hunt R1 review): the same packages, versions, bottles and
+    /// compile marks (the brew commands Start runs), whatever the rest of
+    /// the snapshots (sizes, vulnerabilities) say.
+    public func sameTargets(as other: UpgradePlan) -> Bool {
+        guard rows.count == other.rows.count else { return false }
+        return zip(rows, other.rows).allSatisfy { a, b in
+            a.package.id == b.package.id && a.package.installedVersion == b.package.installedVersion
+                && a.package.currentVersion == b.package.currentVersion
+                && a.package.upgradeHasBottle == b.package.upgradeHasBottle
+                && (a.warning == nil) == (b.warning == nil)
+        }
     }
 
     /// What Start runs.

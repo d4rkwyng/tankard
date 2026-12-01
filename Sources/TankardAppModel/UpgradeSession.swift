@@ -239,6 +239,9 @@ public final class UpgradeSession: Identifiable {
     public private(set) var pouringItems: Set<UUID> = []
     /// The clock for `itemStartedAt` (tests set it).
     @ObservationIgnored public var now: @Sendable () -> Date = { Date() }
+    /// 0.9.4: the download's speed, fed by each poll with `now()`
+    /// (UpgradeSession+Speed.swift).
+    @ObservationIgnored var downloadSpeed = DownloadSpeed()
 
     func setBuildProgress(compiling: Set<UUID>, estimates: [UUID: TimeInterval]) {
         compilingItems = compiling
@@ -345,6 +348,7 @@ public final class UpgradeSession: Identifiable {
          makeCommand: (Package) -> QueuedCommand, logURL: URL?,
          chainKey: ((Package) -> String?)? = nil,
          precondition: ((Package) -> (@Sendable () -> String?)?)? = nil,
+         launchCheck: ((Package) -> CommandQueue.Precondition?)? = nil,
          skipCheck: ((Package) -> CommandQueue.SkipCheck?)? = nil,
          downloads: DownloadMonitor? = nil,
          prefetch: [PrefetchStep] = [],
@@ -422,6 +426,7 @@ public final class UpgradeSession: Identifiable {
             // runWaitingForLock when lockWait is nil).
             let waitForLock = action == .replaceApp ? nil : lockWait
             queue.enqueue(item.command, id: itemID, precondition: precondition?(item.package),
+                          launchCheck: launchCheck?(item.package),
                           skipCheck: skipCheck?(item.package), lockWait: waitForLock) { [queue] event in
                 if !rest.isEmpty {
                     switch event {
@@ -448,11 +453,16 @@ public final class UpgradeSession: Identifiable {
     /// Finished with nothing wrong: no failed step, nothing left installed,
     /// and no replace that brew reported an error for after the app was replaced.
     public var hasProblems: Bool { !failedItems.isEmpty || !stillInstalled.isEmpty || !replacedDespiteError.isEmpty }
-    public var succeededCount: Int { items.filter { $0.state == .done && !doneElsewhere.contains($0.id) }.count }
+    public var succeededCount: Int { items.filter { $0.state == .done && !unchanged.contains($0.id) }.count }
     /// 0.8.6 (M3): steps brew found already done ("already installed",
     /// exit 0): another Homebrew command, often in Terminal while Tankard
     /// waited for brew's lock, did the work. Not counted as Tankard's.
     public private(set) var doneElsewhere: Set<UUID> = []
+    /// Steps brew did nothing for because the app had already updated
+    /// itself ("no newer app version was detected", exit 0). Not an upgrade.
+    public private(set) var appUpdatedItself: Set<UUID> = []
+    /// Steps that ended done with nothing changed by this run.
+    private var unchanged: Set<UUID> { doneElsewhere.union(appUpdatedItself) }
     /// 0.8.8 (VM retest): steps brew found "already installed" because an
     /// earlier step of this same run upgraded them (as a dependency or a
     /// dependent of what it upgraded); the value is that step's package.
@@ -554,7 +564,11 @@ public final class UpgradeSession: Identifiable {
             // 0.8.10: the app is the cask's version; brew's exit is a warning.
             if !replacedDespiteError.isEmpty { return String(localized: "\(verb) finished with a warning") }
             if !stillInstalled.isEmpty { return String(localized: "Uninstall incomplete") }
-            if !doneElsewhere.isEmpty, succeededCount == 0 { return String(localized: "Already up to date (done elsewhere)") }
+            if !unchanged.isEmpty, succeededCount == 0 {
+                if appUpdatedItself.isEmpty { return String(localized: "Already up to date (done elsewhere)") }
+                if doneElsewhere.isEmpty { return String(localized: "Already up to date (app updated itself)") }
+                return String(localized: "Already up to date")
+            }
             return String(localized: "\(verb) complete")
         }
         if action == .cleanup { return String(localized: "Cleaning up") }
@@ -600,10 +614,10 @@ public final class UpgradeSession: Identifiable {
         // the plan: a failed download said "1 build from source" although
         // nothing was built. Nothing done: why, when brew's output says.
         // 0.8.6 (M3): steps brew found already done aren't Tankard's work.
-        var packages = items.filter { !doneElsewhere.contains($0.id) }.map(\.package)
-        let already = items.filter { doneElsewhere.contains($0.id) }.count
+        var packages = items.filter { !unchanged.contains($0.id) }.map(\.package)
+        let already = unchanged.count
         if isFinished && !failedItems.isEmpty {
-            packages = items.filter { $0.state == .done && !doneElsewhere.contains($0.id) }.map(\.package)
+            packages = items.filter { $0.state == .done && !unchanged.contains($0.id) }.map(\.package)
             if packages.isEmpty {
                 if passwordCancelledOnly { return String(localized: "The password dialog was cancelled, so brew didn't run the step that needed it.") }
                 return failureKinds.last?.title ?? String(localized: "The log below shows what brew printed")
@@ -646,6 +660,8 @@ public final class UpgradeSession: Identifiable {
     /// "Upgrading python@3.15…" / "Done: 4 upgraded, 1 failed"
     public var statusLine: String { statusLine(behindBrewUpdate: false) }
 
+    public func statusLine(behindBrewUpdate: Bool) -> String { statusLine(behindBrewUpdate: behindBrewUpdate, at: now()) }
+
     /// Nothing has started yet: the queue is still running something else.
     public var notStarted: Bool {
         !isFinished && items.allSatisfy { $0.state == .waiting } && fetchStates.values.allSatisfy { $0 == .waiting }
@@ -654,7 +670,9 @@ public final class UpgradeSession: Identifiable {
     /// 0.8: `behindBrewUpdate` (AppStore.sessionWaitsForBrewUpdate): the
     /// first step is queued behind a background `brew update`, which can take
     /// a minute or two; say so instead of a bare "Waiting for brew…".
-    public func statusLine(behindBrewUpdate: Bool) -> String {
+    /// 0.9.4: `date` (the sheet's TimelineView) is when the download's speed
+    /// and time left are read; a download that stops still updates.
+    public func statusLine(behindBrewUpdate: Bool, at date: Date) -> String {
         if behindBrewUpdate && notStarted { return String(localized: "Waiting for brew update to finish…") }
         if stoppingNow, let c = current { return String(localized: "Stopping \(c.package.name)…") }
         if lockWait != nil, current != nil { return String(localized: "Waiting for another Homebrew command to finish…") }
@@ -662,12 +680,13 @@ public final class UpgradeSession: Identifiable {
         if isFetching {
             // 0.8.3: "Downloading 4 of 9 · 120.0 of 410.0 MB (29%)"
             let head = String(localized: "Downloading \(fetchedCount) of \(fetchTotal)")
-            return download.map { head + " · " + $0.detail } ?? head + "…"
+            // 0.9.4: "… (29%) · 4.2 MB/s · about 1 min left"
+            return download.map { head + " · " + $0.detail + rateSuffix(at: date) } ?? head + "…"
         }
         if let c = current, let d = download {
             // 0.8: "Downloading font-inter… 12.3 of 33.7 MB (36%)"; a
             // dependency's bottle by its own name.
-            return String(localized: "Downloading \(d.name ?? c.package.name)…") + " " + d.detail
+            return String(localized: "Downloading \(d.name ?? c.package.name)…") + " " + d.detail + rateSuffix(at: date)
         }
         if let c = current { return String(localized: "\(action.gerund) \(c.package.name)…") }
         if checkingNewApp { return String(localized: "Checking the new app…") }
@@ -687,7 +706,7 @@ public final class UpgradeSession: Identifiable {
                     String(localized: "\(n) \(stillInstalled[n, default: []].joined(separator: ", ")) still installed")
                 }.joined(separator: ", "))
             }
-            if !doneElsewhere.isEmpty { parts.append(String(localized: "\(doneElsewhere.count) already up to date")) }
+            if !unchanged.isEmpty { parts.append(String(localized: "\(unchanged.count) already up to date")) }
             if !failedItems.isEmpty { parts.append(String(localized: "\(failedItems.count) failed")) }
             let skipped = items.filter { $0.state == .cancelled }.count
             if skipped > 0 { parts.append(String(localized: "\(skipped) stopped")) }
@@ -729,16 +748,22 @@ public final class UpgradeSession: Identifiable {
         stopRequested = true
         // 0.9.2: only what the queue hasn't started. A step shown as
         // waiting may be running already (its `.started` not applied yet).
-        queue.cancelIfWaiting(prefetchIDs.filter { fetchStates[$0] == .waiting })
-        queue.cancelIfWaiting(items.filter { $0.state == .waiting }.map(\.id))
+        // 0.9.4: one call for the downloads and the steps, so the queue is
+        // read at one instant: what it runs then finishes, nothing after
+        // it starts. In two calls it could end the download and start a
+        // step between them, and that step would be left to run too.
+        queue.cancelIfWaiting(prefetchIDs.filter { fetchStates[$0] == .waiting }
+            + items.filter { $0.state == .waiting }.map(\.id))
     }
 
     /// Stops the running command too (its whole process group).
     public func stopNow() {
         stopRequested = true
-        queue.cancel(prefetchIDs.filter { fetchStates[$0]?.isTerminal == false })
         if current != nil { stoppingNow = true }
-        queue.cancel(items.filter { !$0.state.isTerminal }.map(\.id))
+        // 0.9.4: one call for the downloads and the steps. In two calls the
+        // queue could start a step between them, after the download's stop.
+        queue.cancel(prefetchIDs.filter { fetchStates[$0]?.isTerminal == false }
+            + items.filter { !$0.state.isTerminal }.map(\.id))
     }
 
     // MARK: events
@@ -830,6 +855,10 @@ public final class UpgradeSession: Identifiable {
                     note("Already up to date: brew says \(name) is already installed, so another Homebrew command (in Terminal, perhaps) did it. Tankard changed nothing.")
                 }
             }
+            if code == 0, !refused, action == .upgrade || action == .install, BrewRefusal.appUpdatedItself(commandLines) {
+                appUpdatedItself.insert(items[i].id)
+                note("Already up to date: brew did not upgrade \(items[i].package.name) because the app already updated itself. Tankard changed nothing.")
+            }
             if action == .upgrade || action == .install {
                 for n in BrewRefusal.upgradedNames(commandLines) where upgradedThisRun[n] == nil {
                     upgradedThisRun[n] = items[i].package.name
@@ -895,7 +924,9 @@ public final class UpgradeSession: Identifiable {
             note(reason)
         case .lockWait(let holder):
             flush()
-            commandLines = []
+            // 0.9.4 (bug hunt): the locked attempt's output stays until
+            // brew runs again, so a wait that runs out fails as locked.
+            if holder == nil { commandLines = [] }
             if let holder {
                 lockWait = holder
                 note(holder.isEmpty ? "Another Homebrew command holds brew's lock. Waiting for it to finish, then running this again."
@@ -1124,6 +1155,7 @@ public final class UpgradeSession: Identifiable {
 
     private func watchDownloads(of packages: [Package]) {
         stopWatchingDownloads()
+        downloadSpeed.reset()
         guard let m = downloads else { return }
         let since = m.now()
         downloadTask = Task { [weak self] in
@@ -1132,7 +1164,7 @@ public final class UpgradeSession: Identifiable {
             let hints = Task { await watcher.addURLs(await m.urlsFor(packages)) }
             defer { hints.cancel() }
             while !Task.isCancelled {
-                let p = await watcher.poll()
+                let p = await watcher.sample()
                 guard !Task.isCancelled, let self else { return }
                 self.showDownload(p)
                 try? await Task.sleep(for: m.interval)
@@ -1140,8 +1172,19 @@ public final class UpgradeSession: Identifiable {
         }
     }
 
-    private func showDownload(_ p: DownloadProgress?) {
+    /// One poll's result. The poll loop above calls this; the 0.9.4 speed
+    /// tests call it directly to deliver each poll themselves (internal,
+    /// not public: the app has no other caller).
+    func showDownload(_ poll: DownloadPoll) {
+        let p = poll.progress
         if p != nil { downloadObservations += 1 }
+        // 0.9.4: every poll counts, also one with the same bytes (that is
+        // how the speed falls and a stall shows). 0.9.4 (review): the
+        // tracker gets the bytes written (`traffic`), not the bytes shown:
+        // those fall when a partial file is deleted, and a fall restarted
+        // the tracker and kept a stall although another file grew on that
+        // poll. The bar and the line still show `bytes`.
+        if p != nil { downloadSpeed.record(bytes: poll.traffic, at: now()) } else { downloadSpeed.reset() }
         if download != p {
             download = p
             lastActivityAt = now()
@@ -1186,6 +1229,7 @@ public final class UpgradeSession: Identifiable {
         downloadTask?.cancel()
         downloadTask = nil
         download = nil
+        downloadSpeed.reset()
     }
 
     private func noteChainSkipped(after i: Int) {

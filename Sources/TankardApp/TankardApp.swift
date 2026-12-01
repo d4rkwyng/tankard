@@ -211,6 +211,8 @@ struct TankardApp: App {
         // 0.8: no background brew update in a snapshot run (a shot of real
         // data must not change under it). Demo dependencies never have it.
         if options.snapshot != nil { deps.backgroundUpdates = false }
+        // 0.9.4: nor an App Management probe.
+        if options.snapshot != nil { deps.refreshesAppManagementGrant = false }
         // Check for Tankard Updates…: a file instead of GitHub (e2e, shots);
         // demo mode has no feed otherwise, so the item is disabled there.
         if let feed = env["TANKARD_UPDATE_FEED"], !feed.isEmpty { deps.updateFeed = .file(feed) }
@@ -224,6 +226,13 @@ struct TankardApp: App {
         // macOS 15 with two Electron casks (arm64 demo: Visual Studio Code,
         // LM Studio). Nothing is read from this Mac.
         if options.demo != nil, env["TANKARD_DEMO_ELECTRON"] == "1" { deps.electronGPU = .demo() }
+        // 0.9.4, demo only: TANKARD_DEMO_DOWNLOAD=slow|stall with
+        // TANKARD_DEMO_UPGRADE=1: the upgrade's first download is a fake one
+        // in memory, growing at a set speed (Demo+Download.swift).
+        if options.demo != nil, options.demoUpgrade,
+           let scenario = Demo.DownloadScenario(environmentValue: env["TANKARD_DEMO_DOWNLOAD"]) {
+            Demo.addDownload(scenario, to: &deps)
+        }
         if options.demo != nil, env["TANKARD_UPDATE_BREW"] == "1" {
             deps.selfCaskOverride = AppStore.demoTankardCask(bundlePath: Bundle.main.bundlePath)
         }
@@ -398,11 +407,17 @@ struct HomebrewCommands: View {
         Button("Upgrade All…") { store.requestUpgradeAllPlan() }
             .keyboardShortcut("u", modifiers: [.command, .shift])
             .disabled(store.upgradable.isEmpty || store.menuActionsBlocked || store.isRefreshing)
-        Button(UpgradeMenu.selectedTitle(store.selectedUpgradeTarget)) {
-            if let p = store.selectedUpgradeTarget { store.requestUpgrade([p]) }
+        // 0.9.4: follows the selection, one row or several. One snapshot
+        // for the title, the enabled state and the click: the click
+        // upgrades the targets the title named (those still upgradable),
+        // never a selection re-read since. 0.9.4 (QA hold, R3): the title
+        // names the targets the filter or the search hides.
+        let shown = store.selectedUpgradeTargets
+        Button(UpgradeMenu.selectedTitle(shown, hidden: store.hiddenSelectedUpgradeTargets(among: shown))) {
+            if !shown.isEmpty { store.requestUpgrade(shown) }
         }
         .keyboardShortcut("u", modifiers: .command)
-        .disabled(store.selectedUpgradeTarget == nil || store.menuActionsBlocked || store.isRefreshing)
+        .disabled(shown.isEmpty || store.menuActionsBlocked || store.isRefreshing)
         Divider()
         Button("Scan for Vulnerabilities") { store.scanVulnerabilitiesNow() }
             .disabled(store.insights.scanState == .running || store.report == nil || store.menuActionsBlocked)

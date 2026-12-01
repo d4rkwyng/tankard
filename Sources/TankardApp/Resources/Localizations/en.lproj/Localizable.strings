@@ -20,6 +20,7 @@
 "%@ %lld package" = "%@ %lld package";
 "%@ %lld packages" = "%@ %lld packages";
 "%@ (%lld of %lld)" = "%@ (%lld of %lld)";
+"%@ (hidden by filter)" = "%@ (hidden by filter)";
 "%@ and %lld more" = "%@ and %lld more";
 "%@ and more" = "%@ and more";
 "%@ can't be uninstalled" = "%@ can't be uninstalled";
@@ -34,6 +35,7 @@
 "%@ exited %lld:\n%@" = "%@ exited %lld:\n%@";
 "%@ finished with a warning" = "%@ finished with a warning";
 "%@ finished with problems" = "%@ finished with problems";
+"%@ gigabytes per second" = "%@ gigabytes per second";
 "%@ has no Intelbrew bottle for this Mac, so brew compiles it and %lld dependencies (%@). That can take a long time on older Macs." = "%@ has no Intelbrew bottle for this Mac, so brew compiles it and %lld dependencies (%@). That can take a long time on older Macs.";
 "%@ has no Intelbrew bottle for this Mac, so brew compiles it and 1 dependency (%@). That can take a long time on older Macs." = "%@ has no Intelbrew bottle for this Mac, so brew compiles it and 1 dependency (%@). That can take a long time on older Macs.";
 "%@ has no Intelbrew bottle for this Mac, so brew compiles it. That can take a long time on older Macs." = "%@ has no Intelbrew bottle for this Mac, so brew compiles it. That can take a long time on older Macs.";
@@ -49,7 +51,10 @@
 "%@ is running" = "%@ is running";
 "%@ is there but doesn't run. It said:" = "%@ is there but doesn't run. It said:";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again.";
+"%@ kilobytes per second" = "%@ kilobytes per second";
+"%@ megabytes per second" = "%@ megabytes per second";
 "%@ needs your administrator password" = "%@ needs your administrator password";
+"%@ of %@ %@" = "%@ of %@ %@";
 "%@ of %@ %@ (%lld%%)" = "%@ of %@ %@ (%lld%%)";
 "%@ of %@ bottled" = "%@ of %@ bottled";
 "%@ on disk" = "%@ on disk";
@@ -70,6 +75,7 @@
 "%@ → %@: versions can't be compared, so only \"All versions\" upgrades it; upgrade by hand" = "%@ → %@: versions can't be compared, so only \"All versions\" upgrades it; upgrade by hand";
 "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled." = "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled.";
 "%@, but brew skipped a step that needed your password (the password dialog was cancelled)." = "%@, but brew skipped a step that needed your password (the password dialog was cancelled).";
+"%@, including %@" = "%@, including %@";
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@. Due now: runs when the Mac is on AC power and idle";
 "%@. Next run: %@" = "%@. Next run: %@";
 "%@: %@ %@." = "%@: %@ %@.";
@@ -114,7 +120,9 @@
 "%lld min" = "%lld min";
 "%lld min %lld s" = "%lld min %lld s";
 "%lld min ago" = "%lld min ago";
+"%lld minutes" = "%lld minutes";
 "%lld missing from this Mac" = "%lld missing from this Mac";
+"%lld more" = "%lld more";
 "%lld new upgrades" = "%lld new upgrades";
 "%lld newer" = "%lld newer";
 "%lld no bottle" = "%lld no bottle";
@@ -124,6 +132,7 @@
 "%lld of %lld versions" = "%lld of %lld versions";
 "%lld of them Homebrew can't read" = "%lld of them Homebrew can't read";
 "%lld packages have no bottle for this Mac and will compile from source, which can take a long time." = "%lld packages have no bottle for this Mac and will compile from source, which can take a long time.";
+"%lld percent" = "%lld percent";
 "%lld pinned upgrades not included (%@)" = "%lld pinned upgrades not included (%@)";
 "%lld ready-made programs" = "%lld ready-made programs";
 "%lld results for “%@”" = "%lld results for “%@”";
@@ -313,6 +322,7 @@
 "Chromium version: reading…" = "Chromium version: reading…";
 "Chromium version: unknown" = "Chromium version: unknown";
 "Clean Up" = "Clean Up";
+"Clean Up is off. Tankard can't confirm that Homebrew's autoremove stays off, so Clean Up could also uninstall formulae this preview doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "Clean Up is off. Tankard can't confirm that Homebrew's autoremove stays off, so Clean Up could also uninstall formulae this preview doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path.";
 "Clean Up…" = "Clean Up…";
 "Clean up" = "Clean up";
 "Clean up Homebrew" = "Clean up Homebrew";
@@ -404,6 +414,7 @@
 "Download" = "Download";
 "Download cache" = "Download cache";
 "Downloaded from the internet" = "Downloaded from the internet";
+"Downloading %@" = "Downloading %@";
 "Downloading %@…" = "Downloading %@…";
 "Downloading %lld of %lld" = "Downloading %lld of %lld";
 "Downloads" = "Downloads";
@@ -434,6 +445,7 @@
 "Every installed version, one brew uninstall each" = "Every installed version, one brew uninstall each";
 "Every week" = "Every week";
 "Everything in this Brewfile is installed" = "Everything in this Brewfile is installed";
+"Everything in this plan was upgraded or removed meanwhile. Nothing is left to upgrade." = "Everything in this plan was upgraded or removed meanwhile. Nothing is left to upgrade.";
 "Everything is up to date" = "Everything is up to date";
 "Everything works? Then you can ignore these. They are mostly for people who build software or report problems to Homebrew." = "Everything works? Then you can ignore these. They are mostly for people who build software or report problems to Homebrew.";
 "Exit" = "Exit";
@@ -479,6 +491,7 @@
 "Full log saved to %@" = "Full log saved to %@";
 "Full scan" = "Full scan";
 "GB" = "GB";
+"GB/s" = "GB/s";
 "General" = "General";
 "GitHub answered HTTP %lld." = "GitHub answered HTTP %lld.";
 "GitHub lists no release of Tankard." = "GitHub lists no release of Tankard.";
@@ -503,6 +516,7 @@
 "Homebrew can't read this package" = "Homebrew can't read this package";
 "Homebrew can't read this package any more, so it won't upgrade it." = "Homebrew can't read this package any more, so it won't upgrade it.";
 "Homebrew can't read this package any more, so it won't upgrade it. brew says: %@" = "Homebrew can't read this package any more, so it won't upgrade it. brew says: %@";
+"Homebrew changed packages after this list was read. Refresh it before continuing." = "Homebrew changed packages after this list was read. Refresh it before continuing.";
 "Homebrew couldn't reach the network" = "Homebrew couldn't reach the network";
 "Homebrew couldn't write to its folders" = "Homebrew couldn't write to its folders";
 "Homebrew doesn't list Tankard %@ yet: the tap can take a little while after a release. Try again later, or download it." = "Homebrew doesn't list Tankard %@ yet: the tap can take a little while after a release. Try again later, or download it.";
@@ -514,6 +528,7 @@
 "Homebrew installed this copy, so Homebrew upgrades it, through the queue. Tankard keeps running while brew replaces the app, then offers to relaunch." = "Homebrew installed this copy, so Homebrew upgrades it, through the queue. Tankard keeps running while brew replaces the app, then offers to relaunch.";
 "Homebrew installs from this catalog without adding it. Nothing to do." = "Homebrew installs from this catalog without adding it. Nothing to do.";
 "Homebrew installs the cask's newer version in place of this app, and manages it from then on. Your settings and data in ~/Library are not touched." = "Homebrew installs the cask's newer version in place of this app, and manages it from then on. Your settings and data in ~/Library are not touched.";
+"Homebrew is busy with an automatic update. This can run once it finishes." = "Homebrew is busy with an automatic update. This can run once it finishes.";
 "Homebrew is busy; try again in a moment." = "Homebrew is busy; try again in a moment.";
 "Homebrew is changing %@ now. If you stop, Homebrew undoes the unfinished step and %@ stays as it was. If anything is left half done, running it again usually fixes it." = "Homebrew is changing %@ now. If you stop, Homebrew undoes the unfinished step and %@ stays as it was. If anything is left half done, running it again usually fixes it.";
 "Homebrew is still upgrading %@ (%lld of %lld)." = "Homebrew is still upgrading %@ (%lld of %lld).";
@@ -542,6 +557,7 @@
 "Homebrew's anonymous install analytics (formulae.brew.sh), to %@" = "Homebrew's anonymous install analytics (formulae.brew.sh), to %@";
 "Homebrew's check-up found %lld things to look at" = "Homebrew's check-up found %lld things to look at";
 "Homebrew's check-up has %lld notes" = "Homebrew's check-up has %lld notes";
+"Homebrew's list changed while this was open. The plan now shows what is still outdated." = "Homebrew's list changed while this was open. The plan now shows what is still outdated.";
 "Homebrew's official uninstaller" = "Homebrew's official uninstaller";
 "Homebrew's own check-up. Looking changes nothing." = "Homebrew's own check-up. Looking changes nothing.";
 "Homebrew's own files have local changes" = "Homebrew's own files have local changes";
@@ -559,9 +575,12 @@
 "Install" = "Install";
 "Install %@" = "Install %@";
 "Install %@ (compiles)…" = "Install %@ (compiles)…";
+"Install %@ (may compile)…" = "Install %@ (may compile)…";
 "Install %@ from source?" = "Install %@ from source?";
+"Install %@? It may compile." = "Install %@? It may compile.";
 "Install (checking…)" = "Install (checking…)";
 "Install (compiles)" = "Install (compiles)";
+"Install (may compile)" = "Install (may compile)";
 "Install Intelbrew (recommended for Intel Macs)" = "Install Intelbrew (recommended for Intel Macs)";
 "Install again from Discover or the package's details." = "Install again from Discover or the package's details.";
 "Install command" = "Install command";
@@ -607,6 +626,7 @@
 "Its dependencies stay installed (brew autoremove removes unused ones)" = "Its dependencies stay installed (brew autoremove removes unused ones)";
 "Its tap has no bottle for this Mac, so reinstalling or upgrading builds it from source." = "Its tap has no bottle for this Mac, so reinstalling or upgrading builds it from source.";
 "KB" = "KB";
+"KB/s" = "KB/s";
 "Keep Old Versions" = "Keep Old Versions";
 "Keep Open" = "Keep Open";
 "Keep Running" = "Keep Running";
@@ -642,6 +662,7 @@
 "Look at the last upgrade's results first: click its button at the bottom right of this window." = "Look at the last upgrade's results first: click its button at the bottom right of this window.";
 "Low" = "Low";
 "MB" = "MB";
+"MB/s" = "MB/s";
 "Made by d4rkwyng" = "Made by d4rkwyng";
 "Marked from the cask's pkg artifact. Other casks may still ask for a password." = "Marked from the cask's pkg artifact. Other casks may still ask for a password.";
 "Matched by app ID" = "Matched by app ID";
@@ -674,6 +695,7 @@
 "No Homebrew cask installs these apps." = "No Homebrew cask installs these apps.";
 "No Homebrew status to work from" = "No Homebrew status to work from";
 "No Intelbrew bottle yet." = "No Intelbrew bottle yet.";
+"No Upgrades Selected" = "No Upgrades Selected";
 "No apps to adopt: everything in Applications is from Homebrew, the App Store or Apple." = "No apps to adopt: everything in Applications is from Homebrew, the App Store or Apple.";
 "No automatic runs yet." = "No automatic runs yet.";
 "No bottle" = "No bottle";
@@ -972,11 +994,13 @@
 "Select %@" = "Select %@";
 "Select a package" = "Select a package";
 "Select a service" = "Select a service";
+"Selected but not shown in the list: %@" = "Selected but not shown in the list: %@";
 "Self-updating apps are included only when \"Include self-updating apps\" is on, or when you chose \"Homebrew updates it\" for that app; never when you chose \"App updates itself\"." = "Self-updating apps are included only when \"Include self-updating apps\" is on, or when you chose \"Homebrew updates it\" for that app; never when you chose \"App updates itself\".";
 "Self-updating apps not checked: %@" = "Self-updating apps not checked: %@";
 "Sends your installed formula names and versions to OSV.dev (via brew vulns)." = "Sends your installed formula names and versions to OSV.dev (via brew vulns).";
 "Service" = "Service";
 "Services" = "Services";
+"Services needs Homebrew's status first" = "Services needs Homebrew's status first";
 "Set by Intelbrew mode." = "Set by Intelbrew mode.";
 "Set by Tankard for checks and upgrades: Tankard decides when brew update runs." = "Set by Tankard for checks and upgrades: Tankard decides when brew update runs.";
 "Set by Tankard: it reads brew's output." = "Set by Tankard: it reads brew's output.";
@@ -1033,6 +1057,7 @@
 "So the next upgrade or auto-update doesn't upgrade them again. Unpin later to get updates." = "So the next upgrade or auto-update doesn't upgrade them again. Unpin later to get updates.";
 "Some Homebrew folders aren't writable" = "Some Homebrew folders aren't writable";
 "Some installed tools put commands in sbin; your shell won't find them by name until it's in PATH." = "Some installed tools put commands in sbin; your shell won't find them by name until it's in PATH.";
+"Some installs and upgrades may still ask for your administrator password. Tankard never stores it, and this screen can't grant it ahead of time." = "Some installs and upgrades may still ask for your administrator password. Tankard never stores it, and this screen can't grant it ahead of time.";
 "Some packages are deprecated or disabled" = "Some packages are deprecated or disabled";
 "Some packages are installed but not linked" = "Some packages are installed but not linked";
 "Some packages are missing dependencies" = "Some packages are missing dependencies";
@@ -1080,6 +1105,8 @@
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard can't ask for it here. Details says what to do instead.";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app.";
 "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it." = "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it.";
+"Tankard couldn't check whether %@ has a bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard couldn't check whether %@ has a bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs.";
+"Tankard couldn't check whether %@ has an Intelbrew bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard couldn't check whether %@ has an Intelbrew bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs.";
 "Tankard couldn't load Homebrew's list of packages. Try again in a moment." = "Tankard couldn't load Homebrew's list of packages. Try again in a moment.";
 "Tankard couldn't make a reliable safety copy of %@, so it didn't replace it." = "Tankard couldn't make a reliable safety copy of %@, so it didn't replace it.";
 "Tankard couldn't make a safety copy of %@, so it didn't replace it: %@" = "Tankard couldn't make a safety copy of %@, so it didn't replace it: %@";
@@ -1254,6 +1281,7 @@
 "Upgrade %@…" = "Upgrade %@…";
 "Upgrade %lld" = "Upgrade %lld";
 "Upgrade %lld (skip %lld)" = "Upgrade %lld (skip %lld)";
+"Upgrade %lld Selected" = "Upgrade %lld Selected";
 "Upgrade %lld packages?" = "Upgrade %lld packages?";
 "Upgrade %lld without building from source" = "Upgrade %lld without building from source";
 "Upgrade All" = "Upgrade All";
@@ -1263,12 +1291,15 @@
 "Upgrade Plan" = "Upgrade Plan";
 "Upgrade Tankard now. Automatic updates never upgrade Tankard itself." = "Upgrade Tankard now. Automatic updates never upgrade Tankard itself.";
 "Upgrade again the usual way: compile warnings, pins and skipped versions still apply" = "Upgrade again the usual way: compile warnings, pins and skipped versions still apply";
+"Upgrade all %lld packages" = "Upgrade all %lld packages";
 "Upgrade available: %@" = "Upgrade available: %@";
 "Upgrade builds from source" = "Upgrade builds from source";
 "Upgrade command" = "Upgrade command";
 "Upgrade everything except what would build from source: %@. Shows the plan first." = "Upgrade everything except what would build from source: %@. Shows the plan first.";
 "Upgrade finished" = "Upgrade finished";
 "Upgrade finished with problems" = "Upgrade finished with problems";
+"Upgrade only the %lld selected packages that have a newer version" = "Upgrade only the %lld selected packages that have a newer version";
+"Upgrade only what is selected, including rows the list does not show: %@" = "Upgrade only what is selected, including rows the list does not show: %@";
 "Upgrade packages automatically" = "Upgrade packages automatically";
 "Upgrade ready: %@ → %@" = "Upgrade ready: %@ → %@";
 "Upgrade the %lld packages that have a newer version, one at a time" = "Upgrade the %lld packages that have a newer version, one at a time";
@@ -1303,6 +1334,7 @@
 "Waiting for approval in System Settings → General → Login Items." = "Waiting for approval in System Settings → General → Login Items.";
 "Waiting for brew update to finish…" = "Waiting for brew update to finish…";
 "Waiting for brew…" = "Waiting for brew…";
+"Waiting for data…" = "Waiting for data…";
 "Waiting for your password in the Tankard dialog. Don't see it? Cancel it and run this in Terminal:" = "Waiting for your password in the Tankard dialog. Don't see it? Cancel it and run this in Terminal:";
 "Welcome to Tankard" = "Welcome to Tankard";
 "What %@ needs, and what those need in turn" = "What %@ needs, and what those need in turn";
@@ -1331,7 +1363,16 @@
 "Your Homebrew settings use a different password program, so Tankard can't ask for your password here. Run this step in Terminal:" = "Your Homebrew settings use a different password program, so Tankard can't ask for your password here. Run this step in Terminal:";
 "Your PATH finds other tools before Homebrew's" = "Your PATH finds other tools before Homebrew's";
 "Your settings and data in ~/Library are not touched." = "Your settings and data in ~/Library are not touched.";
+"a few seconds left" = "a few seconds left";
 "a symlink to %@: that file is backed up and edited" = "a symlink to %@: that file is backed up and edited";
+"about %lld hours and %@ left" = "about %lld hours and %@ left";
+"about %lld hours left" = "about %lld hours left";
+"about %lld hr %lld min left" = "about %lld hr %lld min left";
+"about %lld hr left" = "about %lld hr left";
+"about %lld min left" = "about %lld min left";
+"about %lld minutes left" = "about %lld minutes left";
+"about %lld sec left" = "about %lld sec left";
+"about %lld seconds left" = "about %lld seconds left";
 "adopted" = "adopted";
 "and %lld more" = "and %lld more";
 "and %lld more…" = "and %lld more…";
