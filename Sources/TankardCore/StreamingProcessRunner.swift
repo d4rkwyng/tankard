@@ -16,12 +16,18 @@ public protocol StreamingCommandRunning: Sendable {
 
 /// posix_spawn streaming runner. Same rules as `ProcessRunner`: no shell,
 /// no inherited environment, the child leads its own session, stdin is
-/// /dev/null. 0.8.3: cancellation sends SIGINT to the group (what brew
-/// treats as Ctrl-C: it finishes the step it can't leave half done, under
-/// `Utils::Interrupts.ignore`, rolls back and exits 130), then SIGTERM after
-/// `interruptGrace` seconds if anything is still running, then SIGKILL after
-/// `killGrace` more. Before 0.8.3 it was SIGTERM, then SIGKILL after 2 s,
-/// which can cut brew's own rollback short (Ruby doesn't defer SIGTERM).
+/// /dev/null. 0.8.3: cancellation sends SIGINT to the group, then SIGTERM
+/// after `interruptGrace` seconds if anything is still running, then
+/// SIGKILL after `killGrace` more. Before 0.8.3 it was SIGTERM, then SIGKILL
+/// after 2 s, which can cut brew's own rollback short.
+///
+/// 0.9.7: that is now only for commands that install nothing. For brew's
+/// install, upgrade and reinstall (`StopPolicy.safePoints`) a cancel sends
+/// SIGINT only at a safe point (the password dialog, a download); anywhere
+/// else it holds, lets brew finish the package, and waits for brew's whole
+/// process group before it returns (StopSafety.swift). brew rolls back only
+/// what it can on SIGINT: a cask upgrade's rollback is in `rescue => e`,
+/// which an Interrupt skips, and a pkg's root installer survives brew.
 ///
 /// Output goes through one pipe (stdout and stderr both dup'd onto it), so
 /// brew's interleaving of `==>` lines and errors is kept. A pty would make
@@ -41,14 +47,27 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
     /// the child has exited. The app issues the password helper's ticket
     /// here (AskpassTicket) for a step that may need sudo.
     public var onSpawn: (@Sendable (pid_t, [String: String]) -> (@Sendable () -> Void)?)?
+    /// 0.9.7: the process table (sysctl, so root-owned children are seen).
+    /// Injected so tests can model sudo's root children.
+    public var processTable: ProcessTable
+    /// 0.9.7: how often a held stop looks again (seconds).
+    public var pollInterval: Double
+    /// 0.9.7: seconds after the stop before "still running" is reported
+    /// (once; nothing is killed, the watch goes on).
+    public var softLimit: Double
 
     public init(killGrace: Double = 15, interruptGrace: Double? = nil,
                 sendSignal: @escaping @Sendable (pid_t, Int32) -> Void = { _ = kill($0, $1) },
-                onSpawn: (@Sendable (pid_t, [String: String]) -> (@Sendable () -> Void)?)? = nil) {
+                onSpawn: (@Sendable (pid_t, [String: String]) -> (@Sendable () -> Void)?)? = nil,
+                processTable: ProcessTable = SystemProcessTable(),
+                pollInterval: Double = 0.25, softLimit: Double = 600) {
         self.killGrace = killGrace
         self.interruptGrace = interruptGrace ?? killGrace
         self.sendSignal = sendSignal
         self.onSpawn = onSpawn
+        self.processTable = processTable
+        self.pollInterval = pollInterval
+        self.softLimit = softLimit
     }
 
     /// The child's pid; whether the task was cancelled; whether the child
@@ -58,6 +77,29 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
         var pid: pid_t?
         var cancelled = false
         var exited = false
+        /// 0.9.7: what brew's output says it is doing.
+        var phase = PhaseDetector()
+        /// 0.9.7: a signal was sent to the child's group.
+        var signalled = false
+        /// 0.9.7: when the stop was asked for.
+        var stopAt: Date?
+        /// 0.9.7: every process seen below the child since the stop.
+        var seen: [pid_t: ProcInfo] = [:]
+    }
+
+    /// The settings one stop works with.
+    struct StopSettings: Sendable {
+        var policy: StopPolicy
+        var context: StopContext?
+        var interruptGrace: Double
+        var killGrace: Double
+        var poll: Double
+        var softLimit: Double
+        var table: ProcessTable
+        var send: @Sendable (pid_t, Int32) -> Void
+        let stillRunningReported = OSAllocatedUnfairLock(initialState: false)
+
+        func report(_ p: StopProgress) { context?.report(p) }
     }
 
     public func stream(_ executable: String, _ arguments: [String], environment: [String: String],
@@ -67,26 +109,46 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
         // posix_spawn has returned (Stop Now right after the step started)
         // used to find no pid and do nothing, and the child ran to the end.
         let state = OSAllocatedUnfairLock<RunState>(initialState: RunState())
-        let grace = killGrace
-        let interruptGrace = interruptGrace
-        let send = sendSignal
+        let context = StopContext.current
+        let settings = StopSettings(policy: context?.policy ?? StopPolicy.of(executable: executable, arguments: arguments),
+                                    context: context, interruptGrace: interruptGrace, killGrace: killGrace,
+                                    poll: pollInterval, softLimit: softLimit, table: processTable, send: sendSignal)
         let onSpawn = onSpawn
         let afterExit = OSAllocatedUnfairLock<(@Sendable () -> Void)?>(initialState: nil)
+        let watchPhase = settings.policy == .safePoints
         let code: Int32 = try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
                 DispatchQueue.global(qos: .userInitiated).async {
                     do {
-                        let c = try Self.spawnAndStream(executable, arguments, environment, output: output, started: { pid in
+                        let c = try Self.spawnAndStream(executable, arguments, environment, output: { data in
+                            if watchPhase { state.withLock { $0.phase.feed(data) } }
+                            output(data)
+                        }, started: { pid in
                             if let cleanup = onSpawn?(pid, environment) { afterExit.withLock { $0 = cleanup } }
                             let stopNow = state.withLock { s -> Bool in
                                 s.pid = pid
                                 return s.cancelled
                             }
-                            if stopNow { Self.stop(pid, state: state, interruptGrace: interruptGrace, killGrace: grace, send: send) }
+                            // Cancelled before brew even started: nothing
+                            // can have changed yet, so this is a safe point.
+                            if stopNow { Self.beginStop(pid, state: state, settings: settings, beforeStart: true) }
                         }, exited: {
                             state.withLock { $0.exited = true }
                             afterExit.withLock { c -> (@Sendable () -> Void)? in defer { c = nil }; return c }?()
                         })
+                        // 0.9.7: after a held or safe-point stop, wait for
+                        // brew's whole group (a root installer outlives
+                        // brew, S0-e) before the queue may start anything.
+                        let (stopped, signalled, stopAt) = state.withLock { ($0.cancelled, $0.signalled, $0.stopAt) }
+                        if stopped, settings.policy == .safePoints, let pid = state.withLock({ $0.pid }) {
+                            let snapshot = Array(state.withLock { $0.seen.values })
+                            let wait = GroupWait(pgid: pid, snapshot: snapshot, table: settings.table,
+                                                 poll: settings.poll, softLimit: settings.softLimit)
+                            let elapsed = stopAt.map { Date().timeIntervalSince($0) } ?? 0
+                            wait.run(elapsed: elapsed, stillRunningReported: settings.stillRunningReported,
+                                     report: { settings.report($0) })
+                            settings.report(.ended(exitCode: c, signalled: signalled || state.withLock { $0.signalled }))
+                        }
                         continuation.resume(returning: c)
                     } catch {
                         continuation.resume(throwing: error)
@@ -98,14 +160,109 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
                 s.cancelled = true
                 return s.pid
             }
-            if let pid { Self.stop(pid, state: state, interruptGrace: interruptGrace, killGrace: grace, send: send) }
+            if let pid { Self.beginStop(pid, state: state, settings: settings, beforeStart: false) }
         }
         if Task.isCancelled { throw ProcessRunnerError.cancelled }
         return code
     }
 
+    /// Starts the stop the policy calls for. Called once per run.
+    static func beginStop(_ pid: pid_t, state: OSAllocatedUnfairLock<RunState>, settings: StopSettings, beforeStart: Bool) {
+        state.withLock { if $0.stopAt == nil { $0.stopAt = Date() } }
+        switch settings.policy {
+        case .interruptAtOnce:
+            stop(pid, state: state, interruptGrace: settings.interruptGrace, killGrace: settings.killGrace,
+                 table: settings.table, send: settings.send)
+        case .safePoints:
+            DispatchQueue.global(qos: .userInitiated).async {
+                watchSafeStop(pid, state: state, settings: settings, beforeStart: beforeStart)
+            }
+        }
+    }
+
+    /// 0.9.7: the safe-point stop (StopSafety.swift). Every `poll` seconds,
+    /// while brew runs: interrupt it if this is a safe point, else hold and
+    /// send nothing. A hold because brew is changing a package (a root
+    /// worker, or its output) stays a hold for the rest of this brew. After
+    /// a safe-point SIGINT, SIGTERM and SIGKILL follow after the graces only
+    /// while the rule still says safe; never while brew installs.
+    static func watchSafeStop(_ pid: pid_t, state: OSAllocatedUnfairLock<RunState>, settings: StopSettings,
+                              beforeStart: Bool, sleep: (Double) -> Void = { usleep(useconds_t(max(0, $0) * 1_000_000)) }) {
+        let started = Date()
+        var sticky = false
+        var reportedHold: HoldReason?
+        var interruptedAt: Date?
+        var escalation = 0
+        var groups: [OutsideGroup] = []
+        while true {
+            let tree = settings.table.tree(below: pid)
+            let downloadSeen = settings.context?.downloadSeen() ?? false
+            enum Step { case done, held(HoldReason), interrupted(StopSafePoint), waiting }
+            let step: Step = state.withLockUnchecked { s in
+                guard !s.exited else { return .done }
+                for p in tree { s.seen[p.pid] = p }
+                let decision: StopDecision = beforeStart && interruptedAt == nil && tree.isEmpty
+                    ? .interrupt(.download)
+                    : StopSafety.decide(tree: tree, phase: s.phase.phase, downloadSeen: downloadSeen)
+                if let at = interruptedAt {
+                    // Escalate only while it is still safe.
+                    guard case .interrupt = decision, !sticky else {
+                        escalation = 3
+                        return .waiting
+                    }
+                    let since = Date().timeIntervalSince(at)
+                    if escalation == 1, since >= settings.interruptGrace {
+                        let live = groups.filter { $0.isStillThere(settings.table) }
+                        settings.send(-pid, SIGTERM)
+                        for g in live { settings.send(-g.pgid, SIGTERM) }
+                        escalation = 2
+                    } else if escalation == 2, since >= settings.interruptGrace + settings.killGrace {
+                        settings.send(-pid, SIGKILL)
+                        for g in groups where g.isStillThere(settings.table) { settings.send(-g.pgid, SIGKILL) }
+                        escalation = 3
+                    }
+                    return .waiting
+                }
+                switch decision {
+                case .interrupt(let point) where !sticky:
+                    groups = outsideGroups(pid, tree: tree, table: settings.table)
+                    settings.send(-pid, SIGINT)
+                    for g in groups { settings.send(-g.pgid, SIGINT) }
+                    s.signalled = true
+                    return .interrupted(point)
+                case .interrupt:
+                    return .held(reportedHold ?? .installing)
+                case .hold(let reason):
+                    if reason != .unknownPhase { sticky = true }
+                    return .held(reason)
+                }
+            }
+            switch step {
+            case .done:
+                return
+            case .interrupted(let point):
+                interruptedAt = Date()
+                escalation = 1
+                settings.report(.interrupted(point))
+            case .held(let reason):
+                if reportedHold == nil {
+                    reportedHold = reason
+                    settings.report(.holding(reason))
+                }
+            case .waiting:
+                break
+            }
+            if Date().timeIntervalSince(started) >= settings.softLimit,
+               settings.stillRunningReported.withLock({ r in defer { r = true }; return !r }) {
+                settings.report(.stillRunning)
+            }
+            sleep(settings.poll)
+        }
+    }
+
     /// SIGINT to the group; SIGTERM after `interruptGrace` s if anything is
-    /// still running; SIGKILL after `killGrace` more.
+    /// still running; SIGKILL after `killGrace` more. 0.9.7: only for
+    /// commands that install nothing (`StopPolicy.interruptAtOnce`).
     ///
     /// 0.8.6 (walkthrough L6): and to the process groups of descendants that
     /// left the group. brew's sandboxed build runs in a session of its own
@@ -121,12 +278,13 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
     /// reused); an outside group is signalled only while its recorded member
     /// is still the same process, in that group.
     static func stop(_ pid: pid_t, state: OSAllocatedUnfairLock<RunState>,
-                     interruptGrace: Double, killGrace: Double,
+                     interruptGrace: Double, killGrace: Double, table: ProcessTable = SystemProcessTable(),
                      send: @escaping @Sendable (pid_t, Int32) -> Void) {
         let groups: [OutsideGroup]? = state.withLock { s in
             guard !s.exited else { return nil }
-            let groups = outsideGroups(pid)
+            let groups = outsideGroups(pid, tree: table.tree(below: pid), table: table)
             send(-pid, SIGINT)
+            s.signalled = true
             for g in groups { send(-g.pgid, SIGINT) }
             return groups
         }
@@ -134,8 +292,10 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
         DispatchQueue.global().asyncAfter(deadline: .now() + interruptGrace) {
             let going: Bool = state.withLock { s in
                 guard !s.exited else { return false }
-                let live = groups.filter { $0.isStillThere() }
-                guard kill(-pid, 0) == 0 || !live.isEmpty else { return false }
+                let live = groups.filter { $0.isStillThere(table) }
+                // 0.9.7: `kill(-pid, 0) == 0` read a group of root members
+                // (EPERM) as gone; GroupLiveness reads EPERM as alive.
+                guard table.group(pid) == .alive || !live.isEmpty else { return false }
                 send(-pid, SIGTERM)
                 for g in live { send(-g.pgid, SIGTERM) }
                 return true
@@ -145,7 +305,7 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
                 state.withLock { s in
                     guard !s.exited else { return }
                     send(-pid, SIGKILL)
-                    for g in groups where g.isStillThere() { send(-g.pgid, SIGKILL) }
+                    for g in groups where g.isStillThere(table) { send(-g.pgid, SIGKILL) }
                 }
             }
         }
@@ -160,56 +320,32 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
 
         /// The member is the same process (same start time) and still in
         /// the group: the group still exists, so its id has not been reused.
-        func isStillThere() -> Bool {
-            ProcessStart.of(member) == memberStart && getpgid(member) == pgid
+        /// 0.9.7: read with sysctl (`ProcessTable.info`). The libproc read
+        /// before it (`proc_pidinfo`) failed with EPERM for a root member,
+        /// so a root group always looked gone.
+        func isStillThere(_ table: ProcessTable = SystemProcessTable()) -> Bool {
+            guard let now = table.info(member) else { return false }
+            return now.start == memberStart && now.pgid == pgid
         }
     }
 
-    /// A process's start time (libproc `PROC_PIDTBSDINFO`), which tells a
-    /// process from a later one given the same pid.
-    struct ProcessStart: Sendable, Equatable {
-        var sec: UInt64
-        var usec: UInt64
-
-        static func of(_ pid: pid_t) -> ProcessStart? {
-            var info = proc_bsdinfo()
-            let size = Int32(MemoryLayout<proc_bsdinfo>.size)
-            guard proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, size) == size else { return nil }
-            return ProcessStart(sec: info.pbi_start_tvsec, usec: info.pbi_start_tvusec)
-        }
-    }
-
-    /// The process groups of `pid`'s descendants other than its own, each
-    /// with a member (the leader, when it is one of the descendants).
-    static func outsideGroups(_ pid: pid_t) -> [OutsideGroup] {
-        var members: [pid_t: pid_t] = [:]
+    /// The process groups of the descendants in `tree` other than the
+    /// child's own, each with a member (the leader, when it is one of the
+    /// descendants). 0.9.7: from sysctl info, so root members count (they
+    /// were dropped when their start time couldn't be read).
+    static func outsideGroups(_ pid: pid_t, tree: [ProcInfo], table: ProcessTable = SystemProcessTable()) -> [OutsideGroup] {
+        var members: [pid_t: ProcInfo] = [:]
         var order: [pid_t] = []
-        for d in descendants(of: pid) {
-            let g = getpgid(d)
+        for d in tree {
+            let g = d.pgid
             guard g > 1, g != pid else { continue }
             if members[g] == nil { order.append(g) }
-            if members[g] == nil || d == g { members[g] = d }
+            if members[g] == nil || d.pid == g { members[g] = d }
         }
         return order.compactMap { g in
-            guard let m = members[g], let start = ProcessStart.of(m) else { return nil }
-            return OutsideGroup(pgid: g, member: m, memberStart: start)
+            guard let m = members[g] else { return nil }
+            return OutsideGroup(pgid: g, member: m.pid, memberStart: m.start)
         }
-    }
-
-    /// Every descendant of `pid` (libproc, breadth first, at most 4096).
-    static func descendants(of pid: pid_t) -> [pid_t] {
-        var out: [pid_t] = []
-        var queue = [pid]
-        while let p = queue.first, out.count < 4096 {
-            queue.removeFirst()
-            var buffer = [pid_t](repeating: 0, count: 256)
-            let n = buffer.withUnsafeMutableBytes { proc_listchildpids(p, $0.baseAddress, Int32($0.count)) }
-            guard n > 0 else { continue }
-            let kids = buffer.prefix(Int(n)).filter { $0 > 0 }
-            out += kids
-            queue += kids
-        }
-        return out
     }
 
     static func spawnAndStream(_ executable: String, _ arguments: [String], _ environment: [String: String],

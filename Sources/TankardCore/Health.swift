@@ -131,6 +131,13 @@ public enum BrewFailureKind: String, Sendable, Equatable, CaseIterable {
     /// the other run's unpacked bottle was in brew's way). Retry works
     /// once it has finished.
     case concurrentInstall
+    /// 0.9.7: the macOS installer (a cask's `.pkg`, run by brew with sudo)
+    /// failed: `Failure while executing; `/usr/bin/sudo … /usr/sbin/installer
+    /// -pkg …` exited with N` (scratch S0-b). brew's rollback doesn't put
+    /// the old receipt back, and the installer may already have copied the
+    /// new files (S0-c3: brew listed the old version, the receipt was gone,
+    /// the payload was new).
+    case installerFailed
 
     public var title: String {
         switch self {
@@ -144,6 +151,7 @@ public enum BrewFailureKind: String, Sendable, Equatable, CaseIterable {
         case .buildFailed: return String(localized: "The build from source failed")
         case .untrustedTap: return String(localized: "This tap isn't trusted yet")
         case .concurrentInstall: return String(localized: "Another Homebrew run was installing it")
+        case .installerFailed: return String(localized: "The macOS installer failed")
         }
     }
 
@@ -169,6 +177,8 @@ public enum BrewFailureKind: String, Sendable, Equatable, CaseIterable {
             return String(localized: "Homebrew loads formulae and casks from a third-party tap only once you trust the tap (brew trust). Trust it if you trust its author, then try again.")
         case .concurrentInstall:
             return String(localized: "Another Homebrew run (in Terminal, or another app) was probably installing the same package at the same moment. Retry once it has finished.")
+        case .installerFailed:
+            return String(localized: "The macOS installer stopped with an error after it had started, and Homebrew's rollback doesn't restore the installer's record. The package may be left partly installed even though Homebrew still lists the old version. Run it again to finish it; the log below has the installer's message.")
         }
     }
 }
@@ -187,6 +197,9 @@ public enum BrewFailure {
         if text.contains("bottle destination already exists") { return .concurrentInstall }
         // 0.8.7: before the build check (brew's error can come from a child process).
         if text.contains("from untrusted tap") || text.contains("untrustedtaperror") { return .untrustedTap }
+        // 0.9.7: brew's own line for a failed pkg install (S0-b), before
+        // the checks below (the installer's message can say anything).
+        if isInstallerFailure(text) { return .installerFailed }
         if isAppManagementBlock(lines.map { $0 }) { return .appManagement }
         if text.contains("sha-256 mismatch") || text.contains("sha256 mismatch") || text.contains("checksum mismatch") {
             return .checksum
@@ -213,6 +226,15 @@ public enum BrewFailure {
             return .permissions
         }
         return nil
+    }
+
+    /// 0.9.7: "Failure while executing; `/usr/bin/sudo … /usr/sbin/installer
+    /// -pkg …` exited with 1." (lower-cased text).
+    static func isInstallerFailure(_ text: String) -> Bool {
+        for line in text.split(separator: "\n") where line.contains("failure while executing") {
+            if line.contains("/usr/sbin/installer"), line.contains("-pkg"), line.contains("exited with") { return true }
+        }
+        return false
     }
 
     /// 0.8.1: brew's output shows macOS's App Management permission
