@@ -86,6 +86,10 @@ func runningTeamID(_ pid: pid_t) -> String? {
     return teamID(staticCode)
 }
 
+/// 0.9.7 (review round 2): the one decision about how the dialog ends.
+/// First writer wins; every path that ends the modal goes through it.
+var endDecision = AskpassDecision()
+
 /// 0.9.7: state transitions only, in the app's bundle id, category "askpass".
 /// Never the password, the field's contents or the prompt text.
 let askpassLog = Logger(subsystem: "net.mindtricks.tankard", category: "askpass")
@@ -207,10 +211,12 @@ field.widthAnchor.constraint(equalToConstant: width).isActive = true
     var disclosure: NSButton?
     var command: NSTextField?
     @objc func ok(_ sender: Any?) {
+        guard endDecision.decideOK() else { return }
         askpassLog.info("OK pressed")
         NSApplication.shared.stopModal(withCode: .OK)
     }
     @objc func cancel(_ sender: Any?) {
+        guard endDecision.decideCancel() else { return }
         askpassLog.info("Cancel pressed")
         NSApplication.shared.stopModal(withCode: .cancel)
     }
@@ -324,9 +330,11 @@ let deadline = Date().addingTimeInterval(Askpass.timeout)
 let watchdog = Timer(timeInterval: 1, repeats: true) { _ in
     MainActor.assumeIsolated {
         if getppid() != ppid {
+            guard endDecision.decideCancel() else { return }
             askpassLog.info("parent gone, cancelling")
             NSApplication.shared.abortModal()
         } else if Date() > deadline {
+            guard endDecision.decideCancel() else { return }
             askpassLog.info("timeout, cancelling")
             NSApplication.shared.abortModal()
         }
@@ -393,6 +401,7 @@ if snapshotPath == nil, let matchedTicket, let ticketDir {
     let watch = Timer(timeInterval: 0.25, repeats: true) { _ in
         guard AskpassTicket.isCancelled(matchedTicket, in: ticketDir) else { return }
         MainActor.assumeIsolated {
+            guard endDecision.decideCancel() else { return }
             askpassLog.info("cancelled by Tankard (Stop Now)")
             NSApplication.shared.abortModal()
         }
@@ -405,10 +414,8 @@ if snapshotPath == nil, let matchedTicket, let ticketDir {
 // cancelled-ticket path below), and record why. A password dialog left open
 // across a lock holds Secure Event Input; the panel is ordered out after the
 // modal ends, and the secure field goes with it.
-var cancelReason: AskpassTicket.CancelReason?
 @MainActor func cancelForLock(_ why: String) {
-    guard snapshotPath == nil, cancelReason == nil else { return }
-    cancelReason = .screenLocked
+    guard snapshotPath == nil, endDecision.decideCancel(.screenLocked) else { return }
     askpassLog.info("lock-cancel: \(why, privacy: .public), reason screenLocked")
     NSApplication.shared.abortModal()
 }
@@ -439,10 +446,13 @@ for o in lockObservers {
 panel.makeFirstResponder(nil)
 panel.orderOut(nil)
 // 0.8.8: Cancel (or the timeout) is final for the step: mark its ticket.
-if snapshotPath == nil, response != .OK, let matchedTicket, let ticketDir {
-    AskpassTicket.markCancelled(matchedTicket, in: ticketDir, reason: cancelReason)
+// 0.9.7 (round 2): the outcome is the decision, not the modal response: an
+// OK that a lock observer's abortModal overtook still counts as OK, and a
+// cancel is never turned into a send.
+if snapshotPath == nil, !endDecision.sendsPassword, let matchedTicket, let ticketDir {
+    AskpassTicket.markCancelled(matchedTicket, in: ticketDir, reason: endDecision.cancelReason)
 }
-guard snapshotPath == nil, response == .OK else { exit(1) }
+guard snapshotPath == nil, endDecision.sendsPassword else { exit(1) }
 let ok = sendPassword(field.stringValue)
 field.stringValue = ""
 exit(ok ? 0 : 1)

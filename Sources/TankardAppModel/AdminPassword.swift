@@ -303,11 +303,14 @@ public struct AskpassFocus: Sendable {
     /// so far (`AskpassCancels`); a step compares it before and after.
     public var cancelCount: @Sendable () -> Int
     /// 0.9.7: why the latest cancel happened (nil: a plain Cancel).
-    public var cancelReason: @Sendable () -> AskpassTicket.CancelReason?
+    /// 0.9.7 (round 2): the reason of a cancel recorded after the cancel
+    /// count was `since` (a step passes its own start count); nil when
+    /// none was recorded since, so an older step's reason never leaks.
+    public var cancelReason: @Sendable (_ since: Int) -> AskpassTicket.CancelReason?
 
     public init(find: @escaping @Sendable () -> pid_t?, yield: @escaping @MainActor @Sendable (pid_t) -> Void,
                 interval: Duration = .milliseconds(400), cancelCount: @escaping @Sendable () -> Int = { AskpassCancels.count },
-                cancelReason: @escaping @Sendable () -> AskpassTicket.CancelReason? = { AskpassCancels.lastReason }) {
+                cancelReason: @escaping @Sendable (_ since: Int) -> AskpassTicket.CancelReason? = { AskpassCancels.reason(since: $0) }) {
         self.find = find
         self.yield = yield
         self.interval = interval
@@ -327,16 +330,31 @@ public struct AskpassFocus: Sendable {
 /// counted when their brew exits (the helper's mark, AskpassTicket). brew
 /// hides the sudo's own "no password was provided" for some steps
 /// (launchctl), so the output alone can't tell.
-public enum AskpassCancels {
-    private static let lock = OSAllocatedUnfairLock(initialState: 0)
-    public static var count: Int { lock.withLock { $0 } }
-    /// 0.9.7: why the latest recorded cancel happened (nil: a plain Cancel).
-    private static let reasonLock = OSAllocatedUnfairLock<AskpassTicket.CancelReason?>(initialState: nil)
-    public static var lastReason: AskpassTicket.CancelReason? { reasonLock.withLock { $0 } }
-    public static func record(reason: AskpassTicket.CancelReason? = nil) {
-        reasonLock.withLock { $0 = reason }
-        lock.withLock { $0 += 1 }
+public final class AskpassCancelLog: @unchecked Sendable {
+    private let lock = NSLock()
+    private var n = 0
+    private var last: AskpassTicket.CancelReason?
+    public init() {}
+    public var count: Int { lock.lock(); defer { lock.unlock() }; return n }
+    /// Every recorded cancel sets the reason (nil: a plain Cancel) with its count.
+    public func record(reason: AskpassTicket.CancelReason? = nil) {
+        lock.lock(); defer { lock.unlock() }
+        last = reason
+        n += 1
     }
+    /// The latest cancel's reason, only when a cancel was recorded after
+    /// the count was `since`.
+    public func reason(since: Int) -> AskpassTicket.CancelReason? {
+        lock.lock(); defer { lock.unlock() }
+        return n > since ? last : nil
+    }
+}
+
+public enum AskpassCancels {
+    public static let shared = AskpassCancelLog()
+    public static var count: Int { shared.count }
+    public static func record(reason: AskpassTicket.CancelReason? = nil) { shared.record(reason: reason) }
+    public static func reason(since: Int) -> AskpassTicket.CancelReason? { shared.reason(since: since) }
 }
 
 public enum AskpassProcess {

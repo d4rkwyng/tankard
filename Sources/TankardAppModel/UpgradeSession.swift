@@ -203,7 +203,12 @@ public final class UpgradeSession: Identifiable {
     /// 0.9.7: the cancelled password dialog was cancelled by the helper
     /// because the screen locked (the ticket's reason), not by the user.
     public private(set) var cancelledByScreenLock = false
-    private func lockCancelReason() -> Bool { (passwordFocus?.cancelReason ?? { AskpassCancels.lastReason })() == .screenLocked }
+    /// Only a reason recorded since this step started counts (`cancelsAtStart`);
+    /// without that start count, no reason: the normal cancel text.
+    private func lockCancelReason() -> Bool {
+        guard let since = cancelsAtStart else { return false }
+        return (passwordFocus?.cancelReason ?? { AskpassCancels.reason(since: $0) })(since) == .screenLocked
+    }
     /// 0.3: cask steps macOS blocked (App Management), by item id.
     public private(set) var appManagementBlocked: [UUID] = []
     /// 0.6: recognised failures (brew's lock, network, disk, permissions), in order.
