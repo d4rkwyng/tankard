@@ -87742,6 +87742,59 @@
           }
         }
       }
+    },
+    "The password request was cancelled because the screen locked. Nothing was changed; use Retry.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Passwortabfrage wurde abgebrochen, weil der Bildschirm gesperrt wurde. Es wurde nichts geändert; verwende „Wiederholen“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La demande de mot de passe a été annulée parce que l’écran s’est verrouillé. Rien n’a été modifié ; utilisez « Réessayer »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se canceló la solicitud de contraseña porque la pantalla se bloqueó. No se cambió nada; usa Reintentar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La richiesta della password è stata annullata perché lo schermo si è bloccato. Non è stato modificato nulla; usa Riprova."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A solicitação de senha foi cancelada porque a tela foi bloqueada. Nada foi alterado; use Tentar Novamente."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面がロックされたため、パスワードの要求はキャンセルされました。何も変更されていません。「再試行」を使ってください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由于屏幕已锁定，密码请求已取消。未做任何更改；请使用“重试”。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면이 잠겨서 암호 요청이 취소되었습니다. 변경된 내용은 없습니다. ‘다시 시도’를 사용하세요."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

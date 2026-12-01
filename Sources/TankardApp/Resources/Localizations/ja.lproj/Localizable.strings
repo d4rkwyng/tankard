@@ -1569,3 +1569,4 @@
 "· %@ on disk (brew info --sizes: kegs and Caskroom folders, apps through their links)" = "· ディスク上 %@（brew info --sizes: kegとCaskroomフォルダ、アプリはリンク経由）";
 "· fetched %@" = "· 取得 %@";
 "· measuring…" = "· 計測中…";
+"The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "画面がロックされたため、パスワードの要求はキャンセルされました。何も変更されていません。「再試行」を使ってください。";

@@ -200,6 +200,17 @@ public final class UpgradeSession: Identifiable {
     /// 0.8.3: why that step didn't get administrator rights (the dialog
     /// was cancelled, the password was wrong, no dialog could ask).
     public private(set) var sudoOutcome: SudoOutcome?
+    /// 0.9.7: the cancelled password dialog was cancelled by the helper
+    /// because the screen locked (the ticket's reason), not by the user.
+    public private(set) var cancelledByScreenLock = false
+    /// Only a reason recorded since this step started counts (`cancelsAtStart`);
+    /// without that start count, no reason: the normal cancel text.
+    /// Shared by the single-step path (`cancelsAtStart`) and the password
+    /// group (`groupCancelsAtStart`): one rule, one helper.
+    private func lockCancelReason(since: Int?) -> Bool {
+        guard let since else { return false }
+        return (passwordFocus?.cancelReason ?? { AskpassCancels.reason(since: $0) })(since) == .screenLocked
+    }
     /// 0.3: cask steps macOS blocked (App Management), by item id.
     public private(set) var appManagementBlocked: [UUID] = []
     /// 0.6: recognised failures (brew's lock, network, disk, permissions), in order.
@@ -681,7 +692,10 @@ public final class UpgradeSession: Identifiable {
         if isFinished && !failedItems.isEmpty {
             packages = items.filter { $0.state == .done && !unchanged.contains($0.id) }.map(\.package)
             if packages.isEmpty {
-                if passwordCancelledOnly { return String(localized: "The password dialog was cancelled, so brew didn't run the step that needed it.") }
+                if passwordCancelledOnly {
+                    if cancelledByScreenLock { return SudoOutcome.screenLockedMessage }
+                    return String(localized: "The password dialog was cancelled, so brew didn't run the step that needed it.")
+                }
                 return failureKinds.last?.title ?? String(localized: "The log below shows what brew printed")
             }
         }
@@ -947,7 +961,9 @@ public final class UpgradeSession: Identifiable {
                     sudoOutcome = SudoOutcome.classify(commandLines) ?? .noPrompt
                     if let f = foreignAskpass, sudoOutcome == .sudoDisabled { sudoOutcome = .foreignHelper(f.helper) }
                     switch sudoOutcome {
-                    case .cancelled: note("The password dialog was cancelled; sudo didn't run.")
+                    case .cancelled:
+                        cancelledByScreenLock = lockCancelReason(since: cancelsAtStart)
+                        note(cancelledByScreenLock ? "The password request was cancelled because the screen locked; sudo didn't run." : "The password dialog was cancelled; sudo didn't run.")
                     case .wrongPassword: note("macOS didn't accept the password.")
                     default: break
                     }
@@ -1604,7 +1620,10 @@ extension UpgradeSession {
         if !failedMembers.isEmpty, SudoDetector.needsSudo(lines) || sudo != nil || cancelRose {
             sudoCommand = BrewCommands.display(AdminPassword.groupArguments(failedMembers.map { items[$0].package }))
             sudoOutcome = sudo ?? (cancelRose ? .cancelled : .noPrompt)
-            if sudoOutcome == .cancelled { note("The password dialog was cancelled; sudo didn't run.") }
+            if sudoOutcome == .cancelled {
+                cancelledByScreenLock = lockCancelReason(since: groupCancelsAtStart)
+                note(cancelledByScreenLock ? "The password request was cancelled because the screen locked; sudo didn't run." : "The password dialog was cancelled; sudo didn't run.")
+            }
         }
         failureKinds = items.compactMap { failureKindByItem[$0.id] }
         // Review round 2: `sudo -k` after the LAST step of the group that

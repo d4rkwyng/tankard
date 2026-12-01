@@ -151,7 +151,7 @@ struct UpgradeSheet: View {
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: "lock.fill").foregroundStyle(.orange)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text((session.sudoOutcome ?? .noPrompt).message)
+                        Text((session.sudoOutcome ?? .noPrompt).message(lockCancelled: session.cancelledByScreenLock))
                             .font(.system(size: 12))
                             .fixedSize(horizontal: false, vertical: true)
                         CommandBox(command: sudo)
