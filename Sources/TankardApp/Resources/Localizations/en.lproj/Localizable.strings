@@ -232,6 +232,7 @@
 "Always dark." = "Always dark.";
 "Always light." = "Always light.";
 "An independent app for Homebrew (brew.sh)." = "An independent app for Homebrew (brew.sh).";
+"An install from your last session is still running" = "An install from your last session is still running";
 "An older copy of Tankard is still running. Quit it to finish updating." = "An older copy of Tankard is still running. Quit it to finish updating.";
 "Another Homebrew command is running" = "Another Homebrew command is running";
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "Another Homebrew command kept brew's lock. Retry once it has finished.";
@@ -325,6 +326,7 @@
 "Checking what brew upgraded…" = "Checking what brew upgraded…";
 "Checking what can be removed…" = "Checking what can be removed…";
 "Checking what is still installed…" = "Checking what is still installed…";
+"Checking what the install from your last session left…" = "Checking what the install from your last session left…";
 "Checking what the stop left…" = "Checking what the stop left…";
 "Checking…" = "Checking…";
 "Checks Homebrew for new versions in the background, so the upgrade counts stay current. If it can't (offline), it tries again later. On by default." = "Checks Homebrew for new versions in the background, so the upgrade counts stay current. If it can't (offline), it tries again later. On by default.";
@@ -872,6 +874,7 @@
 "Put %@ back" = "Put %@ back";
 "Puts back the version Homebrew has now, which may be newer than %@." = "Puts back the version Homebrew has now, which may be newer than %@.";
 "Quit" = "Quit";
+"Quit Anyway" = "Quit Anyway";
 "Quit Now" = "Quit Now";
 "Quit Tankard" = "Quit Tankard";
 "Quit Tankard and open it again to use the new version." = "Quit Tankard and open it again to use the new version.";
@@ -1162,6 +1165,7 @@
 "Tankard relaunched so macOS applies App Management. Nothing runs until you click Run Again." = "Tankard relaunched so macOS applies App Management. Nothing runs until you click Run Again.";
 "Tankard runs brew update in the background so the counts stay fresh. Settings ▸ General turns it off." = "Tankard runs brew update in the background so the counts stay fresh. Settings ▸ General turns it off.";
 "Tankard runs:" = "Tankard runs:";
+"Tankard starts nothing until it ends (%@)." = "Tankard starts nothing until it ends (%@).";
 "Tankard stays open while Homebrew replaces it, then offers to relaunch into the new version." = "Tankard stays open while Homebrew replaces it, then offers to relaunch into the new version.";
 "Tankard update available" = "Tankard update available";
 "Tankard updates itself through brew" = "Tankard updates itself through brew";
@@ -1196,6 +1200,8 @@
 "The disk is full" = "The disk is full";
 "The download isn't on the server" = "The download isn't on the server";
 "The file brew downloaded isn't the one it expected: often an interrupted download, or a package that changed since brew last updated. Refresh (it runs brew update), then retry." = "The file brew downloaded isn't the one it expected: often an interrupted download, or a package that changed since brew last updated. Refresh (it runs brew update), then retry.";
+"The install from your last session has ended" = "The install from your last session has ended";
+"The install keeps running, and Tankard checks it next launch." = "The install keeps running, and Tankard checks it next launch.";
 "The installer asks for your password and runs in Terminal. When it finishes, come back and click Check Again." = "The installer asks for your password and runs in Terminal. When it finishes, come back and click Check Again.";
 "The last %lld are kept in Application Support." = "The last %lld are kept in Application Support.";
 "The last %lld automatic runs. brew's full output is in %@." = "The last %lld automatic runs. brew's full output is in %@.";

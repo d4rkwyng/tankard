@@ -89,6 +89,8 @@ public final class CommandQueue: Sendable {
         /// 0.9.7: the running command's stop is held (brew is finishing a
         /// package) or waits for brew's process group.
         var holding = false
+        /// 0.9.7 (round 3): the brew that stop watches.
+        var heldBrew: HeldBrew?
     }
 
     private let state = OSAllocatedUnfairLock(initialState: State())
@@ -219,6 +221,8 @@ public final class CommandQueue: Sendable {
     /// after its limit: Tankard gone, brew's next write to its closed pipe
     /// would end it mid-install.
     public var isHoldingStop: Bool { state.withLockUnchecked { $0.holding } }
+    /// 0.9.7 (round 3): the brew a held stop waits for (pid + start time).
+    public var heldBrew: HeldBrew? { state.withLockUnchecked { $0.holding ? $0.heldBrew : nil } }
 
     private static func execute(_ job: Job, runner: StreamingCommandRunning, state: OSAllocatedUnfairLock<State>) async {
         let handler = job.handler
@@ -282,6 +286,7 @@ public final class CommandQueue: Sendable {
         state.withLockUnchecked {
             $0.running = nil
             $0.holding = false
+            $0.heldBrew = nil
         }
         switch result {
         case .success(let code):
@@ -339,6 +344,7 @@ extension CommandQueue {
                 switch progress {
                 case .holding, .waitingForGroup, .stillRunning: s.holding = true
                 case .interrupted, .ended: s.holding = false
+                case .brewProcess(let pid, let start): s.heldBrew = HeldBrew(pid: pid, start: start)
                 }
             }
             handler(.stopProgress(progress))
@@ -360,5 +366,29 @@ public enum CommandQueueError: Error, CustomStringConvertible {
         switch self {
         case .failed(let m): return m
         }
+    }
+}
+
+/// 0.9.7 (round 3): a brew process by identity (a later process with the
+/// same pid has another start time).
+public struct HeldBrew: Sendable, Equatable, Codable {
+    public var pid: Int32
+    public var startSec: UInt64?
+    public var startUsec: UInt64?
+
+    public init(pid: pid_t, start: ProcessStart?) {
+        self.pid = pid
+        self.startSec = start?.sec
+        self.startUsec = start?.usec
+    }
+
+    public var start: ProcessStart? { startSec.map { ProcessStart(sec: $0, usec: startUsec ?? 0) } }
+
+    /// Still that process. Without a recorded start time it can't be told
+    /// from a reused pid, so it counts as running while the pid exists.
+    public func isAlive(in table: ProcessTable) -> Bool {
+        guard let now = table.info(pid) else { return false }
+        guard let start else { return true }
+        return now.start == start
     }
 }

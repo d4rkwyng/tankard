@@ -1,0 +1,150 @@
+import Foundation
+import os
+import Testing
+@testable import TankardCore
+@testable import TankardAppModel
+
+// 0.9.7 (round 3): quitting while Stop Now holds, and the next launch.
+final class ToggleTable: ProcessTable, @unchecked Sendable {
+    private let lock = NSLock()
+    private var procs: [pid_t: ProcInfo] = [:]
+    func set(_ p: ProcInfo?) { lock.withLock { procs = p.map { [$0.pid: $0] } ?? [:] } }
+    func info(_ pid: pid_t) -> ProcInfo? { lock.withLock { procs[pid] } }
+    func children(of pid: pid_t) -> [pid_t] { [] }
+    func members(ofGroup pgid: pid_t) -> [pid_t] { [] }
+    func group(_ pgid: pid_t) -> GroupLiveness { .gone }
+}
+
+@MainActor
+struct V097QuitWhileHeldTests {
+    static let brewStart = ProcessStart(sec: 1_790_000_000, usec: 7)
+
+    /// A store whose upgrade step holds on Stop Now until `gate` opens.
+    func heldStore(_ gate: Latch, settings: AppSettings = testSettings()) async throws -> (AppStore, UpgradeSession, Package) {
+        var deps = Demo.dependencies(.intelbrew, pace: 0)
+        let me = getpid()
+        let start = SystemProcessTable().info(me)?.start
+        deps.streamRunner = FakeStreamRunner(log: CallLog()) { args, _ in
+            guard args.first == "upgrade" else { return 0 }
+            while !Task.isCancelled { try? await Task.sleep(for: .milliseconds(10)) }
+            StopContext.current?.report(.brewProcess(pid: me, start: start))
+            StopContext.current?.report(.holding(.rootWorker))
+            await gate.wait()
+            StopContext.current?.report(.ended(exitCode: 0, signalled: false))
+            throw ProcessRunnerError.cancelled
+        }
+        let store = AppStore(deps: deps, settings: settings)
+        await store.start()
+        let p = try #require(store.upgradable.first { $0.kind == .formula && store.deps.classifier.upgradeWarning($0) == nil })
+        store.startUpgrade([p])
+        let s = try #require(store.upgrade)
+        #expect(await waitUntil { s.current != nil })
+        s.stopNow()
+        #expect(await waitUntil { s.finishingBeforeStop })
+        return (store, s, p)
+    }
+
+    @Test func quitAnywayIsOfferedAsSoonAsStopNowWaits() async throws {
+        let gate = Latch()
+        defer { gate.release() }
+        let (store, s, _) = try await heldStore(gate)
+        #expect(!s.stillRunningAfterStop, "offered before the 10-minute soft limit")
+        #expect(store.quitAnywayOffered)
+        #expect(store.quitPrompt?.held == true)
+        #expect(AppStore.quitAnywayExplanation == "The install keeps running, and Tankard checks it next launch.")
+    }
+
+    @Test func quitAnywayWritesTheMarkerAndQuitsAtOnce() async throws {
+        let gate = Latch()
+        defer { gate.release() }
+        let settings = testSettings()
+        let (store, _, p) = try await heldStore(gate, settings: settings)
+        var quit = false
+        store.prepareToQuit(.anyway) { quit = true }
+        #expect(quit, "no wait for the held install")
+        let data = try #require(settings.defaults.data(forKey: HeldInstallMarker.key))
+        let m = try #require(HeldInstallMarker.decode(data))
+        #expect(m.brew.pid == getpid())
+        #expect(m.brew.start == SystemProcessTable().info(getpid())?.start)
+        #expect(m.packages.map(\.name) == [p.name])
+        #expect(m.packages.first?.before == p.installedVersion)
+        #expect(m.packages.first?.isCask == false)
+    }
+
+    func marker(_ p: Package) -> HeldInstallMarker {
+        HeldInstallMarker(brew: HeldBrew(pid: 4242, start: Self.brewStart),
+                          packages: [.init(id: p.id, name: p.name, isCask: p.kind == .cask, before: p.installedVersion,
+                                           receiptIDs: [], startedAt: Date(timeIntervalSince1970: 1_790_000_000))],
+                          savedAt: Date())
+    }
+
+    /// A launch with the marker: what it ran, and the store.
+    func launch(table: ToggleTable, lockHeld: OSAllocatedUnfairLock<Bool>? = nil) async throws
+        -> (AppStore, CallLog, Task<Void, Never>, Package) {
+        // The package to name: one the demo lists as upgradable.
+        let probe = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0), settings: testSettings())
+        await probe.start()
+        let p = try #require(probe.upgradable.first { $0.kind == .formula })
+        let settings = testSettings()
+        settings.defaults.set(marker(p).encoded(), forKey: HeldInstallMarker.key)
+        var deps = Demo.dependencies(.intelbrew, pace: 0)
+        let log = CallLog()
+        deps.streamRunner = FakeStreamRunner(log: log) { _, _ in 0 }
+        deps.processTable = table
+        deps.lastSessionPoll = .milliseconds(20)
+        if let lockHeld { deps.brewLockHeld = { _ in lockHeld.withLock { $0 } } }
+        let store = AppStore(deps: deps, settings: settings)
+        let task = Task { await store.start() }
+        return (store, log, task, p)
+    }
+
+    @Test func aLiveMarkerBrewGatesTheLaunchThenItsTruthIsReported() async throws {
+        let table = ToggleTable()
+        table.set(ProcInfo(pid: 4242, ppid: 1, pgid: 4242, uid: 501, start: Self.brewStart, path: "/opt/homebrew/bin/brew"))
+        let (store, log, task, p) = try await launch(table: table)
+        #expect(await waitUntil { store.lastSessionInstall == .running([p.name]) })
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(store.refreshesCompleted == 0, "no read while it runs")
+        #expect(log.calls.isEmpty, "nothing queued")
+        #expect(store.newRunBlocked)
+        #expect(await store.autoUpdate.run(store: store, notifier: nil) == nil, "no automatic update")
+        #expect(await store.runBackgroundUpdate() == false)
+        #expect(store.settings.defaults.data(forKey: HeldInstallMarker.key) != nil)
+        table.set(nil)
+        await task.value
+        #expect(store.lastSessionInstall == .report(["Stopped before anything changed. \(p.name) is still \(p.installedVersion)."]))
+        #expect(store.settings.defaults.data(forKey: HeldInstallMarker.key) == nil, "cleared")
+        #expect(!store.newRunBlocked)
+    }
+
+    @Test func homebrewsLockHeldGatesTooEvenWithTheBrewGone() async throws {
+        let lock = OSAllocatedUnfairLock(initialState: true)
+        let (store, _, task, p) = try await launch(table: ToggleTable(), lockHeld: lock)
+        #expect(await waitUntil { store.lastSessionInstall == .running([p.name]) })
+        try await Task.sleep(for: .milliseconds(150))
+        #expect(store.refreshesCompleted == 0)
+        lock.withLock { $0 = false }
+        await task.value
+        if case .report = store.lastSessionInstall {} else { Issue.record("not reported: \(String(describing: store.lastSessionInstall))") }
+    }
+
+    @Test func aReusedPidIsNotTheMarkersBrew() async throws {
+        // pid 4242 exists, but started later: another process.
+        let table = ToggleTable()
+        table.set(ProcInfo(pid: 4242, ppid: 1, pgid: 4242, uid: 501, start: ProcessStart(sec: 1_790_009_999, usec: 0), path: "/usr/libexec/x"))
+        let (store, _, task, p) = try await launch(table: table)
+        await task.value
+        #expect(store.lastSessionInstall == .report(["Stopped before anything changed. \(p.name) is still \(p.installedVersion)."]))
+        #expect(store.settings.defaults.data(forKey: HeldInstallMarker.key) == nil)
+    }
+
+    @Test func heldBrewIdentity() {
+        let table = ToggleTable()
+        let b = HeldBrew(pid: 4242, start: Self.brewStart)
+        #expect(!b.isAlive(in: table))
+        table.set(ProcInfo(pid: 4242, ppid: 1, pgid: 4242, uid: 501, start: Self.brewStart, path: nil))
+        #expect(b.isAlive(in: table))
+        table.set(ProcInfo(pid: 4242, ppid: 1, pgid: 4242, uid: 501, start: ProcessStart(sec: 1, usec: 0), path: nil))
+        #expect(!b.isAlive(in: table))
+    }
+}

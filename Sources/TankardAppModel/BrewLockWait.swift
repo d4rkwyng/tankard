@@ -96,6 +96,14 @@ public struct BrewLockWait: Sendable {
 }
 
 enum LockHolders {
+    /// 0.9.7 (round 3): some process holds one of brew's lock files now
+    /// (HOMEBREW_PREFIX/var/homebrew/locks). Tankard never takes the lock.
+    static func anyHeld(prefix: String) -> Bool {
+        let dir = prefix + "/var/homebrew/locks"
+        guard let names = try? FileManager.default.contentsOfDirectory(atPath: dir) else { return false }
+        return names.contains { lsof(dir + "/" + $0)?.isEmpty == false }
+    }
+
     /// "pid command" for each process with `file` open; nil if lsof can't run.
     static func lsof(_ file: String) -> [String]? {
         guard FileManager.default.fileExists(atPath: file) else { return [] }

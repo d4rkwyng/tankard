@@ -15711,6 +15711,58 @@
         }
       }
     },
+    "An install from your last session is still running": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Installation aus deiner letzten Sitzung läuft noch"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une installation de votre dernière session est toujours en cours"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una instalación de tu última sesión sigue en curso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回のセッションのインストールがまだ実行中です"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次会话中的安装仍在运行"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma instalação da sua última sessão ainda está em execução"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un’installazione della tua ultima sessione è ancora in corso"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지난 세션의 설치가 아직 실행 중입니다"
+          }
+        }
+      }
+    },
     "An older copy of Tankard is still running. Quit it to finish updating.": {
       "localizations": {
         "de": {
@@ -20657,6 +20709,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "아직 설치된 항목 확인 중…"
+          }
+        }
+      }
+    },
+    "Checking what the install from your last session left…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe, was die Installation aus deiner letzten Sitzung hinterlassen hat …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification de ce que l’installation de votre dernière session a laissé…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobando lo que dejó la instalación de tu última sesión…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回のセッションのインストール結果を確認しています…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在检查上次会话的安装留下的状态…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificando o que a instalação da sua última sessão deixou…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controllo di cosa ha lasciato l’installazione della tua ultima sessione…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지난 세션의 설치가 남긴 상태를 확인하는 중…"
           }
         }
       }
@@ -49447,6 +49551,58 @@
         }
       }
     },
+    "Quit Anyway": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trotzdem beenden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitter quand même"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salir de todos modos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "それでも終了"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍然退出"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sair Mesmo Assim"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esci comunque"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그래도 종료"
+          }
+        }
+      }
+    },
     "Quit Now": {
       "localizations": {
         "de": {
@@ -64869,6 +65025,58 @@
         }
       }
     },
+    "Tankard starts nothing until it ends (%@).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard startet nichts, bis sie endet (%@)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard ne lance rien avant qu’elle se termine (%@)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard no inicia nada hasta que termine (%@)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終了するまで Tankard は何も開始しません（%@）。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在它结束之前 Tankard 不会开始任何操作（%@）。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard não inicia nada até ela terminar (%@)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard non avvia nulla finché non termina (%@)."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "끝날 때까지 Tankard는 아무것도 시작하지 않습니다(%@)."
+          }
+        }
+      }
+    },
     "Tankard stays open while Homebrew replaces it, then offers to relaunch into the new version.": {
       "localizations": {
         "de": {
@@ -66747,6 +66955,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "brew가 받은 파일이 예상한 파일이 아닙니다. 대개 중단된 다운로드이거나 마지막 brew update 이후 바뀐 패키지입니다. 새로 고침(brew update 실행)한 뒤 다시 시도하세요."
+          }
+        }
+      }
+    },
+    "The install from your last session has ended": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Installation aus deiner letzten Sitzung ist beendet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’installation de votre dernière session est terminée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La instalación de tu última sesión ha terminado"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回のセッションのインストールが終了しました"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次会话中的安装已结束"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A instalação da sua última sessão terminou"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’installazione della tua ultima sessione è terminata"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지난 세션의 설치가 끝났습니다"
+          }
+        }
+      }
+    },
+    "The install keeps running, and Tankard checks it next launch.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Installation läuft weiter, und Tankard prüft sie beim nächsten Start."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’installation continue, et Tankard la vérifiera au prochain lancement."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La instalación sigue en curso, y Tankard la comprobará en el próximo inicio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インストールは続行され、次回起動時に Tankard が確認します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装会继续运行，Tankard 会在下次启动时检查。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A instalação continua em execução, e o Tankard a verifica na próxima abertura."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’installazione continua, e Tankard la controlla al prossimo avvio."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설치는 계속 진행되며, Tankard가 다음 실행 때 확인합니다."
           }
         }
       }

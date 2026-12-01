@@ -181,6 +181,23 @@ struct UpgradeSheet: View {
                 .padding(.bottom, 8)
             }
 
+            // 0.9.7 (round 3): while Stop Now waits for brew, quitting stays
+            // possible and leaves the install running.
+            if session.finishingBeforeStop || session.stillRunningAfterStop, store.quitAnywayOffered {
+                HStack(alignment: .center, spacing: 8) {
+                    Image(systemName: "hourglass").foregroundStyle(.secondary).accessibilityHidden(true)
+                    Text(AppStore.quitAnywayExplanation)
+                        .font(.system(size: 12)).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    Button("Quit Anyway") { QuitGuard.quitAnyway() }
+                        .controlSize(.small)
+                }
+                .padding(8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 8).fill(Color.secondary.opacity(0.08)))
+                .padding(.bottom, 8)
+            }
+
             // 0.9.7: what each stopped package really is (read after brew and
             // everything it started had ended).
             let stopped = session.stopOutcomeLines

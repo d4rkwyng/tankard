@@ -8,8 +8,13 @@ import TankardCore
 // Tankard is gone its next write fails (EPIPE) and brew aborts the step,
 // rolling it back (checked on brew 7.0.14: an upgrade whose reader quit
 // mid-install left the old version installed and linked). So the quit guard
-// offers to wait for the current step, or to stop brew cleanly (SIGINT, as
-// Stop Now) before quitting, never to abandon it.
+// offers to wait for the current step, or to stop it as Stop Now does
+// (0.9.7: at a safe point only) before quitting.
+//
+// 0.9.7 (round 3): while Stop Now holds (brew finishes a package), Quit
+// Anyway leaves that install running: brew's pipe is handed to a reader of
+// its own first, so no EPIPE, and nothing is signalled. The next launch
+// waits for it and reports what it left (AppStore+LastSession.swift).
 //
 // The run journal: the packages an upgrade run set out to upgrade, saved
 // when it starts and kept when it doesn't end normally (quit mid-run, a
@@ -63,6 +68,8 @@ public struct QuitPrompt: Equatable, Sendable {
     public var isUpgrade: Bool
     /// 0.8.4: an automatic update's step.
     public var isAutomatic = false
+    /// 0.9.7 (round 3): Stop Now holds now: the alert offers Quit Anyway.
+    public var held = false
     public var message: String {
         if isAutomatic {
             return total > 1 ? String(localized: "Tankard is upgrading \(name) automatically (\(index) of \(total)).")
@@ -125,6 +132,10 @@ public enum QuitChoice: Sendable {
     case afterCurrent
     /// Stop brew now (as Stop Now), then quit once it has stopped.
     case now
+    /// 0.9.7 (round 3): Stop Now holds (brew finishes a package): quit and
+    /// leave that install running; the next launch checks it. Nothing is
+    /// signalled (AppStore+LastSession.swift).
+    case anyway
 }
 
 extension AppStore {
@@ -132,13 +143,15 @@ extension AppStore {
     /// or (0.8.4) an automatic run is on an upgrade step.
     public var quitPrompt: QuitPrompt? {
         if autoUpdate.isRunning, !autoUpdate.quitRequested, let step = autoUpdate.step {
-            return QuitPrompt(name: step.name, index: step.index, total: step.total, isUpgrade: true, isAutomatic: true)
+            return QuitPrompt(name: step.name, index: step.index, total: step.total, isUpgrade: true, isAutomatic: true,
+                              held: queue.isHoldingStop)
         }
         guard let s = upgrade, !s.isFinished else { return nil }
         let c = s.current ?? s.items.first { $0.state == .waiting }
         guard let c else { return nil }
         let index = (s.items.firstIndex { $0.id == c.id } ?? 0) + 1
-        return QuitPrompt(name: c.package.name, index: index, total: s.total, isUpgrade: s.action == .upgrade)
+        return QuitPrompt(name: c.package.name, index: index, total: s.total, isUpgrade: s.action == .upgrade,
+                          held: queue.isHoldingStop)
     }
 
     /// The quit alert's choice: keep the journal, stop, and call `done` once
@@ -149,6 +162,16 @@ extension AppStore {
     /// would close brew's pipe and end it mid-install. The wait goes on.
     public func prepareToQuit(_ choice: QuitChoice, stopLimit: Duration = .seconds(35),
                               done: @escaping @MainActor () -> Void) {
+        // 0.9.7 (round 3): Quit Anyway: leave the held install running (the
+        // marker for the next launch, brew's output handed on), signal
+        // nothing, and quit now.
+        if choice == .anyway {
+            if autoUpdate.isRunning { autoUpdate.stopForQuit(.anyway, queue: queue) }
+            if upgrade.map({ !$0.isFinished }) == true { quittingMidRun = true }
+            leaveHeldInstallRunning()
+            done()
+            return
+        }
         let deadline: ContinuousClock.Instant? = choice == .now ? .now + stopLimit : nil
         // 0.8.4: an automatic run: no journal (see the top of this file).
         if autoUpdate.isRunning, autoUpdate.step != nil {
@@ -167,6 +190,7 @@ extension AppStore {
         switch choice {
         case .afterCurrent: s.stopAfterCurrent()
         case .now: s.stopNow()
+        case .anyway: break
         }
         Task { @MainActor in
             while !s.isFinished {

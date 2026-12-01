@@ -62,6 +62,9 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
     /// sees it and exits non-zero, as its own Cancel does). true: marked.
     /// nil: no dialog can be cancelled, so Stop Now holds there too.
     public var cancelPasswordDialog: (@Sendable (pid_t) -> Bool)?
+    /// 0.9.7 (round 3), tests only: called under the run's lock after the
+    /// cancel check and right before posix_spawn (forces the interleaving).
+    var beforeSpawn: (@Sendable () -> Void)?
 
     public init(killGrace: Double = 15, interruptGrace: Double? = nil,
                 sendSignal: @escaping @Sendable (pid_t, Int32) -> Void = { _ = kill($0, $1) },
@@ -132,30 +135,33 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
                                     poll: pollInterval, softLimit: softLimit, table: processTable, send: sendSignal,
                                     helperPath: environment["SUDO_ASKPASS"], cancelPassword: cancelPasswordDialog)
         let onSpawn = onSpawn
+        let beforeSpawn = beforeSpawn
         let afterExit = OSAllocatedUnfairLock<(@Sendable () -> Void)?>(initialState: nil)
         let watchPhase = settings.policy == .safePoints
         let code: Int32 = try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
                 DispatchQueue.global(qos: .userInitiated).async {
                     do {
-                        let c = try Self.spawnAndStream(executable, arguments, environment, mayStart: {
-                            // 0.9.7 (round 2): a Stop Now that came before
-                            // the spawn: nothing is spawned, nothing signalled.
-                            !state.withLock { $0.cancelled }
+                        let c = try Self.spawnAndStream(executable, arguments, environment, spawnGate: { spawn in
+                            // 0.9.7 (round 3): the cancel flag and the spawn
+                            // under one lock. A cancel either came first (no
+                            // spawn, no signal) or finds the pid set (the
+                            // ordinary stop rules); there is no window between.
+                            state.withLockUnchecked { s -> (rc: Int32, pid: pid_t)? in
+                                if s.cancelled { return nil }
+                                beforeSpawn?()
+                                let r = spawn()
+                                if r.rc == 0 {
+                                    s.pid = r.pid
+                                    s.start = settings.table.info(r.pid)?.start
+                                }
+                                return r
+                            }
                         }, output: { data in
                             if watchPhase { state.withLock { $0.phase.feed(data) } }
                             output(data)
                         }, started: { pid in
-                            let start = settings.table.info(pid)?.start
                             if let cleanup = onSpawn?(pid, environment) { afterExit.withLock { $0 = cleanup } }
-                            let stopNow = state.withLock { s -> Bool in
-                                s.pid = pid
-                                s.start = start
-                                return s.cancelled
-                            }
-                            // A cancel during posix_spawn: brew runs, so
-                            // the ordinary rules apply (no shortcut).
-                            if stopNow { Self.beginStop(pid, state: state, settings: settings) }
                         }, exited: {
                             state.withLock { $0.exited = true }
                             afterExit.withLock { c -> (@Sendable () -> Void)? in defer { c = nil }; return c }?()
@@ -198,10 +204,59 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
             stop(pid, state: state, interruptGrace: settings.interruptGrace, killGrace: settings.killGrace,
                  table: settings.table, send: settings.send)
         case .safePoints:
+            // 0.9.7 (round 3): who is being waited for (pid + start time), for
+            // a quit that leaves the install running (the next launch checks it).
+            settings.report(.brewProcess(pid: pid, start: state.withLock { $0.start }))
             DispatchQueue.global(qos: .userInitiated).async {
                 watchSafeStop(pid, state: state, settings: settings)
             }
         }
+    }
+
+    /// 0.9.7 (round 3): each running brew's pid -> the read end of its
+    /// output pipe.
+    static let liveReads = OSAllocatedUnfairLock<[pid_t: Int32]>(initialState: [:])
+
+    /// 0.9.7 (round 3): Quit Anyway while a stop is held. brew leads its own
+    /// session (POSIX_SPAWN_SETSID), so Tankard's exit sends it no signal;
+    /// but once nothing reads its output pipe, its next write fails (EPIPE)
+    /// and brew aborts mid-step. So each running brew's pipe is handed to a
+    /// `/bin/cat` in a session of its own, which keeps reading (appending to
+    /// `log`, or to /dev/null) until brew and everything it started have
+    /// closed it, then exits. Nothing is signalled. Returns the brew pids
+    /// handed on, with the reader's pid.
+    @discardableResult
+    public static func detachForQuit(pids: Set<pid_t>? = nil, log: String? = nil) -> [(brew: pid_t, reader: pid_t)] {
+        liveReads.withLock { reads in
+            var out: [(brew: pid_t, reader: pid_t)] = []
+            for (brew, fd) in reads where pids?.contains(brew) ?? true {
+                if let reader = spawnReader(fd: fd, log: log) { out.append((brew, reader)) }
+            }
+            return out
+        }
+    }
+
+    static func spawnReader(fd: Int32, log: String?) -> pid_t? {
+        var actions: posix_spawn_file_actions_t?
+        posix_spawn_file_actions_init(&actions)
+        defer { posix_spawn_file_actions_destroy(&actions) }
+        posix_spawn_file_actions_adddup2(&actions, fd, 0)
+        if let log {
+            posix_spawn_file_actions_addopen(&actions, 1, log, O_WRONLY | O_APPEND | O_CREAT, 0o600)
+        } else {
+            posix_spawn_file_actions_addopen(&actions, 1, "/dev/null", O_WRONLY, 0)
+        }
+        posix_spawn_file_actions_addopen(&actions, 2, "/dev/null", O_WRONLY, 0)
+        var attr: posix_spawnattr_t?
+        posix_spawnattr_init(&attr)
+        defer { posix_spawnattr_destroy(&attr) }
+        posix_spawnattr_setflags(&attr, Int16(POSIX_SPAWN_SETSID) | Int16(POSIX_SPAWN_CLOEXEC_DEFAULT))
+        let argv: [UnsafeMutablePointer<CChar>?] = [strdup("/bin/cat"), nil]
+        defer { argv.forEach { free($0) } }
+        let envp: [UnsafeMutablePointer<CChar>?] = [nil]
+        var pid: pid_t = 0
+        guard posix_spawn(&pid, "/bin/cat", &actions, &attr, argv, envp) == 0 else { return nil }
+        return pid
     }
 
     /// 0.9.7: the stop of an install step (StopSafety.swift lists the safe
@@ -355,10 +410,9 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
     }
 
     static func spawnAndStream(_ executable: String, _ arguments: [String], _ environment: [String: String],
-                               mayStart: () -> Bool = { true },
+                               spawnGate: (() -> (rc: Int32, pid: pid_t)) -> (rc: Int32, pid: pid_t)? = { $0() },
                                output: (Data) -> Void, started: (pid_t) -> Void,
                                exited: () -> Void = {}) throws -> Int32 {
-        guard mayStart() else { throw ProcessRunnerError.cancelled }
         var fds: [Int32] = [0, 0]
         guard pipe(&fds) == 0 else { throw ProcessRunnerError.spawnFailed(executable, errno) }
 
@@ -397,13 +451,27 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
             envp.forEach { free($0) }
         }
 
-        var pid: pid_t = 0
-        let rc = posix_spawn(&pid, executable, &actions, &attr, argv, envp)
-        close(fds[1])
-        guard rc == 0 else {
-            close(fds[0])
-            throw ProcessRunnerError.spawnFailed(executable, rc)
+        // 0.9.7 (round 3): `spawnGate` decides and spawns as one step (the
+        // runner holds its cancel lock around it); nil: cancelled first.
+        let spawned = spawnGate {
+            var pid: pid_t = 0
+            let rc = posix_spawn(&pid, executable, &actions, &attr, argv, envp)
+            return (rc, pid)
         }
+        close(fds[1])
+        guard let spawned else {
+            close(fds[0])
+            throw ProcessRunnerError.cancelled
+        }
+        let pid = spawned.pid
+        guard spawned.rc == 0 else {
+            close(fds[0])
+            throw ProcessRunnerError.spawnFailed(executable, spawned.rc)
+        }
+        // 0.9.7 (round 3): while it runs, the read end is known, so a quit
+        // that leaves a held install running can hand it on (`detachForQuit`).
+        let readEnd = fds[0]
+        Self.liveReads.withLock { $0[pid] = readEnd }
         started(pid)
 
         var buffer = [UInt8](repeating: 0, count: 16 * 1024)
@@ -415,6 +483,7 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
                 break
             }
         }
+        Self.liveReads.withLock { _ = $0.removeValue(forKey: pid) }
         close(fds[0])
 
         // 0.8.6: wait without reaping, mark the run exited (under the stop's

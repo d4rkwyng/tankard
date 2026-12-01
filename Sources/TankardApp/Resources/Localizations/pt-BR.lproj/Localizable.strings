@@ -232,6 +232,7 @@
 "Always dark." = "Sempre escuro.";
 "Always light." = "Sempre claro.";
 "An independent app for Homebrew (brew.sh)." = "Um app independente para o Homebrew (brew.sh).";
+"An install from your last session is still running" = "Uma instalação da sua última sessão ainda está em execução";
 "An older copy of Tankard is still running. Quit it to finish updating." = "Uma cópia mais antiga do Tankard ainda está aberta. Encerre-a para concluir a atualização.";
 "Another Homebrew command is running" = "Outro comando do Homebrew está em execução";
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "Outro comando do Homebrew manteve o bloqueio do brew. Tente de novo quando ele terminar.";
@@ -325,6 +326,7 @@
 "Checking what brew upgraded…" = "Verificando o que o brew atualizou…";
 "Checking what can be removed…" = "Verificando o que pode ser removido…";
 "Checking what is still installed…" = "Verificando o que ainda está instalado…";
+"Checking what the install from your last session left…" = "Verificando o que a instalação da sua última sessão deixou…";
 "Checking what the stop left…" = "Verificando o que a parada deixou…";
 "Checking…" = "Verificando…";
 "Checks Homebrew for new versions in the background, so the upgrade counts stay current. If it can't (offline), it tries again later. On by default." = "Verifica novas versões no Homebrew em segundo plano, para manter a contagem de atualizações em dia. Se não conseguir (offline), tenta de novo mais tarde. Ativado por padrão.";
@@ -872,6 +874,7 @@
 "Put %@ back" = "Restaurar %@";
 "Puts back the version Homebrew has now, which may be newer than %@." = "Restaura a versão que o Homebrew tem agora, que pode ser mais nova que %@.";
 "Quit" = "Encerrar";
+"Quit Anyway" = "Sair Mesmo Assim";
 "Quit Now" = "Encerrar agora";
 "Quit Tankard" = "Encerrar o Tankard";
 "Quit Tankard and open it again to use the new version." = "Encerre o Tankard e abra-o novamente para usar a nova versão.";
@@ -1162,6 +1165,7 @@
 "Tankard relaunched so macOS applies App Management. Nothing runs until you click Run Again." = "O Tankard foi reaberto para o macOS aplicar o Gerenciamento de Apps. Nada é executado até você clicar em Executar de novo.";
 "Tankard runs brew update in the background so the counts stay fresh. Settings ▸ General turns it off." = "O Tankard executa brew update em segundo plano para manter os números atualizados. Desative em Ajustes ▸ Geral.";
 "Tankard runs:" = "O Tankard executa:";
+"Tankard starts nothing until it ends (%@)." = "O Tankard não inicia nada até ela terminar (%@).";
 "Tankard stays open while Homebrew replaces it, then offers to relaunch into the new version." = "O Tankard continua aberto enquanto o Homebrew o substitui e depois oferece reabri-lo na nova versão.";
 "Tankard update available" = "Atualização do Tankard disponível";
 "Tankard updates itself through brew" = "O Tankard se atualiza pelo brew";
@@ -1196,6 +1200,8 @@
 "The disk is full" = "O disco está cheio";
 "The download isn't on the server" = "O download não está no servidor";
 "The file brew downloaded isn't the one it expected: often an interrupted download, or a package that changed since brew last updated. Refresh (it runs brew update), then retry." = "O arquivo baixado pelo brew não é o esperado: muitas vezes um download interrompido, ou um pacote que mudou desde o último brew update. Atualize a lista (executa brew update) e tente de novo.";
+"The install from your last session has ended" = "A instalação da sua última sessão terminou";
+"The install keeps running, and Tankard checks it next launch." = "A instalação continua em execução, e o Tankard a verifica na próxima abertura.";
 "The installer asks for your password and runs in Terminal. When it finishes, come back and click Check Again." = "O instalador pede sua senha e roda no Terminal. Quando terminar, volte e clique em Verificar novamente.";
 "The last %lld are kept in Application Support." = "Os últimos %lld são mantidos em Application Support.";
 "The last %lld automatic runs. brew's full output is in %@." = "As últimas %lld execuções automáticas. A saída completa do brew está em %@.";

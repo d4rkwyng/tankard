@@ -1383,6 +1383,8 @@ extension UpgradeSession {
             stillRunningAfterStop = true
             stopOutcomes[items[i].id] = .stillRunning
             note("\(name) is still running after 10 minutes. Tankard won't interrupt it, and keeps watching.")
+        case .brewProcess:
+            break
         case .ended(let code, let signalled):
             stopEnded[items[i].id] = (code, signalled)
             finishingBeforeStop = false

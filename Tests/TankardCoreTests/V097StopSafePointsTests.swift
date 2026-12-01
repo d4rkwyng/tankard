@@ -401,7 +401,10 @@ struct V097RunnerSafeStopTests {
 
     struct Run {
         var sent: [(pid: pid_t, sig: Int32)]
+        /// What the stop did (round 3: without `.brewProcess`, the report
+        /// of which brew it watches, which comes first).
         var reports: [StopProgress]
+        var all: [StopProgress]
         var elapsed: Duration
         var threw: Bool
     }
@@ -429,7 +432,9 @@ struct V097RunnerSafeStopTests {
         task.cancel()
         var threw = false
         do { _ = try await task.value } catch ProcessRunnerError.cancelled { threw = true }
-        return Run(sent: sent.all, reports: reports.all, elapsed: ContinuousClock.now - start, threw: threw)
+        let all = reports.all
+        let actions = all.filter { if case .brewProcess = $0 { return false }; return true }
+        return Run(sent: sent.all, reports: actions, all: all, elapsed: ContinuousClock.now - start, threw: threw)
     }
 
     @Test func aRootInstallerIsNeverSignalled() async throws {
@@ -442,6 +447,7 @@ struct V097RunnerSafeStopTests {
         #expect(r.reports.last == .ended(exitCode: 0, signalled: false))
         #expect(r.elapsed >= .milliseconds(900), "the stream waited for brew to finish")
         #expect(r.threw, "still a cancel for the queue (the session reads the truth)")
+        #expect(r.all.first.map { if case .brewProcess = $0 { return true }; return false } == true, "round 3: which brew, first")
     }
 
     @Test func aPackageLineAloneHoldsWithoutEscalation() async throws {
@@ -742,5 +748,86 @@ struct V097WatchSafeStopTests {
         let sent2 = watch(FakeProcessTable(v097ClangTree), polls: 4, formulaBuild: true)
         #expect(sent2.map(\.sig) == [SIGINT, SIGINT])
         #expect(sent2.map(\.pid) == [-100, -106])
+    }
+}
+
+// Round 3: check-and-spawn is one step against a cancel; Quit Anyway hands
+// brew's output pipe to a reader of its own.
+struct V097AtomicSpawnTests {
+    final class Box<T>: @unchecked Sendable {
+        private let lock = NSLock()
+        private var v: T
+        init(_ v: T) { self.v = v }
+        var value: T {
+            get { lock.withLock { v } }
+            set { lock.withLock { v = newValue } }
+        }
+    }
+
+    /// The hook runs after the cancel check, inside the spawn's lock. It
+    /// fires a cancel from another thread and holds on: the cancel can only
+    /// land after the spawn, and then takes the ordinary (post-spawn) path.
+    @Test func aCancelInTheSpawnWindowWaitsForTheSpawnAndHolds() async throws {
+        let sent = SentSignals()
+        let reports = V097RunnerSafeStopTests.Reports()
+        let task = Box<Task<Int32, Error>?>(nil)
+        let cancelReturned = Box<Date?>(nil)
+        let hookAt = Box<Date?>(nil)
+        var runner = StreamingProcessRunner(sendSignal: { sent.add($0, $1) }, pollInterval: 0.05)
+        runner.beforeSpawn = {
+            hookAt.value = Date()
+            DispatchQueue.global().async {
+                var n = 0
+                while task.value == nil && n < 200 { usleep(1000); n += 1 }
+                task.value?.cancel()
+                cancelReturned.value = Date()
+            }
+            usleep(300_000)
+        }
+        let sink = TextSink()
+        let context = StopContext(policy: .safePoints, report: { reports.add($0) })
+        task.value = Task {
+            try await StopContext.$current.withValue(context) {
+                try await runner.stream("/bin/sh", ["-c", "trap 'exit 130' INT TERM; echo '==> Pouring x'; echo READY; sleep 0.6; exit 0"],
+                                        environment: [:]) { sink.add($0) }
+            }
+        }
+        var threw = false
+        do { _ = try await task.value!.value } catch ProcessRunnerError.cancelled { threw = true }
+        #expect(threw)
+        #expect(sink.text.contains("READY"), "the spawn went ahead: the cancel came after the check")
+        let hook = try #require(hookAt.value), cancelled = try #require(cancelReturned.value)
+        #expect(cancelled.timeIntervalSince(hook) >= 0.25, "the cancel waited for the spawn (one lock)")
+        #expect(sent.all.isEmpty, "post-spawn path: an install step holds, no signal")
+        #expect(reports.all.contains { if case .brewProcess = $0 { return true }; return false })
+        // The first look may come before brew's output: a hold either way.
+        #expect(reports.all.contains { if case .holding = $0 { return true }; return false })
+        #expect(reports.all.last == .ended(exitCode: 0, signalled: false))
+    }
+
+    @Test func quitAnywayHandsThePipeToItsOwnReader() async throws {
+        let sink = TextSink()
+        let runner = StreamingProcessRunner()
+        let task = Task { try await runner.stream("/bin/sh", ["-c", "echo PID $$; sleep 0.8; echo LATE"], environment: [:]) { sink.add($0) } }
+        let deadline = ContinuousClock.now + .seconds(10)
+        while !sink.text.contains("\n"), ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(10)) }
+        let pid = pid_t(sink.text.split(separator: "\n").first?.dropFirst(4) ?? "") ?? 0
+        let handed = StreamingProcessRunner.detachForQuit(pids: [pid])
+        #expect(handed.map(\.brew) == [pid])
+        let reader = try #require(handed.first?.reader)
+        let info = try #require(SystemProcessTable().info(reader))
+        #expect(info.name == "cat")
+        #expect(info.pgid == reader, "its own session: Tankard's exit doesn't touch it")
+        #expect(StreamingProcessRunner.detachForQuit(pids: [pid + 100_000]).isEmpty, "only the brew asked for")
+        _ = try await task.value
+        // EOF once brew is done: the reader ends by itself.
+        let end = ContinuousClock.now + .seconds(5)
+        var gone = false
+        while ContinuousClock.now < end {
+            var st: Int32 = 0
+            if waitpid(reader, &st, WNOHANG) == reader { gone = true; break }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        #expect(gone)
     }
 }

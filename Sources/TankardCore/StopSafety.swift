@@ -232,6 +232,9 @@ public enum StopProgress: Sendable, Equatable {
     /// The soft limit passed and something still runs. Nothing is killed;
     /// the watch goes on.
     case stillRunning
+    /// 0.9.7 (round 3): the brew a safe-point stop watches (pid and start
+    /// time), so a quit that leaves it running can name it for the next launch.
+    case brewProcess(pid: pid_t, start: ProcessStart?)
     /// brew and its whole group are gone. `exitCode`: brew's own;
     /// `signalled`: whether any signal was sent to it.
     case ended(exitCode: Int32, signalled: Bool)

@@ -156,12 +156,14 @@ enum QuitGuard {
     private static func ask(_ prompt: QuitPrompt) -> Answer {
         let alert = NSAlert()
         alert.messageText = QuitAlertUpdate.title(prompt)
-        alert.informativeText = prompt.detail
+        alert.informativeText = prompt.held ? prompt.detail + "\n\n" + AppStore.quitAnywayExplanation : prompt.detail
         alert.alertStyle = .warning
         alert.addButton(withTitle: String(localized: "Keep Running"))
         alert.addButton(withTitle: String(localized: "Stop After Current and Quit"))
         alert.addButton(withTitle: String(localized: "Quit Now"))
         alert.buttons.last?.hasDestructiveAction = true
+        // 0.9.7 (round 3): Stop Now holds: quitting can leave the install running.
+        if prompt.held { alert.addButton(withTitle: String(localized: "Quit Anyway")) }
         liveAlert = alert
         liveShown = prompt
         liveFinished = false
@@ -181,6 +183,8 @@ enum QuitGuard {
         switch response {
         case .alertSecondButtonReturn: return .choice(.afterCurrent)
         case .alertThirdButtonReturn: return .choice(.now)
+        case NSApplication.ModalResponse(rawValue: NSApplication.ModalResponse.alertThirdButtonReturn.rawValue + 1):
+            return .choice(.anyway)
         default: return .keepRunning
         }
     }
@@ -243,10 +247,32 @@ enum QuitGuard {
         case .runFinished: return askAfterFinish() ? .terminateNow : .terminateCancel
         case .choice(let c): choice = c
         }
+        pendingTerminateReply = true
         store.prepareToQuit(choice) {
+            pendingTerminateReply = false
             NSApp.reply(toApplicationShouldTerminate: true)
         }
         return .terminateLater
+    }
+
+    /// A quit AppKit is waiting to hear about (`.terminateLater`).
+    private static var pendingTerminateReply = false
+
+    /// 0.9.7 (round 3): Quit Anyway from the run's sheet while Stop Now
+    /// holds (also while a Quit Now waits for it): leave the install
+    /// running, signal nothing, quit.
+    static func quitAnyway() {
+        guard let store else { return }
+        quitLog.notice("quit: Quit Anyway while Stop Now holds; the install keeps running")
+        exempt = true
+        store.prepareToQuit(.anyway) {
+            if pendingTerminateReply {
+                pendingTerminateReply = false
+                NSApp.reply(toApplicationShouldTerminate: true)
+            } else {
+                closeSheetsAndTerminate()
+            }
+        }
     }
 }
 

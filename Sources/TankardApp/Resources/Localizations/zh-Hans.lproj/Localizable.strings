@@ -232,6 +232,7 @@
 "Always dark." = "始终为深色。";
 "Always light." = "始终为浅色。";
 "An independent app for Homebrew (brew.sh)." = "一款独立的 Homebrew App（brew.sh）。";
+"An install from your last session is still running" = "上次会话中的安装仍在运行";
 "An older copy of Tankard is still running. Quit it to finish updating." = "旧版 Tankard 仍在运行。请退出它以完成更新。";
 "Another Homebrew command is running" = "另一个 Homebrew 命令正在运行";
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "另一个 Homebrew 命令占用了 brew 的锁。请在它完成后重试。";
@@ -325,6 +326,7 @@
 "Checking what brew upgraded…" = "正在检查 brew 升级了哪些软件包…";
 "Checking what can be removed…" = "正在检查可以移除的内容…";
 "Checking what is still installed…" = "正在检查仍已安装的内容…";
+"Checking what the install from your last session left…" = "正在检查上次会话的安装留下的状态…";
 "Checking what the stop left…" = "正在检查停止后留下的状态…";
 "Checking…" = "正在检查…";
 "Checks Homebrew for new versions in the background, so the upgrade counts stay current. If it can't (offline), it tries again later. On by default." = "在后台向 Homebrew 检查新版本，让可升级数量保持最新。如果无法检查（离线），会稍后再试。默认开启。";
@@ -872,6 +874,7 @@
 "Put %@ back" = "恢复 %@";
 "Puts back the version Homebrew has now, which may be newer than %@." = "恢复 Homebrew 当前提供的版本，可能比 %@ 更新。";
 "Quit" = "退出";
+"Quit Anyway" = "仍然退出";
 "Quit Now" = "立即退出";
 "Quit Tankard" = "退出 Tankard";
 "Quit Tankard and open it again to use the new version." = "退出 Tankard 并重新打开，以使用新版本。";
@@ -1162,6 +1165,7 @@
 "Tankard relaunched so macOS applies App Management. Nothing runs until you click Run Again." = "Tankard 已重新启动，以便 macOS 应用“App 管理”。在你点按“再次运行”之前不会运行任何操作。";
 "Tankard runs brew update in the background so the counts stay fresh. Settings ▸ General turns it off." = "Tankard 会在后台运行 brew update，让数量保持最新。可在“设置”▸“通用”中关闭。";
 "Tankard runs:" = "Tankard 会运行：";
+"Tankard starts nothing until it ends (%@)." = "在它结束之前 Tankard 不会开始任何操作（%@）。";
 "Tankard stays open while Homebrew replaces it, then offers to relaunch into the new version." = "Homebrew 替换 Tankard 时它会保持打开，完成后提示以新版本重新启动。";
 "Tankard update available" = "Tankard 有可用更新";
 "Tankard updates itself through brew" = "Tankard 通过 brew 自行更新";
@@ -1196,6 +1200,8 @@
 "The disk is full" = "磁盘已满";
 "The download isn't on the server" = "服务器上没有该下载";
 "The file brew downloaded isn't the one it expected: often an interrupted download, or a package that changed since brew last updated. Refresh (it runs brew update), then retry." = "brew 下载的文件不是预期的文件:通常是下载中断,或软件包在上次 brew update 后有变化。请刷新(会运行 brew update),然后重试。";
+"The install from your last session has ended" = "上次会话中的安装已结束";
+"The install keeps running, and Tankard checks it next launch." = "安装会继续运行，Tankard 会在下次启动时检查。";
 "The installer asks for your password and runs in Terminal. When it finishes, come back and click Check Again." = "安装程序会要求输入密码并在“终端”中运行。完成后，请回来点按“再次检查”。";
 "The last %lld are kept in Application Support." = "最近 %lld 个保存在 Application Support 中。";
 "The last %lld automatic runs. brew's full output is in %@." = "最近 %lld 次自动运行。brew 的完整输出位于 %@。";

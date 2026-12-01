@@ -232,6 +232,7 @@
 "Always dark." = "항상 다크 모드.";
 "Always light." = "항상 라이트 모드.";
 "An independent app for Homebrew (brew.sh)." = "Homebrew용 독립 앱(brew.sh).";
+"An install from your last session is still running" = "지난 세션의 설치가 아직 실행 중입니다";
 "An older copy of Tankard is still running. Quit it to finish updating." = "이전 Tankard가 아직 실행 중입니다. 업데이트를 마치려면 종료하세요.";
 "Another Homebrew command is running" = "다른 Homebrew 명령이 실행 중입니다";
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "다른 Homebrew 명령이 brew 잠금을 쥐고 있었습니다. 끝난 뒤 다시 시도하세요.";
@@ -325,6 +326,7 @@
 "Checking what brew upgraded…" = "brew가 업그레이드한 항목 확인 중…";
 "Checking what can be removed…" = "제거할 수 있는 항목 확인 중…";
 "Checking what is still installed…" = "아직 설치된 항목 확인 중…";
+"Checking what the install from your last session left…" = "지난 세션의 설치가 남긴 상태를 확인하는 중…";
 "Checking what the stop left…" = "중지 후 남은 상태를 확인하는 중…";
 "Checking…" = "확인 중…";
 "Checks Homebrew for new versions in the background, so the upgrade counts stay current. If it can't (offline), it tries again later. On by default." = "백그라운드에서 Homebrew의 새 버전을 확인해 업그레이드 수를 최신으로 유지합니다. 확인할 수 없으면(오프라인) 나중에 다시 시도합니다. 기본적으로 켜져 있습니다.";
@@ -872,6 +874,7 @@
 "Put %@ back" = "%@ 되돌리기";
 "Puts back the version Homebrew has now, which may be newer than %@." = "Homebrew의 현재 버전으로 되돌립니다. %@보다 새로울 수 있습니다.";
 "Quit" = "종료";
+"Quit Anyway" = "그래도 종료";
 "Quit Now" = "지금 종료";
 "Quit Tankard" = "Tankard 종료";
 "Quit Tankard and open it again to use the new version." = "새 버전을 사용하려면 Tankard를 종료한 다음 다시 여세요.";
@@ -1162,6 +1165,7 @@
 "Tankard relaunched so macOS applies App Management. Nothing runs until you click Run Again." = "macOS가 앱 관리를 적용하도록 Tankard를 다시 시작했습니다. 다시 실행을 클릭하기 전에는 아무것도 실행되지 않습니다.";
 "Tankard runs brew update in the background so the counts stay fresh. Settings ▸ General turns it off." = "Tankard는 개수를 최신으로 유지하기 위해 백그라운드에서 brew update를 실행합니다. 설정 ▸ 일반에서 끌 수 있습니다.";
 "Tankard runs:" = "Tankard가 실행하는 명령:";
+"Tankard starts nothing until it ends (%@)." = "끝날 때까지 Tankard는 아무것도 시작하지 않습니다(%@).";
 "Tankard stays open while Homebrew replaces it, then offers to relaunch into the new version." = "Homebrew가 Tankard를 교체하는 동안 Tankard는 열린 상태로 유지되며, 완료 후 새 버전으로 다시 시작할지 묻습니다.";
 "Tankard update available" = "Tankard 업데이트 사용 가능";
 "Tankard updates itself through brew" = "Tankard는 brew를 통해 스스로 업데이트합니다";
@@ -1196,6 +1200,8 @@
 "The disk is full" = "디스크가 가득 찼습니다";
 "The download isn't on the server" = "서버에 다운로드 파일이 없습니다";
 "The file brew downloaded isn't the one it expected: often an interrupted download, or a package that changed since brew last updated. Refresh (it runs brew update), then retry." = "brew가 받은 파일이 예상한 파일이 아닙니다. 대개 중단된 다운로드이거나 마지막 brew update 이후 바뀐 패키지입니다. 새로 고침(brew update 실행)한 뒤 다시 시도하세요.";
+"The install from your last session has ended" = "지난 세션의 설치가 끝났습니다";
+"The install keeps running, and Tankard checks it next launch." = "설치는 계속 진행되며, Tankard가 다음 실행 때 확인합니다.";
 "The installer asks for your password and runs in Terminal. When it finishes, come back and click Check Again." = "설치 프로그램이 암호를 요청하며 터미널에서 실행됩니다. 끝나면 돌아와서 다시 확인을 클릭하세요.";
 "The last %lld are kept in Application Support." = "최근 %lld개는 Application Support에 보관됩니다.";
 "The last %lld automatic runs. brew's full output is in %@." = "최근 자동 실행 %lld건. brew의 전체 출력은 %@에 있습니다.";

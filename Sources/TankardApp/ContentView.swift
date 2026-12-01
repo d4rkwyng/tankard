@@ -149,6 +149,10 @@ struct ContentView: View {
     @ViewBuilder
     private func main(_ theme: Theme) -> some View {
         VStack(spacing: 0) {
+            if let last = store.lastSessionInstall {
+                LastSessionInstallBanner(store: store, state: last)
+                Divider()
+            }
             if let notice = store.replaceLeftoverNotice {
                 ReplaceLeftoverBanner(store: store, notice: notice)
                 Divider()
@@ -532,6 +536,45 @@ struct ReplaceLeftoverBanner: View {
 /// Show and Replace with Bottle say where they go and what they do as
 /// hints, keeping their visible names as labels. One group, so VoiceOver
 /// reads the sentence and then its buttons, in Tab's order.
+/// 0.9.7 (round 3): an install the last session left running (Quit Anyway).
+struct LastSessionInstallBanner: View {
+    var store: AppStore
+    var state: LastSessionInstall
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "hourglass").foregroundStyle(.secondary).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                switch state {
+                case .running(let names):
+                    Text("An install from your last session is still running").font(.system(size: 12, weight: .semibold))
+                    Text(String(localized: "Tankard starts nothing until it ends (\(names.joined(separator: ", "))).")).font(.system(size: 12))
+                case .checking:
+                    Text("Checking what the install from your last session left…").font(.system(size: 12))
+                case .report(let lines):
+                    Text("The install from your last session has ended").font(.system(size: 12, weight: .semibold))
+                    ForEach(lines, id: \.self) { Text($0).font(.system(size: 12)).fixedSize(horizontal: false, vertical: true) }
+                }
+            }
+            Spacer(minLength: 8)
+            if case .report = state {
+                Button {
+                    store.dismissLastSessionInstall()
+                } label: {
+                    Image(systemName: "xmark").font(.system(size: 10, weight: .semibold))
+                }
+                .buttonStyle(.borderless)
+                .help(String(localized: "Hide this message"))
+                .accessibilityLabel(Text("Hide this message"))
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(Color.secondary.opacity(0.08))
+        .accessibilityElement(children: .contain)
+    }
+}
+
 struct BottleNoticeBanner: View {
     var store: AppStore
     var text: String
