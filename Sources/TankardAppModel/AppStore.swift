@@ -227,7 +227,7 @@ public final class AppStore {
                 // the password helper's ticket for its brew process.
                 // 0.8.8 (gauntlet 3, B2): and counts the steps whose dialog was cancelled.
                 streamRunner: StreamingProcessRunner(onSpawn: { pid, env in
-                    AskpassTicket.issue(pid: pid, environment: env, cancelled: { AskpassCancels.record() })
+                    AskpassTicket.issue(pid: pid, environment: env, cancelledWithReason: { AskpassCancels.record(reason: $0) })
                 }, cancelPasswordDialog: { pid in AskpassTicket.cancelDialog(pid: pid) }),
                 cache: StatusCache(url: StatusCache.defaultURL),
                 logURL: AppPaths.upgradeLog

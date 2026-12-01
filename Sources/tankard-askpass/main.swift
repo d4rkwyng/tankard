@@ -15,6 +15,7 @@
 import AppKit
 import AskpassSupport
 import Darwin
+import OSLog
 import Security
 
 /// The kernel's view of a process: its parent and start time.
@@ -84,6 +85,10 @@ func runningTeamID(_ pid: pid_t) -> String? {
     guard SecCodeCopyStaticCode(code, [], &staticCode) == errSecSuccess, let staticCode else { return nil }
     return teamID(staticCode)
 }
+
+/// 0.9.7: state transitions only, in the app's bundle id, category "askpass".
+/// Never the password, the field's contents or the prompt text.
+let askpassLog = Logger(subsystem: "net.mindtricks.tankard", category: "askpass")
 
 func fail(_ message: String) -> Never {
     FileHandle.standardError.write(Data(("tankard-askpass: " + message + "\n").utf8))
@@ -201,8 +206,14 @@ field.widthAnchor.constraint(equalToConstant: width).isActive = true
 @MainActor final class Actions: NSObject {
     var disclosure: NSButton?
     var command: NSTextField?
-    @objc func ok(_ sender: Any?) { NSApplication.shared.stopModal(withCode: .OK) }
-    @objc func cancel(_ sender: Any?) { NSApplication.shared.stopModal(withCode: .cancel) }
+    @objc func ok(_ sender: Any?) {
+        askpassLog.info("OK pressed")
+        NSApplication.shared.stopModal(withCode: .OK)
+    }
+    @objc func cancel(_ sender: Any?) {
+        askpassLog.info("Cancel pressed")
+        NSApplication.shared.stopModal(withCode: .cancel)
+    }
     /// From the triangle (its state already flipped) or the "Details" word:
     /// show or hide the command, and grow or shrink the panel downwards.
     @objc func toggle(_ sender: NSButton) {
@@ -312,7 +323,13 @@ panel.center()
 let deadline = Date().addingTimeInterval(Askpass.timeout)
 let watchdog = Timer(timeInterval: 1, repeats: true) { _ in
     MainActor.assumeIsolated {
-        if getppid() != ppid || Date() > deadline { NSApplication.shared.abortModal() }
+        if getppid() != ppid {
+            askpassLog.info("parent gone, cancelling")
+            NSApplication.shared.abortModal()
+        } else if Date() > deadline {
+            askpassLog.info("timeout, cancelling")
+            NSApplication.shared.abortModal()
+        }
     }
 }
 RunLoop.main.add(watchdog, forMode: .common)
@@ -358,6 +375,7 @@ if let snapshotPath {
     panel.makeKeyAndOrderFront(nil)
     panel.orderFrontRegardless()
     panel.makeFirstResponder(field)
+    askpassLog.info("focus requested: app active \(NSApplication.shared.isActive, privacy: .public), panel key \(panel.isKeyWindow, privacy: .public)")
 }
 // Once right after runModal shows the window, and again a little later
 // (Tankard's yield can arrive after the first request).
@@ -374,18 +392,55 @@ for delay in [0.05, 0.6, 1.5] {
 if snapshotPath == nil, let matchedTicket, let ticketDir {
     let watch = Timer(timeInterval: 0.25, repeats: true) { _ in
         guard AskpassTicket.isCancelled(matchedTicket, in: ticketDir) else { return }
-        MainActor.assumeIsolated { NSApplication.shared.abortModal() }
+        MainActor.assumeIsolated {
+            askpassLog.info("cancelled by Tankard (Stop Now)")
+            NSApplication.shared.abortModal()
+        }
     }
     RunLoop.main.add(watch, forMode: .modalPanel)
 }
 
+// 0.9.7: the screen locks, the display sleeps, the Mac sleeps or the
+// session resigns: end the dialog exactly like Cancel (abortModal, then the
+// cancelled-ticket path below), and record why. A password dialog left open
+// across a lock holds Secure Event Input; the panel is ordered out after the
+// modal ends, and the secure field goes with it.
+var cancelReason: AskpassTicket.CancelReason?
+@MainActor func cancelForLock(_ why: String) {
+    guard snapshotPath == nil, cancelReason == nil else { return }
+    cancelReason = .screenLocked
+    askpassLog.info("lock-cancel: \(why, privacy: .public), reason screenLocked")
+    NSApplication.shared.abortModal()
+}
+var lockObservers: [NSObjectProtocol] = []
+let workspaceCenter = NSWorkspace.shared.notificationCenter
+for name in [NSWorkspace.sessionDidResignActiveNotification, NSWorkspace.screensDidSleepNotification, NSWorkspace.willSleepNotification] {
+    lockObservers.append(workspaceCenter.addObserver(forName: name, object: nil, queue: .main) { note in
+        let why = note.name.rawValue
+        MainActor.assumeIsolated { cancelForLock(why) }
+    })
+}
+let lockedName = Notification.Name("com.apple.screenIsLocked")
+lockObservers.append(DistributedNotificationCenter.default().addObserver(forName: lockedName, object: nil, queue: .main) { note in
+    let why = note.name.rawValue
+    MainActor.assumeIsolated { cancelForLock(why) }
+})
+
 app.finishLaunching()
 app.activate()
+askpassLog.info("dialog shown")
 let response = app.runModal(for: panel)
 watchdog.invalidate()
+for o in lockObservers {
+    workspaceCenter.removeObserver(o)
+    DistributedNotificationCenter.default().removeObserver(o)
+}
+// Release Secure Event Input: the secure field resigns and the panel goes.
+panel.makeFirstResponder(nil)
+panel.orderOut(nil)
 // 0.8.8: Cancel (or the timeout) is final for the step: mark its ticket.
 if snapshotPath == nil, response != .OK, let matchedTicket, let ticketDir {
-    AskpassTicket.markCancelled(matchedTicket, in: ticketDir)
+    AskpassTicket.markCancelled(matchedTicket, in: ticketDir, reason: cancelReason)
 }
 guard snapshotPath == nil, response == .OK else { exit(1) }
 let ok = sendPassword(field.stringValue)

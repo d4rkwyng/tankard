@@ -200,6 +200,10 @@ public final class UpgradeSession: Identifiable {
     /// 0.8.3: why that step didn't get administrator rights (the dialog
     /// was cancelled, the password was wrong, no dialog could ask).
     public private(set) var sudoOutcome: SudoOutcome?
+    /// 0.9.7: the cancelled password dialog was cancelled by the helper
+    /// because the screen locked (the ticket's reason), not by the user.
+    public private(set) var cancelledByScreenLock = false
+    private func lockCancelReason() -> Bool { (passwordFocus?.cancelReason ?? { AskpassCancels.lastReason })() == .screenLocked }
     /// 0.3: cask steps macOS blocked (App Management), by item id.
     public private(set) var appManagementBlocked: [UUID] = []
     /// 0.6: recognised failures (brew's lock, network, disk, permissions), in order.
@@ -652,7 +656,10 @@ public final class UpgradeSession: Identifiable {
         if isFinished && !failedItems.isEmpty {
             packages = items.filter { $0.state == .done && !unchanged.contains($0.id) }.map(\.package)
             if packages.isEmpty {
-                if passwordCancelledOnly { return String(localized: "The password dialog was cancelled, so brew didn't run the step that needed it.") }
+                if passwordCancelledOnly {
+                    if cancelledByScreenLock { return SudoOutcome.screenLockedMessage }
+                    return String(localized: "The password dialog was cancelled, so brew didn't run the step that needed it.")
+                }
                 return failureKinds.last?.title ?? String(localized: "The log below shows what brew printed")
             }
         }
@@ -917,7 +924,9 @@ public final class UpgradeSession: Identifiable {
                     sudoOutcome = SudoOutcome.classify(commandLines) ?? .noPrompt
                     if let f = foreignAskpass, sudoOutcome == .sudoDisabled { sudoOutcome = .foreignHelper(f.helper) }
                     switch sudoOutcome {
-                    case .cancelled: note("The password dialog was cancelled; sudo didn't run.")
+                    case .cancelled:
+                        cancelledByScreenLock = lockCancelReason()
+                        note(cancelledByScreenLock ? "The password request was cancelled because the screen locked; sudo didn't run." : "The password dialog was cancelled; sudo didn't run.")
                     case .wrongPassword: note("macOS didn't accept the password.")
                     default: break
                     }

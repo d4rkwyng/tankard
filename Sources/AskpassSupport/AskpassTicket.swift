@@ -100,18 +100,63 @@ public enum AskpassTicket {
 
     public static func cancelPath(_ t: Ticket, in dir: String) -> String { dir + "/\(t.pid).cancelled" }
 
+    /// 0.9.7: why the helper cancelled on its own. The mark itself stays
+    /// byte-for-byte what an older reader checks (so it still sees
+    /// "cancelled"); the reason is a sidecar file next to it, written
+    /// before the mark.
+    public enum CancelReason: String, Sendable, Equatable {
+        /// The screen locked, the display slept or the session resigned.
+        case screenLocked
+    }
+
+    static let reasonMagic = "tankard-askpass-cancel-reason 1"
+
+    public static func reasonPath(_ t: Ticket, in dir: String) -> String { dir + "/\(t.pid).cancelreason" }
+
     /// The helper, after Cancel: the mark (0600, created exclusively, never
     /// through a symlink). An existing mark is left as it is. Only in a
     /// folder `read` would accept.
     @discardableResult
-    public static func markCancelled(_ t: Ticket, in dir: String) -> Bool {
+    public static func markCancelled(_ t: Ticket, in dir: String, reason: CancelReason? = nil) -> Bool {
         var st = stat()
         guard lstat(dir, &st) == 0, st.st_mode & S_IFMT == S_IFDIR, st.st_uid == getuid(), st.st_mode & 0o077 == 0 else { return false }
+        if let reason { writeReason(reason, for: t, in: dir) }
         let fd = open(cancelPath(t, in: dir), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o600)
         guard fd >= 0 else { return errno == EEXIST }
         defer { close(fd) }
         let bytes = Array("\(cancelMagic) \(t.pid) \(t.start.sec) \(t.start.usec)\n".utf8)
         return bytes.withUnsafeBytes { Darwin.write(fd, $0.baseAddress, $0.count) } == bytes.count
+    }
+
+    /// The sidecar (0600, exclusive, no symlink). Best effort: without it
+    /// the cancel is just a plain Cancel.
+    static func writeReason(_ reason: CancelReason, for t: Ticket, in dir: String) {
+        let fd = open(reasonPath(t, in: dir), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o600)
+        guard fd >= 0 else { return }
+        defer { close(fd) }
+        let bytes = Array("\(reasonMagic) \(t.pid) \(t.start.sec) \(t.start.usec) \(reason.rawValue)\n".utf8)
+        _ = bytes.withUnsafeBytes { Darwin.write(fd, $0.baseAddress, $0.count) }
+    }
+
+    /// Why `t`'s step was cancelled, when the helper said so: only for a
+    /// step that is cancelled, from a plain 0600 file naming exactly this
+    /// process. nil: a plain Cancel (or an older helper).
+    public static func cancelReason(_ t: Ticket, in dir: String) -> CancelReason? {
+        guard isCancelled(t, in: dir) else { return nil }
+        let path = reasonPath(t, in: dir)
+        var st = stat()
+        guard lstat(path, &st) == 0, st.st_mode & S_IFMT == S_IFREG, st.st_uid == getuid(),
+              st.st_mode & 0o077 == 0, st.st_size < 256 else { return nil }
+        let fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+        guard fd >= 0 else { return nil }
+        var buf = [UInt8](repeating: 0, count: 256)
+        let n = buf.withUnsafeMutableBytes { Darwin.read(fd, $0.baseAddress, $0.count) }
+        close(fd)
+        guard n > 0, let text = String(bytes: buf[0..<n], encoding: .utf8) else { return nil }
+        let prefix = "\(reasonMagic) \(t.pid) \(t.start.sec) \(t.start.usec) "
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.hasPrefix(prefix) else { return nil }
+        return CancelReason(rawValue: String(trimmed.dropFirst(prefix.count)))
     }
 
     /// Whether `t`'s step was cancelled: a mark naming exactly this process,
@@ -158,14 +203,20 @@ public enum AskpassTicket {
     /// cancelled (the helper's mark), and the mark goes with the ticket.
     public static func issue(pid: Int32, environment: [String: String],
                              directory dir: String? = liveHome().map(directory(home:)),
-                             cancelled: (@Sendable () -> Void)? = nil) -> (@Sendable () -> Void)? {
+                             cancelled: (@Sendable () -> Void)? = nil,
+                             cancelledWithReason: (@Sendable (CancelReason?) -> Void)? = nil) -> (@Sendable () -> Void)? {
         guard let dir, let helper = environment[Askpass.askpassKey], !helper.isEmpty,
               let start = processStart(pid) else { return nil }
         let ticket = Ticket(pid: pid, start: start)
         guard let path = write(ticket, in: dir) else { return nil }
         let mark = cancelPath(ticket, in: dir)
+        let reasonFile = reasonPath(ticket, in: dir)
         return {
-            if isCancelled(ticket, in: dir) { cancelled?() }
+            if isCancelled(ticket, in: dir) {
+                cancelledWithReason?(cancelReason(ticket, in: dir))
+                cancelled?()
+            }
+            unlink(reasonFile)
             unlink(mark)
             unlink(path)
         }
@@ -178,11 +229,13 @@ public enum AskpassTicket {
         guard prepareDirectory(dir) else { return nil }
         for (path, old) in readAll(in: dir, deleteStray: true) where !isAlive(old) {
             unlink(cancelPath(old, in: dir))
+            unlink(reasonPath(old, in: dir))
             unlink(path)
         }
         let path = dir + "/\(t.pid)"
         unlink(path) // a stale ticket of an earlier process with this pid
         unlink(cancelPath(t, in: dir)) // and its cancel mark
+        unlink(reasonPath(t, in: dir)) // and the mark's reason
         let fd = open(path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o600)
         guard fd >= 0 else { return nil }
         defer { close(fd) }
@@ -262,7 +315,8 @@ public enum AskpassTicket {
             if let pid = pid(fromName: name) {
                 pids.append(pid)
             } else if deleteStray,
-                      !(name.hasSuffix(".cancelled") && pid(fromName: String(name.dropLast(".cancelled".count))) != nil) {
+                      !(name.hasSuffix(".cancelled") && pid(fromName: String(name.dropLast(".cancelled".count))) != nil),
+                      !(name.hasSuffix(".cancelreason") && pid(fromName: String(name.dropLast(".cancelreason".count))) != nil) {
                 unlink(dir + "/" + name)
             }
         }

@@ -254,6 +254,17 @@ public enum SudoOutcome: Equatable, Sendable {
         return nil
     }
 
+    /// 0.9.7: the sheet's sentence when the dialog was cancelled because
+    /// the screen locked (`lockCancelled`), else `message`.
+    public func message(lockCancelled: Bool) -> String {
+        if lockCancelled, self == .cancelled { return Self.screenLockedMessage }
+        return message
+    }
+
+    public static var screenLockedMessage: String {
+        String(localized: "The password request was cancelled because the screen locked. Nothing was changed; use Retry.")
+    }
+
     /// The sheet's sentence above the Terminal command.
     public var message: String {
         switch self {
@@ -291,13 +302,17 @@ public struct AskpassFocus: Sendable {
     /// 0.8.8 (gauntlet 3, B2): how many steps' dialogs have been cancelled
     /// so far (`AskpassCancels`); a step compares it before and after.
     public var cancelCount: @Sendable () -> Int
+    /// 0.9.7: why the latest cancel happened (nil: a plain Cancel).
+    public var cancelReason: @Sendable () -> AskpassTicket.CancelReason?
 
     public init(find: @escaping @Sendable () -> pid_t?, yield: @escaping @MainActor @Sendable (pid_t) -> Void,
-                interval: Duration = .milliseconds(400), cancelCount: @escaping @Sendable () -> Int = { AskpassCancels.count }) {
+                interval: Duration = .milliseconds(400), cancelCount: @escaping @Sendable () -> Int = { AskpassCancels.count },
+                cancelReason: @escaping @Sendable () -> AskpassTicket.CancelReason? = { AskpassCancels.lastReason }) {
         self.find = find
         self.yield = yield
         self.interval = interval
         self.cancelCount = cancelCount
+        self.cancelReason = cancelReason
     }
 
     /// The real lookup: a process running exactly `helper` (kernel path)
@@ -315,7 +330,13 @@ public struct AskpassFocus: Sendable {
 public enum AskpassCancels {
     private static let lock = OSAllocatedUnfairLock(initialState: 0)
     public static var count: Int { lock.withLock { $0 } }
-    public static func record() { lock.withLock { $0 += 1 } }
+    /// 0.9.7: why the latest recorded cancel happened (nil: a plain Cancel).
+    private static let reasonLock = OSAllocatedUnfairLock<AskpassTicket.CancelReason?>(initialState: nil)
+    public static var lastReason: AskpassTicket.CancelReason? { reasonLock.withLock { $0 } }
+    public static func record(reason: AskpassTicket.CancelReason? = nil) {
+        reasonLock.withLock { $0 = reason }
+        lock.withLock { $0 += 1 }
+    }
 }
 
 public enum AskpassProcess {

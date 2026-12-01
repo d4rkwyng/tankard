@@ -1566,3 +1566,4 @@
 "· %@ on disk (brew info --sizes: kegs and Caskroom folders, apps through their links)" = "· %@ sur le disque (brew info --sizes : kegs et dossiers Caskroom, apps via leurs liens)";
 "· fetched %@" = "· récupéré %@";
 "· measuring…" = "· mesure en cours…";
+"The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "La demande de mot de passe a été annulée parce que l’écran s’est verrouillé. Rien n’a été modifié ; utilisez « Réessayer ».";
