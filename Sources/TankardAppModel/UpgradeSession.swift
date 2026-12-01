@@ -986,7 +986,7 @@ public final class UpgradeSession: Identifiable {
             if spawnedItems.contains(itemID) { stoppedWhileRunning.insert(itemID) }
             if wasRunning {
                 finishingBeforeStop = false
-                note(spawnedItems.contains(itemID) ? "Stopped." : "Stopped before brew started.")
+                note("Stopped.")
             }
         case .stopProgress(let progress):
             applyStopProgress(progress, item: i)

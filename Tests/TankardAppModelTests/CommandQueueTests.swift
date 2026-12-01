@@ -37,7 +37,10 @@ struct CommandQueueTests {
         }
         var all: [(String, CommandEvent)] { lock.withLock { _events } }
         func terminal(_ name: String) -> CommandEvent? {
-            all.last { $0.0 == name && { if case .output = $0.1 { false } else if case .started = $0.1 { false } else { true } }($0) }?.1
+            // 0.9.7 (round 2b): `.stopProgress` (the runner's `.spawned`, a
+            // stop's progress) isn't terminal either.
+            all.last { $0.0 == name && { if case .output = $0.1 { false } else if case .started = $0.1 { false }
+                else if case .stopProgress = $0.1 { false } else { true } }($0) }?.1
         }
         func count(where p: (CommandEvent) -> Bool) -> Int { all.filter { p($0.1) }.count }
     }

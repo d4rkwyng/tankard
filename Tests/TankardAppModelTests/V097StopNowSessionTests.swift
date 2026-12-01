@@ -182,7 +182,6 @@ struct V097StopNowSessionTests {
         #expect(asked.value.isEmpty, "no read for a brew that was never spawned")
         #expect(s.stoppedWhileRunning.isEmpty && s.spawnedItems.isEmpty)
         #expect(s.stopOutcomeLines.isEmpty)
-        #expect(s.log.lines.contains("tankard: Stopped before brew started."))
     }
 
     @Test func notFinishedUntilTheReadAnswers() async {
