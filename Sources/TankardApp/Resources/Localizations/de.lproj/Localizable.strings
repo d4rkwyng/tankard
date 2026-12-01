@@ -429,6 +429,7 @@
 "Due: waiting for brew to finish" = "Fällig: wartet auf Ende von brew";
 "Due: waiting until the Mac is idle" = "Fällig: wartet, bis der Mac im Leerlauf ist";
 "Each file is backed up first, next to itself (….%@). These lines are removed:" = "Jede Datei wird zuerst neben sich selbst gesichert (….%@). Diese Zeilen werden entfernt:";
+"Each of these asks for your password separately." = "Jedes davon fragt separat nach deinem Passwort.";
 "Each runs as its own brew upgrade, one at a time." = "Jedes läuft als eigenes brew upgrade, nacheinander.";
 "Edits in Homebrew's checkout can stop brew update. Resetting it discards them." = "Änderungen im Checkout von Homebrew können brew update stoppen. Zurücksetzen verwirft sie.";
 "Electron app" = "Electron-App";
@@ -1223,9 +1224,13 @@
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "Dieser Schritt erfordert Administratorrechte, die Tankard nicht anfordern kann. Führe dies im Terminal aus:";
 "This tap isn't trusted yet" = "Diesem Tap wird noch nicht vertraut";
 "Time of the automatic update" = "Uhrzeit des automatischen Updates";
+"To install %@ (about %lld of %lld that need your password)." = "Zum Installieren von %@ (etwa %lld von %lld, die dein Passwort brauchen).";
 "To install %@." = "Zum Installieren von %@.";
+"To reinstall %@ (about %lld of %lld that need your password)." = "Zum Neuinstallieren von %@ (etwa %lld von %lld, die dein Passwort brauchen).";
 "To reinstall %@." = "Zum Neuinstallieren von %@.";
+"To uninstall %@ (about %lld of %lld that need your password)." = "Zum Deinstallieren von %@ (etwa %lld von %lld, die dein Passwort brauchen).";
 "To uninstall %@." = "Zum Deinstallieren von %@.";
+"To upgrade %@ (about %lld of %lld that need your password)." = "Zum Aktualisieren von %@ (etwa %lld von %lld, die dein Passwort brauchen).";
 "To upgrade %@." = "Zum Aktualisieren von %@.";
 "Top 200 results for “%@”" = "Top 200 Ergebnisse für „%@“";
 "Tries a harmless write in an app Homebrew installed, as Homebrew does, and removes it at once" = "Schreibt testweise in eine Homebrew-App, wie Homebrew selbst, und entfernt es sofort";

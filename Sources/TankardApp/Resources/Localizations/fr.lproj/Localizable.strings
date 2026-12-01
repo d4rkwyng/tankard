@@ -429,6 +429,7 @@
 "Due: waiting for brew to finish" = "Dû : attente de la fin de brew";
 "Due: waiting until the Mac is idle" = "Dû : attente de l’inactivité du Mac";
 "Each file is backed up first, next to itself (….%@). These lines are removed:" = "Chaque fichier est d’abord sauvegardé à côté de lui-même (….%@). Ces lignes sont supprimées :";
+"Each of these asks for your password separately." = "Chacun demande votre mot de passe séparément.";
 "Each runs as its own brew upgrade, one at a time." = "Chacun s’exécute comme son propre brew upgrade, un à la fois.";
 "Edits in Homebrew's checkout can stop brew update. Resetting it discards them." = "Des modifications dans le dépôt de Homebrew peuvent bloquer brew update. Le réinitialiser les supprime.";
 "Electron app" = "App Electron";
@@ -1223,9 +1224,13 @@
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "Cette étape nécessite des droits d’administrateur, que Tankard ne peut pas demander. Exécutez ceci dans Terminal :";
 "This tap isn't trusted yet" = "Ce tap n’est pas encore approuvé";
 "Time of the automatic update" = "Heure de la mise à jour automatique";
+"To install %@ (about %lld of %lld that need your password)." = "Pour installer %@ (environ %lld sur %lld qui ont besoin de votre mot de passe).";
 "To install %@." = "Pour installer %@.";
+"To reinstall %@ (about %lld of %lld that need your password)." = "Pour réinstaller %@ (environ %lld sur %lld qui ont besoin de votre mot de passe).";
 "To reinstall %@." = "Pour réinstaller %@.";
+"To uninstall %@ (about %lld of %lld that need your password)." = "Pour désinstaller %@ (environ %lld sur %lld qui ont besoin de votre mot de passe).";
 "To uninstall %@." = "Pour désinstaller %@.";
+"To upgrade %@ (about %lld of %lld that need your password)." = "Pour mettre à jour %@ (environ %lld sur %lld qui ont besoin de votre mot de passe).";
 "To upgrade %@." = "Pour mettre à jour %@.";
 "Top 200 results for “%@”" = "200 premiers résultats pour « %@ »";
 "Tries a harmless write in an app Homebrew installed, as Homebrew does, and removes it at once" = "Tente une écriture sans risque dans une app installée par Homebrew, comme Homebrew, et la supprime aussitôt";

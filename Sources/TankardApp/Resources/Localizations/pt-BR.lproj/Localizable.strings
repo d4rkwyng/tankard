@@ -429,6 +429,7 @@
 "Due: waiting for brew to finish" = "Vencido: aguardando o brew terminar";
 "Due: waiting until the Mac is idle" = "Vencido: aguardando o Mac ficar ocioso";
 "Each file is backed up first, next to itself (….%@). These lines are removed:" = "Cada arquivo tem backup antes, ao lado dele (….%@). Estas linhas são removidas:";
+"Each of these asks for your password separately." = "Cada um pede sua senha separadamente.";
 "Each runs as its own brew upgrade, one at a time." = "Cada um é executado como seu próprio brew upgrade, um por vez.";
 "Edits in Homebrew's checkout can stop brew update. Resetting it discards them." = "Edições no checkout do Homebrew podem impedir o brew update. Redefini-lo as descarta.";
 "Electron app" = "App Electron";
@@ -1223,9 +1224,13 @@
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "Esta etapa exige direitos de administrador, que o Tankard não pode solicitar. Execute isto no Terminal:";
 "This tap isn't trusted yet" = "Este tap ainda não é confiável";
 "Time of the automatic update" = "Horário da atualização automática";
+"To install %@ (about %lld of %lld that need your password)." = "Para instalar %@ (cerca de %lld de %lld que precisam da sua senha).";
 "To install %@." = "Para instalar %@.";
+"To reinstall %@ (about %lld of %lld that need your password)." = "Para reinstalar %@ (cerca de %lld de %lld que precisam da sua senha).";
 "To reinstall %@." = "Para reinstalar %@.";
+"To uninstall %@ (about %lld of %lld that need your password)." = "Para desinstalar %@ (cerca de %lld de %lld que precisam da sua senha).";
 "To uninstall %@." = "Para desinstalar %@.";
+"To upgrade %@ (about %lld of %lld that need your password)." = "Para atualizar %@ (cerca de %lld de %lld que precisam da sua senha).";
 "To upgrade %@." = "Para atualizar %@.";
 "Top 200 results for “%@”" = "Os 200 principais resultados para “%@”";
 "Tries a harmless write in an app Homebrew installed, as Homebrew does, and removes it at once" = "Tenta uma gravação inofensiva em um app instalado pelo Homebrew, como o Homebrew faz, e a remove na hora";

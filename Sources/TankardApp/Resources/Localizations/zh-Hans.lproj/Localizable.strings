@@ -429,6 +429,7 @@
 "Due: waiting for brew to finish" = "已到期：等待 brew 完成";
 "Due: waiting until the Mac is idle" = "已到期：等待 Mac 空闲";
 "Each file is backed up first, next to itself (….%@). These lines are removed:" = "每个文件都会先在其旁边备份（….%@）。将移除以下行：";
+"Each of these asks for your password separately." = "每一项都会单独询问你的密码。";
 "Each runs as its own brew upgrade, one at a time." = "每个都作为独立的 brew upgrade 依次运行。";
 "Edits in Homebrew's checkout can stop brew update. Resetting it discards them." = "Homebrew 检出目录中的改动可能导致 brew update 停止。重置会丢弃这些改动。";
 "Electron app" = "Electron App";
@@ -1223,9 +1224,13 @@
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "此步骤需要管理员权限，而 Tankard 无法请求。请在“终端”中运行：";
 "This tap isn't trusted yet" = "此 Tap 尚未被信任";
 "Time of the automatic update" = "自动更新的时间";
+"To install %@ (about %lld of %lld that need your password)." = "用于安装 %@（约 %lld/%lld 个需要你的密码）。";
 "To install %@." = "用于安装 %@。";
+"To reinstall %@ (about %lld of %lld that need your password)." = "用于重新安装 %@（约 %lld/%lld 个需要你的密码）。";
 "To reinstall %@." = "用于重新安装 %@。";
+"To uninstall %@ (about %lld of %lld that need your password)." = "用于卸载 %@（约 %lld/%lld 个需要你的密码）。";
 "To uninstall %@." = "用于卸载 %@。";
+"To upgrade %@ (about %lld of %lld that need your password)." = "用于升级 %@（约 %lld/%lld 个需要你的密码）。";
 "To upgrade %@." = "用于升级 %@。";
 "Top 200 results for “%@”" = "“%@”的前 200 条结果";
 "Tries a harmless write in an app Homebrew installed, as Homebrew does, and removes it at once" = "像 Homebrew 一样，在 Homebrew 安装的 App 中尝试一次无害写入，并立即移除";

@@ -429,6 +429,7 @@
 "Due: waiting for brew to finish" = "Due: waiting for brew to finish";
 "Due: waiting until the Mac is idle" = "Due: waiting until the Mac is idle";
 "Each file is backed up first, next to itself (….%@). These lines are removed:" = "Each file is backed up first, next to itself (….%@). These lines are removed:";
+"Each of these asks for your password separately." = "Each of these asks for your password separately.";
 "Each runs as its own brew upgrade, one at a time." = "Each runs as its own brew upgrade, one at a time.";
 "Edits in Homebrew's checkout can stop brew update. Resetting it discards them." = "Edits in Homebrew's checkout can stop brew update. Resetting it discards them.";
 "Electron app" = "Electron app";
@@ -1223,9 +1224,13 @@
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:";
 "This tap isn't trusted yet" = "This tap isn't trusted yet";
 "Time of the automatic update" = "Time of the automatic update";
+"To install %@ (about %lld of %lld that need your password)." = "To install %@ (about %lld of %lld that need your password).";
 "To install %@." = "To install %@.";
+"To reinstall %@ (about %lld of %lld that need your password)." = "To reinstall %@ (about %lld of %lld that need your password).";
 "To reinstall %@." = "To reinstall %@.";
+"To uninstall %@ (about %lld of %lld that need your password)." = "To uninstall %@ (about %lld of %lld that need your password).";
 "To uninstall %@." = "To uninstall %@.";
+"To upgrade %@ (about %lld of %lld that need your password)." = "To upgrade %@ (about %lld of %lld that need your password).";
 "To upgrade %@." = "To upgrade %@.";
 "Top 200 results for “%@”" = "Top 200 results for “%@”";
 "Tries a harmless write in an app Homebrew installed, as Homebrew does, and removes it at once" = "Tries a harmless write in an app Homebrew installed, as Homebrew does, and removes it at once";

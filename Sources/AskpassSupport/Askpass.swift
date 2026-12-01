@@ -65,11 +65,54 @@ public enum Askpass {
     /// wrong answer is instant) plus the user's typing.
     public static let retryThreshold: TimeInterval = 1.5
 
+    /// 0.9.6: Tankard prefixes the context with `TANKARD_PASSWORD=N/M` when
+    /// several password steps are planned, so the dialog can say "about N of
+    /// M". Display-only: stripped before the brew command is parsed or shown
+    /// under Details; never an environment variable brew reads.
+    public static let passwordOfKey = "TANKARD_PASSWORD"
+
+    /// 0.9.6: this step is N of M planned password prompts (M > 1).
+    public struct PasswordOf: Equatable, Sendable {
+        public var n: Int
+        public var m: Int
+        public init(n: Int, m: Int) { self.n = n; self.m = m }
+    }
+
     /// The environment for one brew command that may run sudo: the helper
     /// and the dialog's context. Empty without a helper.
     public static func environment(helper: String?, context: String) -> [String: String] {
         guard let helper, !helper.isEmpty else { return [:] }
         return [askpassKey: helper, contextKey: sanitize(context, limit: maxContextLength)]
+    }
+
+    /// 0.9.6: the context string for one step. With `passwordOf` (N of M,
+    /// M > 1), prefixes `TANKARD_PASSWORD=N/M` so the dialog can count;
+    /// otherwise the command alone. Always sanitized by `environment`.
+    public static func context(command: String, passwordOf: PasswordOf? = nil) -> String {
+        guard let passwordOf, passwordOf.m > 1, passwordOf.n >= 1, passwordOf.n <= passwordOf.m else {
+            return command
+        }
+        return "\(passwordOfKey)=\(passwordOf.n)/\(passwordOf.m) \(command)"
+    }
+
+    /// 0.9.6: N/M from a leading `TANKARD_PASSWORD=N/M`, when present and valid.
+    public static func passwordOf(context: String) -> PasswordOf? {
+        let first = context.split(separator: " ", maxSplits: 1, omittingEmptySubsequences: true).first.map(String.init) ?? ""
+        guard first.hasPrefix(passwordOfKey + "=") else { return nil }
+        let rest = String(first.dropFirst(passwordOfKey.count + 1))
+        let parts = rest.split(separator: "/", maxSplits: 1, omittingEmptySubsequences: false)
+        guard parts.count == 2, let n = Int(parts[0]), let m = Int(parts[1]), m > 1, n >= 1, n <= m else { return nil }
+        return PasswordOf(n: n, m: m)
+    }
+
+    /// 0.9.6: the brew command as shown under Details (no password counter prefix).
+    public static func displayCommand(from context: String) -> String {
+        let first = context.split(separator: " ", maxSplits: 1, omittingEmptySubsequences: true).first.map(String.init) ?? ""
+        guard first.hasPrefix(passwordOfKey + "="),
+              let rest = context.split(separator: " ", maxSplits: 1, omittingEmptySubsequences: true).dropFirst().first else {
+            return context
+        }
+        return String(rest)
     }
 
     /// Single line, no control characters (a newline or escape can't fake a
@@ -132,17 +175,23 @@ public enum Askpass {
         /// 0.8.4: the command was cut (it ends in "…"), so there are more
         /// names than `names`; a name cut in half is left out.
         public var isCut: Bool
+        /// 0.9.6: planned password-step index (N of M), when the context
+        /// carried `TANKARD_PASSWORD=N/M` (M > 1).
+        public var passwordOf: PasswordOf?
 
-        public init(action: Action, names: [String], isCut: Bool = false) {
+        public init(action: Action, names: [String], isCut: Bool = false, passwordOf: PasswordOf? = nil) {
             self.action = action
             self.names = names
             self.isCut = isCut
+            self.passwordOf = passwordOf
         }
     }
 
     /// Reads a command as Tankard displays it: optional `NAME=value`
     /// settings, `brew` (or a path ending in /brew), the verb, then options
     /// and package names. nil for anything else. Text only: nothing is run.
+    /// 0.9.6: a leading `TANKARD_PASSWORD=N/M` is recorded on the step and
+    /// dropped like other `NAME=value` prefixes.
     public static func step(command: String) -> Step? {
         var words = command.split(separator: " ").map(String.init)
         // 0.8.4: a cut command ("… a b …" or, for one overlong word, "ab…"):
@@ -152,14 +201,18 @@ public enum Askpass {
             words.removeLast()
             isCut = true
         }
-        while let w = words.first, w.contains("="), !w.hasPrefix("-") { words.removeFirst() }
+        var passwordOf: PasswordOf?
+        while let w = words.first, w.contains("="), !w.hasPrefix("-") {
+            if passwordOf == nil { passwordOf = Self.passwordOf(context: w) }
+            words.removeFirst()
+        }
         guard words.count >= 3, words[0] == "brew" || words[0].hasSuffix("/brew"),
               let action = Step.Action(rawValue: words[1]) else { return nil }
         let names = words.dropFirst(2).filter { !$0.hasPrefix("-") }.map { word -> String in
             let unquoted = word.count >= 2 && word.hasPrefix("'") && word.hasSuffix("'") ? String(word.dropFirst().dropLast()) : word
             return unquoted.split(separator: "/").last.map(String.init) ?? unquoted
         }.filter { !$0.isEmpty }
-        return names.isEmpty ? nil : Step(action: action, names: names, isCut: isCut)
+        return names.isEmpty ? nil : Step(action: action, names: names, isCut: isCut, passwordOf: passwordOf)
     }
 
     /// The helper inside an app bundle, when it is there and executable.
@@ -193,12 +246,23 @@ public enum AskpassText {
 
     /// "To upgrade windows-app." from the command in the context; a
     /// generic line when there is no context or it isn't a brew install,
-    /// reinstall, upgrade or uninstall.
+    /// reinstall, upgrade or uninstall. 0.9.6: with a planned password
+    /// count, "To upgrade windows-app (about 2 of 4 that need your password)."
+    /// ("about": a runtime sudo can still ask for one that wasn't counted,
+    /// or the same step can ask twice).
     public static func purpose(_ r: Askpass.Request) -> String {
         guard let step = r.context.flatMap(Askpass.step(command:)) else {
             return String(localized: "For a brew step that needs administrator rights.")
         }
         let names = nameList(step)
+        if let of = step.passwordOf {
+            switch step.action {
+            case .install: return String(localized: "To install \(names) (about \(of.n) of \(of.m) that need your password).")
+            case .reinstall: return String(localized: "To reinstall \(names) (about \(of.n) of \(of.m) that need your password).")
+            case .upgrade: return String(localized: "To upgrade \(names) (about \(of.n) of \(of.m) that need your password).")
+            case .uninstall: return String(localized: "To uninstall \(names) (about \(of.n) of \(of.m) that need your password).")
+            }
+        }
         switch step.action {
         case .install: return String(localized: "To install \(names).")
         case .reinstall: return String(localized: "To reinstall \(names).")
@@ -228,7 +292,10 @@ public enum AskpassText {
     }
 
     /// What Details shows: the command, as Tankard displays it; nil without one.
-    public static func command(_ r: Askpass.Request) -> String? { r.context }
+    /// 0.9.6: without the password-counter prefix (display-only for the purpose line).
+    public static func command(_ r: Askpass.Request) -> String? {
+        r.context.map(Askpass.displayCommand(from:))
+    }
 
     /// The describe hook's output: every visible string, one per line.
     public static func describe(_ r: Askpass.Request) -> String {

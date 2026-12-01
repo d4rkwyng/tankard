@@ -2091,11 +2091,13 @@ public final class AppStore {
         let foreign = foreignAskpass(client)
         // 0.8.5: an upgrade run asks for the password near the end, once.
         let ordered = action == .upgrade ? AdminPassword.passwordStepsLast(targets) : targets
+        // 0.9.6: N/M for the password dialog when several steps need it.
+        let passwordCounts = AdminPassword.passwordStepCounts(ordered)
         upgrade = UpgradeSession(
             packages: ordered, intelbrewMode: detection.detected, action: action, queue: queue,
             makeCommand: { [dontQuit = insights.settings.dontQuitAppsDuringUpgrade,
                             keep = restorePoints.settings.keepPreviousVersion,
-                            askpass = deps.askpassHelper, foreign,
+                            askpass = deps.askpassHelper, foreign, passwordCounts,
                             cleanupKeep = cleanupKeepList] p in
                 let args = BrewCommands.arguments(action, for: p)
                 // 0.4: "Don't quit running apps" adds brew's own variable for cask upgrades.
@@ -2110,7 +2112,7 @@ public final class AppStore {
                 // 0.8.3: a cask change may run sudo: Tankard's password dialog
                 // (not in the command shown or copied).
                 let password = AdminPassword.environment(helper: askpass, arguments: args, display: display,
-                                                         foreign: foreign)
+                                                         foreign: foreign, passwordOf: passwordCounts[p.id])
                 return QueuedCommand(executable: brew, arguments: args,
                                      environment: env.merging(extra) { $1 }.merging(password) { $1 },
                                      display: display)
