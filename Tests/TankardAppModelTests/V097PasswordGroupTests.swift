@@ -102,8 +102,13 @@ struct V097PasswordGroupTests {
         private var resets = 0
         func add(_ a: [String]) { lock.withLock { list.append(a) } }
         var all: [[String]] { lock.withLock { list } }
-        func reset() { lock.withLock { resets += 1 } }
+        func reset() { lock.withLock { resets += 1; list.append(["sudo", "-k"]) } }
         var resetCount: Int { lock.withLock { resets } }
+        private var readCount = 0
+        func read() { lock.withLock { readCount += 1 } }
+        var reads: Int { lock.withLock { readCount } }
+        /// The brew commands only (without the sudo -k marks).
+        var brews: [[String]] { all.filter { $0 != ["sudo", "-k"] } }
     }
 
     /// a, b, c in one group after a formula step.
@@ -115,6 +120,7 @@ struct V097PasswordGroupTests {
             calls.add(args)
             return try await brew(args, out)
         }
+        let reads = calls
         let groupPlan = PasswordGroupPlan(packageIDs: ["cask:a", "cask:b", "cask:c"],
                                           command: QueuedCommand(executable: "/x/brew", arguments: AdminPassword.groupArguments(Array(pkgs.dropFirst())),
                                                                  environment: [:], display: "brew upgrade --cask a b c"))
@@ -122,7 +128,8 @@ struct V097PasswordGroupTests {
         return UpgradeSession(packages: pkgs, intelbrewMode: false, action: .upgrade, queue: CommandQueue(runner: runner),
                               makeCommand: { p in QueuedCommand(executable: "/x/brew", arguments: BrewCommands.arguments(.upgrade, for: p),
                                                                 environment: [:], display: "brew upgrade \(p.name)") },
-                              logURL: nil, upgradeCheck: found, passwordGroup: group ? groupPlan : nil,
+                              logURL: nil, upgradeCheck: { packages in reads.read(); return await found(packages) },
+                              passwordGroup: group ? groupPlan : nil,
                               sudoReset: group ? reset : nil, onFinish: { _ in })
     }
 
@@ -152,7 +159,7 @@ struct V097PasswordGroupTests {
             return 0
         }, found: { _ in ["cask:a": "2", "cask:b": "1", "cask:c": "2"] })
         #expect(await waitUntil { s.isFinished })
-        #expect(calls.all == [["upgrade", "--formula", "xz"], Self.groupArgs], "one brew for a, b and c")
+        #expect(calls.all == [["upgrade", "--formula", "xz"], Self.groupArgs, ["sudo", "-k"]], "one brew for a, b and c, then sudo -k")
         #expect(s.items.map(\.state) == [.done, .done, .failed(1), .done])
         #expect(s.failureKindByItem[s.items[2].id] == .installerFailed, "the reason from b's own Error line")
         #expect(s.statusLine == "3 upgraded, 1 failed")
@@ -195,7 +202,7 @@ struct V097PasswordGroupTests {
         gate.release()
         #expect(await waitUntil { s.isFinished })
         #expect(s.items.dropFirst().allSatisfy { $0.state == .done }, "every member ran to its end, read as upgraded")
-        #expect(calls.all.filter { $0.count > 3 }.count == 1, "not run again")
+        #expect(calls.brews.filter { $0.count > 3 }.count == 1, "not run again")
         #expect(calls.resetCount == 1)
     }
 
@@ -210,7 +217,7 @@ struct V097PasswordGroupTests {
         #expect(s.items.dropFirst().allSatisfy { $0.state == .failed(1) })
         #expect(s.sudoOutcome == .cancelled)
         #expect(s.sudoCommand == "brew upgrade --cask a b c")
-        #expect(calls.all.count == 2, "a Cancel isn't asked again one by one")
+        #expect(calls.brews.count == 2, "a Cancel isn't asked again one by one")
         #expect(calls.resetCount == 1)
     }
 
@@ -224,8 +231,10 @@ struct V097PasswordGroupTests {
             return 0
         }, found: { _ in nil })
         #expect(await waitUntil { s.isFinished })
-        #expect(calls.all.count == 5, "xz, the group, then a, b and c on their own")
-        #expect(calls.all.suffix(3) == [["upgrade", "--cask", "a"], ["upgrade", "--cask", "b"], ["upgrade", "--cask", "c"]])
+        #expect(calls.brews.count == 5, "xz, the group, then a, b and c on their own")
+        // Review round 2: sudo -k comes after the fallback steps, last.
+        #expect(calls.all.suffix(4) == [["upgrade", "--cask", "a"], ["upgrade", "--cask", "b"], ["upgrade", "--cask", "c"], ["sudo", "-k"]])
+        #expect(calls.resetCount == 1)
         #expect(s.items.allSatisfy { $0.state == .done })
         #expect(s.log.lines.contains { $0.contains("Couldn't tell what happened to a, b, c; running them one at a time.") })
         #expect(s.group?.fallback.count == 3)
@@ -236,23 +245,51 @@ struct V097PasswordGroupTests {
         let s = session(group: false, calls: calls, brew: { _, _ in 0 }, found: { _ in nil })
         #expect(await waitUntil { s.isFinished })
         #expect(calls.all.count == 4)
-        #expect(calls.resetCount == 0)
+        #expect(calls.resetCount == 0, "per-cask runs: unchanged, no sudo -k")
         #expect(s.group == nil)
     }
 
+    /// Review round 2: a group that never ran isn't read, even when the
+    /// read WOULD say its casks changed (an app's own updater, Terminal).
     @Test func aGroupNotStartedIsCancelledWholeByStopAfterCurrent() async {
         let calls = Calls()
         let gate = Latch()
         let s = session(calls: calls, brew: { args, _ in
             if args.count <= 3 { await gate.wait() }
             return 0
-        }, found: { _ in nil })
+        }, found: { _ in ["formula:xz": "1.1", "cask:a": "2", "cask:b": "2", "cask:c": "2"] })
         #expect(await waitUntil { s.items[0].state == .running })
         s.stopAfterCurrent()
         gate.release()
         #expect(await waitUntil { s.isFinished })
-        #expect(calls.all.count == 1, "the group never started")
-        #expect(s.items.dropFirst().allSatisfy { $0.state == .cancelled })
+        #expect(calls.brews.count == 1, "the group never started")
+        #expect(s.items.dropFirst().allSatisfy { $0.state == .cancelled }, "not run: never done")
+        #expect(calls.reads == 0, "no read for a brew that never ran")
+        #expect(s.succeededCount == 1 && s.failedItems.isEmpty, "xz only")
+        #expect(s.stopOutcomeLines.isEmpty)
         #expect(calls.resetCount == 0, "nothing ran, so nothing to reset")
+    }
+
+    /// Review round 2: Stop Now lands before the group's brew is spawned
+    /// (the runner doesn't spawn): no read, no done, no sudo -k.
+    @Test func aGroupCancelledBeforeItsBrewSpawnedIsNotRun() async {
+        let calls = Calls()
+        let gate = Latch()
+        let s = session(calls: calls, brew: { args, _ in
+            if args.count > 3 {
+                // The runner's no-spawn path: cancelled, nothing printed.
+                await gate.wait()
+                throw ProcessRunnerError.cancelled
+            }
+            return 0
+        }, found: { _ in ["cask:a": "2", "cask:b": "2", "cask:c": "2"] })
+        #expect(await waitUntil { s.group?.state == .running })
+        s.stopNow()
+        gate.release()
+        #expect(await waitUntil { s.isFinished })
+        #expect(s.items.dropFirst().allSatisfy { $0.state == .cancelled })
+        #expect(calls.reads == 0)
+        #expect(calls.resetCount == 0)
+        #expect(s.group?.brewRan == false)
     }
 }

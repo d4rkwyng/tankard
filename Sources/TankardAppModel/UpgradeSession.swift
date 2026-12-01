@@ -1155,6 +1155,7 @@ public final class UpgradeSession: Identifiable {
 
     private func finishIfDone() {
         if !isFinished && !checkingGroup && items.allSatisfy({ $0.state.isTerminal }) && fetchStates.values.allSatisfy(\.isTerminal) {
+            if startGroupReset() { return }
             if startStopCheck() { return }
             if startUpgradeCheck() { return }
             if startReplaceCheck() { return }
@@ -1410,6 +1411,12 @@ public struct PasswordGroup: Sendable, Equatable {
     public var state: UpgradeSession.ItemState = .waiting
     /// Members run again one by one (the fallback).
     public var fallback: [UUID] = []
+    /// Review round 2: the group's brew was spawned (it printed, or a stop
+    /// reported its process). Attribution applies only then.
+    public var brewRan = false
+    /// `sudo -k` still to run once the fallback steps have ended.
+    public var resetPending = false
+    public var resetDone = false
 }
 
 extension UpgradeSession {
@@ -1463,6 +1470,10 @@ extension UpgradeSession {
             logFile?.append(["", "=== \(ISO8601DateFormatter().string(from: Date())) \(header)"])
             note("One password dialog for \(members.count) apps (\(members.map { items[$0].package.name }.joined(separator: ", "))). Once started, this group runs to its end; Tankard then checks each app.")
         case .output(let data):
+            if !g.brewRan {
+                g.brewRan = true
+                group = g
+            }
             let lines = log.feed(data)
             commandLines += lines
             logFile?.append(lines)
@@ -1477,6 +1488,10 @@ extension UpgradeSession {
                 itemStartedAt[items[j].id] = now()
             }
         case .stopProgress(let progress):
+            if case .brewProcess = progress, !g.brewRan {
+                g.brewRan = true
+                group = g
+            }
             if let i = members.first(where: { items[$0].state == .running }) ?? members.first {
                 applyStopProgress(progress, item: i)
             }
@@ -1487,29 +1502,46 @@ extension UpgradeSession {
             stopWatchingPassword()
             stopWatchingDownloads()
             lockWait = nil
-            // Nothing ran for a group cancelled before it started: no read
-            // of a brew that never was, no sudo -k.
-            let started = g.state == .running
+            // Review round 2: attribution only for a group whose brew ran.
+            // `.finished` means it ran; a cancel or a refusal ran it only if
+            // it printed or a stop saw its process. Never spawned: no read
+            // (a version changed by something else must not count as this
+            // run's), no sudo -k; its members are "not run".
+            if case .finished = event, !g.brewRan { g.brewRan = true }
             g.state = event == .cancelled ? .cancelled : .done
             group = g
+            guard g.brewRan else {
+                for i in members where !items[i].state.isTerminal {
+                    switch event {
+                    case .failed(let message):
+                        items[i].state = .failed(-1)
+                        note("Couldn't run brew for \(items[i].package.name): \(message)")
+                    case .skipped(let reason):
+                        items[i].state = .skipped
+                        note(reason)
+                    default:
+                        items[i].state = .cancelled
+                    }
+                }
+                finishIfDone()
+                return
+            }
             checkingGroup = true
             let wasRunning = members.filter { items[$0].state == .running }.map { items[$0].id }
             let lines = commandLines
             let packages = members.map { items[$0].package }
             let check = upgradeCheck
-            let reset = started ? sudoReset : nil
             Task { @MainActor [weak self] in
-                let found = await check?(packages)
                 // After brew (and everything it started) has exited: the
                 // queue's event comes only then.
-                let resetOK = await reset?()
-                self?.finishGroup(event, found: found, lines: lines, cancels: cancels, wasRunning: Set(wasRunning), reset: resetOK)
+                let found = await check?(packages)
+                self?.finishGroup(event, found: found, lines: lines, cancels: cancels, wasRunning: Set(wasRunning))
             }
         }
     }
 
     fileprivate func finishGroup(_ event: CommandEvent, found: [String: InstalledNow]?, lines: [String], cancels: Int?,
-                                 wasRunning: Set<UUID>, reset: Bool?) {
+                                 wasRunning: Set<UUID>) {
         guard var g = group else { return }
         let members = g.memberIDs.compactMap { id in items.firstIndex { $0.id == id } }
         let code: Int32? = { if case .finished(let c) = event { return c }; return nil }()
@@ -1571,11 +1603,9 @@ extension UpgradeSession {
             if sudoOutcome == .cancelled { note("The password dialog was cancelled; sudo didn't run.") }
         }
         failureKinds = items.compactMap { failureKindByItem[$0.id] }
-        switch reset {
-        case true?: note("sudo -k: the password's sudo access ended with the group.")
-        case false?: note("sudo -k failed; the password's sudo access ends with brew's exit or after 5 minutes.")
-        case nil: break
-        }
+        // Review round 2: `sudo -k` after the LAST step of the group that
+        // may use sudo: now, or once its fallback steps have ended.
+        g.resetPending = sudoReset != nil
         if !unknown.isEmpty, let send = sendEvent {
             note("Couldn't tell what happened to \(unknown.map { items[$0].package.name }.joined(separator: ", ")); running them one at a time.")
             for i in unknown {
@@ -1588,6 +1618,27 @@ extension UpgradeSession {
         group = g
         checkingGroup = false
         finishIfDone()
+    }
+
+    /// `sudo -k` once nothing of the group (its brew, its fallback steps)
+    /// can use sudo any more. true: it started (the run waits for it).
+    fileprivate func startGroupReset() -> Bool {
+        guard var g = group, g.resetPending, !g.resetDone, let reset = sudoReset else { return false }
+        let fallbackEnded = g.fallback.allSatisfy { id in items.first { $0.id == id }?.state.isTerminal ?? true }
+        guard fallbackEnded else { return false }
+        g.resetPending = false
+        g.resetDone = true
+        group = g
+        checkingGroup = true
+        Task { @MainActor [weak self] in
+            let ok = await reset()
+            guard let self else { return }
+            self.note(ok ? "sudo -k: the password's sudo access ended with the group."
+                      : "sudo -k failed; the password's sudo access ends with brew's exit or after 5 minutes.")
+            self.checkingGroup = false
+            self.finishIfDone()
+        }
+        return true
     }
 }
 
@@ -1641,8 +1692,10 @@ extension UpgradeSession {
     fileprivate func startStopCheck() -> Bool {
         guard stopRequested, !stopChecked, !checkingStopped, action == .upgrade || action == .install,
               let check = upgradeCheck else { return false }
-        let stopped = items.filter { $0.state == .cancelled }
-        guard stopped.contains(where: { stoppedWhileRunning.contains($0.id) }) else { return false }
+        // Review round 2 (batching): only steps whose brew ran are read; a
+        // step that never started is "not run", whatever its version does.
+        let stopped = items.filter { $0.state == .cancelled && stoppedWhileRunning.contains($0.id) }
+        guard !stopped.isEmpty else { return false }
         checkingStopped = true
         let packages = stopped.map(\.package)
         let ids = stopped.filter { stoppedWhileRunning.contains($0.id) }.flatMap { Self.receiptIDs($0.package) }
@@ -1674,7 +1727,7 @@ extension UpgradeSession {
     fileprivate func finishStopCheck(_ found: [String: InstalledNow]?, receipts: [String: ReceiptState]) {
         stopChecked = true
         checkingStopped = false
-        for i in items.indices where items[i].state == .cancelled {
+        for i in items.indices where items[i].state == .cancelled && stoppedWhileRunning.contains(items[i].id) {
             let id = items[i].id
             let p = items[i].package
             let started = stoppedWhileRunning.contains(id)

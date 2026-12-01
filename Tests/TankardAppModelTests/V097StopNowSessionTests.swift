@@ -141,16 +141,19 @@ struct V097StopNowSessionTests {
         #expect(s.hasProblems)
     }
 
-    @Test func everyStoppedStepIsReadAndOnlyTheRunningOneGetsALine() async {
+    /// 0.9.7 (batching review round 2): only the step whose brew ran is
+    /// read; one that never started is "not run", even when something else
+    /// changed its version meanwhile (was: every stopped step was read).
+    @Test func onlyTheStepThatRanIsReadNeverOneThatDidnt() async {
         let asked = Box<[String]>([])
         let s = session([formula("xz"), formula("lz4")], onStop: .hold(.installing, exit: 0),
-                        check: { _ in ["formula:xz": "1.1", "formula:lz4": "1.0"] }, asked: asked)
+                        check: { _ in ["formula:xz": "1.1", "formula:lz4": "1.1"] }, asked: asked)
         await stopWhenRunning(s)
         #expect(await waitUntil { s.isFinished })
-        #expect(asked.value == ["xz", "lz4"], "the running step and the one that never started")
+        #expect(asked.value == ["xz"], "only the step that ran")
         #expect(s.items[0].state == .done)
-        #expect(s.items[1].state == .cancelled)
-        #expect(s.stopOutcomes[s.items[1].id] == .unchanged(version: "1.0"))
+        #expect(s.items[1].state == .cancelled, "lz4 changed elsewhere, but this run didn't do it")
+        #expect(s.stopOutcomes[s.items[1].id] == nil)
         #expect(s.stopOutcomeLines == ["xz is now 1.1: it was already being changed, so Tankard let it finish."])
         #expect(s.statusLine == "1 upgraded, 1 stopped")
     }
