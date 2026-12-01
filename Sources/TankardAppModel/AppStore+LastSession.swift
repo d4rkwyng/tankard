@@ -80,7 +80,8 @@ extension AppStore {
             handoffFailed = true
             return false
         }
-        let running = upgrade?.items.filter { $0.state == .running } ?? []
+        // Round 2b: the steps whose brew was spawned, not merely started.
+        let running = upgrade.map { u in u.items.filter { $0.state == .running && u.spawnedItems.contains($0.id) } } ?? []
         let entries = running.map { item in
             HeldInstallMarker.Entry(id: item.package.id, name: item.package.name, isCask: item.package.kind == .cask,
                                     before: item.package.installedVersion,
@@ -190,5 +191,39 @@ enum HomebrewProcesses {
             guard pid != me, let p = table.info(pid), p.uid == uid, let path = p.path else { return false }
             return path == script || path.hasPrefix(brewDir)
         }
+    }
+}
+
+// MARK: 0.9.7 (option A): the password group
+
+extension AppStore {
+    /// The plan page's password group: what Start would run as one brew
+    /// (empty: none, or the setting is off).
+    public func planPasswordGroup(_ plan: UpgradePlan) -> [Package] {
+        insights.settings.askPasswordOnce && deps.askpassHelper != nil ? AdminPassword.passwordGroup(plan.toRun) : []
+    }
+
+    /// The group for a session: every cask that needs the password, when
+    /// at least two do, they get the same environment, and Tankard's own
+    /// dialog can ask (no foreign helper). nil: steps as before.
+    func passwordGroupPlan(_ action: SessionAction, _ ordered: [Package], env: [String: String], brew: String,
+                           foreign: ForeignAskpass?) -> PasswordGroupPlan? {
+        guard action == .upgrade, insights.settings.askPasswordOnce, foreign == nil,
+              let helper = deps.askpassHelper else { return nil }
+        let members = AdminPassword.passwordGroup(ordered)
+        guard members.count >= 2 else { return nil }
+        let dontQuit = insights.settings.dontQuitAppsDuringUpgrade, keep = restorePoints.settings.keepPreviousVersion
+        let extras = members.map {
+            InsightSettings.extraEnvironment(action, $0, dontQuitApps: dontQuit)
+                .merging(RollbackSettings.extraEnvironment(action, $0, keep: keep)) { $1 }
+        }
+        guard let extra = extras.first, extras.allSatisfy({ $0 == extra }) else { return nil }
+        let args = AdminPassword.groupArguments(members)
+        let display = BrewCommands.display(args, environment: extra)
+        let password = AdminPassword.environment(helper: helper, arguments: args, display: display)
+        return PasswordGroupPlan(packageIDs: Set(members.map(\.id)),
+                                 command: QueuedCommand(executable: brew, arguments: args,
+                                                        environment: env.merging(extra) { $1 }.merging(password) { $1 },
+                                                        display: display))
     }
 }

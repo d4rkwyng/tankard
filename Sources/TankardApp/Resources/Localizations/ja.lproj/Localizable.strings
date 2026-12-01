@@ -250,6 +250,7 @@
 "Apps that update themselves keep doing so. Your choice of who updates each one is saved with the adoption." = "自己更新するアプリは引き続き自分で更新します。各アプリを誰が更新するかの選択は、引き継ぎと一緒に保存されます。";
 "Apps you installed yourself that Homebrew can manage: %lld" = "自分でインストールしたアプリのうちHomebrewで管理できるもの: %lld";
 "Apps you installed yourself that a Homebrew cask also installs. Adopting lets brew update them, without reinstalling." = "自分でインストールしたアプリのうち、Homebrew の cask でもインストールされるもの。引き継ぐと、再インストールせずに brew で更新できます。";
+"Ask for my password once for apps that need it" = "パスワードが必要なアプリには1回だけ尋ねる";
 "Asking brew info…" = "brew info を問い合わせ中…";
 "Asks first, then turns apps on" = "確認してから App をオンにします";
 "Auto-update" = "自動アップデート";
@@ -817,6 +818,7 @@
 "Old versions, stale downloads and old logs. The versions you use now stay installed." = "古いバージョン、不要なダウンロード、古いログ。いま使っているバージョンはインストールされたままです。";
 "Older now (%lld)" = "以前のバージョン (%lld)";
 "On disk" = "ディスク上";
+"One password dialog for these apps, after the other upgrades: %@. Once started, this group can't be stopped partway: Stop Now lets it finish, and Tankard then checks each app." = "これらのアプリのパスワード入力は1回だけで、他のアップグレードの後に行います：%@。いったん開始すると、このグループは途中で停止できません。「今すぐ停止」では最後まで実行され、その後Tankardが各アプリを確認します。";
 "Online" = "オンライン";
 "Only available in Tankard.app." = "Tankard.appでのみ利用できます。";
 "Only if you really need this version. It downloads Homebrew's full package history, and you look after the old version yourself from then on." = "このバージョンがどうしても必要な場合のみ。Homebrewのパッケージ履歴をすべてダウンロードし、以後は古いバージョンを自分で管理することになります。";
@@ -1352,6 +1354,7 @@
 "Upgrade with Homebrew" = "Homebrewでアップグレード";
 "Upgraded (%lld)" = "アップグレード済み (%lld)";
 "Upgrades" = "アップグレード";
+"Upgrades the apps that need your administrator password together, with one dialog instead of one per app. Once started, that group can't be stopped partway. Turn it off to be asked separately for each." = "管理者パスワードが必要なアプリをまとめてアップグレードし、アプリごとではなく1回のダイアログで済ませます。いったん開始すると、そのグループは途中で停止できません。オフにすると、アプリごとに個別に尋ねます。";
 "Upgrades the packages that don't change apps; the apps wait until next time" = "アプリを変更しないパッケージをアップグレードします。アプリは次回まで待ちます";
 "Upgrading" = "アップグレード中";
 "Used by" = "使用元";

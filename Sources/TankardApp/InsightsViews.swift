@@ -514,6 +514,10 @@ struct UpgradeSettings: View {
         ExplainedRow(help: SettingsHelp.dontQuitApps) {
             Toggle("Don't quit running apps during upgrades", isOn: $settings.dontQuitAppsDuringUpgrade)
         }
+        // 0.9.7 (option A): one password dialog per group of apps.
+        ExplainedRow(help: SettingsHelp.askPasswordOnce) {
+            Toggle("Ask for my password once for apps that need it", isOn: $settings.askPasswordOnce)
+        }
         if let rollbackSettings {
             KeepPreviousVersionToggle(settings: rollbackSettings)
         }

@@ -420,9 +420,17 @@ struct V097RunnerSafeStopTests {
         let reports = Reports()
         let context = StopContext(policy: policy, formulaBuild: { formulaBuild }, report: { reports.add($0) })
         let sink = TextSink()
+        // CI fix (PR #40, run 46691733083): the timed part of a script must
+        // not start before the stop. Scripts that read "$GO" (a FIFO) block
+        // there, with no child process, until the test has cancelled; on a
+        // loaded runner the test's cancel came 0.3-0.8 s after READY, after
+        // brew's stand-in had already done its timed work or exited.
+        let go = FileManager.default.temporaryDirectory.appendingPathComponent("v097-go-\(UUID().uuidString)").path
+        guard mkfifo(go, 0o600) == 0 else { throw CocoaError(.fileWriteUnknown) }
+        defer { unlink(go) }
         let task = Task {
             try await StopContext.$current.withValue(context) {
-                try await runner.stream("/bin/sh", ["-c", script], environment: [:]) { sink.add($0) }
+                try await runner.stream("/bin/sh", ["-c", script], environment: ["GO": go]) { sink.add($0) }
             }
         }
         let deadline = ContinuousClock.now + .seconds(20)
@@ -430,28 +438,58 @@ struct V097RunnerSafeStopTests {
         try await Task.sleep(for: .milliseconds(100))
         let start = ContinuousClock.now
         task.cancel()
+        // Then let the script go on (a script without `read < "$GO"` has no
+        // reader: nothing to open, nothing to wait for).
+        if script.contains("\"$GO\"") {
+            let until = ContinuousClock.now + .seconds(10)
+            while ContinuousClock.now < until {
+                let fd = open(go, O_WRONLY | O_NONBLOCK)
+                if fd >= 0 {
+                    _ = "go\n".withCString { write(fd, $0, 3) }
+                    close(fd)
+                    break
+                }
+                try await Task.sleep(for: .milliseconds(10))
+            }
+        }
         var threw = false
         do { _ = try await task.value } catch ProcessRunnerError.cancelled { threw = true }
         let all = reports.all
-        let actions = all.filter { if case .brewProcess = $0 { return false }; return true }
+        let actions = all.filter {
+            switch $0 {
+            case .brewProcess, .spawned: return false
+            default: return true
+            }
+        }
         return Run(sent: sent.all, reports: actions, all: all, elapsed: ContinuousClock.now - start, threw: threw)
+    }
+
+    /// Round 2b: `.spawned` comes only after posix_spawn succeeded (and
+    /// before any stop report); none when nothing was spawned
+    /// (`aCancelBeforeTheSpawnSpawnsNothing` sees no reports at all).
+    @Test func spawnedIsReportedOnceAfterTheSpawn() async throws {
+        let r = try await run("trap 'exit 130' INT TERM; echo '==> Pouring x'; echo READY; sleep 0.3; exit 0")
+        let spawned = r.all.filter { if case .spawned = $0 { return true }; return false }
+        #expect(spawned.count == 1)
+        #expect(r.all.first.map { if case .spawned = $0 { return true }; return false } == true)
     }
 
     @Test func aRootInstallerIsNeverSignalled() async throws {
         // brew's stand-in prints a package line and waits for its "root"
         // installer (sleep); INT and TERM would end it at once.
-        let r = try await run("trap 'exit 130' INT TERM; echo '==> Running installer for x with `sudo`'; sleep 1.2 & echo READY; wait $!; exit 0",
+        let r = try await run("trap 'exit 130' INT TERM; echo '==> Running installer for x with `sudo`'; sleep 30 & W=$!; echo READY; read x < \"$GO\"; sleep 1.2; kill $W; exit 0",
                               table: WrappedTable(sleepIsRoot: true))
         #expect(r.sent.isEmpty, "no SIGINT, and no SIGTERM/SIGKILL after the graces (0.2 s each)")
         #expect(r.reports.first == .holding(.rootWorker))
         #expect(r.reports.last == .ended(exitCode: 0, signalled: false))
         #expect(r.elapsed >= .milliseconds(900), "the stream waited for brew to finish")
         #expect(r.threw, "still a cancel for the queue (the session reads the truth)")
-        #expect(r.all.first.map { if case .brewProcess = $0 { return true }; return false } == true, "round 3: which brew, first")
+        #expect(r.all.dropFirst().first.map { if case .brewProcess = $0 { return true }; return false } == true,
+                "round 3: which brew, right after `.spawned` (round 2b)")
     }
 
     @Test func aPackageLineAloneHoldsWithoutEscalation() async throws {
-        let r = try await run("trap 'exit 130' INT TERM; echo '==> Pouring xz--5.8.3.bottle.tar.gz'; echo READY; i=0; while [ $i -lt 12 ]; do sleep 0.1; i=$((i+1)); done; exit 0")
+        let r = try await run("trap 'exit 130' INT TERM; echo '==> Pouring xz--5.8.3.bottle.tar.gz'; echo READY; read x < \"$GO\"; i=0; while [ $i -lt 12 ]; do sleep 0.1; i=$((i+1)); done; exit 0")
         #expect(r.sent.isEmpty)
         #expect(r.reports.first == .holding(.installing))
         #expect(r.reports.last == .ended(exitCode: 0, signalled: false))
@@ -459,7 +497,7 @@ struct V097RunnerSafeStopTests {
 
     @Test func aDownloadInsideAnInstallStepHolds() async throws {
         // Round 2: the download safe point inside an install step is gone.
-        let r = try await run("trap 'exit 130' INT TERM; echo '==> Fetching downloads for: xz'; echo READY; i=0; while [ $i -lt 10 ]; do sleep 0.1; i=$((i+1)); done; exit 0")
+        let r = try await run("trap 'exit 130' INT TERM; echo '==> Fetching downloads for: xz'; echo READY; read x < \"$GO\"; i=0; while [ $i -lt 10 ]; do sleep 0.1; i=$((i+1)); done; exit 0")
         #expect(r.sent.isEmpty)
         #expect(r.reports.last == .ended(exitCode: 0, signalled: false))
     }
@@ -469,7 +507,7 @@ struct V097RunnerSafeStopTests {
         // in brew's group (S0-e: sudo + installer outlived brew). The sleep
         // doesn't hold brew's output pipe (a pipe kept open makes the read
         // itself wait), so only the group wait can hold the stream.
-        let r = try await run("trap '' INT; sleep 1.8 >/dev/null 2>&1 & echo READY; sleep 0.3; exit 0",
+        let r = try await run("trap '' INT; echo READY; read x < \"$GO\"; sleep 1.8 >/dev/null 2>&1 & sleep 0.3; exit 0",
                               table: WrappedTable(sleepIsRoot: true))
         #expect(r.sent.isEmpty)
         #expect(r.reports.contains(.waitingForGroup(["sleep"])))
@@ -487,7 +525,7 @@ struct V097RunnerSafeStopTests {
 
     @Test func aSourceBuildGetsOneSigintNeverMore() async throws {
         // The "build tool" ignores SIGINT here: still no SIGTERM/SIGKILL.
-        let r = try await run("trap '' INT; trap 'exit 143' TERM; echo '==> Installing xz'; echo READY; sleep 1.0; exit 0",
+        let r = try await run("trap '' INT; trap 'exit 143' TERM; echo '==> Installing xz'; sleep 30 & W=$!; echo READY; read x < \"$GO\"; sleep 1.0; kill $W; exit 0",
                               table: WrappedTable(sleepPath: "/usr/bin/clang"), formulaBuild: true, grace: 0.2)
         #expect(r.sent.map(\.sig) == [SIGINT])
         #expect(r.reports.first == .interrupted(.sourceBuild))
@@ -495,13 +533,13 @@ struct V097RunnerSafeStopTests {
     }
 
     @Test func aBuildToolWithoutAPlannedSourceBuildHolds() async throws {
-        let r = try await run("trap 'exit 130' INT TERM; echo '==> Installing xz'; echo READY; sleep 0.8; exit 0",
+        let r = try await run("trap 'exit 130' INT TERM; echo '==> Installing xz'; sleep 30 & W=$!; echo READY; read x < \"$GO\"; sleep 0.8; kill $W; exit 0",
                               table: WrappedTable(sleepPath: "/usr/bin/clang"), formulaBuild: false)
         #expect(r.sent.isEmpty)
     }
 
     @Test func pastTheSoftLimitItSaysSoAndStillKillsNothing() async throws {
-        let r = try await run("trap 'exit 130' INT TERM; echo '==> Running installer for x'; sleep 1.0 & echo READY; wait $!; exit 0",
+        let r = try await run("trap 'exit 130' INT TERM; echo '==> Running installer for x'; sleep 30 & W=$!; echo READY; read x < \"$GO\"; sleep 1.0; kill $W; exit 0",
                               table: WrappedTable(sleepIsRoot: true), softLimit: 0.3)
         #expect(r.sent.isEmpty)
         #expect(r.reports.filter { $0 == .stillRunning }.count == 1)

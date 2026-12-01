@@ -111,6 +111,29 @@ public enum AdminPassword {
         return out
     }
 
+    // MARK: 0.9.7 (option A): one password dialog per group
+
+    /// The casks of an upgrade run that share one `brew upgrade --cask a b c`
+    /// (one brew process, so sudo's per-process record covers every one:
+    /// one dialog, measured in scratch S0-a). Every cask that needs the
+    /// password, in run order; empty unless there are at least two (one
+    /// alone is a plain step, as before).
+    public static func passwordGroup(_ ordered: [Package]) -> [Package] {
+        let members = ordered.filter { $0.kind == .cask && required($0) }
+        return members.count >= 2 ? members : []
+    }
+
+    /// `upgrade --cask a b c`, the members' qualified names in run order.
+    public static func groupArguments(_ members: [Package]) -> [String] {
+        ["upgrade", "--cask"] + BrewOperand.list(members.map(\.qualifiedName))
+    }
+
+    /// The plan page's line for a group: who shares the dialog, and that a
+    /// started group isn't stopped between its casks.
+    public static func groupNote(_ names: [String]) -> String {
+        String(localized: "One password dialog for these apps, after the other upgrades: \(names.joined(separator: ", ")). Once started, this group can't be stopped partway: Stop Now lets it finish, and Tankard then checks each app.")
+    }
+
     /// 0.9.6: the plan sheet's extra line when more than one package will
     /// ask for the password (each dialog is its own prompt).
     public static var separatePasswordNote: String {

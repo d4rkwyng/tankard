@@ -135,6 +135,9 @@ public final class AppStore {
         }
         /// 0.9.7 (round 3): how often that launch check looks again.
         public var lastSessionPoll: Duration = .seconds(2)
+        /// 0.9.7 (option A): `sudo -k` after a password group's brew has
+        /// exited (nil: not run; `live()` sets it).
+        public var sudoReset: (@Sendable () async -> Bool)?
         /// 0.9.7: reads pkg receipts (`pkgutil --pkg-info`) for a stop's check.
         public var receiptReader: @Sendable ([String]) async -> [String: ReceiptState] = { await StopTruth.readReceipts($0) }
         /// The running app, to tell a cask install from a zip download.
@@ -251,6 +254,7 @@ public final class AppStore {
             d.updateFeed = .live()
             d.lockWait = .live
             d.brewLockHeld = { LockHolders.anyHeld(prefix: $0.installation.prefix) }
+            d.sudoReset = { await SudoReset.run() }
             d.homebrewBusy = { client in
                 LockHolders.anyHeld(prefix: client.installation.prefix)
                     || HomebrewProcesses.running(prefix: client.installation.prefix, table: SystemProcessTable())
@@ -1506,7 +1510,10 @@ public final class AppStore {
         }
         let ids = Set(run.map(\.id))
         let acknowledged = Set(plan.runningApps.filter { ids.contains($0.packageID) })
-        startSession(.upgrade, packages: run, fromActivity: true, acknowledgedApps: acknowledged)
+        // 0.9.7 (option A): the plan page named the password group; Start is
+        // the consent to run it as one.
+        startSession(.upgrade, packages: run, fromActivity: true, acknowledgedApps: acknowledged,
+                     passwordGroup: insights.settings.askPasswordOnce)
     }
 
     /// 0.9.4 (bug hunt R3): the App Management prompt's run-now buttons
@@ -2071,7 +2078,8 @@ public final class AppStore {
     /// the App Management pages), which may replace the run it shows.
     func startSession(_ action: SessionAction, packages targets: [Package], isRetry: Bool = false, skipGate: Bool = false,
                       skipCheck: ((Package) -> CommandQueue.SkipCheck?)? = nil, fromActivity: Bool = false,
-                      acknowledgedApps: Set<RunningCaskApp> = [], grantChecked: Bool = false) {
+                      acknowledgedApps: Set<RunningCaskApp> = [], grantChecked: Bool = false,
+                      passwordGroup: Bool = false) {
         // 0.8.5 (HK-47 review): nothing else replaces the progress panel's
         // run (a hidden, failed one nobody has read among them): Clean Up,
         // Remove Unused, Taps, Brewfile, Adopt, Turn On Apps say why.
@@ -2109,7 +2117,7 @@ public final class AppStore {
             if !grantChecked, let path = appManagementRefreshTarget() {
                 return refreshAppManagementGrant(path, before: action, targets: targets) { [weak self] in
                     self?.startSession(action, packages: targets, skipCheck: skipCheck, fromActivity: fromActivity,
-                                       acknowledgedApps: acknowledgedApps, grantChecked: true)
+                                       acknowledgedApps: acknowledgedApps, grantChecked: true, passwordGroup: passwordGroup)
                 }
             }
             if !settings.appManagementExplained {
@@ -2131,8 +2139,12 @@ public final class AppStore {
         let foreign = foreignAskpass(client)
         // 0.8.5: an upgrade run asks for the password near the end, once.
         let ordered = action == .upgrade ? AdminPassword.passwordStepsLast(targets) : targets
-        // 0.9.6: N/M for the password dialog when several steps need it.
-        let passwordCounts = AdminPassword.passwordStepCounts(ordered)
+        // 0.9.7 (option A): the casks that need the password as one group,
+        // only from a confirmed plan that named them, with the setting on.
+        let groupPlan = passwordGroup ? passwordGroupPlan(action, ordered, env: env, brew: brew, foreign: foreign) : nil
+        // 0.9.6: N/M for the password dialog when several steps need it
+        // (0.9.7: none when they are one group: one dialog).
+        let passwordCounts = groupPlan == nil ? AdminPassword.passwordStepCounts(ordered) : [:]
         let readsAfterStop = action == .upgrade || action == .install
         let receiptCheck = deps.receiptReader
         upgrade = UpgradeSession(
@@ -2184,6 +2196,8 @@ public final class AppStore {
             upgradeCheck: readsAfterStop ? upgradedVersionsCheck(client, env: env, intelbrewMode: detection.detected) : nil,
             receiptCheck: readsAfterStop ? receiptCheck : nil,
             // 0.9.2: in init, before the steps are enqueued (not after).
+            passwordGroup: groupPlan,
+            sudoReset: groupPlan == nil ? nil : deps.sudoReset,
             passwordFocus: deps.askpassFocus,
             onFinish: { [weak self] session in
                 self?.sessionFinished(session)
