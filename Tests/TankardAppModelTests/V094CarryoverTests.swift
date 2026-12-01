@@ -487,7 +487,10 @@ struct V097LaunchCheckHomeTests {
     /// (where it looked: CFFIXED_USER_HOME, else HOME) and `home-mode`;
     /// then it writes `status.json` and `insights.json` in its cache,
     /// appends to `history.json` (Application Support) and `upgrade.log`
-    /// (Logs), and writes its saved state.
+    /// (Logs), writes its saved state and `restore-points/latest.json`
+    /// (Application Support). It also records `inodes` (every file in its
+    /// home, `./path inode`, before it writes) and `links` (any symlink
+    /// left in its home).
     ///
     /// The stub installs its traps first, so a Quit can't arrive before it
     /// can take it, and holds a Quit that comes before it has written its
@@ -544,6 +547,8 @@ struct V097LaunchCheckHomeTests {
             /usr/bin/env > "$STUB_MARK/env"
             echo "$h" > "$STUB_MARK/home"
             /usr/bin/stat -f %Lp "$h" > "$STUB_MARK/home-mode"
+            (cd "$h" && /usr/bin/find . -type f -exec /usr/bin/stat -f '%N %i' {} \\; | sort) > "$STUB_MARK/inodes"
+            /usr/bin/find "$h" -type l > "$STUB_MARK/links"
             echo $$ > "$STUB_MARK/pid"
             mkdir -p "$c" "$a" "$l" "$st"
             echo '{"written":"by the launch"}' > "$c/status.json"
@@ -551,6 +556,7 @@ struct V097LaunchCheckHomeTests {
             echo 'by the launch' >> "$a/history.json"
             echo 'by the launch' >> "$l/upgrade.log"
             echo 'by the launch' > "$st/windows.plist"
+            mkdir -p "$a/restore-points" && echo 'by the launch' > "$a/restore-points/latest.json"
             mv "$STUB_MARK/seen.tmp" "$STUB_MARK/seen"
             ready=1
             [ $pending = 1 ] && quit
@@ -803,9 +809,10 @@ struct V097LaunchCheckHomeTests {
             #expect(wrote.contains("./Library/Caches/net.mindtricks.tankard/insights.json"), "run \(run): \(wrote)")
             #expect(wrote.contains("./Library/Application Support/net.mindtricks.tankard/history.json"), "run \(run): \(wrote)")
             #expect(wrote.contains("./Library/Logs/Tankard/upgrade.log"), "run \(run): \(wrote)")
+            #expect(wrote.contains("./Library/Application Support/net.mindtricks.tankard/restore-points/latest.json"), "run \(run): \(wrote)")
             #expect(!wrote.contains("./Library/Caches/net.mindtricks.tankard/build-times.json"), "run \(run): \(wrote)")
         }
-        #expect(ran.stdout.contains("it wrote 5 files into its check home"))
+        #expect(ran.stdout.contains("it wrote 6 files into its check home"))
         #expect(try f.workFolders().isEmpty)
     }
 
@@ -904,8 +911,12 @@ struct V097LaunchCheckHomeTests {
     @Test func theScriptRemovesOnlyWhatItMade() throws {
         let text = try String(contentsOf: repoRoot.appendingPathComponent("Scripts/launch-check.sh"), encoding: .utf8)
         let code = text.split(separator: "\n").map(String.init).filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("#") }
-        let removals = code.filter { $0.range(of: #"\brm\b|\bmv\b|rmdir|unlink"#, options: .regularExpression) != nil }
-        #expect(removals == [#"    rm -rf -- "$p""#, #"    rm -f "$WORK/result""#], "\(removals)")
+        let removals = code.filter { $0.range(of: #"\brm\b|\bmv\b|rmdir|unlink|-delete"#, options: .regularExpression) != nil }
+        #expect(removals == [#"    rm -rf -- "$p""#,
+                             #"        find "$CHECK_HOME" -type l -delete || { echo "launch-check.sh: could not remove the links in the check home; run $1/$RUNS was not launched" >&2; exit 1; }"#,
+                             #"    rm -f "$WORK/result""#], "\(removals)")
+        // Copies only: no hard links into the check home.
+        #expect(!code.contains { $0.range(of: #"\bln\b|cp -l|link-dest|rsync"#, options: .regularExpression) != nil })
         #expect(text.contains(#""$TMPBASE"/tankard-launch-check.??????|"$TMPBASE"/tankard-launch-check.??????/home-[0-9]*) ;;"#))
         #expect(text.contains(#"WORK=$(mktemp -d "$TMPBASE/tankard-launch-check.XXXXXX")"#))
         #expect(text.contains(#"ditto "$src/" "$CHECK_HOME/$d/""#))
@@ -926,7 +937,7 @@ struct V097LaunchCheckHomeTests {
         let before = snapshot(f.home)
         let ran = try await launchCheck(f, testHooks: true, allowHost: false, extra: try fakeSysctl(f, printing: "0"))
         #expect(ran.status == 2, "\(ran.stdout)\n\(ran.stderr)")
-        #expect(ran.stderr.contains("launch-check.sh: not run: this is not CI (CI is not set) and not a virtual machine (kern.hv_vmm_present is '0', not 1)"))
+        #expect(ran.stderr.contains("launch-check.sh: not run: this is not GitHub Actions (GITHUB_ACTIONS='', CI='': both must be exactly true) and not a virtual machine (kern.hv_vmm_present is '0', not 1)"))
         #expect(ran.stderr.contains("live Tankard preferences and its real Homebrew"))
         #expect(ran.stderr.contains("--allow-host"))
         #expect(read(f.mark.appendingPathComponent("sysctl")) == "-n kern.hv_vmm_present\n")
@@ -944,15 +955,16 @@ struct V097LaunchCheckHomeTests {
         }
     }
 
-    /// CI set (GitHub Actions sets CI=true): it runs.
+    /// GitHub Actions (it sets GITHUB_ACTIONS=true and CI=true): it runs.
     @Test func ciIsAllowed() async throws {
         let f = try makeFixture()
         defer { try? FileManager.default.removeItem(at: f.directory) }
         var extra = try fakeSysctl(f, printing: "0")
         extra["CI"] = "true"
+        extra["GITHUB_ACTIONS"] = "true"
         let ran = try await launchCheck(f, testHooks: true, allowHost: false, extra: extra)
         #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
-        #expect(ran.stdout.contains("launch-check: running in CI (CI=true)"))
+        #expect(ran.stdout.contains("launch-check: running in GitHub Actions (GITHUB_ACTIONS=true, CI=true)"))
         #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
     }
 
@@ -985,6 +997,127 @@ struct V097LaunchCheckHomeTests {
         #expect(!FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("sysctl").path))
         #expect(ran.status == 0 || ran.status == 2, "\(ran.stdout)\n\(ran.stderr)")
         #expect(read(f.mark.appendingPathComponent("env"))?.contains("LAUNCH_CHECK_TEST") != true)
+    }
+
+    // MARK: 0.9.7 review 2
+
+    /// CI=1 (or CI=true) left in a shell profile is not GitHub Actions; nor
+    /// is GITHUB_ACTIONS=true with another CI. Each is refused on the host.
+    @Test func ciAloneIsNotGitHubActions() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let cases: [[String: String]] = [["CI": "1"], ["CI": "true"], ["CI": "yes"], ["GITHUB_ACTIONS": "true"],
+                                         ["GITHUB_ACTIONS": "true", "CI": "1"], ["GITHUB_ACTIONS": "1", "CI": "true"],
+                                         ["GITHUB_ACTIONS": "TRUE", "CI": "TRUE"]]
+        for env in cases {
+            let extra = try fakeSysctl(f, printing: "0").merging(env) { $1 }
+            let ran = try await launchCheck(f, testHooks: true, allowHost: false, extra: extra)
+            #expect(ran.status == 2, "\(env): \(ran.stdout)\n\(ran.stderr)")
+            #expect(ran.stderr.contains("launch-check.sh: not run: this is not GitHub Actions"), "\(env)")
+            #expect(!FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("pid").path), "\(env)")
+        }
+        #expect(try f.workFolders().isEmpty)
+    }
+
+    /// A symlink in a real Tankard folder pointing at a real file (a
+    /// sentinel in the fake real home) is not in the check home when the
+    /// app starts, so the app's write to that name lands in the check home,
+    /// and the sentinel is unchanged. The removal is listed.
+    @Test func aCopiedSymlinkToARealFileIsRemovedBeforeTheLaunch() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let sentinel = f.home.appendingPathComponent("sentinel.txt")
+        try "the user's own file".write(to: sentinel, atomically: true, encoding: .utf8)
+        // The app writes status.json: through this link, it would write the sentinel.
+        try FileManager.default.createSymbolicLink(atPath: f.cache.appendingPathComponent("status.json").path, withDestinationPath: sentinel.path)
+        let before = snapshot(f.home)
+
+        let ran = try await launchCheck(f)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("launch-check: removed 1 symlink(s) copied into the check home"))
+        #expect(ran.stderr.contains("  ./Library/Caches/net.mindtricks.tankard/status.json"))
+        #expect(read(sentinel) == "the user's own file")
+        #expect(snapshot(f.home) == before)
+        #expect(seen(f)["status.json"] == "none")
+        #expect(read(f.mark.appendingPathComponent("links")) == "")
+        #expect(try f.workFolders().isEmpty)
+    }
+
+    /// The same for a nested symlinked folder: Application Support's
+    /// restore-points is a link to a real folder outside it; the app's
+    /// write into restore-points stays in the check home.
+    @Test func aCopiedSymlinkedFolderIsRemovedBeforeTheLaunch() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try seedRealState(f)
+        let outside = f.home.appendingPathComponent("Documents/precious")
+        try FileManager.default.createDirectory(at: outside, withIntermediateDirectories: true)
+        try "keep me".write(to: outside.appendingPathComponent("note.txt"), atomically: true, encoding: .utf8)
+        let nested = f.support.appendingPathComponent("deeper")
+        try FileManager.default.createDirectory(at: nested, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(atPath: f.support.appendingPathComponent("restore-points").path, withDestinationPath: outside.path)
+        try FileManager.default.createSymbolicLink(atPath: nested.appendingPathComponent("up").path, withDestinationPath: "../../../..")
+        let before = snapshot(f.home)
+
+        let ran = try await launchCheck(f)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("launch-check: removed 2 symlink(s) copied into the check home"))
+        #expect(ran.stderr.contains("  ./Library/Application Support/net.mindtricks.tankard/restore-points"))
+        #expect(ran.stderr.contains("  ./Library/Application Support/net.mindtricks.tankard/deeper/up"))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: outside.path) == ["note.txt"])
+        #expect(read(outside.appendingPathComponent("note.txt")) == "keep me")
+        #expect(snapshot(f.home) == before)
+        #expect(read(f.mark.appendingPathComponent("links")) == "")
+        #expect(seen(f)["history.json"] == "real history")
+    }
+
+    /// The helper's containment check: a folder with nothing but its own
+    /// files passes; a symlink anywhere in it fails and is named.
+    @Test func theContainmentCheckRefusesALink() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let root = f.directory.appendingPathComponent("check-home")
+        try FileManager.default.createDirectory(at: root.appendingPathComponent("a/b"), withIntermediateDirectories: true)
+        try "x".write(to: root.appendingPathComponent("a/b/file"), atomically: true, encoding: .utf8)
+        let helper = repoRoot.appendingPathComponent("Scripts/launch-check-helper.pl").path
+        let env = ["PATH": "/usr/bin:/bin"]
+        let clean = try await runTool("/usr/bin/perl", [helper, "contained", root.path], environment: env)
+        #expect(clean.status == 0, "\(clean.stdout)\n\(clean.stderr)")
+        #expect(clean.stdout.isEmpty)
+        for target in [f.home.path, "../../.."] {
+            let link = root.appendingPathComponent("a/b/out")
+            try? FileManager.default.removeItem(at: link)
+            try FileManager.default.createSymbolicLink(atPath: link.path, withDestinationPath: target)
+            let bad = try await runTool("/usr/bin/perl", [helper, "contained", root.path], environment: env)
+            #expect(bad.status == 1, "\(target): \(bad.stdout)\n\(bad.stderr)")
+            #expect(bad.stdout.contains("a/b/out (a symlink)"), "\(target): \(bad.stdout)")
+        }
+    }
+
+    /// The copies are copies: no file in the check home shares an inode
+    /// with its real source (no hard links; ditto copies or clones).
+    @Test func theCopiesShareNoInodeWithTheRealFiles() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try seedRealState(f)
+        let ran = try await launchCheck(f)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        var copied: [String: UInt64] = [:]
+        for line in (read(f.mark.appendingPathComponent("inodes")) ?? "").split(separator: "\n") {
+            guard let space = line.lastIndex(of: " "), let ino = UInt64(line[line.index(after: space)...]) else { continue }
+            copied[String(line[..<space])] = ino
+        }
+        let expected = ["./Library/Caches/net.mindtricks.tankard/status.json", "./Library/Caches/net.mindtricks.tankard/build-times.json",
+                        "./Library/Application Support/net.mindtricks.tankard/history.json", "./Library/Logs/Tankard/upgrade.log",
+                        "./Library/Saved Application State/net.mindtricks.tankard.savedState/windows.plist"]
+        #expect(Set(copied.keys) == Set(expected), "\(copied)")
+        for rel in expected {
+            var st = stat()
+            try #require(lstat(f.home.appendingPathComponent(String(rel.dropFirst(2))).path, &st) == 0, "\(rel)")
+            #expect(st.st_nlink == 1, "\(rel): the real file gained a link")
+            #expect(copied[rel] != nil && copied[rel] != UInt64(st.st_ino), "\(rel): copy inode \(copied[rel] ?? 0), real \(st.st_ino)")
+        }
     }
 
     // MARK: kept from 0.9.4: supervising the launch

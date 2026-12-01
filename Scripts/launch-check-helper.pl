@@ -16,6 +16,11 @@
 #       its HOME can't be read it counts. A path that only starts like
 #       Tankard's (Build1app/…/Tankard-helper) is not Tankard.
 #
+#   contained ROOT
+#       Exit 0 when nothing under ROOT (not following links) is a symlink
+#       and every path's realpath is ROOT's own realpath or under it;
+#       otherwise exit 1, printing each offending path (and the reason).
+#
 #   supervise RESULT STOPFILE SECONDS LOG -- COMMAND...
 #       Launches COMMAND (stdout and stderr to LOG) as this process's child,
 #       and is the only one that ever signals it. The child is reaped
@@ -45,6 +50,7 @@ use warnings;
 use POSIX qw(WNOHANG WIFEXITED WEXITSTATUS WIFSIGNALED WTERMSIG _exit);
 use Time::HiRes qw(sleep time);
 use Cwd qw(abs_path);
+use File::Find qw(find);
 
 # Set before any command runs.
 my $HOOKS = ($ENV{LAUNCH_CHECK_TEST_HOOKS_ALLOWED} // '') eq '1';
@@ -55,7 +61,25 @@ delete @ENV{grep { /^LAUNCH_CHECK_TEST_/ } keys %ENV};
 my $cmd = shift @ARGV // '';
 if ($cmd eq 'running') { running(@ARGV) }
 elsif ($cmd eq 'supervise') { exit supervise(@ARGV) }
+elsif ($cmd eq 'contained') { exit contained(@ARGV) }
 else { die "launch-check-helper.pl: unknown command '$cmd'\n" }
+
+sub contained {
+    my ($root) = @_;
+    die "launch-check-helper.pl contained: no folder given\n" unless defined $root && -d $root && !-l $root;
+    my $real = abs_path($root);
+    die "launch-check-helper.pl contained: $root can't be resolved\n" unless defined $real;
+    my @bad;
+    find({ no_chdir => 1, follow => 0, wanted => sub {
+        my $p = $File::Find::name;
+        if (-l $p) { push @bad, "$p (a symlink)"; return }
+        my $rp = abs_path($p);
+        push @bad, defined $rp ? "$p (resolves to $rp)" : "$p (can't be resolved)"
+            unless defined $rp && ($rp eq $real || index($rp, "$real/") == 0);
+    } }, $root);
+    print "$_\n" for @bad;
+    return @bad ? 1 : 0;
+}
 
 sub same_path {
     my ($x, $y) = @_;

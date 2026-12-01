@@ -18,7 +18,7 @@
 #                 default the app is launched with HOMEBREW_NO_AUTO_UPDATE=1
 #   --log DIR     keep each run's stdout/stderr as DIR/run-N.log, and the
 #                 files the run wrote into its check home as DIR/home-N.txt
-#   --allow-host  run on a Mac that is neither CI nor a virtual machine
+#   --allow-host  run on a Mac that is neither GitHub Actions nor a VM
 #                 (see "Where it runs"); release.sh never passes it
 #   --test-hooks  for its own tests only (never in a release run): honour
 #                 LAUNCH_CHECK_TEST_PS and LAUNCH_CHECK_TEST_SYSCTL; without
@@ -37,9 +37,17 @@
 # the app starts from the user's real state (0.3.0's crash needed a real
 # launch), and everything it writes there lands in the copy. The real
 # folders are only read (ditto from them): nothing is ever written back,
-# restored, renamed or deleted under the real home. The check home is
-# removed after its run, and the whole work folder at the end, both only
-# when the path is the one mktemp made here.
+# restored, renamed or deleted under the real home. The copies are new
+# files (ditto: plain copies, or APFS clones), never hard links, so no
+# copy shares an inode with a real file. A copied symlink (0.9.7 review 2)
+# could lead the app's writes out of the check home, into the real home
+# say: every symlink in the check home is removed before the launch (each
+# one listed), and a run is not launched while anything in the check home
+# still resolves outside it. ditto itself never follows a symlink inside
+# the folders it copies (it copies the link); only a real folder that is
+# itself a link is read through. The check home is removed after its run,
+# and the whole work folder at the end, both only when the path is the one
+# mktemp made here.
 # HOME stays the user's: the app's Foundation paths (NSHomeDirectory,
 # FileManager's Caches and Application Support) follow CFFIXED_USER_HOME,
 # HOME does not move them; brew, which the app runs, keeps the user's HOME
@@ -58,8 +66,10 @@
 # Where it runs (0.9.7). It launches the real app with live preferences and
 # the real Homebrew (the app reads brew's status, and with
 # --allow-brew-update runs `brew update`). So it runs only where that is
-# meant to happen: in CI (CI set, as GitHub Actions sets it: release.yml's
-# release.sh run and tests.yml's release-config job) or in a virtual
+# meant to happen: in GitHub Actions (GITHUB_ACTIONS=true and CI=true,
+# both exactly, as Actions sets them: release.yml's release.sh run and
+# tests.yml's release-config job; a CI=1 left in a shell profile is not
+# enough, 0.9.7 review 2) or in a virtual
 # machine (sysctl kern.hv_vmm_present is 1: a tart VM, a hosted runner).
 # Anywhere else it stops before building or launching anything, unless
 # given --allow-host. release.sh never passes it; on a Mac that is neither,
@@ -114,7 +124,7 @@ while [ $# -gt 0 ]; do
         --allow-host) ALLOW_HOST=1 ;;
         --log) LOG_DIR=$2; shift ;;
         --test-hooks) TEST_HOOKS=1 ;;
-        -h|--help) sed -n '2,84p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,94p' "$0"; exit 0 ;;
         *.app|*.app/) APP=${1%/}; BUILD=0 ;;
         *) echo "launch-check.sh: unknown option $1" >&2; exit 2 ;;
     esac
@@ -131,20 +141,18 @@ for opt in "--runs:$RUNS" "--seconds:$SECONDS_UP"; do
     fi
 done
 
-# Where it runs (see the header): CI, a VM, or --allow-host.
-case ${CI:-} in
-    ""|0|false) IN_CI=0 ;;
-    *) IN_CI=1 ;;
-esac
+# Where it runs (see the header): GitHub Actions, a VM, or --allow-host.
+IN_CI=0
+[ "${GITHUB_ACTIONS:-}" = true ] && [ "${CI:-}" = true ] && IN_CI=1
 VMM=$("${TEST_SYSCTL:-/usr/sbin/sysctl}" -n kern.hv_vmm_present 2>/dev/null || true)
 if [ $IN_CI = 1 ]; then
-    echo "launch-check: running in CI (CI=$CI)"
+    echo "launch-check: running in GitHub Actions (GITHUB_ACTIONS=true, CI=true)"
 elif [ "$VMM" = 1 ]; then
     echo "launch-check: running in a virtual machine (kern.hv_vmm_present=1)"
 elif [ $ALLOW_HOST = 1 ]; then
     echo "launch-check: running on this Mac (--allow-host)"
 else
-    echo "launch-check.sh: not run: this is not CI (CI is not set) and not a virtual machine (kern.hv_vmm_present is '${VMM:-unreadable}', not 1). It launches the real app with this Mac's live Tankard preferences and its real Homebrew (the app runs brew), so it runs only in CI or a VM. Run it in a VM (e.g. a tart clone), or pass --allow-host to run it here anyway; release.sh never passes that, so on this Mac use release.sh --skip-launch-check and launch-check the app in a VM. Nothing was built or launched." >&2
+    echo "launch-check.sh: not run: this is not GitHub Actions (GITHUB_ACTIONS='${GITHUB_ACTIONS:-}', CI='${CI:-}': both must be exactly true) and not a virtual machine (kern.hv_vmm_present is '${VMM:-unreadable}', not 1). It launches the real app with this Mac's live Tankard preferences and its real Homebrew (the app runs brew), so it runs only in GitHub Actions or a VM. Run it in a VM (e.g. a tart clone), or pass --allow-host to run it here anyway; release.sh never passes that, so on this Mac use release.sh --skip-launch-check and launch-check the app in a VM. Nothing was built or launched." >&2
     exit 2
 fi
 
@@ -243,6 +251,21 @@ make_home() {
             echo "launch-check: $src is not a folder (or its link is broken); not copied, left as it is" >&2
         fi
     done
+    # No symlink may lead the app's writes out of the check home.
+    local links n
+    links=$(cd "$CHECK_HOME" && find . -type l -print) || { echo "launch-check.sh: could not list the links in the check home; run $1/$RUNS was not launched" >&2; exit 1; }
+    if [ -n "$links" ]; then
+        n=$(printf '%s\n' "$links" | grep -c .)
+        echo "launch-check: removed $n symlink(s) copied into the check home, so the app's writes can't follow them out of it:" >&2
+        printf '%s\n' "$links" | sed 's/^/  /' >&2
+        find "$CHECK_HOME" -type l -delete || { echo "launch-check.sh: could not remove the links in the check home; run $1/$RUNS was not launched" >&2; exit 1; }
+    fi
+    local outside
+    if ! outside=$(/usr/bin/perl "$HELPER" contained "$CHECK_HOME"); then
+        echo "launch-check.sh: something in the check home is a link or resolves outside it, so run $1/$RUNS was not launched:" >&2
+        printf '%s\n' "$outside" | sed 's/^/  /' >&2
+        exit 1
+    fi
     : > "$WORK/seeded"
 }
 
