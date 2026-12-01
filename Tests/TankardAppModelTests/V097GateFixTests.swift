@@ -82,12 +82,26 @@ struct V097GateLaunchProbeTests {
         let probe = HomebrewBusyProbe(heldBrew: nil, table: SystemProcessTable(), client: client,
                                       processesBusy: { _ in processLooks.withLock { $0.append(pthread_main_np() != 0) }; return false },
                                       lockHeld: { _ in LockHolders.anyHeld(prefix: root) { runs.run($0, $1) } })
+        // The poll's own time, measured where it runs (off the main
+        // thread). The await around it also waits for the main actor to
+        // take the answer back, which under the full suite's parallel
+        // @MainActor tests says nothing about the poll.
+        let took = OSAllocatedUnfairLock(initialState: [Duration]())
+        let timed = HomebrewBusyProbe(heldBrew: nil, table: SystemProcessTable(), client: client,
+                                      processesBusy: probe.processesBusy,
+                                      lockHeld: { c in
+                                          let t0 = ContinuousClock.now
+                                          defer { took.withLock { $0.append(ContinuousClock.now - t0) } }
+                                          return probe.lockHeld?(c) ?? false
+                                      })
         for poll in 1...3 {
-            let t0 = ContinuousClock.now
-            #expect(await probe.check() == false)
-            #expect(ContinuousClock.now - t0 < .milliseconds(300), "poll \(poll) with 100 lock files")
+            #expect(await timed.check() == false)
             #expect(runs.calls.count == poll, "one lsof per poll")
         }
+        for (i, d) in took.withLock({ $0 }).enumerated() {
+            #expect(d < .milliseconds(300), "poll \(i + 1) with 100 lock files took \(d)")
+        }
+        #expect(took.withLock { $0.count } == 3)
         #expect(runs.onMain == [false, false, false], "lsof never on the main thread")
         #expect(processLooks.withLock { $0 } == [false, false, false], "nor the process scan")
     }
