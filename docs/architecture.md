@@ -1237,30 +1237,23 @@ if it doesn't stay up or leaves a new crash report in `~/Library/Logs/Diagnostic
 With no APP it builds `dist/Tankard.app` first; give it the downloaded release
 (`Scripts/launch-check.sh --runs 5 ~/Downloads/Tankard.app`) to check what actually
 ships. `release.sh` runs it on the notarized, stapled app right before zipping it (0.9.4;
-before that it ran before notarizing, so the stapled app was never launched). It copies
-`~/Library/Caches/net.mindtricks.tankard` first and puts it back as it was on exit
-(0.9.4), so a check leaves no `status.json` behind. It puts the copy back only into the
-folder it came from (same device and inode, same link). If that folder was replaced
-during the check, it deletes nothing, keeps the copy and fails. With no folder before, it
-makes an empty one for the launches, in one step (`Scripts/launch-check-helper.pl`: a
-private folder renamed into place with `renameatx_np(RENAME_EXCL)`), and removes only that
-one (same device and inode, not a link); anything else in its place is left alone and the
-check fails. Every build of Tankard shares that folder, so any other running Tankard
-(any `…/Contents/MacOS/Tankard` with this cache) stops the check before the copy and
-before each launch, and one that started meanwhile leaves the folder untouched at the end.
-When the cleanup can't finish, its message says only what a lookup made for that message
-found: every lookup is one of found (device:inode), absent (ENOENT/ENOTDIR) or unknown
-(any other error, kept), a path is named as where a folder is only when a lookup of that
-path found it, what was seen only through the open handle of the folder it was in is said
-as "NAME in the folder that was PARENT", and the message ends with those lookups
-(`[facts: …]`). An unknown lookup is never taken for "gone" (nothing is made again or
-removed on it), and the message then says to look before deleting anything. A link
-loop on the way (ELOOP), the parent folder's included, is unknown too, never "moved or
-replaced". A rename goes by name, so after the rename back the message says only what a
-lookup made after it found under the cache folder's name, never what the rename moved or
-when that came there. Something found at the cache folder's place (code 5) is named at
-the path where it was found: with a linked cache folder, where the link led, not the
-link's own name.
+before that it ran before notarizing, so the stapled app was never launched).
+Since 0.9.7 each run gets a check home: a new private folder (`mktemp -d`, mode 700)
+seeded with copies of the real `~/Library/Caches/net.mindtricks.tankard`,
+`~/Library/Application Support/net.mindtricks.tankard`, `~/Library/Logs/Tankard` and
+AppKit's saved state, passed to the app as `CFFIXED_USER_HOME` (HOME stays the user's, so
+brew keeps its own). The app's Foundation paths follow it, so the launch starts from the
+user's real state and writes into the copy; the real folders are only read, nothing is
+written back, and the check home is removed afterwards (only a path the check made).
+Preferences stay live by design: cfprefsd ignores both HOME and `CFFIXED_USER_HOME`
+(verified 2026-12-01 with a probe app on macOS 27.2.1 and 26.6.2), so for its settings
+the check is a normal user launch. Because of that, and because the app runs brew, the
+script runs only in CI (`CI` set, as GitHub Actions does), in a VM
+(`sysctl kern.hv_vmm_present` is 1) or with `--allow-host`, which `release.sh` never
+passes. Another running Tankard of this user stops the check before each launch: a second
+launch would hand over to it. (0.9.4 to 0.9.6 instead copied the real cache folder,
+launched against it and put it back; another Tankard writing during the launch could
+have its writes overwritten, so that was dropped.)
 Each launch is supervised by the helper (Perl), which alone sends the Quit and any
 SIGTERM/SIGKILL, and reaps the app only once it will send it nothing more: until then the
 app's pid stays reserved (a zombie if it has exited), so a reused pid is never signalled.
@@ -1424,11 +1417,12 @@ its log is printed; an Accepted one whose log can't be fetched (three tries) onl
 `--skip-notarize` stops after signing. Right before making `Tankard.zip` it real-launches
 the app five times with `Scripts/launch-check.sh` and stops if it crashes. That is the
 stapled app, after `stapler validate` and `spctl` (0.9.4; before, the check ran before
-notarizing), or the signed one with `--skip-notarize`. `--skip-launch-check` is only for a
-Mac with no GUI session; then run the check on the downloaded zip before publishing the
+notarizing), or the signed one with `--skip-notarize`. `--skip-launch-check` is for a
+Mac with no GUI session, and for a Mac that is neither CI nor a VM (launch-check refuses
+to run there); then run the check on the downloaded zip in a VM before publishing the
 draft. On the GitHub runner the check reads that runner's own Homebrew, read-only
-(`HOMEBREW_NO_AUTO_UPDATE=1`), never a user's, and puts the app's cache folder back as it
-found it, so the workflow's later smoke step (`Scripts/smoke-launch.sh`, Homebrew
+(`HOMEBREW_NO_AUTO_UPDATE=1`), never a user's, and runs the app in a throwaway check
+home, so the workflow's later smoke step (`Scripts/smoke-launch.sh`, Homebrew
 sandboxed off) does not show a status cache from it. The unit tests never run it on
 Tankard: they drive it with a stub app and a throwaway `HOME`.
 

@@ -12,8 +12,11 @@
 #   --skip-launch-check
 #                    don't real-launch the app (Scripts/launch-check.sh, which
 #                    otherwise runs on the stapled app, or the signed one with
-#                    --skip-notarize, right before the zip); only for a Mac
-#                    with no logged-in GUI session
+#                    --skip-notarize, right before the zip); for a Mac with
+#                    no logged-in GUI session, and for a Mac that is neither
+#                    CI nor a VM, where launch-check refuses to run (0.9.7:
+#                    it launches the real app with live preferences and the
+#                    real Homebrew; release.sh never passes its host override)
 #
 # Settings (environment):
 #   TANKARD_SIGN_ID          signing identity; default: the first
@@ -47,7 +50,7 @@ for a in "$@"; do
         --host-arch) UNIVERSAL=0 ;;
         --skip-notarize) NOTARIZE=0 ;;
         --skip-launch-check) LAUNCH_CHECK=0 ;;
-        -h|--help) sed -n '2,36p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,39p' "$0"; exit 0 ;;
         *) echo "release.sh: unknown option $a" >&2; exit 2 ;;
     esac
 done
@@ -172,8 +175,11 @@ run codesign --verify --strict --verbose=2 "$HELPER"
 # after stapling and Gatekeeper (step 5), or after signing and
 # verification with --skip-notarize. Before 0.9.4 it ran before notarizing,
 # so the stapled app that went into the zip was never launched.
-# launch-check.sh puts the app's cache folder back as it found it, so it
-# leaves no status.json behind for release.yml's later smoke step.
+# 0.9.7: launch-check.sh runs the app in a throwaway home (CFFIXED_USER_HOME)
+# seeded with copies of the Tankard folders and never writes to the real
+# ones, so it leaves no status.json behind for release.yml's later smoke
+# step. It runs only in CI (release.yml) or a VM; on any other Mac it stops,
+# and this release needs --skip-launch-check plus a check in a VM.
 launch_check() {
     if [ $LAUNCH_CHECK = 1 ]; then
         run Scripts/launch-check.sh "$APP" --runs 5 --seconds 10

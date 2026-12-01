@@ -50,8 +50,8 @@
 #      Which window it shows is not checked and not assumed. release.sh's
 #      launch-check runs the stapled app earlier on the runner, outside
 #      this sandbox, against the runner's own Homebrew (read-only); since
-#      0.9.4 it puts the app's cache folder back as it found it, so it
-#      leaves no status cache
+#      0.9.7 the app's folders there are a throwaway copy
+#      (CFFIXED_USER_HOME), so it leaves no status cache
 #      (~/Library/Caches/net.mindtricks.tankard/status.json) for this run.
 #      A cache that was already there (a local run on a Mac that uses
 #      Tankard) is shown, within its hour, instead of the no-Homebrew
