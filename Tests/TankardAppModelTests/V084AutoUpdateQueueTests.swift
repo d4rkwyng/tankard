@@ -136,7 +136,9 @@ struct V084AutoUpdateQueueTests {
         let p = try #require(store.quitPrompt)
         #expect(p.isAutomatic)
         #expect(p.message == "Tankard is upgrading python@3.15 automatically (2 of 4).")
-        #expect(p.detail == "Quitting now stops it: Homebrew undoes the unfinished step. The next automatic run upgrades what's left.")
+        // 0.9.7: no longer "Homebrew undoes the unfinished step" (false for a
+        // cask or a pkg); Quit Now stops at a safe point, as Stop Now does.
+        #expect(p.detail == "Quitting now cancels a download at once; a package being installed finishes first. The next automatic run upgrades what's left.")
         var quit = false
         store.prepareToQuit(.now) { quit = true }
         #expect(store.quitPrompt == nil, "asked once")

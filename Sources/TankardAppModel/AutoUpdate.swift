@@ -1170,6 +1170,7 @@ public final class AutoUpdater {
                         logFile?.append(["tankard: brew's lock is free: running it again", "$ \(cmd.display)"])
                         Task { @MainActor in self?.lockWaitChanged(waiting: false, for: name) }
                     }
+                case .stopProgress: break
                 case .finished, .cancelled, .failed, .skipped:
                     flags.finish()
                     cont.resume(returning: event)

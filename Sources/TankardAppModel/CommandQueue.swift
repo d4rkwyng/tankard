@@ -36,6 +36,10 @@ public enum CommandEvent: Sendable, Equatable {
     /// waits for it (the holder, "pid command", or "" when not known); nil:
     /// the lock is free and the command runs again (its output starts over).
     case lockWait(String?)
+    /// 0.9.7: what Stop Now is doing to the running command (held while
+    /// brew changes a package, interrupted at a safe point, waiting for
+    /// brew's process group, still running, ended). Before `.cancelled`.
+    case stopProgress(StopProgress)
 }
 
 /// A strict FIFO queue for brew commands that change things (update,
@@ -72,6 +76,9 @@ public final class CommandQueue: Sendable {
         var launchCheck: Precondition?
         var skipCheck: SkipCheck?
         var lockWait: BrewLockWait?
+        /// 0.9.7: the session's download watcher sees a download now (a
+        /// safe point for Stop Now).
+        var downloadSeen: (@Sendable () -> Bool)?
         var handler: Handler
     }
 
@@ -79,6 +86,9 @@ public final class CommandQueue: Sendable {
         var pending: [UUID] = []
         var cancelled: Set<UUID> = []
         var running: (id: UUID, task: Task<Int32, Error>)?
+        /// 0.9.7: the running command's stop is held (brew is finishing a
+        /// package) or waits for brew's process group.
+        var holding = false
     }
 
     private let state = OSAllocatedUnfairLock(initialState: State())
@@ -119,6 +129,7 @@ public final class CommandQueue: Sendable {
     @discardableResult
     public func enqueue(_ command: QueuedCommand, id: UUID = UUID(), precondition: Precondition? = nil,
                         launchCheck: Precondition? = nil, skipCheck: SkipCheck? = nil, lockWait: BrewLockWait? = nil,
+                        downloadSeen: (@Sendable () -> Bool)? = nil,
                         handler: @escaping Handler) -> UUID {
         var handler = handler
         if let observer {
@@ -133,7 +144,7 @@ public final class CommandQueue: Sendable {
         state.withLockUnchecked { s in
             s.pending.append(id)
             continuation.yield(Job(id: id, command: command, precondition: precondition, launchCheck: launchCheck,
-                                   skipCheck: skipCheck, lockWait: lockWait, handler: handler))
+                                   skipCheck: skipCheck, lockWait: lockWait, downloadSeen: downloadSeen, handler: handler))
         }
         return id
     }
@@ -151,7 +162,7 @@ public final class CommandQueue: Sendable {
                 case .cancelled: cont.resume(throwing: ProcessRunnerError.cancelled)
                 case .failed(let message): cont.resume(throwing: CommandQueueError.failed(message))
                 case .skipped: cont.resume(throwing: ProcessRunnerError.cancelled)
-                case .lockWait: break
+                case .lockWait, .stopProgress: break
                 }
             }
         }
@@ -203,6 +214,11 @@ public final class CommandQueue: Sendable {
     /// Ids waiting to run, in order (not including the running one).
     public var pendingIDs: [UUID] { state.withLockUnchecked { $0.pending } }
     public var runningID: UUID? { state.withLockUnchecked { $0.running?.id } }
+    /// 0.9.7: Stop Now is letting the running brew finish its package (or
+    /// waits for what it started). Quit waits for it instead of giving up
+    /// after its limit: Tankard gone, brew's next write to its closed pipe
+    /// would end it mid-install.
+    public var isHoldingStop: Bool { state.withLockUnchecked { $0.holding } }
 
     private static func execute(_ job: Job, runner: StreamingCommandRunning, state: OSAllocatedUnfairLock<State>) async {
         let handler = job.handler
@@ -234,17 +250,20 @@ public final class CommandQueue: Sendable {
             }
             let lockWait = job.lockWait
             let launchCheck = job.launchCheck
+            let context = Self.stopContext(downloadSeen: job.downloadSeen, state: state, handler: handler)
             let t = Task<Int32, Error> {
                 // Sent from inside the task so it always precedes any output.
                 handler(.started)
-                guard let lockWait else {
-                    try Self.checkLaunch(launchCheck)
-                    return try await runner.stream(command.executable, command.arguments, environment: command.environment) { data in
-                        handler(.output(data))
+                return try await StopContext.$current.withValue(context) {
+                    guard let lockWait else {
+                        try Self.checkLaunch(launchCheck)
+                        return try await runner.stream(command.executable, command.arguments, environment: command.environment) { data in
+                            handler(.output(data))
+                        }
                     }
+                    return try await Self.runWaitingForLock(command, runner: runner, wait: lockWait, launchCheck: launchCheck,
+                                                            handler: handler)
                 }
-                return try await Self.runWaitingForLock(command, runner: runner, wait: lockWait, launchCheck: launchCheck,
-                                                        handler: handler)
             }
             s.running = (job.id, t)
             return t
@@ -260,7 +279,10 @@ public final class CommandQueue: Sendable {
             return
         }
         let result = await task.result
-        state.withLockUnchecked { $0.running = nil }
+        state.withLockUnchecked {
+            $0.running = nil
+            $0.holding = false
+        }
         switch result {
         case .success(let code):
             handler(task.isCancelled ? .cancelled : .finished(exitCode: code))
@@ -303,6 +325,23 @@ extension CommandQueue {
             try Task.checkCancellation()
             handler(.lockWait(nil))
         }
+    }
+}
+
+extension CommandQueue {
+    /// 0.9.7: the stop context for one job's run: the session's download
+    /// hint, and stop progress as events (and `isHoldingStop`).
+    static func stopContext(downloadSeen: (@Sendable () -> Bool)?, state: OSAllocatedUnfairLock<State>,
+                            handler: @escaping Handler) -> StopContext {
+        StopContext(downloadSeen: downloadSeen ?? { false }, report: { progress in
+            state.withLockUnchecked { s in
+                switch progress {
+                case .holding, .waitingForGroup, .stillRunning: s.holding = true
+                case .interrupted, .ended: s.holding = false
+                }
+            }
+            handler(.stopProgress(progress))
+        })
     }
 }
 

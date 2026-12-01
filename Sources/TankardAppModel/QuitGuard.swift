@@ -75,11 +75,13 @@ public struct QuitPrompt: Equatable, Sendable {
         return total > 1 ? String(localized: "Homebrew is still working on \(name) (\(index) of \(total)).")
             : String(localized: "Homebrew is still working on \(name).")
     }
+    /// 0.9.7: no longer "Homebrew undoes the unfinished step" (not true for
+    /// a cask or a pkg): Quit Now stops at a safe point, as Stop Now does.
     public var detail: String {
-        isAutomatic ? String(localized: "Quitting now stops it: Homebrew undoes the unfinished step. The next automatic run upgrades what's left.")
-            : total > 1 && isUpgrade ? String(localized: "Quitting now stops it: Homebrew undoes the unfinished step, and the rest won't run. Tankard offers to upgrade what's left next time.")
-            : total > 1 ? String(localized: "Quitting now stops it: Homebrew undoes the unfinished step, and the rest won't run.")
-            : String(localized: "Quitting now stops it: Homebrew undoes the unfinished step.")
+        isAutomatic ? String(localized: "Quitting now cancels a download at once; a package being installed finishes first. The next automatic run upgrades what's left.")
+            : total > 1 && isUpgrade ? String(localized: "Quitting now cancels a download at once; a package being installed finishes first, and the rest won't run. Tankard offers to upgrade what's left next time.")
+            : total > 1 ? String(localized: "Quitting now cancels a download at once; a package being installed finishes first, and the rest won't run.")
+            : String(localized: "Quitting now cancels a download at once; a package being installed finishes first.")
     }
 }
 
@@ -142,6 +144,9 @@ extension AppStore {
     /// The quit alert's choice: keep the journal, stop, and call `done` once
     /// the run has ended (Tankard then quits). Quit Now gives brew up to
     /// `stopLimit` to wind down (its own SIGTERM/SIGKILL steps are within it).
+    /// 0.9.7: not while the stop is held (brew finishes a package, or what
+    /// it started still runs, `CommandQueue.isHoldingStop`): quitting then
+    /// would close brew's pipe and end it mid-install. The wait goes on.
     public func prepareToQuit(_ choice: QuitChoice, stopLimit: Duration = .seconds(35),
                               done: @escaping @MainActor () -> Void) {
         let deadline: ContinuousClock.Instant? = choice == .now ? .now + stopLimit : nil
@@ -150,7 +155,7 @@ extension AppStore {
             autoUpdate.stopForQuit(choice, queue: queue)
             Task { @MainActor in
                 while self.autoUpdate.isRunning {
-                    if let deadline, ContinuousClock.now > deadline { break }
+                    if let deadline, ContinuousClock.now > deadline, !self.queue.isHoldingStop { break }
                     try? await Task.sleep(for: .milliseconds(100))
                 }
                 done()
@@ -165,7 +170,7 @@ extension AppStore {
         }
         Task { @MainActor in
             while !s.isFinished {
-                if let deadline, ContinuousClock.now > deadline { break }
+                if let deadline, ContinuousClock.now > deadline, !self.queue.isHoldingStop { break }
                 try? await Task.sleep(for: .milliseconds(100))
             }
             done()

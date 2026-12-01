@@ -215,6 +215,29 @@ public final class UpgradeSession: Identifiable {
     /// 0.8.3: Stop Now was clicked: brew is being interrupted (it can take
     /// a few seconds to undo its unfinished step).
     public private(set) var stoppingNow = false
+    /// 0.9.7: Stop Now holds: brew is changing a package, so Tankard lets
+    /// it finish (and waits for what it started) instead of interrupting it.
+    public private(set) var finishingBeforeStop = false
+    /// 0.9.7: when that hold began (the status line's elapsed time).
+    public private(set) var finishingSince: Date?
+    /// 0.9.7: the hold passed its soft limit (10 minutes). Nothing is
+    /// killed; Tankard keeps watching.
+    public private(set) var stillRunningAfterStop = false
+    /// 0.9.7: what each stopped step really left, read once brew and its
+    /// process group were gone (StopTruth).
+    public private(set) var stopOutcomes: [UUID: StopOutcome] = [:]
+    /// 0.9.7: that read is running; the run isn't finished until it answers.
+    public private(set) var checkingStopped = false
+    @ObservationIgnored private var stopChecked = false
+    /// 0.9.7: steps that were running when they were stopped.
+    public private(set) var stoppedWhileRunning: Set<UUID> = []
+    /// 0.9.7: brew's own exit code after a stop, and whether a signal was sent.
+    @ObservationIgnored private(set) var stopEnded: [UUID: (code: Int32, signalled: Bool)] = [:]
+    /// 0.9.7: the download watcher sees a download now; read by the queue's
+    /// thread when Stop Now decides (a download is a safe point).
+    private nonisolated let downloadFlag = OSAllocatedUnfairLock(initialState: false)
+    /// 0.9.7: reads receipts (`pkgutil --pkg-info`) for the stop's check.
+    @ObservationIgnored private let receiptCheck: (@Sendable ([String]) async -> [String: ReceiptState])?
     /// 0.8.3: the running step waits for another brew to release brew's
     /// lock (the holder, "pid command", or "" when not known).
     public private(set) var lockWait: String?
@@ -252,7 +275,7 @@ public final class UpgradeSession: Identifiable {
     @ObservationIgnored private let logFile: LogFile?
     @ObservationIgnored private var onFinish: (@MainActor (UpgradeSession) -> Void)?
     /// Finished lines of the running command (for sudo detection).
-    @ObservationIgnored private var commandLines: [String] = []
+    @ObservationIgnored private(set) var commandLines: [String] = []
     /// 0.8.8: when the running step last printed a line or its download
     /// moved (`networkHint`).
     @ObservationIgnored public private(set) var lastActivityAt: Date?
@@ -354,10 +377,12 @@ public final class UpgradeSession: Identifiable {
          prefetch: [PrefetchStep] = [],
          lockWait: BrewLockWait? = nil,
          upgradeCheck: (@Sendable ([Package]) async -> [String: InstalledNow]?)? = nil,
+         receiptCheck: (@Sendable ([String]) async -> [String: ReceiptState])? = nil,
          passwordFocus: AskpassFocus? = nil,
          onFinish: @escaping @MainActor (UpgradeSession) -> Void) {
         self.chainKey = chainKey
         self.upgradeCheck = upgradeCheck
+        self.receiptCheck = receiptCheck
         self.prefetch = prefetch
         let prefetchIDs = prefetch.map { _ in UUID() }
         self.prefetchIDs = prefetchIDs
@@ -425,9 +450,11 @@ public final class UpgradeSession: Identifiable {
             // A lock failure stops the run (CommandQueue skips
             // runWaitingForLock when lockWait is nil).
             let waitForLock = action == .replaceApp ? nil : lockWait
+            let flag = downloadFlag
             queue.enqueue(item.command, id: itemID, precondition: precondition?(item.package),
                           launchCheck: launchCheck?(item.package),
-                          skipCheck: skipCheck?(item.package), lockWait: waitForLock) { [queue] event in
+                          skipCheck: skipCheck?(item.package), lockWait: waitForLock,
+                          downloadSeen: { flag.withLock { $0 } }) { [queue] event in
                 if !rest.isEmpty {
                     switch event {
                     case .finished(let code) where code != 0: queue.cancel(rest)
@@ -452,7 +479,9 @@ public final class UpgradeSession: Identifiable {
     }
     /// Finished with nothing wrong: no failed step, nothing left installed,
     /// and no replace that brew reported an error for after the app was replaced.
-    public var hasProblems: Bool { !failedItems.isEmpty || !stillInstalled.isEmpty || !replacedDespiteError.isEmpty }
+    public var hasProblems: Bool {
+        !failedItems.isEmpty || !stillInstalled.isEmpty || !replacedDespiteError.isEmpty || stopLeftProblems
+    }
     public var succeededCount: Int { items.filter { $0.state == .done && !unchanged.contains($0.id) }.count }
     /// 0.8.6 (M3): steps brew found already done ("already installed",
     /// exit 0): another Homebrew command, often in Terminal while Tankard
@@ -674,7 +703,8 @@ public final class UpgradeSession: Identifiable {
     /// and time left are read; a download that stops still updates.
     public func statusLine(behindBrewUpdate: Bool, at date: Date) -> String {
         if behindBrewUpdate && notStarted { return String(localized: "Waiting for brew update to finish…") }
-        if stoppingNow, let c = current { return String(localized: "Stopping \(c.package.name)…") }
+        if stoppingNow, let c = current { return stoppingLine(c.package.name, at: date) }
+        if checkingStopped { return String(localized: "Checking what the stop left…") }
         if lockWait != nil, current != nil { return String(localized: "Waiting for another Homebrew command to finish…") }
         if action == .cleanup, current != nil { return String(localized: "Running brew cleanup…") }
         if isFetching {
@@ -776,7 +806,7 @@ public final class UpgradeSession: Identifiable {
         // The running command ended: its downloads are over too. (A waiting
         // item's cancel must not stop the running one's watcher.)
         switch event {
-        case .started, .output: break
+        case .started, .output, .stopProgress: break
         default:
             if items[i].state == .running {
                 stopWatchingDownloads()
@@ -917,7 +947,13 @@ public final class UpgradeSession: Identifiable {
             flush()
             if wasRunning { lockWait = nil }
             items[i].state = .cancelled
-            if wasRunning { note("Stopped.") }
+            if wasRunning {
+                stoppedWhileRunning.insert(itemID)
+                finishingBeforeStop = false
+                note("Stopped.")
+            }
+        case .stopProgress(let progress):
+            applyStopProgress(progress, item: i)
         case .skipped(let reason):
             flush()
             items[i].state = .skipped
@@ -1087,6 +1123,7 @@ public final class UpgradeSession: Identifiable {
 
     private func finishIfDone() {
         if !isFinished && items.allSatisfy({ $0.state.isTerminal }) && fetchStates.values.allSatisfy(\.isTerminal) {
+            if startStopCheck() { return }
             if startUpgradeCheck() { return }
             if startReplaceCheck() { return }
             isFinished = true
@@ -1139,8 +1176,9 @@ public final class UpgradeSession: Identifiable {
             flush()
             fetchStates[id] = .failed(-1)
             note("Couldn't run brew fetch: \(message). Each package's own step downloads it instead.")
-        case .lockWait:
-            // Fetch steps are enqueued without a lock wait; nothing to show.
+        case .lockWait, .stopProgress:
+            // Fetch steps are enqueued without a lock wait, and a fetch
+            // stops at once (it installs nothing); nothing to show.
             break
         }
         finishIfDone()
@@ -1189,6 +1227,7 @@ public final class UpgradeSession: Identifiable {
             download = p
             lastActivityAt = now()
         }
+        downloadFlag.withLock { $0 = p != nil }
     }
 
     /// 0.8.3: while a command that may run sudo is running, look for the
@@ -1229,6 +1268,7 @@ public final class UpgradeSession: Identifiable {
         downloadTask?.cancel()
         downloadTask = nil
         download = nil
+        downloadFlag.withLock { $0 = false }
         downloadSpeed.reset()
     }
 
@@ -1304,6 +1344,143 @@ public final class UpgradeSession: Identifiable {
     private func note(_ s: String) {
         log.feed("tankard: \(s)\n")
         logFile?.append(["tankard: \(s)"])
+    }
+}
+
+// MARK: 0.9.7: Stop Now at safe points, and what a stop left
+
+extension UpgradeSession {
+    /// The runner's report on a running step's stop (StopSafety.swift).
+    fileprivate func applyStopProgress(_ progress: StopProgress, item i: Int) {
+        let name = items[i].package.name
+        switch progress {
+        case .holding(let reason):
+            finishingBeforeStop = true
+            if finishingSince == nil { finishingSince = now() }
+            let why: String
+            switch reason {
+            case .rootWorker: why = "the macOS installer (or another step brew runs as root) is running"
+            case .installing: why = "brew is changing it on disk"
+            case .unknownPhase: why = "brew may already be changing it"
+            }
+            note("Stop Now: \(why), so Tankard lets \(name) finish and starts nothing after it. Nothing was sent to brew.")
+        case .interrupted(let point):
+            finishingBeforeStop = false
+            note(point == .passwordDialog ? "Stop Now: brew was waiting for the password, so Tankard interrupted it (nothing was installed yet)."
+                 : "Stop Now: brew was downloading, so Tankard interrupted it.")
+        case .waitingForGroup(let names):
+            finishingBeforeStop = true
+            if finishingSince == nil { finishingSince = now() }
+            note(names.isEmpty ? "Waiting for what brew started to finish before stopping."
+                 : "Waiting for what brew started to finish before stopping: \(names.joined(separator: ", ")).")
+        case .stillRunning:
+            stillRunningAfterStop = true
+            stopOutcomes[items[i].id] = .stillRunning
+            note("\(name) is still running after 10 minutes. Tankard won't interrupt it, and keeps watching.")
+        case .ended(let code, let signalled):
+            stopEnded[items[i].id] = (code, signalled)
+            finishingBeforeStop = false
+            if stopOutcomes[items[i].id] == .stillRunning { stopOutcomes[items[i].id] = nil }
+            note(signalled ? "brew exited with status \(code) after Stop Now."
+                 : "brew finished on its own (status \(code)); Tankard sent it no signal.")
+        }
+    }
+
+    /// Re-reads every stopped step once all steps have ended, when a step
+    /// was running at the stop. true: the read started.
+    fileprivate func startStopCheck() -> Bool {
+        guard stopRequested, !stopChecked, !checkingStopped, action == .upgrade || action == .install,
+              let check = upgradeCheck else { return false }
+        let stopped = items.filter { $0.state == .cancelled }
+        guard stopped.contains(where: { stoppedWhileRunning.contains($0.id) }) else { return false }
+        checkingStopped = true
+        let packages = stopped.map(\.package)
+        let ids = stopped.filter { stoppedWhileRunning.contains($0.id) }.flatMap { Self.receiptIDs($0.package) }
+        let receipts = receiptCheck
+        Task { @MainActor [weak self] in
+            let found = await check(packages)
+            let states = ids.isEmpty ? [:] : (await receipts?(ids) ?? [:])
+            self?.finishStopCheck(found, receipts: states)
+        }
+        return true
+    }
+
+    /// A cask's plain receipt ids (`uninstall pkgutil:`), none for a formula.
+    nonisolated static func receiptIDs(_ p: Package) -> [String] {
+        p.kind == .cask ? (p.caskOwnership?.plainReceiptIDs ?? []) : []
+    }
+
+    /// What a stopped step's package is now, from the read.
+    nonisolated static func stopEvidence(_ p: Package, started: Bool, receipts: [String: ReceiptState]) -> ReceiptEvidence {
+        guard started else { return .notStarted }
+        guard p.kind == .cask else { return .notApplicable }
+        let ids = receiptIDs(p)
+        if ids.isEmpty { return .noIDs }
+        var mine: [String: ReceiptState] = [:]
+        for id in ids { mine[id] = receipts[id] ?? .unreadable }
+        return .receipts(mine)
+    }
+
+    fileprivate func finishStopCheck(_ found: [String: InstalledNow]?, receipts: [String: ReceiptState]) {
+        stopChecked = true
+        checkingStopped = false
+        for i in items.indices where items[i].state == .cancelled {
+            let id = items[i].id
+            let p = items[i].package
+            let started = stoppedWhileRunning.contains(id)
+            let now: String? = found.map { $0[p.id]?.version ?? "" }
+            let outcome = StopTruth.classify(before: p.installedVersion, now: now,
+                                             evidence: Self.stopEvidence(p, started: started, receipts: receipts),
+                                             runStart: itemStartedAt[id] ?? .distantPast, stillRunning: false)
+            stopOutcomes[id] = outcome
+            switch outcome {
+            case .finished(let v):
+                items[i].state = .done
+                note("\(p.name) is now \(v): brew finished it before the stop took effect.")
+            case .unchanged(let v):
+                if started { note(v.isEmpty ? "Checked: \(p.name) isn't installed; nothing changed." : "Checked: \(p.name) is still \(v); nothing changed.") }
+            case .partlyInstalled(let v, let receipt):
+                note(receipt == .missing
+                     ? "\(p.name) is partly installed: Homebrew lists \(v.isEmpty ? "nothing" : v), but the macOS installer's record is missing. Run it again to finish it."
+                     : "\(p.name) is partly installed: Homebrew lists \(v.isEmpty ? "nothing" : v), but the macOS installer wrote a newer record during this run. Run it again to finish it.")
+            case .unknown(let v):
+                if started { note("\(p.name): Homebrew lists \(v.isEmpty ? "nothing" : v). Tankard can't confirm what the installer did; run it again if the app misbehaves.") }
+            case .stillRunning:
+                break
+            }
+        }
+        if found == nil { note("Couldn't read the installed versions again after the stop.") }
+        finishIfDone()
+    }
+
+    /// A stop left a package partly installed, or unknown, or running.
+    public var stopLeftProblems: Bool {
+        stopOutcomes.values.contains { o in
+            switch o {
+            case .partlyInstalled, .stillRunning: return true
+            case .unknown: return true
+            case .finished, .unchanged: return false
+            }
+        }
+    }
+
+    /// "Finishing xz before stopping…", with the time once it takes a while.
+    func stoppingLine(_ name: String, at date: Date) -> String {
+        guard finishingBeforeStop || stillRunningAfterStop else { return String(localized: "Stopping \(name)…") }
+        if stillRunningAfterStop { return Self.stillRunningText(name) }
+        let elapsed = finishingSince.map { date.timeIntervalSince($0) } ?? 0
+        if elapsed >= 30 { return String(localized: "Finishing \(name) before stopping (\(Self.clock(elapsed)))") }
+        return String(localized: "Finishing \(name) before stopping…")
+    }
+
+    nonisolated static func stillRunningText(_ name: String) -> String {
+        String(localized: "\(name) is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends.")
+    }
+
+    /// "1:20", "12:05".
+    nonisolated static func clock(_ seconds: TimeInterval) -> String {
+        let s = max(0, Int(seconds))
+        return String(format: "%d:%02d", s / 60, s % 60)
     }
 }
 

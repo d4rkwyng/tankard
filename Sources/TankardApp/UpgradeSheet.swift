@@ -181,6 +181,26 @@ struct UpgradeSheet: View {
                 .padding(.bottom, 8)
             }
 
+            // 0.9.7: what each stopped package really is (read after brew and
+            // everything it started had ended).
+            let stopped = session.stopOutcomeLines
+            if !stopped.isEmpty {
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: session.stopLeftProblems ? "exclamationmark.triangle.fill" : "info.circle.fill")
+                        .foregroundStyle(session.stopLeftProblems ? Color.orange : Color.secondary)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(stopped, id: \.self) { line in
+                            Text(line).font(.system(size: 12)).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .padding(8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 8).fill(Color.orange.opacity(session.stopLeftProblems ? 0.10 : 0.04)))
+                .padding(.bottom, 8)
+            }
+
             // 0.8.8: the log gives way first when the window is short.
             LogView(assembler: session.log)
                 .frame(minHeight: CGFloat(SessionSheetLayout.logMinHeight), idealHeight: CGFloat(SessionSheetLayout.logHeight),
@@ -236,7 +256,9 @@ struct UpgradeSheet: View {
                     Button("Stop Now", role: .destructive) {
                         session.requestStopNow()
                     }
-                    .help("Stop the running brew (and everything it started) immediately")
+                    // 0.9.7: a download or the password request stops at
+                    // once; a package being installed finishes first.
+                    .help("Stop at the next safe point: a download stops at once, a package being installed finishes first, and nothing after it starts")
                     .disabled(!session.canStopNow)
                     if inPanel {
                         // 0.8.5: Esc and the close button hide the panel

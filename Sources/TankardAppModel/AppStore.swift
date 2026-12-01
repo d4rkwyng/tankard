@@ -2093,6 +2093,8 @@ public final class AppStore {
         let ordered = action == .upgrade ? AdminPassword.passwordStepsLast(targets) : targets
         // 0.9.6: N/M for the password dialog when several steps need it.
         let passwordCounts = AdminPassword.passwordStepCounts(ordered)
+        let readsAfterStop = action == .upgrade || action == .install
+        let receiptCheck: @Sendable ([String]) async -> [String: ReceiptState] = { ids in await StopTruth.readReceipts(ids) }
         upgrade = UpgradeSession(
             packages: ordered, intelbrewMode: detection.detected, action: action, queue: queue,
             makeCommand: { [dontQuit = insights.settings.dontQuitAppsDuringUpgrade,
@@ -2138,7 +2140,9 @@ public final class AppStore {
                               display: BrewCommands.display(args, environment: concurrency))
             },
             lockWait: deps.lockWait,
-            upgradeCheck: action == .upgrade ? upgradedVersionsCheck(client, env: env, intelbrewMode: detection.detected) : nil,
+            // 0.9.7: also for installs: after a Stop Now, every stopped step is read again.
+            upgradeCheck: readsAfterStop ? upgradedVersionsCheck(client, env: env, intelbrewMode: detection.detected) : nil,
+            receiptCheck: readsAfterStop ? receiptCheck : nil,
             // 0.9.2: in init, before the steps are enqueued (not after).
             passwordFocus: deps.askpassFocus,
             onFinish: { [weak self] session in
