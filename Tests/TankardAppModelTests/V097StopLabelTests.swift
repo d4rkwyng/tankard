@@ -208,9 +208,74 @@ struct V097StopLabelTicketTests {
         #expect(AskpassTicket.processStart(pid) == nil, "gone: its start can't be read any more")
         // The helper's mark, for that process.
         AskpassTicket.markCancelled(.init(pid: pid, start: start), in: dir, reason: .stopNow)
-        #expect(AskpassTicket.dialogStopOutcome(pid: pid, directory: dir) == .cancelled)
-        AskpassTicket.withdrawDialogStop(pid: pid, directory: dir)
+        // The runner passes the start it read at spawn.
+        #expect(AskpassTicket.dialogStopOutcome(pid: pid, start: start, directory: dir) == .cancelled)
+        AskpassTicket.withdrawDialogStop(pid: pid, start: start, directory: dir)
         #expect(!AskpassTicket.stopRequested(.init(pid: pid, start: start), in: dir))
+        #expect(AskpassTicket.stopTicket(pid: pid, start: start) == nil, "withdrawn: forgotten")
+    }
+
+    func privateDir() throws -> String {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("v097-labels-\(UUID().uuidString)").path
+        try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        return dir
+    }
+
+    /// A brew stand-in that lives until the test ends it.
+    func brew() throws -> (Process, Int32, AskpassTicket.ProcessStart) {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/bin/sleep")
+        p.arguments = ["30"]
+        try p.run()
+        let pid = p.processIdentifier
+        return (p, pid, try #require(AskpassTicket.processStart(pid)))
+    }
+
+    /// Review: the entry goes with the ticket's cleanup when the stop won
+    /// (the path that used to leave it for the app's lifetime).
+    @Test func aStopThatWonIsForgottenAtTheCleanup() throws {
+        let dir = try privateDir()
+        defer { try? FileManager.default.removeItem(atPath: dir) }
+        let (p, pid, start) = try brew()
+        defer { p.terminate() }
+        let cleanup = try #require(AskpassTicket.issue(pid: pid, environment: [Askpass.askpassKey: "/x/tankard-askpass"], directory: dir))
+        #expect(AskpassTicket.cancelDialog(pid: pid, directory: dir))
+        #expect(AskpassTicket.stopTicket(pid: pid, start: start) != nil)
+        // The helper's decision: the stop won.
+        AskpassTicket.markCancelled(.init(pid: pid, start: start), in: dir, reason: .stopNow)
+        #expect(AskpassTicket.dialogStopOutcome(pid: pid, start: start, directory: dir) == .cancelled)
+        cleanup()
+        #expect(AskpassTicket.stopTicket(pid: pid, start: start) == nil, "evicted at the cleanup")
+        #expect(AskpassTicket.dialogStopOutcome(pid: pid, start: start, directory: dir) == .pending)
+        #expect(!FileManager.default.fileExists(atPath: AskpassTicket.stopRequestPath(.init(pid: pid, start: start), in: dir)))
+    }
+
+    /// Every other exit (OK won, timeout, gone) goes through the same cleanup.
+    @Test func anyExitWithoutAStopForgetsTheRequestToo() throws {
+        let dir = try privateDir()
+        defer { try? FileManager.default.removeItem(atPath: dir) }
+        let (p, pid, start) = try brew()
+        defer { p.terminate() }
+        let cleanup = try #require(AskpassTicket.issue(pid: pid, environment: [Askpass.askpassKey: "/x/tankard-askpass"], directory: dir))
+        #expect(AskpassTicket.cancelDialog(pid: pid, directory: dir))
+        cleanup()
+        #expect(AskpassTicket.stopTicket(pid: pid, start: start) == nil)
+    }
+
+    /// Review: a reused pid (same pid, another start time) never reads as
+    /// stopped, even with a cancel mark of its own (the user's Cancel).
+    @Test func aReusedPidNeverReadsAsStopped() throws {
+        let dir = try privateDir()
+        defer { try? FileManager.default.removeItem(atPath: dir) }
+        let (p, pid, start) = try brew()
+        defer { p.terminate() }
+        #expect(AskpassTicket.cancelDialog(pid: pid, directory: dir))
+        let later = AskpassTicket.ProcessStart(sec: start.sec + 60, usec: start.usec)
+        AskpassTicket.markCancelled(.init(pid: pid, start: later), in: dir)
+        #expect(AskpassTicket.stopTicket(pid: pid, start: later) == nil, "no request for that process")
+        #expect(AskpassTicket.dialogStopOutcome(pid: pid, start: later, directory: dir) == .pending, "its real outcome stays its own")
+        AskpassTicket.withdrawDialogStop(pid: pid, start: start, directory: dir)
+        #expect(AskpassTicket.stopTicket(pid: pid, start: start) == nil, "this test leaves nothing behind")
     }
 }
 

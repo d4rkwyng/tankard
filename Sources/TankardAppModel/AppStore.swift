@@ -233,8 +233,12 @@ public final class AppStore {
                 streamRunner: StreamingProcessRunner(onSpawn: { pid, env in
                     AskpassTicket.issue(pid: pid, environment: env, cancelledWithReason: { AskpassCancels.record(reason: $0) })
                 }, cancelPasswordDialog: { pid in AskpassTicket.cancelDialog(pid: pid) },
-                   passwordDialogCancelled: { pid in AskpassTicket.dialogStopOutcome(pid: pid) == .cancelled },
-                   withdrawPasswordStop: { pid in AskpassTicket.withdrawDialogStop(pid: pid) }),
+                   passwordDialogCancelled: { pid, start in
+                       AskpassTicket.dialogStopOutcome(pid: pid, start: start.map { .init(sec: $0.sec, usec: $0.usec) }) == .cancelled
+                   },
+                   withdrawPasswordStop: { pid, start in
+                       AskpassTicket.withdrawDialogStop(pid: pid, start: start.map { .init(sec: $0.sec, usec: $0.usec) })
+                   }),
                 cache: StatusCache(url: StatusCache.defaultURL),
                 logURL: AppPaths.upgradeLog
             )

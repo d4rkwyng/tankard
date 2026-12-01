@@ -62,8 +62,8 @@ struct V097GateFixStopTests {
         let settings = StreamingProcessRunner.StopSettings(
             policy: .safePoints, context: context, interruptGrace: 0, killGrace: 0,
             poll: 0.25, softLimit: 600, table: table, send: { sent.add($0, $1) }, helperPath: v097Helper,
-            cancelPassword: { hooks.request($0) }, passwordCancelled: { hooks.cancelled($0) },
-            withdrawPassword: { hooks.withdraw($0) })
+            cancelPassword: { hooks.request($0) }, passwordCancelled: { p, _ in hooks.cancelled(p) },
+            withdrawPassword: { p, _ in hooks.withdraw(p) })
         var n = 0
         StreamingProcessRunner.watchSafeStop(100, state: state, settings: settings) { _ in
             n += 1
@@ -146,8 +146,8 @@ struct V097GateFixStopTests {
         StreamingProcessRunner.StopSettings(
             policy: .safePoints, context: StopContext(report: { hooks.report($0) }), interruptGrace: 0, killGrace: 0,
             poll: 0.25, softLimit: 600, table: FakeProcessTable([]), send: { _, _ in }, helperPath: v097Helper,
-            cancelPassword: { hooks.request($0) }, passwordCancelled: { hooks.cancelled($0) },
-            withdrawPassword: { hooks.withdraw($0) })
+            cancelPassword: { hooks.request($0) }, passwordCancelled: { p, _ in hooks.cancelled(p) },
+            withdrawPassword: { p, _ in hooks.withdraw(p) })
     }
 
     @Test func theMarkWrittenAfterTheLastPollIsSeenAtTheExit() {

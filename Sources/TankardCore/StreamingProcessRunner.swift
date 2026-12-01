@@ -66,10 +66,10 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
     /// cancel mark for brew `pid`'s step is there (the helper writes it,
     /// before it exits, only when its one decision was the cancel). nil
     /// (tests of the round-2 shape): the request counts as the cancel.
-    public var passwordDialogCancelled: (@Sendable (pid_t) -> Bool)?
+    public var passwordDialogCancelled: (@Sendable (pid_t, ProcessStart?) -> Bool)?
     /// 0.9.7 (gate S3/B5): the helper ended without a cancel (the user's OK
     /// came first): the request is withdrawn and the stop holds.
-    public var withdrawPasswordStop: (@Sendable (pid_t) -> Void)?
+    public var withdrawPasswordStop: (@Sendable (pid_t, ProcessStart?) -> Void)?
     /// 0.9.7 (round 3), tests only: called under the run's lock after the
     /// cancel check and right before posix_spawn (forces the interleaving).
     var beforeSpawn: (@Sendable () -> Void)?
@@ -80,8 +80,8 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
                 processTable: ProcessTable = SystemProcessTable(),
                 pollInterval: Double = 0.25, softLimit: Double = 600,
                 cancelPasswordDialog: (@Sendable (pid_t) -> Bool)? = nil,
-                passwordDialogCancelled: (@Sendable (pid_t) -> Bool)? = nil,
-                withdrawPasswordStop: (@Sendable (pid_t) -> Void)? = nil) {
+                passwordDialogCancelled: (@Sendable (pid_t, ProcessStart?) -> Bool)? = nil,
+                withdrawPasswordStop: (@Sendable (pid_t, ProcessStart?) -> Void)? = nil) {
         self.cancelPasswordDialog = cancelPasswordDialog
         self.passwordDialogCancelled = passwordDialogCancelled
         self.withdrawPasswordStop = withdrawPasswordStop
@@ -135,8 +135,8 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
         var helperPath: String?
         var cancelPassword: (@Sendable (pid_t) -> Bool)?
         /// Gate S3/B5: the request's answer (nil: the request is the cancel).
-        var passwordCancelled: (@Sendable (pid_t) -> Bool)? = nil
-        var withdrawPassword: (@Sendable (pid_t) -> Void)? = nil
+        var passwordCancelled: (@Sendable (pid_t, ProcessStart?) -> Bool)? = nil
+        var withdrawPassword: (@Sendable (pid_t, ProcessStart?) -> Void)? = nil
         let stillRunningReported = OSAllocatedUnfairLock(initialState: false)
 
         func report(_ p: StopProgress) { context?.report(p) }
@@ -316,7 +316,7 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
     static func noteExitAfterPasswordStop(state: OSAllocatedUnfairLock<RunState>, settings: StopSettings) -> Bool {
         let acted: Bool = state.withLockUnchecked { s in
             guard s.passwordAsked != nil, !s.passwordCancelled, let pid = s.pid,
-                  settings.passwordCancelled?(pid) == true else { return false }
+                  settings.passwordCancelled?(pid, s.start) == true else { return false }
             s.passwordAsked = nil
             s.passwordCancelled = true
             return true
@@ -349,13 +349,13 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
                 // before it exits) means the user's OK came first: the
                 // request is withdrawn and the stop holds as usual.
                 if let asked = s.passwordAsked {
-                    if settings.passwordCancelled?(pid) == true {
+                    if settings.passwordCancelled?(pid, s.start) == true {
                         s.passwordAsked = nil
                         s.passwordCancelled = true
                         return .acted(.passwordDialog)
                     }
                     if StopSafety.passwordHelper(tree, helperPath: settings.helperPath) == asked { return .waiting }
-                    settings.withdrawPassword?(pid)
+                    settings.withdrawPassword?(pid, s.start)
                     s.passwordAsked = nil
                     s.passwordDeclined.append(asked)
                     return .declined
