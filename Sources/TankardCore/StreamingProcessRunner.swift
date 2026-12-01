@@ -22,10 +22,12 @@ public protocol StreamingCommandRunning: Sendable {
 /// after 2 s, which can cut brew's own rollback short.
 ///
 /// 0.9.7: that is now only for commands that install nothing. For brew's
-/// install, upgrade and reinstall (`StopPolicy.safePoints`) a cancel sends
-/// SIGINT only at a safe point (the password dialog, a download); anywhere
-/// else it holds, lets brew finish the package, and waits for brew's whole
-/// process group before it returns (StopSafety.swift). brew rolls back only
+/// install, upgrade and reinstall (`StopPolicy.safePoints`) a cancel acts
+/// only at a safe point (it cancels the password dialog, or SIGINTs a
+/// formula's source build); anywhere else it holds, lets brew finish the
+/// package, and waits for brew's whole process group before it returns
+/// (StopSafety.swift lists the safe points). Round 2: a cancel that comes
+/// before the spawn means nothing is spawned. brew rolls back only
 /// what it can on SIGINT: a cask upgrade's rollback is in `rescue => e`,
 /// which an Interrupt skips, and a pkg's root installer survives brew.
 ///
@@ -55,12 +57,19 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
     /// 0.9.7: seconds after the stop before "still running" is reported
     /// (once; nothing is killed, the watch goes on).
     public var softLimit: Double
+    /// 0.9.7 (round 2): cancels the password dialog of the brew with this
+    /// pid (the app marks the step's askpass ticket cancelled; the helper
+    /// sees it and exits non-zero, as its own Cancel does). true: marked.
+    /// nil: no dialog can be cancelled, so Stop Now holds there too.
+    public var cancelPasswordDialog: (@Sendable (pid_t) -> Bool)?
 
     public init(killGrace: Double = 15, interruptGrace: Double? = nil,
                 sendSignal: @escaping @Sendable (pid_t, Int32) -> Void = { _ = kill($0, $1) },
                 onSpawn: (@Sendable (pid_t, [String: String]) -> (@Sendable () -> Void)?)? = nil,
                 processTable: ProcessTable = SystemProcessTable(),
-                pollInterval: Double = 0.25, softLimit: Double = 600) {
+                pollInterval: Double = 0.25, softLimit: Double = 600,
+                cancelPasswordDialog: (@Sendable (pid_t) -> Bool)? = nil) {
+        self.cancelPasswordDialog = cancelPasswordDialog
         self.killGrace = killGrace
         self.interruptGrace = interruptGrace ?? killGrace
         self.sendSignal = sendSignal
@@ -85,6 +94,11 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
         var stopAt: Date?
         /// 0.9.7: every process seen below the child since the stop.
         var seen: [pid_t: ProcInfo] = [:]
+        /// 0.9.7 (round 2): the child's start time, read at spawn (binds
+        /// the group wait to this brew, not a later group with its pgid).
+        var start: ProcessStart?
+        /// 0.9.7 (round 2): the password dialog was cancelled.
+        var passwordCancelled = false
     }
 
     /// The settings one stop works with.
@@ -97,6 +111,9 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
         var softLimit: Double
         var table: ProcessTable
         var send: @Sendable (pid_t, Int32) -> Void
+        /// The step's SUDO_ASKPASS: Tankard's own helper, exactly.
+        var helperPath: String?
+        var cancelPassword: (@Sendable (pid_t) -> Bool)?
         let stillRunningReported = OSAllocatedUnfairLock(initialState: false)
 
         func report(_ p: StopProgress) { context?.report(p) }
@@ -112,7 +129,8 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
         let context = StopContext.current
         let settings = StopSettings(policy: context?.policy ?? StopPolicy.of(executable: executable, arguments: arguments),
                                     context: context, interruptGrace: interruptGrace, killGrace: killGrace,
-                                    poll: pollInterval, softLimit: softLimit, table: processTable, send: sendSignal)
+                                    poll: pollInterval, softLimit: softLimit, table: processTable, send: sendSignal,
+                                    helperPath: environment["SUDO_ASKPASS"], cancelPassword: cancelPasswordDialog)
         let onSpawn = onSpawn
         let afterExit = OSAllocatedUnfairLock<(@Sendable () -> Void)?>(initialState: nil)
         let watchPhase = settings.policy == .safePoints
@@ -120,18 +138,24 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
             try await withCheckedThrowingContinuation { continuation in
                 DispatchQueue.global(qos: .userInitiated).async {
                     do {
-                        let c = try Self.spawnAndStream(executable, arguments, environment, output: { data in
+                        let c = try Self.spawnAndStream(executable, arguments, environment, mayStart: {
+                            // 0.9.7 (round 2): a Stop Now that came before
+                            // the spawn: nothing is spawned, nothing signalled.
+                            !state.withLock { $0.cancelled }
+                        }, output: { data in
                             if watchPhase { state.withLock { $0.phase.feed(data) } }
                             output(data)
                         }, started: { pid in
+                            let start = settings.table.info(pid)?.start
                             if let cleanup = onSpawn?(pid, environment) { afterExit.withLock { $0 = cleanup } }
                             let stopNow = state.withLock { s -> Bool in
                                 s.pid = pid
+                                s.start = start
                                 return s.cancelled
                             }
-                            // Cancelled before brew even started: nothing
-                            // can have changed yet, so this is a safe point.
-                            if stopNow { Self.beginStop(pid, state: state, settings: settings, beforeStart: true) }
+                            // A cancel during posix_spawn: brew runs, so
+                            // the ordinary rules apply (no shortcut).
+                            if stopNow { Self.beginStop(pid, state: state, settings: settings) }
                         }, exited: {
                             state.withLock { $0.exited = true }
                             afterExit.withLock { c -> (@Sendable () -> Void)? in defer { c = nil }; return c }?()
@@ -141,8 +165,8 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
                         // brew, S0-e) before the queue may start anything.
                         let (stopped, signalled, stopAt) = state.withLock { ($0.cancelled, $0.signalled, $0.stopAt) }
                         if stopped, settings.policy == .safePoints, let pid = state.withLock({ $0.pid }) {
-                            let snapshot = Array(state.withLock { $0.seen.values })
-                            let wait = GroupWait(pgid: pid, snapshot: snapshot, table: settings.table,
+                            let (snapshot, start) = state.withLock { (Array($0.seen.values), $0.start) }
+                            let wait = GroupWait(pgid: pid, brewStart: start, snapshot: snapshot, table: settings.table,
                                                  poll: settings.poll, softLimit: settings.softLimit)
                             let elapsed = stopAt.map { Date().timeIntervalSince($0) } ?? 0
                             wait.run(elapsed: elapsed, stillRunningReported: settings.stillRunningReported,
@@ -160,14 +184,14 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
                 s.cancelled = true
                 return s.pid
             }
-            if let pid { Self.beginStop(pid, state: state, settings: settings, beforeStart: false) }
+            if let pid { Self.beginStop(pid, state: state, settings: settings) }
         }
         if Task.isCancelled { throw ProcessRunnerError.cancelled }
         return code
     }
 
     /// Starts the stop the policy calls for. Called once per run.
-    static func beginStop(_ pid: pid_t, state: OSAllocatedUnfairLock<RunState>, settings: StopSettings, beforeStart: Bool) {
+    static func beginStop(_ pid: pid_t, state: OSAllocatedUnfairLock<RunState>, settings: StopSettings) {
         state.withLock { if $0.stopAt == nil { $0.stopAt = Date() } }
         switch settings.policy {
         case .interruptAtOnce:
@@ -175,81 +199,56 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
                  table: settings.table, send: settings.send)
         case .safePoints:
             DispatchQueue.global(qos: .userInitiated).async {
-                watchSafeStop(pid, state: state, settings: settings, beforeStart: beforeStart)
+                watchSafeStop(pid, state: state, settings: settings)
             }
         }
     }
 
-    /// 0.9.7: the safe-point stop (StopSafety.swift). Every `poll` seconds,
-    /// while brew runs: interrupt it if this is a safe point, else hold and
-    /// send nothing. A hold because brew is changing a package (a root
-    /// worker, or its output) stays a hold for the rest of this brew. After
-    /// a safe-point SIGINT, SIGTERM and SIGKILL follow after the graces only
-    /// while the rule still says safe; never while brew installs.
+    /// 0.9.7: the stop of an install step (StopSafety.swift lists the safe
+    /// points). Every `poll` seconds while brew runs: cancel the password
+    /// dialog (no signal), or SIGINT a formula's source build once, or hold
+    /// and send nothing. Never SIGTERM or SIGKILL. Each action re-reads the
+    /// process table right before it acts, under the run's lock.
     static func watchSafeStop(_ pid: pid_t, state: OSAllocatedUnfairLock<RunState>, settings: StopSettings,
-                              beforeStart: Bool, sleep: (Double) -> Void = { usleep(useconds_t(max(0, $0) * 1_000_000)) }) {
+                              sleep: (Double) -> Void = { usleep(useconds_t(max(0, $0) * 1_000_000)) }) {
         let started = Date()
-        var sticky = false
         var reportedHold: HoldReason?
-        var interruptedAt: Date?
-        var escalation = 0
-        var groups: [OutsideGroup] = []
-        var first = true
         while true {
             let tree = settings.table.tree(below: pid)
-            let downloadSeen = settings.context?.downloadSeen() ?? false
-            enum Step { case done, held(HoldReason), interrupted(StopSafePoint), waiting }
+            let formulaBuild = settings.context?.formulaBuild() ?? false
+            enum Step { case done, held(HoldReason), acted(StopSafePoint), waiting }
             let step: Step = state.withLockUnchecked { s in
                 guard !s.exited else { return .done }
                 for p in tree { s.seen[p.pid] = p }
-                // Cancelled before posix_spawn returned, and this is the
-                // first look: brew has only just started (no child, no
-                // output yet), so nothing can have changed. Only then:
-                // brew pours in its own process, with no child, so an
-                // empty tree later proves nothing.
-                let decision: StopDecision = beforeStart && first && tree.isEmpty && s.phase.phase == .idle
-                    ? .interrupt(.beforeStart)
-                    : StopSafety.decide(tree: tree, phase: s.phase.phase, downloadSeen: downloadSeen)
-                if let at = interruptedAt {
-                    // Escalate only while it is still safe.
-                    guard case .interrupt = decision, !sticky else {
-                        escalation = 3
-                        return .waiting
-                    }
-                    let since = Date().timeIntervalSince(at)
-                    if escalation == 1, since >= settings.interruptGrace {
-                        let live = groups.filter { $0.isStillThere(settings.table) }
-                        settings.send(-pid, SIGTERM)
-                        for g in live { settings.send(-g.pgid, SIGTERM) }
-                        escalation = 2
-                    } else if escalation == 2, since >= settings.interruptGrace + settings.killGrace {
-                        settings.send(-pid, SIGKILL)
-                        for g in groups where g.isStillThere(settings.table) { settings.send(-g.pgid, SIGKILL) }
-                        escalation = 3
-                    }
-                    return .waiting
-                }
-                switch decision {
-                case .interrupt(let point) where !sticky:
-                    groups = outsideGroups(pid, tree: tree, table: settings.table)
+                if s.signalled || s.passwordCancelled { return .waiting }
+                switch StopSafety.decide(tree: tree, phase: s.phase.phase, helperPath: settings.helperPath,
+                                         formulaBuild: formulaBuild) {
+                case .cancelPassword(let helper):
+                    // The helper is still the same process, still below a
+                    // sudo of this brew, and nothing root has started.
+                    let now = settings.table.tree(below: pid)
+                    guard let cancel = settings.cancelPassword,
+                          StopSafety.passwordHelper(now, helperPath: settings.helperPath) == helper,
+                          StopSafety.rootWorkers(now).isEmpty, cancel(pid) else { return .held(.unknownPhase) }
+                    s.passwordCancelled = true
+                    return .acted(.passwordDialog)
+                case .interruptBuild:
+                    let now = settings.table.tree(below: pid)
+                    guard StopSafety.decide(tree: now, phase: s.phase.phase, helperPath: settings.helperPath,
+                                            formulaBuild: formulaBuild) == .interruptBuild else { return .held(.installing) }
+                    let groups = outsideGroups(pid, tree: now, table: settings.table)
                     settings.send(-pid, SIGINT)
                     for g in groups { settings.send(-g.pgid, SIGINT) }
                     s.signalled = true
-                    return .interrupted(point)
-                case .interrupt:
-                    return .held(reportedHold ?? .installing)
+                    return .acted(.sourceBuild)
                 case .hold(let reason):
-                    if reason != .unknownPhase { sticky = true }
                     return .held(reason)
                 }
             }
-            first = false
             switch step {
             case .done:
                 return
-            case .interrupted(let point):
-                interruptedAt = Date()
-                escalation = 1
+            case .acted(let point):
                 settings.report(.interrupted(point))
             case .held(let reason):
                 if reportedHold == nil {
@@ -356,8 +355,10 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
     }
 
     static func spawnAndStream(_ executable: String, _ arguments: [String], _ environment: [String: String],
+                               mayStart: () -> Bool = { true },
                                output: (Data) -> Void, started: (pid_t) -> Void,
                                exited: () -> Void = {}) throws -> Int32 {
+        guard mayStart() else { throw ProcessRunnerError.cancelled }
         var fds: [Int32] = [0, 0]
         guard pipe(&fds) == 0 else { throw ProcessRunnerError.spawnFailed(executable, errno) }
 

@@ -47,6 +47,7 @@
 "%@ installed" = "%@ instalado";
 "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade." = "%@ está disponible, pero este paquete está fijado: brew upgrade y Actualizar todo lo omiten. Desfíjalo para actualizarlo.";
 "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed." = "%@ se está modificando ahora y no se puede interrumpir de forma segura. Si lo detienes, primero termina y luego no empieza nada más. Después Tankard comprueba qué está instalado.";
+"%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts." = "%@ se está compilando desde el código fuente. Detener ahora interrumpe la compilación, Homebrew elimina la compilación sin terminar, y no empieza nada más después.";
 "%@ is installed" = "%@ está instalado";
 "%@ is now %@: it was already being changed, so Tankard let it finish." = "%@ ahora está en %@: ya se estaba modificando, así que Tankard dejó que terminara.";
 "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you." = "La app %@ está abierta. Ciérrala primero y luego haz clic en Comprobar de nuevo. Tankard no la cierra por ti.";
@@ -779,7 +780,7 @@
 "Notes from %lld %@ packages" = "Notas de %lld paquetes de %@";
 "Notes from brew" = "Notas de brew";
 "Nothing changed since then" = "No ha cambiado nada desde entonces";
-"Nothing has been changed for %@ yet. Stopping now cancels the download or the password request, and nothing after it starts." = "Aún no se ha cambiado nada de %@. Detener ahora cancela la descarga o la solicitud de contraseña, y no empieza nada más después.";
+"Nothing has been changed for %@ yet. Stopping now cancels the password request, and nothing after it starts." = "Aún no se ha cambiado nada de %@. Detener ahora cancela la solicitud de contraseña, y no empieza nada más después.";
 "Nothing here" = "Nada aquí";
 "Nothing here can be restored automatically" = "Nada de aquí se puede restaurar automáticamente";
 "Nothing installed comes from it. brew deletes its local copy and stops trusting it; if you add it again later, Tankard asks again." = "Nada de lo instalado viene de él. brew borra su copia local y deja de confiar en él; si lo vuelves a añadir más adelante, Tankard volverá a preguntar.";
@@ -1101,6 +1102,7 @@
 "Stop now?" = "¿Detener ahora?";
 "Stop the security check. The last result is kept." = "Detener la comprobación de seguridad. Se conserva el último resultado.";
 "Stop trusting %@?" = "¿Dejar de confiar en %@?";
+"Stop will wait for this build of %@ to finish, then nothing after it starts. Tankard then checks what is installed." = "La detención esperará a que termine esta compilación de %@, y después no empezará nada más. Luego Tankard comprueba qué está instalado.";
 "Stopped" = "Detenido";
 "Stopped before anything changed. %@ is still %@." = "Detenido antes de que cambiara nada. %@ sigue en %@.";
 "Stopped before anything changed. %@ isn't installed." = "Detenido antes de que cambiara nada. %@ no está instalado.";

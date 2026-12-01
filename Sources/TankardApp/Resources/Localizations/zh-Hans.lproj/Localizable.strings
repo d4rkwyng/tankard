@@ -47,6 +47,7 @@
 "%@ installed" = "已安装 %@";
 "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade." = "%@ 已可用，但此软件包已固定：brew upgrade 和“全部升级”会跳过它。取消固定后即可升级。";
 "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed." = "%@ 正在被更改，无法安全中断。如果停止，它会先完成，之后不会再开始任何操作。随后 Tankard 会检查安装情况。";
+"%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts." = "%@ 正在从源代码构建。现在停止会中断构建，Homebrew 会移除未完成的构建，之后不会再开始任何操作。";
 "%@ is installed" = "%@ 已安装";
 "%@ is now %@: it was already being changed, so Tankard let it finish." = "%@ 现在是 %@：它已在更改中，因此 Tankard 让它完成了。";
 "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you." = "%@ 正在运行。请先退出它，然后点按“再次检查”。Tankard 不会替你退出它。";
@@ -779,7 +780,7 @@
 "Notes from %lld %@ packages" = "来自 %lld 个 %@ 软件包的说明";
 "Notes from brew" = "来自 brew 的说明";
 "Nothing changed since then" = "此后没有变化";
-"Nothing has been changed for %@ yet. Stopping now cancels the download or the password request, and nothing after it starts." = "%@ 尚未发生任何更改。现在停止会取消下载或密码请求，之后不会再开始任何操作。";
+"Nothing has been changed for %@ yet. Stopping now cancels the password request, and nothing after it starts." = "%@ 尚未发生任何更改。现在停止会取消密码请求，之后不会再开始任何操作。";
 "Nothing here" = "这里没有内容";
 "Nothing here can be restored automatically" = "这里的内容无法自动恢复";
 "Nothing installed comes from it. brew deletes its local copy and stops trusting it; if you add it again later, Tankard asks again." = "没有已安装的内容来自它。brew 会删除其本地副本并不再信任它；以后再次添加时，Tankard 会再次询问。";
@@ -1101,6 +1102,7 @@
 "Stop now?" = "立即停止?";
 "Stop the security check. The last result is kept." = "停止安全检查。保留上次的结果。";
 "Stop trusting %@?" = "停止信任 %@？";
+"Stop will wait for this build of %@ to finish, then nothing after it starts. Tankard then checks what is installed." = "停止会等待 %@ 的这次构建完成，之后不会再开始任何操作。随后 Tankard 会检查安装情况。";
 "Stopped" = "已停止";
 "Stopped before anything changed. %@ is still %@." = "在任何更改之前已停止。%@ 仍为 %@。";
 "Stopped before anything changed. %@ isn't installed." = "在任何更改之前已停止。%@ 未安装。";

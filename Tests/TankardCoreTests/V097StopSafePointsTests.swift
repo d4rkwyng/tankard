@@ -53,42 +53,62 @@ let v097InstallerTree = [
     fakeProc(104, parent: 103, uid: 0, "/bin/sh"),
 ]
 let v097CurlTree = [fakeProc(105, parent: 100, "/usr/bin/curl")]
+/// brew (100) -> its sandboxed build (106, own session) -> clang (107).
+let v097ClangTree = [
+    fakeProc(106, parent: 100, group: 106, "/opt/homebrew/Library/Homebrew/vendor/portable-ruby/current/bin/ruby"),
+    fakeProc(107, parent: 106, group: 106, "/usr/bin/clang"),
+]
+
+let v097Helper = "/Applications/Tankard.app/Contents/Helpers/Tankard Password.app/Contents/MacOS/tankard-askpass"
 
 struct V097StopDecisionTests {
+    func decide(_ tree: [ProcInfo], _ phase: BrewPhase = .idle, build: Bool = false, buildsMayStop: Bool = true) -> StopDecision {
+        StopSafety.decide(tree: tree, phase: phase, helperPath: v097Helper, formulaBuild: build, buildsMayStop: buildsMayStop)
+    }
+
     @Test func aRootInstallerAlwaysHolds() {
-        #expect(StopSafety.decide(tree: v097InstallerTree, phase: .idle, downloadSeen: false) == .hold(.rootWorker))
-        // Even with a download seen and curl running: the installer wins.
-        #expect(StopSafety.decide(tree: v097InstallerTree + v097CurlTree, phase: .fetching, downloadSeen: true) == .hold(.rootWorker))
+        #expect(decide(v097InstallerTree) == .hold(.rootWorker))
+        #expect(decide(v097InstallerTree + v097CurlTree, .fetching) == .hold(.rootWorker))
+        #expect(decide(v097InstallerTree + v097ClangTree, build: true) == .hold(.rootWorker))
         #expect(StopSafety.rootWorkers(v097InstallerTree).map(\.pid) == [103, 104])
     }
 
-    @Test func thePasswordDialogIsASafePoint() {
-        #expect(StopSafety.decide(tree: v097PasswordTree, phase: .idle, downloadSeen: false) == .interrupt(.passwordDialog))
-        #expect(StopSafety.decide(tree: v097PasswordTree, phase: .fetching, downloadSeen: false) == .interrupt(.passwordDialog))
-        #expect(StopSafety.passwordHelper(v097PasswordTree)?.pid == 102)
+    @Test func ourPasswordDialogIsCancelledNotSignalled() {
+        #expect(decide(v097PasswordTree) == .cancelPassword(helper: v097PasswordTree[1]))
+        #expect(decide(v097PasswordTree, .fetching) == .cancelPassword(helper: v097PasswordTree[1]))
+        // Once brew has started a package: hold (HK-47, round 2 (d)).
+        #expect(decide(v097PasswordTree, .installing) == .hold(.installing))
+    }
+
+    @Test func onlyTankardsOwnHelperCounts() {
+        // Another SUDO_ASKPASS program (or none) under sudo: not ours, hold.
+        let foreign = [fakeProc(101, parent: 100, uid: 0, "/usr/bin/sudo"), fakeProc(102, parent: 101, "/usr/local/bin/other-askpass")]
+        #expect(decide(foreign) == .hold(.unknownPhase))
+        #expect(StopSafety.decide(tree: v097PasswordTree, phase: .idle, helperPath: nil, formulaBuild: false) == .hold(.unknownPhase))
+        // Our helper's path, but not a child of sudo: not a dialog sudo waits on.
+        let loose = [fakeProc(102, parent: 100, v097Helper)]
+        #expect(decide(loose) == .hold(.unknownPhase))
     }
 
     @Test func sudoAloneIsNotTheDialogAndNotAWorker() {
         let sudoOnly = [fakeProc(101, parent: 100, uid: 0, "/usr/bin/sudo")]
         #expect(StopSafety.rootWorkers(sudoOnly).isEmpty)
-        #expect(StopSafety.decide(tree: sudoOnly, phase: .idle, downloadSeen: false) == .hold(.unknownPhase))
+        #expect(decide(sudoOnly) == .hold(.unknownPhase))
     }
 
-    @Test func aDownloadIsASafePointUntilBrewStartsAPackage() {
-        #expect(StopSafety.decide(tree: v097CurlTree, phase: .fetching, downloadSeen: false) == .interrupt(.download))
-        #expect(StopSafety.decide(tree: [], phase: .fetching, downloadSeen: true) == .interrupt(.download))
-        // Offline, stuck at "Downloading bottle manifests" (stdout, not seen
-        // yet): curl retrying is enough.
-        #expect(StopSafety.decide(tree: v097CurlTree, phase: .idle, downloadSeen: false) == .interrupt(.download))
-        #expect(StopSafety.decide(tree: v097CurlTree, phase: .installing, downloadSeen: true) == .hold(.installing))
+    @Test func aDownloadInsideAnInstallStepIsNoLongerASafePoint() {
+        #expect(decide(v097CurlTree, .fetching) == .hold(.unknownPhase))
+        #expect(decide([], .fetching) == .hold(.unknownPhase))
+        #expect(decide(v097CurlTree, .installing) == .hold(.installing))
+        #expect(decide([]) == .hold(.unknownPhase), "an empty tree proves nothing")
     }
 
-    @Test func nothingToGoOnHolds() {
-        #expect(StopSafety.decide(tree: [], phase: .idle, downloadSeen: false) == .hold(.unknownPhase))
-        // A fetch heading seen, the downloads over, brew's "==> Upgrading"
-        // still in its stdout buffer: ambiguous, so it waits.
-        #expect(StopSafety.decide(tree: [], phase: .fetching, downloadSeen: false) == .hold(.unknownPhase))
-        #expect(StopSafety.decide(tree: v097PasswordTree, phase: .installing, downloadSeen: false) == .hold(.installing))
+    @Test func aFormulaBuildMayBeInterruptedOnlyWhileABuildToolRuns() {
+        #expect(decide(v097ClangTree, .installing, build: true) == .interruptBuild)
+        #expect(decide(v097ClangTree, .installing, build: false) == .hold(.installing), "not a planned source build (a cask, a bottle)")
+        #expect(decide([], .installing, build: true) == .hold(.installing), "no build tool now (pour, link, post_install)")
+        #expect(decide(v097ClangTree, .installing, build: true, buildsMayStop: false) == .hold(.installing), "the switch off: it waits")
+        #expect(StopSafety.interruptSourceBuilds)
     }
 
     @Test func policyFromTheCommand() {
@@ -142,11 +162,12 @@ struct V097PhaseDetectorTests {
         var p = PhaseDetector()
         p.feed(Data(Self.s0bStderr.utf8))
         #expect(p.phase == .fetching)
-        // brew has long started s0-c1, but its stdout block hasn't come.
-        // With the downloads over, the rule holds (ambiguous = unsafe).
-        #expect(StopSafety.decide(tree: [], phase: p.phase, downloadSeen: false) == .hold(.unknownPhase))
-        // Its password dialog is a safe point by HK-47's rule (a).
-        #expect(StopSafety.decide(tree: v097PasswordTree, phase: p.phase, downloadSeen: false) == .interrupt(.passwordDialog))
+        // brew has long started s0-c1, but its stdout block hasn't come:
+        // the phase alone never makes it safe.
+        #expect(StopSafety.decide(tree: [], phase: p.phase, helperPath: v097Helper, formulaBuild: false) == .hold(.unknownPhase))
+        // Its password dialog (rule a) is cancelled, not signalled.
+        #expect(StopSafety.decide(tree: v097PasswordTree, phase: p.phase, helperPath: v097Helper, formulaBuild: false)
+                == .cancelPassword(helper: v097PasswordTree[1]))
         // The burst arrives: installing, and it stays so.
         p.feed(Data(Self.s0bStdout.utf8))
         #expect(p.phase == .installing)
@@ -267,10 +288,12 @@ struct V097GroupWaitTests {
         var all: [StopProgress] { lock.withLock { list } }
     }
 
-    /// brew (100) exited; its installer (root, still in group 100) runs on.
+    /// brew (100) exited; its installer (root, still in group 100, seen
+    /// below brew while it ran) runs on.
     @Test func waitsForARootOnlyGroup() {
-        let table = FakeProcessTable([fakeProc(103, parent: 1, uid: 0, "/usr/sbin/installer")])
-        let wait = GroupWait(pgid: 100, snapshot: [], table: table, poll: 0.25, softLimit: 600)
+        let installer = fakeProc(103, parent: 1, uid: 0, "/usr/sbin/installer")
+        let table = FakeProcessTable([installer])
+        let wait = GroupWait(pgid: 100, brewStart: v097Start, snapshot: [installer], table: table, poll: 0.25, softLimit: 600)
         let reports = Reports()
         var polls = 0
         wait.run(elapsed: 0, stillRunningReported: OSAllocatedUnfairLock(initialState: false), report: { reports.add($0) }) { _ in
@@ -282,8 +305,9 @@ struct V097GroupWaitTests {
     }
 
     @Test func softLimitReportsOnceAndNeverEnds() {
-        let table = FakeProcessTable([fakeProc(103, parent: 1, uid: 0, "/usr/sbin/installer")])
-        let wait = GroupWait(pgid: 100, snapshot: [], table: table, poll: 1, softLimit: 5)
+        let installer = fakeProc(103, parent: 1, uid: 0, "/usr/sbin/installer")
+        let table = FakeProcessTable([installer])
+        let wait = GroupWait(pgid: 100, brewStart: v097Start, snapshot: [installer], table: table, poll: 1, softLimit: 5)
         let reports = Reports()
         var polls = 0
         wait.run(elapsed: 2, stillRunningReported: OSAllocatedUnfairLock(initialState: false), report: { reports.add($0) }) { _ in
@@ -305,18 +329,58 @@ struct V097GroupWaitTests {
         table.set(fakeProc(300, parent: 1, group: 300, uid: 0, "/usr/sbin/installer", start: ProcessStart(sec: 1_790_000_500, usec: 0)))
         #expect(!wait.anythingLeft())
     }
+
+    // Round 2 (pgid reuse): brew 100 started at v097Start and is gone.
+    static let later = ProcessStart(sec: 1_790_000_900, usec: 0)
+
+    @Test func aReusedPgidIsNotBrews() {
+        // An unrelated group later got leader pid 100 (so pgid 100) and a child.
+        let table = FakeProcessTable([fakeProc(100, parent: 1, uid: 0, "/usr/libexec/somed", start: Self.later),
+                                      fakeProc(400, parent: 100, uid: 0, "/bin/sh", start: Self.later)])
+        let sudo = fakeProc(101, parent: 100, uid: 0, "/usr/bin/sudo")
+        let wait = GroupWait(pgid: 100, brewStart: v097Start, snapshot: [sudo], table: table)
+        #expect(table.group(100) == .alive, "kill(-100, 0) alone would wait on it forever")
+        #expect(!wait.anythingLeft())
+        #expect(wait.leftNames().isEmpty)
+    }
+
+    @Test func aMemberStartedBeforeBrewIsNotBrews() {
+        let older = ProcessStart(sec: 1_789_000_000, usec: 0)
+        let table = FakeProcessTable([fakeProc(500, parent: 1, uid: 0, "/usr/sbin/installer", start: older)])
+        let wait = GroupWait(pgid: 100, brewStart: v097Start, snapshot: [fakeProc(500, parent: 101, uid: 0, "/usr/sbin/installer", start: older)], table: table)
+        #expect(!wait.anythingLeft())
+    }
+
+    @Test func aChildOfAnAcceptedProcessCounts() {
+        // sudo (seen while brew ran) outlived brew and started the installer
+        // after the last look: accepted through its parent.
+        let sudo = fakeProc(101, parent: 1, uid: 0, "/usr/bin/sudo")
+        let installer = fakeProc(103, parent: 101, uid: 0, "/usr/sbin/installer", start: Self.later)
+        let table = FakeProcessTable([sudo, installer])
+        let wait = GroupWait(pgid: 100, brewStart: v097Start, snapshot: [sudo], table: table)
+        #expect(wait.leftNames() == ["sudo", "installer"])
+        // A process in the group that nothing accepted leads to: not brew's.
+        table.remove(101)
+        #expect(!wait.anythingLeft())
+    }
 }
 
-/// The runner with real processes. "Root" is simulated: a table that wraps
-/// the real one reports `sleep` as uid 0 (and, for its group, EPERM).
+/// The runner with real processes. A table that wraps the real one
+/// simulates what a test can't create: processes named `sleep` are shown
+/// as root (and their group answers EPERM), or as a build tool.
 struct V097RunnerSafeStopTests {
-    struct RootSleepTable: ProcessTable {
+    struct WrappedTable: ProcessTable {
         let real = SystemProcessTable()
-        /// Processes with this name count as root (nil: none).
-        var rootName: String?
+        /// `sleep` counts as root.
+        var sleepIsRoot = false
+        /// `sleep` is shown with this path instead (a build tool).
+        var sleepPath: String?
         func info(_ pid: pid_t) -> ProcInfo? {
             guard var p = real.info(pid) else { return nil }
-            if let rootName, p.name == rootName { p.uid = 0 }
+            if p.name == "sleep" {
+                if sleepIsRoot { p.uid = 0 }
+                if let sleepPath { p.path = sleepPath }
+            }
             return p
         }
         func children(of pid: pid_t) -> [pid_t] { real.children(of: pid) }
@@ -342,16 +406,16 @@ struct V097RunnerSafeStopTests {
         var threw: Bool
     }
 
-    /// Runs `script` under the safe-point policy, cancels at its READY line.
-    func run(_ script: String, rootName: String? = nil, downloadSeen: @escaping @Sendable () -> Bool = { false },
-             softLimit: Double = 600, grace: Double = 0.2, afterCancel: (@Sendable () -> Void)? = nil) async throws -> Run {
+    /// Runs `script` under `policy`, cancels at its READY line.
+    func run(_ script: String, policy: StopPolicy = .safePoints, table: WrappedTable = WrappedTable(),
+             formulaBuild: Bool = false, softLimit: Double = 600, grace: Double = 0.2) async throws -> Run {
         let sent = SentSignals()
         let runner = StreamingProcessRunner(killGrace: grace, interruptGrace: grace, sendSignal: { pid, sig in
             sent.add(pid, sig)
             _ = kill(pid, sig)
-        }, processTable: RootSleepTable(rootName: rootName), pollInterval: 0.05, softLimit: softLimit)
+        }, processTable: table, pollInterval: 0.05, softLimit: softLimit)
         let reports = Reports()
-        let context = StopContext(policy: .safePoints, downloadSeen: downloadSeen, report: { reports.add($0) })
+        let context = StopContext(policy: policy, formulaBuild: { formulaBuild }, report: { reports.add($0) })
         let sink = TextSink()
         let task = Task {
             try await StopContext.$current.withValue(context) {
@@ -363,7 +427,6 @@ struct V097RunnerSafeStopTests {
         try await Task.sleep(for: .milliseconds(100))
         let start = ContinuousClock.now
         task.cancel()
-        afterCancel?()
         var threw = false
         do { _ = try await task.value } catch ProcessRunnerError.cancelled { threw = true }
         return Run(sent: sent.all, reports: reports.all, elapsed: ContinuousClock.now - start, threw: threw)
@@ -372,7 +435,8 @@ struct V097RunnerSafeStopTests {
     @Test func aRootInstallerIsNeverSignalled() async throws {
         // brew's stand-in prints a package line and waits for its "root"
         // installer (sleep); INT and TERM would end it at once.
-        let r = try await run("trap 'exit 130' INT TERM; echo '==> Running installer for x with `sudo`'; sleep 1.2 & echo READY; wait $!; exit 0", rootName: "sleep")
+        let r = try await run("trap 'exit 130' INT TERM; echo '==> Running installer for x with `sudo`'; sleep 1.2 & echo READY; wait $!; exit 0",
+                              table: WrappedTable(sleepIsRoot: true))
         #expect(r.sent.isEmpty, "no SIGINT, and no SIGTERM/SIGKILL after the graces (0.2 s each)")
         #expect(r.reports.first == .holding(.rootWorker))
         #expect(r.reports.last == .ended(exitCode: 0, signalled: false))
@@ -387,60 +451,77 @@ struct V097RunnerSafeStopTests {
         #expect(r.reports.last == .ended(exitCode: 0, signalled: false))
     }
 
+    @Test func aDownloadInsideAnInstallStepHolds() async throws {
+        // Round 2: the download safe point inside an install step is gone.
+        let r = try await run("trap 'exit 130' INT TERM; echo '==> Fetching downloads for: xz'; echo READY; i=0; while [ $i -lt 10 ]; do sleep 0.1; i=$((i+1)); done; exit 0")
+        #expect(r.sent.isEmpty)
+        #expect(r.reports.last == .ended(exitCode: 0, signalled: false))
+    }
+
     @Test func theGroupIsWaitedForAfterBrewExits() async throws {
         // brew exits 0.3 s after the stop; its "root" sleep runs 1.5 s more
-        // in brew's group (S0-e: sudo + installer outlived brew).
-        // The sleep doesn't hold brew's output pipe (a pipe kept open makes
-        // the read itself wait), so only the group wait can hold the stream.
-        let r = try await run("trap '' INT; sleep 1.8 >/dev/null 2>&1 & echo READY; sleep 0.3; exit 0", rootName: "sleep")
+        // in brew's group (S0-e: sudo + installer outlived brew). The sleep
+        // doesn't hold brew's output pipe (a pipe kept open makes the read
+        // itself wait), so only the group wait can hold the stream.
+        let r = try await run("trap '' INT; sleep 1.8 >/dev/null 2>&1 & echo READY; sleep 0.3; exit 0",
+                              table: WrappedTable(sleepIsRoot: true))
         #expect(r.sent.isEmpty)
         #expect(r.reports.contains(.waitingForGroup(["sleep"])))
         #expect(r.reports.last == .ended(exitCode: 0, signalled: false))
         #expect(r.elapsed >= .milliseconds(1200), "returned only once the group was gone")
     }
 
-    @Test func aDownloadIsInterrupted() async throws {
+    @Test func aFetchStepIsInterruptedAtOnce() async throws {
+        // `brew fetch` (the prefetch step) installs nothing: SIGINT.
         let r = try await run("trap 'exit 130' INT; echo '==> Fetching downloads for: xz'; echo READY; while :; do sleep 0.05; done",
-                              downloadSeen: { true })
+                              policy: .interruptAtOnce)
         #expect(r.sent.map(\.sig) == [SIGINT])
-        #expect(r.reports.first == .interrupted(.download))
-        #expect(r.reports.last == .ended(exitCode: 130, signalled: true))
+        #expect(r.threw)
     }
 
-    @Test func aHoldWithNoEvidenceInterruptsOnceADownloadShows() async throws {
-        let seen = OSAllocatedUnfairLock(initialState: false)
-        let r = try await run("trap 'exit 130' INT; echo READY; while :; do sleep 0.05; done",
-                              downloadSeen: { seen.withLock { $0 } }, afterCancel: {
-                                  usleep(300_000)
-                                  seen.withLock { $0 = true }
-                              })
-        #expect(r.reports.first == .holding(.unknownPhase))
-        #expect(r.reports.contains(.interrupted(.download)))
+    @Test func aSourceBuildGetsOneSigintNeverMore() async throws {
+        // The "build tool" ignores SIGINT here: still no SIGTERM/SIGKILL.
+        let r = try await run("trap '' INT; trap 'exit 143' TERM; echo '==> Installing xz'; echo READY; sleep 1.0; exit 0",
+                              table: WrappedTable(sleepPath: "/usr/bin/clang"), formulaBuild: true, grace: 0.2)
         #expect(r.sent.map(\.sig) == [SIGINT])
+        #expect(r.reports.first == .interrupted(.sourceBuild))
+        #expect(r.reports.last == .ended(exitCode: 0, signalled: true))
     }
 
-    @Test func aHoldForAPackageStaysAHold() async throws {
-        let seen = OSAllocatedUnfairLock(initialState: false)
-        let r = try await run("trap 'exit 130' INT TERM; echo '==> Upgrading xz'; echo READY; i=0; while [ $i -lt 10 ]; do sleep 0.1; i=$((i+1)); done; exit 0",
-                              downloadSeen: { seen.withLock { $0 } }, afterCancel: { seen.withLock { $0 = true } })
-        #expect(r.sent.isEmpty, "a later download hint doesn't make an install interruptible")
-        #expect(r.reports.last == .ended(exitCode: 0, signalled: false))
+    @Test func aBuildToolWithoutAPlannedSourceBuildHolds() async throws {
+        let r = try await run("trap 'exit 130' INT TERM; echo '==> Installing xz'; echo READY; sleep 0.8; exit 0",
+                              table: WrappedTable(sleepPath: "/usr/bin/clang"), formulaBuild: false)
+        #expect(r.sent.isEmpty)
     }
 
     @Test func pastTheSoftLimitItSaysSoAndStillKillsNothing() async throws {
         let r = try await run("trap 'exit 130' INT TERM; echo '==> Running installer for x'; sleep 1.0 & echo READY; wait $!; exit 0",
-                              rootName: "sleep", softLimit: 0.3)
+                              table: WrappedTable(sleepIsRoot: true), softLimit: 0.3)
         #expect(r.sent.isEmpty)
         #expect(r.reports.filter { $0 == .stillRunning }.count == 1)
         #expect(r.reports.last == .ended(exitCode: 0, signalled: false))
     }
 
-    @Test func escalationOnlyWhileStillSafe() async throws {
-        // A download that ignores SIGINT: SIGTERM follows after the grace.
-        let r = try await run("trap '' INT; trap 'exit 143' TERM; echo READY; while :; do sleep 0.05; done",
-                              downloadSeen: { true }, grace: 0.3)
-        #expect(r.sent.map(\.sig) == [SIGINT, SIGTERM])
-        #expect(r.reports.last == .ended(exitCode: 143, signalled: true))
+    @Test func aCancelBeforeTheSpawnSpawnsNothing() async throws {
+        let marker = FileManager.default.temporaryDirectory.appendingPathComponent("v097-nospawn-\(UUID().uuidString)").path
+        for policy in [StopPolicy.safePoints, .interruptAtOnce] {
+            let sent = SentSignals()
+            let runner = StreamingProcessRunner(sendSignal: { sent.add($0, $1) })
+            let reports = Reports()
+            let context = StopContext(policy: policy, report: { reports.add($0) })
+            let task = Task {
+                withUnsafeCurrentTask { $0?.cancel() }
+                return try await StopContext.$current.withValue(context) {
+                    try await runner.stream("/usr/bin/touch", [marker], environment: [:]) { _ in }
+                }
+            }
+            var threw = false
+            do { _ = try await task.value } catch ProcessRunnerError.cancelled { threw = true }
+            #expect(threw)
+            #expect(sent.all.isEmpty, "no signal")
+            #expect(reports.all.isEmpty)
+            #expect(!FileManager.default.fileExists(atPath: marker), "never spawned")
+        }
     }
 
     @Test func noContextKeepsTheOldStopForOtherCommands() async throws {
@@ -578,44 +659,88 @@ struct V097InstallerFailedTests {
 
 /// The watcher itself, with a fake table and no real process.
 struct V097WatchSafeStopTests {
-    func watch(beforeStart: Bool, trees: [[ProcInfo]], phase: String = "") -> [(pid: pid_t, sig: Int32)] {
+    final class Cancels: @unchecked Sendable {
+        private let lock = NSLock()
+        private var pids: [pid_t] = []
+        func add(_ p: pid_t) { lock.withLock { pids.append(p) } }
+        var all: [pid_t] { lock.withLock { pids } }
+    }
+
+    /// A table whose answer changes on every read: the race between the
+    /// snapshot and the decision, made certain.
+    final class FlippingTable: ProcessTable, @unchecked Sendable {
+        private let lock = NSLock()
+        private var reads = 0
+        let trees: [[ProcInfo]]
+        init(_ trees: [[ProcInfo]]) { self.trees = trees }
+        private func current() -> [ProcInfo] { lock.withLock { trees[reads % trees.count] } }
+        func info(_ pid: pid_t) -> ProcInfo? { current().first { $0.pid == pid } }
+        func children(of pid: pid_t) -> [pid_t] {
+            // One read of the whole tree per call from brew's pid.
+            if pid == 100 { lock.withLock { reads += 1 } }
+            return current().filter { $0.ppid == pid }.map(\.pid)
+        }
+        func members(ofGroup pgid: pid_t) -> [pid_t] { current().filter { $0.pgid == pgid }.map(\.pid) }
+        func group(_ pgid: pid_t) -> GroupLiveness { members(ofGroup: pgid).isEmpty ? .gone : .alive }
+    }
+
+    func watch(_ table: ProcessTable, polls: Int, phase: String = "", formulaBuild: Bool = false,
+               cancels: Cancels? = nil) -> [(pid: pid_t, sig: Int32)] {
         let sent = SentSignals()
-        let table = FakeProcessTable()
         let state = OSAllocatedUnfairLock(initialState: StreamingProcessRunner.RunState())
         state.withLock {
             $0.pid = 100
             $0.cancelled = true
             $0.phase.feed(phase)
         }
-        let settings = StreamingProcessRunner.StopSettings(policy: .safePoints, context: nil, interruptGrace: 1000, killGrace: 1000,
-                                                           poll: 0.25, softLimit: 600, table: table, send: { sent.add($0, $1) })
-        var polls = 0
-        func show(_ i: Int) {
-            for p in table.tree(below: 100) { table.remove(p.pid) }
-            if i < trees.count { for p in trees[i] { table.set(p) } }
-        }
-        show(0)
-        StreamingProcessRunner.watchSafeStop(100, state: state, settings: settings, beforeStart: beforeStart) { _ in
-            polls += 1
-            if polls >= trees.count { state.withLock { $0.exited = true } } else { show(polls) }
+        let context = StopContext(formulaBuild: { formulaBuild })
+        let send: @Sendable (pid_t, Int32) -> Void = { sent.add($0, $1) }
+        var cancel: (@Sendable (pid_t) -> Bool)?
+        if let cancels { cancel = { pid in cancels.add(pid); return true } }
+        let settings = StreamingProcessRunner.StopSettings(
+            policy: .safePoints, context: context, interruptGrace: 0, killGrace: 0,
+            poll: 0.25, softLimit: 600, table: table, send: send, helperPath: v097Helper, cancelPassword: cancel)
+        var n = 0
+        StreamingProcessRunner.watchSafeStop(100, state: state, settings: settings) { _ in
+            n += 1
+            if n >= polls { state.withLock { $0.exited = true } }
         }
         return sent.all
     }
 
-    @Test func cancelledBeforeSpawnInterruptsAtTheFirstLook() {
-        #expect(watch(beforeStart: true, trees: [[]]).map(\.sig) == [SIGINT])
+    @Test func theAskpassWindowCancelsTheHelperAndSignalsNothing() {
+        let cancels = Cancels()
+        let sent = watch(FakeProcessTable(v097PasswordTree), polls: 5, cancels: cancels)
+        #expect(sent.isEmpty, "no signal to brew, sudo or the helper")
+        #expect(cancels.all == [100], "the dialog of brew 100's step was cancelled, once")
     }
 
-    @Test func onlyTheFirstLook() {
-        // A child at the first look (not a safe one), then none: brew pours
-        // in its own process, so an empty tree later proves nothing.
-        let git = [fakeProc(110, parent: 100, "/usr/bin/git")]
-        #expect(watch(beforeStart: true, trees: [git, [], []]).isEmpty)
-        // Output already says a package started: no shortcut either.
-        #expect(watch(beforeStart: true, trees: [[], []], phase: "==> Pouring x\n").isEmpty)
+    @Test func noCancelWhenTheHelperIsGoneByTheTimeItActs() {
+        // The snapshot saw the dialog; the re-read finds the installer instead.
+        let cancels = Cancels()
+        let sent = watch(FlippingTable([v097PasswordTree, v097InstallerTree]), polls: 6, cancels: cancels)
+        #expect(sent.isEmpty)
+        #expect(cancels.all.isEmpty)
     }
 
-    @Test func aCancelAfterSpawnNeverTakesTheShortcut() {
-        #expect(watch(beforeStart: false, trees: [[], [], []]).isEmpty)
+    @Test func anInstallStepNeverGetsASignalEvenWithARace() {
+        // Every tree a stop could see outside the askpass window, flipping
+        // between reads, with the phase flipping too: never a signal.
+        let trees = [[], v097CurlTree, v097InstallerTree, [fakeProc(110, parent: 100, "/usr/bin/git")], v097CurlTree]
+        for phase in ["", "==> Fetching downloads for: x\n", "==> Upgrading x\n"] {
+            #expect(watch(FlippingTable(trees), polls: 12, phase: phase).isEmpty, "phase \(phase)")
+        }
+        // And no cancel without a cancel hook (no dialog to cancel): hold.
+        #expect(watch(FakeProcessTable(v097PasswordTree), polls: 3).isEmpty)
+    }
+
+    @Test func aBuildRaceDoesNotSignal() {
+        // clang in the snapshot, gone at the re-read (brew went on to pour).
+        let sent = watch(FlippingTable([v097ClangTree, []]), polls: 1, formulaBuild: true)
+        #expect(sent.isEmpty)
+        // Still there at the re-read: one SIGINT to brew and to the build's session.
+        let sent2 = watch(FakeProcessTable(v097ClangTree), polls: 4, formulaBuild: true)
+        #expect(sent2.map(\.sig) == [SIGINT, SIGINT])
+        #expect(sent2.map(\.pid) == [-100, -106])
     }
 }

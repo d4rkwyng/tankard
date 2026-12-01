@@ -233,9 +233,10 @@ public final class UpgradeSession: Identifiable {
     public private(set) var stoppedWhileRunning: Set<UUID> = []
     /// 0.9.7: brew's own exit code after a stop, and whether a signal was sent.
     @ObservationIgnored private(set) var stopEnded: [UUID: (code: Int32, signalled: Bool)] = [:]
-    /// 0.9.7: the download watcher sees a download now; read by the queue's
-    /// thread when Stop Now decides (a download is a safe point).
-    private nonisolated let downloadFlag = OSAllocatedUnfairLock(initialState: false)
+    /// 0.9.7: the steps the plan builds from source (`compilingItems`),
+    /// read by the queue's thread when Stop Now decides (a formula's build
+    /// is a safe point, StopSafety.interruptSourceBuilds).
+    private nonisolated let buildFlags = OSAllocatedUnfairLock<Set<UUID>>(initialState: [])
     /// 0.9.7: reads receipts (`pkgutil --pkg-info`) for the stop's check.
     @ObservationIgnored private let receiptCheck: (@Sendable ([String]) async -> [String: ReceiptState])?
     /// 0.8.3: the running step waits for another brew to release brew's
@@ -269,6 +270,9 @@ public final class UpgradeSession: Identifiable {
     func setBuildProgress(compiling: Set<UUID>, estimates: [UUID: TimeInterval]) {
         compilingItems = compiling
         buildEstimates = estimates
+        // Only formulae: a cask is never interrupted mid-install.
+        let formulae = Set(items.filter { compiling.contains($0.id) && $0.package.kind == .formula }.map(\.id))
+        buildFlags.withLock { $0 = formulae }
     }
 
     @ObservationIgnored private let queue: CommandQueue
@@ -450,11 +454,11 @@ public final class UpgradeSession: Identifiable {
             // A lock failure stops the run (CommandQueue skips
             // runWaitingForLock when lockWait is nil).
             let waitForLock = action == .replaceApp ? nil : lockWait
-            let flag = downloadFlag
+            let flags = buildFlags
             queue.enqueue(item.command, id: itemID, precondition: precondition?(item.package),
                           launchCheck: launchCheck?(item.package),
                           skipCheck: skipCheck?(item.package), lockWait: waitForLock,
-                          downloadSeen: { flag.withLock { $0 } }) { [queue] event in
+                          formulaBuild: { flags.withLock { $0.contains(itemID) } }) { [queue] event in
                 if !rest.isEmpty {
                     switch event {
                     case .finished(let code) where code != 0: queue.cancel(rest)
@@ -1227,7 +1231,6 @@ public final class UpgradeSession: Identifiable {
             download = p
             lastActivityAt = now()
         }
-        downloadFlag.withLock { $0 = p != nil }
     }
 
     /// 0.8.3: while a command that may run sudo is running, look for the
@@ -1268,7 +1271,6 @@ public final class UpgradeSession: Identifiable {
         downloadTask?.cancel()
         downloadTask = nil
         download = nil
-        downloadFlag.withLock { $0 = false }
         downloadSpeed.reset()
     }
 
@@ -1367,9 +1369,10 @@ extension UpgradeSession {
         case .interrupted(let point):
             finishingBeforeStop = false
             switch point {
-            case .passwordDialog: note("Stop Now: brew was waiting for the password, so Tankard interrupted it.")
-            case .download: note("Stop Now: brew was downloading, so Tankard interrupted it.")
-            case .beforeStart: note("Stop Now: brew had only just started, so Tankard interrupted it.")
+            case .passwordDialog:
+                note("Stop Now: Tankard cancelled the password dialog, so sudo fails and brew handles it as an ordinary error, with its own rollback. No signal was sent; Tankard checks the result afterwards.")
+            case .sourceBuild:
+                note("Stop Now: \(name) was building from source, so Tankard interrupted the build (SIGINT); brew removes the unfinished build.")
             }
         case .waitingForGroup(let names):
             finishingBeforeStop = true

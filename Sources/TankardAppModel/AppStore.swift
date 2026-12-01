@@ -209,7 +209,7 @@ public final class AppStore {
                 // 0.8.8 (gauntlet 3, B2): and counts the steps whose dialog was cancelled.
                 streamRunner: StreamingProcessRunner(onSpawn: { pid, env in
                     AskpassTicket.issue(pid: pid, environment: env, cancelled: { AskpassCancels.record() })
-                }),
+                }, cancelPasswordDialog: { pid in AskpassTicket.cancelDialog(pid: pid) }),
                 cache: StatusCache(url: StatusCache.defaultURL),
                 logURL: AppPaths.upgradeLog
             )

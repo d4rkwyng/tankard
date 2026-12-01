@@ -24,41 +24,65 @@ extension UpgradeSession {
                                    downloading: download != nil, waitingForLock: lockWait != nil)
     }
 
+    /// 0.9.7 (round 2): a download inside an install step no longer
+    /// exempts it: Stop Now there holds until the package is done (the
+    /// downloads that stop at once are the `brew fetch` steps, which aren't
+    /// a running package). `downloading` is kept for the callers.
     nonisolated static func stopNeedsConfirmation(action: SessionAction, running: Bool, downloading: Bool,
                                                   waitingForLock: Bool) -> Bool {
-        guard running, !downloading, !waitingForLock else { return false }
+        guard running, !waitingForLock else { return false }
         switch action {
         case .upgrade, .install, .replaceBottle, .restore, .adopt, .replaceApp: return true
         case .uninstall, .cleanup, .autoremove, .tap, .untap: return false
         }
     }
 
-    /// 0.9.7: as far as the sheet can tell, Stop Now would interrupt brew
-    /// now (the password dialog is up, or a download runs, and brew's
-    /// output hasn't started a package). The runner decides for itself
-    /// with the process table; this only picks the confirmation's text.
-    public var stopWouldInterrupt: Bool {
+    /// 0.9.7: what Stop Now would do to the running step, as far as the
+    /// sheet can tell; it picks the confirmation's text. The runner decides
+    /// for itself from the process table.
+    public enum StopKind: Sendable, Equatable {
+        /// Hold: the package in progress finishes first.
+        case hold
+        /// The password dialog is up and no package was started: cancel it.
+        case cancelPassword
+        /// A formula's build from source: interrupted (StopSafety.interruptSourceBuilds).
+        case interruptBuild
+        /// A formula's build from source with that switch off: waits.
+        case waitForBuild
+    }
+
+    public var stopKind: StopKind {
         var phase = PhaseDetector()
         for line in commandLines { phase.see(line) }
-        return Self.stopWouldInterrupt(phase: phase.phase, awaitingPassword: awaitingPassword, downloading: download != nil)
+        let building = current.map { compilingItems.contains($0.id) && $0.package.kind == .formula } ?? false
+        return Self.stopKind(phase: phase.phase, awaitingPassword: awaitingPassword, compilingFormula: building)
     }
 
-    nonisolated static func stopWouldInterrupt(phase: BrewPhase, awaitingPassword: Bool, downloading: Bool) -> Bool {
-        phase != .installing && (awaitingPassword || downloading)
+    nonisolated static func stopKind(phase: BrewPhase, awaitingPassword: Bool, compilingFormula: Bool,
+                                     buildsMayStop: Bool = StopSafety.interruptSourceBuilds) -> StopKind {
+        if compilingFormula { return buildsMayStop ? .interruptBuild : .waitForBuild }
+        if awaitingPassword && phase != .installing { return .cancelPassword }
+        return .hold
     }
 
-    /// The confirmation's text, for the running package. 0.9.7: two
-    /// versions; neither says Homebrew undoes the step (it doesn't for a
-    /// cask or a pkg).
+    /// The confirmation's text, for the running package. Neither version
+    /// says Homebrew undoes the step (it doesn't for a cask or a pkg).
     public var stopNowWarning: String {
         let name = current?.package.name ?? items.first?.package.name ?? ""
-        return Self.stopNowWarning(name: name, interrupts: stopWouldInterrupt)
+        return Self.stopNowWarning(name: name, kind: stopKind)
     }
 
-    nonisolated static func stopNowWarning(name: String, interrupts: Bool) -> String {
-        interrupts
-            ? String(localized: "Nothing has been changed for \(name) yet. Stopping now cancels the download or the password request, and nothing after it starts.")
-            : String(localized: "\(name) is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed.")
+    nonisolated static func stopNowWarning(name: String, kind: StopKind) -> String {
+        switch kind {
+        case .cancelPassword:
+            return String(localized: "Nothing has been changed for \(name) yet. Stopping now cancels the password request, and nothing after it starts.")
+        case .interruptBuild:
+            return String(localized: "\(name) is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts.")
+        case .waitForBuild:
+            return String(localized: "Stop will wait for this build of \(name) to finish, then nothing after it starts. Tankard then checks what is installed.")
+        case .hold:
+            return String(localized: "\(name) is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed.")
+        }
     }
 
     /// The sheet's Stop Now: at once, or after "Stop now?" when brew may be

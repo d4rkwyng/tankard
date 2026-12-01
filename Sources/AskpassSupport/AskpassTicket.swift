@@ -140,6 +140,17 @@ public enum AskpassTicket {
 
     // MARK: the app's side
 
+    /// 0.9.7 (round 2): Stop Now in the password dialog. Marks the step of
+    /// brew process `pid` cancelled, exactly as the helper's own Cancel
+    /// does; the helper watches the mark while its dialog is up and then
+    /// exits non-zero, so sudo fails and brew handles an ordinary error
+    /// (its `rescue => e` rollback). No signal. false: no mark written.
+    @discardableResult
+    public static func cancelDialog(pid: Int32, directory dir: String? = liveHome().map(directory(home:))) -> Bool {
+        guard let dir, let start = processStart(pid) else { return false }
+        return markCancelled(Ticket(pid: pid, start: start), in: dir)
+    }
+
     /// For a step whose environment has SUDO_ASKPASS: writes `pid`'s ticket
     /// and returns what removes it (call it when brew exits). nil otherwise,
     /// or when the ticket couldn't be written (the helper then refuses).

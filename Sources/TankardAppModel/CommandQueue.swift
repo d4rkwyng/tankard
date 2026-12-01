@@ -76,9 +76,9 @@ public final class CommandQueue: Sendable {
         var launchCheck: Precondition?
         var skipCheck: SkipCheck?
         var lockWait: BrewLockWait?
-        /// 0.9.7: the session's download watcher sees a download now (a
-        /// safe point for Stop Now).
-        var downloadSeen: (@Sendable () -> Bool)?
+        /// 0.9.7: the plan builds this step's formula from source (Stop Now
+        /// may interrupt its build, StopSafety.swift).
+        var formulaBuild: (@Sendable () -> Bool)?
         var handler: Handler
     }
 
@@ -129,7 +129,7 @@ public final class CommandQueue: Sendable {
     @discardableResult
     public func enqueue(_ command: QueuedCommand, id: UUID = UUID(), precondition: Precondition? = nil,
                         launchCheck: Precondition? = nil, skipCheck: SkipCheck? = nil, lockWait: BrewLockWait? = nil,
-                        downloadSeen: (@Sendable () -> Bool)? = nil,
+                        formulaBuild: (@Sendable () -> Bool)? = nil,
                         handler: @escaping Handler) -> UUID {
         var handler = handler
         if let observer {
@@ -144,7 +144,7 @@ public final class CommandQueue: Sendable {
         state.withLockUnchecked { s in
             s.pending.append(id)
             continuation.yield(Job(id: id, command: command, precondition: precondition, launchCheck: launchCheck,
-                                   skipCheck: skipCheck, lockWait: lockWait, downloadSeen: downloadSeen, handler: handler))
+                                   skipCheck: skipCheck, lockWait: lockWait, formulaBuild: formulaBuild, handler: handler))
         }
         return id
     }
@@ -250,7 +250,7 @@ public final class CommandQueue: Sendable {
             }
             let lockWait = job.lockWait
             let launchCheck = job.launchCheck
-            let context = Self.stopContext(downloadSeen: job.downloadSeen, state: state, handler: handler)
+            let context = Self.stopContext(formulaBuild: job.formulaBuild, state: state, handler: handler)
             let t = Task<Int32, Error> {
                 // Sent from inside the task so it always precedes any output.
                 handler(.started)
@@ -329,11 +329,12 @@ extension CommandQueue {
 }
 
 extension CommandQueue {
-    /// 0.9.7: the stop context for one job's run: the session's download
-    /// hint, and stop progress as events (and `isHoldingStop`).
-    static func stopContext(downloadSeen: (@Sendable () -> Bool)?, state: OSAllocatedUnfairLock<State>,
+    /// 0.9.7: the stop context for one job's run: whether the plan builds
+    /// its formula from source, and stop progress as events (and
+    /// `isHoldingStop`).
+    static func stopContext(formulaBuild: (@Sendable () -> Bool)?, state: OSAllocatedUnfairLock<State>,
                             handler: @escaping Handler) -> StopContext {
-        StopContext(downloadSeen: downloadSeen ?? { false }, report: { progress in
+        StopContext(formulaBuild: formulaBuild ?? { false }, report: { progress in
             state.withLockUnchecked { s in
                 switch progress {
                 case .holding, .waitingForGroup, .stillRunning: s.holding = true

@@ -120,9 +120,9 @@ struct V097StopNowSessionTests {
         #expect(s.hasProblems)
     }
 
-    @Test func aDownloadStopLeavesItUnchanged() async {
+    @Test func aPasswordStopLeavesItUnchanged() async {
         let p = cask("s0-c1", receipts: ["com.s0.c1"])
-        let s = session([p], onStop: .interrupt(.download), check: { _ in ["cask:s0-c1": "1"] },
+        let s = session([p], onStop: .interrupt(.passwordDialog), check: { _ in ["cask:s0-c1": "1"] },
                         receipts: { _ in ["com.s0.c1": .present(installTime: Date(timeIntervalSince1970: 1_700_000_000))] })
         await stopWhenRunning(s)
         #expect(await waitUntil { s.isFinished })
@@ -157,7 +157,7 @@ struct V097StopNowSessionTests {
 
     @Test func notFinishedUntilTheReadAnswers() async {
         let gate = Latch()
-        let s = session([formula("xz")], onStop: .interrupt(.download), check: { _ in
+        let s = session([formula("xz")], onStop: .interrupt(.sourceBuild), check: { _ in
             await gate.wait()
             return ["formula:xz": "1.0"]
         })
@@ -229,40 +229,55 @@ struct V097StopNowSessionTests {
         #expect(events.value.contains(.stopProgress(.ended(exitCode: 0, signalled: false))))
     }
 
-    @Test func theSessionPassesItsDownloadToTheQueue() async {
-        let seen = Box<[Bool]>([])
-        let runner = FakeStreamRunner(log: CallLog()) { _, _ in
-            let ask = StopContext.current?.downloadSeen ?? { false }
-            Task { @MainActor in seen.value.append(ask()) }
+    /// The plan's source builds reach the runner (a formula only).
+    @Test func theSessionTellsTheRunnerWhichStepsBuildFromSource() async {
+        let seen = Box<[String: Bool]>([:])
+        let gate = Latch()
+        let runner = FakeStreamRunner(log: CallLog()) { args, _ in
+            await gate.wait()
+            let build = StopContext.current?.formulaBuild() ?? false
+            let name = args.last ?? ""
+            await MainActor.run { seen.value[name] = build }
             return 0
         }
-        let s = UpgradeSession(packages: [formula("xz")], intelbrewMode: false, action: .upgrade, queue: CommandQueue(runner: runner),
+        let s = UpgradeSession(packages: [formula("llvm"), formula("xz"), cask("rectangle")], intelbrewMode: false, action: .upgrade,
+                               queue: CommandQueue(runner: runner),
                                makeCommand: { p in QueuedCommand(executable: "/x/brew", arguments: ["upgrade", p.name], environment: [:], display: "") },
                                logURL: nil, onFinish: { _ in })
+        s.setBuildProgress(compiling: [s.items[0].id, s.items[2].id], estimates: [:])
+        gate.release()
         #expect(await waitUntil { s.isFinished })
-        #expect(await waitUntil { seen.value == [false] }, "no download watched: not a safe point by itself")
+        #expect(seen.value == ["llvm": true, "xz": false, "rectangle": false], "a cask is never a build to interrupt")
     }
 }
 
 // The texts (0.9.7): no "Homebrew undoes the unfinished step" anywhere.
 @MainActor
 struct V097StopTextTests {
-    @Test func twoWarnings() {
-        let held = UpgradeSession.stopNowWarning(name: "s0-c2", interrupts: false)
-        let safe = UpgradeSession.stopNowWarning(name: "s0-c2", interrupts: true)
-        #expect(held == "s0-c2 is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed.")
-        #expect(safe == "Nothing has been changed for s0-c2 yet. Stopping now cancels the download or the password request, and nothing after it starts.")
-        for t in [held, safe] {
+    @Test func fourWarnings() {
+        let texts = [UpgradeSession.StopKind.hold, .cancelPassword, .interruptBuild, .waitForBuild]
+            .map { UpgradeSession.stopNowWarning(name: "s0-c2", kind: $0) }
+        #expect(texts == [
+            "s0-c2 is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed.",
+            "Nothing has been changed for s0-c2 yet. Stopping now cancels the password request, and nothing after it starts.",
+            "s0-c2 is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts.",
+            "Stop will wait for this build of s0-c2 to finish, then nothing after it starts. Tankard then checks what is installed.",
+        ])
+        for t in texts {
             #expect(!t.contains("undoes"))
             #expect(!t.contains("stays as it was"))
+            #expect(!t.contains("download"), "a download inside an install step no longer stops at once")
         }
     }
 
     @Test func whichWarning() {
-        #expect(UpgradeSession.stopWouldInterrupt(phase: .fetching, awaitingPassword: false, downloading: true))
-        #expect(UpgradeSession.stopWouldInterrupt(phase: .idle, awaitingPassword: true, downloading: false))
-        #expect(!UpgradeSession.stopWouldInterrupt(phase: .installing, awaitingPassword: true, downloading: true))
-        #expect(!UpgradeSession.stopWouldInterrupt(phase: .fetching, awaitingPassword: false, downloading: false))
+        let f = UpgradeSession.stopKind
+        #expect(f(.idle, true, false, true) == .cancelPassword)
+        #expect(f(.fetching, true, false, true) == .cancelPassword)
+        #expect(f(.installing, true, false, true) == .hold, "after a package line the dialog isn't a safe point")
+        #expect(f(.fetching, false, false, true) == .hold, "a download inside an install step holds")
+        #expect(f(.installing, false, true, true) == .interruptBuild)
+        #expect(f(.installing, false, true, false) == .waitForBuild, "the switch off: the build is waited for")
     }
 
     @Test func quitTexts() {
@@ -303,7 +318,9 @@ struct V097StopTextTests {
         #expect(!live.keys.contains { $0.contains("stays as it was") })
         let newKeys = [
             "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed.",
-            "Nothing has been changed for %@ yet. Stopping now cancels the download or the password request, and nothing after it starts.",
+            "Nothing has been changed for %@ yet. Stopping now cancels the password request, and nothing after it starts.",
+            "%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts.",
+            "Stop will wait for this build of %@ to finish, then nothing after it starts. Tankard then checks what is installed.",
             "Finishing %@ before stopping…",
             "Finishing %@ before stopping (%@)",
             "Checking what the stop left…",

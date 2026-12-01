@@ -2,25 +2,43 @@ import Foundation
 import os
 
 // 0.9.7: Stop Now at safe points only (scratch/tankard-stopnow-design.md,
-// "Addendum: safe points", HK-47's decisions of 2026-12-01).
+// "Addendum: safe points", HK-47's decisions of 2026-12-01, review round 2).
 //
 // A SIGINT to brew is an `Interrupt`, which is not a `StandardError`, so
 // a cask upgrade's `rescue => e` rollback (cask/upgrade.rb:527-534) never
 // runs: an interrupted cask is left half upgraded, and a pkg's root
-// installer goes on running after brew has gone (S0-e). Stop Now therefore
-// interrupts brew only where nothing is being changed:
-//   (a) the password dialog is up (sudo waits for it; nothing root runs),
-//   (b) brew is downloading (and has printed nothing that starts a package),
-//   (c) between packages, which today is brew's own exit: one brew per
-//       package, so the queue starting nothing after it is the stop.
+// installer goes on running after brew has gone (S0-e).
+//
+// The safe points (round 2: exact, never inferred from a snapshot race):
+//   1. Not started: a Stop Now that lands before posix_spawn means brew is
+//      never spawned (no signal at all).
+//   2. A download-only step (`brew fetch`, the queue's prefetch step,
+//      `StopPolicy.interruptAtOnce`): SIGINT at once. It installs nothing.
+//   3. Inside an install step (`brew install/upgrade/reinstall`,
+//      `StopPolicy.safePoints`), only:
+//      a. the password dialog: Tankard's own askpass helper (the exact
+//         SUDO_ASKPASS path) runs under sudo, below brew, with no root
+//         worker and no package line seen yet. Stop Now CANCELS THE DIALOG
+//         (the step's askpass ticket is marked cancelled, the helper sees
+//         it and exits non-zero, as its own Cancel does): sudo fails, and
+//         brew handles an ordinary error in its `rescue => e` with its
+//         normal rollback. No signal anywhere on that path.
+//      b. a formula's build from source (`interruptSourceBuilds`, on): the
+//         step is a formula the plan builds from source AND a build tool
+//         (compiler, make, cmake, ninja, cargo, ...) runs below brew now.
+//         SIGINT once (brew and the build's own session), never SIGTERM or
+//         SIGKILL: brew's build `rescue Exception` + Utils::Interrupts.ignore
+//         removes the unfinished keg (formula_installer.rb:1313-1330).
+//         Never for a cask, never for pour, link or post_install.
+//   4. Between packages: brew's own exit. One brew per package, so the
+//      queue starting nothing after it is the stop.
 // Anywhere else it holds: no signal, brew finishes the package, and Tankard
-// waits for brew's whole process group to end before it reports. One rule
-// for formulae and casks. Anything ambiguous is unsafe, and waits.
+// waits for brew's whole process group to end before it reports. There is
+// no SIGTERM/SIGKILL escalation for install steps at all.
 //
 // Option A (several casks in one brew) is not built yet. The hook for it
 // is this rule as it stands: a group is one brew, so Stop Now lets that
-// brew finish (`StopDecision.hold`); a boundary SIGINT between its casks
-// would be a new `StopSafePoint` once brew's stdout timing is proven.
+// brew finish (`StopDecision.hold`).
 
 /// What brew's output says it is doing, as far as it can be trusted.
 ///
@@ -28,8 +46,8 @@ import os
 /// with `CI` set) while stderr is not, and both arrive on one pipe. So a
 /// line that starts a package (`==> Upgrading`, `==> Pouring`: stdout) can
 /// arrive long after brew got there, while `==> Fetching downloads for:`
-/// (stderr) arrives at once. `fetching` therefore never proves brew is
-/// still downloading; `StopSafety.decide` also wants a download seen now.
+/// (stderr) arrives at once. Round 2: the phase is never a reason to
+/// signal; it only ends the password safe point (`installing`).
 public enum BrewPhase: Sendable, Equatable {
     /// Nothing that tells the phase yet.
     case idle
@@ -107,11 +125,11 @@ public struct PhaseDetector: Sendable, Equatable {
 /// How a stop treats the running command.
 public enum StopPolicy: Sendable, Equatable {
     /// SIGINT at once, then SIGTERM and SIGKILL after the graces (as
-    /// before 0.9.7): commands that don't install (`brew update`, `fetch`,
+    /// before 0.9.7): commands that don't install (`brew fetch`, `update`,
     /// `uninstall`, `cleanup`, taps) and anything that isn't brew.
     case interruptAtOnce
     /// Only at a safe point (see the top of this file); otherwise hold and
-    /// wait for brew's group. No SIGTERM or SIGKILL while it installs.
+    /// wait for brew's group. Never SIGTERM or SIGKILL.
     case safePoints
 
     /// brew's `install`, `upgrade` and `reinstall` (what Upgrade, Install,
@@ -124,12 +142,12 @@ public enum StopPolicy: Sendable, Equatable {
     }
 }
 
-/// Where a stop may interrupt brew.
+/// Where a stop may act inside an install step.
 public enum StopSafePoint: Sendable, Equatable {
+    /// The password dialog was cancelled (no signal).
     case passwordDialog
-    case download
-    /// The cancel came before posix_spawn returned: brew had not started.
-    case beforeStart
+    /// A formula's build from source got SIGINT.
+    case sourceBuild
 }
 
 /// Why a stop holds (sends nothing).
@@ -139,19 +157,34 @@ public enum HoldReason: Sendable, Equatable {
     case rootWorker
     /// brew's output says it started or changed a package.
     case installing
-    /// Neither a download nor the password dialog can be seen now.
+    /// No safe point can be seen now.
     case unknownPhase
 }
 
 public enum StopDecision: Sendable, Equatable {
-    case interrupt(StopSafePoint)
+    /// Cancel this helper's dialog (the askpass ticket), signal nothing.
+    case cancelPassword(helper: ProcInfo)
+    /// SIGINT to a formula's build from source.
+    case interruptBuild
     case hold(HoldReason)
-
-    public var interrupts: Bool { if case .interrupt = self { true } else { false } }
 }
 
 public enum StopSafety {
     static let sudoPath = "/usr/bin/sudo"
+
+    /// HK-47 2026-12-01: a formula's build from source may be interrupted
+    /// (brew removes the unfinished keg). The one switch: false makes every
+    /// build wait like any other install ("Stop will wait for this build to
+    /// finish"). The VM gate (G11) checks the keg and links after a real
+    /// interrupted build; any mess turns it off.
+    public static let interruptSourceBuilds = true
+
+    /// Executables that mean a build is running below brew right now.
+    public static let buildTools: Set<String> = [
+        "cc", "c++", "clang", "clang++", "gcc", "g++", "cpp", "ld", "ld64", "as", "swiftc", "swift-build", "swift-frontend",
+        "make", "gmake", "cmake", "ninja", "meson", "scons", "cargo", "rustc", "go", "xcodebuild", "bazel", "javac",
+        "gfortran", "ghc", "zig", "autoreconf", "configure",
+    ]
 
     /// Root processes below brew that do the work: everything with uid 0
     /// except sudo itself (setuid, uid 0 while it only waits for the
@@ -160,25 +193,28 @@ public enum StopSafety {
         tree.filter { $0.uid == 0 && $0.path != sudoPath }
     }
 
-    /// sudo's password helper: a child of sudo that doesn't run as root.
-    public static func passwordHelper(_ tree: [ProcInfo]) -> ProcInfo? {
+    /// Tankard's own password helper: exactly the SUDO_ASKPASS path Tankard
+    /// gave this step, not root, and a child of /usr/bin/sudo below brew.
+    public static func passwordHelper(_ tree: [ProcInfo], helperPath: String?) -> ProcInfo? {
+        guard let helperPath, !helperPath.isEmpty else { return nil }
         let sudos = Set(tree.filter { $0.path == sudoPath }.map(\.pid))
-        return tree.first { sudos.contains($0.ppid) && $0.uid != 0 && $0.path != sudoPath }
+        return tree.first { $0.path == helperPath && $0.uid != 0 && sudos.contains($0.ppid) }
     }
 
-    /// curl running below brew: brew downloads now (bottles, manifests).
-    public static func downloading(_ tree: [ProcInfo]) -> Bool {
-        tree.contains { $0.name == "curl" && $0.uid != 0 }
+    /// A build tool runs below brew (and as the user: a build never runs as root).
+    public static func building(_ tree: [ProcInfo]) -> Bool {
+        tree.contains { $0.uid != 0 && buildTools.contains($0.name) }
     }
 
-    /// The rule. `tree`: brew's descendants now; `phase`: what its output
-    /// said; `downloadSeen`: the session's download watcher sees a file
-    /// growing in brew's downloads folder now.
-    public static func decide(tree: [ProcInfo], phase: BrewPhase, downloadSeen: Bool) -> StopDecision {
+    /// The rule for an install step. `tree`: brew's descendants now;
+    /// `phase`: what its output said; `helperPath`: the step's SUDO_ASKPASS;
+    /// `formulaBuild`: the plan builds this formula from source.
+    public static func decide(tree: [ProcInfo], phase: BrewPhase, helperPath: String?, formulaBuild: Bool,
+                              buildsMayStop: Bool = interruptSourceBuilds) -> StopDecision {
         if !rootWorkers(tree).isEmpty { return .hold(.rootWorker) }
+        if formulaBuild, buildsMayStop, building(tree) { return .interruptBuild }
         if phase == .installing { return .hold(.installing) }
-        if passwordHelper(tree) != nil { return .interrupt(.passwordDialog) }
-        if downloading(tree) || downloadSeen { return .interrupt(.download) }
+        if let helper = passwordHelper(tree, helperPath: helperPath) { return .cancelPassword(helper: helper) }
         return .hold(.unknownPhase)
     }
 }
@@ -188,7 +224,8 @@ public enum StopSafety {
 public enum StopProgress: Sendable, Equatable {
     /// Stop Now holds: brew is changing a package; nothing was sent.
     case holding(HoldReason)
-    /// SIGINT went to brew at a safe point.
+    /// Stop Now acted at a safe point: the dialog cancelled (no signal),
+    /// or a source build interrupted (SIGINT).
     case interrupted(StopSafePoint)
     /// brew has exited; these members of its group still run (names).
     case waitingForGroup([String])
@@ -205,14 +242,14 @@ public enum StopProgress: Sendable, Equatable {
 public struct StopContext: Sendable {
     /// nil: from the command (`StopPolicy.of`).
     public var policy: StopPolicy?
-    /// The session's download watcher sees a download now.
-    public var downloadSeen: @Sendable () -> Bool
+    /// The plan builds this step's formula from source (the session knows).
+    public var formulaBuild: @Sendable () -> Bool
     public var report: @Sendable (StopProgress) -> Void
 
-    public init(policy: StopPolicy? = nil, downloadSeen: @escaping @Sendable () -> Bool = { false },
+    public init(policy: StopPolicy? = nil, formulaBuild: @escaping @Sendable () -> Bool = { false },
                 report: @escaping @Sendable (StopProgress) -> Void = { _ in }) {
         self.policy = policy
-        self.downloadSeen = downloadSeen
+        self.formulaBuild = formulaBuild
         self.report = report
     }
 
@@ -220,43 +257,85 @@ public struct StopContext: Sendable {
 }
 
 /// The wait for brew's process group after a stop. brew leads its own
-/// session and group (POSIX_SPAWN_SETSID), so pgid == brew's pid, and the
-/// kernel can't give that number to a new group while a member lives. Once
-/// brew has exited, its children belong to launchd and a walk from brew's
-/// pid finds nothing; the group still does.
+/// session and group (POSIX_SPAWN_SETSID), so pgid == brew's pid. Once brew
+/// has exited, its children belong to launchd and a walk from brew's pid
+/// finds nothing; the group's members still do.
+///
+/// Round 2 (pgid reuse): a member counts only when it is provably brew's:
+/// started no earlier than brew, and either seen below brew while it ran
+/// (same pid and start time) or a child of a process already counted.
+/// Once brew's last process is gone the kernel may give that number to an
+/// unrelated new group; its members fail the test and the wait ends.
 public struct GroupWait: Sendable {
     public var pgid: pid_t
-    /// Processes seen below brew before it exited (a worker that left the
-    /// group still counts while it is the same process).
+    /// brew's start time, read at spawn; nil when it couldn't be read
+    /// (then only the ancestry test applies).
+    public var brewStart: ProcessStart?
+    /// Processes seen below brew while it ran.
     public var snapshot: [ProcInfo]
     public var table: ProcessTable
     public var poll: Double
     /// From the stop; after it `stillRunning` is reported once. Never a kill.
     public var softLimit: Double
 
-    public init(pgid: pid_t, snapshot: [ProcInfo], table: ProcessTable, poll: Double = 0.25, softLimit: Double = 600) {
+    public init(pgid: pid_t, brewStart: ProcessStart? = nil, snapshot: [ProcInfo], table: ProcessTable,
+                poll: Double = 0.25, softLimit: Double = 600) {
         self.pgid = pgid
+        self.brewStart = brewStart
         self.snapshot = snapshot
         self.table = table
         self.poll = poll
         self.softLimit = softLimit
     }
 
-    /// Something of brew's still runs: its group, or a recorded worker.
-    public func anythingLeft() -> Bool {
-        if table.group(pgid) == .alive { return true }
-        return snapshot.contains { table.isSame($0.pid, start: $0.start) && $0.pid != pgid }
+    static func notBefore(_ a: ProcessStart, _ b: ProcessStart) -> Bool {
+        a.sec > b.sec || (a.sec == b.sec && a.usec >= b.usec)
     }
+
+    /// What of brew's still runs: the group's members and recorded workers
+    /// that are provably brew's (see above).
+    public func left() -> [ProcInfo] {
+        var candidates: [pid_t: ProcInfo] = [:]
+        for pid in table.members(ofGroup: pgid) { if let p = table.info(pid) { candidates[pid] = p } }
+        for p in snapshot { if let now = table.info(p.pid) { candidates[p.pid] = now } }
+        let known = Dictionary(snapshot.map { ($0.pid, $0.start) }, uniquingKeysWith: { a, _ in a })
+        var accepted: [pid_t: ProcInfo] = [:]
+        var trusted: [pid_t: ProcessStart] = [:]
+        for (pid, p) in candidates {
+            if let brewStart, !Self.notBefore(p.start, brewStart) { continue }
+            if known[pid] == p.start {
+                accepted[pid] = p
+                trusted[pid] = p.start
+            }
+        }
+        var grew = true
+        while grew {
+            grew = false
+            for (pid, p) in candidates where accepted[pid] == nil {
+                if let brewStart, !Self.notBefore(p.start, brewStart) { continue }
+                // A child of brew while brew still exists as that process,
+                // or of an accepted one (and started after its parent).
+                let parentOK: Bool
+                if let ps = trusted[p.ppid] { parentOK = Self.notBefore(p.start, ps) }
+                else if p.ppid == pgid, let brewStart, table.info(pgid)?.start == brewStart { parentOK = true }
+                else { parentOK = false }
+                if parentOK {
+                    accepted[pid] = p
+                    trusted[pid] = p.start
+                    grew = true
+                }
+            }
+        }
+        return accepted.values.sorted { $0.pid < $1.pid }
+    }
+
+    /// Something of brew's still runs.
+    public func anythingLeft() -> Bool { !left().isEmpty }
 
     /// Names of what still runs (for the log), at most 8.
     public func leftNames() -> [String] {
         var names: [String] = []
-        for pid in table.members(ofGroup: pgid) {
-            if let n = table.info(pid)?.name, !n.isEmpty, !names.contains(n) { names.append(n) }
-        }
-        for p in snapshot where p.pgid != pgid && table.isSame(p.pid, start: p.start) && !names.contains(p.name) && !p.name.isEmpty {
-            names.append(p.name)
-        }
+        for p in left() where !p.name.isEmpty && !names.contains(p.name) { names.append(p.name) }
         return Array(names.prefix(8))
     }
 

@@ -2497,6 +2497,58 @@
         }
       }
     },
+    "%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wird aus dem Quellcode gebaut. Stoppen unterbricht jetzt den Build, Homebrew entfernt den unfertigen Build, und danach startet nichts mehr."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est compilé depuis les sources. Arrêter maintenant interrompt la compilation, Homebrew supprime la compilation inachevée, et rien ne démarre ensuite."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ se está compilando desde el código fuente. Detener ahora interrumpe la compilación, Homebrew elimina la compilación sin terminar, y no empieza nada más después."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ はソースからビルド中です。今停止するとビルドが中断され、Homebrew が未完了のビルドを削除し、その後は何も開始されません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 正在从源代码构建。现在停止会中断构建，Homebrew 会移除未完成的构建，之后不会再开始任何操作。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está sendo compilado a partir do código-fonte. Parar agora interrompe a compilação, o Homebrew remove a compilação inacabada, e nada mais começa depois."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ viene compilato dai sorgenti. Arrestare ora interrompe la compilazione, Homebrew rimuove la compilazione incompleta, e dopo non parte nient’altro."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@을(를) 소스에서 빌드하는 중입니다. 지금 중지하면 빌드가 중단되고, Homebrew가 완료되지 않은 빌드를 제거하며, 이후에는 아무것도 시작되지 않습니다."
+          }
+        }
+      }
+    },
     "%@ is installed": {
       "localizations": {
         "de": {
@@ -44611,54 +44663,54 @@
         }
       }
     },
-    "Nothing has been changed for %@ yet. Stopping now cancels the download or the password request, and nothing after it starts.": {
+    "Nothing has been changed for %@ yet. Stopping now cancels the password request, and nothing after it starts.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "An %@ wurde noch nichts geändert. Stoppen bricht jetzt den Download oder die Passwortabfrage ab, und danach startet nichts mehr."
+            "value": "An %@ wurde noch nichts geändert. Stoppen bricht jetzt die Passwortabfrage ab, und danach startet nichts mehr."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rien n’a encore été modifié pour %@. Arrêter maintenant annule le téléchargement ou la demande de mot de passe, et rien ne démarre ensuite."
+            "value": "Rien n’a encore été modifié pour %@. Arrêter maintenant annule la demande de mot de passe, et rien ne démarre ensuite."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aún no se ha cambiado nada de %@. Detener ahora cancela la descarga o la solicitud de contraseña, y no empieza nada más después."
+            "value": "Aún no se ha cambiado nada de %@. Detener ahora cancela la solicitud de contraseña, y no empieza nada más después."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ はまだ何も変更されていません。今停止すると、ダウンロードまたはパスワードの要求が取り消され、その後は何も開始されません。"
+            "value": "%@ はまだ何も変更されていません。今停止するとパスワードの要求が取り消され、その後は何も開始されません。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 尚未发生任何更改。现在停止会取消下载或密码请求，之后不会再开始任何操作。"
+            "value": "%@ 尚未发生任何更改。现在停止会取消密码请求，之后不会再开始任何操作。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nada foi alterado em %@ ainda. Parar agora cancela o download ou o pedido de senha, e nada mais começa depois."
+            "value": "Nada foi alterado em %@ ainda. Parar agora cancela o pedido de senha, e nada mais começa depois."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per %@ non è ancora cambiato nulla. Arrestare ora annulla il download o la richiesta della password, e dopo non parte nient’altro."
+            "value": "Per %@ non è ancora cambiato nulla. Arrestare ora annulla la richiesta della password, e dopo non parte nient’altro."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@에는 아직 아무것도 변경되지 않았습니다. 지금 중지하면 다운로드나 암호 요청이 취소되고, 이후에는 아무것도 시작되지 않습니다."
+            "value": "%@에는 아직 아무것도 변경되지 않았습니다. 지금 중지하면 암호 요청이 취소되고, 이후에는 아무것도 시작되지 않습니다."
           }
         }
       }
@@ -61693,6 +61745,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 신뢰를 중단할까요?"
+          }
+        }
+      }
+    },
+    "Stop will wait for this build of %@ to finish, then nothing after it starts. Tankard then checks what is installed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppen wartet, bis dieser Build von %@ fertig ist; danach startet nichts mehr. Tankard prüft dann, was installiert ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’arrêt attendra la fin de cette compilation de %@, puis rien ne démarrera ensuite. Tankard vérifie ensuite ce qui est installé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La detención esperará a que termine esta compilación de %@, y después no empezará nada más. Luego Tankard comprueba qué está instalado."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止は %@ のこのビルドが終わるまで待ち、その後は何も開始されません。そのあと Tankard がインストール状態を確認します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止会等待 %@ 的这次构建完成，之后不会再开始任何操作。随后 Tankard 会检查安装情况。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A parada vai esperar esta compilação de %@ terminar, e depois nada mais começa. Em seguida, o Tankard verifica o que está instalado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’arresto attenderà la fine di questa compilazione di %@, poi non partirà nient’altro. Tankard controlla quindi cosa è installato."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중지는 %@의 이 빌드가 끝날 때까지 기다린 후, 이후에는 아무것도 시작되지 않습니다. 그런 다음 Tankard가 설치 상태를 확인합니다."
           }
         }
       }

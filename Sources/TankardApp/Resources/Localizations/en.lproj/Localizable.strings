@@ -47,6 +47,7 @@
 "%@ installed" = "%@ installed";
 "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade." = "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade.";
 "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed." = "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed.";
+"%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts." = "%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts.";
 "%@ is installed" = "%@ is installed";
 "%@ is now %@: it was already being changed, so Tankard let it finish." = "%@ is now %@: it was already being changed, so Tankard let it finish.";
 "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you." = "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you.";
@@ -779,7 +780,7 @@
 "Notes from %lld %@ packages" = "Notes from %lld %@ packages";
 "Notes from brew" = "Notes from brew";
 "Nothing changed since then" = "Nothing changed since then";
-"Nothing has been changed for %@ yet. Stopping now cancels the download or the password request, and nothing after it starts." = "Nothing has been changed for %@ yet. Stopping now cancels the download or the password request, and nothing after it starts.";
+"Nothing has been changed for %@ yet. Stopping now cancels the password request, and nothing after it starts." = "Nothing has been changed for %@ yet. Stopping now cancels the password request, and nothing after it starts.";
 "Nothing here" = "Nothing here";
 "Nothing here can be restored automatically" = "Nothing here can be restored automatically";
 "Nothing installed comes from it. brew deletes its local copy and stops trusting it; if you add it again later, Tankard asks again." = "Nothing installed comes from it. brew deletes its local copy and stops trusting it; if you add it again later, Tankard asks again.";
@@ -1101,6 +1102,7 @@
 "Stop now?" = "Stop now?";
 "Stop the security check. The last result is kept." = "Stop the security check. The last result is kept.";
 "Stop trusting %@?" = "Stop trusting %@?";
+"Stop will wait for this build of %@ to finish, then nothing after it starts. Tankard then checks what is installed." = "Stop will wait for this build of %@ to finish, then nothing after it starts. Tankard then checks what is installed.";
 "Stopped" = "Stopped";
 "Stopped before anything changed. %@ is still %@." = "Stopped before anything changed. %@ is still %@.";
 "Stopped before anything changed. %@ isn't installed." = "Stopped before anything changed. %@ isn't installed.";

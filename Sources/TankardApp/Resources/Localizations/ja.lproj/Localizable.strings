@@ -47,6 +47,7 @@
 "%@ installed" = "%@をインストールしました";
 "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade." = "%@ は利用可能ですが、このパッケージはピン留めされているため、brew upgradeと「すべてアップグレード」ではスキップされます。アップグレードするにはピン留めを解除してください。";
 "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed." = "%@ は現在変更中のため、安全に中断できません。停止すると、まずこれが完了し、その後は何も開始されません。そのあと Tankard がインストール状態を確認します。";
+"%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts." = "%@ はソースからビルド中です。今停止するとビルドが中断され、Homebrew が未完了のビルドを削除し、その後は何も開始されません。";
 "%@ is installed" = "%@ はインストール済みです";
 "%@ is now %@: it was already being changed, so Tankard let it finish." = "%@ は %@ になりました：すでに変更中だったため、Tankard は完了させました。";
 "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you." = "%@ が開いています。先に終了してから「再確認」をクリックしてください。Tankard がアプリを終了することはありません。";
@@ -779,7 +780,7 @@
 "Notes from %lld %@ packages" = "%lld個の%@パッケージのメモ";
 "Notes from brew" = "brewからのメモ";
 "Nothing changed since then" = "それ以降の変更はありません";
-"Nothing has been changed for %@ yet. Stopping now cancels the download or the password request, and nothing after it starts." = "%@ はまだ何も変更されていません。今停止すると、ダウンロードまたはパスワードの要求が取り消され、その後は何も開始されません。";
+"Nothing has been changed for %@ yet. Stopping now cancels the password request, and nothing after it starts." = "%@ はまだ何も変更されていません。今停止するとパスワードの要求が取り消され、その後は何も開始されません。";
 "Nothing here" = "ここには何もありません";
 "Nothing here can be restored automatically" = "ここにある項目は自動で復元できません";
 "Nothing installed comes from it. brew deletes its local copy and stops trusting it; if you add it again later, Tankard asks again." = "インストール済みのものでこのtapから来たものはありません。brewはローカルのコピーを削除し、このtapの信頼も解除します。後でもう一度追加すると、Tankardは再び確認します。";
@@ -1101,6 +1102,7 @@
 "Stop now?" = "今すぐ停止しますか?";
 "Stop the security check. The last result is kept." = "セキュリティチェックを停止します。前回の結果は残ります。";
 "Stop trusting %@?" = "%@の信頼を解除しますか？";
+"Stop will wait for this build of %@ to finish, then nothing after it starts. Tankard then checks what is installed." = "停止は %@ のこのビルドが終わるまで待ち、その後は何も開始されません。そのあと Tankard がインストール状態を確認します。";
 "Stopped" = "停止済み";
 "Stopped before anything changed. %@ is still %@." = "何も変更される前に停止しました。%@ は %@ のままです。";
 "Stopped before anything changed. %@ isn't installed." = "何も変更される前に停止しました。%@ はインストールされていません。";

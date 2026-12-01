@@ -18,8 +18,9 @@ import TankardCore
 //     them again on upgrade anyway);
 //   - not pinned formulae (brew won't upgrade them).
 // `--formula` and `--cask` can't be combined (cmd/fetch.rb's `conflicts`),
-// so it is one `brew fetch` per kind, and only for a kind with at least two
-// packages: one alone gains nothing from a queue of its own.
+// so it is one `brew fetch` per kind. 0.9.7 (round 2): also for a single
+// package (it used to need two): the fetch step is where Stop Now may
+// interrupt a download (StopSafety.swift).
 //
 // Already downloaded files cost nothing (brew checks the cache and prints
 // the ✔︎ line at once). A failed download (a 404) fails only that package:
@@ -65,7 +66,10 @@ public enum Prefetch {
         for kind in [PackageKind.formula, .cask] {
             var seen = Set<String>()
             let targets = packages.filter { $0.kind == kind && fetchable($0) && seen.insert($0.qualifiedName).inserted }
-            guard targets.count >= 2 else { continue }
+            // 0.9.7 (round 2): one package too. Stop Now interrupts a
+            // download only in a `brew fetch` step; inside an install step
+            // it waits, so a lone package downloads in a step of its own.
+            guard !targets.isEmpty else { continue }
             out.append((arguments(kind, targets), targets))
         }
         return out
