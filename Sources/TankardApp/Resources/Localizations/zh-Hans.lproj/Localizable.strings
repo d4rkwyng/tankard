@@ -20,6 +20,7 @@
 "%@ %lld package" = "%@ %lld 个软件包";
 "%@ %lld packages" = "%@ %lld 个软件包";
 "%@ (%lld of %lld)" = "%@ (%lld / %lld)";
+"%@ (Homebrew record: %@)" = "%@（Homebrew 记录：%@）";
 "%@ (hidden by filter)" = "%@（已被筛选隐藏）";
 "%@ and %lld more" = "%@ 及另外 %lld 个";
 "%@ and more" = "%@ 等";
@@ -214,6 +215,8 @@
 "Already above in this branch" = "已在此分支上方";
 "Already have apps from the web? Once Homebrew runs, Homebrew ▸ Adopt Apps… lets brew keep them up to date." = "已有从网上下载的 App？Homebrew 运行后，可通过 Homebrew ▸ 接管 App… 让 brew 为其保持最新。";
 "Already installed" = "已安装";
+"Already up to date" = "已是最新";
+"Already up to date (app updated itself)" = "已是最新（App 已自行更新）";
 "Already up to date (done elsewhere)" = "已是最新（已在别处完成）";
 "Also" = "另外";
 "Also remove these" = "同时移除这些";
@@ -229,6 +232,7 @@
 "Another installer put files in Homebrew's prefix. They can confuse builds from source." = "另一个安装程序在 Homebrew 的前缀中放入了文件。它们可能干扰从源码构建。";
 "Another old version is installed" = "已安装另一个旧版本";
 "Another older version is also on this Mac, and Homebrew would switch to that one instead." = "这台 Mac 上还有另一个较旧的版本，Homebrew 会改为切换到那个版本。";
+"App Management is being checked. Try %@ again when the check finishes." = "正在检查“App 管理”。检查完成后请再试 %@。";
 "App Store apps" = "App Store App";
 "App updates itself" = "App 自行更新";
 "Appearance" = "外观";
@@ -670,6 +674,7 @@
 "Matched by name and website" = "按名称和网站匹配";
 "Matched by name only — check before adopting" = "仅按名称匹配 — 接管前请核对";
 "Medium" = "中";
+"Menu bar and Dock" = "菜单栏和 Dock";
 "Minor and patch only" = "仅限次版本和补丁版本";
 "Missing dependencies" = "缺失的依赖项";
 "More" = "更多";
@@ -841,7 +846,6 @@
 "Pinned at %@" = "固定于 %@";
 "Pinned packages are skipped, and so are packages whose dependencies are pinned." = "已固定的软件包会被跳过，依赖项已固定的软件包也会被跳过。";
 "Pinned packages stay at their version. Unpin one to include it." = "已固定的软件包会保持当前版本。取消固定后才会包含。";
-"Pinned: unpin it first" = "已固定：请先取消固定";
 "Pinned: upgrades leave it at this version" = "已固定：升级时保持此版本";
 "Plist" = "Plist";
 "Post-install notes" = "安装后说明";
@@ -850,6 +854,7 @@
 "Poured from the %@ release" = "安装自 %@ 的发布版本";
 "Press Refresh to ask Homebrew." = "点按“刷新”以询问 Homebrew。";
 "Preview from %@ (changes nothing)." = "来自 %@ 的预览（不会更改任何内容）。";
+"Preview of the %@ theme" = "%@ 主题预览";
 "Private" = "私有";
 "Put %@ back" = "恢复 %@";
 "Puts back the version Homebrew has now, which may be newer than %@." = "恢复 Homebrew 当前提供的版本，可能比 %@ 更新。";
@@ -1068,6 +1073,7 @@
 "Start" = "启动";
 "Start also registers it to launch at login." = "启动时也会将其注册为登录时启动。";
 "Starts now without the permission. macOS may stop the steps that change apps; Tankard then says so." = "立即开始，不授予该权限。macOS 可能会阻止更改 App 的步骤；届时 Tankard 会告诉你。";
+"Startup" = "启动";
 "Status" = "状态";
 "Still to upgrade: %@." = "仍需升级:%@。";
 "Stop" = "停止";
@@ -1194,6 +1200,7 @@
 "The upgrade window is open. Close it, or click Show in Tankard, first." = "升级窗口已打开。请先关闭它，或点按“在 Tankard 中显示”。";
 "The variables are unset first, so this brew update doesn't put the fork back." = "这些变量会先被取消设置，因此这次 brew update 不会把 fork 放回去。";
 "Their commands and libraries aren't in Homebrew's prefix. Usually an install or upgrade was interrupted." = "它们的命令和库不在 Homebrew 的前缀中。通常是安装或升级被中断所致。";
+"Theme" = "主题";
 "There are broken links in Homebrew's folders" = "Homebrew 文件夹中有损坏的链接";
 "There's no space left to download or unpack. Free some space (Clean Up helps), then retry." = "没有剩余空间用于下载或解包。请释放一些空间（“清理”会有帮助），然后重试。";
 "These apps will be closed during the upgrade and opened again afterwards: %@. Save your work in them first." = "这些 App 会在升级期间关闭，并在之后重新打开：%@。请先存储其中的工作。";
@@ -1271,6 +1278,7 @@
 "Update" = "更新";
 "Updated %@" = "已更新 %@";
 "Updates" = "更新";
+"Updates and notifications" = "更新和通知";
 "Updates itself" = "自行更新";
 "Updates itself (auto_updates).\nUpdates: %@" = "自行更新 (auto_updates)。\n更新：%@";
 "Upgrade" = "升级";
