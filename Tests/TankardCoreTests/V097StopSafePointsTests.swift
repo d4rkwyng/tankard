@@ -575,3 +575,47 @@ struct V097InstallerFailedTests {
         #expect(BrewFailure.classify(["Error: x: Failure while executing; `/usr/bin/sudo -- /usr/sbin/pkgutil --forget x` exited with 1."]) != .installerFailed)
     }
 }
+
+/// The watcher itself, with a fake table and no real process.
+struct V097WatchSafeStopTests {
+    func watch(beforeStart: Bool, trees: [[ProcInfo]], phase: String = "") -> [(pid: pid_t, sig: Int32)] {
+        let sent = SentSignals()
+        let table = FakeProcessTable()
+        let state = OSAllocatedUnfairLock(initialState: StreamingProcessRunner.RunState())
+        state.withLock {
+            $0.pid = 100
+            $0.cancelled = true
+            $0.phase.feed(phase)
+        }
+        let settings = StreamingProcessRunner.StopSettings(policy: .safePoints, context: nil, interruptGrace: 1000, killGrace: 1000,
+                                                           poll: 0.25, softLimit: 600, table: table, send: { sent.add($0, $1) })
+        var polls = 0
+        func show(_ i: Int) {
+            for p in table.tree(below: 100) { table.remove(p.pid) }
+            if i < trees.count { for p in trees[i] { table.set(p) } }
+        }
+        show(0)
+        StreamingProcessRunner.watchSafeStop(100, state: state, settings: settings, beforeStart: beforeStart) { _ in
+            polls += 1
+            if polls >= trees.count { state.withLock { $0.exited = true } } else { show(polls) }
+        }
+        return sent.all
+    }
+
+    @Test func cancelledBeforeSpawnInterruptsAtTheFirstLook() {
+        #expect(watch(beforeStart: true, trees: [[]]).map(\.sig) == [SIGINT])
+    }
+
+    @Test func onlyTheFirstLook() {
+        // A child at the first look (not a safe one), then none: brew pours
+        // in its own process, so an empty tree later proves nothing.
+        let git = [fakeProc(110, parent: 100, "/usr/bin/git")]
+        #expect(watch(beforeStart: true, trees: [git, [], []]).isEmpty)
+        // Output already says a package started: no shortcut either.
+        #expect(watch(beforeStart: true, trees: [[], []], phase: "==> Pouring x\n").isEmpty)
+    }
+
+    @Test func aCancelAfterSpawnNeverTakesTheShortcut() {
+        #expect(watch(beforeStart: false, trees: [[], [], []]).isEmpty)
+    }
+}

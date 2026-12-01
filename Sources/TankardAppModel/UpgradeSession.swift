@@ -1366,8 +1366,11 @@ extension UpgradeSession {
             note("Stop Now: \(why), so Tankard lets \(name) finish and starts nothing after it. Nothing was sent to brew.")
         case .interrupted(let point):
             finishingBeforeStop = false
-            note(point == .passwordDialog ? "Stop Now: brew was waiting for the password, so Tankard interrupted it (nothing was installed yet)."
-                 : "Stop Now: brew was downloading, so Tankard interrupted it.")
+            switch point {
+            case .passwordDialog: note("Stop Now: brew was waiting for the password, so Tankard interrupted it.")
+            case .download: note("Stop Now: brew was downloading, so Tankard interrupted it.")
+            case .beforeStart: note("Stop Now: brew had only just started, so Tankard interrupted it.")
+            }
         case .waitingForGroup(let names):
             finishingBeforeStop = true
             if finishingSince == nil { finishingSince = now() }

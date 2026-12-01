@@ -128,6 +128,8 @@ public enum StopPolicy: Sendable, Equatable {
 public enum StopSafePoint: Sendable, Equatable {
     case passwordDialog
     case download
+    /// The cancel came before posix_spawn returned: brew had not started.
+    case beforeStart
 }
 
 /// Why a stop holds (sends nothing).

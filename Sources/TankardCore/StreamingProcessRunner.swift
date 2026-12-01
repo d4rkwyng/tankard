@@ -194,6 +194,7 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
         var interruptedAt: Date?
         var escalation = 0
         var groups: [OutsideGroup] = []
+        var first = true
         while true {
             let tree = settings.table.tree(below: pid)
             let downloadSeen = settings.context?.downloadSeen() ?? false
@@ -201,8 +202,13 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
             let step: Step = state.withLockUnchecked { s in
                 guard !s.exited else { return .done }
                 for p in tree { s.seen[p.pid] = p }
-                let decision: StopDecision = beforeStart && interruptedAt == nil && tree.isEmpty
-                    ? .interrupt(.download)
+                // Cancelled before posix_spawn returned, and this is the
+                // first look: brew has only just started (no child, no
+                // output yet), so nothing can have changed. Only then:
+                // brew pours in its own process, with no child, so an
+                // empty tree later proves nothing.
+                let decision: StopDecision = beforeStart && first && tree.isEmpty && s.phase.phase == .idle
+                    ? .interrupt(.beforeStart)
                     : StopSafety.decide(tree: tree, phase: s.phase.phase, downloadSeen: downloadSeen)
                 if let at = interruptedAt {
                     // Escalate only while it is still safe.
@@ -237,6 +243,7 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
                     return .held(reason)
                 }
             }
+            first = false
             switch step {
             case .done:
                 return
