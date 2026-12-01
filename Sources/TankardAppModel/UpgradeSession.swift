@@ -239,6 +239,14 @@ public final class UpgradeSession: Identifiable {
     private nonisolated let buildFlags = OSAllocatedUnfairLock<Set<UUID>>(initialState: [])
     /// 0.9.7: reads receipts (`pkgutil --pkg-info`) for the stop's check.
     @ObservationIgnored private let receiptCheck: (@Sendable ([String]) async -> [String: ReceiptState])?
+    /// 0.9.7 (option A): the password group (one `brew upgrade --cask a b c`
+    /// for the casks that need the password), nil when none.
+    public private(set) var group: PasswordGroup?
+    /// The group's brew has ended and its members are being read again.
+    public private(set) var checkingGroup = false
+    @ObservationIgnored private let sudoReset: (@Sendable () async -> Bool)?
+    @ObservationIgnored private var sendEvent: (@Sendable (UUID, CommandEvent) -> Void)?
+    @ObservationIgnored private var groupCancelsAtStart: Int?
     /// 0.8.3: the running step waits for another brew to release brew's
     /// lock (the holder, "pid command", or "" when not known).
     public private(set) var lockWait: String?
@@ -382,11 +390,14 @@ public final class UpgradeSession: Identifiable {
          lockWait: BrewLockWait? = nil,
          upgradeCheck: (@Sendable ([Package]) async -> [String: InstalledNow]?)? = nil,
          receiptCheck: (@Sendable ([String]) async -> [String: ReceiptState])? = nil,
+         passwordGroup: PasswordGroupPlan? = nil,
+         sudoReset: (@Sendable () async -> Bool)? = nil,
          passwordFocus: AskpassFocus? = nil,
          onFinish: @escaping @MainActor (UpgradeSession) -> Void) {
         self.chainKey = chainKey
         self.upgradeCheck = upgradeCheck
         self.receiptCheck = receiptCheck
+        self.sudoReset = sudoReset
         self.prefetch = prefetch
         let prefetchIDs = prefetch.map { _ in UUID() }
         self.prefetchIDs = prefetchIDs
@@ -444,9 +455,25 @@ public final class UpgradeSession: Identifiable {
                 send(stepID, event)
             }
         }
+        sendEvent = send
+        // 0.9.7 (option A): the password group's members are one queue job.
+        if let plan = passwordGroup {
+            let members = items.filter { plan.packageIDs.contains($0.package.id) }.map(\.id)
+            if members.count >= 2 {
+                group = PasswordGroup(id: UUID(), memberIDs: members, command: plan.command)
+            }
+        }
         // Enqueued in package order; the queue runs them strictly in order.
         for item in items {
             let itemID = item.id
+            if let g = group, g.memberIDs.contains(itemID) {
+                // The group job goes where its first member was; the other
+                // members are part of it.
+                guard g.memberIDs.first == itemID else { continue }
+                let gid = g.id
+                queue.enqueue(g.command, id: gid) { event in send(gid, event) }
+                continue
+            }
             let rest = chainRest[itemID] ?? []
             // 0.8.10: Replace does not wait and run brew again when the lock
             // is held. The retry would start with no new check that the app
@@ -787,7 +814,7 @@ public final class UpgradeSession: Identifiable {
         // it starts. In two calls it could end the download and start a
         // step between them, and that step would be left to run too.
         queue.cancelIfWaiting(prefetchIDs.filter { fetchStates[$0] == .waiting }
-            + items.filter { $0.state == .waiting }.map(\.id))
+            + items.filter { $0.state == .waiting }.map(\.id) + groupJobIDs)
     }
 
     /// Stops the running command too (its whole process group).
@@ -797,7 +824,7 @@ public final class UpgradeSession: Identifiable {
         // 0.9.4: one call for the downloads and the steps. In two calls the
         // queue could start a step between them, after the download's stop.
         queue.cancel(prefetchIDs.filter { fetchStates[$0]?.isTerminal == false }
-            + items.filter { !$0.state.isTerminal }.map(\.id))
+            + items.filter { !$0.state.isTerminal }.map(\.id) + groupJobIDs)
     }
 
     // MARK: events
@@ -806,6 +833,7 @@ public final class UpgradeSession: Identifiable {
     /// `.finished` event arrived (0.8.9); nil for other events.
     private func apply(_ event: CommandEvent, to itemID: UUID, cancels: Int? = nil) {
         if let s = prefetchIDs.firstIndex(of: itemID) { return applyFetch(event, step: s) }
+        if let g = group, g.id == itemID { return applyGroup(event, cancels: cancels) }
         guard let i = items.firstIndex(where: { $0.id == itemID }) else { return }
         // The running command ended: its downloads are over too. (A waiting
         // item's cancel must not stop the running one's watcher.)
@@ -1126,7 +1154,7 @@ public final class UpgradeSession: Identifiable {
     }
 
     private func finishIfDone() {
-        if !isFinished && items.allSatisfy({ $0.state.isTerminal }) && fetchStates.values.allSatisfy(\.isTerminal) {
+        if !isFinished && !checkingGroup && items.allSatisfy({ $0.state.isTerminal }) && fetchStates.values.allSatisfy(\.isTerminal) {
             if startStopCheck() { return }
             if startUpgradeCheck() { return }
             if startReplaceCheck() { return }
@@ -1346,6 +1374,220 @@ public final class UpgradeSession: Identifiable {
     private func note(_ s: String) {
         log.feed("tankard: \(s)\n")
         logFile?.append(["tankard: \(s)"])
+    }
+}
+
+// MARK: 0.9.7 (option A): one password dialog for a group of casks
+//
+// The casks that need the administrator password run as ONE `brew upgrade
+// --cask a b c` (one brew process: sudo's per-process record covers them
+// all, one dialog; scratch S0-a). Only from a confirmed plan page that names
+// every member, and only with Settings' "Ask for my password once" on.
+// Every member keeps its own row. Outcomes come from reading the installed
+// versions again after the group's brew has exited, not from its output
+// (stdout is block-buffered on a pipe); `Error: <cask>:` lines only give
+// reasons. Stop Now during the group follows the safe-point rules: the
+// password dialog can be cancelled before the password is given, after it
+// the group runs to its end. After the group: `sudo -k` (never -K). Members
+// whose outcome can't be told (brew aborted the whole group, the read
+// failed) run again one by one, as without grouping.
+
+/// What the store hands a session: the members and the group's command.
+public struct PasswordGroupPlan: Sendable, Equatable {
+    public var packageIDs: Set<Package.ID>
+    public var command: QueuedCommand
+    public init(packageIDs: Set<Package.ID>, command: QueuedCommand) {
+        self.packageIDs = packageIDs
+        self.command = command
+    }
+}
+
+/// The session's group: one queue job for its member items.
+public struct PasswordGroup: Sendable, Equatable {
+    public var id: UUID
+    public var memberIDs: [UUID]
+    public var command: QueuedCommand
+    public var state: UpgradeSession.ItemState = .waiting
+    /// Members run again one by one (the fallback).
+    public var fallback: [UUID] = []
+}
+
+extension UpgradeSession {
+    /// The group's queue job while it hasn't ended.
+    var groupJobIDs: [UUID] { group.map { $0.state.isTerminal ? [] : [$0.id] } ?? [] }
+
+    /// "==> Upgrading <token>": a member's start (not "N outdated packages:").
+    nonisolated static func groupMarker(_ line: String) -> String? {
+        guard line.hasPrefix("==> Upgrading ") else { return nil }
+        let words = line.dropFirst("==> Upgrading ".count).split(separator: " ")
+        guard words.count == 1, let w = words.first, !(w.first?.isNumber ?? true) else { return nil }
+        return String(w)
+    }
+
+    /// The `Error: <name>: …` lines that name `p`.
+    nonisolated static func errorLines(_ lines: [String], naming p: Package) -> [String] {
+        lines.filter { raw in
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            guard line.hasPrefix("Error: ") else { return false }
+            let rest = line.dropFirst("Error: ".count)
+            guard let colon = rest.range(of: ": ") else { return false }
+            // A core cask's full name is its token, a tap's "user/tap/token".
+            let name = String(rest[..<colon.lowerBound])
+            return UpgradeEvidence.names(name, p) || UpgradeEvidence.names((name as NSString).lastPathComponent, p)
+        }
+    }
+
+    /// The read says `p` is now newer than it was.
+    nonisolated static func advanced(_ p: Package, _ found: [String: InstalledNow]?) -> Bool? {
+        guard let found else { return nil }
+        guard let now = found[p.id]?.version, !now.isEmpty else { return false }
+        let before = p.installedVersion
+        return now != before && (before.isEmpty || PkgVersion(parsing: now) > PkgVersion(parsing: before))
+    }
+
+    fileprivate func applyGroup(_ event: CommandEvent, cancels: Int?) {
+        guard var g = group else { return }
+        let members = g.memberIDs.compactMap { id in items.firstIndex { $0.id == id } }
+        switch event {
+        case .started:
+            g.state = .running
+            group = g
+            for i in members { itemStartedAt[items[i].id] = now() }
+            if let first = members.first { items[first].state = .running }
+            lastActivityAt = now()
+            groupCancelsAtStart = cancels
+            commandLines = []
+            if g.command.environment[Askpass.askpassKey] != nil { watchPassword() }
+            let header = "$ \(g.command.display)"
+            log.feed(header + "\n")
+            logFile?.append(["", "=== \(ISO8601DateFormatter().string(from: Date())) \(header)"])
+            note("One password dialog for \(members.count) apps (\(members.map { items[$0].package.name }.joined(separator: ", "))). Once started, this group runs to its end; Tankard then checks each app.")
+        case .output(let data):
+            let lines = log.feed(data)
+            commandLines += lines
+            logFile?.append(lines)
+            lastActivityAt = now()
+            for line in lines {
+                guard let token = Self.groupMarker(line),
+                      let j = members.first(where: { UpgradeEvidence.names(token, items[$0].package) }),
+                      items[j].state != .running else { continue }
+                // Provisional: the read after the group decides.
+                for k in members where items[k].state == .running { items[k].state = .done }
+                items[j].state = .running
+                itemStartedAt[items[j].id] = now()
+            }
+        case .stopProgress(let progress):
+            if let i = members.first(where: { items[$0].state == .running }) ?? members.first {
+                applyStopProgress(progress, item: i)
+            }
+        case .lockWait(let holder):
+            lockWait = holder
+        case .finished, .cancelled, .failed, .skipped:
+            flush()
+            stopWatchingPassword()
+            stopWatchingDownloads()
+            lockWait = nil
+            // Nothing ran for a group cancelled before it started: no read
+            // of a brew that never was, no sudo -k.
+            let started = g.state == .running
+            g.state = event == .cancelled ? .cancelled : .done
+            group = g
+            checkingGroup = true
+            let wasRunning = members.filter { items[$0].state == .running }.map { items[$0].id }
+            let lines = commandLines
+            let packages = members.map { items[$0].package }
+            let check = upgradeCheck
+            let reset = started ? sudoReset : nil
+            Task { @MainActor [weak self] in
+                let found = await check?(packages)
+                // After brew (and everything it started) has exited: the
+                // queue's event comes only then.
+                let resetOK = await reset?()
+                self?.finishGroup(event, found: found, lines: lines, cancels: cancels, wasRunning: Set(wasRunning), reset: resetOK)
+            }
+        }
+    }
+
+    fileprivate func finishGroup(_ event: CommandEvent, found: [String: InstalledNow]?, lines: [String], cancels: Int?,
+                                 wasRunning: Set<UUID>, reset: Bool?) {
+        guard var g = group else { return }
+        let members = g.memberIDs.compactMap { id in items.firstIndex { $0.id == id } }
+        let code: Int32? = { if case .finished(let c) = event { return c }; return nil }()
+        let stopped = event == .cancelled
+        let sudo = SudoOutcome.classify(lines)
+        let cancelRose = (groupCancelsAtStart.flatMap { b in cancels.map { $0 > b } }) ?? false
+        var unknown: [Int] = []
+        var failedMembers: [Int] = []
+        for i in members {
+            let p = items[i].package
+            let named = Self.errorLines(lines, naming: p)
+            let advanced = Self.advanced(p, found)
+            if advanced == true {
+                items[i].state = .done
+                if !named.isEmpty {
+                    upgradedAnyway.insert(items[i].id)
+                    note("\(p.name) is now upgraded: brew reported an error for it after the upgrade (the log above says which).")
+                }
+                continue
+            }
+            if case .skipped(let reason) = event {
+                items[i].state = .skipped
+                note(reason)
+                continue
+            }
+            if case .failed(let message) = event {
+                items[i].state = .failed(-1)
+                note("Couldn't run brew for \(p.name): \(message)")
+                failedMembers.append(i)
+                continue
+            }
+            if !named.isEmpty {
+                items[i].state = .failed(max(1, code ?? 1))
+                if let kind = BrewFailure.classify(named) ?? BrewFailure.classify(lines) { failureKindByItem[items[i].id] = kind }
+                failedStepOutput[items[i].id] = named
+                failedMembers.append(i)
+                continue
+            }
+            if stopped {
+                items[i].state = .cancelled
+                if wasRunning.contains(items[i].id) { stoppedWhileRunning.insert(items[i].id) }
+                continue
+            }
+            if sudo == .cancelled || sudo == .wrongPassword || cancelRose {
+                items[i].state = .failed(max(1, code ?? 1))
+                failedMembers.append(i)
+                continue
+            }
+            if code == 0 {
+                // brew succeeded and changed nothing for it (up to date).
+                items[i].state = .done
+                continue
+            }
+            unknown.append(i)
+        }
+        if !failedMembers.isEmpty, SudoDetector.needsSudo(lines) || sudo != nil || cancelRose {
+            sudoCommand = BrewCommands.display(AdminPassword.groupArguments(failedMembers.map { items[$0].package }))
+            sudoOutcome = sudo ?? (cancelRose ? .cancelled : .noPrompt)
+            if sudoOutcome == .cancelled { note("The password dialog was cancelled; sudo didn't run.") }
+        }
+        failureKinds = items.compactMap { failureKindByItem[$0.id] }
+        switch reset {
+        case true?: note("sudo -k: the password's sudo access ended with the group.")
+        case false?: note("sudo -k failed; the password's sudo access ends with brew's exit or after 5 minutes.")
+        case nil: break
+        }
+        if !unknown.isEmpty, let send = sendEvent {
+            note("Couldn't tell what happened to \(unknown.map { items[$0].package.name }.joined(separator: ", ")); running them one at a time.")
+            for i in unknown {
+                items[i].state = .waiting
+                g.fallback.append(items[i].id)
+                let id = items[i].id
+                queue.enqueue(items[i].command, id: id) { event in send(id, event) }
+            }
+        }
+        group = g
+        checkingGroup = false
+        finishIfDone()
     }
 }
 
