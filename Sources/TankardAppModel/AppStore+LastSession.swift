@@ -180,7 +180,7 @@ extension AppStore {
 }
 
 /// 0.9.7 (gate F1): the launch gate's look at Homebrew, one per poll.
-/// `check()` runs it on a detached task, never on the main actor: the
+/// `check()` runs it on a GCD queue, never on the main actor: the
 /// marker's brew (sysctl), then a brew of this user (`processesBusy`, the
 /// process table), and only when neither, Homebrew's lock files
 /// (`lockHeld`, one lsof). None of them takes brew's lock.
@@ -199,9 +199,13 @@ struct HomebrewBusyProbe: Sendable {
         return lockHeld?(client) == true
     }
 
+    /// On a GCD queue, not the Swift concurrency pool: lsof blocks, and a
+    /// blocked pool thread would hold up other tasks.
     func check() async -> Bool {
         let probe = self
-        return await Task.detached(priority: .userInitiated) { probe.checkNow() }.value
+        return await withCheckedContinuation { c in
+            DispatchQueue.global(qos: .userInitiated).async { c.resume(returning: probe.checkNow()) }
+        }
     }
 }
 
