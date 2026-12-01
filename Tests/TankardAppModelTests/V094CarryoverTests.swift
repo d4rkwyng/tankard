@@ -3075,14 +3075,16 @@ struct V094LaunchCheckCacheTests {
     }
 
     /// 0.9.7 (Sol r11 MUST 2, other half): a collision found before anything
-    /// was emptied still says nothing in the checked folder was deleted.
+    /// was emptied (putback's rename, early putback) still says nothing in
+    /// the checked folder was deleted.
     @Test func aCollisionBeforeTheEmptyingStillSaysNothingWasDeleted() async throws {
         let (f, _) = try fixtureWithCache()
         defer { try? FileManager.default.removeItem(at: f.directory) }
-        let hook = try cleanupHook(f, at: "after-scan", """
-            mkdir -p "$c" && echo 'written by the other Tankard' > "$c/other-writer.json"
+        var extra = try helperHook(f, """
+            putback-before-rename) mkdir "$3" && echo other > "$3/other.json" ;;
             """)
-        let ran = try await launchCheck(f, testHooks: true, extra: hook)
+        extra["LAUNCH_CHECK_TEST_LSOF"] = try failingLsof(f).path
+        let ran = try await launchCheck(f, testHooks: true, extra: extra)
         #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
         #expect(ran.stderr.contains("did not put back \(f.cache.path): another folder appeared there during the cleanup"), "\(ran.stderr)")
         #expect(ran.stderr.contains("nothing in it was deleted"), "\(ran.stderr)")
@@ -3095,13 +3097,19 @@ struct V094LaunchCheckCacheTests {
     @Test func aFailedStatOfTheCacheFolderIsNotAKnownMismatch() async throws {
         let (f, original) = try fixtureWithCache()
         defer { try? FileManager.default.removeItem(at: f.directory) }
-        try writeScript("#!/bin/sh\nexit 1\n", to: f.directory.appendingPathComponent("bin/stat"))
+        // Fails only once the stub has been sent the Quit, so the lookups made
+        // before the launch are the real ones and only the cleanup's fails.
+        try writeScript("#!/bin/sh\n[ -e \"$STUB_MARK/signals\" ] || exec /usr/bin/stat \"$@\"\nexit 1\n", to: f.directory.appendingPathComponent("bin/stat"))
         let ran = try await launchCheck(f, testHooks: true)
         #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
         #expect(ran.stderr.contains("did not put back \(f.cache.path): it could not be read or set aside; nothing in it was deleted"), "\(ran.stderr)")
         #expect(!ran.stderr.contains("found another folder"), "\(ran.stderr)")
         #expect(!ran.stderr.contains("not the folder that was copied"), "\(ran.stderr)")
-        #expect(read(f.cache.appendingPathComponent("status.json")) == original)
+        // Nothing was deleted: the folder still holds what the launch wrote,
+        // and the copy from before the check is kept.
+        #expect(read(f.cache.appendingPathComponent("status.json"))?.contains("by the launch") == true)
+        let copy = try #require(keptCopy(ran.stderr))
+        #expect(read(copy.appendingPathComponent("status.json")) == original)
     }
 
     /// 0.9.7 (Sol r11 MUST 3, the readlink half): a cache link whose text
