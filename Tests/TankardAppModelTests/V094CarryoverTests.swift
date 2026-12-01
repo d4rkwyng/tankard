@@ -1248,7 +1248,11 @@ struct V094LaunchCheckCacheTests {
         #expect(read(f.mark.appendingPathComponent("hook")) == "after-exit\nafter-scan\nbefore-delete\nafter-empty\n")
         #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
         #expect(ran.stderr.contains("did not put back \(f.cache.path): another folder"))
-        #expect(ran.stderr.contains("nothing in it was deleted"))
+        // 0.9.7 (Sol r11 MUST 2): the hook makes the folder after the
+        // emptying started, so the message says what was done instead of
+        // "nothing in it was deleted" (which was untrue here).
+        #expect(ran.stderr.contains("the checked folder was emptied and refilled from the copy before the collision was found"))
+        #expect(!ran.stderr.contains("nothing in it was deleted"))
         #expect(try FileManager.default.contentsOfDirectory(atPath: f.cache.path) == ["other-writer.json"])
         #expect(read(f.cache.appendingPathComponent("other-writer.json")) == "written by the other Tankard\n")
         // The checked folder, put back as it was, is next to it.
@@ -2522,8 +2526,11 @@ struct V094LaunchCheckCacheTests {
         }
         // The collision (code 5): where it was, with what a lookup of that
         // very path finds now.
+        // 0.9.7 (Sol r11 SHOULD): the lookup of that very path must have
+        // found something (a device:inode); an absent or failed lookup is
+        // not evidence of the collision.
         for m in text.matches(of: /something appeared at (\/\S+)/) {
-            check(String(m.0), claimedPath(m.1)) { !$0.isEmpty }
+            check(String(m.0), claimedPath(m.1)) { results in results.contains { $0.wholeMatch(of: /\d+:\d+/) != nil } }
         }
         for m in text.matches(of: /another folder appeared at (\/\S+)/) {
             check(String(m.0), claimedPath(m.1), isOther)
@@ -2713,7 +2720,7 @@ struct V094LaunchCheckCacheTests {
         #expect(read(decoy.appendingPathComponent("status.json")) == "decoy\n")
         let decoyID = try folderID(decoy)
         #expect(ran.stderr.contains("what took its place (\(decoyID), not the checked one) is at \(decoy.path), which is \(f.cache.lastPathComponent) in the folder that was "), "\(ran.stderr)")
-        #expect(ran.stderr.contains("it could not be moved off that name (EACCES, Permission denied)"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("found by a lookup made after the rename of that name off it failed: EACCES, Permission denied"), "\(ran.stderr)")
         #expect(ran.stderr.contains("look at each of these before deleting anything"), "\(ran.stderr)")
         let facts = messageFacts(ran.stderr)
         #expect(facts.results(decoy.path).contains(decoyID), "\(ran.stderr)")
@@ -2935,7 +2942,7 @@ struct V094LaunchCheckCacheTests {
             #expect(ran.status == 1, "\(what): \(ran.stdout)\n\(ran.stderr)")
             let decoyID = try folderID(f.cache)
             #expect(read(f.cache.appendingPathComponent("status.json")) == "decoy\n")
-            #expect(ran.stderr.contains("what took its place (\(decoyID), not the checked one) is at \(place): it could not be moved off it (EACCES, Permission denied)"), "\(what): \(ran.stderr)")
+            #expect(ran.stderr.contains("what took its place (\(decoyID), not the checked one) is at \(place) (found by a lookup made after the rename of that name off it failed: EACCES, Permission denied)"), "\(what): \(ran.stderr)")
             #expect(ran.stderr.contains("what is at \(place) (\(decoyID)) is not the checked folder"), "\(what): \(ran.stderr)")
             #expect(ran.stderr.contains("what is at \(f.cache.path) now is not the checked folder (it is \(decoyID))"), "\(what): \(ran.stderr)")
             #expect(ran.stderr.contains("the checked folder is at \(try physical(moved));"), "\(what): \(ran.stderr)")
@@ -3035,6 +3042,127 @@ struct V094LaunchCheckCacheTests {
         #expect(locationClaims(another).problems.contains { $0.contains("another folder appeared there") }, "\(locationClaims(another).problems)")
     }
 
+    /// 0.9.7 (Sol r11 SHOULD): a lookup of the collision's path that found
+    /// nothing, or failed, does not back "something appeared at PATH".
+    @Test func aCollisionClaimNeedsALookupThatFoundSomething() {
+        let line = "did not put back /c: something appeared at /p during the cleanup (…); nothing in it was deleted. Now: nothing is at /c now [facts: the checked folder = 1:2; lstat /c = absent; lstat /p = %@]"
+        for result in ["absent", "unknown (EACCES, Permission denied)"] {
+            let text = line.replacingOccurrences(of: "%@", with: result)
+            #expect(locationClaims(text).problems.contains { $0.contains("something appeared at /p") }, "\(result): \(locationClaims(text).problems)")
+        }
+        #expect(locationClaims(line.replacingOccurrences(of: "%@", with: "3:4")).problems.isEmpty)
+    }
+
+    /// 0.9.7 (Sol r11 MUST 2): restore's rename back found a folder at the
+    /// cache path after the checked folder was emptied and refilled from the
+    /// copy. The message says that was done, not "nothing in it was
+    /// deleted", and still says the collision itself was not touched.
+    @Test func aCollisionAfterTheRefillSaysTheFolderWasEmptiedAndRefilled() async throws {
+        let (f, original) = try fixtureWithCache()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let hook = try cleanupHook(f, at: "before-delete", """
+            mkdir -p "$c" && echo 'written by the other Tankard' > "$c/other-writer.json"
+            """)
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): another folder appeared there during the cleanup"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("the checked folder was emptied and refilled from the copy before the collision was found (the collision itself was not touched)"), "\(ran.stderr)")
+        #expect(!ran.stderr.contains("nothing in it was deleted"), "\(ran.stderr)")
+        #expect(read(f.cache.appendingPathComponent("other-writer.json")) == "written by the other Tankard\n")
+        let name = try #require(try heldFolders(f).first)
+        let held = f.cache.deletingLastPathComponent().appendingPathComponent(name)
+        #expect(read(held.appendingPathComponent("status.json")) == original)
+    }
+
+    /// 0.9.7 (Sol r11 MUST 2, other half): a collision found before anything
+    /// was emptied still says nothing in the checked folder was deleted.
+    @Test func aCollisionBeforeTheEmptyingStillSaysNothingWasDeleted() async throws {
+        let (f, _) = try fixtureWithCache()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let hook = try cleanupHook(f, at: "after-scan", """
+            mkdir -p "$c" && echo 'written by the other Tankard' > "$c/other-writer.json"
+            """)
+        let ran = try await launchCheck(f, testHooks: true, extra: hook)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): another folder appeared there during the cleanup"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("nothing in it was deleted"), "\(ran.stderr)")
+        #expect(!ran.stderr.contains("emptied and refilled"), "\(ran.stderr)")
+    }
+
+    /// 0.9.7 (Sol r11 MUST 3): a `stat` that fails (here the shim in front of
+    /// the real one) is a lookup that told nothing: code 6, "could not be
+    /// read or set aside", never "found another folder".
+    @Test func aFailedStatOfTheCacheFolderIsNotAKnownMismatch() async throws {
+        let (f, original) = try fixtureWithCache()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try writeScript("#!/bin/sh\nexit 1\n", to: f.directory.appendingPathComponent("bin/stat"))
+        let ran = try await launchCheck(f, testHooks: true)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): it could not be read or set aside; nothing in it was deleted"), "\(ran.stderr)")
+        #expect(!ran.stderr.contains("found another folder"), "\(ran.stderr)")
+        #expect(!ran.stderr.contains("not the folder that was copied"), "\(ran.stderr)")
+        #expect(read(f.cache.appendingPathComponent("status.json")) == original)
+    }
+
+    /// 0.9.7 (Sol r11 MUST 3, the readlink half): a cache link whose text
+    /// can't be read at the end (a shim `readlink` that fails) is the same
+    /// failed lookup, not a link that changed.
+    @Test func aFailedReadlinkOfTheCacheLinkIsNotAKnownChange() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let target = f.directory.appendingPathComponent("elsewhere/net.mindtricks.tankard")
+        try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+        try #"{"written":"before the check"}"#.write(to: target.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        try FileManager.default.createDirectory(at: f.cache.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: f.cache, withDestinationURL: target)
+        // Only the call made at the end of the check fails: the first one
+        // (before the launch) is the real one.
+        try writeScript("#!/bin/sh\nn=$(cat \"$STUB_MARK/readlinks\" 2>/dev/null || echo 0)\necho $((n+1)) > \"$STUB_MARK/readlinks\"\n[ \"$n\" = 0 ] && exec /usr/bin/readlink \"$@\"\nexit 1\n", to: f.directory.appendingPathComponent("bin/readlink"))
+        let ran = try await launchCheck(f, testHooks: true)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("did not put back \(f.cache.path): it could not be read or set aside; nothing in it was deleted"), "\(ran.stderr)")
+        #expect(!ran.stderr.contains("could not be read\""), "\(ran.stderr)")
+        #expect(!ran.stderr.contains("what it reads now could not be read"), "\(ran.stderr)")
+        #expect(try FileManager.default.destinationOfSymbolicLink(atPath: f.cache.path) == target.path)
+    }
+
+    /// 0.9.7 (Sol r11 MUST 1): the folder the exclusive rename goes through is
+    /// moved aside right before it, and a folder made under the destination
+    /// name inside it: the rename gets EEXIST through the handle, but no
+    /// lookup of the cache path finds anything there. The message does not
+    /// say something appeared at that path.
+    @Test func aCollisionSeenOnlyThroughTheHandleIsNotSaidToBeAtThePath() async throws {
+        let (f, _) = try fixtureWithCache()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let parent = f.cache.deletingLastPathComponent()
+        let aside = f.directory.appendingPathComponent("parent-aside")
+        let extra = try helperHook(f, """
+            restore-before-rename) mv "\(parent.path)" "\(aside.path)" && mkdir "\(aside.path)/$(basename "$3")" ;;
+            """)
+        let ran = try await launchCheck(f, testHooks: true, extra: extra)
+        try? FileManager.default.removeItem(at: aside)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("the exclusive rename back to the cache folder's name was refused because something was already under that name in the folder it was renamed in"), "\(ran.stderr)")
+        #expect(!ran.stderr.contains("something appeared at"), "\(ran.stderr)")
+        #expect(!ran.stderr.contains("another folder appeared"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("nothing is at \(f.cache.path) now"), "\(ran.stderr)")
+        #expect(ran.stderr.contains("the checked folder was emptied and refilled from the copy before the collision was found"), "\(ran.stderr)")
+        expectOnlyBackedClaims(ran.stderr, atLeast: 0)
+    }
+
+    /// 0.9.7 (Sol r11 SHOULD 2): "partly emptied" comes from the helper's
+    /// explicit status line, not from words in its line: a parent folder
+    /// whose name says "did not finish" does not make a clean stop partial.
+    @Test func thePartialWarningIsNotReadFromWordsInAPath() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let ran = try await launchCheck(f, testHooks: true)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        let script = try String(contentsOf: URL(fileURLWithPath: "Scripts/launch-check.sh"), encoding: .utf8)
+        #expect(!script.contains(#"*"did not finish"*"#), "the partial warning must not search the helper's words")
+        #expect(script.contains("[unfinished]"))
+    }
+
     /// Round 12 (Sol r10, MUST 1): a parent that can't be opened because
     /// it is a link loop (replaced after the folder was set aside) is not
     /// known to be moved or replaced: opening it says ELOOP, as a lookup of
@@ -3119,7 +3247,7 @@ struct V094LaunchCheckCacheTests {
             let heldName = URL(fileURLWithPath: try #require(read(f.mark.appendingPathComponent("held")), "\(what)")
                 .trimmingCharacters(in: .whitespacesAndNewlines)).lastPathComponent
             #expect(ran.stderr.contains("right after the rename of \(heldName) to \(f.cache.lastPathComponent) \(parentName), a lookup of that name found \(freshID), not the checked folder (what the rename moved, and when what is there now came there, is not known)"), "\(what): \(ran.stderr)")
-            #expect(ran.stderr.contains("could not be moved off it (EACCES, Permission denied)"), "\(what): \(ran.stderr)")
+            #expect(ran.stderr.contains("found by a lookup made after the rename of that name off it failed: EACCES, Permission denied"), "\(what): \(ran.stderr)")
             #expect(ran.stderr.contains("right after that rename a lookup found something that is not the checked folder under the cache folder's name, and it could not be moved off that name again"), "\(what): \(ran.stderr)")
             #expect(ran.stderr.contains("what is at \(f.cache.path) now is not the checked folder (it is \(freshID))"), "\(what): \(ran.stderr)")
             #expect(ran.stderr.contains("what is at \(place) (\(freshID)) is not the checked folder"), "\(what): \(ran.stderr)")

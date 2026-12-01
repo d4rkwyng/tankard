@@ -380,6 +380,19 @@ look_at() {
 # otherwise (a lookup that failed, ELOOP included, among them). PUTBACK_WHERE: the helper's line on where each folder is
 # (empty when it stopped before it could tell).
 PUTBACK_REFUSED=0
+# 1 once restore emptied the checked folder (and refilled it from the copy,
+# or removed it, for the folder the check made): a code 5 after that must not
+# say nothing in it was deleted.
+EMPTIED=0
+# 1 when the helper's explicit status line (its first line, "[unfinished]")
+# said the emptying or refilling did not finish; the line is then dropped
+# from PUTBACK_WHERE.
+PUTBACK_UNFINISHED=0
+unfinished_status() {
+    case $PUTBACK_WHERE in
+        "[unfinished]"$'\n'*) PUTBACK_UNFINISHED=1; PUTBACK_WHERE=${PUTBACK_WHERE#*$'\n'} ;;
+    esac
+}
 PUTBACK_WHERE=
 # With 5: the path at which something appeared (the one the exclusive
 # rename went to, or a lookup found taken): the folder itself, where a
@@ -392,6 +405,7 @@ THREE_LINK=0
 put_back_held() {
     local rc=0
     PUTBACK_WHERE=$(helper putback "$HELD" "$1" "$CACHE_ID") || rc=$?
+    unfinished_status
     case $rc in
         0) HELD=; return 4 ;;
         4) COLLIDED=$1; return 5 ;;
@@ -424,7 +438,9 @@ restore_cache() {
     if [ -n "$CACHE_LINK" ]; then
         if [ ! -L "$CACHE_DIR" ]; then THREE_SEEN="it was a link, and a lookup finds that it is not one now"; return 3; fi
         local text
-        text=$(readlink "$CACHE_DIR") || { THREE_SEEN="it was a link, and what it reads now could not be read"; return 3; }
+        # A link whose text can't be read now is a failed lookup (6), not a
+        # known change.
+        text=$(readlink "$CACHE_DIR") || return 6
         if [ "$text" != "$CACHE_LINK" ]; then
             THREE_SEEN="it reads '$text' now, not '$CACHE_LINK'"
             THREE_LINK=1
@@ -437,8 +453,12 @@ restore_cache() {
     # The folder itself (where a link points): that is what is set aside.
     # Not reached (cd: no search permission on it, say) tells nothing.
     place=$(cd "$CACHE_DIR" && pwd -P) || return 6
-    if [ "$(stat -f '%d:%i' "$place" 2>/dev/null)" != "$CACHE_ID" ]; then
-        THREE_SEEN="a lookup of $place found something else, or nothing"
+    # A stat that fails (no search permission on the folder it is in, say)
+    # tells nothing (6); only one that answers with another folder is 3.
+    local place_id
+    place_id=$(stat -f '%d:%i' "$place" 2>/dev/null) || return 6
+    if [ "$place_id" != "$CACHE_ID" ]; then
+        THREE_SEEN="a lookup of $place found another folder ($place_id)"
         return 3
     fi
     [ $BASELINE_OK = 1 ] || return 6
@@ -475,14 +495,17 @@ restore_cache() {
     rc=0
     if [ $CACHE_MADE = 1 ]; then
         PUTBACK_WHERE=$(helper restore "$HELD" "$place" "$CACHE_ID") || rc=$?
+        unfinished_status
         [ $rc = 0 ] || return $rc
         HELD=
+        EMPTIED=1
         something_at "$place" && { COLLIDED=$place; return 5; }
         return 0
     fi
     PUTBACK_WHERE=$(helper restore "$HELD" "$place" "$CACHE_ID" "$WORK/cache") || rc=$?
+    unfinished_status
     [ $rc = 0 ] && { HELD=; return 0; }
-    [ $rc = 4 ] && { COLLIDED=$place; return 5; }
+    [ $rc = 4 ] && { EMPTIED=1; COLLIDED=$place; return 5; }
     return $rc
 }
 
@@ -544,11 +567,23 @@ finish() {
         # link's own name, and it gets its own lookup; without one it is
         # the cache folder's own name (its parent's path resolved).
         if [ $restored = 5 ]; then
+            # Without a link, the collision's path is the cache folder's own
+            # place when the cache folder's parent still resolves to the
+            # path it did (/var and /private/var are one place); if an
+            # ancestor was replaced since, it is named on its own.
+            if [ -z "$CACHE_LINK" ] && [ -n "$COLLIDED" ] && [ "$COLLIDED" != "$CACHE_DIR" ] \
+                && [ "$(cd "$(dirname "$CACHE_DIR")" 2>/dev/null && pwd -P)/$(basename "$CACHE_DIR")" = "$COLLIDED" ]; then
+                COLLIDED=$CACHE_DIR
+            fi
             collided=$CACHE_DIR
             local coll_state=$cache_state where_led=
-            if [ -n "$CACHE_LINK" ] && [ -n "$COLLIDED" ] && [ "$COLLIDED" != "$CACHE_DIR" ]; then
+            if [ -n "$COLLIDED" ] && [ "$COLLIDED" != "$CACHE_DIR" ]; then
                 collided=$COLLIDED
-                where_led=" (where its link led when the cleanup began)"
+                if [ -n "$CACHE_LINK" ]; then
+                    where_led=" (where its link led when the cleanup began)"
+                else
+                    where_led=" (the cache folder's name in its parent's path as resolved when the cleanup began)"
+                fi
                 look_at "$collided"
                 at="$at; $AT_TEXT"
                 facts="$facts; $AT_FACT"
@@ -559,6 +594,11 @@ finish() {
                 collision="another folder appeared there during the cleanup (another Tankard may have made it)"
             elif [ $coll_state = folder ]; then
                 collision="another folder appeared at $collided$where_led during the cleanup (another Tankard may have made it)"
+            elif [ $coll_state = absent ] || [ $coll_state = unknown ]; then
+                # The exclusive rename (made through the folder's handle) was
+                # refused, but a lookup of the path finds nothing there, or
+                # fails: the path is not said to be where it happened.
+                collision="the exclusive rename back to the cache folder's name was refused because something was already under that name in the folder it was renamed in; $AT_TEXT, so this path is not said to be where it was seen"
             else
                 collision="something appeared at $collided$where_led during the cleanup (the exclusive rename back, or a lookup, found it)"
             fi
@@ -590,11 +630,20 @@ finish() {
     # (what the rename moved, and when that came there, is not known).
     local RENAMED_OFF="right after that rename a lookup found something that is not the checked folder under the cache folder's name, and it could not be moved off that name again (what the rename moved, and when what is there now came there, is not known)"
     # The fallback: "partly" only when the helper's line says the emptying
-    # or the refilling did not finish.
+    # or the refilling did not finish, as the helper's own status line says
+# (never read from the words of its line, which can carry any path).
+    # Code 5: what was done to the checked folder before the collision was
+    # found (restore had emptied it, and refilled it from the copy or removed
+    # it) is told apart from what happened to the entry that collided.
+    local deleted_5="nothing in it was deleted"
+    if [ $EMPTIED = 1 ]; then
+        if [ $CACHE_MADE = 1 ]; then deleted_5="the folder made for the check was emptied and removed before the collision was found (the collision itself was not touched)"
+        else deleted_5="the checked folder was emptied and refilled from the copy before the collision was found (the collision itself was not touched)"; fi
+    fi
     local partly=
-    case $PUTBACK_WHERE in *"did not finish"*)
-        if [ $CACHE_MADE = 1 ]; then partly="; it may be partly emptied"; else partly=yes; fi ;;
-    esac
+    if [ $PUTBACK_UNFINISHED = 1 ]; then
+        if [ $CACHE_MADE = 1 ]; then partly="; it may be partly emptied"; else partly=yes; fi
+    fi
     if [ $CACHE_MADE = 1 ]; then
         # No copy to keep: the folder was empty when the check made it.
         [ $restored = 0 ] || rm -rf "$WORK"
@@ -602,7 +651,7 @@ finish() {
             0) ;;
             3) echo "launch-check.sh: did not remove $CACHE_DIR: there was none before the check, and what the cleanup found there was not the folder the check made (${THREE_SEEN:-a check of it failed}); nothing in it was deleted: $at" >&2 ;;
             4) echo "launch-check.sh: did not remove $CACHE_DIR: $other_msg; nothing in it was deleted: $at" >&2 ;;
-            5) echo "launch-check.sh: did not remove $CACHE_DIR: $collision; nothing in it was deleted.$held_note Now: $at" >&2 ;;
+            5) echo "launch-check.sh: did not remove $CACHE_DIR: $collision; $deleted_5.$held_note Now: $at" >&2 ;;
             6) echo "launch-check.sh: did not remove $CACHE_DIR, made for the check: it could not be read or set aside; nothing in it was deleted: $at" >&2 ;;
             7) if [ $PUTBACK_REFUSED = 1 ]; then echo "launch-check.sh: did not remove $CACHE_DIR: $other_msg, and once set aside as $HELD it was moved or replaced (or the folder it is in was): putting it back found something else, or nothing, where it should have been (the helper's line says which, and when); nothing in it was deleted: $where; $at" >&2; else
                echo "launch-check.sh: did not remove the folder made for the check: once set aside as $HELD it was moved or replaced (or the folder it is in was), so nothing at that name was removed: $where; $at" >&2; fi ;;
@@ -617,7 +666,7 @@ finish() {
             3) if [ $THREE_LINK = 1 ]; then echo "launch-check.sh: did not put back $CACHE_DIR: its link changed during the check ($THREE_SEEN), so it was left as it is; nothing in it was deleted: $at. $copy_note" >&2; else
                echo "launch-check.sh: did not put back $CACHE_DIR: what the cleanup found there was not the folder that was copied (${THREE_SEEN:-a check of it failed}); nothing in it was deleted: $at. $copy_note" >&2; fi ;;
             4) echo "launch-check.sh: did not put back $CACHE_DIR: $other_msg; nothing in it was deleted: $at. $copy_note" >&2 ;;
-            5) echo "launch-check.sh: did not put back $CACHE_DIR: $collision; nothing in it was deleted.$held_note Now: $at. $copy_note" >&2 ;;
+            5) echo "launch-check.sh: did not put back $CACHE_DIR: $collision; $deleted_5.$held_note Now: $at. $copy_note" >&2 ;;
             6) echo "launch-check.sh: did not put back $CACHE_DIR: it could not be read or set aside; nothing in it was deleted: $at. $copy_note" >&2 ;;
             7) if [ $PUTBACK_REFUSED = 1 ]; then echo "launch-check.sh: did not put back $CACHE_DIR: $other_msg, and once set aside as $HELD the checked folder was moved or replaced (or the folder it is in was): putting it back found something else, or nothing, where it should have been (the helper's line says which, and when); nothing in it was deleted: $where; $at. $copy_note" >&2; else
                echo "launch-check.sh: did not put back $CACHE_DIR: once set aside as $HELD the checked folder was moved or replaced (or the folder it is in was): a lookup found something else, or nothing, where it should have been (the helper's line says which, when, and what was done to the checked folder by then); nothing else was written into: $where; $at. $copy_note" >&2; fi ;;

@@ -382,7 +382,9 @@ sub where_line {
     push @facts, map { fact($_) } @more;
     my $unsure = $c->{unsure} || !defined $at || grep { defined $_->{unknown} } @looks, @more;
     push @line, 'look at each of these before deleting anything' if $unsure;
-    return join('; ', @line) . ' [facts: ' . join('; ', @facts) . ']';
+    # An explicit status line first, so the caller never reads an outcome
+    # out of the words of the line (a path can contain any words).
+    return ($c->{partial} ? "[unfinished]\n" : '') . join('; ', @line) . ' [facts: ' . join('; ', @facts) . ']';
 }
 
 # look ID PATH (launch-check.sh's own lookups): one line, three fields
@@ -934,15 +936,15 @@ sub place_back {
         my $who = $now->{id} eq $moved->{id} ? $decoy : "something else ($now->{id}, not the checked folder)";
         my $path = $path_of_name->($dir_name, $now->{id});
         if (defined $path && $path eq $dir) {
-            $say->($found, "$who is at $dir: it could not be moved off it ($e)");
+            $say->($found, "$who is at $dir (found by a lookup made after the rename of that name off it failed: $e)");
         } elsif (defined $path) {
             $unsure = 1;
-            $say->($found, "$who is at $path, which is $dir_name $there (a lookup of $dir does not find it): it could not be moved off that name ($e)");
+            $say->($found, "$who is at $path, which is $dir_name $there (a lookup of $dir does not find it; found by a lookup made after the rename of that name off it failed: $e)");
         } else {
             $unsure = 1;
-            $say->($found, "$who is under the name $dir_name $there and could not be moved off that name ($e); no lookup by path finds it, so where that is now could not be told");
+            $say->($found, "$who is under the name $dir_name $there (found by a lookup made after the rename of that name off it failed: $e); no lookup by path finds it, so where that is now could not be told");
         }
-        return $fail->(8, "after $held_name was renamed to $dir_name $there, a lookup of that name found $moved->{id}, not the checked folder, and it could not be renamed off that name ($e)");
+        return $fail->(8, "after $held_name was renamed to $dir_name $there, a lookup of that name found $moved->{id}, not the checked folder, and the rename of that name off it failed ($e)");
     }
     $unsure = 1;
     $say->($found, "renaming it off that name failed ($e), and a lookup of that name then found " . result($now));
@@ -973,6 +975,7 @@ sub restore {
     # What has been done to the checked folder so far, for the line on
     # where things are (every stop but 4).
     my $done = 'nothing in the checked folder was emptied';
+    my $partial = 0;
     my ($p, $parent_id, $h, $code, $why, @got) = open_checked($held, $dir, $id);
     ($p, $parent_id, $h) = @got if defined $code;
     # Stops (nothing was renamed to DIR by this call so far): says what
@@ -980,7 +983,7 @@ sub restore {
     my $stop = sub {
         my ($c, $w) = @_;
         print where_line({ h => $h, id => $id, held => $held, dir => $dir, p => $p, parent_id => $parent_id,
-                           done => "$done; nothing was moved to $dir" }) . "\n";
+                           done => "$done; nothing was moved to $dir", partial => $partial }) . "\n";
         return $fail->($c, $w);
     };
     return $stop->($code, $why) if defined $code;
@@ -989,6 +992,7 @@ sub restore {
     return $stop->(7, "the folder entered through the checked folder's handle is not the folder $id") unless @here && devino(@here[0, 1]) eq $id;
     unless (empty_here()) {
         $done = 'emptying the checked folder was started and did not finish (it may be partly emptied)';
+        $partial = 1;
         return $stop->(1, "could not empty the checked folder ($id)");
     }
     $done = 'the checked folder was emptied';
@@ -996,6 +1000,7 @@ sub restore {
     if (defined $copy) {
         unless (system('/usr/bin/ditto', "$copy/", './') == 0) {
             $done = "the checked folder was emptied, and refilling it from the copy in $copy did not finish (it may be partly refilled)";
+            $partial = 1;
             return $stop->(1, "could not copy $copy back into the checked folder ($id)");
         }
         $done = "the checked folder was emptied and refilled from the copy in $copy";
@@ -1075,7 +1080,7 @@ sub recreate {
     # Made again only when a lookup of DIR itself finds the folder made.
     my $at = look($dir);
     return 0 if is_id($at, $id);
-    my $what = "the folder made ($id) was renamed to $dir_name $there, but a lookup of $dir does not find it (" . fact($at) . ')';
+    my $what = "the rename of $tmp to $dir_name $there succeeded (a lookup of $tmp just before it found the folder made, $id), but a lookup of $dir does not find that folder (" . fact($at) . ')';
     my $under = look($dir_name);
     return $fail->(1, "$what; under that name there: " . result($under) . '; nothing more was moved') unless defined $under->{id} && !is_id($under, $id);
     return $fail->(1, "$what; a lookup of that name there found $under->{id}, and what was under it was renamed to $tmp") if rename_excl($dir_name, $tmp);
