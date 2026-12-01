@@ -62,6 +62,14 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
     /// sees it and exits non-zero, as its own Cancel does). true: marked.
     /// nil: no dialog can be cancelled, so Stop Now holds there too.
     public var cancelPasswordDialog: (@Sendable (pid_t) -> Bool)?
+    /// 0.9.7 (gate S3/B5): whether that request won, i.e. the helper's own
+    /// cancel mark for brew `pid`'s step is there (the helper writes it,
+    /// before it exits, only when its one decision was the cancel). nil
+    /// (tests of the round-2 shape): the request counts as the cancel.
+    public var passwordDialogCancelled: (@Sendable (pid_t) -> Bool)?
+    /// 0.9.7 (gate S3/B5): the helper ended without a cancel (the user's OK
+    /// came first): the request is withdrawn and the stop holds.
+    public var withdrawPasswordStop: (@Sendable (pid_t) -> Void)?
     /// 0.9.7 (round 3), tests only: called under the run's lock after the
     /// cancel check and right before posix_spawn (forces the interleaving).
     var beforeSpawn: (@Sendable () -> Void)?
@@ -71,8 +79,12 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
                 onSpawn: (@Sendable (pid_t, [String: String]) -> (@Sendable () -> Void)?)? = nil,
                 processTable: ProcessTable = SystemProcessTable(),
                 pollInterval: Double = 0.25, softLimit: Double = 600,
-                cancelPasswordDialog: (@Sendable (pid_t) -> Bool)? = nil) {
+                cancelPasswordDialog: (@Sendable (pid_t) -> Bool)? = nil,
+                passwordDialogCancelled: (@Sendable (pid_t) -> Bool)? = nil,
+                withdrawPasswordStop: (@Sendable (pid_t) -> Void)? = nil) {
         self.cancelPasswordDialog = cancelPasswordDialog
+        self.passwordDialogCancelled = passwordDialogCancelled
+        self.withdrawPasswordStop = withdrawPasswordStop
         self.killGrace = killGrace
         self.interruptGrace = interruptGrace ?? killGrace
         self.sendSignal = sendSignal
@@ -102,6 +114,11 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
         var start: ProcessStart?
         /// 0.9.7 (round 2): the password dialog was cancelled.
         var passwordCancelled = false
+        /// 0.9.7 (gate S3/B5): the helper Stop Now asked to cancel, until
+        /// its answer (the mark, or the helper gone without one).
+        var passwordAsked: ProcInfo?
+        /// Helpers whose user's OK came first: never asked again.
+        var passwordDeclined: [ProcInfo] = []
     }
 
     /// The settings one stop works with.
@@ -117,6 +134,9 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
         /// The step's SUDO_ASKPASS: Tankard's own helper, exactly.
         var helperPath: String?
         var cancelPassword: (@Sendable (pid_t) -> Bool)?
+        /// Gate S3/B5: the request's answer (nil: the request is the cancel).
+        var passwordCancelled: (@Sendable (pid_t) -> Bool)? = nil
+        var withdrawPassword: (@Sendable (pid_t) -> Void)? = nil
         let stillRunningReported = OSAllocatedUnfairLock(initialState: false)
 
         func report(_ p: StopProgress) { context?.report(p) }
@@ -133,7 +153,8 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
         let settings = StopSettings(policy: context?.policy ?? StopPolicy.of(executable: executable, arguments: arguments),
                                     context: context, interruptGrace: interruptGrace, killGrace: killGrace,
                                     poll: pollInterval, softLimit: softLimit, table: processTable, send: sendSignal,
-                                    helperPath: environment["SUDO_ASKPASS"], cancelPassword: cancelPasswordDialog)
+                                    helperPath: environment["SUDO_ASKPASS"], cancelPassword: cancelPasswordDialog,
+                                    passwordCancelled: passwordDialogCancelled, withdrawPassword: withdrawPasswordStop)
         let onSpawn = onSpawn
         let beforeSpawn = beforeSpawn
         let afterExit = OSAllocatedUnfairLock<(@Sendable () -> Void)?>(initialState: nil)
@@ -290,22 +311,46 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
         while true {
             let tree = settings.table.tree(below: pid)
             let formulaBuild = settings.context?.formulaBuild() ?? false
-            enum Step { case done, held(HoldReason), acted(StopSafePoint), waiting }
+            enum Step { case done, held(HoldReason), acted(StopSafePoint), waiting, declined }
             let step: Step = state.withLockUnchecked { s in
                 guard !s.exited else { return .done }
                 for p in tree { s.seen[p.pid] = p }
                 if s.signalled || s.passwordCancelled { return .waiting }
+                // Gate S3/B5: Stop Now's request is out. The helper decides
+                // (AskpassDecision, first wins): its cancel mark means the
+                // dialog was cancelled; the helper gone without one (`tree`
+                // was read before the mark, and the helper writes the mark
+                // before it exits) means the user's OK came first: the
+                // request is withdrawn and the stop holds as usual.
+                if let asked = s.passwordAsked {
+                    if settings.passwordCancelled?(pid) == true {
+                        s.passwordAsked = nil
+                        s.passwordCancelled = true
+                        return .acted(.passwordDialog)
+                    }
+                    if StopSafety.passwordHelper(tree, helperPath: settings.helperPath) == asked { return .waiting }
+                    settings.withdrawPassword?(pid)
+                    s.passwordAsked = nil
+                    s.passwordDeclined.append(asked)
+                    return .declined
+                }
                 switch StopSafety.decide(tree: tree, phase: s.phase.phase, helperPath: settings.helperPath,
                                          formulaBuild: formulaBuild) {
                 case .cancelPassword(let helper):
+                    // A dialog the user already answered with OK: hold.
+                    if s.passwordDeclined.contains(helper) { return .held(.installing) }
                     // The helper is still the same process, still below a
                     // sudo of this brew, and nothing root has started.
                     let now = settings.table.tree(below: pid)
                     guard let cancel = settings.cancelPassword,
                           StopSafety.passwordHelper(now, helperPath: settings.helperPath) == helper,
                           StopSafety.rootWorkers(now).isEmpty, cancel(pid) else { return .held(.unknownPhase) }
-                    s.passwordCancelled = true
-                    return .acted(.passwordDialog)
+                    guard settings.passwordCancelled != nil else {
+                        s.passwordCancelled = true
+                        return .acted(.passwordDialog)
+                    }
+                    s.passwordAsked = helper
+                    return .waiting
                 case .interruptBuild:
                     let now = settings.table.tree(below: pid)
                     guard StopSafety.decide(tree: now, phase: s.phase.phase, helperPath: settings.helperPath,
@@ -331,6 +376,10 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
                 }
             case .waiting:
                 break
+            case .declined:
+                // The next hold is reported again (the sheet goes back to
+                // "Finishing … before stopping").
+                reportedHold = nil
             }
             if Date().timeIntervalSince(started) >= settings.softLimit,
                settings.stillRunningReported.withLock({ r in defer { r = true }; return !r }) {

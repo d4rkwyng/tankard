@@ -47,6 +47,7 @@
 "%@ installed" = "%@をインストールしました";
 "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade." = "%@ は利用可能ですが、このパッケージはピン留めされているため、brew upgradeと「すべてアップグレード」ではスキップされます。アップグレードするにはピン留めを解除してください。";
 "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed." = "%@ は現在変更中のため、安全に中断できません。停止すると、まずこれが完了し、その後は何も開始されません。そのあと Tankard がインストール状態を確認します。";
+"%@ is being changed now and can't be interrupted safely. The password group is one Homebrew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Tankard then checks each app." = "%@ は現在変更中のため、安全に中断できません。パスワードグループは 1 つの Homebrew コマンドなので、グループのほかのアプリへ進むことがあります。表示されるパスワードダイアログは Tankard が閉じます。そのあと Tankard が各アプリを確認します。";
 "%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts." = "%@ はソースからビルド中です。今停止するとビルドが中断され、Homebrew が未完了のビルドを削除し、その後は何も開始されません。";
 "%@ is installed" = "%@ はインストール済みです";
 "%@ is now %@: it was already being changed, so Tankard let it finish." = "%@ は %@ になりました：すでに変更中だったため、Tankard は完了させました。";
@@ -785,7 +786,6 @@
 "Notes from %lld %@ packages" = "%lld個の%@パッケージのメモ";
 "Notes from brew" = "brewからのメモ";
 "Nothing changed since then" = "それ以降の変更はありません";
-"Nothing has been changed for %@ yet. Stopping now cancels the password request, and nothing after it starts." = "%@ はまだ何も変更されていません。今停止するとパスワードの要求が取り消され、その後は何も開始されません。";
 "Nothing here" = "ここには何もありません";
 "Nothing here can be restored automatically" = "ここにある項目は自動で復元できません";
 "Nothing installed comes from it. brew deletes its local copy and stops trusting it; if you add it again later, Tankard asks again." = "インストール済みのものでこのtapから来たものはありません。brewはローカルのコピーを削除し、このtapの信頼も解除します。後でもう一度追加すると、Tankardは再び確認します。";
@@ -1104,7 +1104,7 @@
 "Stop Trusting" = "信頼を解除";
 "Stop Trusting…" = "信頼を解除…";
 "Stop also unregisters it from launching at login." = "停止すると、ログイン時の起動の登録も解除されます。";
-"Stop at the next safe point: a download stops at once, a package being installed finishes first, and nothing after it starts" = "次の安全な時点で停止します：ダウンロードはすぐに停止し、インストール中のパッケージはまず完了し、その後は何も開始されません";
+"Stop at the next safe point: a download stops at once, an open password dialog closes, and a package being installed finishes first" = "次の安全な時点で停止します：ダウンロードはすぐに停止し、開いているパスワードダイアログは閉じられ、インストール中のパッケージはまず完了します";
 "Stop came too late: %@ was updated to %@. Tankard kept a copy of the old version at %@." = "停止が遅すぎました: %1$@ は %2$@ に更新されました。Tankard は古いバージョンのコピーを %3$@ に残しました。";
 "Stop now?" = "今すぐ停止しますか?";
 "Stop the security check. The last result is kept." = "セキュリティチェックを停止します。前回の結果は残ります。";
@@ -1115,6 +1115,8 @@
 "Stopped before anything changed. %@ isn't installed." = "何も変更される前に停止しました。%@ はインストールされていません。";
 "Stopped: auto-update was turned off during the run" = "停止: 実行中に自動アップデートがオフにされました";
 "Stopping %@…" = "%@ を停止中…";
+"Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and nothing after it starts. Tankard then checks what is installed." = "今停止するとパスワードダイアログが閉じられ、Homebrew は独自のロールバックで %@ を中止し、その後は何も開始されません。そのあと Tankard がインストール状態を確認します。";
+"Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and the group's other apps don't get the password. Tankard then checks each app." = "今停止するとパスワードダイアログが閉じられ、Homebrew は独自のロールバックで %@ を中止し、グループのほかのアプリにはパスワードが渡されません。そのあと Tankard が各アプリを確認します。";
 "Stops by itself after 60 seconds." = "60秒後に自動的に停止します。";
 "Sunday" = "日曜日";
 "Swaps source build for bottle" = "ソースビルドをbottleに置き換えます";
@@ -1195,6 +1197,7 @@
 "The app at %@ isn't %@ %@, so Tankard kept the copy of the old version at %@." = "%1$@ のアプリは %2$@ %3$@ ではないため、Tankard は古いバージョンのコピーを %4$@ に残しました。";
 "The app has no version brew can compare." = "このアプリには brew が比較できるバージョンがありません。";
 "The app's ID (its bundle identifier) is one the cask names." = "アプリのID(バンドル識別子)が cask に記載されたものと同じです。";
+"The apps in the password group run as one brew upgrade; the rest run one at a time." = "パスワードグループのアプリは 1 つの brew upgrade として実行され、残りは 1 つずつ実行されます。";
 "The build from source failed" = "ソースからのビルドに失敗しました";
 "The cask always downloads the newest version, so brew compares after downloading; if they differ, it leaves the app alone." = "この cask は常に最新バージョンをダウンロードするため、brew はダウンロード後に比較します。違いがあればアプリには手を付けません。";
 "The cask installs to %@; brew adopts only an app at that exact place." = "この cask は %@ にインストールします。brew はその場所にあるアプリだけを引き継ぎます。";
@@ -1225,6 +1228,8 @@
 "The other apps are checked: if a download doesn't match, brew stops for that app and leaves it as it was." = "その他のアプリは確認されます。ダウンロードが一致しない場合、brew はそのアプリの処理を中止し、元のままにします。";
 "The password dialog was cancelled, so brew didn't run the step that needed it." = "パスワードダイアログがキャンセルされたため、brewはそれを必要とするステップを実行しませんでした。";
 "The password dialog was cancelled, so this step didn't run. To run it yourself, use Terminal:" = "パスワードダイアログがキャンセルされたため、このステップは実行されませんでした。自分で実行するには、ターミナルを使用してください:";
+"The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready." = "画面がロックされたため、パスワードの要求はキャンセルされました。何も変更されていません。準備ができたらもう一度実行してください。";
+"The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "画面がロックされたため、パスワードの要求はキャンセルされました。何も変更されていません。「再試行」を使ってください。";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "パッケージのダウンロードに対してサーバが 404（見つかりません）を返しました。同じアドレスで再試行しても同じく失敗します。brew update で新しいアドレスが得られることがあります。";
 "The upgrade finished" = "アップグレードが完了しました";
 "The upgrade finished with problems" = "アップグレードは問題ありで完了しました";
@@ -1457,6 +1462,7 @@
 "brew tap-info printed something Tankard couldn't read." = "brew tap-infoがTankardで読み取れない内容を出力しました。";
 "brew tap-info printed something Tankard couldn't read:\n%@" = "brew tap-infoがTankardで読み取れない内容を出力しました:\n%@";
 "brew trust: \"Trust non-official tap formulae, casks or commands so Homebrew may load them.\" They are its author's Ruby code. Trust only taps whose author you trust." = "brew trust: 「Trust non-official tap formulae, casks or commands so Homebrew may load them.」これらは作者のRubyコードです。作者を信頼できるtapだけを信頼してください。";
+"brew uninstall --cask removes what this cask installed" = "brew uninstall --cask はこの cask がインストールしたものを削除します";
 "brew update didn't run" = "brew updateは実行されませんでした";
 "brew update failed (exit %d)" = "brew updateに失敗しました（終了コード%d）";
 "brew update needs administrator rights" = "brew updateには管理者権限が必要です";
@@ -1529,6 +1535,7 @@
 "not installed" = "未インストール";
 "not loaded" = "未読み込み";
 "not on Tankard's list of cask options" = "Tankard の cask オプション一覧にありません";
+"not run" = "未実行";
 "pin changed" = "ピン留めを変更しました";
 "pinned" = "ピン留め済み";
 "reinstalled" = "再インストール済み";
@@ -1569,4 +1576,3 @@
 "· %@ on disk (brew info --sizes: kegs and Caskroom folders, apps through their links)" = "· ディスク上 %@（brew info --sizes: kegとCaskroomフォルダ、アプリはリンク経由）";
 "· fetched %@" = "· 取得 %@";
 "· measuring…" = "· 計測中…";
-"The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "画面がロックされたため、パスワードの要求はキャンセルされました。何も変更されていません。「再試行」を使ってください。";

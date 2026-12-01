@@ -18,11 +18,14 @@ import os
 //      `StopPolicy.safePoints`), only:
 //      a. the password dialog: Tankard's own askpass helper (the exact
 //         SUDO_ASKPASS path) runs under sudo, below brew, with no root
-//         worker and no package line seen yet. Stop Now CANCELS THE DIALOG
-//         (the step's askpass ticket is marked cancelled, the helper sees
-//         it and exits non-zero, as its own Cancel does): sudo fails, and
-//         brew handles an ordinary error in its `rescue => e` with its
-//         normal rollback. No signal anywhere on that path.
+//         worker. Gate S3/B5 (HK-47, option b): also after brew has started
+//         a package (on a pkg cask upgrade the first sudo is the uninstall
+//         step, after "==> Upgrading"). Stop Now asks the helper to CANCEL
+//         THE DIALOG (AskpassTicket.requestStop); the helper takes it
+//         through its one decision (first wins, as a screen lock): sudo
+//         fails, and brew handles an ordinary error in its `rescue => e`
+//         with its normal rollback. If the user's OK came first, the stop
+//         holds as anywhere else. No signal anywhere on that path.
 //      b. a formula's build from source (`interruptSourceBuilds`, on): the
 //         step is a formula the plan builds from source AND a build tool
 //         (compiler, make, cmake, ninja, cargo, ...) runs below brew now.
@@ -47,7 +50,8 @@ import os
 /// line that starts a package (`==> Upgrading`, `==> Pouring`: stdout) can
 /// arrive long after brew got there, while `==> Fetching downloads for:`
 /// (stderr) arrives at once. Round 2: the phase is never a reason to
-/// signal; it only ends the password safe point (`installing`).
+/// signal. (Gate S3/B5: it no longer ends the password safe point either;
+/// `installing` only makes Stop Now hold when no dialog is up.)
 public enum BrewPhase: Sendable, Equatable {
     /// Nothing that tells the phase yet.
     case idle
@@ -212,9 +216,11 @@ public enum StopSafety {
     public static func decide(tree: [ProcInfo], phase: BrewPhase, helperPath: String?, formulaBuild: Bool,
                               buildsMayStop: Bool = interruptSourceBuilds) -> StopDecision {
         if !rootWorkers(tree).isEmpty { return .hold(.rootWorker) }
+        // Gate S3/B5: our dialog is up: brew waits on sudo, so nothing of
+        // the package moves until the dialog ends, whatever the phase.
+        if let helper = passwordHelper(tree, helperPath: helperPath) { return .cancelPassword(helper: helper) }
         if formulaBuild, buildsMayStop, building(tree) { return .interruptBuild }
         if phase == .installing { return .hold(.installing) }
-        if let helper = passwordHelper(tree, helperPath: helperPath) { return .cancelPassword(helper: helper) }
         return .hold(.unknownPhase)
     }
 }

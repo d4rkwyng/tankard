@@ -75,6 +75,22 @@ public struct HistoryEntry: Codable, Equatable, Identifiable, Sendable {
     /// or dependent); the value is that step's package
     /// (UpgradeSession.doneByEarlierStep).
     public var upgradedEarlierBy: String?
+    /// 0.9.7 (gate): a password group's members (one brew for several
+    /// casks), each with its own outcome from the read after the group.
+    /// nil for every other command.
+    public var members: [Member]?
+
+    /// 0.9.7 (gate): one member of a password group and what became of it.
+    public struct Member: Codable, Equatable, Sendable {
+        public var name: String
+        /// succeeded (upgraded), failed, cancelled (stopped while brew had
+        /// it), notStarted (Stop came before brew got to it).
+        public var outcome: Outcome
+        public init(name: String, outcome: Outcome) {
+            self.name = name
+            self.outcome = outcome
+        }
+    }
 
     public init(id: UUID = UUID(), startedAt: Date, duration: TimeInterval, command: String, arguments: [String],
                 outcome: Outcome, exitCode: Int32? = nil, origin: Origin = .user, failure: String? = nil,
@@ -94,7 +110,7 @@ public struct HistoryEntry: Codable, Equatable, Identifiable, Sendable {
     enum CodingKeys: String, CodingKey {
         case id, startedAt, duration, command, arguments, outcome, exitCode, origin, failure, outputTail
         case quietReason, quietCount, quietSince, builtFromSource, upgradedDespiteExit, exitOverAnotherPackage
-        case upgradedEarlierBy
+        case upgradedEarlierBy, members
     }
 
     /// 0.8.5 (M2): the fields this entry can't do without must be there;
@@ -119,6 +135,7 @@ public struct HistoryEntry: Codable, Equatable, Identifiable, Sendable {
         upgradedDespiteExit = try? c.decodeIfPresent(Bool.self, forKey: .upgradedDespiteExit)
         exitOverAnotherPackage = try? c.decodeIfPresent(Bool.self, forKey: .exitOverAnotherPackage)
         upgradedEarlierBy = try? c.decodeIfPresent(String.self, forKey: .upgradedEarlierBy)
+        members = try? c.decodeIfPresent([Member].self, forKey: .members)
     }
 
     public var category: HistoryCategory { HistoryCategory(arguments: arguments) }
@@ -178,6 +195,24 @@ public struct HistoryEntry: Codable, Equatable, Identifiable, Sendable {
         case .notStarted: return String(localized: "didn't start")
         case .unknown: return String(localized: "result unknown")
         }
+    }
+
+    /// 0.9.7 (gate): "s0-c1: upgraded, s0-c5: failed, s0-c6: not run" for
+    /// a password group; nil otherwise.
+    public var membersText: String? {
+        guard let members, !members.isEmpty else { return nil }
+        return members.map { m in
+            let result: String
+            switch m.outcome {
+            case .succeeded: result = String(localized: "upgraded")
+            case .failed: result = String(localized: "failed")
+            case .cancelled: result = String(localized: "stopped")
+            case .notStarted: result = String(localized: "not run")
+            case .noChange: result = String(localized: "no change (already up to date)")
+            case .unknown: result = String(localized: "result unknown")
+            }
+            return "\(m.name): \(result)"
+        }.joined(separator: ", ")
     }
 
     /// "0.4 s", "12 s", "3 min 5 s".
@@ -404,6 +439,11 @@ public final class HistoryRecorder: @unchecked Sendable {
         var command: QueuedCommand
         var started: Date
         var output = Data()
+        /// 0.9.7 (gate): brew's own end after a safe-point stop (exit code,
+        /// whether a signal was sent), and whether the stop acted (the
+        /// password dialog cancelled, a build interrupted).
+        var stopEnded: (code: Int32, signalled: Bool)?
+        var stopActed = false
     }
 
     /// Output kept per command for the failure tail (the end only).
@@ -447,8 +487,16 @@ public final class HistoryRecorder: @unchecked Sendable {
                     map[id] = r
                 }
                 return nil
-            case .stopProgress:
+            case .stopProgress(let p):
                 // 0.9.7: the session's log says what Stop Now is doing.
+                // Gate: the outcome comes from how brew really ended.
+                guard var r = map[id] else { return nil }
+                switch p {
+                case .ended(let code, let signalled): r.stopEnded = (code, signalled)
+                case .interrupted: r.stopActed = true
+                default: return nil
+                }
+                map[id] = r
                 return nil
             case .skipped:
                 // Never ran: not history (the session's log says why).
@@ -457,6 +505,12 @@ public final class HistoryRecorder: @unchecked Sendable {
             case .cancelled:
                 // A command cancelled before it started never ran: not history.
                 guard let r = map.removeValue(forKey: id) else { return nil }
+                // 0.9.7 (gate): Stop Now held and brew ran to its own end
+                // (nothing sent, nothing cancelled): that end is the
+                // outcome, not "stopped" (a group that ran to completion).
+                if let e = r.stopEnded, !e.signalled, !r.stopActed {
+                    return (r, e.code == 0 ? .succeeded : .failed, e.code)
+                }
                 return (r, .cancelled, nil)
             case .failed(let message):
                 var r = map.removeValue(forKey: id) ?? Running(command: command, started: now)
@@ -499,6 +553,7 @@ public extension AppStore {
             history.markUpgradedAnyway(e.id, overAnotherPackage: other)
         }
         if let by = pendingUpgradedEarlier.removeValue(forKey: e.id) { history.markUpgradedEarlier(e.id, by: by) }
+        if let members = pendingGroupMembers.removeValue(forKey: e.id) { history.markMembers(e.id, members) }
     }
 
     /// Runs a failed entry's brew arguments again through the queue (a
@@ -544,6 +599,16 @@ public extension HistoryLog {
         e.upgradedDespiteExit = true
         e.exitOverAnotherPackage = overAnotherPackage
         e.failure = nil
+        replace(removing: [id], with: e)
+        return true
+    }
+
+    /// 0.9.7 (gate): a password group's members and their outcomes (the
+    /// read after the group). false: no such entry (yet).
+    @discardableResult
+    func markMembers(_ id: UUID, _ members: [HistoryEntry.Member]) -> Bool {
+        guard var e = entries.first(where: { $0.id == id }) else { return false }
+        e.members = members
         replace(removing: [id], with: e)
         return true
     }

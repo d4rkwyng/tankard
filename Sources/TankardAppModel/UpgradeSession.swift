@@ -623,6 +623,18 @@ public final class UpgradeSession: Identifiable {
         isFinished && sudoOutcome == .cancelled && failedItems.count == 1 && !items.contains { $0.state == .done }
     }
 
+    /// The finished sheet's subtitle when only the password was cancelled.
+    /// 0.9.7 (gate nit): "use Retry" only where the sheet offers Retry.
+    var lockOrCancelSubtitle: String {
+        if cancelledByScreenLock { return SudoOutcome.screenLockedMessage(retry: Self.retriesInSheet(action)) }
+        return String(localized: "The password dialog was cancelled, so brew didn't run the step that needed it.")
+    }
+
+    /// 0.9.7 (gate, S1 "(0:3x)"): the status line changes with the clock
+    /// alone (a download's speed, a held stop's elapsed time), so the sheet
+    /// redraws it every second.
+    public var statusTicks: Bool { download != nil || finishingBeforeStop }
+
     /// "Upgrading 5 packages" / "Installing xz"
     public var title: String {
         let verb = action.verb
@@ -660,10 +672,14 @@ public final class UpgradeSession: Identifiable {
     /// "4 bottles from Intelbrew · 1 build from source (rust)"
     public var subtitle: String {
         if action == .uninstall {
+            // 0.9.7 (gate nit): a cancelled password: say that, not the plan.
+            if passwordCancelledOnly { return lockOrCancelSubtitle }
             // 0.8: more than one item is the package and its no-longer-needed dependencies.
             if packages.count > 1 { return String(localized: "With the dependencies nothing else needs") }
             // 0.8.4: one step per installed version.
             if total > 1 { return String(localized: "Every installed version, one brew uninstall each") }
+            // 0.9.7 (gate nit): a cask has no dependencies to keep.
+            if items.first?.package.kind == .cask { return String(localized: "brew uninstall --cask removes what this cask installed") }
             return String(localized: "Its dependencies stay installed (brew autoremove removes unused ones)")
         }
         if action == .cleanup {
@@ -692,10 +708,7 @@ public final class UpgradeSession: Identifiable {
         if isFinished && !failedItems.isEmpty {
             packages = items.filter { $0.state == .done && !unchanged.contains($0.id) }.map(\.package)
             if packages.isEmpty {
-                if passwordCancelledOnly {
-                    if cancelledByScreenLock { return SudoOutcome.screenLockedMessage }
-                    return String(localized: "The password dialog was cancelled, so brew didn't run the step that needed it.")
-                }
+                if passwordCancelledOnly { return lockOrCancelSubtitle }
                 return failureKinds.last?.title ?? String(localized: "The log below shows what brew printed")
             }
         }
@@ -1437,6 +1450,11 @@ public struct PasswordGroup: Sendable, Equatable {
     /// `sudo -k` still to run once the fallback steps have ended.
     public var resetPending = false
     public var resetDone = false
+    /// Gate S3/B5: Stop Now cancelled the group's password dialog.
+    public var stopCancelledPassword = false
+    /// Members brew reached ("==> Upgrading <token>", or the first at the
+    /// start): only these may have been changed.
+    public var reached: Set<UUID> = []
 }
 
 extension UpgradeSession {
@@ -1464,6 +1482,39 @@ extension UpgradeSession {
         }
     }
 
+    /// 0.9.7 (gate): each member's outcome for the group's History entry
+    /// (its queue id), once the run is finished; nil without a group whose
+    /// brew ran.
+    public var groupHistoryMembers: (UUID, [HistoryEntry.Member])? {
+        guard isFinished, let g = group, g.brewRan else { return nil }
+        let members = g.memberIDs.compactMap { id in items.first { $0.id == id } }.map { item -> HistoryEntry.Member in
+            let outcome: HistoryEntry.Outcome
+            switch item.state {
+            case .done: outcome = .succeeded
+            case .failed: outcome = .failed
+            case .cancelled: outcome = stoppedWhileRunning.contains(item.id) ? .cancelled : .notStarted
+            case .skipped, .waiting: outcome = .notStarted
+            case .running: outcome = .unknown
+            }
+            return HistoryEntry.Member(name: item.package.name, outcome: outcome)
+        }
+        return (g.id, members)
+    }
+
+    /// Gate S3/B5: every `Error:` line naming `p` is a sudo that got no
+    /// password: brew prints sudo's own words right after it ("…exited with
+    /// 1. Here's the output:", "sudo: no password was provided", "sudo: a
+    /// password is required"; gate s3.txt). An installer that failed has
+    /// its own output there instead. No error naming `p`: true.
+    nonisolated static func onlyRefusedSudo(_ lines: [String], naming p: Package) -> Bool {
+        for (i, line) in lines.enumerated() where !errorLines([line], naming: p).isEmpty {
+            let after = lines[(i + 1)..<min(lines.count, i + 4)].map { $0.lowercased() }
+            guard after.contains(where: { $0.contains("sudo: no password was provided") || $0.contains("sudo: a password is required") })
+            else { return false }
+        }
+        return true
+    }
+
     /// The read says `p` is now newer than it was.
     nonisolated static func advanced(_ p: Package, _ found: [String: InstalledNow]?) -> Bool? {
         guard let found else { return nil }
@@ -1480,7 +1531,11 @@ extension UpgradeSession {
             g.state = .running
             group = g
             for i in members { itemStartedAt[items[i].id] = now() }
-            if let first = members.first { items[first].state = .running }
+            if let first = members.first {
+                items[first].state = .running
+                g.reached.insert(items[first].id)
+                group = g
+            }
             lastActivityAt = now()
             groupCancelsAtStart = cancels
             commandLines = []
@@ -1502,6 +1557,10 @@ extension UpgradeSession {
                 for k in members where items[k].state == .running { items[k].state = .done }
                 items[j].state = .running
                 itemStartedAt[items[j].id] = now()
+                if var g = group {
+                    g.reached.insert(items[j].id)
+                    group = g
+                }
             }
         case .stopProgress(let progress):
             // Round 2b: the group's brew ran only once it was spawned.
@@ -1509,8 +1568,11 @@ extension UpgradeSession {
                 g.brewRan = true
                 group = g
             }
+            // Gate S3/B5: Stop Now closed the group's dialog: the rest of
+            // the group gets no password (the helper's mark refuses it).
+            if case .interrupted(.passwordDialog) = progress { g.stopCancelledPassword = true; group = g }
             if let i = members.first(where: { items[$0].state == .running }) ?? members.first {
-                applyStopProgress(progress, item: i)
+                applyStopProgress(progress, item: i, inGroup: true)
             }
         case .lockWait(let holder):
             lockWait = holder
@@ -1593,6 +1655,16 @@ extension UpgradeSession {
                 failedMembers.append(i)
                 continue
             }
+            // Gate S3/B5: Stop Now closed the group's dialog. A member that
+            // didn't advance and whose only errors are the refused sudo was
+            // stopped, not failed: the one brew reached it (re-read like any
+            // stopped step) or never got to it ("not run"). A member with an
+            // error of its own (an installer failure) stays failed.
+            if stopped, g.stopCancelledPassword, Self.onlyRefusedSudo(lines, naming: p) {
+                items[i].state = .cancelled
+                if g.reached.contains(items[i].id) { stoppedWhileRunning.insert(items[i].id) }
+                continue
+            }
             if !named.isEmpty {
                 items[i].state = .failed(max(1, code ?? 1))
                 if let kind = BrewFailure.classify(named) ?? BrewFailure.classify(lines) { failureKindByItem[items[i].id] = kind }
@@ -1669,7 +1741,7 @@ extension UpgradeSession {
 
 extension UpgradeSession {
     /// The runner's report on a running step's stop (StopSafety.swift).
-    fileprivate func applyStopProgress(_ progress: StopProgress, item i: Int) {
+    fileprivate func applyStopProgress(_ progress: StopProgress, item i: Int, inGroup: Bool = false) {
         let name = items[i].package.name
         switch progress {
         case .holding(let reason):
@@ -1681,12 +1753,17 @@ extension UpgradeSession {
             case .installing: why = "brew is changing it on disk"
             case .unknownPhase: why = "brew may already be changing it"
             }
-            note("Stop Now: \(why), so Tankard lets \(name) finish and starts nothing after it. Nothing was sent to brew.")
+            // Gate (Stop wording): a group's one brew goes on by itself.
+            note(inGroup
+                 ? "Stop Now: \(why), so Tankard lets \(name) finish. The password group is one brew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Nothing was sent to brew."
+                 : "Stop Now: \(why), so Tankard lets \(name) finish and starts nothing after it. Nothing was sent to brew.")
         case .interrupted(let point):
             finishingBeforeStop = false
             switch point {
             case .passwordDialog:
-                note("Stop Now: Tankard cancelled the password dialog, so sudo fails and brew handles it as an ordinary error, with its own rollback. No signal was sent; Tankard checks the result afterwards.")
+                note(inGroup
+                     ? "Stop Now: Tankard cancelled the password dialog, so sudo fails and brew handles it as an ordinary error, with its own rollback; the group's other apps get no password. No signal was sent; Tankard checks each app afterwards."
+                     : "Stop Now: Tankard cancelled the password dialog, so sudo fails and brew handles it as an ordinary error, with its own rollback. No signal was sent; Tankard checks the result afterwards.")
             case .sourceBuild:
                 note("Stop Now: \(name) was building from source, so Tankard interrupted the build (SIGINT); brew removes the unfinished build.")
             }

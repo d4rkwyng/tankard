@@ -39,7 +39,7 @@ extension UpgradeSession {
     }
 
     /// Whether this action can be retried from the sheet.
-    nonisolated static func retriesInSheet(_ action: SessionAction) -> Bool {
+    public nonisolated static func retriesInSheet(_ action: SessionAction) -> Bool {
         switch action {
         case .upgrade, .install, .replaceBottle: return true
         default: return false

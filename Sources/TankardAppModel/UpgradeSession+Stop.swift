@@ -43,7 +43,8 @@ extension UpgradeSession {
     public enum StopKind: Sendable, Equatable {
         /// Hold: the package in progress finishes first.
         case hold
-        /// The password dialog is up and no package was started: cancel it.
+        /// The password dialog is up: cancel it (gate S3/B5: also after brew
+        /// started a package; brew waits on sudo until the dialog ends).
         case cancelPassword
         /// A formula's build from source: interrupted (StopSafety.interruptSourceBuilds).
         case interruptBuild
@@ -60,22 +61,38 @@ extension UpgradeSession {
 
     nonisolated static func stopKind(phase: BrewPhase, awaitingPassword: Bool, compilingFormula: Bool,
                                      buildsMayStop: Bool = StopSafety.interruptSourceBuilds) -> StopKind {
+        // Gate S3/B5: the dialog first, whatever the phase (the runner's
+        // rule, StopSafety.decide).
+        if awaitingPassword { return .cancelPassword }
         if compilingFormula { return buildsMayStop ? .interruptBuild : .waitForBuild }
-        if awaitingPassword && phase != .installing { return .cancelPassword }
         return .hold
     }
+
+    /// 0.9.7 (gate, Stop wording): the running step is the password group:
+    /// one brew for several apps, which goes on to the next member by itself.
+    public var stoppingAGroup: Bool { group?.state == .running }
 
     /// The confirmation's text, for the running package. Neither version
     /// says Homebrew undoes the step (it doesn't for a cask or a pkg).
     public var stopNowWarning: String {
         let name = current?.package.name ?? items.first?.package.name ?? ""
-        return Self.stopNowWarning(name: name, kind: stopKind)
+        return Self.stopNowWarning(name: name, kind: stopKind, inGroup: stoppingAGroup)
     }
 
-    nonisolated static func stopNowWarning(name: String, kind: StopKind) -> String {
+    nonisolated static func stopNowWarning(name: String, kind: StopKind, inGroup: Bool = false) -> String {
+        // Gate (Stop wording): a password group is one brew that goes on to
+        // its next member by itself; "nothing after it starts" isn't so.
+        if inGroup {
+            switch kind {
+            case .cancelPassword:
+                return String(localized: "Stopping now closes the password dialog, so Homebrew stops \(name) with its own rollback, and the group's other apps don't get the password. Tankard then checks each app.")
+            case .hold, .interruptBuild, .waitForBuild:
+                return String(localized: "\(name) is being changed now and can't be interrupted safely. The password group is one Homebrew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Tankard then checks each app.")
+            }
+        }
         switch kind {
         case .cancelPassword:
-            return String(localized: "Nothing has been changed for \(name) yet. Stopping now cancels the password request, and nothing after it starts.")
+            return String(localized: "Stopping now closes the password dialog, so Homebrew stops \(name) with its own rollback, and nothing after it starts. Tankard then checks what is installed.")
         case .interruptBuild:
             return String(localized: "\(name) is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts.")
         case .waitForBuild:

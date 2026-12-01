@@ -47,6 +47,7 @@
 "%@ installed" = "%@ 설치됨";
 "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade." = "%@ 업그레이드가 가능하지만 이 패키지는 고정되어 있어 brew upgrade와 모두 업그레이드에서 건너뜁니다. 업그레이드하려면 고정을 해제하세요.";
 "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed." = "%@이(가) 지금 변경 중이라 안전하게 중단할 수 없습니다. 중지하면 먼저 완료된 후 이후에는 아무것도 시작되지 않습니다. 그런 다음 Tankard가 설치 상태를 확인합니다.";
+"%@ is being changed now and can't be interrupted safely. The password group is one Homebrew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Tankard then checks each app." = "%@이(가) 지금 변경 중이라 안전하게 중단할 수 없습니다. 암호 그룹은 하나의 Homebrew 명령이므로 그룹의 다른 앱으로 계속 진행할 수 있으며, 표시되는 암호 대화상자는 Tankard가 닫습니다. 그런 다음 Tankard가 각 앱을 확인합니다.";
 "%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts." = "%@을(를) 소스에서 빌드하는 중입니다. 지금 중지하면 빌드가 중단되고, Homebrew가 완료되지 않은 빌드를 제거하며, 이후에는 아무것도 시작되지 않습니다.";
 "%@ is installed" = "%@ 설치됨";
 "%@ is now %@: it was already being changed, so Tankard let it finish." = "%@이(가) 이제 %@입니다. 이미 변경 중이었으므로 Tankard가 완료되도록 두었습니다.";
@@ -785,7 +786,6 @@
 "Notes from %lld %@ packages" = "%lld개 %@ 패키지의 참고 사항";
 "Notes from brew" = "brew의 참고 사항";
 "Nothing changed since then" = "그 이후 변경된 것 없음";
-"Nothing has been changed for %@ yet. Stopping now cancels the password request, and nothing after it starts." = "%@에는 아직 아무것도 변경되지 않았습니다. 지금 중지하면 암호 요청이 취소되고, 이후에는 아무것도 시작되지 않습니다.";
 "Nothing here" = "여기엔 아무것도 없음";
 "Nothing here can be restored automatically" = "여기 있는 항목은 자동으로 복원할 수 없습니다";
 "Nothing installed comes from it. brew deletes its local copy and stops trusting it; if you add it again later, Tankard asks again." = "설치된 항목 중 이 tap에서 온 것은 없습니다. brew가 로컬 사본을 삭제하고 이 tap을 더 이상 신뢰하지 않습니다. 나중에 다시 추가하면 Tankard가 다시 묻습니다.";
@@ -1104,7 +1104,7 @@
 "Stop Trusting" = "신뢰 중단";
 "Stop Trusting…" = "신뢰 중단…";
 "Stop also unregisters it from launching at login." = "중지하면 로그인 시 실행되도록 한 등록도 해제합니다.";
-"Stop at the next safe point: a download stops at once, a package being installed finishes first, and nothing after it starts" = "다음 안전한 지점에서 중지: 다운로드는 즉시 중지되고, 설치 중인 패키지는 먼저 완료되며, 이후에는 아무것도 시작되지 않습니다";
+"Stop at the next safe point: a download stops at once, an open password dialog closes, and a package being installed finishes first" = "다음 안전한 지점에서 중지: 다운로드는 즉시 중지되고, 열려 있는 암호 대화상자는 닫히며, 설치 중인 패키지는 먼저 완료됩니다";
 "Stop came too late: %@ was updated to %@. Tankard kept a copy of the old version at %@." = "중지가 너무 늦었습니다. %1$@이(가) %2$@(으)로 업데이트되었습니다. Tankard가 이전 버전의 사본을 %3$@에 보관했습니다.";
 "Stop now?" = "지금 중지하시겠습니까?";
 "Stop the security check. The last result is kept." = "보안 검사를 중지합니다. 마지막 결과는 유지됩니다.";
@@ -1115,6 +1115,8 @@
 "Stopped before anything changed. %@ isn't installed." = "변경되기 전에 중지했습니다. %@은(는) 설치되어 있지 않습니다.";
 "Stopped: auto-update was turned off during the run" = "중지됨: 실행 중에 자동 업데이트가 꺼졌습니다";
 "Stopping %@…" = "%@ 중지 중…";
+"Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and nothing after it starts. Tankard then checks what is installed." = "지금 중지하면 암호 대화상자가 닫히므로 Homebrew가 자체 롤백으로 %@ 작업을 중단하고, 이후에는 아무것도 시작되지 않습니다. 그런 다음 Tankard가 설치 상태를 확인합니다.";
+"Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and the group's other apps don't get the password. Tankard then checks each app." = "지금 중지하면 암호 대화상자가 닫히므로 Homebrew가 자체 롤백으로 %@ 작업을 중단하고, 그룹의 다른 앱은 암호를 받지 않습니다. 그런 다음 Tankard가 각 앱을 확인합니다.";
 "Stops by itself after 60 seconds." = "60초 후 자동으로 중지됩니다.";
 "Sunday" = "일요일";
 "Swaps source build for bottle" = "소스 빌드를 bottle로 바꿉니다";
@@ -1195,6 +1197,7 @@
 "The app at %@ isn't %@ %@, so Tankard kept the copy of the old version at %@." = "%1$@의 앱이 %2$@ %3$@이(가) 아니므로 Tankard가 이전 버전의 사본을 %4$@에 보관했습니다.";
 "The app has no version brew can compare." = "이 앱에는 brew가 비교할 수 있는 버전이 없습니다.";
 "The app's ID (its bundle identifier) is one the cask names." = "앱의 ID(번들 식별자)가 cask에 적힌 ID와 같습니다.";
+"The apps in the password group run as one brew upgrade; the rest run one at a time." = "암호 그룹의 앱은 하나의 brew upgrade로 실행되고, 나머지는 하나씩 실행됩니다.";
 "The build from source failed" = "소스에서 빌드하지 못했습니다";
 "The cask always downloads the newest version, so brew compares after downloading; if they differ, it leaves the app alone." = "이 cask는 항상 최신 버전을 다운로드하므로 brew는 다운로드 후 비교합니다. 다르면 앱을 건드리지 않습니다.";
 "The cask installs to %@; brew adopts only an app at that exact place." = "이 cask는 %@에 설치합니다. brew는 정확히 그 위치에 있는 앱만 가져옵니다.";
@@ -1225,6 +1228,8 @@
 "The other apps are checked: if a download doesn't match, brew stops for that app and leaves it as it was." = "나머지 앱은 확인됩니다. 다운로드가 일치하지 않으면 brew는 해당 앱을 중단하고 그대로 둡니다.";
 "The password dialog was cancelled, so brew didn't run the step that needed it." = "암호 대화상자가 취소되어 brew가 암호가 필요한 단계를 실행하지 않았습니다.";
 "The password dialog was cancelled, so this step didn't run. To run it yourself, use Terminal:" = "암호 대화상자가 취소되어 이 단계가 실행되지 않았습니다. 직접 실행하려면 터미널을 사용하세요:";
+"The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready." = "화면이 잠겨서 암호 요청이 취소되었습니다. 변경된 내용은 없습니다. 준비되면 다시 실행하세요.";
+"The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "화면이 잠겨서 암호 요청이 취소되었습니다. 변경된 내용은 없습니다. ‘다시 시도’를 사용하세요.";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "패키지 다운로드에 대해 서버가 404(찾을 수 없음)로 응답했습니다. 같은 주소로 다시 시도해도 똑같이 실패합니다. brew update로 새 주소를 받을 수 있습니다.";
 "The upgrade finished" = "업그레이드가 끝났습니다";
 "The upgrade finished with problems" = "업그레이드가 문제와 함께 끝났습니다";
@@ -1457,6 +1462,7 @@
 "brew tap-info printed something Tankard couldn't read." = "brew tap-info가 Tankard가 읽을 수 없는 내용을 출력했습니다.";
 "brew tap-info printed something Tankard couldn't read:\n%@" = "brew tap-info가 Tankard가 읽을 수 없는 내용을 출력했습니다:\n%@";
 "brew trust: \"Trust non-official tap formulae, casks or commands so Homebrew may load them.\" They are its author's Ruby code. Trust only taps whose author you trust." = "brew trust: \"Trust non-official tap formulae, casks or commands so Homebrew may load them.\" 이는 작성자의 Ruby 코드입니다. 작성자를 신뢰하는 tap만 신뢰하세요.";
+"brew uninstall --cask removes what this cask installed" = "brew uninstall --cask는 이 cask가 설치한 항목을 제거합니다";
 "brew update didn't run" = "brew update가 실행되지 않음";
 "brew update failed (exit %d)" = "brew update 실패 (종료 코드 %d)";
 "brew update needs administrator rights" = "brew update에 관리자 권한이 필요함";
@@ -1529,6 +1535,7 @@
 "not installed" = "설치되지 않음";
 "not loaded" = "로드되지 않음";
 "not on Tankard's list of cask options" = "Tankard의 cask 옵션 목록에 없음";
+"not run" = "실행 안 됨";
 "pin changed" = "고정 변경됨";
 "pinned" = "고정됨";
 "reinstalled" = "재설치됨";
@@ -1569,4 +1576,3 @@
 "· %@ on disk (brew info --sizes: kegs and Caskroom folders, apps through their links)" = "· 디스크 %@ (brew info --sizes: keg와 Caskroom 폴더, 앱은 링크를 통해)";
 "· fetched %@" = "· %@에 가져옴";
 "· measuring…" = "· 측정 중…";
-"The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "화면이 잠겨서 암호 요청이 취소되었습니다. 변경된 내용은 없습니다. ‘다시 시도’를 사용하세요.";

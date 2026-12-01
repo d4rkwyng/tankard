@@ -27,7 +27,8 @@ struct UpgradeSheet: View {
                 // it is redrawn every second then; otherwise as before.
                 // The timeline only triggers the redraw: the time read is
                 // the session's clock, once per render (SessionStatusText).
-                if session.download != nil {
+                // 0.9.7 (gate): and while a stop holds, for its "(0:35)".
+                if session.statusTicks {
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         SessionStatusText(session: session, behindBrewUpdate: store.sessionWaitsForBrewUpdate, tick: context.date)
                     }
@@ -151,7 +152,8 @@ struct UpgradeSheet: View {
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: "lock.fill").foregroundStyle(.orange)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text((session.sudoOutcome ?? .noPrompt).message(lockCancelled: session.cancelledByScreenLock))
+                        Text((session.sudoOutcome ?? .noPrompt).message(lockCancelled: session.cancelledByScreenLock,
+                                                                        retry: UpgradeSession.retriesInSheet(session.action)))
                             .font(.system(size: 12))
                             .fixedSize(horizontal: false, vertical: true)
                         CommandBox(command: sudo)
@@ -276,9 +278,10 @@ struct UpgradeSheet: View {
                     Button("Stop Now", role: .destructive) {
                         session.requestStopNow()
                     }
-                    // 0.9.7: a download or the password request stops at
-                    // once; a package being installed finishes first.
-                    .help("Stop at the next safe point: a download stops at once, a package being installed finishes first, and nothing after it starts")
+                    // 0.9.7: a download stops at once, the password dialog
+                    // closes (gate S3/B5: also mid-package); a package being
+                    // installed finishes first.
+                    .help("Stop at the next safe point: a download stops at once, an open password dialog closes, and a package being installed finishes first")
                     .disabled(!session.canStopNow)
                     if inPanel {
                         // 0.8.5: Esc and the close button hide the panel

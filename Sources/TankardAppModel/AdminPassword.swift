@@ -279,13 +279,18 @@ public enum SudoOutcome: Equatable, Sendable {
 
     /// 0.9.7: the sheet's sentence when the dialog was cancelled because
     /// the screen locked (`lockCancelled`), else `message`.
-    public func message(lockCancelled: Bool) -> String {
-        if lockCancelled, self == .cancelled { return Self.screenLockedMessage }
+    /// 0.9.7 (gate nit): `retry` false where the sheet has no Retry (an
+    /// uninstall): it doesn't say "use Retry".
+    public func message(lockCancelled: Bool, retry: Bool = true) -> String {
+        if lockCancelled, self == .cancelled { return Self.screenLockedMessage(retry: retry) }
         return message
     }
 
-    public static var screenLockedMessage: String {
-        String(localized: "The password request was cancelled because the screen locked. Nothing was changed; use Retry.")
+    public static var screenLockedMessage: String { screenLockedMessage(retry: true) }
+
+    public static func screenLockedMessage(retry: Bool) -> String {
+        retry ? String(localized: "The password request was cancelled because the screen locked. Nothing was changed; use Retry.")
+            : String(localized: "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready.")
     }
 
     /// The sheet's sentence above the Terminal command.

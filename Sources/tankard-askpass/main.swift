@@ -154,6 +154,15 @@ guard decision == .allow, getppid() == ppid else {
 if let matchedTicket, let ticketDir, AskpassTicket.isCancelled(matchedTicket, in: ticketDir) {
     fail("the password dialog was already cancelled for this step.")
 }
+// 0.9.7 (gate S3/B5): Stop Now in Tankard is waiting for this step's
+// dialog: the decision is Stop Now's before any dialog shows, and it ends
+// the way every cancel does (the mark, with its reason).
+if let matchedTicket, let ticketDir, AskpassTicket.stopRequested(matchedTicket, in: ticketDir) {
+    endDecision.decideCancel(.stopNow)
+    AskpassTicket.markCancelled(matchedTicket, in: ticketDir, reason: endDecision.cancelReason)
+    askpassLog.info("cancelled by Tankard (Stop Now) before the dialog showed")
+    fail("Stop Now in Tankard cancelled the password dialog for this step.")
+}
 
 let request = Askpass.request(arguments: CommandLine.arguments, environment: env, parentAge: parentAge(ppid))
 
@@ -394,14 +403,17 @@ for delay in [0.05, 0.6, 1.5] {
     RunLoop.main.add(front, forMode: .modalPanel)
 }
 
-// 0.9.7 (round 2): Stop Now in Tankard cancels this dialog by marking the
-// step's ticket cancelled (AskpassTicket.cancelDialog); the dialog then
-// ends as if Cancel had been clicked. No signal is involved.
+// 0.9.7 (round 2; gate S3/B5): Stop Now in Tankard asks this dialog to
+// cancel (AskpassTicket.requestStop). The request goes through the one
+// decision, like a screen lock: if it is first, the dialog ends as Cancel
+// does (the mark below, reason stopNow); if the user's OK was first, the
+// password is sent and the request withdrawn. No signal is involved.
 if snapshotPath == nil, let matchedTicket, let ticketDir {
     let watch = Timer(timeInterval: 0.25, repeats: true) { _ in
-        guard AskpassTicket.isCancelled(matchedTicket, in: ticketDir) else { return }
+        guard AskpassTicket.stopRequested(matchedTicket, in: ticketDir)
+            || AskpassTicket.isCancelled(matchedTicket, in: ticketDir) else { return }
         MainActor.assumeIsolated {
-            guard endDecision.decideCancel() else { return }
+            guard endDecision.decideCancel(.stopNow) else { return }
             askpassLog.info("cancelled by Tankard (Stop Now)")
             NSApplication.shared.abortModal()
         }
@@ -451,6 +463,11 @@ panel.orderOut(nil)
 // cancel is never turned into a send.
 if snapshotPath == nil, !endDecision.sendsPassword, let matchedTicket, let ticketDir {
     AskpassTicket.markCancelled(matchedTicket, in: ticketDir, reason: endDecision.cancelReason)
+}
+// Gate S3/B5: OK was first, so a Stop Now request lost: withdrawn, no mark,
+// and Tankard's stop holds as usual (the app sees no mark once this exits).
+if snapshotPath == nil, endDecision.sendsPassword, let matchedTicket, let ticketDir {
+    AskpassTicket.withdrawStop(matchedTicket, in: ticketDir)
 }
 guard snapshotPath == nil, endDecision.sendsPassword else { exit(1) }
 let ok = sendPassword(field.stringValue)
