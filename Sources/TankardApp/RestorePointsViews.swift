@@ -301,6 +301,7 @@ struct RestoreConfirmView: View {
 /// Settings → Upgrades.
 struct KeepPreviousVersionToggle: View {
     var settings: RollbackSettings
+    var showNote = true
 
     var body: some View {
         ExplainedRow(help: SettingsHelp.keepPreviousVersion) {
@@ -308,6 +309,8 @@ struct KeepPreviousVersionToggle: View {
                 get: { settings.keepPreviousVersion },
                 set: { if settings.keepPreviousVersion != $0 { settings.keepPreviousVersion = $0 } }))
         }
-        SettingsNote(String(localized: "Uses disk space. Clean Up leaves these old versions alone while this is on."))
+        if showNote {
+            SettingsNote(String(localized: "Uses disk space. Clean Up leaves these old versions alone while this is on."))
+        }
     }
 }

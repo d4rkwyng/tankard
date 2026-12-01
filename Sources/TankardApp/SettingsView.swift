@@ -203,7 +203,7 @@ struct GeneralSettings: View {
 /// snapshot hook prints it (TANKARD_SETTINGS_CHECK=1, Scripts/settings-check.sh).
 @MainActor
 enum SettingsFit {
-    static let width: CGFloat = 460
+    static var width: CGFloat { SettingsLayout.active.width }
     static var widths: [String: CGFloat] = [:]
     /// 0.8.9: each tab's height too (French Upgrades was 629 pt).
     static var heights: [String: CGFloat] = [:]
@@ -233,4 +233,18 @@ extension View {
                 .onChange(of: g.size) { _, s in SettingsFit.widths[tab] = s.width; SettingsFit.heights[tab] = s.height }
         })
     }
+}
+
+/// MOCK ONLY (feat/settings-compact-mock): TANKARD_SETTINGS_LAYOUT=a|b picks a
+/// layout variant of Settings → Upgrades; unset is today's layout.
+enum SettingsLayout {
+    case current, twoColumn, compact
+    static let active: SettingsLayout = {
+        switch ProcessInfo.processInfo.environment["TANKARD_SETTINGS_LAYOUT"]?.lowercased() {
+        case "a": return .twoColumn
+        case "b": return .compact
+        default: return .current
+        }
+    }()
+    var width: CGFloat { self == .twoColumn ? 760 : 460 }
 }

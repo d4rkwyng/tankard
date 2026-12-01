@@ -128,7 +128,7 @@ struct ContentView: View {
             case "settings-autoupdate":
                 // 0.5: Settings → Upgrades with its Automatic updates section.
                 return AnyView(UpgradeSettings(settings: store.insights.settings, autoUpdater: store.autoUpdate, appSettings: store.settings)
-                    .frame(width: 460)
+                    .frame(width: SettingsFit.width)
                     .themed(theme)
                     .background(theme.window ?? Color(nsColor: .windowBackgroundColor)))
             case "autoupdate-log":

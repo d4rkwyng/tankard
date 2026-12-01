@@ -478,54 +478,49 @@ struct UpgradeSettings: View {
     private let showLog = State(initialValue: false)
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SettingsSectionHeader("When upgrading")
-            ExplainedRow(help: SettingsHelp.includeSelfUpdatingApps) {
-                Toggle("Include self-updating apps", isOn: $settings.includeSelfUpdatingApps)
-            }
-            ExplainedRow(help: SettingsHelp.dontQuitApps) {
-                Toggle("Don't quit running apps during upgrades", isOn: $settings.dontQuitAppsDuringUpgrade)
-            }
-            if let rollbackSettings {
-                KeepPreviousVersionToggle(settings: rollbackSettings)
-            }
-
-            if let autoUpdater {
-                SettingsSectionDivider()
-                SettingsSectionHeader("Automatic updates")
-                AutoUpdateSettingsSection(updater: autoUpdater, notifier: notifier, appSettings: appSettings) {
-                    showLog.wrappedValue = true
-                }
-            }
-
-            SettingsSectionDivider()
-            SettingsSectionHeader("Vulnerability scan")
-            ExplainedRow(help: SettingsHelp.scanOnRefresh) {
-                Toggle("Scan for vulnerabilities when refreshing", isOn: $settings.scanVulnerabilitiesOnRefresh)
-            }
-            SettingsNote(InsightSettings.scanPrivacyNote)
-            if let store {
-                HStack(spacing: 8) {
-                    if store.insights.scanState != .running {
-                        Button("Scan Now") { store.scanVulnerabilitiesNow() }
-                            .controlSize(.small)
-                            .disabled(store.report == nil)
-                            .help(String(localized: "Checks for known security problems once now.") + " " + InsightSettings.scanPrivacyNote)
+        let layout = SettingsLayout.active
+        Group {
+            if layout == .twoColumn {
+                HStack(alignment: .top, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        whenUpgrading(captions: true)
+                        SettingsSectionDivider()
+                        vulnerability(layout)
                     }
-                    ScanProgressView(store: store)
-                    if store.insights.scanState != .running, store.insights.shownScanOutcome == nil,
-                       let scan = store.insights.vulnerabilityScan {
-                        // 0.9.3: localized (was English "Vulnerabilities: " in every language).
-                        Text("Vulnerabilities: \(VulnerabilityText.scanLine(scan))")
-                            .font(.system(size: 11)).foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .help(scan.partialReason ?? "")
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                    Divider()
+                    VStack(alignment: .leading, spacing: 8) {
+                        if let autoUpdater {
+                            SettingsSectionHeader("Automatic updates")
+                            AutoUpdateSettingsSection(updater: autoUpdater, notifier: notifier, appSettings: appSettings) {
+                                showLog.wrappedValue = true
+                            }
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
                 }
-                .padding(.leading, SettingsNote.indent)
-            }
-            ExplainedRow(help: SettingsHelp.notifyNewVulnerabilities) {
-                Toggle("Show new vulnerabilities in the menu bar", isOn: $settings.notifyNewVulnerabilities)
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    whenUpgrading(captions: layout == .current)
+                    if let autoUpdater {
+                        SettingsSectionDivider()
+                        if layout == .compact {
+                            HStack {
+                                SettingsSectionHeader("Automatic updates")
+                                Spacer()
+                                Button("Show Auto-update Log…") { showLog.wrappedValue = true }
+                                    .controlSize(.small)
+                            }
+                        } else {
+                            SettingsSectionHeader("Automatic updates")
+                        }
+                        AutoUpdateSettingsSection(updater: autoUpdater, notifier: notifier, appSettings: appSettings) {
+                            showLog.wrappedValue = true
+                        }
+                    }
+                    SettingsSectionDivider()
+                    vulnerability(layout)
+                }
             }
         }
         .padding(20)
@@ -534,6 +529,78 @@ struct UpgradeSettings: View {
         .sheet(isPresented: showLog.projectedValue) {
             if let autoUpdater {
                 AutoUpdateLogView(log: autoUpdater.log, done: { showLog.wrappedValue = false }, store: store)
+            }
+        }
+    }
+
+    @ViewBuilder private func whenUpgrading(captions: Bool) -> some View {
+        SettingsSectionHeader("When upgrading")
+        ExplainedRow(help: SettingsHelp.includeSelfUpdatingApps) {
+            Toggle("Include self-updating apps", isOn: $settings.includeSelfUpdatingApps)
+        }
+        ExplainedRow(help: SettingsHelp.dontQuitApps) {
+            Toggle("Don't quit running apps during upgrades", isOn: $settings.dontQuitAppsDuringUpgrade)
+        }
+        if let rollbackSettings {
+            KeepPreviousVersionToggle(settings: rollbackSettings, showNote: captions)
+        }
+    }
+
+    @ViewBuilder private func vulnerability(_ layout: SettingsLayout) -> some View {
+        SettingsSectionHeader("Vulnerability scan")
+        let toggle = ExplainedRow(help: SettingsHelp.scanOnRefresh) {
+            Toggle("Scan for vulnerabilities when refreshing", isOn: $settings.scanVulnerabilitiesOnRefresh)
+        }
+        if layout == .compact {
+            // One row: checkbox, Scan Now, status; two lines when one is too narrow.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { toggle; Spacer(minLength: 8); scanControls }
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 8) { toggle; Spacer(minLength: 8); scanButton }
+                    scanStatus.padding(.leading, SettingsNote.indent)
+                }
+            }
+        } else {
+            toggle
+            SettingsNote(InsightSettings.scanPrivacyNote)
+            if store != nil { scanControls.padding(.leading, SettingsNote.indent) }
+        }
+        ExplainedRow(help: SettingsHelp.notifyNewVulnerabilities) {
+            Toggle("Show new vulnerabilities in the menu bar", isOn: $settings.notifyNewVulnerabilities)
+        }
+        .padding(.leading, layout == .compact ? SettingsNote.indent : 0)
+    }
+
+    @ViewBuilder private var scanButton: some View {
+        if let store, store.insights.scanState != .running {
+            Button("Scan Now") { store.scanVulnerabilitiesNow() }
+                .controlSize(.small)
+                .disabled(store.report == nil)
+                .help(String(localized: "Checks for known security problems once now.") + " " + InsightSettings.scanPrivacyNote)
+        }
+    }
+
+    @ViewBuilder private var scanStatus: some View {
+        if let store {
+            HStack(spacing: 8) {
+                ScanProgressView(store: store)
+                if store.insights.scanState != .running, store.insights.shownScanOutcome == nil,
+                   let scan = store.insights.vulnerabilityScan {
+                    // 0.9.3: localized (was English "Vulnerabilities: " in every language).
+                    Text("Vulnerabilities: \(VulnerabilityText.scanLine(scan))")
+                        .font(.system(size: 11)).foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .help(scan.partialReason ?? "")
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var scanControls: some View {
+        if store != nil {
+            HStack(spacing: 8) {
+                scanButton
+                scanStatus
             }
         }
     }
