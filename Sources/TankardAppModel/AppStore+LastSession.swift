@@ -57,6 +57,12 @@ extension AppStore {
         String(localized: "The install keeps running, and Tankard checks it next launch.")
     }
 
+    /// 0.9.7 (4c): the launch gate's banner: why brew actions wait, and that
+    /// the window still works.
+    public static var homebrewBusyText: String {
+        String(localized: "Homebrew is busy (for example a Terminal brew or an install from your last session). You can keep browsing; refresh, upgrades, installs and removals wait until it's done.")
+    }
+
     public static var handoffFailedText: String {
         String(localized: "Tankard couldn't hand the install off, so it will stay open until the install finishes.")
     }

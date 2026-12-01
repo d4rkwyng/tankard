@@ -547,6 +547,7 @@
 "Homebrew installed this copy, so Homebrew upgrades it, through the queue. Tankard keeps running while brew replaces the app, then offers to relaunch." = "このコピーはHomebrewでインストールされたため、Homebrewがキューを通じてアップグレードします。brewがアプリを置き換える間もTankardは動作し続け、完了後に再起動を提案します。";
 "Homebrew installs from this catalog without adding it. Nothing to do." = "Homebrew はこのカタログを追加せずにインストールできます。操作は不要です。";
 "Homebrew installs the cask's newer version in place of this app, and manages it from then on. Your settings and data in ~/Library are not touched." = "Homebrew が cask の新しいバージョンをこのアプリの代わりにインストールし、以降は Homebrew が管理します。~/Library 内の設定とデータには触れません。";
+"Homebrew is busy (for example a Terminal brew or an install from your last session). You can keep browsing; refresh, upgrades, installs and removals wait until it's done." = "Homebrew は使用中です（例：ターミナルの brew や、前回のセッションのインストール）。閲覧は続けられます。更新、アップグレード、インストール、削除は終わるまで待機します。";
 "Homebrew is busy with an automatic update. This can run once it finishes." = "Homebrewは自動アップデート中です。完了すると実行できます。";
 "Homebrew is busy; try again in a moment." = "Homebrewがビジー状態です。しばらくしてからもう一度お試しください。";
 "Homebrew is still upgrading %@ (%lld of %lld)." = "Homebrew はまだ %@ をアップグレード中です(%lld/%lld)。";
@@ -1168,7 +1169,6 @@
 "Tankard runs brew update in the background so the counts stay fresh. Settings ▸ General turns it off." = "Tankardは数を最新に保つためにバックグラウンドでbrew updateを実行します。「設定」▸「一般」でオフにできます。";
 "Tankard runs:" = "Tankardが実行するコマンド:";
 "Tankard starts nothing until it ends (%@)." = "終了するまで Tankard は何も開始しません（%@）。";
-"Tankard starts nothing until it ends." = "終了するまで Tankard は何も開始しません。";
 "Tankard stays open while Homebrew replaces it, then offers to relaunch into the new version." = "Homebrewが置き換える間もTankardは開いたままで、完了後に新しいバージョンで再起動するか提案します。";
 "Tankard update available" = "Tankardのアップデートがあります";
 "Tankard updates itself through brew" = "Tankardはbrew経由で自己アップデートします";

@@ -547,6 +547,7 @@
 "Homebrew installed this copy, so Homebrew upgrades it, through the queue. Tankard keeps running while brew replaces the app, then offers to relaunch." = "Homebrew a installé cette copie, c’est donc Homebrew qui la met à jour, via la file d’attente. Tankard continue de tourner pendant que brew remplace l’app, puis propose de la relancer.";
 "Homebrew installs from this catalog without adding it. Nothing to do." = "Homebrew installe depuis ce catalogue sans l’ajouter. Rien à faire.";
 "Homebrew installs the cask's newer version in place of this app, and manages it from then on. Your settings and data in ~/Library are not touched." = "Homebrew installe la version plus récente du cask à la place de cette app, et la gère ensuite. Vos réglages et données dans ~/Library ne sont pas modifiés.";
+"Homebrew is busy (for example a Terminal brew or an install from your last session). You can keep browsing; refresh, upgrades, installs and removals wait until it's done." = "Homebrew est occupé (par exemple par un brew dans Terminal ou une installation de votre dernière session). Vous pouvez continuer à parcourir ; l’actualisation, les mises à jour, les installations et les suppressions attendent que ce soit terminé.";
 "Homebrew is busy with an automatic update. This can run once it finishes." = "Homebrew est occupé par une mise à jour automatique. Ceci pourra s’exécuter une fois qu’elle sera terminée.";
 "Homebrew is busy; try again in a moment." = "Homebrew est occupé ; réessayez dans un instant.";
 "Homebrew is still upgrading %@ (%lld of %lld)." = "Homebrew met encore à jour %@ (%lld sur %lld).";
@@ -1168,7 +1169,6 @@
 "Tankard runs brew update in the background so the counts stay fresh. Settings ▸ General turns it off." = "Tankard exécute brew update en arrière-plan pour garder les chiffres à jour. Réglages ▸ Général permet de le désactiver.";
 "Tankard runs:" = "Tankard exécute :";
 "Tankard starts nothing until it ends (%@)." = "Tankard ne lance rien avant qu’elle se termine (%@).";
-"Tankard starts nothing until it ends." = "Tankard ne lance rien avant qu’elle se termine.";
 "Tankard stays open while Homebrew replaces it, then offers to relaunch into the new version." = "Tankard reste ouvert pendant que Homebrew le remplace, puis propose de le relancer dans la nouvelle version.";
 "Tankard update available" = "Mise à jour de Tankard disponible";
 "Tankard updates itself through brew" = "Tankard se met à jour via brew";

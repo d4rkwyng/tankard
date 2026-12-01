@@ -658,10 +658,6 @@ public final class AppStore {
     /// Shows the cached report at once (if any), then refreshes when there
     /// is none or it is older than the TTL. Returns when that is done.
     public func start() async {
-        // 0.9.7 (round 3): an install the last session left running (Quit
-        // Anyway): start nothing until it has ended.
-        let gate = await waitForLastSessionInstall()
-        let held = gate.marker
         if report == nil, let cached = deps.cache?.load() {
             report = insights.decorate(cached)
             reportFromCache = true
@@ -670,6 +666,13 @@ public final class AppStore {
             // failure saved with it, until the next update or Dismiss.
             if error == nil, let failure = updateFailure { error = Self.refreshFailure(failure) }
         }
+        // 0.9.7 (round 3; 4c: after the cached list is on screen, so the
+        // window can be browsed while it waits): Homebrew busy (an install
+        // the last session left running, a Terminal brew): nothing that
+        // takes brew's lock starts until it has ended. Browsing, search
+        // and details work meanwhile; the banner says why.
+        let gate = await waitForLastSessionInstall()
+        let held = gate.marker
         // 0.8.6 (M4): also when brew changed something since the cached
         // read (Terminal), or an interrupted run waits to be offered.
         launchStarted = true

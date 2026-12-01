@@ -546,13 +546,15 @@ struct LastSessionInstallBanner: View {
             Image(systemName: "hourglass").foregroundStyle(.secondary).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 switch state {
-                case .running(let names) where names.isEmpty:
-                    // 0.9.7 (round 4): no marker (or a corrupt one): Homebrew is busy.
-                    Text("A Homebrew command is still running").font(.system(size: 12, weight: .semibold))
-                    Text("Tankard starts nothing until it ends.").font(.system(size: 12))
                 case .running(let names):
-                    Text("An install from your last session is still running").font(.system(size: 12, weight: .semibold))
-                    Text(String(localized: "Tankard starts nothing until it ends (\(names.joined(separator: ", "))).")).font(.system(size: 12))
+                    // 0.9.7 (4c): one text, marker or not; the window stays usable.
+                    Text(names.isEmpty ? String(localized: "A Homebrew command is still running")
+                         : String(localized: "An install from your last session is still running"))
+                        .font(.system(size: 12, weight: .semibold))
+                    Text(AppStore.homebrewBusyText).font(.system(size: 12)).fixedSize(horizontal: false, vertical: true)
+                    if !names.isEmpty {
+                        Text(String(localized: "Tankard starts nothing until it ends (\(names.joined(separator: ", "))).")).font(.system(size: 12))
+                    }
                 case .checking:
                     Text("Checking what the install from your last session left…").font(.system(size: 12))
                 case .report(let lines):

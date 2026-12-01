@@ -32205,6 +32205,58 @@
         }
       }
     },
+    "Homebrew is busy (for example a Terminal brew or an install from your last session). You can keep browsing; refresh, upgrades, installs and removals wait until it's done.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew ist beschäftigt (zum Beispiel mit einem brew im Terminal oder einer Installation aus deiner letzten Sitzung). Du kannst weiter stöbern; Aktualisieren, Upgrades, Installationen und Deinstallationen warten, bis es fertig ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew est occupé (par exemple par un brew dans Terminal ou une installation de votre dernière session). Vous pouvez continuer à parcourir ; l’actualisation, les mises à jour, les installations et les suppressions attendent que ce soit terminé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew está ocupado (por ejemplo, con un brew en Terminal o una instalación de tu última sesión). Puedes seguir explorando; la actualización, las mejoras, las instalaciones y las desinstalaciones esperan hasta que termine."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew は使用中です（例：ターミナルの brew や、前回のセッションのインストール）。閲覧は続けられます。更新、アップグレード、インストール、削除は終わるまで待機します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 正忙（例如终端中的 brew 或上次会话中的安装）。你可以继续浏览；刷新、升级、安装和卸载会等到它完成。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew está ocupado (por exemplo, um brew no Terminal ou uma instalação da sua última sessão). Você pode continuar navegando; atualizar, upgrades, instalações e remoções aguardam até terminar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew è occupato (per esempio un brew nel Terminale o un’installazione della tua ultima sessione). Puoi continuare a sfogliare; aggiornamento, upgrade, installazioni e rimozioni attendono che finisca."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew가 사용 중입니다(예: 터미널의 brew 또는 지난 세션의 설치). 계속 둘러볼 수 있으며, 새로 고침, 업그레이드, 설치, 제거는 끝날 때까지 기다립니다."
+          }
+        }
+      }
+    },
     "Homebrew is busy with an automatic update. This can run once it finishes.": {
       "localizations": {
         "de": {
@@ -65177,58 +65229,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "끝날 때까지 Tankard는 아무것도 시작하지 않습니다(%@)."
-          }
-        }
-      }
-    },
-    "Tankard starts nothing until it ends.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tankard startet nichts, bis er endet."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tankard ne lance rien avant qu’elle se termine."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tankard no inicia nada hasta que termine."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "終了するまで Tankard は何も開始しません。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在它结束之前 Tankard 不会开始任何操作。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Tankard não inicia nada até ele terminar."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tankard non avvia nulla finché non termina."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "끝날 때까지 Tankard는 아무것도 시작하지 않습니다."
           }
         }
       }

@@ -168,6 +168,29 @@ struct V097QuitWhileHeldTests {
         #expect(!store.reportFromCache)
     }
 
+    /// 4c: while gated, the window works (the cached list, search,
+    /// details); brew actions wait (refused, nothing reaches brew).
+    @Test func whileGatedBrowsingWorksAndBrewActionsWait() async throws {
+        let busy = OSAllocatedUnfairLock(initialState: true)
+        let (store, task, log, dir) = try await launchWithFreshCache(markerData: nil, busy: busy)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        #expect(await waitUntil { store.lastSessionInstall == .running([]) })
+        #expect(store.report != nil, "the cached list is on screen while it waits")
+        let p = try #require(store.packages.first)
+        store.search = p.name
+        #expect(store.visiblePackages.contains { $0.id == p.id }, "search works")
+        store.selection = p.id
+        #expect(store.selectedPackage?.id == p.id, "details work")
+        store.startUpgrade([p])
+        #expect(store.upgrade == nil, "an upgrade waits (refused while Homebrew is busy)")
+        await store.refresh(manual: true)
+        #expect(log.count("info") == 0 && log.count("upgrade") == 0, "nothing reached brew")
+        #expect(AppStore.homebrewBusyText.hasPrefix("Homebrew is busy (for example a Terminal brew or an install from your last session)."))
+        busy.withLock { $0 = false }
+        await task.value
+        #expect(log.count("info") >= 1)
+    }
+
     @Test func aCorruptMarkerForcesTheLaunchRead() async throws {
         let (store, task, log, dir) = try await launchWithFreshCache(markerData: Data("{x".utf8), busy: OSAllocatedUnfairLock(initialState: false))
         defer { try? FileManager.default.removeItem(at: dir) }

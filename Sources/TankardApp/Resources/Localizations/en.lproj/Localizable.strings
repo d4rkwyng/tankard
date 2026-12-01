@@ -547,6 +547,7 @@
 "Homebrew installed this copy, so Homebrew upgrades it, through the queue. Tankard keeps running while brew replaces the app, then offers to relaunch." = "Homebrew installed this copy, so Homebrew upgrades it, through the queue. Tankard keeps running while brew replaces the app, then offers to relaunch.";
 "Homebrew installs from this catalog without adding it. Nothing to do." = "Homebrew installs from this catalog without adding it. Nothing to do.";
 "Homebrew installs the cask's newer version in place of this app, and manages it from then on. Your settings and data in ~/Library are not touched." = "Homebrew installs the cask's newer version in place of this app, and manages it from then on. Your settings and data in ~/Library are not touched.";
+"Homebrew is busy (for example a Terminal brew or an install from your last session). You can keep browsing; refresh, upgrades, installs and removals wait until it's done." = "Homebrew is busy (for example a Terminal brew or an install from your last session). You can keep browsing; refresh, upgrades, installs and removals wait until it's done.";
 "Homebrew is busy with an automatic update. This can run once it finishes." = "Homebrew is busy with an automatic update. This can run once it finishes.";
 "Homebrew is busy; try again in a moment." = "Homebrew is busy; try again in a moment.";
 "Homebrew is still upgrading %@ (%lld of %lld)." = "Homebrew is still upgrading %@ (%lld of %lld).";
@@ -1168,7 +1169,6 @@
 "Tankard runs brew update in the background so the counts stay fresh. Settings ▸ General turns it off." = "Tankard runs brew update in the background so the counts stay fresh. Settings ▸ General turns it off.";
 "Tankard runs:" = "Tankard runs:";
 "Tankard starts nothing until it ends (%@)." = "Tankard starts nothing until it ends (%@).";
-"Tankard starts nothing until it ends." = "Tankard starts nothing until it ends.";
 "Tankard stays open while Homebrew replaces it, then offers to relaunch into the new version." = "Tankard stays open while Homebrew replaces it, then offers to relaunch into the new version.";
 "Tankard update available" = "Tankard update available";
 "Tankard updates itself through brew" = "Tankard updates itself through brew";

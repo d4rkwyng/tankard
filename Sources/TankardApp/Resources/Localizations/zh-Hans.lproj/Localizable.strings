@@ -547,6 +547,7 @@
 "Homebrew installed this copy, so Homebrew upgrades it, through the queue. Tankard keeps running while brew replaces the app, then offers to relaunch." = "此副本由 Homebrew 安装，因此由 Homebrew 通过队列升级。brew 替换应用时 Tankard 会继续运行，完成后提示重新启动。";
 "Homebrew installs from this catalog without adding it. Nothing to do." = "Homebrew 无需添加此目录即可从中安装。无需任何操作。";
 "Homebrew installs the cask's newer version in place of this app, and manages it from then on. Your settings and data in ~/Library are not touched." = "Homebrew 会用 cask 的较新版本替换这个 App，此后由 Homebrew 管理。你在 ~/Library 中的设置和数据不会被改动。";
+"Homebrew is busy (for example a Terminal brew or an install from your last session). You can keep browsing; refresh, upgrades, installs and removals wait until it's done." = "Homebrew 正忙（例如终端中的 brew 或上次会话中的安装）。你可以继续浏览；刷新、升级、安装和卸载会等到它完成。";
 "Homebrew is busy with an automatic update. This can run once it finishes." = "Homebrew 正在进行自动更新。完成后即可运行。";
 "Homebrew is busy; try again in a moment." = "Homebrew 正忙，请稍后再试。";
 "Homebrew is still upgrading %@ (%lld of %lld)." = "Homebrew 仍在升级 %@(第 %lld 个,共 %lld 个)。";
@@ -1168,7 +1169,6 @@
 "Tankard runs brew update in the background so the counts stay fresh. Settings ▸ General turns it off." = "Tankard 会在后台运行 brew update，让数量保持最新。可在“设置”▸“通用”中关闭。";
 "Tankard runs:" = "Tankard 会运行：";
 "Tankard starts nothing until it ends (%@)." = "在它结束之前 Tankard 不会开始任何操作（%@）。";
-"Tankard starts nothing until it ends." = "在它结束之前 Tankard 不会开始任何操作。";
 "Tankard stays open while Homebrew replaces it, then offers to relaunch into the new version." = "Homebrew 替换 Tankard 时它会保持打开，完成后提示以新版本重新启动。";
 "Tankard update available" = "Tankard 有可用更新";
 "Tankard updates itself through brew" = "Tankard 通过 brew 自行更新";

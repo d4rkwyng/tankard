@@ -236,6 +236,15 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
         }
     }
 
+    /// The reader leaves nothing behind: it is `/bin/cat`, which starts no
+    /// child; it gets only fds 0, 1 and 2 (POSIX_SPAWN_CLOEXEC_DEFAULT; the
+    /// pipe's read end as 0, the log or /dev/null as 1, /dev/null as 2); it
+    /// exits at EOF, when brew and everything that holds its stdout have
+    /// closed it. Tankard's own copy of the read end stays with the running
+    /// read loop (closing it there would let the fd number be reused under
+    /// that loop) and is closed when Tankard exits, right after the handoff.
+    /// Tankard holds no write end (closed right after posix_spawn), so it
+    /// can't keep the reader alive.
     /// 0.9.7 (round 4): hands one brew's pipe on; true only when its reader
     /// was spawned (with the read end as its stdin) and is running now.
     public static func handOff(pid: pid_t, log: String?, table: ProcessTable = SystemProcessTable()) -> Bool {
