@@ -51,6 +51,11 @@ jobs:
       - name: Toolchain
         run: swift --version && sw_vers
 
+      # The pre-push hook gates release tags; keep it from silently
+      # regressing (e.g. refusing annotated tags again).
+      - name: Pre-push hook check
+        run: Scripts/prepush-hook-check.sh
+
       - name: Release-config build (unsigned, as release.sh)
         run: Scripts/bundle-app.sh --no-sign --universal
 
