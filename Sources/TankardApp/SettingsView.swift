@@ -94,7 +94,8 @@ struct AppearanceTab: View {
 struct ThemePreview: View {
     var theme: AppTheme
     private static let cornerRadius: CGFloat = 8
-    private static let stripWidth: CGFloat = 36
+    /// Narrow column: icon + a short text-like bar per main tab.
+    private static let stripWidth: CGFloat = 40
 
     var body: some View {
         let colors = Theme.of(theme)
@@ -103,9 +104,9 @@ struct ThemePreview: View {
         let rowText = colors.isCustom ? colors.logText : Color(nsColor: .labelColor)
         let badge = colors.badge(.bottle)
         let card = RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-        // Table pane only in the card body; the sidebar is painted after
-        // clipShape so a sharp strip under the clip can't leave a window-
-        // coloured gutter between the rounded border and the sidebar.
+        // Table pane only in the card body; the sidebar (with its mini tab
+        // rows) is painted after clipShape so a sharp strip under the clip
+        // can't leave a window-coloured gutter at the rounded left edge.
         VStack(alignment: .leading, spacing: 6) {
             previewRow(name: "wget", version: "1.21 → 1.25",
                        text: rowText, upgrade: colors.upgrade, badge: badge, table: table)
@@ -129,20 +130,62 @@ struct ThemePreview: View {
         .frame(height: 96)
         .clipShape(card)
         .overlay(alignment: .leading) {
-            UnevenRoundedRectangle(
-                topLeadingRadius: Self.cornerRadius,
-                bottomLeadingRadius: Self.cornerRadius,
-                bottomTrailingRadius: 0,
-                topTrailingRadius: 0,
-                style: .continuous
-            )
-            .fill(colors.strip)
-            .frame(width: Self.stripWidth)
-            .allowsHitTesting(false)
+            sidebar(colors)
+                .allowsHitTesting(false)
         }
         .overlay(card.strokeBorder(Color(nsColor: .separatorColor), lineWidth: 1))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "Preview of the \(theme.title) theme"))
+    }
+
+    /// Mini Installed / Discover / Services: SF Symbol + a short bar (no
+    /// labels, so no new strings). Colours come from `Theme.of`: primary /
+    /// secondary text and the selection fill.
+    @ViewBuilder
+    private func sidebar(_ colors: Theme) -> some View {
+        let primary = colors.isCustom ? colors.logText : Color(nsColor: .labelColor)
+        UnevenRoundedRectangle(
+            topLeadingRadius: Self.cornerRadius,
+            bottomLeadingRadius: Self.cornerRadius,
+            bottomTrailingRadius: 0,
+            topTrailingRadius: 0,
+            style: .continuous
+        )
+        .fill(colors.strip)
+        .frame(width: Self.stripWidth)
+        .overlay(alignment: .topLeading) {
+            VStack(alignment: .leading, spacing: 2) {
+                sidebarRow(icon: "shippingbox", bar: 14, selected: true,
+                           primary: primary, secondary: colors.secondary, selection: colors.selection)
+                sidebarRow(icon: "magnifyingglass", bar: 12, selected: false,
+                           primary: primary, secondary: colors.secondary, selection: colors.selection)
+                sidebarRow(icon: "gearshape.2", bar: 10, selected: false,
+                           primary: primary, secondary: colors.secondary, selection: colors.selection)
+            }
+            .padding(.top, 7)
+            .padding(.horizontal, 3)
+        }
+    }
+
+    private func sidebarRow(icon: String, bar: CGFloat, selected: Bool,
+                            primary: Color, secondary: Color, selection: Color) -> some View {
+        let fg = selected ? primary : secondary
+        return HStack(spacing: 3) {
+            Image(systemName: icon)
+                .font(.system(size: 7, weight: .semibold))
+                .foregroundStyle(fg)
+                .frame(width: 8, height: 8)
+            RoundedRectangle(cornerRadius: 1, style: .continuous)
+                .fill(fg.opacity(selected ? 0.9 : 0.55))
+                .frame(width: bar, height: 3)
+        }
+        .padding(.horizontal, 3)
+        .padding(.vertical, 3)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                .fill(selected ? selection : Color.clear)
+        )
     }
 
     private func previewRow(name: String, version: String, text: Color, upgrade: Color,
