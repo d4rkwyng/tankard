@@ -345,6 +345,7 @@ extension CommandQueue {
                 case .holding, .waitingForGroup, .stillRunning: s.holding = true
                 case .interrupted, .ended: s.holding = false
                 case .brewProcess(let pid, let start): s.heldBrew = HeldBrew(pid: pid, start: start)
+                case .spawned: break
                 }
             }
             handler(.stopProgress(progress))

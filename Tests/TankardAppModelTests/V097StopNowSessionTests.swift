@@ -51,6 +51,8 @@ struct V097StopNowSessionTests {
                  receipts: (@Sendable ([String]) async -> [String: ReceiptState])? = nil,
                  asked: Box<[String]>? = nil) -> UpgradeSession {
         let runner = FakeStreamRunner(log: CallLog()) { args, out in
+            // As the real runner: brew was spawned (round 2b).
+            StopContext.current?.report(.spawned(pid: 4242, start: nil))
             out(Data("==> Upgrading \(args.last ?? "")\n".utf8))
             while !Task.isCancelled { try? await Task.sleep(for: .milliseconds(10)) }
             let report = StopContext.current?.report ?? { _ in }
@@ -141,18 +143,45 @@ struct V097StopNowSessionTests {
         #expect(s.hasProblems)
     }
 
-    @Test func everyStoppedStepIsReadAndOnlyTheRunningOneGetsALine() async {
+    /// 0.9.7 (batching review round 2): only the step whose brew ran is
+    /// read; one that never started is "not run", even when something else
+    /// changed its version meanwhile (was: every stopped step was read).
+    @Test func onlyTheStepThatRanIsReadNeverOneThatDidnt() async {
         let asked = Box<[String]>([])
         let s = session([formula("xz"), formula("lz4")], onStop: .hold(.installing, exit: 0),
-                        check: { _ in ["formula:xz": "1.1", "formula:lz4": "1.0"] }, asked: asked)
+                        check: { _ in ["formula:xz": "1.1", "formula:lz4": "1.1"] }, asked: asked)
         await stopWhenRunning(s)
         #expect(await waitUntil { s.isFinished })
-        #expect(asked.value == ["xz", "lz4"], "the running step and the one that never started")
+        #expect(asked.value == ["xz"], "only the step that ran")
         #expect(s.items[0].state == .done)
-        #expect(s.items[1].state == .cancelled)
-        #expect(s.stopOutcomes[s.items[1].id] == .unchanged(version: "1.0"))
+        #expect(s.items[1].state == .cancelled, "lz4 changed elsewhere, but this run didn't do it")
+        #expect(s.stopOutcomes[s.items[1].id] == nil)
         #expect(s.stopOutcomeLines == ["xz is now 1.1: it was already being changed, so Tankard let it finish."])
         #expect(s.statusLine == "1 upgraded, 1 stopped")
+    }
+
+    /// Round 2b: Stop Now between `.started` and the spawn: the runner
+    /// spawns nothing and sends no `.spawned`; the step is "not run": no
+    /// read, no outcome, no "Stopped." as if brew had run.
+    @Test func aCancelBetweenStartedAndTheSpawnIsNotRun() async {
+        let asked = Box<[String]>([])
+        let runner = FakeStreamRunner(log: CallLog()) { _, _ in
+            while !Task.isCancelled { try? await Task.sleep(for: .milliseconds(10)) }
+            throw ProcessRunnerError.cancelled
+        }
+        let s = UpgradeSession(packages: [formula("xz")], intelbrewMode: false, action: .upgrade, queue: CommandQueue(runner: runner),
+                               makeCommand: { p in QueuedCommand(executable: "/x/brew", arguments: ["upgrade", p.name], environment: [:], display: "") },
+                               logURL: nil, upgradeCheck: { packages in
+                                   let names = packages.map(\.name)
+                                   await MainActor.run { asked.value += names }
+                                   return ["formula:xz": "1.1"]
+                               }, onFinish: { _ in })
+        await stopWhenRunning(s)
+        #expect(await waitUntil { s.isFinished })
+        #expect(s.items[0].state == .cancelled)
+        #expect(asked.value.isEmpty, "no read for a brew that was never spawned")
+        #expect(s.stoppedWhileRunning.isEmpty && s.spawnedItems.isEmpty)
+        #expect(s.stopOutcomeLines.isEmpty)
     }
 
     @Test func notFinishedUntilTheReadAnswers() async {

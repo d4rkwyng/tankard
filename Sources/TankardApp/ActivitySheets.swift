@@ -128,7 +128,8 @@ struct UpgradePlanView: View {
                 AdminPasswordNote(names: password.map(\.name), helper: store.deps.askpassHelper != nil,
                                   removal: password.allSatisfy(AdminPassword.onlyRemovalNeedsSudo),
                                   foreign: store.foreignAskpass(),
-                                  commands: password.map { BrewCommands.display(BrewCommands.arguments(.upgrade, for: $0)) })
+                                  commands: password.map { BrewCommands.display(BrewCommands.arguments(.upgrade, for: $0)) },
+                                  group: store.planPasswordGroup(plan).map(\.name))
                     .padding(.top, 12)
             }
 
@@ -260,6 +261,8 @@ struct AdminPasswordNote: View {
     /// are refused, and `commands` are shown for Terminal.
     var foreign: ForeignAskpass? = nil
     var commands: [String] = []
+    /// 0.9.7 (option A): the casks that will share one dialog (empty: none).
+    var group: [String] = []
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
@@ -280,8 +283,13 @@ struct AdminPasswordNote: View {
                     Text(text.plain)
                         .font(.system(size: 11)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    // 0.9.6: each password dialog is its own prompt.
-                    if names.count > 1 {
+                    // 0.9.7 (option A): one dialog for the group, named in full.
+                    if group.count > 1 {
+                        Text(AdminPassword.groupNote(group))
+                            .font(.system(size: 11, weight: .medium))
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else if names.count > 1 {
+                        // 0.9.6: each password dialog is its own prompt.
                         Text(AdminPassword.separatePasswordNote)
                             .font(.system(size: 11)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)

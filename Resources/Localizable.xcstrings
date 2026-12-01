@@ -16647,6 +16647,58 @@
         }
       }
     },
+    "Ask for my password once for apps that need it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwort einmal für Apps abfragen, die es brauchen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demander mon mot de passe une seule fois pour les apps qui en ont besoin"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedir mi contraseña una sola vez para las apps que la necesitan"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスワードが必要なアプリには1回だけ尋ねる"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对需要密码的 App 只询问一次密码"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedir minha senha uma vez para os apps que precisam"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiedi la password una sola volta per le app che la richiedono"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "암호가 필요한 앱에 대해 한 번만 묻기"
+          }
+        }
+      }
+    },
     "Asking brew info…": {
       "localizations": {
         "de": {
@@ -46587,6 +46639,58 @@
         }
       }
     },
+    "One password dialog for these apps, after the other upgrades: %@. Once started, this group can't be stopped partway: Stop Now lets it finish, and Tankard then checks each app.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Passwortdialog für diese Apps, nach den anderen Aktualisierungen: %@. Einmal gestartet, lässt sich diese Gruppe nicht mittendrin stoppen: „Sofort stoppen“ lässt sie zu Ende laufen, danach prüft Tankard jede App."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une seule demande de mot de passe pour ces apps, après les autres mises à jour : %@. Une fois lancé, ce groupe ne peut pas être arrêté en cours de route : Arrêter maintenant le laisse se terminer, puis Tankard vérifie chaque app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un solo cuadro de contraseña para estas apps, después de las demás actualizaciones: %@. Una vez iniciado, este grupo no se puede detener a medias: Detener ahora deja que termine y luego Tankard comprueba cada app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これらのアプリのパスワード入力は1回だけで、他のアップグレードの後に行います：%@。いったん開始すると、このグループは途中で停止できません。「今すぐ停止」では最後まで実行され、その後Tankardが各アプリを確認します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这些 App 只需输入一次密码，在其他升级之后进行：%@。一旦开始，这组升级无法中途停止：“立即停止”会让它完成，之后 Tankard 会逐个检查这些 App。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma única caixa de senha para estes apps, depois das outras atualizações: %@. Depois de iniciado, este grupo não pode ser interrompido no meio: Parar Agora deixa terminar, e então o Tankard verifica cada app."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sola richiesta di password per queste app, dopo gli altri aggiornamenti: %@. Una volta avviato, questo gruppo non può essere fermato a metà: Arresta subito lo lascia terminare, poi Tankard controlla ogni app."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 앱들은 다른 업그레이드 후 암호를 한 번만 묻습니다: %@. 일단 시작하면 이 그룹은 중간에 중지할 수 없습니다. 지금 중지를 누르면 끝까지 진행된 후 Tankard가 각 앱을 확인합니다."
+          }
+        }
+      }
+    },
     "Online": {
       "localizations": {
         "de": {
@@ -75315,6 +75419,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "업그레이드"
+          }
+        }
+      }
+    },
+    "Upgrades the apps that need your administrator password together, with one dialog instead of one per app. Once started, that group can't be stopped partway. Turn it off to be asked separately for each.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisiert die Apps, die dein Admin-Passwort brauchen, zusammen, mit einem Dialog statt einem pro App. Einmal gestartet, lässt sich diese Gruppe nicht mittendrin stoppen. Ausschalten, um für jede einzeln gefragt zu werden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Met à jour ensemble les apps qui ont besoin de votre mot de passe administrateur, avec une seule fenêtre au lieu d’une par app. Une fois lancé, ce groupe ne peut pas être arrêté en cours de route. Désactivez pour qu’on vous le demande séparément pour chacune."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiza juntas las apps que necesitan tu contraseña de administrador, con un solo cuadro de diálogo en lugar de uno por app. Una vez iniciado, ese grupo no se puede detener a medias. Desactívalo para que pregunte por separado en cada una."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理者パスワードが必要なアプリをまとめてアップグレードし、アプリごとではなく1回のダイアログで済ませます。いったん開始すると、そのグループは途中で停止できません。オフにすると、アプリごとに個別に尋ねます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将需要管理员密码的 App 一起升级，只弹出一次对话框，而不是每个 App 一次。一旦开始，这组升级无法中途停止。关闭后将分别询问。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualiza juntos os apps que precisam da senha de administrador, com uma caixa de diálogo em vez de uma por app. Depois de iniciado, esse grupo não pode ser interrompido no meio. Desative para ser perguntado separadamente em cada um."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna insieme le app che richiedono la password di amministratore, con una sola finestra invece di una per app. Una volta avviato, quel gruppo non può essere fermato a metà. Disattiva per ricevere una richiesta separata per ciascuna."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "관리자 암호가 필요한 앱을 함께 업그레이드하여 앱마다가 아닌 한 번의 대화상자로 처리합니다. 일단 시작하면 그 그룹은 중간에 중지할 수 없습니다. 끄면 앱마다 따로 묻습니다."
           }
         }
       }

@@ -250,6 +250,7 @@
 "Apps that update themselves keep doing so. Your choice of who updates each one is saved with the adoption." = "Selbstaktualisierende Apps aktualisieren sich weiter selbst. Wer welche App aktualisiert, wird mit der Übernahme gespeichert.";
 "Apps you installed yourself that Homebrew can manage: %lld" = "Selbst installierte Apps, die Homebrew verwalten kann: %lld";
 "Apps you installed yourself that a Homebrew cask also installs. Adopting lets brew update them, without reinstalling." = "Selbst installierte Apps, die auch ein Homebrew-Cask installiert. Nach der Übernahme aktualisiert brew sie, ohne Neuinstallation.";
+"Ask for my password once for apps that need it" = "Passwort einmal für Apps abfragen, die es brauchen";
 "Asking brew info…" = "brew info wird abgefragt…";
 "Asks first, then turns apps on" = "Fragt zuerst, dann werden Apps eingeschaltet";
 "Auto-update" = "Auto-Update";
@@ -817,6 +818,7 @@
 "Old versions, stale downloads and old logs. The versions you use now stay installed." = "Alte Versionen, veraltete Downloads und alte Protokolle. Die Versionen, die du jetzt verwendest, bleiben installiert.";
 "Older now (%lld)" = "Jetzt älter (%lld)";
 "On disk" = "Auf dem Datenträger";
+"One password dialog for these apps, after the other upgrades: %@. Once started, this group can't be stopped partway: Stop Now lets it finish, and Tankard then checks each app." = "Ein Passwortdialog für diese Apps, nach den anderen Aktualisierungen: %@. Einmal gestartet, lässt sich diese Gruppe nicht mittendrin stoppen: „Sofort stoppen“ lässt sie zu Ende laufen, danach prüft Tankard jede App.";
 "Online" = "Online";
 "Only available in Tankard.app." = "Nur in Tankard.app verfügbar.";
 "Only if you really need this version. It downloads Homebrew's full package history, and you look after the old version yourself from then on." = "Nur, wenn du diese Version wirklich brauchst. Dabei wird der vollständige Paketverlauf von Homebrew geladen, und um die alte Version kümmerst du dich ab dann selbst.";
@@ -1352,6 +1354,7 @@
 "Upgrade with Homebrew" = "Mit Homebrew upgraden";
 "Upgraded (%lld)" = "Aktualisiert (%lld)";
 "Upgrades" = "Upgrades";
+"Upgrades the apps that need your administrator password together, with one dialog instead of one per app. Once started, that group can't be stopped partway. Turn it off to be asked separately for each." = "Aktualisiert die Apps, die dein Admin-Passwort brauchen, zusammen, mit einem Dialog statt einem pro App. Einmal gestartet, lässt sich diese Gruppe nicht mittendrin stoppen. Ausschalten, um für jede einzeln gefragt zu werden.";
 "Upgrades the packages that don't change apps; the apps wait until next time" = "Aktualisiert die Pakete, die keine Apps ändern; die Apps warten bis zum nächsten Mal";
 "Upgrading" = "Wird upgegradet";
 "Used by" = "Verwendet von";

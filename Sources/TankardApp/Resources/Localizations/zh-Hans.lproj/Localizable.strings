@@ -250,6 +250,7 @@
 "Apps that update themselves keep doing so. Your choice of who updates each one is saved with the adoption." = "自行更新的 App 会继续自行更新。你为每个 App 选择的更新方式会随接管一起保存。";
 "Apps you installed yourself that Homebrew can manage: %lld" = "你自行安装、Homebrew 可以管理的 App：%lld";
 "Apps you installed yourself that a Homebrew cask also installs. Adopting lets brew update them, without reinstalling." = "你自行安装、且 Homebrew cask 也会安装的 App。接管后 brew 即可更新它们，无需重新安装。";
+"Ask for my password once for apps that need it" = "对需要密码的 App 只询问一次密码";
 "Asking brew info…" = "正在询问 brew info…";
 "Asks first, then turns apps on" = "先询问，然后开启应用";
 "Auto-update" = "自动更新";
@@ -817,6 +818,7 @@
 "Old versions, stale downloads and old logs. The versions you use now stay installed." = "旧版本、过期的下载和旧日志。你现在使用的版本会保持安装。";
 "Older now (%lld)" = "现为较旧版本 (%lld)";
 "On disk" = "磁盘上";
+"One password dialog for these apps, after the other upgrades: %@. Once started, this group can't be stopped partway: Stop Now lets it finish, and Tankard then checks each app." = "这些 App 只需输入一次密码，在其他升级之后进行：%@。一旦开始，这组升级无法中途停止：“立即停止”会让它完成，之后 Tankard 会逐个检查这些 App。";
 "Online" = "在线";
 "Only available in Tankard.app." = "仅在 Tankard.app 中可用。";
 "Only if you really need this version. It downloads Homebrew's full package history, and you look after the old version yourself from then on." = "仅在你确实需要这个版本时使用。它会下载 Homebrew 的完整软件包历史，此后旧版本需要你自行维护。";
@@ -1352,6 +1354,7 @@
 "Upgrade with Homebrew" = "使用 Homebrew 升级";
 "Upgraded (%lld)" = "已升级 (%lld)";
 "Upgrades" = "升级";
+"Upgrades the apps that need your administrator password together, with one dialog instead of one per app. Once started, that group can't be stopped partway. Turn it off to be asked separately for each." = "将需要管理员密码的 App 一起升级，只弹出一次对话框，而不是每个 App 一次。一旦开始，这组升级无法中途停止。关闭后将分别询问。";
 "Upgrades the packages that don't change apps; the apps wait until next time" = "升级不更改 App 的软件包；App 留到下次";
 "Upgrading" = "正在升级";
 "Used by" = "被以下项使用";

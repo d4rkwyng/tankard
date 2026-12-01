@@ -16,6 +16,7 @@ public final class InsightSettings {
     enum Key {
         static let includeSelfUpdating = "includeSelfUpdatingApps"
         static let dontQuitApps = "dontQuitAppsDuringUpgrade"
+        static let passwordOnce = "askPasswordOnceForGroups"
         static let scanOnRefresh = "scanVulnerabilitiesOnRefresh"
         static let notifyNewVulnerabilities = "notifyNewVulnerabilities"
         static let seenVulnerabilities = "seenVulnerabilities"
@@ -56,6 +57,18 @@ public final class InsightSettings {
         }
     }
     @ObservationIgnored private var _dontQuitAppsDuringUpgrade: Bool
+    /// 0.9.7 (option A): upgrade the casks that need the administrator
+    /// password together, in one brew, with one dialog. Default on; off:
+    /// one step and one dialog per cask, as before.
+    public var askPasswordOnce: Bool {
+        get { access(keyPath: \.askPasswordOnce); return _askPasswordOnce }
+        set {
+            guard newValue != _askPasswordOnce else { return }
+            withMutation(keyPath: \.askPasswordOnce) { _askPasswordOnce = newValue }
+            defaults.set(newValue, forKey: Key.passwordOnce)
+        }
+    }
+    @ObservationIgnored private var _askPasswordOnce: Bool
     /// Run `brew vulns` after each status read. Default off: brew sends the
     /// installed formula names and versions to OSV.dev, so that happens only
     /// once the user turns this on, or clicks Scan now.
@@ -95,6 +108,7 @@ public final class InsightSettings {
         self.defaults = defaults
         _includeSelfUpdatingApps = defaults.bool(forKey: Key.includeSelfUpdating)
         _dontQuitAppsDuringUpgrade = defaults.bool(forKey: Key.dontQuitApps)
+        _askPasswordOnce = defaults.object(forKey: Key.passwordOnce) as? Bool ?? true
         _scanVulnerabilitiesOnRefresh = defaults.bool(forKey: Key.scanOnRefresh)
         _notifyNewVulnerabilities = defaults.bool(forKey: Key.notifyNewVulnerabilities)
         _seenVulnerabilities = (defaults.array(forKey: Key.seenVulnerabilities) as? [String]).map(Set.init)

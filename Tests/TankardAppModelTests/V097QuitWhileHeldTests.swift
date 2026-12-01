@@ -29,6 +29,7 @@ struct V097QuitWhileHeldTests {
         let start = SystemProcessTable().info(me)?.start
         deps.streamRunner = FakeStreamRunner(log: CallLog()) { args, _ in
             guard args.first == "upgrade" else { return 0 }
+            StopContext.current?.report(.spawned(pid: me, start: start))
             while !Task.isCancelled { try? await Task.sleep(for: .milliseconds(10)) }
             StopContext.current?.report(.brewProcess(pid: me, start: start))
             StopContext.current?.report(.holding(.rootWorker))

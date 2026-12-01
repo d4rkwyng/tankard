@@ -232,6 +232,11 @@ public enum StopProgress: Sendable, Equatable {
     /// The soft limit passed and something still runs. Nothing is killed;
     /// the watch goes on.
     case stillRunning
+    /// 0.9.7 (batching round 2b): posix_spawn succeeded (reported under the
+    /// run's lock, right after the spawn). The one fact "this step's brew
+    /// ran" is decided from; `.started` comes before the spawn and a cancel
+    /// can still prevent it.
+    case spawned(pid: pid_t, start: ProcessStart?)
     /// 0.9.7 (round 3): the brew a safe-point stop watches (pid and start
     /// time), so a quit that leaves it running can name it for the next launch.
     case brewProcess(pid: pid_t, start: ProcessStart?)
