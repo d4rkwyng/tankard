@@ -63,6 +63,11 @@
 # the app itself writes there (AppKit's window frame, say) stays, as after
 # any launch. The check never writes them itself.
 #
+# Accepted residual (review 2026-12-01): the link scrub and containment
+# check run once, before launch. A same-user process, or the app under test,
+# could create a link inside the temp home after that and redirect a write.
+# Out of scope: the app is trusted, and the check only runs in CI or a VM.
+#
 # Where it runs (0.9.7). It launches the real app with live preferences and
 # the real Homebrew (the app reads brew's status, and with
 # --allow-brew-update runs `brew update`). So it runs only where that is
