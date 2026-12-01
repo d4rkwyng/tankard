@@ -4,6 +4,11 @@ All notable changes to Tankard. The format follows [Keep a Changelog](https://ke
 and Tankard uses [semantic versioning](https://semver.org/). Each release's notes on GitHub
 are its section below (`Scripts/changelog-section.sh`).
 
+## [Unreleased]
+
+### Changed
+- **Release checks (for maintainers): `Scripts/release.sh` no longer launch-checks on a host Mac.** `Scripts/launch-check.sh` now runs the app in a throwaway home seeded with copies of Tankard's folders, and never writes to the real ones. It still uses the live preferences and the real Homebrew, so it refuses to run outside GitHub Actions (`GITHUB_ACTIONS=true` and `CI=true`) or a virtual machine. On a host Mac, run `release.sh --skip-launch-check` and launch-check the app in a VM, or let the release workflow do it. Nothing changes for users of the app.
+
 ## [0.9.6] - 2026-12-01
 
 ### Changed

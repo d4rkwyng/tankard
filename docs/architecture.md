@@ -1236,7 +1236,35 @@ from yours and deleted at exit; your `net.mindtricks.tankard` is only read.
 if it doesn't stay up or leaves a new crash report in `~/Library/Logs/DiagnosticReports`.
 With no APP it builds `dist/Tankard.app` first; give it the downloaded release
 (`Scripts/launch-check.sh --runs 5 ~/Downloads/Tankard.app`) to check what actually
-ships. `release.sh` runs it on the signed app before notarizing. 0.3.0 crashed at
+ships. `release.sh` runs it on the notarized, stapled app right before zipping it (0.9.4;
+before that it ran before notarizing, so the stapled app was never launched).
+Since 0.9.7 each run gets a check home: a new private folder (`mktemp -d`, mode 700)
+seeded with copies of the real `~/Library/Caches/net.mindtricks.tankard`,
+`~/Library/Application Support/net.mindtricks.tankard`, `~/Library/Logs/Tankard` and
+AppKit's saved state, passed to the app as `CFFIXED_USER_HOME` (HOME stays the user's, so
+brew keeps its own). The app's Foundation paths follow it, so the launch starts from the
+user's real state and writes into the copy; the real folders are only read, nothing is
+written back, and the check home is removed afterwards (only a path the check made). The
+copies are new files (ditto: plain copies or APFS clones, never hard links). Every symlink
+copied into the check home is removed before the launch (and listed), and a run is not
+launched while anything in it still resolves outside it, so the app's writes can't follow
+a link into the real home.
+Preferences stay live by design: cfprefsd ignores both HOME and `CFFIXED_USER_HOME`
+(verified 2026-12-01 with a probe app on macOS 27.2.1 and 26.6.2), so for its settings
+the check is a normal user launch. Because of that, and because the app runs brew, the
+script runs only in GitHub Actions (`GITHUB_ACTIONS=true` and `CI=true`, both exactly; a
+`CI=1` in a shell profile is not enough), in a VM
+(`sysctl kern.hv_vmm_present` is 1) or with `--allow-host`, which `release.sh` never
+passes. Another running Tankard of this user stops the check before each launch: a second
+launch would hand over to it. (0.9.4 to 0.9.6 instead copied the real cache folder,
+launched against it and put it back; another Tankard writing during the launch could
+have its writes overwritten, so that was dropped.)
+Each launch is supervised by the helper (Perl), which alone sends the Quit and any
+SIGTERM/SIGKILL, and reaps the app only once it will send it nothing more: until then the
+app's pid stays reserved (a zombie if it has exited), so a reused pid is never signalled.
+The Quit's `osascript` is bounded (an alarm at 10s, SIGKILL at 12s), so a stalled one
+can't hold the release gate before the fallback. A crash while quitting counts,
+and so does an exit other than 0 when told to quit. 0.3.0 crashed at
 launch (App.body re-ran in a loop until the stack overflowed) and every demo, snapshot
 and local build missed it: it needed the release toolchain and the signed app. The rule
 that came out of it: **App.body is pure**. It reads no @Observable state that changes and
@@ -1391,10 +1419,17 @@ upload date, the zip's sha256, the cdhash of every signed binary Apple ticketed 
 and `tankard-askpass`) and the issues list (path, message and help link for each); no
 Apple ID, password or certificate. An Invalid submission still fails the release, after
 its log is printed; an Accepted one whose log can't be fetched (three tries) only warns.
-`--skip-notarize` stops after signing. Before notarizing it real-launches the signed app
-five times with `Scripts/launch-check.sh` and stops if it crashes (`--skip-launch-check`
-only on a Mac with no GUI session; then run the check on the downloaded zip before
-publishing the draft).
+`--skip-notarize` stops after signing. Right before making `Tankard.zip` it real-launches
+the app five times with `Scripts/launch-check.sh` and stops if it crashes. That is the
+stapled app, after `stapler validate` and `spctl` (0.9.4; before, the check ran before
+notarizing), or the signed one with `--skip-notarize`. `--skip-launch-check` is for a
+Mac with no GUI session, and for a Mac that is neither GitHub Actions nor a VM
+(launch-check refuses to run there; 0.9.7); then run the check on the downloaded zip in a VM before publishing the
+draft. On the GitHub runner the check reads that runner's own Homebrew, read-only
+(`HOMEBREW_NO_AUTO_UPDATE=1`), never a user's, and runs the app in a throwaway check
+home, so the workflow's later smoke step (`Scripts/smoke-launch.sh`, Homebrew
+sandboxed off) does not show a status cache from it. The unit tests never run it on
+Tankard: they drive it with a stub app and a throwaway `HOME`.
 
 The hardened runtime needs no entitlements: the app is plain Swift with no third-party
 libraries, plug-ins or JIT, and brew is a child process started with `posix_spawn`, which

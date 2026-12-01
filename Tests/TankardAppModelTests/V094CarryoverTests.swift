@@ -1,0 +1,1656 @@
+import Foundation
+import Testing
+
+// 0.9.4 carryovers from 0.9.2:
+// - release.sh runs Scripts/launch-check.sh on the app as it ships: after
+//   stapling, `stapler validate` and `spctl`, right before Tankard.zip
+//   (with --skip-notarize: after signing and verification, before the zip).
+// - 0.9.7: launch-check.sh runs the app with CFFIXED_USER_HOME set to a
+//   throwaway check home seeded with copies of the real Tankard folders,
+//   never writes to the real ones, and runs only in CI, in a VM, or with
+//   --allow-host (which release.sh never passes).
+// Nothing here launches Tankard or reads Homebrew: release.sh only runs as
+// --dry-run (which prints and runs nothing, and with TANKARD_SIGN_ID set
+// does not read the keychain), and launch-check.sh only ever launches a
+// stub app under a throwaway HOME.
+
+private let repoRoot = URL(fileURLWithPath: #filePath)
+    .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+
+private struct Ran {
+    var status: Int32
+    var stdout: String
+    var stderr: String
+}
+
+/// Runs `executable` from the repo root with exactly `environment`. Every
+/// wait is bounded, so nothing here can hang the test run: after `timeout`
+/// seconds it gets SIGTERM, 2s later SIGKILL, and then at most 5s more to
+/// be gone. Output is read as it comes; once the process is gone the pipes
+/// get 5s to reach end of file (a descendant that kept one open can't hold
+/// the test), and whatever arrived by then is returned.
+///
+/// The waits block, so they run off Swift's cooperative pool (see
+/// `offCooperativePool`): a test awaiting this holds no pool thread.
+private func runTool(_ executable: String, _ arguments: [String], environment: [String: String],
+                     timeout: TimeInterval = 60) async throws -> Ran {
+    try await offCooperativePoolThrowing {
+        try runToolBlocking(executable, arguments, environment: environment, timeout: timeout)
+    }
+}
+
+/// `runTool`'s body. Blocks its thread; only `runTool` calls it.
+private func runToolBlocking(_ executable: String, _ arguments: [String], environment: [String: String],
+                             timeout: TimeInterval) throws -> Ran {
+    let out = Pipe(), err = Pipe()
+    let p: OwnedChild
+    do {
+        p = try OwnedChild.spawn(executable, arguments, environment: environment, directory: repoRoot,
+                                 stdout: out.fileHandleForWriting.fileDescriptor,
+                                 stderr: err.fileHandleForWriting.fileDescriptor)
+    } catch {
+        try? out.fileHandleForWriting.close()
+        try? err.fileHandleForWriting.close()
+        throw error
+    }
+    // Only the child (and anything it leaves holding them) writes to them
+    // now, so they reach end of file once it is gone.
+    try? out.fileHandleForWriting.close()
+    try? err.fileHandleForWriting.close()
+    let outBox = DataBox(), errBox = DataBox()
+    let drained = DispatchGroup()
+    for (pipe, box) in [(out, outBox), (err, errBox)] {
+        drained.enter()
+        let once = Once()
+        pipe.fileHandleForReading.readabilityHandler = { h in
+            let d = h.availableData
+            if d.isEmpty {
+                h.readabilityHandler = nil
+                if once.claim() { drained.leave() }
+            } else {
+                box.append(d)
+            }
+        }
+    }
+    if !p.waitGone(within: timeout) {
+        stopBlocking(p)
+    }
+    if drained.wait(timeout: .now() + 5) == .timedOut {
+        for pipe in [out, err] { pipe.fileHandleForReading.readabilityHandler = nil }
+    }
+    guard let status = p.terminationStatus else { throw StillRunning(pid: p.processIdentifier) }
+    return Ran(status: status,
+               stdout: String(data: outBox.get(), encoding: .utf8) ?? "",
+               stderr: String(data: errBox.get(), encoding: .utf8) ?? "")
+}
+
+/// A child process this file spawns (posix_spawn) and alone reaps
+/// (waitpid on its pid). Foundation's `Process` reaps its child on its own,
+/// at any moment after it exits, so `isRunning` and then
+/// `kill(processIdentifier)` can signal a pid the kernel has already handed
+/// to another process. Here, until the child is reaped its pid stays
+/// reserved, even once it has exited (a zombie), so a signal to that pid
+/// reaches it and nothing else. Each signal is sent only after a WNOHANG
+/// waitpid, under the same lock, found it not yet reaped; once reaped,
+/// nothing is sent to it again (as the launch-check helper's `supervise`).
+/// Nothing else in this process waits for it (Foundation waits only for
+/// its own `Process` children, by pid).
+private final class OwnedChild: @unchecked Sendable {
+    let processIdentifier: pid_t
+    private let lock = NSLock()
+    /// The wait status, once reaped (-1: could not be told).
+    private var waitStatus: Int32?
+    /// How a signal is sent: `kill`, or (in the tests of this type) a
+    /// recorder in front of it.
+    private let send: @Sendable (pid_t, Int32) -> Void
+
+    private init(pid: pid_t, send: @escaping @Sendable (pid_t, Int32) -> Void) {
+        processIdentifier = pid
+        self.send = send
+    }
+
+    /// Starts `executable` (an absolute path) with `arguments`, in
+    /// `directory` (else this process's), with exactly `environment` (else
+    /// this process's), stdin from /dev/null, and stdout/stderr to the
+    /// given descriptors (else /dev/null). No other descriptor is
+    /// inherited; signal dispositions and the mask are the defaults.
+    static func spawn(_ executable: String, _ arguments: [String], environment: [String: String]? = nil,
+                      directory: URL? = nil, stdout: Int32? = nil, stderr: Int32? = nil,
+                      send: @escaping @Sendable (pid_t, Int32) -> Void = { _ = kill($0, $1) }) throws -> OwnedChild {
+        var actions: posix_spawn_file_actions_t?
+        posix_spawn_file_actions_init(&actions)
+        defer { posix_spawn_file_actions_destroy(&actions) }
+        posix_spawn_file_actions_addopen(&actions, 0, "/dev/null", O_RDONLY, 0)
+        if let stdout { posix_spawn_file_actions_adddup2(&actions, stdout, 1) } else {
+            posix_spawn_file_actions_addopen(&actions, 1, "/dev/null", O_WRONLY, 0)
+        }
+        if let stderr { posix_spawn_file_actions_adddup2(&actions, stderr, 2) } else {
+            posix_spawn_file_actions_addopen(&actions, 2, "/dev/null", O_WRONLY, 0)
+        }
+        if let directory { posix_spawn_file_actions_addchdir_np(&actions, directory.path) }
+        var attributes: posix_spawnattr_t?
+        posix_spawnattr_init(&attributes)
+        defer { posix_spawnattr_destroy(&attributes) }
+        var all = sigset_t(), none = sigset_t()
+        sigfillset(&all)
+        sigemptyset(&none)
+        posix_spawnattr_setsigdefault(&attributes, &all)
+        posix_spawnattr_setsigmask(&attributes, &none)
+        posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_CLOEXEC_DEFAULT | POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETSIGMASK))
+        let env = (environment ?? ProcessInfo.processInfo.environment).map { "\($0.key)=\($0.value)" }
+        let argv = ([executable] + arguments).map { strdup($0) } + [nil]
+        let envp = env.map { strdup($0) } + [nil]
+        defer { for p in argv + envp { free(p) } }
+        var pid: pid_t = 0
+        let rc = posix_spawn(&pid, executable, &actions, &attributes, argv, envp)
+        guard rc == 0 else { throw POSIXError(POSIXErrorCode(rawValue: rc) ?? .EINVAL) }
+        return OwnedChild(pid: pid, send: send)
+    }
+
+    /// Reaps it if it has exited (WNOHANG). Call with `lock` held. True
+    /// once it is reaped (its pid is no longer ours).
+    private func reapedLocked() -> Bool {
+        if waitStatus != nil { return true }
+        var st: Int32 = 0
+        while true {
+            let r = waitpid(processIdentifier, &st, WNOHANG)
+            if r == processIdentifier { waitStatus = st; return true }
+            if r == 0 { return false }
+            if errno == EINTR { continue }
+            // Not our child (ECHILD): never signal that pid.
+            waitStatus = -1
+            return true
+        }
+    }
+
+    /// Whether it is still running (not yet exited and reaped). Reaps it
+    /// if it has exited.
+    var isRunning: Bool { lock.withLock { !reapedLocked() } }
+
+    /// Whether it has been reaped (without trying to reap it).
+    var isReaped: Bool { lock.withLock { waitStatus != nil } }
+
+    /// Sends `sig`, unless it has been reaped (an exited child not yet
+    /// reaped is reaped here instead, and not signalled). Returns whether
+    /// it was sent.
+    @discardableResult
+    func signal(_ sig: Int32) -> Bool {
+        lock.withLock {
+            if reapedLocked() { return false }
+            send(processIdentifier, sig)
+            return true
+        }
+    }
+
+    /// Polls (reaping) for up to `seconds`; true once it is reaped.
+    func waitGone(within seconds: TimeInterval) -> Bool {
+        let deadline = Date().addingTimeInterval(seconds)
+        var pause = 0.001
+        while true {
+            if !isRunning { return true }
+            if Date() >= deadline { return false }
+            Thread.sleep(forTimeInterval: pause)
+            pause = min(pause * 2, 0.05)
+        }
+    }
+
+    /// As `Process.terminationStatus`: the exit status, or the signal that
+    /// ended it; nil until reaped (or when it could not be told).
+    var terminationStatus: Int32? {
+        lock.withLock {
+            guard let st = waitStatus, st != -1 else { return nil }
+            let low = st & 0x7f
+            return low == 0 ? (st >> 8) & 0xff : low
+        }
+    }
+
+    /// Whether a signal ended it (once reaped).
+    var wasSignalled: Bool {
+        lock.withLock {
+            guard let st = waitStatus, st != -1 else { return false }
+            let low = st & 0x7f
+            return low != 0 && low != 0x7f
+        }
+    }
+}
+
+/// SIGTERM, up to 2s, SIGKILL, up to 5s, awaited off the cooperative pool.
+/// Returns whether it is gone (reaped).
+@discardableResult
+private func stop(_ p: OwnedChild) async -> Bool {
+    await offCooperativePool { stopBlocking(p) }
+}
+
+/// For a `defer`, which can't await: SIGKILL unless it is already gone
+/// (then nothing is sent), and up to 5s for it to be reaped. A test's own
+/// `await stop(...)` has normally stopped it already.
+private func killNow(_ p: OwnedChild) {
+    if p.signal(SIGKILL) { _ = p.waitGone(within: 5) }
+}
+
+/// `stop`'s body. Blocks its thread. Every signal goes through
+/// `OwnedChild.signal`, so none is sent once it is reaped, and it is
+/// reaped (by `waitGone`) only after the last signal it may get.
+@discardableResult
+private func stopBlocking(_ p: OwnedChild) -> Bool {
+    guard p.signal(SIGTERM) else { return true }
+    if p.waitGone(within: 2) { return true }
+    p.signal(SIGKILL)
+    return p.waitGone(within: 5)
+}
+
+private struct StillRunning: Error, CustomStringConvertible {
+    var pid: Int32
+    var description: String { "process \(pid) still running after SIGKILL" }
+}
+
+/// Polls `condition` every 50ms until it holds or `seconds` pass, with
+/// `Task.sleep` (no pool thread held). Returns whether it held.
+private func waitUntilTrue(within seconds: TimeInterval, _ condition: () async -> Bool) async -> Bool {
+    let deadline = Date().addingTimeInterval(seconds)
+    while Date() < deadline {
+        if await condition() { return true }
+        try? await Task.sleep(for: .milliseconds(50))
+    }
+    return await condition()
+}
+
+/// The tests that take permissions off a folder (chmod) to make a lookup,
+/// a rename or a write fail: root is not held to those permissions, so
+/// as root the failure they need never happens. They are skipped then,
+/// with this reason, rather than run to pass or fail on nothing.
+private let runningAsRoot = getuid() == 0
+private let rootSkipReason: Comment = "needs a chmod'ed folder to refuse access, which it does not for root (running as root)"
+
+/// One pipe's bytes, handed from the reading queue to the test.
+private final class DataBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var data = Data()
+    func append(_ d: Data) { lock.withLock { data.append(d) } }
+    func get() -> Data { lock.withLock { data } }
+}
+
+/// True for the first caller only.
+private final class Once: @unchecked Sendable {
+    private let lock = NSLock()
+    private var claimed = false
+    func claim() -> Bool { lock.withLock { defer { claimed = true }; return !claimed } }
+}
+
+/// Serialized: each test runs `bash` (release.sh's dry run), and nothing is
+/// gained by starting them all at once on a 3-core CI runner.
+@Suite(.serialized)
+struct V094ReleaseOrderTests {
+    /// `release.sh --dry-run` with a placeholder identity and no notary or
+    /// version settings from the caller's environment.
+    private func dryRun(_ extra: [String], environment more: [String: String] = [:]) async throws -> Ran {
+        let home = FileManager.default.temporaryDirectory
+            .appendingPathComponent("tankard-v094-dry-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: home) }
+        return try await runTool("/bin/bash", ["Scripts/release.sh", "--dry-run"] + extra, environment: [
+            "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+            "HOME": home.path,
+            "TANKARD_SIGN_ID": "Developer ID Application: EXAMPLE (TEAMID)",
+        ].merging(more) { $1 })
+    }
+
+    /// The `+ …` command lines, in order.
+    private func commands(_ ran: Ran) -> [String] {
+        ran.stdout.split(separator: "\n").map(String.init).filter { $0.hasPrefix("+ ") }
+    }
+
+    private func index(_ lines: [String], _ prefix: String) throws -> Int {
+        try #require(lines.firstIndex { $0.hasPrefix(prefix) }, "no line starting \(prefix)")
+    }
+
+    private let launch = "+ Scripts/launch-check.sh dist/Tankard.app --runs 5 --seconds 10"
+    private let finalZip = "+ ditto -c -k --keepParent dist/Tankard.app dist/Tankard.zip"
+
+    @Test func defaultRunLaunchChecksTheStapledAcceptedAppRightBeforeTheZip() async throws {
+        let ran = try await dryRun([])
+        #expect(ran.status == 0)
+        #expect(ran.stdout.contains("Release ready: dist/Tankard.zip"))
+        let lines = commands(ran)
+        #expect(lines.filter { $0.hasPrefix("+ Scripts/launch-check.sh") }.count == 1)
+        let submit = try index(lines, "+ xcrun notarytool submit")
+        let staple = try index(lines, "+ xcrun stapler staple dist/Tankard.app")
+        let validate = try index(lines, "+ xcrun stapler validate dist/Tankard.app")
+        let gatekeeper = try index(lines, "+ spctl -a -vv -t exec dist/Tankard.app")
+        let check = try index(lines, launch)
+        let dropOld = try index(lines, "+ rm -f dist/Tankard.zip dist/Tankard-notarize.zip")
+        let zip = try index(lines, finalZip)
+        #expect(submit < staple)
+        #expect(staple < validate)
+        #expect(validate < gatekeeper)
+        // Right after Gatekeeper, and nothing changes the app in between.
+        #expect(check == gatekeeper + 1)
+        #expect(check < dropOld)
+        #expect(dropOld + 1 == zip)
+        #expect(zip == lines.count - 1)
+        // Not on the pre-notarization app any more.
+        let submitZip = try index(lines, "+ ditto -c -k --keepParent dist/Tankard.app dist/Tankard-notarize.zip")
+        #expect(submitZip < check)
+        #expect(!ran.stderr.contains("--skip-launch-check"))
+    }
+
+    @Test func skipNotarizeLaunchChecksTheSignedVerifiedAppBeforeTheZip() async throws {
+        let ran = try await dryRun(["--skip-notarize"])
+        #expect(ran.status == 0)
+        #expect(ran.stdout.contains("Signed but not notarized: dist/Tankard.zip"))
+        let lines = commands(ran)
+        #expect(!lines.contains { $0.contains("notarytool") || $0.contains("stapler") || $0.contains("spctl") })
+        #expect(lines.filter { $0.hasPrefix("+ Scripts/launch-check.sh") }.count == 1)
+        let signApp = try index(lines, "+ codesign --force --options runtime --timestamp -s Developer\\ ID\\ Application:\\ EXAMPLE\\ \\(TEAMID\\) dist/Tankard.app")
+        let verifyApp = try index(lines, "+ codesign --verify --strict --deep --verbose=2 dist/Tankard.app")
+        let verifyHelper = try index(lines, "+ codesign --verify --strict --verbose=2 dist/Tankard.app/Contents/Helpers/TankardPassword.app")
+        let check = try index(lines, launch)
+        let zip = try index(lines, finalZip)
+        #expect(signApp < verifyApp)
+        #expect(verifyApp < verifyHelper)
+        #expect(check == verifyHelper + 1)
+        #expect(zip == check + 1)
+        #expect(zip == lines.count - 1)
+    }
+
+    @Test func skipLaunchCheckLaunchesNothingAndSaysWhichApp() async throws {
+        let stapled = try await dryRun(["--skip-launch-check"])
+        #expect(stapled.status == 0)
+        #expect(!commands(stapled).contains { $0.contains("launch-check") })
+        #expect(stapled.stderr.contains("NOTE: --skip-launch-check: the stapled app was not launched. Run Scripts/launch-check.sh dist/Tankard.app before publishing."))
+        #expect(commands(stapled).last == finalZip)
+
+        let signed = try await dryRun(["--skip-notarize", "--skip-launch-check"])
+        #expect(signed.status == 0)
+        #expect(!commands(signed).contains { $0.contains("launch-check") })
+        #expect(signed.stderr.contains("NOTE: --skip-launch-check: the signed app was not launched."))
+        #expect(commands(signed).last == finalZip)
+    }
+
+    /// The source, so a dry run's order can't drift from the real one: one
+    /// helper, called once on each path, each time right before a zip.
+    @Test func releaseScriptCallsTheCheckOnlyBeforeEachFinalZip() async throws {
+        let text = try String(contentsOf: repoRoot.appendingPathComponent("Scripts/release.sh"), encoding: .utf8)
+        #expect(text.components(separatedBy: "run Scripts/launch-check.sh").count == 2)
+        #expect(text.components(separatedBy: "launch_check signed").count == 2)
+        #expect(text.components(separatedBy: "launch_check stapled").count == 2)
+        let helper = try #require(text.range(of: "launch_check() {"))
+        let skipBlock = try #require(text.range(of: "if [ $NOTARIZE = 0 ]; then\n    launch_check signed\n    run ditto -c -k --keepParent \"$APP\" \"$ZIP\""))
+        let notarize = try #require(text.range(of: "# 5. Notarize, staple, verify with Gatekeeper."))
+        let gatekeeper = try #require(text.range(of: "run spctl -a -vv -t exec \"$APP\""))
+        let stapled = try #require(text.range(of: "launch_check stapled"))
+        let finalZip = try #require(text.range(of: "# 6. The distribution zip (stapled app)."))
+        #expect(helper.lowerBound < skipBlock.lowerBound)
+        #expect(skipBlock.lowerBound < notarize.lowerBound)
+        #expect(gatekeeper.lowerBound < stapled.lowerBound)
+        #expect(stapled.lowerBound < finalZip.lowerBound)
+        // --help prints the whole header and stops before the code.
+        let help = try await runTool("/bin/bash", ["Scripts/release.sh", "--help"], environment: ["PATH": "/usr/bin:/bin"])
+        #expect(help.status == 0)
+        #expect(help.stdout.hasSuffix("runtime). No App Sandbox, because brew can't run inside one.\n"))
+        #expect(!help.stdout.contains("set -euo pipefail"))
+    }
+
+    /// 0.9.4 review (round 6): release.sh never opts into launch-check's
+    /// test hooks, whatever is in the environment: its launch-check line
+    /// is the plain one, and its source has neither the flag nor the hooks.
+    @Test func releaseNeverOptsIntoTheTestHooks() async throws {
+        let text = try String(contentsOf: repoRoot.appendingPathComponent("Scripts/release.sh"), encoding: .utf8)
+        #expect(!text.contains("--test-hooks"))
+        #expect(!text.contains("LAUNCH_CHECK_TEST"))
+        let leaked = ["LAUNCH_CHECK_TEST_PS": "/nonexistent/ps", "LAUNCH_CHECK_TEST_SYSCTL": "/nonexistent/sysctl",
+                      "LAUNCH_CHECK_TEST_HOOKS_ALLOWED": "1"]
+        for extra in [[], ["--skip-notarize"]] {
+            let ran = try await dryRun(extra, environment: leaked)
+            #expect(ran.status == 0)
+            let checks = commands(ran).filter { $0.contains("launch-check") }
+            #expect(checks == [launch], "\(extra): \(checks)")
+        }
+    }
+
+    /// 0.9.7: release.sh never lets launch-check past its host guard: no
+    /// --allow-host in its source or in the launch-check line it runs.
+    @Test func releaseNeverPassesAllowHost() async throws {
+        let text = try String(contentsOf: repoRoot.appendingPathComponent("Scripts/release.sh"), encoding: .utf8)
+        #expect(!text.contains("--allow-host"))
+        for extra in [[], ["--skip-notarize"]] {
+            let ran = try await dryRun(extra)
+            #expect(ran.status == 0)
+            let checks = commands(ran).filter { $0.contains("launch-check") }
+            #expect(checks == [launch], "\(extra): \(checks)")
+        }
+        for workflow in [".github/workflows/release.yml", ".github/workflows/tests.yml"] {
+            let w = try String(contentsOf: repoRoot.appendingPathComponent(workflow), encoding: .utf8)
+            #expect(!w.contains("--allow-host"), "\(workflow)")
+        }
+    }
+
+    @Test func scriptsPassBashSyntaxCheck() async throws {
+        for script in ["Scripts/release.sh", "Scripts/launch-check.sh", "Scripts/smoke-launch.sh"] {
+            let ran = try await runTool("/bin/bash", ["-n", script], environment: ["PATH": "/usr/bin:/bin"])
+            #expect(ran.status == 0, "\(script): \(ran.stderr)")
+        }
+    }
+}
+
+/// launch-check.sh against a stub `Tankard` (a shell script) under a fake
+/// real HOME. Like the real app's Foundation paths, the stub finds its
+/// folders under CFFIXED_USER_HOME when that is set (else HOME); it
+/// records what it saw there and its environment, writes its folders the
+/// way a real launch would, and sleeps until told to quit or killed. A stub
+/// `osascript` first in PATH stands in for the Quit Apple event (a shell
+/// script is no NSRunningApplication): it sends the pid in its script
+/// SIGUSR1, which the stub takes as Quit.
+///
+/// Serialized: one launch-check (and its stub app) at a time, rather than a
+/// dozen at once on a 3-core CI runner (PR #12's `macos-15` run).
+@Suite(.serialized)
+struct V097LaunchCheckHomeTests {
+    private struct Fixture {
+        var directory: URL
+        /// The fake real home (HOME for launch-check).
+        var home: URL
+        var app: URL
+        var mark: URL
+        var bin: URL
+        var mode: String
+        var cache: URL { home.appendingPathComponent("Library/Caches/net.mindtricks.tankard") }
+        var support: URL { home.appendingPathComponent("Library/Application Support/net.mindtricks.tankard") }
+        var logs: URL { home.appendingPathComponent("Library/Logs/Tankard") }
+        var savedState: URL { home.appendingPathComponent("Library/Saved Application State/net.mindtricks.tankard.savedState") }
+        var reports: URL { home.appendingPathComponent("Library/Logs/DiagnosticReports") }
+        /// Another build's executable (a test puts it there).
+        var otherTankard: URL { directory.appendingPathComponent("Other.app/Contents/MacOS/Tankard") }
+        var environment: [String: String] {
+            ["HOME": home.path, "PATH": bin.path + ":/usr/bin:/bin:/usr/sbin:/sbin", "TMPDIR": directory.path + "/",
+             "STUB_MARK": mark.path, "STUB_MODE": mode, "TANKARD_DEMO": "1"]
+        }
+        /// launch-check's work folders left in TMPDIR.
+        func workFolders() throws -> [String] {
+            try FileManager.default.contentsOfDirectory(atPath: directory.path)
+                .filter { $0.hasPrefix("tankard-launch-check.") }
+        }
+    }
+
+    /// `mode`: "" (exits 0 when told to quit), `crash-on-quit` (writes a
+    /// crash report for its own pid, in the real HOME's DiagnosticReports
+    /// as ReportCrash does, when told to quit, then exits 0),
+    /// `abnormal-quit` (exits 6 when told to quit, with no report),
+    /// `ignore-quit` (the stub osascript sends nothing, so only SIGTERM
+    /// stops it), `stall-quit` (the stub osascript takes no notice of its
+    /// alarm or SIGTERM and sleeps 60s), or `exit-unasked` (the stub
+    /// osascript has the app exit 0 on its own, records the app's process
+    /// state a moment later, then returns after 1s).
+    ///
+    /// It records in the mark folder: `seen` (what was in its folders when
+    /// it started, one `name=content` line each), `env`, `pid`, `home`
+    /// (where it looked: CFFIXED_USER_HOME, else HOME) and `home-mode`;
+    /// then it writes `status.json` and `insights.json` in its cache,
+    /// appends to `history.json` (Application Support) and `upgrade.log`
+    /// (Logs), writes its saved state and `restore-points/latest.json`
+    /// (Application Support). It also records `inodes` (every file in its
+    /// home, `./path inode`, before it writes) and `links` (any symlink
+    /// left in its home).
+    ///
+    /// The stub installs its traps first, so a Quit can't arrive before it
+    /// can take it, and holds a Quit that comes before it has written its
+    /// marks until it has. It sleeps in 1s pieces it waits on, so a trap
+    /// runs at once, and a SIGKILL (which it can't trap) leaves at most a 1s
+    /// sleep. On SIGTERM it records `term` in the mark folder and dies of it.
+    private func makeFixture(mode: String = "") throws -> Fixture {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("tankard-v097-lc-\(UUID().uuidString)")
+        let home = directory.appendingPathComponent("home")
+        let mark = directory.appendingPathComponent("mark")
+        let bin = directory.appendingPathComponent("bin")
+        let macOS = directory.appendingPathComponent("Stub.app/Contents/MacOS")
+        for d in [home, mark, bin, macOS] {
+            try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        }
+        let stub = """
+            #!/bin/sh
+            s=
+            r="$HOME/Library/Logs/DiagnosticReports"
+            quit() {
+                [ -n "$s" ] && kill "$s" 2>/dev/null
+                echo quit >> "$STUB_MARK/signals"
+                case "$STUB_MODE" in
+                    crash-on-quit)
+                        mkdir -p "$r"
+                        echo '{"pid" : '$$', "procName" : "Tankard"}' > "$r/Tankard-2026-11-25-120000.ips"
+                        exit 0 ;;
+                    abnormal-quit) exit 6 ;;
+                esac
+                exit 0
+            }
+            term() {
+                [ -n "$s" ] && kill "$s" 2>/dev/null
+                echo term >> "$STUB_MARK/signals"
+                trap - TERM
+                kill -TERM $$
+            }
+            ready=0 pending=0
+            asked() { if [ $ready = 1 ]; then quit; else pending=1; fi; }
+            trap asked USR1
+            trap 'echo self > "$STUB_MARK/exited"; exit 0' USR2
+            trap term TERM
+            h=${CFFIXED_USER_HOME:-$HOME}
+            c="$h/Library/Caches/net.mindtricks.tankard"
+            a="$h/Library/Application Support/net.mindtricks.tankard"
+            l="$h/Library/Logs/Tankard"
+            st="$h/Library/Saved Application State/net.mindtricks.tankard.savedState"
+            {
+                for f in "$c/status.json" "$a/history.json" "$l/upgrade.log" "$st/windows.plist"; do
+                    if [ -f "$f" ]; then echo "$(basename "$f")=$(cat "$f")"; else echo "$(basename "$f")=none"; fi
+                done
+            } > "$STUB_MARK/seen.tmp"
+            /usr/bin/env > "$STUB_MARK/env"
+            echo "$h" > "$STUB_MARK/home"
+            /usr/bin/stat -f %Lp "$h" > "$STUB_MARK/home-mode"
+            (cd "$h" && /usr/bin/find . -type f -exec /usr/bin/stat -f '%N %i' {} \\; | sort) > "$STUB_MARK/inodes"
+            /usr/bin/find "$h" -type l > "$STUB_MARK/links"
+            echo $$ > "$STUB_MARK/pid"
+            mkdir -p "$c" "$a" "$l" "$st"
+            echo '{"written":"by the launch"}' > "$c/status.json"
+            echo '{}' > "$c/insights.json"
+            echo 'by the launch' >> "$a/history.json"
+            echo 'by the launch' >> "$l/upgrade.log"
+            echo 'by the launch' > "$st/windows.plist"
+            mkdir -p "$a/restore-points" && echo 'by the launch' > "$a/restore-points/latest.json"
+            mv "$STUB_MARK/seen.tmp" "$STUB_MARK/seen"
+            ready=1
+            [ $pending = 1 ] && quit
+            while :; do /bin/sleep 1 & s=$!; wait "$s"; done
+            """
+        let app = macOS.appendingPathComponent("Tankard")
+        try stub.write(to: app, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: app.path)
+        // launch-check's Quit: `osascript -l JavaScript -e "…ProcessIdentifier(<pid>)…"`.
+        let osascript = """
+            #!/bin/sh
+            printf '%s\\n' "$*" >> "$STUB_MARK/osascript"
+            [ "$STUB_MODE" = ignore-quit ] && exit 0
+            if [ "$STUB_MODE" = stall-quit ]; then
+                echo $$ > "$STUB_MARK/osapid"
+                trap '' ALRM TERM
+                exec /bin/sleep 60
+            fi
+            pid=$(printf '%s\\n' "$*" | sed -n 's/.*runningApplicationWithProcessIdentifier(\\([0-9][0-9]*\\)).*/\\1/p')
+            if [ "$STUB_MODE" = exit-unasked ]; then
+                [ -n "$pid" ] && kill -USR2 "$pid"
+                /bin/sleep 0.5
+                ps -o stat= -p "$pid" > "$STUB_MARK/state"
+                /bin/sleep 0.5
+                exit 0
+            fi
+            [ -n "$pid" ] && kill -USR1 "$pid"
+            exit 0
+            """
+        let fake = bin.appendingPathComponent("osascript")
+        try osascript.write(to: fake, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: fake.path)
+        return Fixture(directory: directory, home: home, app: directory.appendingPathComponent("Stub.app"),
+                       mark: mark, bin: bin, mode: mode)
+    }
+
+    /// launch-check.sh on the fixture's stub app: `runs` 1s runs (one).
+    /// `allowHost`: pass `--allow-host` (the tests run on a developer Mac,
+    /// and the stub is no real app); the host-guard tests turn it off.
+    /// `extra`: more environment (a test hook, say) on top of the fixture's.
+    /// `testHooks`: pass `--test-hooks`, without which the test hooks
+    /// (`LAUNCH_CHECK_TEST_PS`, `LAUNCH_CHECK_TEST_SYSCTL`) are inert.
+    private func launchCheck(_ f: Fixture, timeout: TimeInterval = 90, testHooks: Bool = false, runs: Int = 1,
+                             allowHost: Bool = true, more: [String] = [],
+                             extra: [String: String] = [:]) async throws -> Ran {
+        try await runTool("/bin/bash", ["Scripts/launch-check.sh", "--app", f.app.path, "--runs", String(runs), "--seconds", "1"]
+                            + (testHooks ? ["--test-hooks"] : []) + (allowHost ? ["--allow-host"] : []) + more,
+                          environment: f.environment.merging(extra) { $1 }, timeout: timeout)
+    }
+
+    /// An executable shell script at `url`.
+    private func writeScript(_ text: String, to url: URL) throws {
+        try text.write(to: url, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
+    }
+
+    /// What the stub was sent, one line each: `quit`, `term`.
+    private func signals(_ f: Fixture) -> [String] {
+        (read(f.mark.appendingPathComponent("signals")) ?? "").split(separator: "\n").map(String.init)
+    }
+
+    /// What the stub saw in its folders, by file name.
+    private func seen(_ f: Fixture) -> [String: String] {
+        var out: [String: String] = [:]
+        for line in (read(f.mark.appendingPathComponent("seen")) ?? "").split(separator: "\n") {
+            guard let eq = line.firstIndex(of: "=") else { continue }
+            out[String(line[..<eq])] = String(line[line.index(after: eq)...])
+        }
+        return out
+    }
+
+    /// The stub's environment, as `KEY=value` lines.
+    private func stubEnvironment(_ f: Fixture) -> [String] {
+        (read(f.mark.appendingPathComponent("env")) ?? "").split(separator: "\n").map(String.init)
+    }
+
+    /// Everything under `root`, not following links: each path with its
+    /// type, size, modification time (ns) and inode, and a file's contents
+    /// (or a link's target). Two snapshots differ once anything under it
+    /// was written, made, removed, renamed or touched.
+    private func snapshot(_ root: URL) -> [String] {
+        var rows: [String] = []
+        func visit(_ url: URL, _ rel: String) {
+            var st = stat()
+            guard lstat(url.path, &st) == 0 else { rows.append("\(rel) missing"); return }
+            let mtime = Int64(st.st_mtimespec.tv_sec) * 1_000_000_000 + Int64(st.st_mtimespec.tv_nsec)
+            let kind = st.st_mode & S_IFMT
+            var row = "\(rel) mode=\(st.st_mode) size=\(st.st_size) mtime=\(mtime) ino=\(st.st_ino)"
+            if kind == S_IFLNK {
+                row += " -> \((try? FileManager.default.destinationOfSymbolicLink(atPath: url.path)) ?? "?")"
+            } else if kind == S_IFREG {
+                row += " = \(read(url) ?? "?")"
+            }
+            rows.append(row)
+            if kind == S_IFDIR {
+                for name in ((try? FileManager.default.contentsOfDirectory(atPath: url.path)) ?? []).sorted() {
+                    visit(url.appendingPathComponent(name), rel + "/" + name)
+                }
+            }
+        }
+        visit(root, ".")
+        return rows
+    }
+
+    /// The fake real home with a Tankard folder of each kind, as a user's.
+    private func seedRealState(_ f: Fixture) throws {
+        for d in [f.cache, f.support, f.logs, f.savedState] {
+            try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        }
+        try #"{"written":"before the check"}"#.write(to: f.cache.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        try "keep".write(to: f.cache.appendingPathComponent("build-times.json"), atomically: true, encoding: .utf8)
+        try "real history".write(to: f.support.appendingPathComponent("history.json"), atomically: true, encoding: .utf8)
+        try "real log".write(to: f.logs.appendingPathComponent("upgrade.log"), atomically: true, encoding: .utf8)
+        try "real windows".write(to: f.savedState.appendingPathComponent("windows.plist"), atomically: true, encoding: .utf8)
+    }
+
+    /// A process whose executable path is `path`, sleeping `seconds`.
+    /// `home`: its HOME (otherwise this test process's). `target`: a
+    /// user-built sleeper is copied to `path` so `ps` reports that Tankard
+    /// path, not the file's original name; a platform binary (`/bin/sleep`)
+    /// is linked, because a copy of it would not run, and `ps` may then
+    /// show `sleep` instead of `path`.
+    /// `home` / `target`: see `buildSleeper` for a binary whose environment
+    /// `ps -E` will show.
+    private func startSleeper(at path: URL, seconds: Int = 60, home: URL? = nil,
+                              target: URL = URL(fileURLWithPath: "/bin/sleep")) async throws -> OwnedChild {
+        try FileManager.default.createDirectory(at: path.deletingLastPathComponent(), withIntermediateDirectories: true)
+        if target.path == "/bin/sleep" {
+            try FileManager.default.createSymbolicLink(at: path, withDestinationURL: target)
+        } else {
+            if FileManager.default.fileExists(atPath: path.path) {
+                try FileManager.default.removeItem(at: path)
+            }
+            try FileManager.default.copyItem(at: target, to: path)
+        }
+        var environment = ProcessInfo.processInfo.environment
+        if let home { environment["HOME"] = home.path }
+        let p = try OwnedChild.spawn(path.path, [String(seconds)], environment: environment)
+        let pid = p.processIdentifier
+        // Require a table hit: discarding a missed wait let
+        // anotherTankardBuildRunningStopsTheCheck pass the check (status 0)
+        // after ~5s when `ps` had not yet shown the path. The row of this
+        // pid, exactly, and for a copy (what the checker must recognise)
+        // with exactly this path on that same row.
+        let copied = target.path != "/bin/sleep"
+        let seen = await waitUntilTrue(within: 5) {
+            guard let comm = await processRow(pid) else { return false }
+            return copied ? comm == path.path : (comm == path.path || comm.hasSuffix("sleep"))
+        }
+        if !seen { await stop(p) }
+        try #require(seen, "sleeper pid \(pid) at \(path.path) did not appear in the process table")
+        return p
+    }
+
+    /// The executable path `ps` shows on the row of exactly `pid`, or nil
+    /// when there is no such row.
+    private func processRow(_ pid: Int32) async -> String? {
+        for line in await processTable().split(separator: "\n") {
+            let row = line.drop { $0 == " " }
+            guard let space = row.firstIndex(of: " "), Int32(row[..<space]) == pid else { continue }
+            return String(row[row.index(after: space)...])
+        }
+        return nil
+    }
+
+    /// A sleep(1) of our own, built into `directory`: not a platform
+    /// binary, so `ps -E` shows its environment (HOME), as for Tankard.
+    private func buildSleeper(in directory: URL) async throws -> URL {
+        let source = directory.appendingPathComponent("sleeper.c")
+        let binary = directory.appendingPathComponent("sleeper")
+        try "#include <stdlib.h>\n#include <unistd.h>\nint main(int c, char **v) { sleep(c > 1 ? atoi(v[1]) : 60); return 0; }\n"
+            .write(to: source, atomically: true, encoding: .utf8)
+        var environment = ["PATH": "/usr/bin:/bin"]
+        environment["DEVELOPER_DIR"] = ProcessInfo.processInfo.environment["DEVELOPER_DIR"]
+        let ran = try await runTool("/usr/bin/cc", ["-o", binary.path, source.path], environment: environment, timeout: 120)
+        try #require(ran.status == 0, "cc: \(ran.stderr)")
+        return binary
+    }
+
+    private func processTable() async -> String {
+        (try? await runTool("/bin/ps", ["-axww", "-o", "pid=", "-o", "comm="], environment: ["PATH": "/usr/bin:/bin"]))?.stdout ?? ""
+    }
+
+    private func read(_ url: URL) -> String? { try? String(contentsOf: url, encoding: .utf8) }
+
+    private func alive(_ pid: Int32) -> Bool { kill(pid, 0) == 0 }
+
+    /// A fake `sysctl` for `LAUNCH_CHECK_TEST_SYSCTL`: prints `value` for
+    /// `kern.hv_vmm_present`, and records each call in the mark folder.
+    private func fakeSysctl(_ f: Fixture, printing value: String) throws -> [String: String] {
+        let sysctl = f.directory.appendingPathComponent("sysctl")
+        try writeScript("""
+            #!/bin/sh
+            echo "$*" >> "$STUB_MARK/sysctl"
+            echo \(value)
+            """, to: sysctl)
+        return ["LAUNCH_CHECK_TEST_SYSCTL": sysctl.path]
+    }
+
+    // MARK: 0.9.7: the check home
+
+    /// The launch starts from copies of the user's real Tankard folders
+    /// (cache, Application Support, Logs, saved state), as a user's launch
+    /// starts from the real ones, through CFFIXED_USER_HOME; HOME stays the
+    /// user's.
+    @Test func theLaunchStartsFromCopiesOfTheRealFolders() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try seedRealState(f)
+
+        let ran = try await launchCheck(f)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
+        let saw = seen(f)
+        #expect(saw["status.json"] == #"{"written":"before the check"}"#)
+        #expect(saw["history.json"] == "real history")
+        #expect(saw["upgrade.log"] == "real log")
+        #expect(saw["windows.plist"] == "real windows")
+        // It looked in a check home of launch-check's work folder, not the
+        // real one.
+        let home = try #require(read(f.mark.appendingPathComponent("home"))?.trimmingCharacters(in: .whitespacesAndNewlines))
+        // (Physical: /var is /private/var.)
+        let base = "/" + f.directory.lastPathComponent + "/tankard-launch-check."
+        #expect(home.contains(base) && home.hasSuffix("/home-1"), "\(home)")
+        #expect(home.range(of: #"/tankard-launch-check\.[A-Za-z0-9]{6}/home-1$"#, options: .regularExpression) != nil, "\(home)")
+        #expect(home != f.home.path)
+    }
+
+    /// Nothing under the real home changes: the launch's writes land in the
+    /// check home (launch-check lists them with --log), nothing is written
+    /// back, and a second run starts from the real folders again, not from
+    /// the first run's writes.
+    @Test func theRealFoldersAreNeverWrittenTo() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try seedRealState(f)
+        let before = snapshot(f.home)
+        let logs = f.directory.appendingPathComponent("logs")
+
+        let ran = try await launchCheck(f, runs: 2, more: ["--log", logs.path])
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: run 2/2 OK"))
+        #expect(snapshot(f.home) == before)
+        // The second launch saw the real state, not the first one's writes.
+        #expect(seen(f)["status.json"] == #"{"written":"before the check"}"#)
+        #expect(seen(f)["history.json"] == "real history")
+        for run in [1, 2] {
+            let wrote = (read(logs.appendingPathComponent("home-\(run).txt")) ?? "").split(separator: "\n").map(String.init)
+            #expect(wrote.contains("./Library/Caches/net.mindtricks.tankard/status.json"), "run \(run): \(wrote)")
+            #expect(wrote.contains("./Library/Caches/net.mindtricks.tankard/insights.json"), "run \(run): \(wrote)")
+            #expect(wrote.contains("./Library/Application Support/net.mindtricks.tankard/history.json"), "run \(run): \(wrote)")
+            #expect(wrote.contains("./Library/Logs/Tankard/upgrade.log"), "run \(run): \(wrote)")
+            #expect(wrote.contains("./Library/Application Support/net.mindtricks.tankard/restore-points/latest.json"), "run \(run): \(wrote)")
+            #expect(!wrote.contains("./Library/Caches/net.mindtricks.tankard/build-times.json"), "run \(run): \(wrote)")
+        }
+        #expect(ran.stdout.contains("it wrote 6 files into its check home"))
+        #expect(try f.workFolders().isEmpty)
+    }
+
+    /// With no Tankard folders in the real home, none are made there.
+    @Test func noCacheBeforeMeansNoCacheAfter() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let ran = try await launchCheck(f)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(seen(f)["status.json"] == "none")
+        for d in [f.cache, f.support, f.logs, f.savedState] {
+            #expect(!FileManager.default.fileExists(atPath: d.path), "\(d.path)")
+        }
+        #expect(try FileManager.default.contentsOfDirectory(atPath: f.home.path).isEmpty)
+        #expect(try f.workFolders().isEmpty)
+    }
+
+    /// A real cache folder that is a link (to another volume, say) is read
+    /// through, and the link and the folder it points at are left as they
+    /// are.
+    @Test func aLinkedRealCacheIsReadThroughAndLeftAlone() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let elsewhere = f.directory.appendingPathComponent("elsewhere/net.mindtricks.tankard")
+        try FileManager.default.createDirectory(at: elsewhere, withIntermediateDirectories: true)
+        try "theirs".write(to: elsewhere.appendingPathComponent("status.json"), atomically: true, encoding: .utf8)
+        try FileManager.default.createDirectory(at: f.cache.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: f.cache, withDestinationURL: elsewhere)
+        let before = snapshot(f.directory.appendingPathComponent("elsewhere"))
+        let homeBefore = snapshot(f.home)
+
+        let ran = try await launchCheck(f)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(seen(f)["status.json"] == "theirs")
+        #expect(try FileManager.default.destinationOfSymbolicLink(atPath: f.cache.path) == elsewhere.path)
+        #expect(snapshot(f.directory.appendingPathComponent("elsewhere")) == before)
+        #expect(snapshot(f.home) == homeBefore)
+    }
+
+    /// A real "folder" that is a file (or a broken link) is not copied, is
+    /// left as it is, and does not stop the check.
+    @Test func aRealCacheThatIsNotAFolderIsLeftAsItIs() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try FileManager.default.createDirectory(at: f.cache.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(atPath: f.cache.path, withDestinationPath: f.directory.appendingPathComponent("gone").path)
+        let before = snapshot(f.home)
+
+        let ran = try await launchCheck(f)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("launch-check: \(f.cache.path) is not a folder (or its link is broken); not copied, left as it is"))
+        #expect(seen(f)["status.json"] == "none")
+        #expect(snapshot(f.home) == before)
+    }
+
+    /// The launched app gets CFFIXED_USER_HOME (a private, mode 700 check
+    /// home), the user's own HOME, no TANKARD_* and no background brew
+    /// update, and no LAUNCH_CHECK_TEST_*.
+    @Test func theAppGetsTheCheckHomeAndTheRealHome() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let ran = try await launchCheck(f, extra: ["CFFIXED_USER_HOME": "/nonexistent/inherited",
+                                                   "LAUNCH_CHECK_TEST_SYSCTL": "/nonexistent/sysctl"])
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        let env = stubEnvironment(f)
+        let fixed = try #require(env.first { $0.hasPrefix("CFFIXED_USER_HOME=") })
+        #expect(fixed.hasSuffix("/home-1"))
+        #expect(!fixed.contains("/nonexistent/"))
+        #expect(env.filter { $0.hasPrefix("CFFIXED_USER_HOME=") }.count == 1)
+        #expect(env.contains("HOME=\(f.home.path)"))
+        #expect(env.contains("HOMEBREW_NO_AUTO_UPDATE=1"))
+        #expect(!env.contains { $0.hasPrefix("TANKARD_") || $0.hasPrefix("LAUNCH_CHECK_TEST") })
+        #expect(read(f.mark.appendingPathComponent("home-mode"))?.trimmingCharacters(in: .whitespacesAndNewlines) == "700")
+        // Gone once the check is done.
+        #expect(!FileManager.default.fileExists(atPath: String(fixed.dropFirst("CFFIXED_USER_HOME=".count))))
+        #expect(try f.workFolders().isEmpty)
+    }
+
+    /// The work folder and its check homes are removed whatever the
+    /// outcome: a failed run too.
+    @Test func theCheckHomeIsRemovedAfterAFailedRunToo() async throws {
+        let f = try makeFixture(mode: "abnormal-quit")
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try seedRealState(f)
+        let before = snapshot(f.home)
+        let ran = try await launchCheck(f, runs: 2)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("launch-check: run 2/2 FAILED"))
+        #expect(try f.workFolders().isEmpty)
+        #expect(snapshot(f.home) == before)
+    }
+
+    /// The one `rm -rf` in the script is the guarded removal of a path the
+    /// check made (its work folder, or a check home in it), and the real
+    /// folders are only ever the source of a copy.
+    @Test func theScriptRemovesOnlyWhatItMade() throws {
+        let text = try String(contentsOf: repoRoot.appendingPathComponent("Scripts/launch-check.sh"), encoding: .utf8)
+        let code = text.split(separator: "\n").map(String.init).filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("#") }
+        let removals = code.filter { $0.range(of: #"\brm\b|\bmv\b|rmdir|unlink|-delete"#, options: .regularExpression) != nil }
+        #expect(removals == [#"    rm -rf -- "$p""#,
+                             #"        find "$CHECK_HOME" -type l -delete || { echo "launch-check.sh: could not remove the links in the check home; run $1/$RUNS was not launched" >&2; exit 1; }"#,
+                             #"    rm -f "$WORK/result""#], "\(removals)")
+        // Copies only: no hard links into the check home.
+        #expect(!code.contains { $0.range(of: #"\bln\b|cp -l|link-dest|rsync"#, options: .regularExpression) != nil })
+        #expect(text.contains(#""$TMPBASE"/tankard-launch-check.??????|"$TMPBASE"/tankard-launch-check.??????/home-[0-9]*) ;;"#))
+        #expect(text.contains(#"WORK=$(mktemp -d "$TMPBASE/tankard-launch-check.XXXXXX")"#))
+        #expect(text.contains(#"ditto "$src/" "$CHECK_HOME/$d/""#))
+        // The real home is named only as the source of a copy and as where
+        // crash reports are read.
+        let real = code.filter { $0.contains("REAL_HOME") }.map { $0.trimmingCharacters(in: .whitespaces) }
+        #expect(real == ["REAL_HOME=$HOME", #"REPORTS="$REAL_HOME/Library/Logs/DiagnosticReports""#, #"src="$REAL_HOME/$d""#], "\(real)")
+    }
+
+    // MARK: 0.9.7: where it runs
+
+    /// Not CI, not a VM, no --allow-host: it stops before building or
+    /// launching anything, and says why.
+    @Test func theHostIsRefused() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try seedRealState(f)
+        let before = snapshot(f.home)
+        let ran = try await launchCheck(f, testHooks: true, allowHost: false, extra: try fakeSysctl(f, printing: "0"))
+        #expect(ran.status == 2, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("launch-check.sh: not run: this is not GitHub Actions (GITHUB_ACTIONS='', CI='': both must be exactly true) and not a virtual machine (kern.hv_vmm_present is '0', not 1)"))
+        #expect(ran.stderr.contains("live Tankard preferences and its real Homebrew"))
+        #expect(ran.stderr.contains("--allow-host"))
+        #expect(read(f.mark.appendingPathComponent("sysctl")) == "-n kern.hv_vmm_present\n")
+        #expect(!FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("pid").path))
+        #expect(!ran.stdout.contains("launch-check: run"))
+        #expect(try f.workFolders().isEmpty)
+        #expect(snapshot(f.home) == before)
+        // CI set to false or 0 is not CI.
+        for ci in ["false", "0", ""] {
+            var extra = try fakeSysctl(f, printing: "0")
+            extra["CI"] = ci
+            let again = try await launchCheck(f, testHooks: true, allowHost: false, extra: extra)
+            #expect(again.status == 2, "CI='\(ci)': \(again.stdout)\n\(again.stderr)")
+            #expect(!FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("pid").path))
+        }
+    }
+
+    /// GitHub Actions (it sets GITHUB_ACTIONS=true and CI=true): it runs.
+    @Test func ciIsAllowed() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        var extra = try fakeSysctl(f, printing: "0")
+        extra["CI"] = "true"
+        extra["GITHUB_ACTIONS"] = "true"
+        let ran = try await launchCheck(f, testHooks: true, allowHost: false, extra: extra)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: running in GitHub Actions (GITHUB_ACTIONS=true, CI=true)"))
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
+    }
+
+    /// A virtual machine (kern.hv_vmm_present is 1: a tart VM): it runs.
+    @Test func aVirtualMachineIsAllowed() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let ran = try await launchCheck(f, testHooks: true, allowHost: false, extra: try fakeSysctl(f, printing: "1"))
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: running in a virtual machine (kern.hv_vmm_present=1)"))
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
+    }
+
+    /// --allow-host: it runs on a Mac that is neither, and says so.
+    @Test func allowHostRunsOnTheHost() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let ran = try await launchCheck(f, testHooks: true, allowHost: true, extra: try fakeSysctl(f, printing: "0"))
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: running on this Mac (--allow-host)"))
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
+    }
+
+    /// Without --test-hooks a fake sysctl is never run: the real one
+    /// decides (whatever it says on this Mac or runner).
+    @Test func theSysctlHookIsInertWithoutTheFlag() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let ran = try await launchCheck(f, allowHost: false, extra: try fakeSysctl(f, printing: "1"))
+        #expect(!FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("sysctl").path))
+        #expect(ran.status == 0 || ran.status == 2, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(read(f.mark.appendingPathComponent("env"))?.contains("LAUNCH_CHECK_TEST") != true)
+    }
+
+    // MARK: 0.9.7 review 2
+
+    /// CI=1 (or CI=true) left in a shell profile is not GitHub Actions; nor
+    /// is GITHUB_ACTIONS=true with another CI. Each is refused on the host.
+    @Test func ciAloneIsNotGitHubActions() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let cases: [[String: String]] = [["CI": "1"], ["CI": "true"], ["CI": "yes"], ["GITHUB_ACTIONS": "true"],
+                                         ["GITHUB_ACTIONS": "true", "CI": "1"], ["GITHUB_ACTIONS": "1", "CI": "true"],
+                                         ["GITHUB_ACTIONS": "TRUE", "CI": "TRUE"]]
+        for env in cases {
+            let extra = try fakeSysctl(f, printing: "0").merging(env) { $1 }
+            let ran = try await launchCheck(f, testHooks: true, allowHost: false, extra: extra)
+            #expect(ran.status == 2, "\(env): \(ran.stdout)\n\(ran.stderr)")
+            #expect(ran.stderr.contains("launch-check.sh: not run: this is not GitHub Actions"), "\(env)")
+            #expect(!FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("pid").path), "\(env)")
+        }
+        #expect(try f.workFolders().isEmpty)
+    }
+
+    /// A symlink in a real Tankard folder pointing at a real file (a
+    /// sentinel in the fake real home) is not in the check home when the
+    /// app starts, so the app's write to that name lands in the check home,
+    /// and the sentinel is unchanged. The removal is listed.
+    @Test func aCopiedSymlinkToARealFileIsRemovedBeforeTheLaunch() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try FileManager.default.createDirectory(at: f.cache, withIntermediateDirectories: true)
+        let sentinel = f.home.appendingPathComponent("sentinel.txt")
+        try "the user's own file".write(to: sentinel, atomically: true, encoding: .utf8)
+        // The app writes status.json: through this link, it would write the sentinel.
+        try FileManager.default.createSymbolicLink(atPath: f.cache.appendingPathComponent("status.json").path, withDestinationPath: sentinel.path)
+        let before = snapshot(f.home)
+
+        let ran = try await launchCheck(f)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("launch-check: removed 1 symlink(s) copied into the check home"))
+        #expect(ran.stderr.contains("  ./Library/Caches/net.mindtricks.tankard/status.json"))
+        #expect(read(sentinel) == "the user's own file")
+        #expect(snapshot(f.home) == before)
+        #expect(seen(f)["status.json"] == "none")
+        #expect(read(f.mark.appendingPathComponent("links")) == "")
+        #expect(try f.workFolders().isEmpty)
+    }
+
+    /// The same for a nested symlinked folder: Application Support's
+    /// restore-points is a link to a real folder outside it; the app's
+    /// write into restore-points stays in the check home.
+    @Test func aCopiedSymlinkedFolderIsRemovedBeforeTheLaunch() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try seedRealState(f)
+        let outside = f.home.appendingPathComponent("Documents/precious")
+        try FileManager.default.createDirectory(at: outside, withIntermediateDirectories: true)
+        try "keep me".write(to: outside.appendingPathComponent("note.txt"), atomically: true, encoding: .utf8)
+        let nested = f.support.appendingPathComponent("deeper")
+        try FileManager.default.createDirectory(at: nested, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(atPath: f.support.appendingPathComponent("restore-points").path, withDestinationPath: outside.path)
+        try FileManager.default.createSymbolicLink(atPath: nested.appendingPathComponent("up").path, withDestinationPath: "../../../..")
+        let before = snapshot(f.home)
+
+        let ran = try await launchCheck(f)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("launch-check: removed 2 symlink(s) copied into the check home"))
+        #expect(ran.stderr.contains("  ./Library/Application Support/net.mindtricks.tankard/restore-points"))
+        #expect(ran.stderr.contains("  ./Library/Application Support/net.mindtricks.tankard/deeper/up"))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: outside.path) == ["note.txt"])
+        #expect(read(outside.appendingPathComponent("note.txt")) == "keep me")
+        #expect(snapshot(f.home) == before)
+        #expect(read(f.mark.appendingPathComponent("links")) == "")
+        #expect(seen(f)["history.json"] == "real history")
+    }
+
+    /// The helper's containment check: a folder with nothing but its own
+    /// files passes; a symlink anywhere in it fails and is named.
+    @Test func theContainmentCheckRefusesALink() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let root = f.directory.appendingPathComponent("check-home")
+        try FileManager.default.createDirectory(at: root.appendingPathComponent("a/b"), withIntermediateDirectories: true)
+        try "x".write(to: root.appendingPathComponent("a/b/file"), atomically: true, encoding: .utf8)
+        let helper = repoRoot.appendingPathComponent("Scripts/launch-check-helper.pl").path
+        let env = ["PATH": "/usr/bin:/bin"]
+        let clean = try await runTool("/usr/bin/perl", [helper, "contained", root.path], environment: env)
+        #expect(clean.status == 0, "\(clean.stdout)\n\(clean.stderr)")
+        #expect(clean.stdout.isEmpty)
+        for target in [f.home.path, "../../.."] {
+            let link = root.appendingPathComponent("a/b/out")
+            try? FileManager.default.removeItem(at: link)
+            try FileManager.default.createSymbolicLink(atPath: link.path, withDestinationPath: target)
+            let bad = try await runTool("/usr/bin/perl", [helper, "contained", root.path], environment: env)
+            #expect(bad.status == 1, "\(target): \(bad.stdout)\n\(bad.stderr)")
+            #expect(bad.stdout.contains("a/b/out (a symlink)"), "\(target): \(bad.stdout)")
+        }
+    }
+
+    /// The copies are copies: no file in the check home shares an inode
+    /// with its real source (no hard links; ditto copies or clones).
+    @Test func theCopiesShareNoInodeWithTheRealFiles() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try seedRealState(f)
+        let ran = try await launchCheck(f)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        var copied: [String: UInt64] = [:]
+        for line in (read(f.mark.appendingPathComponent("inodes")) ?? "").split(separator: "\n") {
+            guard let space = line.lastIndex(of: " "), let ino = UInt64(line[line.index(after: space)...]) else { continue }
+            copied[String(line[..<space])] = ino
+        }
+        let expected = ["./Library/Caches/net.mindtricks.tankard/status.json", "./Library/Caches/net.mindtricks.tankard/build-times.json",
+                        "./Library/Application Support/net.mindtricks.tankard/history.json", "./Library/Logs/Tankard/upgrade.log",
+                        "./Library/Saved Application State/net.mindtricks.tankard.savedState/windows.plist"]
+        #expect(Set(copied.keys) == Set(expected), "\(copied)")
+        for rel in expected {
+            var st = stat()
+            try #require(lstat(f.home.appendingPathComponent(String(rel.dropFirst(2))).path, &st) == 0, "\(rel)")
+            #expect(st.st_nlink == 1, "\(rel): the real file gained a link")
+            #expect(copied[rel] != nil && copied[rel] != UInt64(st.st_ino), "\(rel): copy inode \(copied[rel] ?? 0), real \(st.st_ino)")
+        }
+    }
+
+    // MARK: kept from 0.9.4: supervising the launch
+
+    /// 0.9.4 review (round 2): a relative TMPDIR still works, and its work
+    /// folder is still removed.
+    @Test func aRelativeTmpdirStillCleansUp() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try seedRealState(f)
+        let before = snapshot(f.home)
+        // f.directory, relative to the repo root (where launch-check runs).
+        let root = repoRoot.resolvingSymlinksInPath().pathComponents.dropFirst()
+        let relative = String(repeating: "../", count: root.count) + String(f.directory.path.dropFirst()) + "/"
+        #expect(!relative.hasPrefix("/"))
+        var environment = f.environment
+        environment["TMPDIR"] = relative
+        let ran = try await runTool("/bin/bash", ["Scripts/launch-check.sh", "--app", f.app.path, "--runs", "1", "--seconds", "1", "--allow-host"],
+                                    environment: environment, timeout: 90)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(seen(f)["status.json"] == #"{"written":"before the check"}"#)
+        #expect(snapshot(f.home) == before)
+        #expect(try f.workFolders().isEmpty)
+    }
+
+    /// 0.9.4 review (round 2): an app that exits abnormally when told to
+    /// quit fails the run, even with no crash report.
+    @Test func anAbnormalExitWhenToldToQuitFailsTheCheck() async throws {
+        let f = try makeFixture(mode: "abnormal-quit")
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let ran = try await launchCheck(f)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(!ran.stdout.contains("OK"))
+        #expect(ran.stderr.contains("launch-check: run 1/1 FAILED (running, then exited 6 when told to quit)"))
+        #expect(!FileManager.default.fileExists(atPath: f.reports.path))
+        #expect(signals(f) == ["quit"])
+        #expect(!FileManager.default.fileExists(atPath: f.cache.path))
+        #expect(try f.workFolders().isEmpty)
+    }
+
+    /// An app that does not take the Quit is stopped by the fallback
+    /// SIGTERM, and that counts as a normal stop (the script's own signal).
+    @Test func anAppThatIgnoresQuitIsStoppedBySIGTERMAndPasses() async throws {
+        let f = try makeFixture(mode: "ignore-quit")
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let ran = try await launchCheck(f)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
+        let pid = try #require(read(f.mark.appendingPathComponent("pid"))?.trimmingCharacters(in: .whitespacesAndNewlines))
+        #expect(read(f.mark.appendingPathComponent("osascript"))?.contains("runningApplicationWithProcessIdentifier(\(pid))") == true)
+        #expect(signals(f) == ["term"])
+        #expect(ran.stderr.contains("was still up 5s after the Quit; sent it SIGTERM"))
+        #expect(!ran.stderr.contains("SIGKILL"))
+        #expect(!FileManager.default.fileExists(atPath: f.cache.path))
+    }
+
+    /// 0.9.4 review (round 3): an osascript that stalls (and takes no
+    /// notice of its alarm or of SIGTERM) can't hold the check. It is
+    /// stopped after 12s at most, and the fallback SIGTERM then stops the
+    /// app. Before, the Quit ran unbounded, ahead of the fallback, and the
+    /// check waited out the whole 60s stall.
+    @Test func aStalledQuitDoesNotHangTheCheckAndTheFallbackRuns() async throws {
+        let f = try makeFixture(mode: "stall-quit")
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let start = Date()
+        let ran = try await launchCheck(f)
+        let elapsed = Date().timeIntervalSince(start)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
+        // 1s up, 12s for the osascript, 5s for the app, SIGTERM, 3s for a
+        // crash report: well under the stall's 60s.
+        #expect(elapsed < 40, "took \(elapsed)s")
+        #expect(ran.stderr.contains("the Quit's osascript did not finish within 10s; it was stopped"))
+        #expect(ran.stderr.contains("was still up 5s after the Quit; sent it SIGTERM"))
+        #expect(signals(f) == ["term"])
+        let osa = try #require(Int32(read(f.mark.appendingPathComponent("osapid"))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""))
+        #expect(!alive(osa))
+        #expect(!FileManager.default.fileExists(atPath: f.cache.path))
+        #expect(try f.workFolders().isEmpty)
+    }
+
+    /// 0.9.4 review (round 3): the app exits on its own while the Quit's
+    /// osascript is still running (the instant the old `jobs -rp` check
+    /// could miss). Its pid stays reserved, a zombie not yet reaped, until
+    /// the check has decided to send it nothing more; it is then reaped
+    /// with no SIGTERM or SIGKILL, and the run counts as a normal quit.
+    @Test func anAppThatExitsDuringTheQuitIsReapedAndNeverSignalled() async throws {
+        let f = try makeFixture(mode: "exit-unasked")
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let ran = try await launchCheck(f)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
+        #expect(read(f.mark.appendingPathComponent("exited")) == "self\n")
+        // Half a second after it exited, its pid was still its own: a
+        // zombie, not reaped while the Quit was under way.
+        let state = read(f.mark.appendingPathComponent("state"))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        #expect(state.hasPrefix("Z"), "process state: '\(state)'")
+        #expect(!ran.stderr.contains("SIGTERM"))
+        #expect(!ran.stderr.contains("SIGKILL"))
+        #expect(signals(f).isEmpty)
+        let pid = try #require(Int32(read(f.mark.appendingPathComponent("pid"))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""))
+        #expect(!alive(pid))
+        #expect(!FileManager.default.fileExists(atPath: f.cache.path))
+    }
+
+    /// 0.9.4 review (round 3): only the helper signals the app, and only
+    /// while it has not reaped it. The script itself has no `kill` and
+    /// no `jobs`, and runs no osascript.
+    @Test func theScriptLeavesEverySignalToTheSupervisor() throws {
+        let text = try String(contentsOf: repoRoot.appendingPathComponent("Scripts/launch-check.sh"), encoding: .utf8)
+        let code = text.split(separator: "\n").map(String.init).filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("#") }
+        #expect(code.filter { $0.range(of: #"(^|[\s;&|(])(kill|jobs|osascript)(\s|$)"#, options: .regularExpression) != nil }.isEmpty)
+        #expect(text.contains(#"/usr/bin/perl "$HELPER" supervise "$WORK/result" "$WORK/stop""#))
+    }
+
+    /// The helper's scripts pass perl's own syntax check.
+    @Test func helperPassesPerlSyntaxCheck() async throws {
+        let ran = try await runTool("/usr/bin/perl", ["-c", "Scripts/launch-check-helper.pl"], environment: ["PATH": "/usr/bin:/bin"])
+        #expect(ran.status == 0, "\(ran.stderr)")
+    }
+
+    /// 0.9.4 review (round 3; 0.9.7: a launch would hand over to it):
+    /// another build running (not only this app) stops the check before
+    /// anything is launched, and that process is left alone.
+    @Test func anotherTankardBuildRunningStopsTheCheck() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try seedRealState(f)
+        let before = snapshot(f.home)
+        let other = try await startSleeper(at: f.otherTankard, home: f.home, target: try await buildSleeper(in: f.directory))
+        defer { killNow(other) }
+        #expect(other.isRunning)
+
+        let ran = try await launchCheck(f, timeout: 30)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("launch-check.sh: another Tankard is running (pid \(other.processIdentifier) \(f.otherTankard.path))"))
+        #expect(!FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("pid").path))
+        #expect(snapshot(f.home) == before)
+        #expect(try f.workFolders().isEmpty)
+        #expect(other.isRunning)
+        await stop(other)
+    }
+
+    /// The same for a `swift run TankardApp` build (`.build/…/TankardApp`,
+    /// not in a bundle): same bundle id.
+    @Test func aSwiftRunBuildRunningStopsTheCheck() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let path = f.directory.appendingPathComponent("pkg/.build/debug/TankardApp")
+        let other = try await startSleeper(at: path, home: f.home, target: try await buildSleeper(in: f.directory))
+        defer { killNow(other) }
+
+        let ran = try await launchCheck(f, timeout: 30)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("launch-check.sh: another Tankard is running (pid \(other.processIdentifier) \(path.path))"))
+        #expect(!FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("pid").path))
+        #expect(!FileManager.default.fileExists(atPath: f.cache.path))
+        #expect(try f.workFolders().isEmpty)
+        #expect(other.isRunning)
+        await stop(other)
+    }
+
+    /// A Tankard of another HOME (the Mac's own, while a test runs under a
+    /// throwaway one) does not stop the check, and is left alone.
+    @Test func aTankardOfAnotherHomeDoesNotStopTheCheck() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let elsewhere = f.directory.appendingPathComponent("elsewhere-home")
+        try FileManager.default.createDirectory(at: elsewhere, withIntermediateDirectories: true)
+        let other = try await startSleeper(at: f.otherTankard, home: elsewhere, target: try await buildSleeper(in: f.directory))
+        defer { killNow(other) }
+
+        let ran = try await launchCheck(f)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
+        #expect(other.isRunning)
+        await stop(other)
+    }
+
+    /// One whose environment can't be read counts. Injected, so it does not
+    /// depend on what this Mac's `ps` shows for a platform binary (on PR
+    /// #12's CI a link to /bin/sleep was never seen as a Tankard, and the
+    /// check passed): a wrapped `ps` (`LAUNCH_CHECK_TEST_PS`) lists a
+    /// sleeper of our own, whose HOME is another one, as another build's
+    /// Tankard, and gives no environment for it. Its HOME, if read, would
+    /// have left it out.
+    @Test func aTankardWhoseHomeCantBeReadStopsTheCheck() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let elsewhere = f.directory.appendingPathComponent("elsewhere-home")
+        try FileManager.default.createDirectory(at: elsewhere, withIntermediateDirectories: true)
+        var environment = ProcessInfo.processInfo.environment
+        environment["HOME"] = elsewhere.path
+        let other = try OwnedChild.spawn(try await buildSleeper(in: f.directory).path, ["60"], environment: environment)
+        defer { killNow(other) }
+        let ps = f.directory.appendingPathComponent("ps")
+        try writeScript("""
+            #!/bin/sh
+            # The environment read (`-E … -p PID …`): the sleeper's
+            # command line, without any HOME=.
+            case " $* " in
+                *" -E "*" -p $STUB_FAKE_PID "*) echo "$STUB_FAKE_COMM 60"; exit 0 ;;
+            esac
+            out=$(/bin/ps "$@") || exit $?
+            printf '%s\\n' "$out" | awk -v p="$STUB_FAKE_PID" -v c="$STUB_FAKE_COMM" '$1 == p { print $1, $2, c; next } { print }'
+            """, to: ps)
+        let extra = ["LAUNCH_CHECK_TEST_PS": ps.path, "STUB_FAKE_PID": String(other.processIdentifier),
+                     "STUB_FAKE_COMM": f.otherTankard.path]
+
+        let ran = try await launchCheck(f, timeout: 30, testHooks: true, extra: extra)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("launch-check.sh: another Tankard is running (pid \(other.processIdentifier) \(f.otherTankard.path))"))
+        #expect(!FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("pid").path))
+        #expect(other.isRunning)
+        await stop(other)
+    }
+
+    /// The same sleeper, listed the same way, but with its HOME readable
+    /// and another one: left out, so the check runs. (The wrapped `ps` is
+    /// what the test above relies on; this shows it changes only the
+    /// environment read.)
+    @Test func theWrappedProcessListingStillReadsAHome() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let elsewhere = f.directory.appendingPathComponent("elsewhere-home")
+        try FileManager.default.createDirectory(at: elsewhere, withIntermediateDirectories: true)
+        let ps = f.directory.appendingPathComponent("ps")
+        try writeScript("""
+            #!/bin/sh
+            case " $* " in
+                *" -E "*" -p $STUB_FAKE_PID "*) echo "$STUB_FAKE_COMM 60 HOME=$STUB_FAKE_HOME PATH=/bin"; exit 0 ;;
+            esac
+            out=$(/bin/ps "$@") || exit $?
+            printf '%s\\n' "$out" | awk -v p="$STUB_FAKE_PID" -v c="$STUB_FAKE_COMM" '$1 == p { print $1, $2, c; next } { print }'
+            """, to: ps)
+        let other = try OwnedChild.spawn(try await buildSleeper(in: f.directory).path, ["60"])
+        defer { killNow(other) }
+        let extra = ["LAUNCH_CHECK_TEST_PS": ps.path, "STUB_FAKE_PID": String(other.processIdentifier),
+                     "STUB_FAKE_COMM": f.otherTankard.path, "STUB_FAKE_HOME": elsewhere.path]
+
+        let ran = try await launchCheck(f, testHooks: true, extra: extra)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
+        #expect(other.isRunning)
+        await stop(other)
+    }
+
+    /// 0.9.4 review (round 5): the test hooks do nothing unless
+    /// launch-check is run with `--test-hooks` (release.sh never passes
+    /// it), even when the variable that lets the helper use them leaks in.
+    /// A wrapped `ps` would list a sleeper of another HOME with no
+    /// readable environment (so it would count, as in
+    /// aTankardWhoseHomeCantBeReadStopsTheCheck), and a fake sysctl would
+    /// be run. Without the flag neither runs: the real `ps` is used, the
+    /// sleeper is left out, and the check passes. The launched app never
+    /// sees them either.
+    @Test func theTestHooksAreInertWithoutTheFlag() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let elsewhere = f.directory.appendingPathComponent("elsewhere-home")
+        try FileManager.default.createDirectory(at: elsewhere, withIntermediateDirectories: true)
+        let other = try await startSleeper(at: f.otherTankard, home: elsewhere, target: try await buildSleeper(in: f.directory))
+        defer { killNow(other) }
+        let ps = f.directory.appendingPathComponent("ps")
+        try writeScript("""
+            #!/bin/sh
+            echo "$*" >> "$STUB_MARK/ps"
+            case " $* " in
+                *" -E "*" -p $STUB_FAKE_PID "*) echo "$STUB_FAKE_COMM 60"; exit 0 ;;
+            esac
+            exec /bin/ps "$@"
+            """, to: ps)
+        var extra = try fakeSysctl(f, printing: "1")
+        extra["LAUNCH_CHECK_TEST_PS"] = ps.path
+        extra["LAUNCH_CHECK_TEST_HOOKS_ALLOWED"] = "1"
+        extra["STUB_FAKE_PID"] = String(other.processIdentifier)
+        extra["STUB_FAKE_COMM"] = f.otherTankard.path
+
+        let ran = try await launchCheck(f, extra: extra)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
+        #expect(!FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("ps").path))
+        #expect(!FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("sysctl").path))
+        #expect(try f.workFolders().isEmpty)
+        #expect(read(f.mark.appendingPathComponent("env"))?.contains("LAUNCH_CHECK_TEST") == false)
+        #expect(other.isRunning)
+        await stop(other)
+    }
+
+    /// The helper, run on its own, takes `LAUNCH_CHECK_TEST_PS` only when
+    /// launch-check (with `--test-hooks`) has allowed it; the hook variable
+    /// alone does nothing.
+    @Test func theHelperUsesTheWrappedListingOnlyWhenAllowed() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let ps = f.directory.appendingPathComponent("ps")
+        try writeScript("""
+            #!/bin/sh
+            echo called >> "$STUB_MARK/ps"
+            exec /bin/ps "$@"
+            """, to: ps)
+        let helper = repoRoot.appendingPathComponent("Scripts/launch-check-helper.pl").path
+        let args = [helper, "running", "/nonexistent/Tankard.app/Contents/MacOS/Tankard", "/nonexistent/Tankard"]
+        let base = ["PATH": "/usr/bin:/bin", "HOME": f.home.path, "STUB_MARK": f.mark.path, "LAUNCH_CHECK_TEST_PS": ps.path]
+        let marked = f.mark.appendingPathComponent("ps")
+
+        for allow in ["", "0", "yes"] {
+            var env = base
+            if !allow.isEmpty { env["LAUNCH_CHECK_TEST_HOOKS_ALLOWED"] = allow }
+            let ran = try await runTool("/usr/bin/perl", args, environment: env)
+            #expect(ran.status == 0, "allow '\(allow)': \(ran.stderr)")
+            #expect(!FileManager.default.fileExists(atPath: marked.path), "allow '\(allow)'")
+        }
+        let allowed = try await runTool("/usr/bin/perl", args, environment: base.merging(["LAUNCH_CHECK_TEST_HOOKS_ALLOWED": "1"]) { $1 })
+        #expect(allowed.status == 0, "\(allowed.stderr)")
+        #expect(read(marked)?.hasPrefix("called\n") == true)
+    }
+
+    /// Stopped mid-run (a cancelled CI job, Ctrl-C): the app is killed, its
+    /// check home and the work folder are removed, and the real folders are
+    /// as they were.
+    @Test func anInterruptedCheckKillsTheAppAndRemovesItsHome() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try seedRealState(f)
+        let before = snapshot(f.home)
+
+        let p = try OwnedChild.spawn("/bin/bash", ["Scripts/launch-check.sh", "--app", f.app.path, "--runs", "1", "--seconds", "60", "--allow-host"],
+                                     environment: f.environment, directory: repoRoot)
+        defer { killNow(p) }
+
+        // Wait for the stub to have written its folders (its last step).
+        let seenFile = f.mark.appendingPathComponent("seen")
+        _ = await waitUntilTrue(within: 30) { FileManager.default.fileExists(atPath: seenFile.path) }
+        try #require(FileManager.default.fileExists(atPath: seenFile.path))
+        let home = try #require(read(f.mark.appendingPathComponent("home"))?.trimmingCharacters(in: .whitespacesAndNewlines))
+        #expect(read(URL(fileURLWithPath: home).appendingPathComponent("Library/Caches/net.mindtricks.tankard/status.json"))?.contains("by the launch") == true)
+        let pid = try #require(Int32(read(f.mark.appendingPathComponent("pid"))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""))
+
+        p.signal(SIGTERM)
+        _ = await waitUntilTrue(within: 30) { !p.isRunning }
+        try #require(!p.isRunning)
+        #expect(p.terminationStatus == 143)
+        #expect(!alive(pid))
+        #expect(!FileManager.default.fileExists(atPath: home))
+        #expect(try f.workFolders().isEmpty)
+        #expect(snapshot(f.home) == before)
+    }
+
+    /// 0.9.4 review: a crash while quitting (a report for the launched pid
+    /// written as it handles Quit) fails the run. Before, the pid was
+    /// cleared before the reports were matched, so this printed OK.
+    @Test func aCrashWhileQuittingFailsTheCheck() async throws {
+        let f = try makeFixture(mode: "crash-on-quit")
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let ran = try await launchCheck(f)
+        let report = f.reports.appendingPathComponent("Tankard-2026-11-25-120000.ips")
+        let pid = try #require(read(f.mark.appendingPathComponent("pid"))?.trimmingCharacters(in: .whitespacesAndNewlines))
+        #expect(read(report)?.contains(#""pid" : \#(pid),"#) == true)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(!ran.stdout.contains("OK"))
+        #expect(ran.stderr.contains("launch-check: run 1/1 FAILED (running, new report: \(report.path)"))
+        #expect(signals(f) == ["quit"])
+        #expect(!FileManager.default.fileExists(atPath: f.cache.path))
+        #expect(try f.workFolders().isEmpty)
+    }
+
+    @Test func badRunsOrSecondsStopTheCheckBeforeAnything() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        try seedRealState(f)
+        let before = snapshot(f.home)
+        let cases: [(String, String)] = [("--runs", "0"), ("--runs", "abc"), ("--runs", "1.5"), ("--runs", "-1"),
+                                         ("--runs", ""), ("--seconds", "0"), ("--seconds", "abc"), ("--seconds", "007")]
+        for (option, value) in cases {
+            var args = ["Scripts/launch-check.sh", "--app", f.app.path, "--runs", "1", "--seconds", "2", "--allow-host"]
+            args += [option, value]
+            let ran = try await runTool("/bin/bash", args, environment: f.environment, timeout: 30)
+            #expect(ran.status == 2, "\(option) '\(value)': \(ran.stdout)\n\(ran.stderr)")
+            #expect(ran.stderr.contains("launch-check.sh: \(option) needs a whole number of at least 1, not '\(value)'"))
+            #expect(!ran.stdout.contains("launch-check: run"))
+        }
+        #expect(!FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("pid").path))
+        #expect(snapshot(f.home) == before)
+        #expect(try f.workFolders().isEmpty)
+    }
+
+    /// 0.9.4 review: another program whose path only starts like this
+    /// app's (`Stub1app/…/Tankard-helper` against `Stub.app/…/Tankard`, a
+    /// match for the old `^path` pattern) neither stops the check nor gets
+    /// killed by it.
+    @Test func aLookalikePathIsNotThisAppAndIsNotKilled() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let lookalike = f.directory.appendingPathComponent("Stub1app/Contents/MacOS/Tankard-helper")
+        let other = try await startSleeper(at: lookalike)
+        defer { killNow(other) }
+        #expect(other.isRunning)
+
+        let ran = try await launchCheck(f)
+        #expect(ran.status == 0, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stdout.contains("launch-check: run 1/1 OK"))
+        #expect(other.isRunning)
+        await stop(other)
+    }
+
+    /// The same app already running stops the check before anything, and
+    /// that process is left alone.
+    @Test func theSameAppAlreadyRunningStopsTheCheck() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let app = f.directory.appendingPathComponent("Running.app")
+        let running = try await startSleeper(at: app.appendingPathComponent("Contents/MacOS/Tankard"))
+        defer { killNow(running) }
+        #expect(running.isRunning)
+
+        let ran = try await runTool("/bin/bash", ["Scripts/launch-check.sh", "--app", app.path, "--runs", "1", "--seconds", "2", "--allow-host"],
+                                    environment: f.environment, timeout: 30)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("is already running; quit it first"))
+        #expect(running.isRunning)
+        #expect(try f.workFolders().isEmpty)
+        await stop(running)
+    }
+
+    @Test func launchCheckHelpDescribesTheHomeThePrefsAndTheOrder() async throws {
+        let ran = try await runTool("/bin/bash", ["Scripts/launch-check.sh", "--help"], environment: ["PATH": "/usr/bin:/bin"])
+        #expect(ran.status == 0)
+        #expect(ran.stdout.contains("CFFIXED_USER_HOME"))
+        #expect(ran.stdout.contains("nothing is ever written back"))
+        #expect(ran.stdout.contains("Preferences stay live, by design. cfprefsd ignores both HOME and"))
+        #expect(ran.stdout.contains("verified 2026-12-01 with a probe app on macOS 27.2.1"))
+        #expect(ran.stdout.contains("--allow-host"))
+        #expect(ran.stdout.hasSuffix("# with --skip-notarize), right before making Tankard.zip.\n"))
+        #expect(!ran.stdout.contains("set -euo pipefail"))
+        let text = try String(contentsOf: repoRoot.appendingPathComponent("Scripts/launch-check.sh"), encoding: .utf8)
+        #expect(text.contains("release.sh runs it on the notarized, stapled app (0.9.4"))
+        // The real launch is unchanged: no demo, no snapshot, real brew.
+        #expect(text.contains(#"for v in $(env | sed -n 's/^\(TANKARD_[A-Z_]*\)=.*/\1/p'); do ENV_CLEAN+=(-u "$v"); done"#))
+        #expect(!text.contains("sandbox-exec"))
+    }
+}
+
+/// 0.9.4 review (round 8): the tests' own children (sleepers, holders,
+/// launch-check runs) are spawned and reaped here only (`OwnedChild`), and
+/// a signal is sent only after a WNOHANG waitpid found the child not yet
+/// reaped, so its pid is still reserved: no signal from teardown can reach
+/// a reused pid. Each signal goes through a recorder (which forwards to
+/// `kill`), so what was sent is known exactly.
+@Suite(.serialized)
+struct V094OwnedChildTests {
+    private final class Sent: @unchecked Sendable {
+        private let lock = NSLock()
+        private var signals: [Int32] = []
+        func record(_ pid: pid_t, _ sig: Int32) { lock.withLock { signals.append(sig) }; _ = kill(pid, sig) }
+        var all: [Int32] { lock.withLock { signals } }
+    }
+
+    /// Blocks until `pid` has exited, without reaping it (WNOWAIT): it is
+    /// then a zombie, its pid still ours.
+    private func waitExitedNotReaped(_ pid: pid_t) -> Bool {
+        var info = siginfo_t()
+        while true {
+            if waitid(P_PID, id_t(pid), &info, WEXITED | WNOWAIT) == 0 { return true }
+            if errno != EINTR { return false }
+        }
+    }
+
+    @Test func aChildThatHasAlreadyExitedIsReapedAndNeverSignalled() throws {
+        let sent = Sent()
+        let p = try OwnedChild.spawn("/bin/sh", ["-c", "exit 3"], send: sent.record)
+        try #require(waitExitedNotReaped(p.processIdentifier))
+        #expect(!p.isReaped)
+        killNow(p)
+        #expect(sent.all.isEmpty)
+        #expect(p.isReaped)
+        #expect(p.terminationStatus == 3)
+        #expect(stopBlocking(p))
+        #expect(!p.signal(SIGKILL))
+        #expect(sent.all.isEmpty)
+    }
+
+    @Test func aStoppedChildThatHasAlreadyExitedIsNeverSignalled() throws {
+        let sent = Sent()
+        let p = try OwnedChild.spawn("/bin/sh", ["-c", "exit 0"], send: sent.record)
+        try #require(waitExitedNotReaped(p.processIdentifier))
+        #expect(stopBlocking(p))
+        #expect(sent.all.isEmpty)
+        #expect(p.isReaped)
+        #expect(p.terminationStatus == 0)
+    }
+
+    @Test func aLiveChildIsSignalledAndThenReaped() throws {
+        let sent = Sent()
+        let p = try OwnedChild.spawn("/bin/sleep", ["60"], send: sent.record)
+        #expect(p.isRunning)
+        #expect(stopBlocking(p))
+        #expect(sent.all == [SIGTERM])
+        #expect(p.isReaped)
+        #expect(p.wasSignalled)
+        #expect(p.terminationStatus == SIGTERM)
+        // Reaped: nothing more is sent.
+        killNow(p)
+        #expect(!p.signal(SIGKILL))
+        #expect(sent.all == [SIGTERM])
+    }
+
+    @Test func aLiveChildForADeferIsKilledAndThenReaped() throws {
+        let sent = Sent()
+        let p = try OwnedChild.spawn("/bin/sleep", ["60"], send: sent.record)
+        killNow(p)
+        #expect(sent.all == [SIGKILL])
+        #expect(p.isReaped)
+        #expect(p.terminationStatus == SIGKILL)
+        killNow(p)
+        #expect(sent.all == [SIGKILL])
+    }
+
+    /// One that ignores SIGTERM (set before it says it is ready) gets
+    /// SIGKILL after 2s, and is reaped only after that last signal.
+    @Test func aChildIgnoringTermGetsKillThenIsReaped() throws {
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let ready = dir.appendingPathComponent("ready")
+        let sent = Sent()
+        let p = try OwnedChild.spawn("/bin/sh", ["-c", "trap '' TERM; : > \"$1\"; exec /bin/sleep 60", "sh", ready.path],
+                                     send: sent.record)
+        let deadline = Date().addingTimeInterval(10)
+        while !FileManager.default.fileExists(atPath: ready.path), Date() < deadline { Thread.sleep(forTimeInterval: 0.02) }
+        try #require(FileManager.default.fileExists(atPath: ready.path))
+        #expect(stopBlocking(p))
+        #expect(sent.all == [SIGTERM, SIGKILL])
+        #expect(p.isReaped)
+        #expect(p.terminationStatus == SIGKILL)
+    }
+}

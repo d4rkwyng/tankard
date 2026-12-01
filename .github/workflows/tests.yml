@@ -39,9 +39,10 @@ jobs:
   # release.sh would Developer ID-sign; this job ad-hoc signs so the check
   # can launch. No secrets. GitHub Actions only — do not run this job's
   # launch-check on a developer Mac (it would launch against that Mac's
-  # Homebrew). The steps call bundle-app.sh and launch-check.sh as they
-  # stand: they do not depend on PR #12. Cherry-picked onto a branch
-  # without #12, launch-check is main's script (no cache snapshot/restore).
+  # Homebrew; since 0.9.7 launch-check itself refuses to run outside CI or
+  # a VM). The steps call bundle-app.sh and launch-check.sh as they
+  # stand: GitHub Actions sets GITHUB_ACTIONS=true and CI=true, which is what
+  # lets it run here.
   release-config:
     runs-on: macos-15
     timeout-minutes: 30

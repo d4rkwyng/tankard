@@ -10,15 +10,18 @@ import TankardCore
 
 extension V084SessionSubtitleTests {
     @Test func aStalledDownloadSaysTheNetworkIsUnreachable() async throws {
+        // The step stays stalled until the asserts about it are done.
+        let stall = Latch()
         let r = try rig { args, out in
             if args.first == "upgrade" {
                 out(Data("==> Downloading bottle manifests\n".utf8))
-                try? await Task.sleep(for: .seconds(2))
+                await stall.wait()
                 return 1
             }
             return 0
         }
         defer { try? FileManager.default.removeItem(at: r.dir) }
+        defer { stall.release() }
         await r.store.start()
         r.store.startUpgrade()
         let s = try #require(r.store.upgrade)
@@ -28,6 +31,7 @@ extension V084SessionSubtitleTests {
         #expect(s.networkHint(at: last.addingTimeInterval(10)) == nil)
         let hint = try #require(s.networkHint(at: last.addingTimeInterval(UpgradeSession.networkHintAfter + 1)))
         #expect(hint.contains("Can't reach the network yet"))
+        stall.release()
         #expect(await waitUntil { s.isFinished })
         // Finished: never.
         #expect(s.networkHint(at: Date().addingTimeInterval(600)) == nil)
