@@ -554,6 +554,7 @@ public extension AppStore {
         }
         if let by = pendingUpgradedEarlier.removeValue(forKey: e.id) { history.markUpgradedEarlier(e.id, by: by) }
         if let members = pendingGroupMembers.removeValue(forKey: e.id) { history.markMembers(e.id, members) }
+        if pendingStopped.remove(e.id) != nil { history.markStopped(e.id) }
     }
 
     /// Runs a failed entry's brew arguments again through the queue (a
@@ -599,6 +600,23 @@ public extension HistoryLog {
         e.upgradedDespiteExit = true
         e.exitOverAnotherPackage = overAnotherPackage
         e.failure = nil
+        replace(removing: [id], with: e)
+        return true
+    }
+
+    /// 0.9.7 (re-gate H1/H2): Stop Now closed the entry's password dialog:
+    /// "stopped", not brew's "failed (exit 1)", and no failure kind (an
+    /// installer that never ran isn't "the macOS installer failed") or
+    /// output tail. Members are kept. false: no such entry (yet).
+    @discardableResult
+    func markStopped(_ id: UUID) -> Bool {
+        guard var e = entries.first(where: { $0.id == id }) else { return false }
+        e.outcome = .cancelled
+        e.exitCode = nil
+        e.failure = nil
+        e.outputTail = []
+        e.upgradedDespiteExit = nil
+        e.exitOverAnotherPackage = nil
         replace(removing: [id], with: e)
         return true
     }

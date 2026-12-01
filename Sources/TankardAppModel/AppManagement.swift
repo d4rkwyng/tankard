@@ -348,6 +348,9 @@ public struct AppManagementPrompt: Equatable, Sendable, Identifiable {
     /// app open now and not among these (another app of the same cask
     /// among them) shows the plan again before the run.
     public var acknowledgedApps: Set<RunningCaskApp> = []
+    /// 0.9.7 (re-gate N1): the run was started as a password group (the
+    /// plan page promised one dialog); a first-use restart keeps that.
+    public var passwordGroup = false
 
     public init(reason: Reason, action: SessionAction, packages: [Package]) {
         self.reason = reason

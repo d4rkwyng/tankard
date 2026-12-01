@@ -128,4 +128,54 @@ struct V097GateFixStopTests {
         #expect(hooks.allRequests == [100, 100], "the first helper once, the new one once")
         #expect(hooks.allWithdrawals == [100])
     }
+
+    // MARK: re-gate H1/H2: the mark seen before vs after brew's exit
+
+    func exitState(asked: Bool) -> OSAllocatedUnfairLock<StreamingProcessRunner.RunState> {
+        let state = OSAllocatedUnfairLock(initialState: StreamingProcessRunner.RunState())
+        state.withLock {
+            $0.pid = 100
+            $0.cancelled = true
+            $0.exited = true
+            if asked { $0.passwordAsked = v097PasswordTree[1] }
+        }
+        return state
+    }
+
+    func exitSettings(_ hooks: Hooks) -> StreamingProcessRunner.StopSettings {
+        StreamingProcessRunner.StopSettings(
+            policy: .safePoints, context: StopContext(report: { hooks.report($0) }), interruptGrace: 0, killGrace: 0,
+            poll: 0.25, softLimit: 600, table: FakeProcessTable([]), send: { _, _ in }, helperPath: v097Helper,
+            cancelPassword: { hooks.request($0) }, passwordCancelled: { hooks.cancelled($0) },
+            withdrawPassword: { hooks.withdraw($0) })
+    }
+
+    @Test func theMarkWrittenAfterTheLastPollIsSeenAtTheExit() {
+        // The watch asked; the helper's mark came after its last poll, and
+        // brew exited before the next one. The exit decides from the mark.
+        let hooks = Hooks(markAfter: 1)
+        let state = exitState(asked: true)
+        #expect(StreamingProcessRunner.noteExitAfterPasswordStop(state: state, settings: exitSettings(hooks)))
+        #expect(hooks.reports == [.interrupted(.passwordDialog)])
+        #expect(state.withLock { $0.passwordCancelled })
+        // Once only (the watch, if it runs again, sees it decided).
+        #expect(!StreamingProcessRunner.noteExitAfterPasswordStop(state: state, settings: exitSettings(hooks)))
+        #expect(hooks.reports.count == 1)
+    }
+
+    @Test func theMarkSeenBeforeTheExitIsReportedOnceByTheWatch() {
+        // The watch saw the mark first; the exit adds nothing.
+        let hooks = Hooks(markAfter: 2)
+        _ = watch(FakeProcessTable(v097PasswordTree), polls: 4, phase: Self.upgrading, hooks: hooks)
+        #expect(hooks.reports.filter { $0 == .interrupted(.passwordDialog) }.count == 1)
+    }
+
+    @Test func noMarkAtTheExitMeansNoStopCancel() {
+        // OK came first (no mark), or nothing was asked: no report.
+        let hooks = Hooks(markAfter: nil)
+        #expect(!StreamingProcessRunner.noteExitAfterPasswordStop(state: exitState(asked: true), settings: exitSettings(hooks)))
+        let hooks2 = Hooks(markAfter: 1)
+        #expect(!StreamingProcessRunner.noteExitAfterPasswordStop(state: exitState(asked: false), settings: exitSettings(hooks2)))
+        #expect(hooks.reports.isEmpty && hooks2.reports.isEmpty)
+    }
 }

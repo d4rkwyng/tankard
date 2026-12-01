@@ -187,6 +187,9 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
                             if let cleanup = onSpawn?(pid, environment) { afterExit.withLock { $0 = cleanup } }
                         }, exited: {
                             state.withLock { $0.exited = true }
+                            // Re-gate H1/H2: before the ticket's cleanup
+                            // removes the helper's mark.
+                            Self.noteExitAfterPasswordStop(state: state, settings: settings)
                             afterExit.withLock { c -> (@Sendable () -> Void)? in defer { c = nil }; return c }?()
                         })
                         // 0.9.7: after a held or safe-point stop, wait for
@@ -297,6 +300,29 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
         var pid: pid_t = 0
         guard posix_spawn(&pid, "/bin/cat", &actions, &attr, argv, envp) == 0 else { return nil }
         return pid
+    }
+
+    /// 0.9.7 (re-gate H1/H2): brew has exited (still a zombie, before the
+    /// askpass ticket's cleanup). If Stop Now's request to the dialog is
+    /// still unanswered for the watch, the helper's mark decides now: the
+    /// helper writes it before it exits, sudo fails after that, and brew
+    /// exits after sudo, so a cancel that won is always on disk here. Then
+    /// `.interrupted(.passwordDialog)` is reported, before `.ended`. Without
+    /// this, a brew that failed fast after the cancel (a small group, a
+    /// dialog late in a held group) ended between two polls of the watch,
+    /// and the stop was reported as a plain cancel or a failure.
+    /// true: reported here.
+    @discardableResult
+    static func noteExitAfterPasswordStop(state: OSAllocatedUnfairLock<RunState>, settings: StopSettings) -> Bool {
+        let acted: Bool = state.withLockUnchecked { s in
+            guard s.passwordAsked != nil, !s.passwordCancelled, let pid = s.pid,
+                  settings.passwordCancelled?(pid) == true else { return false }
+            s.passwordAsked = nil
+            s.passwordCancelled = true
+            return true
+        }
+        if acted { settings.report(.interrupted(.passwordDialog)) }
+        return acted
     }
 
     /// 0.9.7: the stop of an install step (StopSafety.swift lists the safe

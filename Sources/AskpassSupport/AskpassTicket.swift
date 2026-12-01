@@ -248,7 +248,25 @@ public enum AskpassTicket {
     @discardableResult
     public static func cancelDialog(pid: Int32, directory dir: String? = liveHome().map(directory(home:))) -> Bool {
         guard let dir, let start = processStart(pid) else { return false }
-        return requestStop(Ticket(pid: pid, start: start), in: dir)
+        let t = Ticket(pid: pid, start: start)
+        stopTicketsLock.lock()
+        stopTickets[pid] = t
+        stopTicketsLock.unlock()
+        return requestStop(t, in: dir)
+    }
+
+    /// Re-gate H1/H2: the ticket a Stop Now request was written for, by
+    /// brew's pid. brew is a zombie when its exit is noted, and its start
+    /// time may no longer be readable then; the request's own ticket is.
+    nonisolated(unsafe) private static var stopTickets: [Int32: Ticket] = [:]
+    private static let stopTicketsLock = NSLock()
+
+    /// The live process's ticket, else the one its request was written for.
+    static func stopTicket(pid: Int32) -> Ticket? {
+        if let start = processStart(pid) { return Ticket(pid: pid, start: start) }
+        stopTicketsLock.lock()
+        defer { stopTicketsLock.unlock() }
+        return stopTickets[pid]
     }
 
     /// What became of a Stop Now request.
@@ -263,15 +281,18 @@ public enum AskpassTicket {
     /// The mark is the proof: the helper writes it, before it exits, only
     /// when its dialog ended cancelled.
     public static func dialogStopOutcome(pid: Int32, directory dir: String? = liveHome().map(directory(home:))) -> DialogStopOutcome {
-        guard let dir, let start = processStart(pid) else { return .pending }
-        return isCancelled(Ticket(pid: pid, start: start), in: dir) ? .cancelled : .pending
+        guard let dir, let t = stopTicket(pid: pid) else { return .pending }
+        return isCancelled(t, in: dir) ? .cancelled : .pending
     }
 
     /// The app: the helper ended without a cancel (the user's OK came
     /// first): the request goes, so no later dialog of the step is refused.
     public static func withdrawDialogStop(pid: Int32, directory dir: String? = liveHome().map(directory(home:))) {
-        guard let dir, let start = processStart(pid) else { return }
-        withdrawStop(Ticket(pid: pid, start: start), in: dir)
+        guard let dir, let t = stopTicket(pid: pid) else { return }
+        withdrawStop(t, in: dir)
+        stopTicketsLock.lock()
+        if stopTickets[pid] == t { stopTickets[pid] = nil }
+        stopTicketsLock.unlock()
     }
 
     /// For a step whose environment has SUDO_ASKPASS: writes `pid`'s ticket

@@ -208,8 +208,30 @@ public final class UpgradeSession: Identifiable {
     /// Shared by the single-step path (`cancelsAtStart`) and the password
     /// group (`groupCancelsAtStart`): one rule, one helper.
     private func lockCancelReason(since: Int?) -> Bool {
-        guard let since else { return false }
-        return (passwordFocus?.cancelReason ?? { AskpassCancels.reason(since: $0) })(since) == .screenLocked
+        cancelReason(since: since) == .screenLocked
+    }
+
+    /// The reason of a dialog cancel recorded since `since` (the helper's
+    /// mark, read when brew exits), under the same since-count rule.
+    private func cancelReason(since: Int?) -> AskpassTicket.CancelReason? {
+        guard let since else { return nil }
+        return (passwordFocus?.cancelReason ?? { AskpassCancels.reason(since: $0) })(since)
+    }
+
+    /// 0.9.7 (re-gate H1/H2): Stop Now closed this step's (or the group's)
+    /// password dialog: the runner said so, or, when brew ended before the
+    /// runner saw the helper's mark, the mark's own reason (`stopNow`) says
+    /// so. Decided from the stop FIRST: such a step is "stopped", never
+    /// "failed", never an installer failure, never a Terminal command.
+    /// The ids are queue ids (a step's, or the group's), for History.
+    public private(set) var stoppedAtPasswordDialog: Set<UUID> = []
+
+    func stopClosedTheDialog(_ id: UUID, since: Int?) -> Bool {
+        if stoppedAtPasswordDialog.contains(id) { return true }
+        guard stopRequested, cancelReason(since: since) == .stopNow else { return false }
+        stoppedAtPasswordDialog.insert(id)
+        note("Stop Now: Tankard cancelled the password dialog, so sudo fails and brew handles it as an ordinary error, with its own rollback. No signal was sent; Tankard checks the result afterwards.")
+        return true
     }
     /// 0.3: cask steps macOS blocked (App Management), by item id.
     public private(set) var appManagementBlocked: [UUID] = []
@@ -1013,6 +1035,8 @@ public final class UpgradeSession: Identifiable {
             // Round 2b: "it ran" is the runner's `.spawned`, never `.started`
             // (a cancel between the two leaves nothing spawned).
             if spawnedItems.contains(itemID) { stoppedWhileRunning.insert(itemID) }
+            // Re-gate H1: the stop's own reason first (see stopClosedTheDialog).
+            if spawnedItems.contains(itemID) { _ = stopClosedTheDialog(itemID, since: cancelsAtStart) }
             if wasRunning {
                 finishingBeforeStop = false
                 note("Stopped.")
@@ -1570,7 +1594,11 @@ extension UpgradeSession {
             }
             // Gate S3/B5: Stop Now closed the group's dialog: the rest of
             // the group gets no password (the helper's mark refuses it).
-            if case .interrupted(.passwordDialog) = progress { g.stopCancelledPassword = true; group = g }
+            if case .interrupted(.passwordDialog) = progress {
+                g.stopCancelledPassword = true
+                group = g
+                stoppedAtPasswordDialog.insert(g.id)
+            }
             if let i = members.first(where: { items[$0].state == .running }) ?? members.first {
                 applyStopProgress(progress, item: i, inGroup: true)
             }
@@ -1630,6 +1658,11 @@ extension UpgradeSession {
         let stopped = event == .cancelled
         let sudo = SudoOutcome.classify(lines)
         let cancelRose = (groupCancelsAtStart.flatMap { b in cancels.map { $0 > b } }) ?? false
+        // Re-gate H2: the stop's own reason first, whatever the runner saw
+        // before brew ended.
+        if stopped, g.brewRan, !g.stopCancelledPassword, stopClosedTheDialog(g.id, since: groupCancelsAtStart) {
+            g.stopCancelledPassword = true
+        }
         var unknown: [Int] = []
         var failedMembers: [Int] = []
         for i in members {
@@ -1689,7 +1722,9 @@ extension UpgradeSession {
             }
             unknown.append(i)
         }
-        if !failedMembers.isEmpty, SudoDetector.needsSudo(lines) || sudo != nil || cancelRose {
+        // Re-gate H2: after Stop Now closed the dialog, the refused sudos are
+        // the stop, not the user's cancel: no Terminal command, no cancel text.
+        if !failedMembers.isEmpty, !g.stopCancelledPassword, SudoDetector.needsSudo(lines) || sudo != nil || cancelRose {
             sudoCommand = BrewCommands.display(AdminPassword.groupArguments(failedMembers.map { items[$0].package }))
             sudoOutcome = sudo ?? (cancelRose ? .cancelled : .noPrompt)
             if sudoOutcome == .cancelled {
@@ -1761,6 +1796,7 @@ extension UpgradeSession {
             finishingBeforeStop = false
             switch point {
             case .passwordDialog:
+                if !inGroup { stoppedAtPasswordDialog.insert(items[i].id) }
                 note(inGroup
                      ? "Stop Now: Tankard cancelled the password dialog, so sudo fails and brew handles it as an ordinary error, with its own rollback; the group's other apps get no password. No signal was sent; Tankard checks each app afterwards."
                      : "Stop Now: Tankard cancelled the password dialog, so sudo fails and brew handles it as an ordinary error, with its own rollback. No signal was sent; Tankard checks the result afterwards.")
