@@ -14,7 +14,7 @@
 #                    otherwise runs on the stapled app, or the signed one with
 #                    --skip-notarize, right before the zip); for a Mac with
 #                    no logged-in GUI session, and for a Mac that is neither
-#                    CI nor a VM, where launch-check refuses to run (0.9.7:
+#                    GitHub Actions nor a VM, where launch-check refuses to run (0.9.7:
 #                    it launches the real app with live preferences and the
 #                    real Homebrew; release.sh never passes its host override)
 #
@@ -178,7 +178,7 @@ run codesign --verify --strict --verbose=2 "$HELPER"
 # 0.9.7: launch-check.sh runs the app in a throwaway home (CFFIXED_USER_HOME)
 # seeded with copies of the Tankard folders and never writes to the real
 # ones, so it leaves no status.json behind for release.yml's later smoke
-# step. It runs only in CI (release.yml) or a VM; on any other Mac it stops,
+# step. It runs only in GitHub Actions (release.yml) or a VM; on any other Mac it stops,
 # and this release needs --skip-launch-check plus a check in a VM.
 launch_check() {
     if [ $LAUNCH_CHECK = 1 ]; then

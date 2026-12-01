@@ -41,7 +41,8 @@ jobs:
   # launch-check on a developer Mac (it would launch against that Mac's
   # Homebrew; since 0.9.7 launch-check itself refuses to run outside CI or
   # a VM). The steps call bundle-app.sh and launch-check.sh as they
-  # stand: GitHub Actions sets CI=true, which is what lets it run here.
+  # stand: GitHub Actions sets GITHUB_ACTIONS=true and CI=true, which is what
+  # lets it run here.
   release-config:
     runs-on: macos-15
     timeout-minutes: 30
