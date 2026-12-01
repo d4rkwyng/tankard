@@ -20,8 +20,11 @@ struct V097QuitWhileHeldTests {
     static let brewStart = ProcessStart(sec: 1_790_000_000, usec: 7)
 
     /// A store whose upgrade step holds on Stop Now until `gate` opens.
-    func heldStore(_ gate: Latch, settings: AppSettings = testSettings()) async throws -> (AppStore, UpgradeSession, Package) {
+    func heldStore(_ gate: Latch, settings: AppSettings = testSettings(), handOff: Bool = true) async throws
+        -> (AppStore, UpgradeSession, Package) {
         var deps = Demo.dependencies(.intelbrew, pace: 0)
+        // The fake brew has no pipe to hand on: the handoff's result is set here.
+        deps.handOffHeldRun = { _, _ in handOff }
         let me = getpid()
         let start = SystemProcessTable().info(me)?.start
         deps.streamRunner = FakeStreamRunner(log: CallLog()) { args, _ in
@@ -69,6 +72,90 @@ struct V097QuitWhileHeldTests {
         #expect(m.packages.map(\.name) == [p.name])
         #expect(m.packages.first?.before == p.installedVersion)
         #expect(m.packages.first?.isCask == false)
+    }
+
+    /// Round 4: the handoff failed: Tankard doesn't quit while the stop
+    /// holds, writes no marker, says why, and quits once the install ends.
+    @Test func aFailedHandoffKeepsTankardOpenUntilTheInstallEnds() async throws {
+        let gate = Latch()
+        defer { gate.release() }
+        let settings = testSettings()
+        let (store, s, _) = try await heldStore(gate, settings: settings, handOff: false)
+        var quit = false
+        store.prepareToQuit(.anyway) { quit = true }
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(!quit, "no quit while brew depends on Tankard's pipe")
+        #expect(store.handoffFailed)
+        #expect(AppStore.handoffFailedText == "Tankard couldn't hand the install off, so it will stay open until the install finishes.")
+        #expect(settings.defaults.data(forKey: HeldInstallMarker.key) == nil, "no marker: nothing was left running")
+        gate.release()
+        #expect(await waitUntil { s.isFinished })
+        #expect(await waitUntil { quit }, "quits once the install has ended")
+    }
+
+    /// Round 4: the marker-independent gate. `busy` is the lock/brew check.
+    func launchUnmarked(markerData: Data?, busy: OSAllocatedUnfairLock<Bool>) async -> (AppStore, Task<Void, Never>, AppSettings) {
+        let settings = testSettings()
+        if let markerData { settings.defaults.set(markerData, forKey: HeldInstallMarker.key) }
+        var deps = Demo.dependencies(.intelbrew, pace: 0)
+        deps.streamRunner = FakeStreamRunner(log: CallLog()) { _, _ in 0 }
+        deps.processTable = ToggleTable()
+        deps.lastSessionPoll = .milliseconds(20)
+        deps.homebrewBusy = { _ in busy.withLock { $0 } }
+        let store = AppStore(deps: deps, settings: settings)
+        return (store, Task { await store.start() }, settings)
+    }
+
+    @Test func noMarkerButHomebrewBusyGatesTheLaunch() async throws {
+        let busy = OSAllocatedUnfairLock(initialState: true)
+        let (store, task, _) = await launchUnmarked(markerData: nil, busy: busy)
+        #expect(await waitUntil { store.lastSessionInstall == .running([]) }, "A Homebrew command is still running")
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(store.refreshesCompleted == 0)
+        #expect(store.newRunBlocked)
+        #expect(await store.autoUpdate.run(store: store, notifier: nil) == nil)
+        busy.withLock { $0 = false }
+        await task.value
+        #expect(store.lastSessionInstall == nil, "nothing to report: the launch read re-reads everything")
+        #expect(store.refreshesCompleted >= 1)
+    }
+
+    @Test func aCorruptMarkerIsGatedByTheFallbackAndCleared() async throws {
+        let busy = OSAllocatedUnfairLock(initialState: true)
+        let (store, task, settings) = await launchUnmarked(markerData: Data("{not json".utf8), busy: busy)
+        #expect(await waitUntil { store.lastSessionInstall == .running([]) })
+        #expect(settings.defaults.data(forKey: HeldInstallMarker.key) == nil, "a corrupt marker is dropped")
+        #expect(store.refreshesCompleted == 0)
+        busy.withLock { $0 = false }
+        await task.value
+        #expect(store.lastSessionInstall == nil)
+        #expect(store.refreshesCompleted >= 1)
+    }
+
+    @Test func homebrewIdleDoesNotGate() async throws {
+        let (store, task, _) = await launchUnmarked(markerData: nil, busy: OSAllocatedUnfairLock(initialState: false))
+        await task.value
+        #expect(store.lastSessionInstall == nil)
+    }
+
+    @Test func aBrewOfThisUserCountsAsBusy() {
+        final class ListTable: ProcessTable, @unchecked Sendable {
+            let procs: [ProcInfo]
+            init(_ procs: [ProcInfo]) { self.procs = procs }
+            func info(_ pid: pid_t) -> ProcInfo? { procs.first { $0.pid == pid } }
+            func children(of pid: pid_t) -> [pid_t] { [] }
+            func members(ofGroup pgid: pid_t) -> [pid_t] { [] }
+            func group(_ pgid: pid_t) -> GroupLiveness { .gone }
+            func allPids() -> [pid_t] { procs.map(\.pid) }
+        }
+        let t0 = ProcessStart(sec: 1, usec: 0)
+        let ruby = ProcInfo(pid: 10, ppid: 1, pgid: 10, uid: 501, start: t0,
+                            path: "/opt/homebrew/Library/Homebrew/vendor/portable-ruby/current/bin/ruby")
+        #expect(HomebrewProcesses.running(prefix: "/opt/homebrew", table: ListTable([ruby]), uid: 501, me: 1))
+        #expect(!HomebrewProcesses.running(prefix: "/opt/homebrew", table: ListTable([ruby]), uid: 502, me: 1), "another user's brew")
+        #expect(!HomebrewProcesses.running(prefix: "/usr/local", table: ListTable([ruby]), uid: 501, me: 1), "another prefix")
+        let other = ProcInfo(pid: 11, ppid: 1, pgid: 11, uid: 501, start: t0, path: "/usr/bin/ruby")
+        #expect(!HomebrewProcesses.running(prefix: "/opt/homebrew", table: ListTable([other]), uid: 501, me: 1))
     }
 
     func marker(_ p: Package) -> HeldInstallMarker {

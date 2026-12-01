@@ -236,6 +236,14 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
         }
     }
 
+    /// 0.9.7 (round 4): hands one brew's pipe on; true only when its reader
+    /// was spawned (with the read end as its stdin) and is running now.
+    public static func handOff(pid: pid_t, log: String?, table: ProcessTable = SystemProcessTable()) -> Bool {
+        guard let reader = detachForQuit(pids: [pid], log: log).first(where: { $0.brew == pid })?.reader,
+              let info = table.info(reader) else { return false }
+        return info.name == "cat"
+    }
+
     static func spawnReader(fd: Int32, log: String?) -> pid_t? {
         var actions: posix_spawn_file_actions_t?
         posix_spawn_file_actions_init(&actions)

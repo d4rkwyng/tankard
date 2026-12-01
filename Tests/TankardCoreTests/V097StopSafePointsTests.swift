@@ -819,6 +819,8 @@ struct V097AtomicSpawnTests {
         #expect(info.name == "cat")
         #expect(info.pgid == reader, "its own session: Tankard's exit doesn't touch it")
         #expect(StreamingProcessRunner.detachForQuit(pids: [pid + 100_000]).isEmpty, "only the brew asked for")
+        // Round 4: handOff says true only for a reader that runs.
+        #expect(!StreamingProcessRunner.handOff(pid: pid + 100_000, log: nil), "no such brew: no handoff, so no quit")
         _ = try await task.value
         // EOF once brew is done: the reader ends by itself.
         let end = ContinuousClock.now + .seconds(5)

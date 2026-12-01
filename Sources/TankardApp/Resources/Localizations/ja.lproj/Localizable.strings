@@ -177,6 +177,7 @@
 "365 days" = "365日";
 "90 days" = "90日";
 "A Brewfile is a Ruby program. Checking or installing it with brew bundle runs the code in it, with your permissions, before Tankard shows anything." = "BrewfileはRubyのプログラムです。brew bundleで確認やインストールをすると、Tankardが何かを表示する前に、その中のコードがあなたの権限で実行されます。";
+"A Homebrew command is still running" = "Homebrew のコマンドがまだ実行中です";
 "A Terminal command you can copy to install everything in this Brewfile. Tankard doesn't run it." = "このBrewfileの内容をすべてインストールするために、コピーして使えるターミナルコマンドです。Tankardは実行しません。";
 "A bottle is available for %@" = "%@ のbottleが利用できます";
 "A brew.env file also sets an Intelbrew variable. Tankard doesn't edit brew.env; remove it by hand, or brew keeps using the fork:\n" = "brew.env ファイルにもIntelbrewの変数が設定されています。Tankardは brew.env を編集しません。手動で削除しないと、brewはフォークを使い続けます:\n";
@@ -1134,6 +1135,7 @@
 "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it." = "Tankardは %@ の安全コピーを確認できませんでした（ファイルが多すぎます）。そのため置き換えませんでした。";
 "Tankard couldn't check whether %@ has a bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankardは、%@にこのMac用のボトルがあるか確認できませんでした。ない場合はbrewがコンパイルするため、古いMacでは時間がかかることがあります。";
 "Tankard couldn't check whether %@ has an Intelbrew bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankardは、%@にこのMac用のIntelbrewボトルがあるか確認できませんでした。ない場合はbrewがコンパイルするため、古いMacでは時間がかかることがあります。";
+"Tankard couldn't hand the install off, so it will stay open until the install finishes." = "Tankard はインストールを引き渡せなかったため、インストールが終わるまで開いたままになります。";
 "Tankard couldn't load Homebrew's list of packages. Try again in a moment." = "TankardはHomebrewのパッケージ一覧を読み込めませんでした。少し待ってからもう一度お試しください。";
 "Tankard couldn't make a reliable safety copy of %@, so it didn't replace it." = "Tankardは %@ の信頼できる安全コピーを作成できなかったため、置き換えませんでした。";
 "Tankard couldn't make a safety copy of %@, so it didn't replace it: %@" = "Tankardは %1$@ の安全コピーを作成できなかったため、置き換えませんでした: %2$@";
@@ -1166,6 +1168,7 @@
 "Tankard runs brew update in the background so the counts stay fresh. Settings ▸ General turns it off." = "Tankardは数を最新に保つためにバックグラウンドでbrew updateを実行します。「設定」▸「一般」でオフにできます。";
 "Tankard runs:" = "Tankardが実行するコマンド:";
 "Tankard starts nothing until it ends (%@)." = "終了するまで Tankard は何も開始しません（%@）。";
+"Tankard starts nothing until it ends." = "終了するまで Tankard は何も開始しません。";
 "Tankard stays open while Homebrew replaces it, then offers to relaunch into the new version." = "Homebrewが置き換える間もTankardは開いたままで、完了後に新しいバージョンで再起動するか提案します。";
 "Tankard update available" = "Tankardのアップデートがあります";
 "Tankard updates itself through brew" = "Tankardはbrew経由で自己アップデートします";

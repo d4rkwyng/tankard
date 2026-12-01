@@ -177,6 +177,7 @@
 "365 days" = "365 天";
 "90 days" = "90 天";
 "A Brewfile is a Ruby program. Checking or installing it with brew bundle runs the code in it, with your permissions, before Tankard shows anything." = "Brewfile 是一个 Ruby 程序。用 brew bundle 检查或安装它时，其中的代码会以你的权限运行，早于 Tankard 显示任何内容。";
+"A Homebrew command is still running" = "一个 Homebrew 命令仍在运行";
 "A Terminal command you can copy to install everything in this Brewfile. Tankard doesn't run it." = "一条可拷贝的终端命令，用于安装此 Brewfile 中的所有内容。Tankard 不会运行它。";
 "A bottle is available for %@" = "%@ 有可用的 bottle";
 "A brew.env file also sets an Intelbrew variable. Tankard doesn't edit brew.env; remove it by hand, or brew keeps using the fork:\n" = "brew.env 文件也设置了一个 Intelbrew 变量。Tankard 不会编辑 brew.env；请手动移除，否则 brew 会继续使用该分支：\n";
@@ -1134,6 +1135,7 @@
 "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it." = "Tankard 无法检查 %@ 的安全副本（文件太多），因此没有替换它。";
 "Tankard couldn't check whether %@ has a bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard 无法确认 %@ 是否有适用于这台 Mac 的 bottle。如果没有，brew 会编译它，在较旧的 Mac 上可能需要很长时间。";
 "Tankard couldn't check whether %@ has an Intelbrew bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard 无法确认 %@ 是否有适用于这台 Mac 的 Intelbrew bottle。如果没有，brew 会编译它，在较旧的 Mac 上可能需要很长时间。";
+"Tankard couldn't hand the install off, so it will stay open until the install finishes." = "Tankard 无法移交该安装，因此会保持打开，直到安装完成。";
 "Tankard couldn't load Homebrew's list of packages. Try again in a moment." = "Tankard 无法加载 Homebrew 的软件包列表。请稍后重试。";
 "Tankard couldn't make a reliable safety copy of %@, so it didn't replace it." = "Tankard 无法为 %@ 创建可靠的安全副本，因此没有替换它。";
 "Tankard couldn't make a safety copy of %@, so it didn't replace it: %@" = "Tankard 无法为 %1$@ 创建安全副本，因此没有替换它：%2$@";
@@ -1166,6 +1168,7 @@
 "Tankard runs brew update in the background so the counts stay fresh. Settings ▸ General turns it off." = "Tankard 会在后台运行 brew update，让数量保持最新。可在“设置”▸“通用”中关闭。";
 "Tankard runs:" = "Tankard 会运行：";
 "Tankard starts nothing until it ends (%@)." = "在它结束之前 Tankard 不会开始任何操作（%@）。";
+"Tankard starts nothing until it ends." = "在它结束之前 Tankard 不会开始任何操作。";
 "Tankard stays open while Homebrew replaces it, then offers to relaunch into the new version." = "Homebrew 替换 Tankard 时它会保持打开，完成后提示以新版本重新启动。";
 "Tankard update available" = "Tankard 有可用更新";
 "Tankard updates itself through brew" = "Tankard 通过 brew 自行更新";

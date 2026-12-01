@@ -177,6 +177,7 @@
 "365 days" = "365 días";
 "90 days" = "90 días";
 "A Brewfile is a Ruby program. Checking or installing it with brew bundle runs the code in it, with your permissions, before Tankard shows anything." = "Un Brewfile es un programa de Ruby. Comprobarlo o instalarlo con brew bundle ejecuta su código, con tus permisos, antes de que Tankard muestre nada.";
+"A Homebrew command is still running" = "Un comando de Homebrew sigue en curso";
 "A Terminal command you can copy to install everything in this Brewfile. Tankard doesn't run it." = "Un comando de Terminal que puedes copiar para instalar todo lo de este Brewfile. Tankard no lo ejecuta.";
 "A bottle is available for %@" = "Hay un bottle disponible para %@";
 "A brew.env file also sets an Intelbrew variable. Tankard doesn't edit brew.env; remove it by hand, or brew keeps using the fork:\n" = "Un archivo brew.env también define una variable de Intelbrew. Tankard no edita brew.env; quítala manualmente o brew seguirá usando el fork:\n";
@@ -1134,6 +1135,7 @@
 "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it." = "Tankard no pudo comprobar la copia de seguridad de la app %@ (tiene demasiados archivos), así que no la reemplazó.";
 "Tankard couldn't check whether %@ has a bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard no pudo comprobar si %@ tiene un bottle para este Mac. Si no lo tiene, brew lo compila, lo que puede tardar mucho en Macs antiguos.";
 "Tankard couldn't check whether %@ has an Intelbrew bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard no pudo comprobar si %@ tiene un bottle de Intelbrew para este Mac. Si no lo tiene, brew lo compila, lo que puede tardar mucho en Macs antiguos.";
+"Tankard couldn't hand the install off, so it will stay open until the install finishes." = "Tankard no pudo traspasar la instalación, así que seguirá abierto hasta que la instalación termine.";
 "Tankard couldn't load Homebrew's list of packages. Try again in a moment." = "Tankard no pudo cargar la lista de paquetes de Homebrew. Inténtalo de nuevo en un momento.";
 "Tankard couldn't make a reliable safety copy of %@, so it didn't replace it." = "Tankard no pudo hacer una copia de seguridad fiable de la app %@, así que no la reemplazó.";
 "Tankard couldn't make a safety copy of %@, so it didn't replace it: %@" = "Tankard no pudo hacer una copia de seguridad de %@, así que no la reemplazó: %@";
@@ -1166,6 +1168,7 @@
 "Tankard runs brew update in the background so the counts stay fresh. Settings ▸ General turns it off." = "Tankard ejecuta brew update en segundo plano para que los números estén al día. Se desactiva en Ajustes ▸ General.";
 "Tankard runs:" = "Tankard ejecuta:";
 "Tankard starts nothing until it ends (%@)." = "Tankard no inicia nada hasta que termine (%@).";
+"Tankard starts nothing until it ends." = "Tankard no inicia nada hasta que termine.";
 "Tankard stays open while Homebrew replaces it, then offers to relaunch into the new version." = "Tankard sigue abierto mientras Homebrew lo reemplaza y luego ofrece reiniciarlo con la nueva versión.";
 "Tankard update available" = "Actualización de Tankard disponible";
 "Tankard updates itself through brew" = "Tankard se actualiza a sí mismo mediante brew";

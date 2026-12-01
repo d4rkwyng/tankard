@@ -12737,6 +12737,58 @@
         }
       }
     },
+    "A Homebrew command is still running": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Homebrew-Befehl läuft noch"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une commande Homebrew est toujours en cours"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un comando de Homebrew sigue en curso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew のコマンドがまだ実行中です"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一个 Homebrew 命令仍在运行"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um comando do Homebrew ainda está em execução"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un comando di Homebrew è ancora in corso"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 명령이 아직 실행 중입니다"
+          }
+        }
+      }
+    },
     "A Terminal command you can copy to install everything in this Brewfile. Tankard doesn't run it.": {
       "localizations": {
         "de": {
@@ -63413,6 +63465,58 @@
         }
       }
     },
+    "Tankard couldn't hand the install off, so it will stay open until the install finishes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard konnte die Installation nicht übergeben und bleibt daher geöffnet, bis sie fertig ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard n’a pas pu confier l’installation, il restera donc ouvert jusqu’à la fin de l’installation."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard no pudo traspasar la instalación, así que seguirá abierto hasta que la instalación termine."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard はインストールを引き渡せなかったため、インストールが終わるまで開いたままになります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 无法移交该安装，因此会保持打开，直到安装完成。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard não conseguiu repassar a instalação, então ficará aberto até a instalação terminar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard non è riuscito a cedere l’installazione, quindi resterà aperto finché l’installazione non termina."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 설치를 넘겨줄 수 없어서, 설치가 끝날 때까지 열려 있습니다."
+          }
+        }
+      }
+    },
     "Tankard couldn't load Homebrew's list of packages. Try again in a moment.": {
       "localizations": {
         "de": {
@@ -65073,6 +65177,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "끝날 때까지 Tankard는 아무것도 시작하지 않습니다(%@)."
+          }
+        }
+      }
+    },
+    "Tankard starts nothing until it ends.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard startet nichts, bis er endet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard ne lance rien avant qu’elle se termine."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard no inicia nada hasta que termine."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終了するまで Tankard は何も開始しません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在它结束之前 Tankard 不会开始任何操作。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard não inicia nada até ele terminar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard non avvia nulla finché non termina."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "끝날 때까지 Tankard는 아무것도 시작하지 않습니다."
           }
         }
       }

@@ -66,9 +66,14 @@ public protocol ProcessTable: Sendable {
     func members(ofGroup pgid: pid_t) -> [pid_t]
     /// `kill(-pgid, 0)`, read as `GroupLiveness`.
     func group(_ pgid: pid_t) -> GroupLiveness
+    /// 0.9.7 (round 4): every pid (`proc_listallpids`).
+    func allPids() -> [pid_t]
 }
 
 extension ProcessTable {
+    /// 0.9.7 (round 4): every pid (a fake table lists none unless it says).
+    public func allPids() -> [pid_t] { [] }
+
     /// Every descendant of `pid`, breadth first, at most 4096.
     public func descendants(of pid: pid_t) -> [pid_t] {
         var out: [pid_t] = []
@@ -127,6 +132,14 @@ public struct SystemProcessTable: ProcessTable {
         guard bytes > 0 else { return [] }
         let n = min(buffer.count, Int(bytes) / MemoryLayout<pid_t>.size)
         return buffer.prefix(n).filter { $0 > 0 }
+    }
+
+    public func allPids() -> [pid_t] {
+        let estimate = proc_listallpids(nil, 0)
+        guard estimate > 0 else { return [] }
+        var pids = [pid_t](repeating: 0, count: Int(estimate) + 128)
+        let n = pids.withUnsafeMutableBytes { proc_listallpids($0.baseAddress, Int32($0.count)) }
+        return n > 0 ? pids.prefix(Int(n)).filter { $0 > 0 } : []
     }
 
     public func group(_ pgid: pid_t) -> GroupLiveness {

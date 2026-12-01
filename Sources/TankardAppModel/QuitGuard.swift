@@ -168,8 +168,18 @@ extension AppStore {
         if choice == .anyway {
             if autoUpdate.isRunning { autoUpdate.stopForQuit(.anyway, queue: queue) }
             if upgrade.map({ !$0.isFinished }) == true { quittingMidRun = true }
-            leaveHeldInstallRunning()
-            done()
+            if leaveHeldInstallRunning() || !queue.isHoldingStop {
+                done()
+                return
+            }
+            // Round 4: no handoff: stay open (the sheet says so) until the
+            // held install has finished, then quit. No deadline.
+            Task { @MainActor in
+                while self.queue.isHoldingStop || self.upgrade.map({ !$0.isFinished }) == true || self.autoUpdate.isRunning {
+                    try? await Task.sleep(for: .milliseconds(100))
+                }
+                done()
+            }
             return
         }
         let deadline: ContinuousClock.Instant? = choice == .now ? .now + stopLimit : nil

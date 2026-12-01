@@ -186,11 +186,14 @@ struct UpgradeSheet: View {
             if session.finishingBeforeStop || session.stillRunningAfterStop, store.quitAnywayOffered {
                 HStack(alignment: .center, spacing: 8) {
                     Image(systemName: "hourglass").foregroundStyle(.secondary).accessibilityHidden(true)
-                    Text(AppStore.quitAnywayExplanation)
+                    // Round 4: the handoff failed: Tankard stays open.
+                    Text(store.handoffFailed ? AppStore.handoffFailedText : AppStore.quitAnywayExplanation)
                         .font(.system(size: 12)).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
-                    Button("Quit Anyway") { QuitGuard.quitAnyway() }
-                        .controlSize(.small)
+                    if !store.handoffFailed {
+                        Button("Quit Anyway") { QuitGuard.quitAnyway() }
+                            .controlSize(.small)
+                    }
                 }
                 .padding(8)
                 .frame(maxWidth: .infinity, alignment: .leading)

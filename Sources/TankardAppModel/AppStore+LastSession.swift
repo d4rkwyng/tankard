@@ -57,11 +57,23 @@ extension AppStore {
         String(localized: "The install keeps running, and Tankard checks it next launch.")
     }
 
-    /// Quit Anyway: write the marker and hand brew's output on; send nothing.
-    /// true: a held install was left running.
+    public static var handoffFailedText: String {
+        String(localized: "Tankard couldn't hand the install off, so it will stay open until the install finishes.")
+    }
+
+    /// Quit Anyway: hand brew's output on and, only once that provably
+    /// worked, write the marker; send nothing. true: the install was handed
+    /// off and Tankard may quit. false (round 4): no handoff (or nothing
+    /// held); Tankard must not quit while it holds, or brew hits EPIPE.
     @discardableResult
     func leaveHeldInstallRunning() -> Bool {
         guard let brew = queue.heldBrew else { return false }
+        // Round 4: the reader must be spawned and running (it owns the
+        // pipe's read end) before Tankard may go.
+        guard deps.handOffHeldRun(brew.pid, deps.logURL?.path) else {
+            handoffFailed = true
+            return false
+        }
         let running = upgrade?.items.filter { $0.state == .running } ?? []
         let entries = running.map { item in
             HeldInstallMarker.Entry(id: item.package.id, name: item.package.name, isCask: item.package.kind == .cask,
@@ -71,7 +83,6 @@ extension AppStore {
         }
         let marker = HeldInstallMarker(brew: brew, packages: entries, savedAt: deps.now())
         settings.defaults.set(marker.encoded(), forKey: HeldInstallMarker.key)
-        StreamingProcessRunner.detachForQuit(pids: [brew.pid], log: deps.logURL?.path)
         return true
     }
 
@@ -83,22 +94,32 @@ extension AppStore {
         }
     }
 
-    /// At launch, before anything runs: while the last session's install
-    /// still runs (that brew by pid + start time, or Homebrew's lock is
-    /// held), wait. Returns the marker to report on once read.
+    /// At every launch, before anything that may take brew's lock: wait
+    /// while the last session's install still runs (the marker's brew by
+    /// pid + start time), or (round 4, with or without a marker) Homebrew
+    /// is busy: its lock is held, or a brew of this user runs
+    /// (`deps.homebrewBusy`, which never takes the lock). Returns the
+    /// marker to report on once read; a missing or corrupt marker means
+    /// "packages unknown": the launch read re-reads everything.
     func waitForLastSessionInstall() async -> HeldInstallMarker? {
-        guard let data = settings.defaults.data(forKey: HeldInstallMarker.key) else { return nil }
-        guard let marker = HeldInstallMarker.decode(data) else {
-            settings.defaults.removeObject(forKey: HeldInstallMarker.key)
-            return nil
-        }
-        let names = marker.packages.map(\.name)
-        lastSessionInstall = .running(names)
+        let data = settings.defaults.data(forKey: HeldInstallMarker.key)
+        let marker = data.flatMap(HeldInstallMarker.decode)
+        if data != nil, marker == nil { settings.defaults.removeObject(forKey: HeldInstallMarker.key) }
+        let names = marker?.packages.map(\.name) ?? []
         let client = try? resolvedClient()
-        while marker.brew.isAlive(in: deps.processTable) || (client.flatMap { c in deps.brewLockHeld.map { $0(c) } } ?? false) {
-            try? await Task.sleep(for: deps.lastSessionPoll)
+        func busy() -> Bool {
+            if marker?.brew.isAlive(in: deps.processTable) == true { return true }
+            guard let client else { return false }
+            if deps.brewLockHeld?(client) == true { return true }
+            return deps.homebrewBusy?(client) == true
         }
-        lastSessionInstall = .checking(names)
+        guard busy() else {
+            if marker != nil { lastSessionInstall = .checking(names) }
+            return marker
+        }
+        lastSessionInstall = .running(names)
+        while busy() { try? await Task.sleep(for: deps.lastSessionPoll) }
+        lastSessionInstall = marker == nil ? nil : .checking(names)
         return marker
     }
 
@@ -137,5 +158,18 @@ extension AppStore {
 
     public func dismissLastSessionInstall() {
         if case .report = lastSessionInstall { lastSessionInstall = nil }
+    }
+}
+
+/// 0.9.7 (round 4): a Homebrew command of this user running now (brew's
+/// own Ruby, or the `brew` script, under its prefix). Read from the
+/// process table only.
+enum HomebrewProcesses {
+    static func running(prefix: String, table: ProcessTable, uid: uid_t = getuid(), me: pid_t = getpid()) -> Bool {
+        let brewDir = prefix + "/Library/Homebrew/", script = prefix + "/bin/brew"
+        return table.allPids().contains { pid in
+            guard pid != me, let p = table.info(pid), p.uid == uid, let path = p.path else { return false }
+            return path == script || path.hasPrefix(brewDir)
+        }
     }
 }

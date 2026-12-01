@@ -124,6 +124,15 @@ public final class AppStore {
         /// 0.9.7 (round 3): Homebrew's lock is held by some process now
         /// (nil: not checked; `live()` reads the lock files with lsof).
         public var brewLockHeld: (@Sendable (BrewClient) -> Bool)?
+        /// 0.9.7 (round 4): at every launch, marker or not: Homebrew is busy
+        /// (its lock held, or a brew of this user running), read without
+        /// taking the lock. nil: not checked (tests); `live()` sets it.
+        public var homebrewBusy: (@Sendable (BrewClient) -> Bool)?
+        /// 0.9.7 (round 4): Quit Anyway's handoff of brew's output pipe.
+        /// true only when the reader is spawned and running.
+        public var handOffHeldRun: @Sendable (pid_t, String?) -> Bool = { pid, log in
+            StreamingProcessRunner.handOff(pid: pid, log: log)
+        }
         /// 0.9.7 (round 3): how often that launch check looks again.
         public var lastSessionPoll: Duration = .seconds(2)
         /// 0.9.7: reads pkg receipts (`pkgutil --pkg-info`) for a stop's check.
@@ -242,6 +251,10 @@ public final class AppStore {
             d.updateFeed = .live()
             d.lockWait = .live
             d.brewLockHeld = { LockHolders.anyHeld(prefix: $0.installation.prefix) }
+            d.homebrewBusy = { client in
+                LockHolders.anyHeld(prefix: client.installation.prefix)
+                    || HomebrewProcesses.running(prefix: client.installation.prefix, table: SystemProcessTable())
+            }
             d.electronGPU = .live
             d.homebrewChangedAt = { HomebrewChanges.latest(client: $0) }
             let times = BuildTimeSource.live()
@@ -479,6 +492,9 @@ public final class AppStore {
     /// 0.9.7 (round 3): an install the last session left running (Quit
     /// Anyway): waited for at launch, then reported (AppStore+LastSession).
     public internal(set) var lastSessionInstall: LastSessionInstall?
+    /// 0.9.7 (round 4): Quit Anyway couldn't hand the held install off, so
+    /// Tankard stays open until it finishes.
+    public internal(set) var handoffFailed = false
     /// 0.3 settings (menu bar, notifications, the App Management flag).
     @ObservationIgnored public let settings: AppSettings
     /// 0.4: vulnerabilities, sizes, caveats' notes, self-updating apps.
