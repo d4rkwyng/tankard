@@ -27,7 +27,10 @@ struct V083StopTests {
         #expect(f(.install, true, false, false))
         #expect(f(.upgrade, true, false, false))
         #expect(f(.restore, true, false, false))
-        #expect(!f(.install, true, true, false), "downloading: safe")
+        // 0.9.7 (round 2): a download inside an install step is no longer
+        // stopped at once (Stop Now holds there), so it asks; a download
+        // that stops at once is a `brew fetch` step, with no running package.
+        #expect(f(.install, true, true, false), "downloading inside an install step: Stop Now holds, so it asks")
         #expect(!f(.install, true, false, true), "waiting for the lock: nothing runs")
         #expect(!f(.install, false, false, false), "nothing running")
         #expect(!f(.uninstall, true, false, false), "brew defers interrupts while it removes a keg")

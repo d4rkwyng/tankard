@@ -98,6 +98,9 @@ struct V086WalkLowsTests {
         let fixed = client
         deps.makeClient = { fixed }
         deps.streamRunner = FakeStreamRunner(log: CallLog()) { args, out in
+            // 0.9.7 (round 2): a single upgrade now downloads in a `brew
+            // fetch` step first; that step succeeds, the upgrade is stopped.
+            if args.first == "fetch" { return 0 }
             if stop { try await Task.sleep(for: .seconds(30)) }
             out(Data("==> Upgrading \(args.last ?? "")\n==> Installing \(args.last ?? "") dependency: libdep\n==> Pouring libdep--2.0.sonoma.bottle.tar.gz\nError: An exception occurred within a child process:\n".utf8))
             return 1

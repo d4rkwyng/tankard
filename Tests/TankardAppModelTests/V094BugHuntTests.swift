@@ -1,4 +1,5 @@
 import Foundation
+import os
 import Testing
 import TankardCore
 @testable import TankardAppModel
@@ -468,13 +469,18 @@ func v094GatedAutoUpdate(_ deps: AppStore.Dependencies, settings: AppSettings = 
     let gate = Latch()
     var deps = deps
     let demo = deps.streamRunner
+    // 0.9.7 (round 2): only the automatic update's fetch waits at the gate.
+    // A sheet run in `before` now has a `brew fetch` step of its own (one
+    // package gets one too), and it must not stop there.
+    let armed = OSAllocatedUnfairLock(initialState: false)
     deps.streamRunner = FakeStreamRunner(log: CallLog()) { args, out in
-        if args.first == "fetch" { await gate.wait() }
+        if args.first == "fetch", armed.withLock({ $0 }) { await gate.wait() }
         return try await demo.stream("/usr/local/bin/brew", args, environment: [:], output: out)
     }
     let store = AppStore(deps: deps, settings: settings)
     await store.start()
     do { try await before(store) } catch { gate.release(); throw error }
+    armed.withLock { $0 = true }
     store.autoUpdate.settings.enabled = true
     let u = store.autoUpdate
     let task = Task { await u.run(store: store, notifier: nil) }

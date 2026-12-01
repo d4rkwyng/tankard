@@ -865,7 +865,8 @@ public final class AutoUpdater {
     /// notification. Returns the run (nil if one was already running).
     @discardableResult
     public func run(store: AppStore, notifier: UpgradeNotifying?, now: @escaping () -> Date = { Date() }) async -> AutoUpdateRun? {
-        guard !isRunning else { return nil }
+        // 0.9.7 (round 3): not while the last session's install still runs.
+        guard !isRunning, !store.lastSessionInstallBlocks else { return nil }
         isRunning = true
         quitRequested = false
         defer {
@@ -1170,6 +1171,7 @@ public final class AutoUpdater {
                         logFile?.append(["tankard: brew's lock is free: running it again", "$ \(cmd.display)"])
                         Task { @MainActor in self?.lockWaitChanged(waiting: false, for: name) }
                     }
+                case .stopProgress: break
                 case .finished, .cancelled, .failed, .skipped:
                     flags.finish()
                     cont.resume(returning: event)

@@ -36,6 +36,10 @@ public enum CommandEvent: Sendable, Equatable {
     /// waits for it (the holder, "pid command", or "" when not known); nil:
     /// the lock is free and the command runs again (its output starts over).
     case lockWait(String?)
+    /// 0.9.7: what Stop Now is doing to the running command (held while
+    /// brew changes a package, interrupted at a safe point, waiting for
+    /// brew's process group, still running, ended). Before `.cancelled`.
+    case stopProgress(StopProgress)
 }
 
 /// A strict FIFO queue for brew commands that change things (update,
@@ -72,6 +76,9 @@ public final class CommandQueue: Sendable {
         var launchCheck: Precondition?
         var skipCheck: SkipCheck?
         var lockWait: BrewLockWait?
+        /// 0.9.7: the plan builds this step's formula from source (Stop Now
+        /// may interrupt its build, StopSafety.swift).
+        var formulaBuild: (@Sendable () -> Bool)?
         var handler: Handler
     }
 
@@ -79,6 +86,11 @@ public final class CommandQueue: Sendable {
         var pending: [UUID] = []
         var cancelled: Set<UUID> = []
         var running: (id: UUID, task: Task<Int32, Error>)?
+        /// 0.9.7: the running command's stop is held (brew is finishing a
+        /// package) or waits for brew's process group.
+        var holding = false
+        /// 0.9.7 (round 3): the brew that stop watches.
+        var heldBrew: HeldBrew?
     }
 
     private let state = OSAllocatedUnfairLock(initialState: State())
@@ -119,6 +131,7 @@ public final class CommandQueue: Sendable {
     @discardableResult
     public func enqueue(_ command: QueuedCommand, id: UUID = UUID(), precondition: Precondition? = nil,
                         launchCheck: Precondition? = nil, skipCheck: SkipCheck? = nil, lockWait: BrewLockWait? = nil,
+                        formulaBuild: (@Sendable () -> Bool)? = nil,
                         handler: @escaping Handler) -> UUID {
         var handler = handler
         if let observer {
@@ -133,7 +146,7 @@ public final class CommandQueue: Sendable {
         state.withLockUnchecked { s in
             s.pending.append(id)
             continuation.yield(Job(id: id, command: command, precondition: precondition, launchCheck: launchCheck,
-                                   skipCheck: skipCheck, lockWait: lockWait, handler: handler))
+                                   skipCheck: skipCheck, lockWait: lockWait, formulaBuild: formulaBuild, handler: handler))
         }
         return id
     }
@@ -151,7 +164,7 @@ public final class CommandQueue: Sendable {
                 case .cancelled: cont.resume(throwing: ProcessRunnerError.cancelled)
                 case .failed(let message): cont.resume(throwing: CommandQueueError.failed(message))
                 case .skipped: cont.resume(throwing: ProcessRunnerError.cancelled)
-                case .lockWait: break
+                case .lockWait, .stopProgress: break
                 }
             }
         }
@@ -203,6 +216,13 @@ public final class CommandQueue: Sendable {
     /// Ids waiting to run, in order (not including the running one).
     public var pendingIDs: [UUID] { state.withLockUnchecked { $0.pending } }
     public var runningID: UUID? { state.withLockUnchecked { $0.running?.id } }
+    /// 0.9.7: Stop Now is letting the running brew finish its package (or
+    /// waits for what it started). Quit waits for it instead of giving up
+    /// after its limit: Tankard gone, brew's next write to its closed pipe
+    /// would end it mid-install.
+    public var isHoldingStop: Bool { state.withLockUnchecked { $0.holding } }
+    /// 0.9.7 (round 3): the brew a held stop waits for (pid + start time).
+    public var heldBrew: HeldBrew? { state.withLockUnchecked { $0.holding ? $0.heldBrew : nil } }
 
     private static func execute(_ job: Job, runner: StreamingCommandRunning, state: OSAllocatedUnfairLock<State>) async {
         let handler = job.handler
@@ -234,17 +254,20 @@ public final class CommandQueue: Sendable {
             }
             let lockWait = job.lockWait
             let launchCheck = job.launchCheck
+            let context = Self.stopContext(formulaBuild: job.formulaBuild, state: state, handler: handler)
             let t = Task<Int32, Error> {
                 // Sent from inside the task so it always precedes any output.
                 handler(.started)
-                guard let lockWait else {
-                    try Self.checkLaunch(launchCheck)
-                    return try await runner.stream(command.executable, command.arguments, environment: command.environment) { data in
-                        handler(.output(data))
+                return try await StopContext.$current.withValue(context) {
+                    guard let lockWait else {
+                        try Self.checkLaunch(launchCheck)
+                        return try await runner.stream(command.executable, command.arguments, environment: command.environment) { data in
+                            handler(.output(data))
+                        }
                     }
+                    return try await Self.runWaitingForLock(command, runner: runner, wait: lockWait, launchCheck: launchCheck,
+                                                            handler: handler)
                 }
-                return try await Self.runWaitingForLock(command, runner: runner, wait: lockWait, launchCheck: launchCheck,
-                                                        handler: handler)
             }
             s.running = (job.id, t)
             return t
@@ -260,7 +283,11 @@ public final class CommandQueue: Sendable {
             return
         }
         let result = await task.result
-        state.withLockUnchecked { $0.running = nil }
+        state.withLockUnchecked {
+            $0.running = nil
+            $0.holding = false
+            $0.heldBrew = nil
+        }
         switch result {
         case .success(let code):
             handler(task.isCancelled ? .cancelled : .finished(exitCode: code))
@@ -307,6 +334,25 @@ extension CommandQueue {
 }
 
 extension CommandQueue {
+    /// 0.9.7: the stop context for one job's run: whether the plan builds
+    /// its formula from source, and stop progress as events (and
+    /// `isHoldingStop`).
+    static func stopContext(formulaBuild: (@Sendable () -> Bool)?, state: OSAllocatedUnfairLock<State>,
+                            handler: @escaping Handler) -> StopContext {
+        StopContext(formulaBuild: formulaBuild ?? { false }, report: { progress in
+            state.withLockUnchecked { s in
+                switch progress {
+                case .holding, .waitingForGroup, .stillRunning: s.holding = true
+                case .interrupted, .ended: s.holding = false
+                case .brewProcess(let pid, let start): s.heldBrew = HeldBrew(pid: pid, start: start)
+                }
+            }
+            handler(.stopProgress(progress))
+        })
+    }
+}
+
+extension CommandQueue {
     /// Throws the launch check's refusal, if it has one (the step then ends
     /// as `.failed` with exactly that message).
     static func checkLaunch(_ check: Precondition?) throws {
@@ -320,5 +366,29 @@ public enum CommandQueueError: Error, CustomStringConvertible {
         switch self {
         case .failed(let m): return m
         }
+    }
+}
+
+/// 0.9.7 (round 3): a brew process by identity (a later process with the
+/// same pid has another start time).
+public struct HeldBrew: Sendable, Equatable, Codable {
+    public var pid: Int32
+    public var startSec: UInt64?
+    public var startUsec: UInt64?
+
+    public init(pid: pid_t, start: ProcessStart?) {
+        self.pid = pid
+        self.startSec = start?.sec
+        self.startUsec = start?.usec
+    }
+
+    public var start: ProcessStart? { startSec.map { ProcessStart(sec: $0, usec: startUsec ?? 0) } }
+
+    /// Still that process. Without a recorded start time it can't be told
+    /// from a reused pid, so it counts as running while the pid exists.
+    public func isAlive(in table: ProcessTable) -> Bool {
+        guard let now = table.info(pid) else { return false }
+        guard let start else { return true }
+        return now.start == start
     }
 }

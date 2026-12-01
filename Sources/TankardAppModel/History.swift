@@ -447,6 +447,9 @@ public final class HistoryRecorder: @unchecked Sendable {
                     map[id] = r
                 }
                 return nil
+            case .stopProgress:
+                // 0.9.7: the session's log says what Stop Now is doing.
+                return nil
             case .skipped:
                 // Never ran: not history (the session's log says why).
                 map.removeValue(forKey: id)

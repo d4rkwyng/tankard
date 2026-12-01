@@ -61,7 +61,9 @@ public extension AppStore {
 
     /// The controls that call startSession wait for an active run or a
     /// pending App Management check. They also wait after self-replacement.
-    var newRunBlocked: Bool { isUpgrading || autoUpdate.isRunning || selfReplaced || appManagementGrantCheck != nil }
+    var newRunBlocked: Bool {
+        isUpgrading || autoUpdate.isRunning || selfReplaced || appManagementGrantCheck != nil || lastSessionInstallBlocks
+    }
 
     /// 0.9.4 (bug hunt R1 review): the menu-bar row's Upgrade is off while
     /// brew runs, an automatic update among them (as Upgrade All).

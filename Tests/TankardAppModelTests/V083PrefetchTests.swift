@@ -45,14 +45,18 @@ struct PrefetchTests {
     }
 
     @Test func noFetchForOneOfAKindOrOtherActions() {
-        // One formula and one cask: each would be a queue of one.
-        #expect(Prefetch.plan(.upgrade, [formula("xz"), cask("rectangle")]).isEmpty)
-        // Only one bottle among them (the other compiles).
-        #expect(Prefetch.plan(.upgrade, [formula("xz"), formula("ruby", bottle: false)]).isEmpty)
-        // A single package keeps today's path.
-        #expect(Prefetch.plan(.upgrade, [formula("xz")]).isEmpty)
+        // 0.9.7 (round 2): one package of a kind gets its own `brew fetch`
+        // too: Stop Now interrupts a download only in a fetch step (inside
+        // an install step it waits). Before, these four were empty.
+        #expect(Prefetch.plan(.upgrade, [formula("xz"), cask("rectangle")]).map(\.arguments)
+                == [["fetch", "--formula", "homebrew/core/xz"], ["fetch", "--cask", "homebrew/cask/rectangle"]])
+        // Only one bottle among them (the other compiles): the bottle alone.
+        #expect(Prefetch.plan(.upgrade, [formula("xz"), formula("ruby", bottle: false)]).map { $0.targets.map(\.name) } == [["xz"]])
+        #expect(Prefetch.plan(.upgrade, [formula("xz")]).map { $0.targets.map(\.name) } == [["xz"]])
         // Duplicates count once.
-        #expect(Prefetch.plan(.upgrade, [formula("xz"), formula("xz")]).isEmpty)
+        #expect(Prefetch.plan(.upgrade, [formula("xz"), formula("xz")]).map { $0.targets.map(\.name) } == [["xz"]])
+        // A source build only: nothing to fetch.
+        #expect(Prefetch.plan(.upgrade, [formula("ruby", bottle: false)]).isEmpty)
         for a in [SessionAction.uninstall, .replaceBottle, .cleanup, .autoremove, .tap, .untap, .restore, .adopt] {
             #expect(Prefetch.plan(a, [formula("xz"), formula("sqlite")]).isEmpty)
         }
@@ -165,15 +169,17 @@ struct PrefetchTests {
         #expect(text.contains("$ brew fetch --formula"))
     }
 
-    @Test func singleUpgradeHasNoFetch() async throws {
+    /// 0.9.7 (round 2): was `singleUpgradeHasNoFetch`. A single upgrade
+    /// now downloads in a `brew fetch` step of its own, before the upgrade.
+    @Test func singleUpgradeFetchesFirst() async throws {
         let r = try rig { _, _ in 0 }
         defer { try? FileManager.default.removeItem(at: r.dir) }
         await r.store.start()
         r.store.startUpgrade(r.store.upgradable.filter { $0.name == "xz" })
         let s = try #require(r.store.upgrade)
         #expect(await waitUntil { s.isFinished })
-        #expect(r.log.count("fetch") == 0)
-        #expect(s.prefetch.isEmpty)
+        #expect(r.log.count("fetch") == 1)
+        #expect(s.prefetch.map { $0.targets.map(\.name) } == [["xz"]])
         #expect(r.log.count("upgrade") == 1)
     }
 

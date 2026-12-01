@@ -225,7 +225,7 @@ extension AppStore {
                 switch event {
                 case .started: flags.startTimer(timeout) { queue.cancel(id) }
                 case .output(let d): collector.add(d)
-                case .lockWait: break
+                case .lockWait, .stopProgress: break
                 case .finished, .cancelled, .failed, .skipped:
                     flags.finish()
                     cont.resume(returning: event)

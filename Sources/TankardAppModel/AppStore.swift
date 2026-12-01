@@ -118,6 +118,25 @@ public final class AppStore {
         /// 0.8.3: a sheet step that fails on brew's lock waits for it and
         /// runs again (nil: it fails, as before; `live()` sets `.live`).
         public var lockWait: BrewLockWait?
+        /// 0.9.7 (round 3): the process table, for the launch check of an
+        /// install the last session left running (identity: pid + start).
+        public var processTable: ProcessTable = SystemProcessTable()
+        /// 0.9.7 (round 3): Homebrew's lock is held by some process now
+        /// (nil: not checked; `live()` reads the lock files with lsof).
+        public var brewLockHeld: (@Sendable (BrewClient) -> Bool)?
+        /// 0.9.7 (round 4): at every launch, marker or not: Homebrew is busy
+        /// (its lock held, or a brew of this user running), read without
+        /// taking the lock. nil: not checked (tests); `live()` sets it.
+        public var homebrewBusy: (@Sendable (BrewClient) -> Bool)?
+        /// 0.9.7 (round 4): Quit Anyway's handoff of brew's output pipe.
+        /// true only when the reader is spawned and running.
+        public var handOffHeldRun: @Sendable (pid_t, String?) -> Bool = { pid, log in
+            StreamingProcessRunner.handOff(pid: pid, log: log)
+        }
+        /// 0.9.7 (round 3): how often that launch check looks again.
+        public var lastSessionPoll: Duration = .seconds(2)
+        /// 0.9.7: reads pkg receipts (`pkgutil --pkg-info`) for a stop's check.
+        public var receiptReader: @Sendable ([String]) async -> [String: ReceiptState] = { await StopTruth.readReceipts($0) }
         /// The running app, to tell a cask install from a zip download.
         public var bundlePath: String = Bundle.main.bundlePath
         /// 0.8.3: the sudo password dialog (0.8.8: Tankard.app/Contents/Helpers/TankardPassword.app/Contents/MacOS/
@@ -209,7 +228,7 @@ public final class AppStore {
                 // 0.8.8 (gauntlet 3, B2): and counts the steps whose dialog was cancelled.
                 streamRunner: StreamingProcessRunner(onSpawn: { pid, env in
                     AskpassTicket.issue(pid: pid, environment: env, cancelled: { AskpassCancels.record() })
-                }),
+                }, cancelPasswordDialog: { pid in AskpassTicket.cancelDialog(pid: pid) }),
                 cache: StatusCache(url: StatusCache.defaultURL),
                 logURL: AppPaths.upgradeLog
             )
@@ -231,6 +250,11 @@ public final class AppStore {
             d.reloadSources = { EnvironmentSources.load(prefix: $0.installation.prefix, process: $0.sources.process) }
             d.updateFeed = .live()
             d.lockWait = .live
+            d.brewLockHeld = { LockHolders.anyHeld(prefix: $0.installation.prefix) }
+            d.homebrewBusy = { client in
+                LockHolders.anyHeld(prefix: client.installation.prefix)
+                    || HomebrewProcesses.running(prefix: client.installation.prefix, table: SystemProcessTable())
+            }
             d.electronGPU = .live
             d.homebrewChangedAt = { HomebrewChanges.latest(client: $0) }
             let times = BuildTimeSource.live()
@@ -465,6 +489,12 @@ public final class AppStore {
 
     @ObservationIgnored public let deps: Dependencies
     @ObservationIgnored public let queue: CommandQueue
+    /// 0.9.7 (round 3): an install the last session left running (Quit
+    /// Anyway): waited for at launch, then reported (AppStore+LastSession).
+    public internal(set) var lastSessionInstall: LastSessionInstall?
+    /// 0.9.7 (round 4): Quit Anyway couldn't hand the held install off, so
+    /// Tankard stays open until it finishes.
+    public internal(set) var handoffFailed = false
     /// 0.3 settings (menu bar, notifications, the App Management flag).
     @ObservationIgnored public let settings: AppSettings
     /// 0.4: vulnerabilities, sizes, caveats' notes, self-updating apps.
@@ -636,6 +666,13 @@ public final class AppStore {
             // failure saved with it, until the next update or Dismiss.
             if error == nil, let failure = updateFailure { error = Self.refreshFailure(failure) }
         }
+        // 0.9.7 (round 3; 4c: after the cached list is on screen, so the
+        // window can be browsed while it waits): Homebrew busy (an install
+        // the last session left running, a Terminal brew): nothing that
+        // takes brew's lock starts until it has ended. Browsing, search
+        // and details work meanwhile; the banner says why.
+        let gate = await waitForLastSessionInstall()
+        let held = gate.marker
         // 0.8.6 (M4): also when brew changed something since the cached
         // read (Terminal), or an interrupted run waits to be offered.
         launchStarted = true
@@ -646,7 +683,7 @@ public final class AppStore {
         // 0.8.8: also when a relaunch for App Management left its operation
         // (it is offered against what brew says now, not the saved list).
         let pendingRetry = settings.appManagementPendingRetry != nil
-        if stale || changed || journal || pendingRetry {
+        if stale || changed || journal || pendingRetry || gate.mustReread {
             LaunchTiming.note("launch read: stale=\(stale) changed=\(changed) journal=\(journal) retry=\(pendingRetry)")
             await refresh(manual: false)
         } else {
@@ -655,6 +692,7 @@ public final class AppStore {
         // 0.8.8: the "Run again" offer is this launch's only: shown now or
         // dropped, never attached to a later, unrelated run's read.
         if pendingRetry { resumeAppManagementRetry() }
+        if let held { await finishLastSessionInstall(held) }
     }
 
     /// 0.8.6 (M4): brew's folders changed after the report on screen was
@@ -838,6 +876,8 @@ public final class AppStore {
         if kind == .scheduled { lastScheduledUpdate = nil }
         // 0.8.3: the bundle was replaced: the new instance reads status.
         if selfReplaced { return false }
+        // 0.9.7 (round 3): nothing reads while the last session's install runs.
+        if case .running = lastSessionInstall { return false }
         // 0.9.2 (bug hunt): one read at a time. Two callers that waited on
         // the same read used to start theirs together once it ended, and
         // the first to finish cleared `refreshTask` and `isRefreshing`
@@ -2093,6 +2133,8 @@ public final class AppStore {
         let ordered = action == .upgrade ? AdminPassword.passwordStepsLast(targets) : targets
         // 0.9.6: N/M for the password dialog when several steps need it.
         let passwordCounts = AdminPassword.passwordStepCounts(ordered)
+        let readsAfterStop = action == .upgrade || action == .install
+        let receiptCheck = deps.receiptReader
         upgrade = UpgradeSession(
             packages: ordered, intelbrewMode: detection.detected, action: action, queue: queue,
             makeCommand: { [dontQuit = insights.settings.dontQuitAppsDuringUpgrade,
@@ -2138,7 +2180,9 @@ public final class AppStore {
                               display: BrewCommands.display(args, environment: concurrency))
             },
             lockWait: deps.lockWait,
-            upgradeCheck: action == .upgrade ? upgradedVersionsCheck(client, env: env, intelbrewMode: detection.detected) : nil,
+            // 0.9.7: also for installs: after a Stop Now, every stopped step is read again.
+            upgradeCheck: readsAfterStop ? upgradedVersionsCheck(client, env: env, intelbrewMode: detection.detected) : nil,
+            receiptCheck: readsAfterStop ? receiptCheck : nil,
             // 0.9.2: in init, before the steps are enqueued (not after).
             passwordFocus: deps.askpassFocus,
             onFinish: { [weak self] session in

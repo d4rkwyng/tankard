@@ -29,6 +29,7 @@ extension UpgradeSession {
         case .appManagement: return nil
         case .untrustedTap: return BrewFailureKind.untrustedTap.explanation
         case .concurrentInstall: return BrewFailureKind.concurrentInstall.explanation
+        case .installerFailed: return String(localized: "Retry runs the installer again, which usually finishes what the failed run left partly installed.")
         }
     }
 
