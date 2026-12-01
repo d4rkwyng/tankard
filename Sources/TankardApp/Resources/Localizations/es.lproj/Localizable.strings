@@ -46,10 +46,16 @@
 "%@ has nothing left to upgrade." = "%@ no tiene nada más que actualizar.";
 "%@ installed" = "%@ instalado";
 "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade." = "%@ está disponible, pero este paquete está fijado: brew upgrade y Actualizar todo lo omiten. Desfíjalo para actualizarlo.";
+"%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed." = "%@ se está modificando ahora y no se puede interrumpir de forma segura. Si lo detienes, primero termina y luego no empieza nada más. Después Tankard comprueba qué está instalado.";
 "%@ is installed" = "%@ está instalado";
+"%@ is now %@: it was already being changed, so Tankard let it finish." = "%@ ahora está en %@: ya se estaba modificando, así que Tankard dejó que terminara.";
 "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you." = "La app %@ está abierta. Ciérrala primero y luego haz clic en Comprobar de nuevo. Tankard no la cierra por ti.";
+"%@ is partly installed: Homebrew lists %@, but the macOS installer's record is missing. Run it again to finish it." = "%@ está instalado parcialmente: Homebrew indica %@, pero falta el registro del instalador de macOS. Vuelve a ejecutarlo para terminarlo.";
+"%@ is partly installed: Homebrew lists %@, but the macOS installer's record is newer. Run it again to finish it." = "%@ está instalado parcialmente: Homebrew indica %@, pero el registro del instalador de macOS es más reciente. Vuelve a ejecutarlo para terminarlo.";
+"%@ is partly installed: the macOS installer ran, but Homebrew doesn't list it. Run it again to finish it." = "%@ está instalado parcialmente: el instalador de macOS se ejecutó, pero Homebrew no lo incluye. Vuelve a ejecutarlo para terminarlo.";
 "%@ is pinned" = "%@ está fijado";
 "%@ is running" = "%@ se está ejecutando";
+"%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@ sigue ejecutándose tras 10 minutos. Tankard no lo interrumpió e indicará lo que dejó cuando termine.";
 "%@ is there but doesn't run. It said:" = "%@ está ahí pero no se ejecuta. Dijo:";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ aún no es de confianza. Ejecuta `%@` en Terminal o haz clic en Confiar en el tap… y vuelve a intentarlo.";
 "%@ kilobytes per second" = "%@ kilobytes por segundo";
@@ -80,6 +86,7 @@
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@. Pendiente: se ejecuta cuando el Mac está conectado a la corriente y inactivo";
 "%@. Next run: %@" = "%@. Próxima ejecución: %@";
 "%@: %@ %@." = "%@: %@ %@.";
+"%@: Homebrew lists %@. Tankard can't confirm the installer finished; run it again if the app misbehaves." = "%@: Homebrew indica %@. Tankard no puede confirmar que el instalador terminara; vuelve a ejecutarlo si la app falla.";
 "%@: possibly a different app, not offered. The cask %@ is for the app ID %@; this app's ID is %@." = "%@: posiblemente otra app, no se ofrece. El cask %@ es para el ID de app %@; el ID de esta app es %@.";
 "%@: upgrades will leave it out" = "%@: las actualizaciones lo dejarán fuera";
 "%lld %@" = "%lld %@";
@@ -317,6 +324,7 @@
 "Checking what brew upgraded…" = "Comprobando qué ha actualizado brew…";
 "Checking what can be removed…" = "Comprobando qué se puede quitar…";
 "Checking what is still installed…" = "Comprobando qué sigue instalado…";
+"Checking what the stop left…" = "Comprobando lo que dejó la detención…";
 "Checking…" = "Comprobando…";
 "Checks Homebrew for new versions in the background, so the upgrade counts stay current. If it can't (offline), it tries again later. On by default." = "Busca nuevas versiones en Homebrew en segundo plano, para que el número de actualizaciones esté al día. Si no puede (sin conexión), lo vuelve a intentar más tarde. Activado por defecto.";
 "Checks for known security problems once now." = "Busca ahora, una vez, problemas de seguridad conocidos.";
@@ -466,6 +474,8 @@
 "Filter" = "Filtro";
 "Find" = "Buscar";
 "Find it again in the menu bar." = "Puedes volver a encontrarla en la barra de menús.";
+"Finishing %@ before stopping (%@)" = "Terminando %@ antes de detener (%@)";
+"Finishing %@ before stopping…" = "Terminando %@ antes de detener…";
 "Fixed in %@" = "Corregido en %@";
 "Fixed upstream in commit %@" = "Corregido en upstream en el commit %@";
 "Fixed upstream in commit %@ (+%lld more)" = "Corregido en upstream en el commit %@ (+%lld más)";
@@ -535,7 +545,6 @@
 "Homebrew installs the cask's newer version in place of this app, and manages it from then on. Your settings and data in ~/Library are not touched." = "Homebrew instala la versión más reciente del cask en lugar de esta app y la gestiona a partir de entonces. Tus ajustes y datos en ~/Library no se tocan.";
 "Homebrew is busy with an automatic update. This can run once it finishes." = "Homebrew está ocupado con una actualización automática. Esto podrá ejecutarse cuando termine.";
 "Homebrew is busy; try again in a moment." = "Homebrew está ocupado; inténtalo de nuevo en un momento.";
-"Homebrew is changing %@ now. If you stop, Homebrew undoes the unfinished step and %@ stays as it was. If anything is left half done, running it again usually fixes it." = "Homebrew está cambiando %1$@ ahora. Si lo detienes, Homebrew deshace el paso sin terminar y %2$@ queda como estaba. Si algo queda a medias, volver a ejecutarlo suele arreglarlo.";
 "Homebrew is still upgrading %@ (%lld of %lld)." = "Homebrew aún está actualizando %@ (%lld de %lld).";
 "Homebrew is still upgrading %@." = "Homebrew aún está actualizando %@.";
 "Homebrew is still working on %@ (%lld of %lld)." = "Homebrew aún está trabajando en %@ (%lld de %lld).";
@@ -770,6 +779,7 @@
 "Notes from %lld %@ packages" = "Notas de %lld paquetes de %@";
 "Notes from brew" = "Notas de brew";
 "Nothing changed since then" = "No ha cambiado nada desde entonces";
+"Nothing has been changed for %@ yet. Stopping now cancels the download or the password request, and nothing after it starts." = "Aún no se ha cambiado nada de %@. Detener ahora cancela la descarga o la solicitud de contraseña, y no empieza nada más después.";
 "Nothing here" = "Nada aquí";
 "Nothing here can be restored automatically" = "Nada de aquí se puede restaurar automáticamente";
 "Nothing installed comes from it. brew deletes its local copy and stops trusting it; if you add it again later, Tankard asks again." = "Nada de lo instalado viene de él. brew borra su copia local y deja de confiar en él; si lo vuelves a añadir más adelante, Tankard volverá a preguntar.";
@@ -847,6 +857,7 @@
 "Pinned at %@" = "Fijado en %@";
 "Pinned packages are skipped, and so are packages whose dependencies are pinned." = "Los paquetes fijados se omiten, y también los paquetes cuyas dependencias están fijadas.";
 "Pinned packages stay at their version. Unpin one to include it." = "Los paquetes fijados se quedan en su versión. Desfija uno para incluirlo.";
+"Pinned: unpin it first" = "Fijado: desfíjalo primero";
 "Pinned: upgrades leave it at this version" = "Fijado: las actualizaciones lo dejan en esta versión";
 "Plist" = "Plist";
 "Post-install notes" = "Notas posteriores a la instalación";
@@ -865,10 +876,10 @@
 "Quit Tankard and open it again to use the new version." = "Sal de Tankard y vuelve a abrirlo para usar la nueva versión.";
 "Quit Tankard and open it again, then run it again." = "Cierra Tankard, ábrelo de nuevo y vuelve a ejecutarlo.";
 "Quit anyway?" = "¿Salir de todos modos?";
-"Quitting now stops it: Homebrew undoes the unfinished step, and the rest won't run." = "Salir lo detiene: Homebrew deshace el paso sin terminar y el resto no se ejecutará.";
-"Quitting now stops it: Homebrew undoes the unfinished step, and the rest won't run. Tankard offers to upgrade what's left next time." = "Salir lo detiene: Homebrew deshace el paso sin terminar y el resto no se ejecutará. Tankard ofrecerá actualizar lo que falte la próxima vez.";
-"Quitting now stops it: Homebrew undoes the unfinished step." = "Salir lo detiene: Homebrew deshace el paso sin terminar.";
-"Quitting now stops it: Homebrew undoes the unfinished step. The next automatic run upgrades what's left." = "Salir lo detiene: Homebrew deshace el paso sin terminar. La próxima ejecución automática actualiza el resto.";
+"Quitting now cancels a download at once; a package being installed finishes first, and the rest won't run." = "Salir ahora cancela una descarga de inmediato; un paquete que se está instalando termina primero, y el resto no se ejecutará.";
+"Quitting now cancels a download at once; a package being installed finishes first, and the rest won't run. Tankard offers to upgrade what's left next time." = "Salir ahora cancela una descarga de inmediato; un paquete que se está instalando termina primero, y el resto no se ejecutará. Tankard ofrecerá actualizar lo que falte la próxima vez.";
+"Quitting now cancels a download at once; a package being installed finishes first." = "Salir ahora cancela una descarga de inmediato; un paquete que se está instalando termina primero.";
+"Quitting now cancels a download at once; a package being installed finishes first. The next automatic run upgrades what's left." = "Salir ahora cancela una descarga de inmediato; un paquete que se está instalando termina primero. La próxima ejecución automática actualiza lo que falte.";
 "Read from the file's text. Nothing in it has run." = "Leído del texto del archivo. No se ha ejecutado nada de su contenido.";
 "Read online from Homebrew; nothing to download." = "Se lee en línea desde Homebrew; no hay nada que descargar.";
 "Reading installed packages…" = "Leyendo los paquetes instalados…";
@@ -941,6 +952,7 @@
 "Retry" = "Reintentar";
 "Retry %@" = "Reintentar %@";
 "Retry Failed (%lld)" = "Reintentar fallidos (%lld)";
+"Retry runs the installer again, which usually finishes what the failed run left partly installed." = "Reintentar vuelve a ejecutar el instalador, lo que normalmente termina lo que la ejecución fallida dejó instalado parcialmente.";
 "Return %@ to %@" = "Devolver %@ a %@";
 "Return %@ to %@ and pin it there" = "Devolver %@ a %@ y fijarlo ahí";
 "Revert to Standard Homebrew…" = "Volver a Homebrew estándar…";
@@ -1084,12 +1096,14 @@
 "Stop Trusting" = "Dejar de confiar";
 "Stop Trusting…" = "Dejar de confiar…";
 "Stop also unregisters it from launching at login." = "Detener también anula su registro para abrirse al iniciar sesión.";
+"Stop at the next safe point: a download stops at once, a package being installed finishes first, and nothing after it starts" = "Detener en el próximo punto seguro: una descarga se detiene de inmediato, un paquete que se está instalando termina primero, y después no empieza nada más";
 "Stop came too late: %@ was updated to %@. Tankard kept a copy of the old version at %@." = "La detención llegó demasiado tarde: la app %1$@ se actualizó a %2$@. Tankard guardó una copia de la versión anterior en %3$@.";
 "Stop now?" = "¿Detener ahora?";
-"Stop the running brew (and everything it started) immediately" = "Detiene de inmediato el brew en ejecución (y todo lo que inició)";
 "Stop the security check. The last result is kept." = "Detener la comprobación de seguridad. Se conserva el último resultado.";
 "Stop trusting %@?" = "¿Dejar de confiar en %@?";
 "Stopped" = "Detenido";
+"Stopped before anything changed. %@ is still %@." = "Detenido antes de que cambiara nada. %@ sigue en %@.";
+"Stopped before anything changed. %@ isn't installed." = "Detenido antes de que cambiara nada. %@ no está instalado.";
 "Stopped: auto-update was turned off during the run" = "Detenido: la actualización automática se desactivó durante la ejecución";
 "Stopping %@…" = "Deteniendo %@…";
 "Stops by itself after 60 seconds." = "Se detiene solo a los 60 segundos.";
@@ -1111,6 +1125,7 @@
 "Tankard can't ask for it here, so the sheet will show the command for Terminal." = "Tankard no puede pedirla aquí, así que la hoja mostrará el comando para Terminal.";
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard no puede pedirla aquí. En Detalles se explica qué hacer.";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard compara la versión de cada app con la de Homebrew. Cuando coinciden, Homebrew se encarga de las actualizaciones sin mover la app.";
+"Tankard couldn't check %@ after the stop. Run it again if it misbehaves." = "Tankard no pudo comprobar %@ después de la detención. Vuelve a ejecutarlo si falla.";
 "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it." = "Tankard no pudo comprobar la copia de seguridad de la app %@ (tiene demasiados archivos), así que no la reemplazó.";
 "Tankard couldn't check whether %@ has a bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard no pudo comprobar si %@ tiene un bottle para este Mac. Si no lo tiene, brew lo compila, lo que puede tardar mucho en Macs antiguos.";
 "Tankard couldn't check whether %@ has an Intelbrew bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard no pudo comprobar si %@ tiene un bottle de Intelbrew para este Mac. Si no lo tiene, brew lo compila, lo que puede tardar mucho en Macs antiguos.";
@@ -1186,6 +1201,8 @@
 "The last upgrade didn't finish" = "La última actualización no terminó";
 "The log below shows what brew printed" = "El registro de abajo muestra lo que imprimió brew";
 "The log shows where the build stopped. A later version may build; Skip Version keeps it out of Upgrade All until then." = "El registro muestra dónde se detuvo la compilación. Puede que una versión posterior compile; «Omitir versión» la deja fuera de Actualizar todo hasta entonces.";
+"The macOS installer failed" = "El instalador de macOS falló";
+"The macOS installer stopped with an error after it had started, and Homebrew's rollback doesn't restore the installer's record. The package may be left partly installed even though Homebrew still lists the old version. Run it again to finish it; the log below has the installer's message." = "El instalador de macOS se detuvo con un error después de empezar, y la reversión de Homebrew no restaura el registro del instalador. El paquete puede quedar instalado parcialmente aunque Homebrew siga indicando la versión anterior. Vuelve a ejecutarlo para terminarlo; el registro de abajo contiene el mensaje del instalador.";
 "The menu-bar icon is off, so Tankard quits when you close its window, and nothing runs then." = "El icono de la barra de menús está desactivado, así que Tankard se cierra al cerrar su ventana y entonces no se ejecuta nada.";
 "The official installer from brew.sh." = "El instalador oficial de brew.sh.";
 "The old versions were removed by cleanup, so nothing here can be rolled back." = "La limpieza eliminó las versiones antiguas, así que aquí no se puede revertir nada.";

@@ -2445,6 +2445,58 @@
         }
       }
     },
+    "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wird gerade geändert und kann nicht sicher unterbrochen werden. Wenn du stoppst, wird es zuerst fertiggestellt, danach startet nichts mehr. Tankard prüft dann, was installiert ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est en cours de modification et ne peut pas être interrompu sans risque. Si vous arrêtez, il se termine d’abord, puis rien ne démarre ensuite. Tankard vérifie ensuite ce qui est installé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ se está modificando ahora y no se puede interrumpir de forma segura. Si lo detienes, primero termina y luego no empieza nada más. Después Tankard comprueba qué está instalado."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は現在変更中のため、安全に中断できません。停止すると、まずこれが完了し、その後は何も開始されません。そのあと Tankard がインストール状態を確認します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 正在被更改，无法安全中断。如果停止，它会先完成，之后不会再开始任何操作。随后 Tankard 会检查安装情况。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está sendo alterado agora e não pode ser interrompido com segurança. Se você parar, ele termina primeiro e depois nada mais começa. Em seguida, o Tankard verifica o que está instalado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è in fase di modifica e non può essere interrotto in sicurezza. Se arresti, prima viene completato, poi non parte nient’altro. Tankard controlla quindi cosa è installato."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 지금 변경 중이라 안전하게 중단할 수 없습니다. 중지하면 먼저 완료된 후 이후에는 아무것도 시작되지 않습니다. 그런 다음 Tankard가 설치 상태를 확인합니다."
+          }
+        }
+      }
+    },
     "%@ is installed": {
       "localizations": {
         "de": {
@@ -2497,6 +2549,58 @@
         }
       }
     },
+    "%@ is now %@: it was already being changed, so Tankard let it finish.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist jetzt %@: Es wurde bereits geändert, daher hat Tankard es fertigstellen lassen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est maintenant en %@ : il était déjà en cours de modification, Tankard l’a donc laissé se terminer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ahora está en %@: ya se estaba modificando, así que Tankard dejó que terminara."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は %@ になりました：すでに変更中だったため、Tankard は完了させました。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 现在是 %@：它已在更改中，因此 Tankard 让它完成了。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ agora está em %@: já estava sendo alterado, então o Tankard deixou terminar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ora è alla versione %@: era già in fase di modifica, quindi Tankard lo ha lasciato terminare."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 이제 %@입니다. 이미 변경 중이었으므로 Tankard가 완료되도록 두었습니다."
+          }
+        }
+      }
+    },
     "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you.": {
       "localizations": {
         "de": {
@@ -2545,6 +2649,162 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@이(가) 열려 있습니다. 먼저 종료한 다음 다시 확인을 클릭하세요. Tankard가 대신 종료하지 않습니다."
+          }
+        }
+      }
+    },
+    "%@ is partly installed: Homebrew lists %@, but the macOS installer's record is missing. Run it again to finish it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist nur teilweise installiert: Homebrew führt %@, aber der Eintrag des macOS-Installationsprogramms fehlt. Führe es erneut aus, um es abzuschließen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est partiellement installé : Homebrew indique %@, mais l’enregistrement du programme d’installation de macOS est absent. Relancez-le pour le terminer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está instalado parcialmente: Homebrew indica %@, pero falta el registro del instalador de macOS. Vuelve a ejecutarlo para terminarlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は一部だけインストールされています：Homebrew では %@ ですが、macOS インストーラの記録がありません。完了するにはもう一度実行してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 仅部分安装：Homebrew 显示为 %@，但 macOS 安装器的记录缺失。请再运行一次以完成安装。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está parcialmente instalado: o Homebrew lista %@, mas o registro do instalador do macOS está ausente. Execute novamente para concluir."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è installato solo in parte: Homebrew indica %@, ma manca la registrazione del programma di installazione di macOS. Eseguilo di nuovo per completarlo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 일부만 설치되었습니다. Homebrew에는 %@(으)로 표시되지만 macOS 설치 프로그램의 기록이 없습니다. 완료하려면 다시 실행하세요."
+          }
+        }
+      }
+    },
+    "%@ is partly installed: Homebrew lists %@, but the macOS installer's record is newer. Run it again to finish it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist nur teilweise installiert: Homebrew führt %@, aber der Eintrag des macOS-Installationsprogramms ist neuer. Führe es erneut aus, um es abzuschließen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est partiellement installé : Homebrew indique %@, mais l’enregistrement du programme d’installation de macOS est plus récent. Relancez-le pour le terminer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está instalado parcialmente: Homebrew indica %@, pero el registro del instalador de macOS es más reciente. Vuelve a ejecutarlo para terminarlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は一部だけインストールされています：Homebrew では %@ ですが、macOS インストーラの記録のほうが新しくなっています。完了するにはもう一度実行してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 仅部分安装：Homebrew 显示为 %@，但 macOS 安装器的记录更新。请再运行一次以完成安装。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está parcialmente instalado: o Homebrew lista %@, mas o registro do instalador do macOS é mais recente. Execute novamente para concluir."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è installato solo in parte: Homebrew indica %@, ma la registrazione del programma di installazione di macOS è più recente. Eseguilo di nuovo per completarlo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 일부만 설치되었습니다. Homebrew에는 %@(으)로 표시되지만 macOS 설치 프로그램의 기록이 더 최신입니다. 완료하려면 다시 실행하세요."
+          }
+        }
+      }
+    },
+    "%@ is partly installed: the macOS installer ran, but Homebrew doesn't list it. Run it again to finish it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist nur teilweise installiert: Das macOS-Installationsprogramm lief, aber Homebrew führt es nicht. Führe es erneut aus, um es abzuschließen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est partiellement installé : le programme d’installation de macOS a été exécuté, mais Homebrew ne le liste pas. Relancez-le pour le terminer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está instalado parcialmente: el instalador de macOS se ejecutó, pero Homebrew no lo incluye. Vuelve a ejecutarlo para terminarlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は一部だけインストールされています：macOS のインストーラは実行されましたが、Homebrew には登録されていません。完了するにはもう一度実行してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 仅部分安装：macOS 安装器已运行，但 Homebrew 未列出它。请再运行一次以完成安装。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está parcialmente instalado: o instalador do macOS foi executado, mas o Homebrew não o lista. Execute novamente para concluir."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è installato solo in parte: il programma di installazione di macOS è stato eseguito, ma Homebrew non lo elenca. Eseguilo di nuovo per completarlo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 일부만 설치되었습니다. macOS 설치 프로그램은 실행되었지만 Homebrew 목록에는 없습니다. 완료하려면 다시 실행하세요."
           }
         }
       }
@@ -2649,6 +2909,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 실행 중"
+          }
+        }
+      }
+    },
+    "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ läuft nach 10 Minuten noch. Tankard hat es nicht unterbrochen und meldet, was es hinterlassen hat, sobald es endet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est toujours en cours après 10 minutes. Tankard ne l’a pas interrompu et indiquera ce qu’il a laissé une fois terminé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sigue ejecutándose tras 10 minutos. Tankard no lo interrumpió e indicará lo que dejó cuando termine."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は10分経ってもまだ実行中です。Tankard は中断しておらず、終了したら結果を報告します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 在 10 分钟后仍在运行。Tankard 没有中断它，结束后会报告结果。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ainda está em execução após 10 minutos. O Tankard não o interrompeu e informará o que ficou quando terminar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è ancora in esecuzione dopo 10 minuti. Tankard non lo ha interrotto e indicherà cosa ha lasciato quando termina."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 10분이 지나도 계속 실행 중입니다. Tankard는 중단하지 않았으며 끝나면 결과를 알려드립니다."
           }
         }
       }
@@ -4209,6 +4521,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@: %@ %@."
+          }
+        }
+      }
+    },
+    "%@: Homebrew lists %@. Tankard can't confirm the installer finished; run it again if the app misbehaves.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: Homebrew führt %@. Tankard kann nicht bestätigen, dass das Installationsprogramm fertig wurde; führe es erneut aus, falls die App Probleme macht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : Homebrew indique %@. Tankard ne peut pas confirmer que le programme d’installation s’est terminé ; relancez-le si l’app pose problème."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: Homebrew indica %@. Tankard no puede confirmar que el instalador terminara; vuelve a ejecutarlo si la app falla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：Homebrew では %@ です。インストーラが完了したかどうか Tankard は確認できません。アプリに問題がある場合はもう一度実行してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：Homebrew 显示为 %@。Tankard 无法确认安装器已完成；如果应用异常，请再运行一次。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: o Homebrew lista %@. O Tankard não consegue confirmar que o instalador terminou; execute novamente se o app apresentar problemas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: Homebrew indica %@. Tankard non può confermare che il programma di installazione sia terminato; eseguilo di nuovo se l’app dà problemi."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: Homebrew에는 %@(으)로 표시됩니다. Tankard는 설치 프로그램이 완료되었는지 확인할 수 없습니다. 앱에 문제가 있으면 다시 실행하세요."
           }
         }
       }
@@ -20245,6 +20609,58 @@
         }
       }
     },
+    "Checking what the stop left…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe, was der Stopp hinterlassen hat …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification de ce que l’arrêt a laissé…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobando lo que dejó la detención…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止後の状態を確認しています…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在检查停止后留下的状态…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificando o que a parada deixou…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controllo di cosa ha lasciato l’arresto…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중지 후 남은 상태를 확인하는 중…"
+          }
+        }
+      }
+    },
     "Checking…": {
       "localizations": {
         "de": {
@@ -27993,6 +28409,110 @@
         }
       }
     },
+    "Finishing %@ before stopping (%@)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wird vor dem Stoppen fertiggestellt (%@)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fin de %@ avant l’arrêt (%@)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminando %@ antes de detener (%@)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止する前に %@ を完了しています（%@）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在完成 %@，然后停止（%@）"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concluindo %@ antes de parar (%@)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completamento di %@ prima dell’arresto (%@)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중지하기 전에 %@ 완료 중(%@)"
+          }
+        }
+      }
+    },
+    "Finishing %@ before stopping…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wird vor dem Stoppen fertiggestellt …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fin de %@ avant l’arrêt…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminando %@ antes de detener…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止する前に %@ を完了しています…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在完成 %@，然后停止…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concluindo %@ antes de parar…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completamento di %@ prima dell’arresto…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중지하기 전에 %@ 완료 중…"
+          }
+        }
+      }
+    },
     "Fixed in %@": {
       "localizations": {
         "de": {
@@ -31577,58 +32097,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homebrew가 바쁩니다. 잠시 후 다시 시도하세요."
-          }
-        }
-      }
-    },
-    "Homebrew is changing %@ now. If you stop, Homebrew undoes the unfinished step and %@ stays as it was. If anything is left half done, running it again usually fixes it.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Homebrew ändert gerade %1$@. Beim Stoppen macht Homebrew den offenen Schritt rückgängig, %2$@ bleibt wie es war. Bleibt etwas halb fertig, hilft meist ein erneuter Lauf."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Homebrew modifie %1$@ en ce moment. Si vous arrêtez, Homebrew annule l'étape en cours et %2$@ reste tel quel. S'il reste quelque chose à moitié fait, relancer corrige généralement."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Homebrew está cambiando %1$@ ahora. Si lo detienes, Homebrew deshace el paso sin terminar y %2$@ queda como estaba. Si algo queda a medias, volver a ejecutarlo suele arreglarlo."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Homebrew は今 %1$@ を変更しています。停止すると、Homebrew は途中の手順を元に戻し、%2$@ は元のままです。中途半端に残った場合も、もう一度実行すれば通常は直ります。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Homebrew 正在更改 %1$@。如果停止,Homebrew 会撤销未完成的步骤,%2$@ 保持原样。如有残留,重新运行通常即可修复。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Homebrew está alterando %1$@ agora. Se você parar, o Homebrew desfaz a etapa inacabada e %2$@ fica como estava. Se algo ficar pela metade, executar de novo costuma resolver."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Homebrew sta modificando %1$@ ora. Se interrompi, Homebrew annulla il passaggio in corso e %2$@ resta com'era. Se resta qualcosa a metà, rieseguire di solito risolve."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Homebrew가 지금 %1$@을(를) 변경하고 있습니다. 중지하면 Homebrew가 끝나지 않은 단계를 되돌리고 %2$@은(는) 그대로 유지됩니다. 어중간하게 남은 것이 있으면 다시 실행하면 대개 해결됩니다."
           }
         }
       }
@@ -44143,6 +44611,58 @@
         }
       }
     },
+    "Nothing has been changed for %@ yet. Stopping now cancels the download or the password request, and nothing after it starts.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An %@ wurde noch nichts geändert. Stoppen bricht jetzt den Download oder die Passwortabfrage ab, und danach startet nichts mehr."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien n’a encore été modifié pour %@. Arrêter maintenant annule le téléchargement ou la demande de mot de passe, et rien ne démarre ensuite."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no se ha cambiado nada de %@. Detener ahora cancela la descarga o la solicitud de contraseña, y no empieza nada más después."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ はまだ何も変更されていません。今停止すると、ダウンロードまたはパスワードの要求が取り消され、その後は何も開始されません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 尚未发生任何更改。现在停止会取消下载或密码请求，之后不会再开始任何操作。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada foi alterado em %@ ainda. Parar agora cancela o download ou o pedido de senha, e nada mais começa depois."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per %@ non è ancora cambiato nulla. Arrestare ora annulla il download o la richiesta della password, e dopo non parte nient’altro."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@에는 아직 아무것도 변경되지 않았습니다. 지금 중지하면 다운로드나 암호 요청이 취소되고, 이후에는 아무것도 시작되지 않습니다."
+          }
+        }
+      }
+    },
     "Nothing here": {
       "localizations": {
         "de": {
@@ -48197,8 +48717,7 @@
             "value": "고정됨: 먼저 고정을 해제하세요"
           }
         }
-      },
-      "extractionState": "stale"
+      }
     },
     "Pinned: upgrades leave it at this version": {
       "localizations": {
@@ -49136,210 +49655,210 @@
         }
       }
     },
-    "Quitting now stops it: Homebrew undoes the unfinished step, and the rest won't run.": {
+    "Quitting now cancels a download at once; a package being installed finishes first, and the rest won't run.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beenden stoppt es: Homebrew macht den offenen Schritt rückgängig, der Rest läuft nicht."
+            "value": "Beenden bricht einen Download sofort ab; ein Paket, das gerade installiert wird, wird zuerst fertiggestellt, und der Rest läuft nicht."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quitter l'arrête : Homebrew annule l'étape en cours, et le reste ne sera pas exécuté."
+            "value": "Quitter maintenant annule un téléchargement immédiatement ; un paquet en cours d’installation se termine d’abord, et le reste ne sera pas exécuté."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salir lo detiene: Homebrew deshace el paso sin terminar y el resto no se ejecutará."
+            "value": "Salir ahora cancela una descarga de inmediato; un paquete que se está instalando termina primero, y el resto no se ejecutará."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "終了すると停止します。Homebrew は途中の手順を元に戻し、残りは実行されません。"
+            "value": "今終了すると、ダウンロードはすぐに取り消され、インストール中のパッケージはまず完了し、残りは実行されません。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "退出会停止它:Homebrew 撤销未完成的步骤,其余的不会运行。"
+            "value": "现在退出会立即取消下载；正在安装的软件包会先完成，其余的不会运行。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Encerrar interrompe: o Homebrew desfaz a etapa inacabada e o restante não será executado."
+            "value": "Sair agora cancela um download imediatamente; um pacote sendo instalado termina primeiro, e o restante não será executado."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uscire lo interrompe: Homebrew annulla il passaggio in corso e il resto non verrà eseguito."
+            "value": "Uscire ora annulla subito un download; un pacchetto in fase di installazione viene completato prima, e il resto non verrà eseguito."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "종료하면 중지됩니다. Homebrew가 끝나지 않은 단계를 되돌리고 나머지는 실행되지 않습니다."
+            "value": "지금 종료하면 다운로드는 즉시 취소되고, 설치 중인 패키지는 먼저 완료되며 나머지는 실행되지 않습니다."
           }
         }
       }
     },
-    "Quitting now stops it: Homebrew undoes the unfinished step, and the rest won't run. Tankard offers to upgrade what's left next time.": {
+    "Quitting now cancels a download at once; a package being installed finishes first, and the rest won't run. Tankard offers to upgrade what's left next time.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beenden stoppt es: Homebrew macht den offenen Schritt rückgängig, der Rest läuft nicht. Tankard bietet den Rest beim nächsten Start an."
+            "value": "Beenden bricht einen Download sofort ab; ein Paket, das gerade installiert wird, wird zuerst fertiggestellt, und der Rest läuft nicht. Tankard bietet beim nächsten Mal an, den Rest zu aktualisieren."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quitter l'arrête : Homebrew annule l'étape en cours, et le reste ne sera pas exécuté. Tankard proposera de mettre à jour le reste la prochaine fois."
+            "value": "Quitter maintenant annule un téléchargement immédiatement ; un paquet en cours d’installation se termine d’abord, et le reste ne sera pas exécuté. Tankard proposera de mettre à jour le reste la prochaine fois."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salir lo detiene: Homebrew deshace el paso sin terminar y el resto no se ejecutará. Tankard ofrecerá actualizar lo que falte la próxima vez."
+            "value": "Salir ahora cancela una descarga de inmediato; un paquete que se está instalando termina primero, y el resto no se ejecutará. Tankard ofrecerá actualizar lo que falte la próxima vez."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "終了すると停止します。Homebrew は途中の手順を元に戻し、残りは実行されません。次回、残りのアップグレードを提案します。"
+            "value": "今終了すると、ダウンロードはすぐに取り消され、インストール中のパッケージはまず完了し、残りは実行されません。残りのアップグレードは次回 Tankard が提案します。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "退出会停止它:Homebrew 撤销未完成的步骤,其余的不会运行。下次 Tankard 会提议升级剩下的。"
+            "value": "现在退出会立即取消下载；正在安装的软件包会先完成，其余的不会运行。Tankard 下次会提供升级剩余部分。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Encerrar interrompe: o Homebrew desfaz a etapa inacabada e o restante não será executado. O Tankard oferece atualizar o que faltou na próxima vez."
+            "value": "Sair agora cancela um download imediatamente; um pacote sendo instalado termina primeiro, e o restante não será executado. O Tankard oferecerá atualizar o que faltar na próxima vez."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uscire lo interrompe: Homebrew annulla il passaggio in corso e il resto non verrà eseguito. Tankard proporrà di aggiornare il resto la prossima volta."
+            "value": "Uscire ora annulla subito un download; un pacchetto in fase di installazione viene completato prima, e il resto non verrà eseguito. Tankard proporrà di aggiornare il resto la prossima volta."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "종료하면 중지됩니다. Homebrew가 끝나지 않은 단계를 되돌리고 나머지는 실행되지 않습니다. 다음에 Tankard가 남은 업그레이드를 제안합니다."
+            "value": "지금 종료하면 다운로드는 즉시 취소되고, 설치 중인 패키지는 먼저 완료되며 나머지는 실행되지 않습니다. 다음에 Tankard가 남은 항목의 업그레이드를 제안합니다."
           }
         }
       }
     },
-    "Quitting now stops it: Homebrew undoes the unfinished step.": {
+    "Quitting now cancels a download at once; a package being installed finishes first.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beenden stoppt es: Homebrew macht den offenen Schritt rückgängig."
+            "value": "Beenden bricht einen Download sofort ab; ein Paket, das gerade installiert wird, wird zuerst fertiggestellt."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quitter l'arrête : Homebrew annule l'étape en cours."
+            "value": "Quitter maintenant annule un téléchargement immédiatement ; un paquet en cours d’installation se termine d’abord."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salir lo detiene: Homebrew deshace el paso sin terminar."
+            "value": "Salir ahora cancela una descarga de inmediato; un paquete que se está instalando termina primero."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "終了すると停止します。Homebrew は途中の手順を元に戻します。"
+            "value": "今終了すると、ダウンロードはすぐに取り消され、インストール中のパッケージはまず完了します。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "退出会停止它:Homebrew 撤销未完成的步骤。"
+            "value": "现在退出会立即取消下载；正在安装的软件包会先完成。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Encerrar interrompe: o Homebrew desfaz a etapa inacabada."
+            "value": "Sair agora cancela um download imediatamente; um pacote sendo instalado termina primeiro."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uscire lo interrompe: Homebrew annulla il passaggio in corso."
+            "value": "Uscire ora annulla subito un download; un pacchetto in fase di installazione viene completato prima."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "종료하면 중지됩니다. Homebrew가 끝나지 않은 단계를 되돌립니다."
+            "value": "지금 종료하면 다운로드는 즉시 취소되고, 설치 중인 패키지는 먼저 완료됩니다."
           }
         }
       }
     },
-    "Quitting now stops it: Homebrew undoes the unfinished step. The next automatic run upgrades what's left.": {
+    "Quitting now cancels a download at once; a package being installed finishes first. The next automatic run upgrades what's left.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beenden stoppt es: Homebrew macht den offenen Schritt rückgängig. Der nächste automatische Lauf aktualisiert den Rest."
+            "value": "Beenden bricht einen Download sofort ab; ein Paket, das gerade installiert wird, wird zuerst fertiggestellt. Der nächste automatische Lauf aktualisiert den Rest."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quitter l'arrête : Homebrew annule l'étape en cours. La prochaine exécution automatique met à jour le reste."
+            "value": "Quitter maintenant annule un téléchargement immédiatement ; un paquet en cours d’installation se termine d’abord. La prochaine exécution automatique met à jour le reste."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salir lo detiene: Homebrew deshace el paso sin terminar. La próxima ejecución automática actualiza el resto."
+            "value": "Salir ahora cancela una descarga de inmediato; un paquete que se está instalando termina primero. La próxima ejecución automática actualiza lo que falte."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "終了すると停止します。Homebrew は途中の手順を元に戻します。残りは次回の自動実行でアップグレードされます。"
+            "value": "今終了すると、ダウンロードはすぐに取り消され、インストール中のパッケージはまず完了します。残りは次回の自動実行でアップグレードされます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "退出会停止它:Homebrew 撤销未完成的步骤。下次自动运行会升级剩余的软件包。"
+            "value": "现在退出会立即取消下载；正在安装的软件包会先完成。下次自动运行会升级剩余的部分。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Encerrar interrompe: o Homebrew desfaz a etapa inacabada. A próxima execução automática atualiza o restante."
+            "value": "Sair agora cancela um download imediatamente; um pacote sendo instalado termina primeiro. A próxima execução automática atualiza o que faltar."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uscire lo interrompe: Homebrew annulla il passaggio in corso. La prossima esecuzione automatica aggiorna il resto."
+            "value": "Uscire ora annulla subito un download; un pacchetto in fase di installazione viene completato prima. La prossima esecuzione automatica aggiorna il resto."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "종료하면 중지됩니다. Homebrew가 끝나지 않은 단계를 되돌립니다. 나머지는 다음 자동 실행에서 업그레이드됩니다."
+            "value": "지금 종료하면 다운로드는 즉시 취소되고, 설치 중인 패키지는 먼저 완료됩니다. 남은 항목은 다음 자동 실행에서 업그레이드됩니다."
           }
         }
       }
@@ -53312,6 +53831,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "실패 항목 다시 시도(%lld)"
+          }
+        }
+      }
+    },
+    "Retry runs the installer again, which usually finishes what the failed run left partly installed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut versuchen führt das Installationsprogramm noch einmal aus, was meist abschließt, was der fehlgeschlagene Lauf teilweise installiert zurückgelassen hat."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer relance le programme d’installation, ce qui termine généralement ce que l’exécution échouée a laissé partiellement installé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar vuelve a ejecutar el instalador, lo que normalmente termina lo que la ejecución fallida dejó instalado parcialmente."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再試行するとインストーラがもう一度実行され、失敗した実行で一部だけインストールされた状態は通常これで完了します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试会再次运行安装器，通常可以完成失败运行留下的部分安装。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tentar novamente executa o instalador de novo, o que geralmente conclui o que a execução com falha deixou parcialmente instalado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riprova esegue di nuovo il programma di installazione, che di solito completa ciò che l’esecuzione non riuscita ha lasciato installato in parte."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "재시도하면 설치 프로그램이 다시 실행되며, 보통 실패한 실행이 일부만 설치한 부분을 완료합니다."
           }
         }
       }
@@ -60866,6 +61437,58 @@
         }
       }
     },
+    "Stop at the next safe point: a download stops at once, a package being installed finishes first, and nothing after it starts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am nächsten sicheren Punkt stoppen: Ein Download stoppt sofort, ein Paket, das gerade installiert wird, wird zuerst fertiggestellt, und danach startet nichts mehr"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter au prochain point sûr : un téléchargement s’arrête immédiatement, un paquet en cours d’installation se termine d’abord, et rien ne démarre ensuite"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener en el próximo punto seguro: una descarga se detiene de inmediato, un paquete que se está instalando termina primero, y después no empieza nada más"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の安全な時点で停止します：ダウンロードはすぐに停止し、インストール中のパッケージはまず完了し、その後は何も開始されません"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在下一个安全点停止：下载会立即停止，正在安装的软件包会先完成，之后不会再开始任何操作"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar no próximo ponto seguro: um download para imediatamente, um pacote sendo instalado termina primeiro, e nada mais começa depois"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arresta al prossimo punto sicuro: un download si ferma subito, un pacchetto in fase di installazione viene completato prima, e dopo non parte nient’altro"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 안전한 지점에서 중지: 다운로드는 즉시 중지되고, 설치 중인 패키지는 먼저 완료되며, 이후에는 아무것도 시작되지 않습니다"
+          }
+        }
+      }
+    },
     "Stop came too late: %@ was updated to %@. Tankard kept a copy of the old version at %@.": {
       "localizations": {
         "de": {
@@ -60966,58 +61589,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "지금 중지하시겠습니까?"
-          }
-        }
-      }
-    },
-    "Stop the running brew (and everything it started) immediately": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das laufende brew (und alles, was es gestartet hat) sofort stoppen"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arrêter immédiatement le brew en cours (et tout ce qu’il a lancé)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detiene de inmediato el brew en ejecución (y todo lo que inició)"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "実行中のbrew（とそれが開始したすべての処理）を直ちに停止します"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "立即停止正在运行的 brew（及其启动的所有进程）"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Interrompe imediatamente o brew em execução (e tudo o que ele iniciou)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Interrompi subito il brew in esecuzione (e tutto ciò che ha avviato)"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "실행 중인 brew(와 그것이 시작한 모든 것)를 즉시 중지합니다"
           }
         }
       }
@@ -61174,6 +61745,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "중지됨"
+          }
+        }
+      }
+    },
+    "Stopped before anything changed. %@ is still %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestoppt, bevor sich etwas geändert hat. %@ ist weiterhin %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêté avant tout changement. %@ est toujours en %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detenido antes de que cambiara nada. %@ sigue en %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "何も変更される前に停止しました。%@ は %@ のままです。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在任何更改之前已停止。%@ 仍为 %@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parado antes de qualquer alteração. %@ continua em %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrestato prima di qualsiasi modifica. %@ è ancora alla versione %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "변경되기 전에 중지했습니다. %@은(는) 여전히 %@입니다."
+          }
+        }
+      }
+    },
+    "Stopped before anything changed. %@ isn't installed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestoppt, bevor sich etwas geändert hat. %@ ist nicht installiert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêté avant tout changement. %@ n’est pas installé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detenido antes de que cambiara nada. %@ no está instalado."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "何も変更される前に停止しました。%@ はインストールされていません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在任何更改之前已停止。%@ 未安装。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parado antes de qualquer alteração. %@ não está instalado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrestato prima di qualsiasi modifica. %@ non è installato."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "변경되기 전에 중지했습니다. %@은(는) 설치되어 있지 않습니다."
           }
         }
       }
@@ -62266,6 +62941,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "O Tankard compara a versão de cada app com a do Homebrew. Quando coincidem, o Homebrew assume as atualizações sem mover o app."
+          }
+        }
+      }
+    },
+    "Tankard couldn't check %@ after the stop. Run it again if it misbehaves.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard konnte %@ nach dem Stopp nicht prüfen. Führe es erneut aus, falls es Probleme macht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard n’a pas pu vérifier %@ après l’arrêt. Relancez-le s’il pose problème."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard no pudo comprobar %@ después de la detención. Vuelve a ejecutarlo si falla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止後に %@ を確認できませんでした。問題がある場合はもう一度実行してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止后 Tankard 无法检查 %@。如有异常请再运行一次。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard não conseguiu verificar %@ após a parada. Execute novamente se apresentar problemas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard non ha potuto controllare %@ dopo l’arresto. Eseguilo di nuovo se dà problemi."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중지 후 Tankard가 %@을(를) 확인할 수 없었습니다. 문제가 있으면 다시 실행하세요."
           }
         }
       }
@@ -66280,6 +67007,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "로그에 빌드가 멈춘 위치가 표시됩니다. 이후 버전은 빌드될 수 있으며, 그때까지 ‘버전 건너뛰기’로 ‘모두 업그레이드’에서 뺄 수 있습니다."
+          }
+        }
+      }
+    },
+    "The macOS installer failed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das macOS-Installationsprogramm ist fehlgeschlagen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le programme d’installation de macOS a échoué"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El instalador de macOS falló"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS のインストーラが失敗しました"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 安装器失败"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O instalador do macOS falhou"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il programma di installazione di macOS non è riuscito"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 설치 프로그램이 실패했습니다"
+          }
+        }
+      }
+    },
+    "The macOS installer stopped with an error after it had started, and Homebrew's rollback doesn't restore the installer's record. The package may be left partly installed even though Homebrew still lists the old version. Run it again to finish it; the log below has the installer's message.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das macOS-Installationsprogramm brach nach dem Start mit einem Fehler ab, und das Zurücksetzen von Homebrew stellt den Eintrag des Installationsprogramms nicht wieder her. Das Paket kann teilweise installiert sein, obwohl Homebrew noch die alte Version führt. Führe es erneut aus, um es abzuschließen; das Protokoll unten enthält die Meldung des Installationsprogramms."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le programme d’installation de macOS s’est arrêté sur une erreur après avoir commencé, et l’annulation de Homebrew ne restaure pas l’enregistrement du programme d’installation. Le paquet peut rester partiellement installé même si Homebrew indique toujours l’ancienne version. Relancez-le pour le terminer ; le journal ci-dessous contient le message du programme d’installation."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El instalador de macOS se detuvo con un error después de empezar, y la reversión de Homebrew no restaura el registro del instalador. El paquete puede quedar instalado parcialmente aunque Homebrew siga indicando la versión anterior. Vuelve a ejecutarlo para terminarlo; el registro de abajo contiene el mensaje del instalador."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS のインストーラが開始後にエラーで停止しました。Homebrew のロールバックではインストーラの記録が元に戻りません。Homebrew が古いバージョンを表示していても、パッケージが一部だけインストールされている可能性があります。完了するにはもう一度実行してください。下のログにインストーラのメッセージがあります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 安装器在开始后因错误停止，而 Homebrew 的回滚不会恢复安装器的记录。即使 Homebrew 仍显示旧版本，该软件包也可能只部分安装。请再运行一次以完成安装；下方日志中有安装器的消息。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O instalador do macOS parou com um erro depois de começar, e a reversão do Homebrew não restaura o registro do instalador. O pacote pode ficar parcialmente instalado mesmo que o Homebrew ainda liste a versão antiga. Execute novamente para concluir; o registro abaixo contém a mensagem do instalador."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il programma di installazione di macOS si è fermato con un errore dopo l’avvio, e il ripristino di Homebrew non recupera la sua registrazione. Il pacchetto potrebbe restare installato in parte anche se Homebrew indica ancora la versione precedente. Eseguilo di nuovo per completarlo; il registro qui sotto contiene il messaggio del programma di installazione."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 설치 프로그램이 시작된 후 오류로 중지되었으며, Homebrew의 롤백은 설치 프로그램의 기록을 복원하지 않습니다. Homebrew에 이전 버전이 표시되더라도 패키지가 일부만 설치되었을 수 있습니다. 완료하려면 다시 실행하세요. 아래 로그에 설치 프로그램의 메시지가 있습니다."
           }
         }
       }

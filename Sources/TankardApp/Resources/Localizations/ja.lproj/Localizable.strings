@@ -46,10 +46,16 @@
 "%@ has nothing left to upgrade." = "%@ にはアップグレードするものがありません。";
 "%@ installed" = "%@をインストールしました";
 "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade." = "%@ は利用可能ですが、このパッケージはピン留めされているため、brew upgradeと「すべてアップグレード」ではスキップされます。アップグレードするにはピン留めを解除してください。";
+"%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed." = "%@ は現在変更中のため、安全に中断できません。停止すると、まずこれが完了し、その後は何も開始されません。そのあと Tankard がインストール状態を確認します。";
 "%@ is installed" = "%@ はインストール済みです";
+"%@ is now %@: it was already being changed, so Tankard let it finish." = "%@ は %@ になりました：すでに変更中だったため、Tankard は完了させました。";
 "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you." = "%@ が開いています。先に終了してから「再確認」をクリックしてください。Tankard がアプリを終了することはありません。";
+"%@ is partly installed: Homebrew lists %@, but the macOS installer's record is missing. Run it again to finish it." = "%@ は一部だけインストールされています：Homebrew では %@ ですが、macOS インストーラの記録がありません。完了するにはもう一度実行してください。";
+"%@ is partly installed: Homebrew lists %@, but the macOS installer's record is newer. Run it again to finish it." = "%@ は一部だけインストールされています：Homebrew では %@ ですが、macOS インストーラの記録のほうが新しくなっています。完了するにはもう一度実行してください。";
+"%@ is partly installed: the macOS installer ran, but Homebrew doesn't list it. Run it again to finish it." = "%@ は一部だけインストールされています：macOS のインストーラは実行されましたが、Homebrew には登録されていません。完了するにはもう一度実行してください。";
 "%@ is pinned" = "%@ はピン留めされています";
 "%@ is running" = "%@ は実行中です";
+"%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@ は10分経ってもまだ実行中です。Tankard は中断しておらず、終了したら結果を報告します。";
 "%@ is there but doesn't run. It said:" = "%@ はありますが、実行できません。出力:";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ はまだ信頼されていません。ターミナルで `%@` を実行するか、「Tapを信頼…」をクリックしてから、もう一度お試しください。";
 "%@ kilobytes per second" = "毎秒%@キロバイト";
@@ -80,6 +86,7 @@
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@。期限到来: MacがAC電源に接続され、アイドル状態のときに実行されます";
 "%@. Next run: %@" = "%@。次回の実行: %@";
 "%@: %@ %@." = "%@: %@ %@。";
+"%@: Homebrew lists %@. Tankard can't confirm the installer finished; run it again if the app misbehaves." = "%@：Homebrew では %@ です。インストーラが完了したかどうか Tankard は確認できません。アプリに問題がある場合はもう一度実行してください。";
 "%@: possibly a different app, not offered. The cask %@ is for the app ID %@; this app's ID is %@." = "%@: 別のアプリの可能性があるため、候補にしません。cask %@ のアプリIDは %@ ですが、このアプリのIDは %@ です。";
 "%@: upgrades will leave it out" = "%@: アップグレードの対象外になります";
 "%lld %@" = "%lld %@";
@@ -317,6 +324,7 @@
 "Checking what brew upgraded…" = "brewがアップグレードしたものを確認中…";
 "Checking what can be removed…" = "削除できるものを確認中…";
 "Checking what is still installed…" = "まだインストールされているものを確認中…";
+"Checking what the stop left…" = "停止後の状態を確認しています…";
 "Checking…" = "確認中…";
 "Checks Homebrew for new versions in the background, so the upgrade counts stay current. If it can't (offline), it tries again later. On by default." = "バックグラウンドでHomebrewの新しいバージョンを確認し、アップグレード数を最新に保ちます。確認できない場合(オフライン)は、あとで再試行します。デフォルトではオンです。";
 "Checks for known security problems once now." = "既知のセキュリティ問題を今すぐ1回確認します。";
@@ -466,6 +474,8 @@
 "Filter" = "フィルタ";
 "Find" = "検索";
 "Find it again in the menu bar." = "メニューバーからもう一度開けます。";
+"Finishing %@ before stopping (%@)" = "停止する前に %@ を完了しています（%@）";
+"Finishing %@ before stopping…" = "停止する前に %@ を完了しています…";
 "Fixed in %@" = "%@で修正";
 "Fixed upstream in commit %@" = "アップストリームのコミット %@ で修正";
 "Fixed upstream in commit %@ (+%lld more)" = "アップストリームのコミット %@ で修正(ほか%lld件)";
@@ -535,7 +545,6 @@
 "Homebrew installs the cask's newer version in place of this app, and manages it from then on. Your settings and data in ~/Library are not touched." = "Homebrew が cask の新しいバージョンをこのアプリの代わりにインストールし、以降は Homebrew が管理します。~/Library 内の設定とデータには触れません。";
 "Homebrew is busy with an automatic update. This can run once it finishes." = "Homebrewは自動アップデート中です。完了すると実行できます。";
 "Homebrew is busy; try again in a moment." = "Homebrewがビジー状態です。しばらくしてからもう一度お試しください。";
-"Homebrew is changing %@ now. If you stop, Homebrew undoes the unfinished step and %@ stays as it was. If anything is left half done, running it again usually fixes it." = "Homebrew は今 %1$@ を変更しています。停止すると、Homebrew は途中の手順を元に戻し、%2$@ は元のままです。中途半端に残った場合も、もう一度実行すれば通常は直ります。";
 "Homebrew is still upgrading %@ (%lld of %lld)." = "Homebrew はまだ %@ をアップグレード中です(%lld/%lld)。";
 "Homebrew is still upgrading %@." = "Homebrew はまだ %@ をアップグレード中です。";
 "Homebrew is still working on %@ (%lld of %lld)." = "Homebrew はまだ %@ を処理中です(%lld/%lld)。";
@@ -770,6 +779,7 @@
 "Notes from %lld %@ packages" = "%lld個の%@パッケージのメモ";
 "Notes from brew" = "brewからのメモ";
 "Nothing changed since then" = "それ以降の変更はありません";
+"Nothing has been changed for %@ yet. Stopping now cancels the download or the password request, and nothing after it starts." = "%@ はまだ何も変更されていません。今停止すると、ダウンロードまたはパスワードの要求が取り消され、その後は何も開始されません。";
 "Nothing here" = "ここには何もありません";
 "Nothing here can be restored automatically" = "ここにある項目は自動で復元できません";
 "Nothing installed comes from it. brew deletes its local copy and stops trusting it; if you add it again later, Tankard asks again." = "インストール済みのものでこのtapから来たものはありません。brewはローカルのコピーを削除し、このtapの信頼も解除します。後でもう一度追加すると、Tankardは再び確認します。";
@@ -847,6 +857,7 @@
 "Pinned at %@" = "%@でピン留め";
 "Pinned packages are skipped, and so are packages whose dependencies are pinned." = "ピン留めされたパッケージはスキップされ、依存関係がピン留めされているパッケージもスキップされます。";
 "Pinned packages stay at their version. Unpin one to include it." = "ピン留めされたパッケージは今のバージョンのままです。含めるにはピン留めを解除してください。";
+"Pinned: unpin it first" = "ピン留め済み: 先にピン留めを解除してください";
 "Pinned: upgrades leave it at this version" = "ピン留め: アップグレードしてもこのバージョンのままです";
 "Plist" = "Plist";
 "Post-install notes" = "インストール後のメモ";
@@ -865,10 +876,10 @@
 "Quit Tankard and open it again to use the new version." = "新しいバージョンを使うには、Tankardを終了してもう一度開いてください。";
 "Quit Tankard and open it again, then run it again." = "Tankardを終了してもう一度開き、もう一度実行してください。";
 "Quit anyway?" = "それでも終了しますか?";
-"Quitting now stops it: Homebrew undoes the unfinished step, and the rest won't run." = "終了すると停止します。Homebrew は途中の手順を元に戻し、残りは実行されません。";
-"Quitting now stops it: Homebrew undoes the unfinished step, and the rest won't run. Tankard offers to upgrade what's left next time." = "終了すると停止します。Homebrew は途中の手順を元に戻し、残りは実行されません。次回、残りのアップグレードを提案します。";
-"Quitting now stops it: Homebrew undoes the unfinished step." = "終了すると停止します。Homebrew は途中の手順を元に戻します。";
-"Quitting now stops it: Homebrew undoes the unfinished step. The next automatic run upgrades what's left." = "終了すると停止します。Homebrew は途中の手順を元に戻します。残りは次回の自動実行でアップグレードされます。";
+"Quitting now cancels a download at once; a package being installed finishes first, and the rest won't run." = "今終了すると、ダウンロードはすぐに取り消され、インストール中のパッケージはまず完了し、残りは実行されません。";
+"Quitting now cancels a download at once; a package being installed finishes first, and the rest won't run. Tankard offers to upgrade what's left next time." = "今終了すると、ダウンロードはすぐに取り消され、インストール中のパッケージはまず完了し、残りは実行されません。残りのアップグレードは次回 Tankard が提案します。";
+"Quitting now cancels a download at once; a package being installed finishes first." = "今終了すると、ダウンロードはすぐに取り消され、インストール中のパッケージはまず完了します。";
+"Quitting now cancels a download at once; a package being installed finishes first. The next automatic run upgrades what's left." = "今終了すると、ダウンロードはすぐに取り消され、インストール中のパッケージはまず完了します。残りは次回の自動実行でアップグレードされます。";
 "Read from the file's text. Nothing in it has run." = "ファイルのテキストから読み取りました。中身は何も実行されていません。";
 "Read online from Homebrew; nothing to download." = "Homebrewからオンラインで読み込みます。ダウンロードは不要です。";
 "Reading installed packages…" = "インストール済みパッケージを読み込み中…";
@@ -941,6 +952,7 @@
 "Retry" = "再試行";
 "Retry %@" = "%@ を再試行";
 "Retry Failed (%lld)" = "失敗分を再試行(%lld)";
+"Retry runs the installer again, which usually finishes what the failed run left partly installed." = "再試行するとインストーラがもう一度実行され、失敗した実行で一部だけインストールされた状態は通常これで完了します。";
 "Return %@ to %@" = "%1$@ を %2$@ に戻す";
 "Return %@ to %@ and pin it there" = "%1$@ を %2$@ に戻してピン留めする";
 "Revert to Standard Homebrew…" = "標準のHomebrewに戻す…";
@@ -1084,12 +1096,14 @@
 "Stop Trusting" = "信頼を解除";
 "Stop Trusting…" = "信頼を解除…";
 "Stop also unregisters it from launching at login." = "停止すると、ログイン時の起動の登録も解除されます。";
+"Stop at the next safe point: a download stops at once, a package being installed finishes first, and nothing after it starts" = "次の安全な時点で停止します：ダウンロードはすぐに停止し、インストール中のパッケージはまず完了し、その後は何も開始されません";
 "Stop came too late: %@ was updated to %@. Tankard kept a copy of the old version at %@." = "停止が遅すぎました: %1$@ は %2$@ に更新されました。Tankard は古いバージョンのコピーを %3$@ に残しました。";
 "Stop now?" = "今すぐ停止しますか?";
-"Stop the running brew (and everything it started) immediately" = "実行中のbrew（とそれが開始したすべての処理）を直ちに停止します";
 "Stop the security check. The last result is kept." = "セキュリティチェックを停止します。前回の結果は残ります。";
 "Stop trusting %@?" = "%@の信頼を解除しますか？";
 "Stopped" = "停止済み";
+"Stopped before anything changed. %@ is still %@." = "何も変更される前に停止しました。%@ は %@ のままです。";
+"Stopped before anything changed. %@ isn't installed." = "何も変更される前に停止しました。%@ はインストールされていません。";
 "Stopped: auto-update was turned off during the run" = "停止: 実行中に自動アップデートがオフにされました";
 "Stopping %@…" = "%@ を停止中…";
 "Stops by itself after 60 seconds." = "60秒後に自動的に停止します。";
@@ -1111,6 +1125,7 @@
 "Tankard can't ask for it here, so the sheet will show the command for Terminal." = "ここではパスワードを尋ねられないため、シートにターミナル用のコマンドが表示されます。";
 "Tankard can't ask for it here. Details says what to do instead." = "Tankardはここではパスワードを尋ねられません。代わりの方法は「詳細」を参照してください。";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankardは各アプリのバージョンをHomebrewのものと照合します。一致すれば、アプリを移動せずにHomebrewがアップデートを引き継ぎます。";
+"Tankard couldn't check %@ after the stop. Run it again if it misbehaves." = "停止後に %@ を確認できませんでした。問題がある場合はもう一度実行してください。";
 "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it." = "Tankardは %@ の安全コピーを確認できませんでした（ファイルが多すぎます）。そのため置き換えませんでした。";
 "Tankard couldn't check whether %@ has a bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankardは、%@にこのMac用のボトルがあるか確認できませんでした。ない場合はbrewがコンパイルするため、古いMacでは時間がかかることがあります。";
 "Tankard couldn't check whether %@ has an Intelbrew bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankardは、%@にこのMac用のIntelbrewボトルがあるか確認できませんでした。ない場合はbrewがコンパイルするため、古いMacでは時間がかかることがあります。";
@@ -1186,6 +1201,8 @@
 "The last upgrade didn't finish" = "前回のアップグレードは完了していません";
 "The log below shows what brew printed" = "brewの出力は下のログにあります";
 "The log shows where the build stopped. A later version may build; Skip Version keeps it out of Upgrade All until then." = "ログにビルドが止まった箇所が表示されます。後のバージョンならビルドできるかもしれません。それまでは「バージョンをスキップ」で「すべてアップグレード」から外せます。";
+"The macOS installer failed" = "macOS のインストーラが失敗しました";
+"The macOS installer stopped with an error after it had started, and Homebrew's rollback doesn't restore the installer's record. The package may be left partly installed even though Homebrew still lists the old version. Run it again to finish it; the log below has the installer's message." = "macOS のインストーラが開始後にエラーで停止しました。Homebrew のロールバックではインストーラの記録が元に戻りません。Homebrew が古いバージョンを表示していても、パッケージが一部だけインストールされている可能性があります。完了するにはもう一度実行してください。下のログにインストーラのメッセージがあります。";
 "The menu-bar icon is off, so Tankard quits when you close its window, and nothing runs then." = "メニューバーアイコンがオフのため、ウインドウを閉じるとTankardは終了し、その間は何も実行されません。";
 "The official installer from brew.sh." = "brew.shの公式インストーラ。";
 "The old versions were removed by cleanup, so nothing here can be rolled back." = "古いバージョンはクリーンアップで削除されたため、ここでは何も元に戻せません。";
