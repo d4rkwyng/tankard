@@ -52,7 +52,9 @@ extension UpgradeSession {
     public var retryableItems: [Item] {
         guard isFinished, Self.retriesInSheet(action) else { return [] }
         // 0.8.6 (L1): not a 404: the same address fails the same way.
-        return failedItems.filter { !appManagementBlocked.contains($0.id) && failureKindByItem[$0.id] != .notFound }
+        return failedItems.filter { !appManagementBlocked.contains($0.id) && failureKindByItem[$0.id] != .notFound
+            // 0.9.8: nor an update that needs Linux: a retry fails the same way.
+            && failureKindByItem[$0.id] != .unsupportedPlatform }
     }
 }
 

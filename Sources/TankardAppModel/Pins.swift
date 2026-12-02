@@ -91,6 +91,10 @@ public extension AppStore {
     /// Upgrades that Upgrade all leaves out because they are pinned.
     var pinnedUpgrades: [Package] { packages.filter { $0.upgradeAvailable && $0.isHeld } }
 
+    /// 0.9.8: updates whose new version needs another OS (the summary and
+    /// Upgrade All leave them out; the Upgrades tab lists them).
+    var unsupportedUpgradeCount: Int { packages.filter(\.upgradeUnsupportedHere).count }
+
     /// "1 pinned upgrade not included (sqlite)", or nil.
     var pinnedUpgradeNote: String? {
         let p = pinnedUpgrades

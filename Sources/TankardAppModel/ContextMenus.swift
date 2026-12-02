@@ -124,7 +124,9 @@ public enum ContextMenus {
         ]
         if p.upgradeAvailable {
             copy.append(MenuItemModel(id: "copy-command", title: String(localized: "Copy Upgrade Command"), systemImage: "terminal",
-                                      action: .copy(upgradeCommand ?? BrewCommands.upgradeDisplay(for: p))))
+                                      action: .copy(upgradeCommand ?? BrewCommands.upgradeDisplay(for: p)),
+                                      // 0.9.8: that command would fail on this Mac.
+                                      isEnabled: !p.upgradeUnsupportedHere))
         } else {
             copy.append(MenuItemModel(id: "copy-command", title: String(localized: "Copy Install Command"), systemImage: "terminal",
                                       action: .copy(BrewCommands.display(BrewCommands.installArguments(kind: p.kind, qualifiedName: p.qualifiedName)))))

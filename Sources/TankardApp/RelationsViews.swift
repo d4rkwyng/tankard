@@ -84,9 +84,7 @@ struct PinBox: View {
                     PinnedBadge()
                     Text("Pinned at \(p.installedVersion)").font(.system(size: 12, weight: .medium))
                 }
-                Text(p.upgradeAvailable
-                     ? String(localized: "\(p.currentVersion ?? String(localized: "A newer version")) is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade.")
-                     : String(localized: "brew won't upgrade it, and Upgrade All leaves it out."))
+                Text(PinnedNote.text(p))
                     .font(.system(size: 11.5))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
