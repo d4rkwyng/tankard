@@ -4,10 +4,22 @@ All notable changes to Tankard. The format follows [Keep a Changelog](https://ke
 and Tankard uses [semantic versioning](https://semver.org/). Each release's notes on GitHub
 are its section below (`Scripts/changelog-section.sh`).
 
-## [Unreleased]
+## [0.9.7] - 2026-12-01
+
+### Added
+- **One password for a group of apps.** During Upgrade All, apps that need your administrator password are now upgraded as a group with a single password dialog, after the other upgrades, instead of one dialog per app. It is on by default. **Ask for my password once for apps that need it** in Settings turns it off, and then each app asks separately as before.
+- **Stop Now stops at safe points.** Stop Now no longer cuts an install off mid-step: it waits for the next safe point, and the sheet says it is holding. Quit Anyway, in the quit dialog, quits while a held install keeps running. When you open Tankard while Homebrew is busy, you can browse straight away and Tankard says why upgrades wait.
 
 ### Changed
+- **A password group can't be stopped partway.** Once the group's password dialog has been answered and the group has started, Stop Now lets it finish, and Tankard then checks each app. Within a group, a later app may continue without asking again if macOS still has your password cached.
+- **Settings: the theme preview draws a sidebar.** The Appearance preview shows a small sidebar instead of an empty strip.
+- **The password dialog closes when you lock the screen.** If the screen locks, the Mac sleeps or you log out while a password dialog is open, the dialog cancels itself, and the step is recorded as cancelled rather than failed.
 - **Release checks (for maintainers): `Scripts/release.sh` no longer launch-checks on a host Mac.** `Scripts/launch-check.sh` now runs the app in a throwaway home seeded with copies of Tankard's folders, and never writes to the real ones. It still uses the live preferences and the real Homebrew, so it refuses to run outside GitHub Actions (`GITHUB_ACTIONS=true` and `CI=true`) or a virtual machine. On a host Mac, run `release.sh --skip-launch-check` and launch-check the app in a VM, or let the release workflow do it. Nothing changes for users of the app.
+
+### Fixed
+- **Tankard opens without waiting on Homebrew.** The check for a running Homebrew at launch no longer holds up the window.
+- **Stop Now closes the password dialog.** Pressing Stop Now while Tankard's password dialog is showing now dismisses it. In a password group, the apps after it are recorded as stopped or not run, not as failed.
+- **History shows what really happened.** When a stop was held while brew ran on to its own end, History records brew's real result (succeeded or failed) instead of "stopped". A password group's entry lists each app's outcome.
 
 ## [0.9.6] - 2026-12-01
 
