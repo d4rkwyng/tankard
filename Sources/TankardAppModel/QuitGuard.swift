@@ -59,6 +59,14 @@ public struct InterruptedRunOffer: Equatable, Sendable {
     public var total: Int
 }
 
+/// 0.9.8: whether a sheet may bring Tankard to the front. A sheet a
+/// background read opened (the interrupted-run offer, after the launch read)
+/// appears where it is and takes no focus from the app in use; a sheet the
+/// user asked for keeps the old behavior.
+public enum SheetFocusPolicy {
+    public static func bringsToFront(openedByBackground: Bool) -> Bool { !openedByBackground }
+}
+
 /// What the quit alert says: "Homebrew is still upgrading xz (3 of 7)."
 public struct QuitPrompt: Equatable, Sendable {
     public var name: String
@@ -255,6 +263,11 @@ extension AppStore {
         showUpgradeSheet = true
         return true
     }
+
+    /// 0.9.8: the sheet on screen was opened by a background refresh, not by
+    /// the user (only the interrupted-run offer is: it comes from the
+    /// launch read). Nothing then activates the app or orders a window front.
+    public var sheetOpenedByBackground: Bool { interruptedRun != nil }
 
     /// "Upgrade the Remaining N": the Upgrade button's path, gates on.
     public func interruptedRunConfirm() {

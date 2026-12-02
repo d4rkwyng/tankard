@@ -7,6 +7,7 @@ are its section below (`Scripts/changelog-section.sh`).
 ## [Unreleased]
 
 ### Changed
+- **A sheet a background refresh opened no longer pulls Tankard forward.** The offer to finish an interrupted upgrade, which appears after the launch read, takes no focus from the app you are using. Sheets you open yourself behave as before.
 - **Tankard checks App Management only when a cask action needs it.** The check no longer runs when Tankard opens (it could bring up a macOS notice unprompted). It runs right before an install, upgrade or uninstall of an app, as it did before for the first use of the gate.
 - **An update that needs Linux says so.** When the new version of a formula needs Linux (hcxtools 8.1.0), Tankard shows "This update no longer supports macOS" with the Pin action instead of offering an upgrade that fails, and leaves it out of Upgrade All. If such an upgrade fails anyway, the run sheet gives the same explanation instead of a plain build failure.
 

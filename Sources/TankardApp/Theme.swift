@@ -749,13 +749,22 @@ enum SearchFieldFocus {
 /// appears, Tankard becomes active and its window key (the sheet's parent
 /// first, then the sheet), so the first click reaches the button.
 struct KeyWindowOnAppear: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSView { Probe() }
-    func updateNSView(_ nsView: NSView, context: Context) {}
+    /// 0.9.8: false for a sheet a background refresh opened (SheetFocusPolicy).
+    var bringForward = true
+    func makeNSView(context: Context) -> NSView {
+        let probe = Probe()
+        probe.bringForward = bringForward
+        return probe
+    }
+    func updateNSView(_ nsView: NSView, context: Context) {
+        (nsView as? Probe)?.bringForward = bringForward
+    }
 
     final class Probe: NSView {
+        var bringForward = true
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
-            guard window != nil else { return }
+            guard bringForward, window != nil else { return }
             // After SwiftUI has attached the sheet (or shown the panel).
             for delay in [0.0, 0.2, 0.6] {
                 DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
@@ -765,7 +774,7 @@ struct KeyWindowOnAppear: NSViewRepresentable {
         }
 
         private func makeKey() {
-            guard let window, window.isVisible || window.sheetParent != nil else { return }
+            guard bringForward, let window, window.isVisible || window.sheetParent != nil else { return }
             if !NSApp.isActive { NSApp.activate(ignoringOtherApps: true) }
             window.sheetParent?.makeKeyAndOrderFront(nil)
             if window.canBecomeKey, !window.isKeyWindow { window.makeKeyAndOrderFront(nil) }
