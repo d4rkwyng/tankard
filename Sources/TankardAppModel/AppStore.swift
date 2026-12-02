@@ -233,8 +233,12 @@ public final class AppStore {
                 streamRunner: StreamingProcessRunner(onSpawn: { pid, env in
                     AskpassTicket.issue(pid: pid, environment: env, cancelledWithReason: { AskpassCancels.record(reason: $0) })
                 }, cancelPasswordDialog: { pid in AskpassTicket.cancelDialog(pid: pid) },
-                   passwordDialogCancelled: { pid in AskpassTicket.dialogStopOutcome(pid: pid) == .cancelled },
-                   withdrawPasswordStop: { pid in AskpassTicket.withdrawDialogStop(pid: pid) }),
+                   passwordDialogCancelled: { pid, start in
+                       AskpassTicket.dialogStopOutcome(pid: pid, start: start.map { .init(sec: $0.sec, usec: $0.usec) }) == .cancelled
+                   },
+                   withdrawPasswordStop: { pid, start in
+                       AskpassTicket.withdrawDialogStop(pid: pid, start: start.map { .init(sec: $0.sec, usec: $0.usec) })
+                   }),
                 cache: StatusCache(url: StatusCache.defaultURL),
                 logURL: AppPaths.upgradeLog
             )
@@ -458,6 +462,9 @@ public final class AppStore {
     @ObservationIgnored var pendingUpgradedEarlier: [UUID: String] = [:]
     /// 0.9.7 (gate): a password group's member outcomes, until its entry arrives.
     @ObservationIgnored var pendingGroupMembers: [UUID: [HistoryEntry.Member]] = [:]
+    /// 0.9.7 (re-gate H1/H2): entries Stop Now ended at the password dialog,
+    /// to be shown "stopped" once they arrive.
+    @ObservationIgnored var pendingStopped: Set<UUID> = []
     /// 0.8.6 (L7): the restore point saved before each upgrade session.
     @ObservationIgnored var sessionRestorePoints: [UUID: RestorePoint.ID] = [:]
     /// 0.8.5: how the last scheduled `brew update` went (auto-update reads it).
@@ -1852,7 +1859,8 @@ public final class AppStore {
             if upgrade == nil || upgrade?.isFinished == true { showUpgradeSheet = false }
             return
         }
-        startSession(p.action, packages: p.packages, isRetry: p.reason == .blocked, skipGate: true, fromActivity: true)
+        startSession(p.action, packages: p.packages, isRetry: p.reason == .blocked, skipGate: true, fromActivity: true,
+                     passwordGroup: p.reason == .firstUse && p.passwordGroup)
     }
 
     /// 0.8.1: "Relaunch Tankard": keep the operation for the next launch
@@ -1909,7 +1917,7 @@ public final class AppStore {
         guard !appManagementRunsBlocked else { return }
         guard appManagementUpgradeStillHolds(p, run: rest) else { return }
         appManagementPrompt = nil
-        startSession(p.action, packages: rest, skipGate: true, fromActivity: true)
+        startSession(p.action, packages: rest, skipGate: true, fromActivity: true, passwordGroup: p.passwordGroup)
     }
 
     /// Whether "Relaunch Tankard" can be offered now.
@@ -2019,7 +2027,8 @@ public final class AppStore {
         if p.reason == .firstUse, p.canRetry, !appManagementUpgradeStillHolds(p, run: p.packages) { return }
         appManagementPrompt = nil
         if p.reason == .firstUse, p.canRetry {
-            startSession(p.action, packages: p.packages, skipGate: true, fromActivity: true)
+            // 0.9.7 (re-gate N1): the plan's password group goes with it.
+            startSession(p.action, packages: p.packages, skipGate: true, fromActivity: true, passwordGroup: p.passwordGroup)
         } else if upgrade == nil {
             showUpgradeSheet = false
         }
@@ -2130,6 +2139,7 @@ public final class AppStore {
             if !settings.appManagementExplained {
                 appManagementPrompt = AppManagementPrompt(reason: .firstUse, action: action, packages: targets)
                 appManagementPrompt?.acknowledgedApps = acknowledgedApps
+                appManagementPrompt?.passwordGroup = passwordGroup
                 showUpgradeSheet = true
                 return
             }
@@ -2323,6 +2333,9 @@ public final class AppStore {
         if case let (id, members)? = session.groupHistoryMembers, !history.markMembers(id, members) {
             pendingGroupMembers[id] = members
         }
+        // 0.9.7 (re-gate H1/H2): Stop Now closed the dialog: "stopped", from
+        // the stop, whatever brew's exit code said.
+        for id in session.stoppedAtPasswordDialog where !history.markStopped(id) { pendingStopped.insert(id) }
         runJournalSessionFinished(session)
         recordBuilds(session)
         // 0.8.6 (walkthrough L7): a run that changed nothing keeps no
