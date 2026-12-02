@@ -196,7 +196,10 @@ struct V083LockWaitTests {
             return 0
         })
         var deps = AppStore.Dependencies(makeClient: { client }, streamRunner: runner, cache: nil, logURL: nil)
-        deps.lockWait = fakeWait(held: held)
+        // A wall-clock limit that a loaded runner can pass before the test releases the lock
+        // (the `.locked` failure seen on CI, run 46701399573) is not what these tests prove:
+        // they wait on the sheet's own state, so the limit is out of reach (as queueWaitsAndRunsAgain).
+        deps.lockWait = fakeWait(held: held, limit: .seconds(24 * 3600))
         return AppStore(deps: deps)
     }
 

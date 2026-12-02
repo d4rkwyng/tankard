@@ -57,7 +57,7 @@ final class CancelWindow: Sendable {
     private let counts = OSAllocatedUnfairLock(initialState: Counts())
     /// Only a failure reaches this: every hold of a passing test ends by a
     /// signal.
-    static let bound: DispatchTimeInterval = .seconds(10)
+    static let bound: DispatchTimeInterval = .seconds(30)
 
     /// How often a canceller was held.
     var holds: Int { counts.withLock { $0.holds } }

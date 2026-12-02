@@ -84,6 +84,9 @@ struct V097QuitWhileHeldTests {
         let (store, s, _) = try await heldStore(gate, settings: settings, handOff: false)
         var quit = false
         store.prepareToQuit(.anyway) { quit = true }
+        // The failed handoff is the event to wait for (not a fixed 300 ms); the short
+        // sleep after it is only the grace in which a wrongly early quit would show.
+        #expect(await waitUntil { store.handoffFailed })
         try await Task.sleep(for: .milliseconds(300))
         #expect(!quit, "no quit while brew depends on Tankard's pipe")
         #expect(store.handoffFailed)

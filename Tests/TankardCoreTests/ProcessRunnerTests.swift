@@ -47,18 +47,21 @@ struct ProcessRunnerTests {
             try await runner.run("/bin/sh", ["-c", "sleep 30 & echo $! > '\(pidFile)'; wait"], environment: [:])
         }
         var childPID: pid_t?
-        for _ in 0..<100 {
+        // Polled until the pid file is there; 30 s is only how long a broken test
+        // hangs (a loaded 3-core runner took over 2 s to start the shell).
+        let pidDeadline = ContinuousClock.now + .seconds(30)
+        while childPID == nil, ContinuousClock.now < pidDeadline {
             if let s = try? String(contentsOfFile: pidFile, encoding: .utf8), let p = pid_t(s.trimmingCharacters(in: .whitespacesAndNewlines)) {
                 childPID = p
-                break
+            } else {
+                try await Task.sleep(for: .milliseconds(20))
             }
-            try await Task.sleep(for: .milliseconds(20))
         }
         let child = try #require(childPID)
         let start = ContinuousClock.now
         task.cancel()
         await #expect(throws: ProcessRunnerError.self) { try await task.value }
-        #expect(ContinuousClock.now - start < .seconds(5))
+        #expect(ContinuousClock.now - start < .seconds(20), "cancel waited for the 30 s sleep")
         try await Task.sleep(for: .milliseconds(100))
         #expect(kill(child, 0) != 0, "grandchild sleep survived cancellation")
     }
@@ -73,7 +76,7 @@ struct ProcessRunnerTests {
             return try await runner.run("/bin/sleep", ["30"], environment: [:])
         }
         await #expect(throws: ProcessRunnerError.self) { try await task.value }
-        #expect(ContinuousClock.now - start < .seconds(5))
+        #expect(ContinuousClock.now - start < .seconds(20), "cancel waited for the 30 s sleep")
     }
 }
 
@@ -100,10 +103,13 @@ struct StreamingProcessRunnerTests {
         // A chunk must be delivered while the process is still running.
         let sink = Sink()
         let task = Task {
-            try await StreamingProcessRunner().stream("/bin/sh", ["-c", "echo early; sleep 2"], environment: [:]) { sink.add($0) }
+            try await StreamingProcessRunner().stream("/bin/sh", ["-c", "echo early; sleep 30"], environment: [:]) { sink.add($0) }
         }
         var sawEarly = false
-        for _ in 0..<100 {
+        // The script is still in `sleep 30` when this sees the chunk, so the chunk
+        // arrived before exit; the 30 s cap only matters when it never arrives.
+        let earlyDeadline = ContinuousClock.now + .seconds(30)
+        while ContinuousClock.now < earlyDeadline {
             if sink.text == "early\n" { sawEarly = true; break }
             try await Task.sleep(for: .milliseconds(10))
         }
@@ -126,7 +132,7 @@ struct StreamingProcessRunnerTests {
 /// `brew info --sizes` finished when the sizes did.
 struct SpawnDescriptorTests {
     /// Opens a pipe as "another read in flight", spawns `start`'s child
-    /// (`sleep 3`), closes our write end and times how long the read end
+    /// (`sleep 30`), closes our write end and times how long the read end
     /// takes to see end-of-file.
     func secondsToEOF(_ start: @escaping @Sendable () async throws -> Void) async throws -> Double {
         var fds: [Int32] = [0, 0]
@@ -145,18 +151,20 @@ struct SpawnDescriptorTests {
             }
         }
         close(readEnd)
+        // The child is only there to hold a descriptor: stop it now, not after its sleep.
+        child.cancel()
         _ = try? await child.value
         return Double(eof.components.seconds) + Double(eof.components.attoseconds) / 1e18
     }
 
     @Test func processRunnerChildInheritsNoOtherPipes() async throws {
-        let s = try await secondsToEOF { _ = try await ProcessRunner().run("/bin/sleep", ["3"], environment: [:]) }
-        #expect(s < 1.5)
+        let s = try await secondsToEOF { _ = try await ProcessRunner().run("/bin/sleep", ["30"], environment: [:]) }
+        #expect(s < 10, "end-of-file waited for the child's 30 s sleep")
     }
 
     @Test func streamingRunnerChildInheritsNoOtherPipes() async throws {
-        let s = try await secondsToEOF { _ = try await StreamingProcessRunner().stream("/bin/sleep", ["3"], environment: [:]) { _ in } }
-        #expect(s < 1.5)
+        let s = try await secondsToEOF { _ = try await StreamingProcessRunner().stream("/bin/sleep", ["30"], environment: [:]) { _ in } }
+        #expect(s < 10, "end-of-file waited for the child's 30 s sleep")
     }
 
     @Test func concurrentReadsFinishIndependently() async throws {
