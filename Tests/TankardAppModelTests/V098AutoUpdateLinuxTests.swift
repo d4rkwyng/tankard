@@ -34,3 +34,22 @@ struct V098AutoUpdateLinuxTests {
         #expect(try JSONDecoder().decode(AutoUpdateSkip.self, from: JSONEncoder().encode(r)) == r)
     }
 }
+
+// 0.9.8 review M1: brew upgrade also upgrades outdated dependencies, so one
+// that needs Linux keeps its parent out, like a pinned one.
+extension V098AutoUpdateLinuxTests {
+    @Test func aLinuxOnlyDependencyBlocksItsParent() {
+        let r = plan([pkg("foo", deps: ["bar"]), linuxOnly("bar"), pkg("xz")])
+        #expect(r.run.map(\.name) == ["xz"])
+        let by = Dictionary(uniqueKeysWithValues: r.skipped.map { ($0.package.name, $0.reason) })
+        #expect(by["foo"] == .dependencyUnsupportedPlatform("bar"))
+        #expect(by["bar"] == .unsupportedPlatform("Linux"))
+        #expect(AutoUpdateSkip.dependencyUnsupportedPlatform("bar").text.contains("bar no longer supports macOS"))
+        let back = try? JSONDecoder().decode(AutoUpdateSkip.self, from: JSONEncoder().encode(AutoUpdateSkip.dependencyUnsupportedPlatform("bar")))
+        #expect(back == .dependencyUnsupportedPlatform("bar"))
+        // A dependency that is not outdated is no problem.
+        var current = pkg("bar2", outdated: false)
+        current.upgradeNeedsOS = "Linux"
+        #expect(plan([pkg("foo2", deps: ["bar2"]), current]).run.map(\.name) == ["foo2"])
+    }
+}

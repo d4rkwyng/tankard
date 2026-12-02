@@ -231,6 +231,8 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
     /// 0.9.8: the new version needs another OS (Linux); `brew upgrade`
     /// would fail every cycle. Pin it to hide it.
     case unsupportedPlatform(String)
+    /// 0.9.8: a dependency `brew upgrade` would upgrade too needs another OS.
+    case dependencyUnsupportedPlatform(String)
 
     public var text: String {
         switch self {
@@ -239,6 +241,7 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
         case .dependencyCompiles(let d): return String(localized: "its dependency \(d) would compile from source")
         case .dependencyPinned(let d): return String(localized: "its dependency \(d) is pinned")
         case .unsupportedPlatform(let os): return String(localized: "the new version no longer supports macOS (it needs \(os))")
+        case .dependencyUnsupportedPlatform(let d): return String(localized: "its dependency \(d) no longer supports macOS (its new version needs Linux)")
         case .dependentCompiles(let p, let d): return String(localized: "upgrading \(p) would need \(d) rebuilt from source; upgrade by hand")
         case .appRunning(let a): return String(localized: "\(a) is running")
         case .appUnknown: return String(localized: "couldn't tell whether its app is running")
@@ -375,6 +378,8 @@ public enum AutoUpdateSafeMode {
         let deps = graph.dependencies(of: p).filter { $0.kind == .formula && $0.upgradeAvailable }
         if let d = deps.first(where: compiles) { return .dependencyCompiles(d.name) }
         if let d = deps.first(where: \.isHeld) { return .dependencyPinned(d.name) }
+        // 0.9.8: brew would upgrade it too and fail ("Linux is required").
+        if let d = deps.first(where: \.upgradeUnsupportedHere) { return .dependencyUnsupportedPlatform(d.name) }
         return nil
     }
 
