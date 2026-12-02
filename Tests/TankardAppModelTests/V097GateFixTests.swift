@@ -133,7 +133,10 @@ struct V097GateLaunchProbeTests {
         deps.homebrewBusy = { _ in
             onMain.withLock { $0.append(pthread_main_np() != 0) }
             if !entered.withLock({ e in defer { e = true }; return e }) {
-                _ = gate.wait(timeout: .now() + 5)
+                // Long enough that only gate.signal() releases it: with 5 s, a CI
+                // runner that starved the main actor past 5 s released the look
+                // on its own and failed the check below (#45, run 46787842545).
+                _ = gate.wait(timeout: .now() + 120)
                 released.withLock { $0 = true }
             }
             return busy.withLock { $0 }
