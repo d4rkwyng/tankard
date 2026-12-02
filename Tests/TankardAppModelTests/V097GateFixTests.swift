@@ -147,7 +147,10 @@ struct V097GateLaunchProbeTests {
         }
         let store = AppStore(deps: deps, settings: testSettings())
         let task = Task { await store.start() }
-        #expect(await waitUntil(timeout: .seconds(4)) { entered.withLock { $0 } })
+        // 60 s, not 4: a starved CI runner took over 4 s just to reach the
+        // look (#48 push run 46873528703). The check that matters is the next
+        // one, and the look stays blocked until gate.signal() (120 s cap).
+        #expect(await waitUntil(timeout: .seconds(60)) { entered.withLock { $0 } })
         #expect(!released.withLock { $0 }, "the main actor ran while the look was still blocked")
         gate.signal()
         #expect(await waitUntil { store.lastSessionInstall == .running([]) })
