@@ -73,10 +73,19 @@ public struct BrewInfoJSON: Decodable, Sendable {
             }
         }
 
+        /// Requirement contexts (Homebrew's `Dependable#tags`, serialized by
+        /// `Formula#serialized_requirements` as "contexts") under which a
+        /// requirement does not apply to installing the stable bottle:
+        /// `build` (build-only: `Dependable#build?`), `test` (`brew test`
+        /// only), `optional` (only with `--with-<name>`). `recommended` is
+        /// on by default, so it still blocks.
+        static let nonBlockingContexts: Set<String> = ["build", "test", "optional"]
+
         /// 0.9.8: the stable version needs Linux (a `linux` requirement that
-        /// isn't build-only), so it can't be installed on a Mac.
+        /// applies to a normal install, see `nonBlockingContexts`), so it
+        /// can't be installed on a Mac.
         public var requiresLinux: Bool {
-            requirements.contains { $0.name == "linux" && $0.specs.contains("stable") && !$0.contexts.contains("build") }
+            requirements.contains { $0.name == "linux" && $0.specs.contains("stable") && Set($0.contexts).isDisjoint(with: Self.nonBlockingContexts) }
         }
 
         struct KegOnlyReason: Decodable {

@@ -41,6 +41,25 @@ struct V098PlatformIncompatibleTests {
         #expect(!f.requiresLinux)
     }
 
+    // L1: Homebrew serializes `Requirement#tags` as "contexts"
+    // (Library/Homebrew/formula.rb `serialized_requirements`); `Dependable`
+    // defines build?/optional?/recommended?/test? from those tags. Only a
+    // requirement that applies to a normal bottle install blocks.
+    @Test func onlyContextsThatApplyToANormalInstallBlock() throws {
+        func requiresLinux(_ contexts: String) throws -> Bool {
+            let json = #"{"formulae":[{"name":"x","versions":{"stable":"1.0"},"installed":[{"version":"0.9"}],"requirements":[{"name":"linux","contexts":\#(contexts),"specs":["stable"]}]}],"casks":[]}"#
+            return try #require(JSONDecoder().decode(BrewInfoJSON.self, from: Data(json.utf8)).formulae.first).requiresLinux
+        }
+        #expect(try requiresLinux("[]"))
+        #expect(try requiresLinux(#"["recommended"]"#)) // on by default
+        #expect(try !requiresLinux(#"["build"]"#))
+        #expect(try !requiresLinux(#"["test"]"#))
+        #expect(try !requiresLinux(#"["optional"]"#))
+        #expect(try !requiresLinux(#"["recommended","build"]"#))
+        // A context list with a non-string entry (Homebrew's cask/download hashes) decodes as no contexts.
+        #expect(try requiresLinux(#"[{"cask":"x"}]"#))
+    }
+
     @Test func aFormulaWithoutRequirementsKeyDecodes() throws {
         let json = #"{"formulae":[{"name":"x","versions":{"stable":"1.0"},"installed":[{"version":"1.0"}]}],"casks":[]}"#
         let f = try #require(JSONDecoder().decode(BrewInfoJSON.self, from: Data(json.utf8)).formulae.first)
