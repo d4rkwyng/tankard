@@ -127,6 +127,11 @@ extension AppStore {
             return false
         }
         lastBackgroundUpdateFailure = nil
+        // 0.9.8: a success is logged too (when it ran and how long it took),
+        // so a quiet stretch in the log no longer reads as "never ran".
+        let seconds = max(0, Int(deps.now().timeIntervalSince(started).rounded()))
+        Self.log.notice("background brew update: ok in \(seconds, privacy: .public)s")
+        deps.logURL.map(LogFile.init)?.append(["=== \(ISO8601DateFormatter().string(from: started)) background brew update ok (\(seconds)s)"])
         // 0.9.4 (bug hunt R5): the list on screen is older than brew's
         // metadata until a read begun now succeeds (the follow-up below,
         // or the user's run's own).
