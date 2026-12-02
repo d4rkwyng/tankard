@@ -1280,6 +1280,31 @@ struct V097LaunchCheckHomeTests {
         await stop(other)
     }
 
+    /// Regression (0.9.7 flake): `ps -E` ends its output with a newline, so a
+    /// Tankard whose HOME is the LAST variable of its environment was read as
+    /// HOME "/path\n", taken for another home and missed. The order is
+    /// fixed here (`env -i`), not left to a Dictionary's random order.
+    @Test func anotherTankardWithHomeLastInItsEnvironmentStopsTheCheck() async throws {
+        let f = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: f.directory) }
+        let path = f.directory.appendingPathComponent("pkg/.build/debug/TankardApp")
+        try FileManager.default.createDirectory(at: path.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.copyItem(at: try await buildSleeper(in: f.directory), to: path)
+        // env execs the copy in place: same pid, `ps` shows `path`.
+        let other = try OwnedChild.spawn("/usr/bin/env", ["-i", "PATH=/usr/bin:/bin", "A_FIRST=1", "HOME=\(f.home.path)", path.path, "60"])
+        defer { killNow(other) }
+        let seen = await waitUntilTrue(within: 5) { await processRow(other.processIdentifier) == path.path }
+        try #require(seen, "sleeper pid \(other.processIdentifier) at \(path.path) did not appear in the process table")
+
+        let ran = try await launchCheck(f, timeout: 30)
+        #expect(ran.status == 1, "\(ran.stdout)\n\(ran.stderr)")
+        #expect(ran.stderr.contains("launch-check.sh: another Tankard is running (pid \(other.processIdentifier) \(path.path))"))
+        #expect(!FileManager.default.fileExists(atPath: f.mark.appendingPathComponent("pid").path))
+        #expect(try f.workFolders().isEmpty)
+        #expect(other.isRunning)
+        await stop(other)
+    }
+
     /// A Tankard of another HOME (the Mac's own, while a test runs under a
     /// throwaway one) does not stop the check, and is left alone.
     @Test func aTankardOfAnotherHomeDoesNotStopTheCheck() async throws {
