@@ -410,11 +410,10 @@ for delay in [0.05, 0.6, 1.5] {
 // password is sent and the request withdrawn. No signal is involved.
 if snapshotPath == nil, let matchedTicket, let ticketDir {
     let watch = Timer(timeInterval: 0.25, repeats: true) { _ in
-        guard AskpassTicket.stopRequested(matchedTicket, in: ticketDir)
-            || AskpassTicket.isCancelled(matchedTicket, in: ticketDir) else { return }
+        guard let seen = AskpassTicket.watchedCancel(matchedTicket, in: ticketDir) else { return }
         MainActor.assumeIsolated {
-            guard endDecision.decideCancel(.stopNow) else { return }
-            askpassLog.info("cancelled by Tankard (Stop Now)")
+            guard endDecision.decideCancel(seen.reason) else { return }
+            askpassLog.info("cancelled by \(seen.source, privacy: .public)")
             NSApplication.shared.abortModal()
         }
     }

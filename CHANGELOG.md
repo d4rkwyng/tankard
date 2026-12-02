@@ -4,6 +4,11 @@ All notable changes to Tankard. The format follows [Keep a Changelog](https://ke
 and Tankard uses [semantic versioning](https://semver.org/). Each release's notes on GitHub
 are its section below (`Scripts/changelog-section.sh`).
 
+## [Unreleased]
+
+### Fixed
+- **The password helper's log names the real source of a cancel.** A cancel mark that did not come from Stop Now was logged as "Stop Now"; the log now says what actually cancelled the dialog.
+
 ## [0.9.7] - 2026-12-01
 
 ### Added
