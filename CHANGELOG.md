@@ -6,6 +6,8 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+## [0.9.8] - 2026-12-02
+
 ### Changed
 - **The log records successful background updates.** Each background `brew update` that works now leaves a line in the log with its start time and how long it took, not only the failures.
 - **A sheet a background refresh opened no longer pulls Tankard forward.** The offer to finish an interrupted upgrade, which appears after the launch read, takes no focus from the app you are using. Sheets you open yourself behave as before.
