@@ -868,7 +868,13 @@ struct V097AtomicSpawnTests {
     @Test func quitAnywayHandsThePipeToItsOwnReader() async throws {
         let sink = TextSink()
         let runner = StreamingProcessRunner()
-        let task = Task { try await runner.stream("/bin/sh", ["-c", "echo PID $$; sleep 0.8; echo LATE"], environment: [:]) { sink.add($0) } }
+        // 0.9.8: the shell waits for a go file instead of a fixed 0.8 s, so
+        // a slow runner can't let it end before the handoff (release run
+        // 46869562956 found the brew gone: handed was []). 20 s cap.
+        let go = FileManager.default.temporaryDirectory.appendingPathComponent("v097-handoff-go-\(UUID().uuidString)").path
+        defer { try? FileManager.default.removeItem(atPath: go) }
+        let script = "echo PID $$; i=0; while [ ! -e '\(go)' ] && [ $i -lt 400 ]; do sleep 0.05; i=$((i+1)); done; echo LATE"
+        let task = Task { try await runner.stream("/bin/sh", ["-c", script], environment: [:]) { sink.add($0) } }
         let deadline = ContinuousClock.now + .seconds(10)
         while !sink.text.contains("\n"), ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(10)) }
         let pid = pid_t(sink.text.split(separator: "\n").first?.dropFirst(4) ?? "") ?? 0
@@ -881,6 +887,7 @@ struct V097AtomicSpawnTests {
         #expect(StreamingProcessRunner.detachForQuit(pids: [pid + 100_000]).isEmpty, "only the brew asked for")
         // Round 4: handOff says true only for a reader that runs.
         #expect(!StreamingProcessRunner.handOff(pid: pid + 100_000, log: nil), "no such brew: no handoff, so no quit")
+        FileManager.default.createFile(atPath: go, contents: nil)
         _ = try await task.value
         // EOF once brew is done: the reader ends by itself.
         let end = ContinuousClock.now + .seconds(5)
