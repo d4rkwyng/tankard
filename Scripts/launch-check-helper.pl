@@ -129,6 +129,9 @@ sub env_of {
     local $/;
     my $text = <$ps>;
     close $ps;
+    # ps ends its output with a newline: without this, a HOME that is the last
+    # variable would be read as "/path\n" and never match the real home.
+    $text =~ s/\s+\z// if defined $text;
     return defined $text && $text =~ / HOME=/ ? $text : undef;
 }
 
