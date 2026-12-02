@@ -44,13 +44,13 @@ public extension AppStore {
     /// The app, after the first status read: show the welcome sheet if it
     /// was never closed. `allowed`: a real launch (not demo, script, e2e
     /// or snapshot). Starts the Adopt scan in the background; the sheet
-    /// never waits for it. 0.9.4: once it has been closed, it stays closed,
-    /// and App Management is checked again instead. Never before that: the
-    /// probe can bring up macOS's own notice ahead of the user's Check.
+    /// never waits for it. Once it has been closed, it stays closed.
+    /// 0.9.8: no App Management probe at launch (the probe can bring up
+    /// macOS's own notice, unprompted); the first-use gate probes right
+    /// before a cask action that needs the permission.
     func showOnboardingIfFirstLaunch(allowed: Bool) {
         guard allowed else { return }
         guard settings.onboardingDone else { return presentOnboarding() }
-        refreshAppManagementGrant()
     }
 
     /// Shows it regardless (TANKARD_DEMO_ONBOARDING).
@@ -130,12 +130,6 @@ extension AppStore {
         case .blocked: settings.appManagementExplained = false
         case .unknown: break
         }
-    }
-
-    /// The launch's refresh: the flag only, nothing is shown.
-    func refreshAppManagementGrant() {
-        guard let path = appManagementRefreshTarget() else { return }
-        enqueueAppManagementProbe(path) { self.applyAppManagementGrant($0) }
     }
 
     /// Reserve the gate while the probe is queued or running.

@@ -228,6 +228,11 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
     /// 0.8.5: the Mac went to sleep during the step and it failed: not
     /// counted as a failure. The next run tries again.
     case slept
+    /// 0.9.8: the new version needs another OS (Linux); `brew upgrade`
+    /// would fail every cycle. Pin it to hide it.
+    case unsupportedPlatform(String)
+    /// 0.9.8: a dependency `brew upgrade` would upgrade too needs another OS.
+    case dependencyUnsupportedPlatform(String)
 
     public var text: String {
         switch self {
@@ -235,6 +240,8 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
         case .compiles: return String(localized: "no bottle, would compile from source")
         case .dependencyCompiles(let d): return String(localized: "its dependency \(d) would compile from source")
         case .dependencyPinned(let d): return String(localized: "its dependency \(d) is pinned")
+        case .unsupportedPlatform(let os): return String(localized: "the new version no longer supports macOS (it needs \(os))")
+        case .dependencyUnsupportedPlatform(let d): return String(localized: "its dependency \(d) no longer supports macOS (its new version needs Linux)")
         case .dependentCompiles(let p, let d): return String(localized: "upgrading \(p) would need \(d) rebuilt from source; upgrade by hand")
         case .appRunning(let a): return String(localized: "\(a) is running")
         case .appUnknown: return String(localized: "couldn't tell whether its app is running")
@@ -338,6 +345,8 @@ public enum AutoUpdateSafeMode {
         for p in outdated {
             if p.isHeld { skipped.append((p, .pinned)); continue }
             if isTankard(p) { skipped.append((p, .tankardItself)); continue }
+            // 0.9.8: the new version needs Linux: `brew upgrade` would fail on it every cycle.
+            if p.upgradeUnsupportedHere { skipped.append((p, .unsupportedPlatform(p.upgradeNeedsOS ?? "another system"))); continue }
             // 0.9.1: a self-updating cask left to its app's own updater
             // ("Include self-updating apps" off, no "Homebrew updates it").
             // Recovered info versions keep its upgrade visible; it never runs here.
@@ -369,6 +378,8 @@ public enum AutoUpdateSafeMode {
         let deps = graph.dependencies(of: p).filter { $0.kind == .formula && $0.upgradeAvailable }
         if let d = deps.first(where: compiles) { return .dependencyCompiles(d.name) }
         if let d = deps.first(where: \.isHeld) { return .dependencyPinned(d.name) }
+        // 0.9.8: brew would upgrade it too and fail ("Linux is required").
+        if let d = deps.first(where: \.upgradeUnsupportedHere) { return .dependencyUnsupportedPlatform(d.name) }
         return nil
     }
 

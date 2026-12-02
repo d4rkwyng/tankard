@@ -29,6 +29,7 @@ extension UpgradeSession {
         case .appManagement: return nil
         case .untrustedTap: return BrewFailureKind.untrustedTap.explanation
         case .concurrentInstall: return BrewFailureKind.concurrentInstall.explanation
+        case .unsupportedPlatform: return String(localized: "Pin it (right-click ▸ Pin) so Tankard stops offering this update. The version you have keeps working.")
         case .installerFailed: return String(localized: "Retry runs the installer again, which usually finishes what the failed run left partly installed.")
         }
     }
@@ -51,7 +52,9 @@ extension UpgradeSession {
     public var retryableItems: [Item] {
         guard isFinished, Self.retriesInSheet(action) else { return [] }
         // 0.8.6 (L1): not a 404: the same address fails the same way.
-        return failedItems.filter { !appManagementBlocked.contains($0.id) && failureKindByItem[$0.id] != .notFound }
+        return failedItems.filter { !appManagementBlocked.contains($0.id) && failureKindByItem[$0.id] != .notFound
+            // 0.9.8: nor an update that needs Linux: a retry fails the same way.
+            && failureKindByItem[$0.id] != .unsupportedPlatform }
     }
 }
 

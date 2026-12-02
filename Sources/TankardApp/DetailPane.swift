@@ -95,7 +95,7 @@ struct PackageDetail: View {
                             .foregroundStyle(p.isUpgradeTarget ? theme.upgrade : Color.primary)
                             .fontWeight(p.isUpgradeTarget ? .semibold : .regular)
                             .font(.system(size: 12))
-                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(.horizontal, 10)
                     .padding(.vertical, 8)

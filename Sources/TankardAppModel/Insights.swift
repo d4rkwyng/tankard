@@ -198,14 +198,15 @@ public enum VulnerabilityNotice {
 /// "Upgrade vulnerable packages".
 public enum VulnerabilityUpgrades {
     /// Vulnerable packages with an upgrade waiting, minus held ones
-    /// (`InsightsStore.isHeld`: pinned, the same rule as Upgrade all).
+    /// (`InsightsStore.isHeld`: pinned, the same rule as Upgrade all) and
+    /// ones whose new version needs another OS (0.9.8: `upgradeUnsupportedHere`).
     public static func targets(_ packages: [Package], isHeld: (Package) -> Bool) -> [Package] {
-        packages.filter { $0.isVulnerable && $0.upgradeAvailable && !isHeld($0) }
+        packages.filter { $0.isVulnerable && $0.upgradeAvailable && !$0.upgradeUnsupportedHere && !isHeld($0) }
     }
 
     /// Vulnerable packages no upgrade fixes yet (brew's tap has nothing newer).
     public static func withoutUpgrade(_ packages: [Package]) -> [Package] {
-        packages.filter { $0.isVulnerable && !$0.upgradeAvailable }
+        packages.filter { $0.isVulnerable && (!$0.upgradeAvailable || $0.upgradeUnsupportedHere) }
     }
 }
 

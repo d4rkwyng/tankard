@@ -4,6 +4,26 @@ All notable changes to Tankard. The format follows [Keep a Changelog](https://ke
 and Tankard uses [semantic versioning](https://semver.org/). Each release's notes on GitHub
 are its section below (`Scripts/changelog-section.sh`).
 
+## [Unreleased]
+
+## [0.9.8] - 2026-12-02
+
+### Changed
+- **The log records successful background updates.** Each background `brew update` that works now leaves a line in the log with its start time and how long it took, not only the failures.
+- **A sheet a background refresh opened no longer pulls Tankard forward.** The offer to finish an interrupted upgrade, which appears after the launch read, takes no focus from the app you are using. Sheets you open yourself behave as before.
+- **Tankard checks App Management only when a cask action needs it.** The check no longer runs when Tankard opens (it could bring up a macOS notice unprompted). It runs right before an install, upgrade or uninstall of an app, as it did before for the first use of the gate.
+- **An update that needs Linux says so.** When the new version of a formula needs Linux (hcxtools 8.1.0), Tankard shows "This update no longer supports macOS" with the Pin action instead of offering an upgrade that fails, and leaves it out of Upgrade All. If such an upgrade fails anyway, the run sheet gives the same explanation instead of a plain build failure.
+- **Updates that need Linux stay out of everything that queues an upgrade.** Background auto-update skips them (the log says the new version no longer supports macOS) and also skips an app whose dependency needs Linux, so a failing `brew upgrade` is not retried every cycle. The upgrade counts and Upgrade vulnerable packages leave them out too. A Linux requirement that applies only to building, testing or an optional feature no longer counts.
+
+### Fixed
+- **Updating from 0.9.7 no longer shows a Linux-only update as ready.** The saved package list from 0.9.7 did not know which updates need Linux, so for up to an hour after the update Tankard could offer one and Upgrade All would run it. Tankard now ignores that old list and reads Homebrew again.
+- **The Linux-only message is fully visible.** The detail pane no longer cuts it off before the Pin advice.
+- **A Linux-only update is described as one.** It no longer says it will compile from source, the pinned panel keeps the Linux reason instead of "Unpin it to upgrade", and Copy Upgrade Command is off for it.
+- **The "not included" count matches the Upgrades tab.** It now counts updates that need Linux.
+- **No Retry after a Linux-only failure.** Retrying an update the Mac can't install only failed again.
+- **Stop Now no longer hides behind the password dialog.** While the password dialog is open, Stop Now closes it at once without the "Stop now?" question, which used to sit under the dialog where you could not answer it. A question already open when the dialog appears is withdrawn.
+- **The password helper's log names the real source of a cancel.** A cancel mark that did not come from Stop Now was logged as "Stop Now"; the log now says what actually cancelled the dialog.
+
 ## [0.9.7] - 2026-12-01
 
 ### Added

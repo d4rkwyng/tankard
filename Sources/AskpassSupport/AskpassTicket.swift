@@ -211,6 +211,20 @@ public enum AskpassTicket {
         return CancelReason(rawValue: String(trimmed.dropFirst(prefix.count)))
     }
 
+    /// 0.9.8: what the helper's watch timer saw, and the real source to log.
+    /// A Stop Now request is `.stopNow`. A cancel mark with no request was
+    /// set by another path: its own sidecar reason when it has one, else an
+    /// unnamed cancel (reason nil), never mislabeled as Stop Now.
+    /// nil: neither is there.
+    public static func watchedCancel(_ t: Ticket, in dir: String) -> (reason: CancelReason?, source: String)? {
+        if stopRequested(t, in: dir) { return (.stopNow, "Stop Now") }
+        guard isCancelled(t, in: dir) else { return nil }
+        switch cancelReason(t, in: dir) {
+        case .some(let r): return (r, "cancel mark, reason \(r.rawValue)")
+        case .none: return (nil, "cancel mark set by another path")
+        }
+    }
+
     /// Whether `t`'s step was cancelled: a mark naming exactly this process,
     /// a plain 0600 file of this user's in a 0700 folder of this user's.
     public static func isCancelled(_ t: Ticket, in dir: String) -> Bool {

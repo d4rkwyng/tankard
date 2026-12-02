@@ -103,7 +103,10 @@ struct V094AppManagementGrantTests {
         #expect(probe.calls == 0) // nothing probes while the welcome is up
         store.showOnboardingIfFirstLaunch(allowed: true)
         #expect(store.toolSheet == nil)
-        #expect(await waitUntil { settings.appManagementExplained })
+        // 0.9.8: the launch no longer probes; the gate does, at the install.
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(probe.calls == 0)
+        #expect(!settings.appManagementExplained)
         store.startInstall(appCask)
         #expect(await waitUntil { store.upgrade != nil })
         #expect(store.appManagementPrompt == nil)
@@ -200,30 +203,33 @@ struct V094AppManagementGrantTests {
         #expect(Set(store.upgradePlan?.runningAppsToRun ?? []) == ["Google Chrome", "Google Chrome Canary"])
     }
 
-    @Test func theGateProbeRunsAfterTheLaunchProbe() async {
+    @Test func theGateProbeIsTheFirstProbeOfTheSession() async {
         let probe = HeldGrantProbe()
         let store = await store(probe)
         store.showOnboardingIfFirstLaunch(allowed: true)
-        await probe.waitForFirstCall()
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(await probe.calls == 0) // 0.9.8: nothing at launch
 
         store.startInstall(appCask)
+        await probe.waitForFirstCall()
         #expect(store.newRunBlocked)
         #expect(store.appManagementPrompt == nil)
-        await probe.answer(.allowed)
+        await probe.answer(.blocked)
         #expect(await waitUntil { store.appManagementPrompt != nil })
-        #expect(await probe.calls == 2)
+        #expect(await probe.calls == 1)
         #expect(store.appManagementPrompt?.reason == .firstUse)
         #expect(!store.settings.appManagementExplained)
         #expect(store.upgrade == nil)
     }
 
-    @Test func anAllowedProbeAtALaterLaunchSetsTheFlag() async throws {
+    @Test func aLaterLaunchDoesNotProbeOrSetTheFlag() async throws {
         let settings = closedSettings()
         let probe = FakeProbe(.allowed)
         let store = await store(probe, settings: settings)
         store.showOnboardingIfFirstLaunch(allowed: true)
-        #expect(await waitUntil { settings.appManagementExplained })
-        #expect(probe.calls == 1)
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(probe.calls == 0)
+        #expect(!settings.appManagementExplained)
         #expect(store.appManagementPrompt == nil) // the launch shows nothing
         #expect(!store.showUpgradeSheet)
         expectWelcomeClosed(store)
@@ -247,10 +253,12 @@ struct V094AppManagementGrantTests {
         let probe = FakeProbe(.blocked)
         let store = await store(probe, settings: settings)
         store.showOnboardingIfFirstLaunch(allowed: true)
-        #expect(await waitUntil { probe.calls == 1 })
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(probe.calls == 0)
         expectWelcomeClosed(store)
         store.startInstall(appCask)
         #expect(await waitUntil { store.appManagementPrompt != nil })
+        #expect(probe.calls == 1)
         #expect(store.appManagementPrompt?.reason == .firstUse)
         #expect(store.appManagementPrompt?.action == .install)
         #expect(store.showUpgradeSheet)
@@ -271,9 +279,11 @@ struct V094AppManagementGrantTests {
 
         let next = await store(probe, settings: settings)
         next.showOnboardingIfFirstLaunch(allowed: true)
-        #expect(await waitUntil { !settings.appManagementExplained })
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(probe.calls == 0) // 0.9.8: not at launch
         expectWelcomeClosed(next)
         next.startInstall(appCask)
+        #expect(await waitUntil { !settings.appManagementExplained })
         #expect(await waitUntil { next.appManagementPrompt != nil })
         #expect(next.appManagementPrompt?.reason == .firstUse)
         #expect(next.upgrade == nil)
@@ -316,6 +326,10 @@ struct V094AppManagementGrantTests {
         let probe = FakeProbe(.unknown)
         let store = await store(probe, settings: settings)
         store.showOnboardingIfFirstLaunch(allowed: true)
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(probe.calls == 0) // 0.9.8: not at launch
+        #expect(settings.appManagementExplained == explained)
+        store.startInstall(appCask) // the gate probes; "unknown" leaves the flag
         #expect(await waitUntil { probe.calls == 1 })
         try? await Task.sleep(for: .milliseconds(100))
         #expect(settings.appManagementExplained == explained)

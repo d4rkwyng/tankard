@@ -103,7 +103,8 @@ public struct CompileClassifier: Sendable {
     }
 
     public func upgradeWarning(_ p: Package) -> CompileWarning? {
-        guard upgradeMethod(p).compiles else { return nil }
+        // 0.9.8: an update that needs Linux is not built from source here.
+        guard !p.upgradeUnsupportedHere, upgradeMethod(p).compiles else { return nil }
         return CompileWarning(context: .upgrade, estimatedSeconds: estimator.estimatedSeconds(forFormula: p.name))
     }
 

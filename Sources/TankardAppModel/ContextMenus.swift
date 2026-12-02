@@ -87,6 +87,10 @@ public enum ContextMenus {
             // brew won't upgrade a pinned package; unpin first.
             actions.append(MenuItemModel(id: "upgrade", title: String(localized: "Upgrade \(p.name) (pinned)"), systemImage: "pin",
                                          action: .upgrade, isEnabled: false))
+        } else if p.upgradeUnsupportedHere {
+            // 0.9.8: the new version needs Linux; Pin (below) stops the offer.
+            actions.append(MenuItemModel(id: "upgrade", title: String(localized: "Upgrade \(p.name) (no longer supports macOS)"),
+                                         systemImage: "exclamationmark.triangle", action: .upgrade, isEnabled: false))
         } else if p.upgradeAvailable {
             actions.append(MenuItemModel(id: "upgrade",
                                          title: upgradeTitle(p, compiles: compileWarning != nil),
@@ -120,7 +124,9 @@ public enum ContextMenus {
         ]
         if p.upgradeAvailable {
             copy.append(MenuItemModel(id: "copy-command", title: String(localized: "Copy Upgrade Command"), systemImage: "terminal",
-                                      action: .copy(upgradeCommand ?? BrewCommands.upgradeDisplay(for: p))))
+                                      action: .copy(upgradeCommand ?? BrewCommands.upgradeDisplay(for: p)),
+                                      // 0.9.8: that command would fail on this Mac.
+                                      isEnabled: !p.upgradeUnsupportedHere))
         } else {
             copy.append(MenuItemModel(id: "copy-command", title: String(localized: "Copy Install Command"), systemImage: "terminal",
                                       action: .copy(BrewCommands.display(BrewCommands.installArguments(kind: p.kind, qualifiedName: p.qualifiedName)))))

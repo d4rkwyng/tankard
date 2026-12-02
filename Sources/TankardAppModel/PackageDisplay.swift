@@ -161,7 +161,9 @@ public extension Package {
 
     /// The detail pane's line for a formula with no bottle.
     var noBottleDetail: String {
-        isThirdPartyTap
+        // 0.9.8: its update can't be built here, so don't promise a compile.
+        if upgradeUnsupportedHere { return String(localized: "No bottle for this Mac.") }
+        return isThirdPartyTap
             ? String(localized: "Its tap has no bottle for this Mac, so reinstalling or upgrading builds it from source.")
             : String(localized: "No bottle for this Mac yet. Reinstalling or upgrading compiles from source.")
     }
@@ -172,7 +174,9 @@ public extension Package {
         var parts: [String] = []
         // Pinned is the "pinned" badge next to the name (PinnedBadge), not text here.
         if disabled { parts.append(String(localized: "Disabled")) } else if deprecated { parts.append(String(localized: "Deprecated")) }
-        if upgradeAvailable && kind == .formula && upgradeHasBottle != true {
+        if upgradeUnsupportedHere {
+            parts.append(String(localized: "Update needs Linux"))
+        } else if upgradeAvailable && kind == .formula && upgradeHasBottle != true {
             parts.append(String(localized: "Upgrade builds from source"))
         } else if BottleReplacement.isEligible(self) {
             parts.append(bottleOrigin(of: bottleURL) == .intelbrew ? String(localized: "Bottle available (Intelbrew)") : String(localized: "Bottle available"))
@@ -386,14 +390,18 @@ public enum SummaryText {
     /// menu bar; the upgrades it leaves out (pinned, a skipped version, an
     /// app left to its own updater) are named after the detail. nil when
     /// nothing is listed as an upgrade.
-    public static func upgrades(_ s: StatusSummary, targets: [Package]) -> (String, String)? {
-        let left = max(0, s.upgrades - targets.count)
+    /// 0.9.8 (gauntlet F5): `unsupported` is the updates that need another
+    /// OS; the summary leaves them out, but the Upgrades tab lists them, so
+    /// they count as "not included" and the two totals agree.
+    public static func upgrades(_ s: StatusSummary, targets: [Package], unsupported: Int = 0) -> (String, String)? {
+        let total = s.upgrades + unsupported
+        let left = max(0, total - targets.count)
         if targets.isEmpty {
-            guard s.upgrades > 0 else { return nil }
-            if s.upgrades == 1 {
+            guard total > 0 else { return nil }
+            if total == 1 {
                 return (String(localized: "1 upgrade not included", bundle: L10n.bundle), "")
             }
-            return (String(localized: "\(s.upgrades) upgrades not included", bundle: L10n.bundle), "")
+            return (String(localized: "\(total) upgrades not included", bundle: L10n.bundle), "")
         }
         guard let (ready, base) = upgrades(StatusSummary(packages: targets)) else { return nil }
         var detail = base
@@ -411,12 +419,28 @@ public enum SummaryText {
     }
 }
 
+/// The pinned panel's sentence under "Pinned at X".
+public enum PinnedNote {
+    public static func text(_ p: Package) -> String {
+        // 0.9.8 (gauntlet F4): unpinning would not help; keep the real reason.
+        if p.upgradeAvailable && p.upgradeUnsupportedHere {
+            return String(localized: "\(p.currentVersion ?? String(localized: "A newer version")) is available, but it no longer supports macOS (it needs \(p.upgradeNeedsOS ?? "another system")). Unpinning won't make it upgrade.")
+        }
+        return p.upgradeAvailable
+            ? String(localized: "\(p.currentVersion ?? String(localized: "A newer version")) is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade.")
+            : String(localized: "brew won't upgrade it, and Upgrade All leaves it out.")
+    }
+}
+
 /// 0.8.6 (UI details M3, L1): the detail pane's upgrade line, one whole
 /// sentence. A pinned, skipped or held package says why Upgrade All leaves
 /// it (it said "Upgrade ready" while the header and button didn't count it).
 public enum UpgradeBanner {
     public static func text(_ p: Package) -> String {
         let from = p.installedVersion, to = p.currentVersion ?? "?"
+        if p.upgradeUnsupportedHere && !p.pinned {
+            return String(localized: "Newer version: \(from) → \(to). This update no longer supports macOS (it needs \(p.upgradeNeedsOS ?? "another system")). Pin \(p.name) to stop it being offered.")
+        }
         if p.isUpgradeTarget { return String(localized: "Upgrade ready: \(from) → \(to)") }
         if p.pinned { return String(localized: "Newer version: \(from) → \(to) (pinned: upgrades leave it)") }
         if p.versionSkipped == true { return String(localized: "Newer version: \(from) → \(to) (you skipped this version)") }

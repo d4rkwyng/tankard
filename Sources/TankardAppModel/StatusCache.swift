@@ -22,8 +22,17 @@ public struct StatusCache: Sendable {
     /// uninstall's dependents check needs them, so that cache is re-read.
     /// 0.8.6: a row brew can't read has no dependency list by nature (and
     /// can't be removed from Tankard), so it doesn't void the cache.
+    /// 0.9.8: the cache's own format. A cache from 0.9.7 or earlier has no
+    /// `upgradeNeedsOS` (a Linux-only update would show as ready), so it is
+    /// not read; the report is built fresh instead. The CLI's schemaVersion
+    /// stays 1: this adds one key to the cache file only.
+    public static let cacheFormat = 2
+    static let cacheFormatKey = "cacheFormat"
+
     public func load() -> StatusReport? {
         guard let data = try? Data(contentsOf: url),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              (obj[Self.cacheFormatKey] as? Int) == Self.cacheFormat,
               let report = try? StatusReport.jsonDecoder().decode(StatusReport.self, from: data),
               report.schemaVersion == StatusReport.currentSchemaVersion,
               report.packages.allSatisfy({ $0.dependencies != nil || $0.unreadable != nil }) else { return nil }
@@ -32,7 +41,11 @@ public struct StatusCache: Sendable {
 
     public func save(_ report: StatusReport) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try StatusReport.jsonEncoder().encode(report).write(to: url, options: .atomic)
+        let plain = try StatusReport.jsonEncoder().encode(report)
+        guard var obj = try JSONSerialization.jsonObject(with: plain) as? [String: Any] else { throw CocoaError(.coderInvalidValue) }
+        obj[Self.cacheFormatKey] = Self.cacheFormat
+        let data = try JSONSerialization.data(withJSONObject: obj, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
+        try data.write(to: url, options: .atomic)
     }
 }
 

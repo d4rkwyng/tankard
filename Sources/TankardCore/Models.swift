@@ -164,6 +164,10 @@ public struct Package: Codable, Sendable, Identifiable, Equatable {
     /// and Tankard found it in the Cellar or Caskroom instead. brew's
     /// reason, or "" when brew gave none. nil for every readable package.
     public var unreadable: String? = nil
+    /// 0.9.8, formulae: the version on offer needs another operating system
+    /// ("Linux"), from `requirements` in `brew info` (hcxtools 8.1.0). Set
+    /// only for an outdated package; its upgrade can't work on a Mac.
+    public var upgradeNeedsOS: String? = nil
     /// 0.8.6 (VM test L3): an install from a tap formula that downloads a
     /// ready-made program (no bottle, nothing compiles).
     public var prebuiltDownload: Bool? = nil
@@ -192,6 +196,9 @@ public struct Package: Codable, Sendable, Identifiable, Equatable {
 }
 
 public extension Package {
+    /// 0.9.8: the version on offer no longer supports macOS (it needs Linux).
+    var upgradeUnsupportedHere: Bool { upgradeAvailable && upgradeNeedsOS != nil }
+
     /// 0.8.5: Remove Unused Dependencies' first step when some are kept:
     /// `brew tab --installed-on-request` for those (their names in `desc`).
     static let autoremoveKeepID = "command:keep"
@@ -240,10 +247,12 @@ public struct StatusSummary: Codable, Sendable, Equatable {
         source = count { $0.status == .source }
         newer = count { $0.status == .newer }
         noBottle = count { $0.status == .noBottle }
-        upgrades = count { $0.upgradeAvailable }
-        upgradesWithBottle = count { $0.upgradeAvailable && $0.kind == .formula && $0.upgradeHasBottle == true }
-        upgradesFromSource = count { $0.upgradeAvailable && $0.kind == .formula && $0.upgradeHasBottle != true }
-        caskUpgrades = count { $0.upgradeAvailable && $0.kind == .cask }
+        // 0.9.8: an update that needs another OS is not actionable, so it is
+        // not counted (the banner and row menu still say why).
+        upgrades = count { $0.upgradeAvailable && !$0.upgradeUnsupportedHere }
+        upgradesWithBottle = count { $0.upgradeAvailable && !$0.upgradeUnsupportedHere && $0.kind == .formula && $0.upgradeHasBottle == true }
+        upgradesFromSource = count { $0.upgradeAvailable && !$0.upgradeUnsupportedHere && $0.kind == .formula && $0.upgradeHasBottle != true }
+        caskUpgrades = count { $0.upgradeAvailable && !$0.upgradeUnsupportedHere && $0.kind == .cask }
         requested = count { $0.requested }
         dependencies = count { !$0.requested }
     }

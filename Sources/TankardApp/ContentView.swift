@@ -451,7 +451,7 @@ struct SummaryStrip: View {
     @ViewBuilder
     private func upgradesLine(_ summary: StatusSummary, detail showDetail: Bool, disk: Bool) -> some View {
         HStack(spacing: 6) {
-            if let (ready, detail) = SummaryText.upgrades(summary, targets: store.upgradable) {
+            if let (ready, detail) = SummaryText.upgrades(summary, targets: store.upgradable, unsupported: store.unsupportedUpgradeCount) {
                 Circle().fill(theme.upgrade).frame(width: 7, height: 7)
                 Text(ready).fontWeight(.semibold).foregroundStyle(theme.upgrade)
                 if showDetail, !detail.isEmpty { Text(detail).foregroundStyle(.secondary) }
@@ -484,7 +484,7 @@ struct SummaryStrip: View {
     /// Everything the strip's left side says, unshortened, for its tooltip.
     private var fullText: String {
         guard let report = store.report else { return "" }
-        var second = SummaryText.upgrades(report.summary, targets: store.upgradable).map {
+        var second = SummaryText.upgrades(report.summary, targets: store.upgradable, unsupported: store.unsupportedUpgradeCount).map {
             $0.1.isEmpty ? $0.0 : "\($0.0) \($0.1)"
         }
             ?? (store.upgradeCheckFailed ? String(localized: "Couldn't check for upgrades") : String(localized: "Everything is up to date"))

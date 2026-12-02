@@ -48,11 +48,13 @@ public extension Package {
     /// "Include self-updating apps" on, the casks `brew outdated --greedy`
     /// adds have `upgradeAvailable` set, so they count too, unless pinned.
     /// 0.8: a self-updating cask left to its own updater is out too.
-    var isUpgradeTarget: Bool { upgradeAvailable && !isHeld && versionSkipped != true && selfUpdateHeld != true }
+    /// 0.9.8: an upgrade whose new version needs another OS is not a target:
+    /// it would fail ("Linux is required for this software").
+    var isUpgradeTarget: Bool { upgradeAvailable && !isHeld && versionSkipped != true && selfUpdateHeld != true && !upgradeUnsupportedHere }
 
     /// 0.6: what a manual Upgrade of this one package takes: a skipped
     /// version still upgrades by hand.
-    var isManualUpgradeTarget: Bool { upgradeAvailable && !isHeld }
+    var isManualUpgradeTarget: Bool { upgradeAvailable && !isHeld && !upgradeUnsupportedHere }
 }
 
 public extension AppStore {
@@ -88,6 +90,10 @@ public extension AppStore {
 
     /// Upgrades that Upgrade all leaves out because they are pinned.
     var pinnedUpgrades: [Package] { packages.filter { $0.upgradeAvailable && $0.isHeld } }
+
+    /// 0.9.8: updates whose new version needs another OS (the summary and
+    /// Upgrade All leave them out; the Upgrades tab lists them).
+    var unsupportedUpgradeCount: Int { packages.filter(\.upgradeUnsupportedHere).count }
 
     /// "1 pinned upgrade not included (sqlite)", or nil.
     var pinnedUpgradeNote: String? {

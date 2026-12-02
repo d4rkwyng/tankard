@@ -16,12 +16,13 @@ struct ActivitySheet: View {
             AppManagementResumeSheet(store: store, resume: resume)
         } else if let offer = store.interruptedRun {
             InterruptedRunSheet(store: store, offer: offer)
+                .background(KeyWindowOnAppear(bringForward: SheetFocusPolicy.bringsToFront(openedByBackground: store.sheetOpenedByBackground)))
         } else if let notes = store.progressPanelNotes {
             // 0.8.5 review: a progress-panel run's post-install notes.
             PostInstallNotesSheet(notes: notes) { store.closeProgressPanelNotes() }
         } else if let plan = store.upgradePlan {
             UpgradePlanView(store: store, plan: plan)
-                .background(KeyWindowOnAppear())
+                .background(KeyWindowOnAppear(bringForward: SheetFocusPolicy.bringsToFront(openedByBackground: store.sheetOpenedByBackground)))
         } else if let session = store.upgrade {
             UpgradeSheet(session: session, store: store)
         }
