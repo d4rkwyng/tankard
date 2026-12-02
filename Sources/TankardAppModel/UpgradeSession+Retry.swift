@@ -29,6 +29,7 @@ extension UpgradeSession {
         case .appManagement: return nil
         case .untrustedTap: return BrewFailureKind.untrustedTap.explanation
         case .concurrentInstall: return BrewFailureKind.concurrentInstall.explanation
+        case .unsupportedPlatform: return String(localized: "Pin it (right-click ▸ Pin) so Tankard stops offering this update. The version you have keeps working.")
         case .installerFailed: return String(localized: "Retry runs the installer again, which usually finishes what the failed run left partly installed.")
         }
     }

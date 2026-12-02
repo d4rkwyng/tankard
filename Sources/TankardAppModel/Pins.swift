@@ -48,11 +48,16 @@ public extension Package {
     /// "Include self-updating apps" on, the casks `brew outdated --greedy`
     /// adds have `upgradeAvailable` set, so they count too, unless pinned.
     /// 0.8: a self-updating cask left to its own updater is out too.
-    var isUpgradeTarget: Bool { upgradeAvailable && !isHeld && versionSkipped != true && selfUpdateHeld != true }
+    /// 0.9.8: an upgrade whose new version needs another OS is not a target:
+    /// it would fail ("Linux is required for this software").
+    var isUpgradeTarget: Bool { upgradeAvailable && !isHeld && versionSkipped != true && selfUpdateHeld != true && !upgradeUnsupportedHere }
 
     /// 0.6: what a manual Upgrade of this one package takes: a skipped
     /// version still upgrades by hand.
-    var isManualUpgradeTarget: Bool { upgradeAvailable && !isHeld }
+    var isManualUpgradeTarget: Bool { upgradeAvailable && !isHeld && !upgradeUnsupportedHere }
+
+    /// 0.9.8: the version on offer no longer supports macOS (it needs Linux).
+    var upgradeUnsupportedHere: Bool { upgradeAvailable && upgradeNeedsOS != nil }
 }
 
 public extension AppStore {

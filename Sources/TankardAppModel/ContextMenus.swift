@@ -87,6 +87,10 @@ public enum ContextMenus {
             // brew won't upgrade a pinned package; unpin first.
             actions.append(MenuItemModel(id: "upgrade", title: String(localized: "Upgrade \(p.name) (pinned)"), systemImage: "pin",
                                          action: .upgrade, isEnabled: false))
+        } else if p.upgradeUnsupportedHere {
+            // 0.9.8: the new version needs Linux; Pin (below) stops the offer.
+            actions.append(MenuItemModel(id: "upgrade", title: String(localized: "Upgrade \(p.name) (no longer supports macOS)"),
+                                         systemImage: "exclamationmark.triangle", action: .upgrade, isEnabled: false))
         } else if p.upgradeAvailable {
             actions.append(MenuItemModel(id: "upgrade",
                                          title: upgradeTitle(p, compiles: compileWarning != nil),

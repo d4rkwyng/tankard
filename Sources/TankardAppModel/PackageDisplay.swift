@@ -417,6 +417,9 @@ public enum SummaryText {
 public enum UpgradeBanner {
     public static func text(_ p: Package) -> String {
         let from = p.installedVersion, to = p.currentVersion ?? "?"
+        if p.upgradeUnsupportedHere && !p.pinned {
+            return String(localized: "Newer version: \(from) → \(to). This update no longer supports macOS (it needs \(p.upgradeNeedsOS ?? "another system")). Pin \(p.name) to stop it being offered.")
+        }
         if p.isUpgradeTarget { return String(localized: "Upgrade ready: \(from) → \(to)") }
         if p.pinned { return String(localized: "Newer version: \(from) → \(to) (pinned: upgrades leave it)") }
         if p.versionSkipped == true { return String(localized: "Newer version: \(from) → \(to) (you skipped this version)") }

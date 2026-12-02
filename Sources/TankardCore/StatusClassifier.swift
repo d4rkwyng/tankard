@@ -125,7 +125,8 @@ public struct StatusClassifier: Sendable {
             caveats: f.caveats,
             lifecycle: f.lifecycle,
             kegOnlyReason: f.kegOnlyReason,
-            linked: f.linkedKeg != nil
+            linked: f.linkedKeg != nil,
+            upgradeNeedsOS: outdated && f.requiresLinux ? "Linux" : nil
         )
     }
 

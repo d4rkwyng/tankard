@@ -164,6 +164,10 @@ public struct Package: Codable, Sendable, Identifiable, Equatable {
     /// and Tankard found it in the Cellar or Caskroom instead. brew's
     /// reason, or "" when brew gave none. nil for every readable package.
     public var unreadable: String? = nil
+    /// 0.9.8, formulae: the version on offer needs another operating system
+    /// ("Linux"), from `requirements` in `brew info` (hcxtools 8.1.0). Set
+    /// only for an outdated package; its upgrade can't work on a Mac.
+    public var upgradeNeedsOS: String? = nil
     /// 0.8.6 (VM test L3): an install from a tap formula that downloads a
     /// ready-made program (no bottle, nothing compiles).
     public var prebuiltDownload: Bool? = nil

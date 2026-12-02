@@ -138,6 +138,10 @@ public enum BrewFailureKind: String, Sendable, Equatable, CaseIterable {
     /// new files (S0-c3: brew listed the old version, the receipt was gone,
     /// the payload was new).
     case installerFailed
+    /// 0.9.8: the new version needs another operating system. brew prints
+    /// "Error: Linux is required for this software." and "An unsatisfied
+    /// requirement failed this build." (hcxtools 8.0.0 -> 8.1.0).
+    case unsupportedPlatform
 
     public var title: String {
         switch self {
@@ -152,6 +156,7 @@ public enum BrewFailureKind: String, Sendable, Equatable, CaseIterable {
         case .untrustedTap: return String(localized: "This tap isn't trusted yet")
         case .concurrentInstall: return String(localized: "Another Homebrew run was installing it")
         case .installerFailed: return String(localized: "The macOS installer failed")
+        case .unsupportedPlatform: return String(localized: "This update no longer supports macOS")
         }
     }
 
@@ -177,6 +182,8 @@ public enum BrewFailureKind: String, Sendable, Equatable, CaseIterable {
             return String(localized: "Homebrew loads formulae and casks from a third-party tap only once you trust the tap (brew trust). Trust it if you trust its author, then try again.")
         case .concurrentInstall:
             return String(localized: "Another Homebrew run (in Terminal, or another app) was probably installing the same package at the same moment. Retry once it has finished.")
+        case .unsupportedPlatform:
+            return String(localized: "The new version needs Linux, so Homebrew can't install it on this Mac. The version you have keeps working. Pin it to stop Tankard offering this update.")
         case .installerFailed:
             return String(localized: "The macOS installer stopped with an error after it had started, and Homebrew's rollback doesn't restore the installer's record. The package may be left partly installed even though Homebrew still lists the old version. Run it again to finish it; the log below has the installer's message.")
         }
@@ -193,6 +200,9 @@ public enum BrewFailure {
             || (text.contains("flock") && text.contains("lock")) {
             return .locked
         }
+        // 0.9.8: brew's own line for a formula that needs Linux; before the
+        // build check ("failed this build").
+        if text.contains("linux is required for this software") { return .unsupportedPlatform }
         // 0.8.8: brew's per-package race with another run of the same install.
         if text.contains("bottle destination already exists") { return .concurrentInstall }
         // 0.8.7: before the build check (brew's error can come from a child process).

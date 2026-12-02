@@ -44,6 +44,40 @@ public struct BrewInfoJSON: Decodable, Sendable {
         /// 0.6: `keg_only_reason` in words ("macOS provides BSD libedit",
         /// or brew's symbol turned into words).
         public var kegOnlyReason: String?
+        /// 0.9.8: `requirements` of `brew info --json=v2` (seen on brew 7
+        /// for hcxtools 8.1.0: `{"name": "linux", "cask": null, "download":
+        /// null, "version": null, "contexts": [], "specs": ["stable",
+        /// "head"]}`). Present on every formula, `[]` when none. The
+        /// current formula's, so for an outdated package they are the new
+        /// version's.
+        public var requirements: [Requirement]
+
+        public struct Requirement: Decodable, Sendable, Equatable {
+            public var name: String
+            public var contexts: [String]
+            public var specs: [String]
+
+            enum CodingKeys: String, CodingKey { case name, contexts, specs }
+
+            public init(name: String, contexts: [String] = [], specs: [String] = ["stable"]) {
+                self.name = name
+                self.contexts = contexts
+                self.specs = specs
+            }
+
+            public init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                name = try c.decode(String.self, forKey: .name)
+                contexts = (try? c.decodeIfPresent([String].self, forKey: .contexts)) ?? []
+                specs = (try? c.decodeIfPresent([String].self, forKey: .specs)) ?? []
+            }
+        }
+
+        /// 0.9.8: the stable version needs Linux (a `linux` requirement that
+        /// isn't build-only), so it can't be installed on a Mac.
+        public var requiresLinux: Bool {
+            requirements.contains { $0.name == "linux" && $0.specs.contains("stable") && !$0.contexts.contains("build") }
+        }
 
         struct KegOnlyReason: Decodable {
             var reason: String?
@@ -53,7 +87,7 @@ public struct BrewInfoJSON: Decodable, Sendable {
         enum CodingKeys: String, CodingKey {
             case kegOnlyReason = "keg_only_reason"
             case name, tap, desc, versions, revision, bottle, installed, pinned, outdated, deprecated, disabled
-            case dependencies, homepage, license, aliases, oldnames, caveats
+            case dependencies, homepage, license, aliases, oldnames, caveats, requirements
             case fullName = "full_name"
             case buildDependencies = "build_dependencies"
             case versionScheme = "version_scheme"
@@ -86,6 +120,7 @@ public struct BrewInfoJSON: Decodable, Sendable {
             oldnames = try? c.decodeIfPresent([String].self, forKey: .oldnames)
             caveats = Self.nonEmpty(try? c.decodeIfPresent(String.self, forKey: .caveats))
             lifecycle = PackageLifecycle.decodeBrew(from: decoder)
+            requirements = (try? c.decodeIfPresent([Requirement].self, forKey: .requirements)) ?? []
             if kegOnly, let r = (try? c.decodeIfPresent(KegOnlyReason.self, forKey: .kegOnlyReason)) ?? nil {
                 kegOnlyReason = Self.kegOnlyText(reason: r.reason, explanation: r.explanation)
             }
