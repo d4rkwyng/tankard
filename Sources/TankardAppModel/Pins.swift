@@ -55,9 +55,6 @@ public extension Package {
     /// 0.6: what a manual Upgrade of this one package takes: a skipped
     /// version still upgrades by hand.
     var isManualUpgradeTarget: Bool { upgradeAvailable && !isHeld && !upgradeUnsupportedHere }
-
-    /// 0.9.8: the version on offer no longer supports macOS (it needs Linux).
-    var upgradeUnsupportedHere: Bool { upgradeAvailable && upgradeNeedsOS != nil }
 }
 
 public extension AppStore {
