@@ -7,6 +7,7 @@ are its section below (`Scripts/changelog-section.sh`).
 ## [Unreleased]
 
 ### Fixed
+- **Stop Now no longer hides behind the password dialog.** While the password dialog is open, Stop Now closes it at once without the "Stop now?" question, which used to sit under the dialog where you could not answer it. A question already open when the dialog appears is withdrawn.
 - **The password helper's log names the real source of a cancel.** A cancel mark that did not come from Stop Now was logged as "Stop Now"; the log now says what actually cancelled the dialog.
 
 ## [0.9.7] - 2026-12-01

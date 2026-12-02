@@ -1338,7 +1338,16 @@ public final class UpgradeSession: Identifiable {
                         focus.yield(pid)
                         self.note("The password dialog is open (process \(pid)); Tankard handed it the focus.")
                     }
-                    if !self.awaitingPassword { self.awaitingPassword = true }
+                    if !self.awaitingPassword {
+                        self.awaitingPassword = true
+                        // 0.9.8: a "Stop now?" asked before the dialog came
+                        // would now sit under it; withdraw it. Stop Now
+                        // asks no more while the dialog is up.
+                        if self.confirmingStop {
+                            self.confirmingStop = false
+                            self.note("The password dialog opened over the Stop confirmation, so Tankard withdrew it. Press Stop Now again to stop.")
+                        }
+                    }
                 } else if self.awaitingPassword {
                     self.awaitingPassword = false
                 }

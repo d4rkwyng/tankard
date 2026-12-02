@@ -104,7 +104,14 @@ extension UpgradeSession {
 
     /// The sheet's Stop Now: at once, or after "Stop now?" when brew may be
     /// changing a package.
+    ///
+    /// 0.9.8: not while the password dialog is up. The dialog is another
+    /// process's window at a higher level, so Tankard's confirmation would
+    /// sit under it, out of reach. Stop Now there only closes the dialog
+    /// (as its own Cancel does; Homebrew rolls the step back), so it goes
+    /// straight through.
     public func requestStopNow() {
+        if awaitingPassword { confirmingStop = false; stopNow(); return }
         if stopNowNeedsConfirmation { confirmingStop = true } else { stopNow() }
     }
 
