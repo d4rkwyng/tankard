@@ -6,6 +6,9 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+### Fixed
+- **Intel Macs whose CPU can't run Intelbrew bottles are now offered standard Homebrew, with the reason.**
+
 ## [0.9.9] - 2026-12-02
 
 0.9.8 was tagged but never released; its changes ship here.
