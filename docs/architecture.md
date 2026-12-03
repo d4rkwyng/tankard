@@ -40,7 +40,7 @@ the app sets its Dock icon at run time to the Intelbrew "i" mug (`intelbrew-mug.
 the same plate, scaled 3x the same way. The version is `TANKARD_VERSION` (the release workflow sets it from the tag),
 else `TankardVersion.source` (`Sources/TankardCore/Version.swift`, what `tankard --version`
 prints). Inside Tankard.app, `TankardVersion.string` (About's fallback, the API User-Agent,
-the update check) is the Info.plist's version (0.8.4), so a build made with another
+the update check) is the Info.plist's version (for example 0.9.9), so a build made with another
 `TANKARD_VERSION`, like the self-update e2e's `0.8.4-e2e.0`, is that version throughout;
 `release.sh` refuses a `TANKARD_VERSION` that differs from the source's and, after
 bundling and before signing, reads the built app's version (`defaults read
@@ -763,10 +763,12 @@ formula that compiles is left to its own step. The user's `HOMEBREW_DOWNLOAD_CON
 `FetchOutput`). A download that fails fails no package: that package's own step
 downloads it again and fails with brew's own error if it still can't.
 
-**Stop Now, the lock wait and quitting (0.8.3).** Stop Now cancels the queue item, so the
-runner's SIGINT, SIGTERM, SIGKILL sequence applies (see *Why the queue isn't just an
-actor*); pressed before `posix_spawn` has returned, the stop starts as soon as brew's pid
-is known (before 0.8.3 it found no pid and the step ran to the end). It asks
+**Stop Now, the lock wait and quitting (0.8.3).** Stop Now cancels the queue item. A download-only step
+(`brew fetch`) gets the runner's SIGINT, SIGTERM, SIGKILL sequence at once (see *Why the
+queue isn't just an actor*). Since 0.9.7 an install, upgrade or reinstall step stops only
+at a safe point (`StopSafety.swift`): the password dialog, or a build from source;
+otherwise Stop Now holds, brew finishes the package, and no signal is sent. A Stop Now
+before `posix_spawn` means brew is never spawned. It asks
 first ("Stop now?") while an upgrade, install, Replace with Bottle, restore or adopt step
 runs, but not while that step is downloading or waiting for the lock. A step whose output
 is brew's lock failure (`BrewFailure.locked`) waits instead of failing when the session
@@ -778,8 +780,9 @@ for one step) it fails as locked. The rest of the queue waits behind it.
 Quitting mid-step doesn't leave brew finishing in the background: brew writes into
 Tankard's pipe, and once Tankard is gone its next write fails (EPIPE) and brew rolls the
 step back. So the quit alert (`QuitPrompt`) offers to wait for the current step or to
-stop it as Stop Now does (Quit Now waits up to 35 s for brew to wind down), never to
-abandon it. An upgrade session saves a `RunJournal` (the packages, in the settings'
+stop it as Stop Now does (Quit Now waits up to 35 s for brew to wind down). Since 0.9.7
+a third choice, Quit Anyway, quits while a held install keeps running; the next launch
+checks it. An upgrade session saves a `RunJournal` (the packages, in the settings'
 defaults) when it starts and clears it when the run ends in Tankard, even stopped; one
 left behind by a quit or a crash becomes "Upgrade the Remaining N Packages" at the next
 launch, for those still listed as upgrades, through the Upgrade button's path (the plan,
@@ -1006,8 +1009,8 @@ available with `HOMEBREW_NO_INSTALL_FROM_API` set.
 changing an app (cask/quarantine.rb): it creates an empty `.tankard-write-test` file at
 the top of an app that an installed cask put in Applications, and deletes it at once. It
 never touches an app Homebrew doesn't manage. The attempt is also what makes macOS list
-Tankard in App Management. Since 0.9.4 the real app also runs it on a launch after the
-welcome sheet was closed and before a cask change that modifies apps ("Allowed" skips the
+Tankard in App Management. Since 0.9.9 the real app runs it only right before an install,
+upgrade or uninstall of an app, not at launch ("Allowed" skips the
 first-use sheet, "blocked" shows it, "couldn't tell" changes nothing); never in demo,
 script, e2e or snapshot runs. Blocks are recognised from brew's "does not have App Management
 permissions", macOS's "prevented from modifying apps", or "Operation not permitted" on an
