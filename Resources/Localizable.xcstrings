@@ -2653,6 +2653,58 @@
         }
       }
     },
+    "%@ is not running and Tankard could not open it again. Open it from the Applications folder when you are at this Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ läuft nicht und Tankard konnte es nicht erneut öffnen. Öffne es aus dem Ordner „Programme“, wenn du an diesem Mac bist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ n'est pas en cours d'exécution et Tankard n'a pas pu le rouvrir. Ouvrez-le depuis le dossier Applications quand vous serez devant ce Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ no está en ejecución y Tankard no pudo abrirlo de nuevo. Ábrelo desde la carpeta Aplicaciones cuando estés en este Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@が起動しておらず、Tankardも再度開けませんでした。このMacの前に来たら、アプリケーションフォルダから開いてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 没有在运行，Tankard 也无法将其重新打开。请在这台 Mac 前从“应用程序”文件夹中打开它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ não está em execução e o Tankard não conseguiu abri-lo novamente. Abra-o pela pasta Aplicativos quando estiver neste Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ non è in esecuzione e Tankard non è riuscito a riaprirlo. Aprilo dalla cartella Applicazioni quando sei a questo Mac."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 실행 중이 아니며 Tankard도 다시 열지 못했습니다. 이 Mac 앞에 있을 때 응용 프로그램 폴더에서 여세요."
+          }
+        }
+      }
+    },
     "%@ is now %@: it was already being changed, so Tankard let it finish.": {
       "localizations": {
         "de": {
@@ -3845,6 +3897,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "已升级 %@"
+          }
+        }
+      }
+    },
+    "%@ was not running after the upgrade, so Tankard opened it again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ lief nach der Aktualisierung nicht, deshalb hat Tankard es erneut geöffnet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ n'était pas en cours d'exécution après la mise à jour ; Tankard l'a donc rouvert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ no estaba en ejecución después de la actualización, así que Tankard lo ha abierto de nuevo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップグレード後に%@が起動していなかったため、Tankardが再度開きました。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升级后 %@ 没有在运行，因此 Tankard 已将其重新打开。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ não estava em execução após a atualização, então o Tankard o abriu novamente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ non era in esecuzione dopo l’aggiornamento, quindi Tankard l’ha riaperto."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업그레이드 후 %@이(가) 실행 중이 아니어서 Tankard가 다시 열었습니다."
           }
         }
       }
@@ -16699,6 +16803,58 @@
         }
       }
     },
+    "Apps your remote connection runs on": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps, über die deine Remote-Verbindung läuft"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps qui portent votre connexion à distance"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps de las que depende tu conexión remota"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リモート接続が使っているアプリ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "远程连接所依赖的应用"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps de que sua conexão remota depende"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App su cui si basa la connessione remota"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원격 연결이 사용하는 앱"
+          }
+        }
+      }
+    },
     "Ask for my password once for apps that need it": {
       "localizations": {
         "de": {
@@ -16851,6 +17007,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "먼저 확인한 다음 앱을 켭니다"
+          }
+        }
+      }
+    },
+    "Asks for your password first, while you're still connected. The app restarts briefly afterward; your remote session may drop for a moment and reconnect.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fragt zuerst nach dem Passwort, solange die Verbindung noch besteht. Die App startet danach kurz neu; die Remote-Sitzung kann für einen Moment abbrechen und sich wieder verbinden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demande d'abord le mot de passe, alors que la connexion est encore active. L'app redémarre brièvement ensuite ; la session à distance peut se couper un instant puis se reconnecter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pide primero la contraseña, mientras sigues conectado. La app se reinicia brevemente después; la sesión remota puede caerse un momento y volver a conectarse."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続が続いているうちに、最初にパスワードを尋ねます。その後アプリが短時間再起動し、リモートセッションが一瞬切れて再接続されることがあります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先在连接仍然有效时询问密码。之后应用会短暂重启；远程会话可能会中断片刻，然后重新连接。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pede a senha primeiro, enquanto você ainda está conectado. O app reinicia por um instante depois; a sessão remota pode cair por um momento e se reconectar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiede prima la password, mentre sei ancora connesso. Subito dopo l’app si riavvia per un attimo; la sessione remota può cadere per un momento e poi riconnettersi."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결이 아직 유지되는 동안 먼저 암호를 묻습니다. 이후 앱이 잠시 다시 시작되며, 원격 세션이 잠깐 끊겼다가 다시 연결될 수 있습니다."
           }
         }
       }
@@ -19305,6 +19513,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cask"
+          }
+        }
+      }
+    },
+    "Cask names, separated by commas": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cask-Namen, durch Kommas getrennt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noms de casks, séparés par des virgules"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombres de casks, separados por comas"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cask名（カンマ区切り）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cask 名称，以逗号分隔"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nomes de casks, separados por vírgulas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nomi dei cask, separati da virgole"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cask 이름, 쉼표로 구분"
           }
         }
       }
@@ -38565,6 +38825,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@을(를) 모두 업그레이드, 개수, 자동 업데이트에서 제외합니다. 직접 업그레이드는 여전히 가능하며, 새 버전이 나오면 해제됩니다."
+          }
+        }
+      }
+    },
+    "Left out because you're connected remotely: %@. Upgrade each one on its own, or at this Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgelassen, weil du remote verbunden bist: %@. Aktualisiere jedes einzeln oder an diesem Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exclus car vous êtes connecté à distance : %@. Mettez chacun à jour séparément, ou depuis ce Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitido porque estás conectado de forma remota: %@. Actualiza cada uno por separado, o desde este Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リモート接続中のため除外しました：%@。1つずつ個別に、またはこのMacでアップグレードしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "因为你正在远程连接，已排除：%@。可逐个单独升级，或在这台 Mac 上升级。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deixado de fora porque você está conectado remotamente: %@. Atualize cada um separadamente, ou neste Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escluso perché sei connesso da remoto: %@. Aggiorna ciascuno singolarmente, oppure da questo Mac."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원격으로 연결되어 있어 제외됨: %@. 하나씩 개별적으로, 또는 이 Mac에서 업그레이드하세요."
           }
         }
       }
@@ -70340,6 +70652,58 @@
         }
       }
     },
+    "This will drop your remote connection: %@ stops its service during the upgrade. Upgrade it when you're at this Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dadurch bricht die Remote-Verbindung ab: %@ beendet während der Aktualisierung seinen Dienst. Aktualisiere es, wenn du an diesem Mac bist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cela coupera votre connexion à distance : %@ arrête son service pendant la mise à jour. Mettez-le à jour quand vous serez devant ce Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto cortará tu conexión remota: %@ detiene su servicio durante la actualización. Actualízalo cuando estés delante de este Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リモート接続が切断されます。%@はアップグレード中にサービスを停止します。このMacの前にいるときにアップグレードしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这会断开你的远程连接：%@ 在升级期间会停止其服务。请在这台 Mac 前再升级。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isso vai derrubar sua conexão remota: %@ interrompe o serviço durante a atualização. Atualize quando estiver diante deste Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo interromperà la connessione remota: %@ arresta il suo servizio durante l’aggiornamento. Aggiornalo quando sei davanti a questo Mac."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원격 연결이 끊어집니다. %@은(는) 업그레이드하는 동안 서비스를 중지합니다. 이 Mac 앞에 있을 때 업그레이드하세요."
+          }
+        }
+      }
+    },
     "Time of the automatic update": {
       "localizations": {
         "de": {
@@ -75528,6 +75892,58 @@
         }
       }
     },
+    "Upgrade when at this Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisieren, wenn ich am Mac bin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à jour depuis ce Mac"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar cuando esté en este Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacの前に来たらアップグレード"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在这台 Mac 前再升级"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualizar quando estiver neste Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna quando sono su questo Mac"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac 앞에 있을 때 업그레이드"
+          }
+        }
+      }
+    },
     "Upgrade with Homebrew": {
       "localizations": {
         "de": {
@@ -76984,6 +77400,58 @@
         }
       }
     },
+    "Waiting for this Mac: %@ will be offered when you're no longer connected remotely.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wartet auf diesen Mac: %@ wird angeboten, sobald du nicht mehr remote verbunden bist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente de ce Mac : %@ sera proposé quand vous ne serez plus connecté à distance."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando a este Mac: %@ se ofrecerá cuando ya no estés conectado de forma remota."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacを待機中：リモート接続が終わったら%@を提案します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待这台 Mac：远程连接结束后，将提供 %@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aguardando este Mac: %@ será oferecido quando você não estiver mais conectado remotamente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In attesa di questo Mac: %@ verrà proposto quando non sarai più connesso da remoto."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac을 기다리는 중: 원격 연결이 끝나면 %@을(를) 제안합니다."
+          }
+        }
+      }
+    },
     "Waiting for your password in the Tankard dialog. Don't see it? Cancel it and run this in Terminal:": {
       "localizations": {
         "de": {
@@ -77500,6 +77968,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Onde o Tankard pode corrigir algo sozinho, há um botão. Os comandos do Terminal ficam em Detalhes."
+          }
+        }
+      }
+    },
+    "While you're connected to this Mac from elsewhere (SSH or Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solange du von anderswo mit diesem Mac verbunden bist (SSH oder Bildschirmfreigabe), werden diese Casks bei „Alle aktualisieren“ ausgelassen, und eine Aktualisierung, die deine Verbindung trennen würde, wartet, bis du am Mac bist. Tailscale, VPN- und Remote-Desktop-Apps sind bereits abgedeckt; weitere kannst du hier ergänzen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tant que vous êtes connecté à ce Mac depuis un autre endroit (SSH ou partage d'écran), ces casks sont exclus de « Tout mettre à jour », et une mise à jour qui couperait votre connexion attend que vous soyez devant ce Mac. Tailscale, les VPN et les apps de bureau à distance sont déjà couverts ; ajoutez-en d'autres ici."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mientras estés conectado a este Mac desde otro lugar (SSH o compartir pantalla), estos casks se omiten en «Actualizar todo», y una actualización que cortaría tu conexión espera hasta que estés en este Mac. Tailscale, las VPN y las apps de escritorio remoto ya están cubiertas; añade otras aquí."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別の場所からこのMacに接続している間（SSHまたは画面共有）、これらのcaskは「すべてアップグレード」から除外され、接続が切れるアップグレードは、このMacの前に来るまで待機します。Tailscale、VPN、リモートデスクトップのアプリはすでに対象です。ほかのアプリはここに追加してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当你从别处连接到这台 Mac（SSH 或屏幕共享）时，这些 cask 不会包含在“全部升级”中，会断开连接的升级会等到你在这台 Mac 前再进行。Tailscale、VPN 和远程桌面应用已默认包含；其他应用可在此添加。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enquanto você estiver conectado a este Mac de outro lugar (SSH ou Compartilhamento de Tela), esses casks ficam de fora de “Atualizar tudo”, e uma atualização que derrubaria sua conexão espera até você estar neste Mac. Tailscale, VPNs e apps de área de trabalho remota já estão cobertos; adicione outros aqui."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mentre sei connesso a questo Mac da un altro luogo (SSH o Condivisione schermo), questi cask vengono esclusi da «Aggiorna tutto», e un aggiornamento che interromperebbe la connessione attende finché non sei a questo Mac. Tailscale, le VPN e le app di desktop remoto sono già incluse; aggiungi le altre qui."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 곳에서 이 Mac에 연결되어 있는 동안(SSH 또는 화면 공유), 이 cask들은 ‘모두 업그레이드’에서 제외되며, 연결이 끊어질 업그레이드는 이 Mac 앞에 있을 때까지 기다립니다. Tailscale, VPN, 원격 데스크톱 앱은 이미 포함되어 있으며, 다른 앱은 여기에 추가하세요."
           }
         }
       }

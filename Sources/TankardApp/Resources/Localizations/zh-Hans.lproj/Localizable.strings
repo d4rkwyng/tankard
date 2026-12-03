@@ -50,6 +50,7 @@
 "%@ is being changed now and can't be interrupted safely. The password group is one Homebrew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Tankard then checks each app." = "%@ 正在被更改，无法安全中断。密码组是一条 Homebrew 命令，因此它可能会继续处理该组的其他应用；它显示的任何密码对话框都会被 Tankard 关闭。随后 Tankard 会逐个检查这些应用。";
 "%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts." = "%@ 正在从源代码构建。现在停止会中断构建，Homebrew 会移除未完成的构建，之后不会再开始任何操作。";
 "%@ is installed" = "%@ 已安装";
+"%@ is not running and Tankard could not open it again. Open it from the Applications folder when you are at this Mac." = "%@ 没有在运行，Tankard 也无法将其重新打开。请在这台 Mac 前从“应用程序”文件夹中打开它。";
 "%@ is now %@: it was already being changed, so Tankard let it finish." = "%@ 现在是 %@：它已在更改中，因此 Tankard 让它完成了。";
 "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you." = "%@ 正在运行。请先退出它，然后点按“再次检查”。Tankard 不会替你退出它。";
 "%@ is partly installed: Homebrew lists %@, but the macOS installer's record is missing. Run it again to finish it." = "%@ 仅部分安装：Homebrew 显示为 %@，但 macOS 安装器的记录缺失。请再运行一次以完成安装。";
@@ -73,6 +74,7 @@
 "%@ stopped" = "%@ 已停止";
 "%@ uninstalled" = "已卸载 %@";
 "%@ upgraded" = "已升级 %@";
+"%@ was not running after the upgrade, so Tankard opened it again." = "升级后 %@ 没有在运行，因此 Tankard 已将其重新打开。";
 "%@ was updated to %@, but Homebrew reported an error. Tankard kept a copy of the old version at %@." = "%1$@ 已更新到 %2$@，但 Homebrew 报告了错误。Tankard 在 %3$@ 保留了旧版本的副本。";
 "%@ wasn't replaced." = "%@ 未被替换。";
 "%@ wasn't replaced; it is as it was." = "%@ 未被替换，保持原样。";
@@ -251,9 +253,11 @@
 "Apps that update themselves keep doing so. Your choice of who updates each one is saved with the adoption." = "自行更新的 App 会继续自行更新。你为每个 App 选择的更新方式会随接管一起保存。";
 "Apps you installed yourself that Homebrew can manage: %lld" = "你自行安装、Homebrew 可以管理的 App：%lld";
 "Apps you installed yourself that a Homebrew cask also installs. Adopting lets brew update them, without reinstalling." = "你自行安装、且 Homebrew cask 也会安装的 App。接管后 brew 即可更新它们，无需重新安装。";
+"Apps your remote connection runs on" = "远程连接所依赖的应用";
 "Ask for my password once for apps that need it" = "对需要密码的 App 只询问一次密码";
 "Asking brew info…" = "正在询问 brew info…";
 "Asks first, then turns apps on" = "先询问，然后开启应用";
+"Asks for your password first, while you're still connected. The app restarts briefly afterward; your remote session may drop for a moment and reconnect." = "先在连接仍然有效时询问密码。之后应用会短暂重启；远程会话可能会中断片刻，然后重新连接。";
 "Auto-update" = "自动更新";
 "Auto-update didn't run" = "自动更新未运行";
 "Auto-update failed" = "自动更新失败";
@@ -299,6 +303,7 @@
 "Cancel" = "取消";
 "Cancelled" = "已取消";
 "Cask" = "Cask";
+"Cask names, separated by commas" = "Cask 名称，以逗号分隔";
 "Cask, updates itself" = "Cask，自行更新";
 "Cask: installs a command-line tool; no bottles." = "Cask：安装命令行工具；没有 bottle。";
 "Cask: installs a plug-in; no bottles." = "Cask：安装插件；没有 bottle。";
@@ -665,6 +670,7 @@
 "Last refresh failed" = "上次刷新失败";
 "Later" = "稍后";
 "Leave %@ out of Upgrade All, the counts and auto-update. Upgrade still works by hand; a newer version clears this." = "将 %@ 排除在“全部升级”、计数和自动更新之外。仍可手动升级；出现更新的版本后会自动解除。";
+"Left out because you're connected remotely: %@. Upgrade each one on its own, or at this Mac." = "因为你正在远程连接，已排除：%@。可逐个单独升级，或在这台 Mac 上升级。";
 "Left out, changed or done since: %@" = "已略过（之后有变化或已完成）：%@";
 "Left to the app: %@ isn't in Upgrade All or auto-update." = "交由 App：%@ 不在“全部升级”或自动更新中。";
 "Leftover links point at files that are gone. Usually harmless; brew cleanup removes most of them." = "残留的链接指向已不存在的文件。通常无害；brew cleanup 会移除其中大部分。";
@@ -1265,6 +1271,7 @@
 "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)" = "此恢复点的 tap、formula 和 cask，以 Brewfile 形式导出（不含版本：Brewfile 中没有版本）";
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "此步骤需要管理员权限，而 Tankard 无法请求。请在“终端”中运行：";
 "This tap isn't trusted yet" = "此 Tap 尚未被信任";
+"This will drop your remote connection: %@ stops its service during the upgrade. Upgrade it when you're at this Mac." = "这会断开你的远程连接：%@ 在升级期间会停止其服务。请在这台 Mac 前再升级。";
 "Time of the automatic update" = "自动更新的时间";
 "To install %@ (about %lld of %lld that need your password)." = "用于安装 %@（约 %lld/%lld 个需要你的密码）。";
 "To install %@." = "用于安装 %@。";
@@ -1356,6 +1363,7 @@
 "Upgrade the Remaining Package" = "升级剩余的软件包";
 "Upgrade the casks skipped for your password now. Tankard asks for your password." = "立即升级因需要密码而跳过的 cask。Tankard 会询问你的密码。";
 "Upgrade vulnerable packages. " = "升级存在漏洞的软件包。 ";
+"Upgrade when at this Mac" = "在这台 Mac 前再升级";
 "Upgrade with Homebrew" = "使用 Homebrew 升级";
 "Upgraded (%lld)" = "已升级 (%lld)";
 "Upgrades" = "升级";
@@ -1384,6 +1392,7 @@
 "Waiting for brew update to finish…" = "正在等待 brew update 完成…";
 "Waiting for brew…" = "正在等待 brew…";
 "Waiting for data…" = "正在等待数据…";
+"Waiting for this Mac: %@ will be offered when you're no longer connected remotely." = "等待这台 Mac：远程连接结束后，将提供 %@。";
 "Waiting for your password in the Tankard dialog. Don't see it? Cancel it and run this in Terminal:" = "正在 Tankard 对话框中等待你的密码。看不到它？请取消它，然后在“终端”中运行：";
 "Welcome to Tankard" = "欢迎使用 Tankard";
 "What %@ needs, and what those need in turn" = "%@ 需要的内容，以及这些内容又需要的内容";
@@ -1394,6 +1403,7 @@
 "When upgrading" = "升级时";
 "Where Homebrew gets formulae and casks. Click a tap to see what you installed from it." = "Homebrew 获取 formula 和 cask 的来源。点按某个 tap 可查看你从中安装了什么。";
 "Where Tankard can fix something itself, there's a button. Terminal commands are under Details." = "Tankard 能自行修复的地方会有一个按钮。终端命令位于“详细信息”中。";
+"While you're connected to this Mac from elsewhere (SSH or Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here." = "当你从别处连接到这台 Mac（SSH 或屏幕共享）时，这些 cask 不会包含在“全部升级”中，会断开连接的升级会等到你在这台 Mac 前再进行。Tailscale、VPN 和远程桌面应用已默认包含；其他应用可在此添加。";
 "Who updates %@" = "由谁更新 %@";
 "Will try again" = "将重试";
 "With every Tankard window closed, the Dock icon and the app menu go away and Tankard stays in the menu bar; opening a window brings them back. Needs \"Show Tankard in the menu bar\". On by default." = "关闭所有 Tankard 窗口后，程序坞图标和应用菜单会消失，Tankard 保留在菜单栏中；打开窗口即可恢复。需要开启“在菜单栏中显示 Tankard”。默认开启。";

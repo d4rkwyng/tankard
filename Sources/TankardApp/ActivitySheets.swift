@@ -123,6 +123,40 @@ struct UpgradePlanView: View {
                 .font(.system(size: 12))
                 .padding(.top, 12)
             }
+            // 0.9.10: connected remotely: what changes for apps the connection runs on.
+            if !plan.remoteSafe.isEmpty {
+                Label {
+                    Text(verbatim: ListFormatter.localizedString(byJoining: plan.remoteSafe.map(\.name)) + ": " + RemoteUpgrade.classANote)
+                        .fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "network").foregroundStyle(.orange)
+                }
+                .font(.system(size: 12))
+                .padding(.top, 12)
+                .accessibilityIdentifier("plan.remote.classA")
+            }
+            if !plan.remoteDeferred.isEmpty {
+                Label {
+                    Text(RemoteUpgrade.classBNote(plan.remoteDeferred.map(\.name)))
+                        .fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)
+                }
+                .font(.system(size: 12))
+                .padding(.top, 12)
+                .accessibilityIdentifier("plan.remote.classB")
+            }
+            if !plan.remoteLeftOut.isEmpty {
+                Label {
+                    Text(RemoteUpgrade.leftOutNote(plan.remoteLeftOut.map(\.name)))
+                        .fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "network.slash").foregroundStyle(.secondary)
+                }
+                .font(.system(size: 12))
+                .padding(.top, 12)
+                .accessibilityIdentifier("plan.remote.leftOut")
+            }
             // 0.8.3: say before starting that brew's sudo will ask.
             let password = plan.needingPassword
             if !password.isEmpty {
@@ -153,6 +187,11 @@ struct UpgradePlanView: View {
                 Spacer()
                 Button("Cancel") { store.cancelUpgradePlan() }
                     .keyboardShortcut(.cancelAction)
+                // 0.9.10: class B casks can't be upgraded over the connection.
+                if !plan.remoteDeferred.isEmpty {
+                    Button(RemoteUpgrade.deferButton) { store.deferUpgradesUntilLocal(plan.remoteDeferred) }
+                        .accessibilityIdentifier("plan.remote.defer")
+                }
                 Button {
                     store.confirmUpgradePlan()
                 } label: {

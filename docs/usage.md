@@ -203,6 +203,13 @@ Upgrade All leaves out, on purpose:
 - **pinned packages** and **skipped versions**
   ([details](#pin-a-package-or-skip-a-version));
 - packages that would compile, if you ticked **Skip packages that would compile**.
+- **apps your remote connection runs on** (Tailscale, VPN and remote-desktop apps), while
+  someone is connected to this Mac over SSH or Screen Sharing. Upgrade one on its own and
+  Tankard asks for your password first, while you are still connected; the app then
+  restarts briefly, so your session may drop for a moment and reconnect. If its upgrade
+  stops the service (most VPNs), it is offered only as **Upgrade when at this Mac**. Add
+  more apps under **Settings ▸ Upgrades ▸ Apps your remote connection runs on**. If such
+  an app is left closed afterward, Tankard opens it again and says so.
 
 Automatic updates also skip running apps, casks that need your password and anything that
 would compile; the Auto-update log says why for each ([details](#automatic-updates)). If

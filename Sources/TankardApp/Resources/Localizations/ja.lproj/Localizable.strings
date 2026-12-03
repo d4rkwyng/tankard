@@ -50,6 +50,7 @@
 "%@ is being changed now and can't be interrupted safely. The password group is one Homebrew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Tankard then checks each app." = "%@ は現在変更中のため、安全に中断できません。パスワードグループは 1 つの Homebrew コマンドなので、グループのほかのアプリへ進むことがあります。表示されるパスワードダイアログは Tankard が閉じます。そのあと Tankard が各アプリを確認します。";
 "%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts." = "%@ はソースからビルド中です。今停止するとビルドが中断され、Homebrew が未完了のビルドを削除し、その後は何も開始されません。";
 "%@ is installed" = "%@ はインストール済みです";
+"%@ is not running and Tankard could not open it again. Open it from the Applications folder when you are at this Mac." = "%@が起動しておらず、Tankardも再度開けませんでした。このMacの前に来たら、アプリケーションフォルダから開いてください。";
 "%@ is now %@: it was already being changed, so Tankard let it finish." = "%@ は %@ になりました：すでに変更中だったため、Tankard は完了させました。";
 "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you." = "%@ が開いています。先に終了してから「再確認」をクリックしてください。Tankard がアプリを終了することはありません。";
 "%@ is partly installed: Homebrew lists %@, but the macOS installer's record is missing. Run it again to finish it." = "%@ は一部だけインストールされています：Homebrew では %@ ですが、macOS インストーラの記録がありません。完了するにはもう一度実行してください。";
@@ -73,6 +74,7 @@
 "%@ stopped" = "%@ は停止しました";
 "%@ uninstalled" = "%@をアンインストールしました";
 "%@ upgraded" = "%@をアップグレードしました";
+"%@ was not running after the upgrade, so Tankard opened it again." = "アップグレード後に%@が起動していなかったため、Tankardが再度開きました。";
 "%@ was updated to %@, but Homebrew reported an error. Tankard kept a copy of the old version at %@." = "%1$@ は %2$@ に更新されましたが、Homebrew がエラーを報告しました。Tankard は古いバージョンのコピーを %3$@ に残しました。";
 "%@ wasn't replaced." = "%@ は置き換えられませんでした。";
 "%@ wasn't replaced; it is as it was." = "%@ は置き換えられませんでした。アプリは元のままです。";
@@ -251,9 +253,11 @@
 "Apps that update themselves keep doing so. Your choice of who updates each one is saved with the adoption." = "自己更新するアプリは引き続き自分で更新します。各アプリを誰が更新するかの選択は、引き継ぎと一緒に保存されます。";
 "Apps you installed yourself that Homebrew can manage: %lld" = "自分でインストールしたアプリのうちHomebrewで管理できるもの: %lld";
 "Apps you installed yourself that a Homebrew cask also installs. Adopting lets brew update them, without reinstalling." = "自分でインストールしたアプリのうち、Homebrew の cask でもインストールされるもの。引き継ぐと、再インストールせずに brew で更新できます。";
+"Apps your remote connection runs on" = "リモート接続が使っているアプリ";
 "Ask for my password once for apps that need it" = "パスワードが必要なアプリには1回だけ尋ねる";
 "Asking brew info…" = "brew info を問い合わせ中…";
 "Asks first, then turns apps on" = "確認してから App をオンにします";
+"Asks for your password first, while you're still connected. The app restarts briefly afterward; your remote session may drop for a moment and reconnect." = "接続が続いているうちに、最初にパスワードを尋ねます。その後アプリが短時間再起動し、リモートセッションが一瞬切れて再接続されることがあります。";
 "Auto-update" = "自動アップデート";
 "Auto-update didn't run" = "自動アップデートは実行されませんでした";
 "Auto-update failed" = "自動アップデートに失敗しました";
@@ -299,6 +303,7 @@
 "Cancel" = "キャンセル";
 "Cancelled" = "キャンセル済み";
 "Cask" = "Cask";
+"Cask names, separated by commas" = "Cask名（カンマ区切り）";
 "Cask, updates itself" = "Cask(自己更新)";
 "Cask: installs a command-line tool; no bottles." = "Cask: コマンドラインツールをインストールします。bottleはありません。";
 "Cask: installs a plug-in; no bottles." = "Cask: プラグインをインストールします。bottleはありません。";
@@ -665,6 +670,7 @@
 "Last refresh failed" = "前回の更新に失敗しました";
 "Later" = "後で";
 "Leave %@ out of Upgrade All, the counts and auto-update. Upgrade still works by hand; a newer version clears this." = "%@を「すべてアップグレード」、カウント、自動アップデートから除外します。手動でのアップグレードは引き続き使えます。新しいバージョンが出ると解除されます。";
+"Left out because you're connected remotely: %@. Upgrade each one on its own, or at this Mac." = "リモート接続中のため除外しました：%@。1つずつ個別に、またはこのMacでアップグレードしてください。";
 "Left out, changed or done since: %@" = "除外(変更済みまたは完了済み): %@";
 "Left to the app: %@ isn't in Upgrade All or auto-update." = "アプリに任せる: %@ は「すべてアップグレード」と自動アップデートの対象外です。";
 "Leftover links point at files that are gone. Usually harmless; brew cleanup removes most of them." = "残ったリンクは、存在しないファイルを指しています。通常は問題ありません。brew cleanup でほとんど削除されます。";
@@ -1265,6 +1271,7 @@
 "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)" = "この復元ポイントのtap、formula、caskをBrewfileとして（バージョンなし: Brewfileにはバージョンがありません）";
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "この手順には管理者権限が必要ですが、Tankardは要求できません。ターミナルでこれを実行してください:";
 "This tap isn't trusted yet" = "この Tap はまだ信頼されていません";
+"This will drop your remote connection: %@ stops its service during the upgrade. Upgrade it when you're at this Mac." = "リモート接続が切断されます。%@はアップグレード中にサービスを停止します。このMacの前にいるときにアップグレードしてください。";
 "Time of the automatic update" = "自動アップデートの時刻";
 "To install %@ (about %lld of %lld that need your password)." = "%@をインストールするため（パスワードが必要な約%lld/%lld）。";
 "To install %@." = "%@をインストールするため。";
@@ -1356,6 +1363,7 @@
 "Upgrade the Remaining Package" = "残りのパッケージをアップグレード";
 "Upgrade the casks skipped for your password now. Tankard asks for your password." = "パスワードのためにスキップされた cask を今すぐアップグレードします。Tankard がパスワードを尋ねます。";
 "Upgrade vulnerable packages. " = "脆弱性のあるパッケージをアップグレードします。 ";
+"Upgrade when at this Mac" = "このMacの前に来たらアップグレード";
 "Upgrade with Homebrew" = "Homebrewでアップグレード";
 "Upgraded (%lld)" = "アップグレード済み (%lld)";
 "Upgrades" = "アップグレード";
@@ -1384,6 +1392,7 @@
 "Waiting for brew update to finish…" = "brew update の完了を待機中…";
 "Waiting for brew…" = "brewを待機中…";
 "Waiting for data…" = "データを待っています…";
+"Waiting for this Mac: %@ will be offered when you're no longer connected remotely." = "このMacを待機中：リモート接続が終わったら%@を提案します。";
 "Waiting for your password in the Tankard dialog. Don't see it? Cancel it and run this in Terminal:" = "Tankardのダイアログでパスワードを待っています。表示されない場合は、キャンセルしてターミナルで次を実行してください:";
 "Welcome to Tankard" = "Tankardへようこそ";
 "What %@ needs, and what those need in turn" = "%@ が必要とするもの、さらにそれらが必要とするもの";
@@ -1394,6 +1403,7 @@
 "When upgrading" = "アップグレード時";
 "Where Homebrew gets formulae and casks. Click a tap to see what you installed from it." = "Homebrewがformulaとcaskを取得する場所です。tapをクリックすると、そこからインストールしたものが表示されます。";
 "Where Tankard can fix something itself, there's a button. Terminal commands are under Details." = "Tankardで直せるものにはボタンがあります。ターミナルコマンドは「詳細」にあります。";
+"While you're connected to this Mac from elsewhere (SSH or Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here." = "別の場所からこのMacに接続している間（SSHまたは画面共有）、これらのcaskは「すべてアップグレード」から除外され、接続が切れるアップグレードは、このMacの前に来るまで待機します。Tailscale、VPN、リモートデスクトップのアプリはすでに対象です。ほかのアプリはここに追加してください。";
 "Who updates %@" = "%@ のアップデート担当";
 "Will try again" = "再試行します";
 "With every Tankard window closed, the Dock icon and the app menu go away and Tankard stays in the menu bar; opening a window brings them back. Needs \"Show Tankard in the menu bar\". On by default." = "Tankardのウインドウをすべて閉じると、Dockアイコンとアプリメニューが消え、Tankardはメニューバーに残ります。ウインドウを開くと元に戻ります。「メニューバーにTankardを表示」が必要です。デフォルトでオン。";

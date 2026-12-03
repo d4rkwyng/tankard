@@ -191,6 +191,14 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     /// 0.9.4 (QA hold, R3): the packages in this plan that were selected
     /// while the filter or the search hid their rows.
     public var hiddenIDs: Set<Package.ID> = []
+    /// 0.9.10: while the Mac is connected remotely. `remoteSafe`: class A
+    /// casks in this plan, run with brew's `--no-quit`. `remoteDeferred`:
+    /// class B casks asked for by name, which can't run now (offered
+    /// "Upgrade when at this Mac"). `remoteLeftOut`: casks Upgrade All left
+    /// out. Empty when no remote session was seen.
+    public var remoteSafe: [Package] = []
+    public var remoteDeferred: [Package] = []
+    public var remoteLeftOut: [Package] = []
 
     public init(packages: [Package], classifier: CompileClassifier) {
         // 0.8.5: in the order the run takes (password casks last).
@@ -205,6 +213,7 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     /// Whether the plan page is shown before starting (else it starts at once).
     public var needsConfirmation: Bool {
         hasCompiling || !needingPassword.isEmpty || !runningAppsToRun.isEmpty || selfUpgradeNote != nil
+            || !remoteSafe.isEmpty || !remoteDeferred.isEmpty || !remoteLeftOut.isEmpty
     }
 
     /// The open apps among what Start runs (a skipped package's app isn't
