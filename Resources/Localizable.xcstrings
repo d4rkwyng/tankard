@@ -36853,6 +36853,58 @@
         }
       }
     },
+    "Intelbrew isn't offered: this CPU lacks %@, which its bottles need (Westmere or newer).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intelbrew wird nicht angeboten: Dieser Prozessor unterstützt %@ nicht, was die Bottles benötigen (Westmere oder neuer)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intelbrew n’est pas proposé : ce processeur n’a pas %@, requis par ses bouteilles (Westmere ou plus récent)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intelbrew no se ofrece: esta CPU no tiene %@, que sus bottles necesitan (Westmere o más reciente)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intelbrew は利用できません: この CPU には、ボトルに必要な %@ がありません (Westmere 以降が必要です)。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不提供 Intelbrew：此 CPU 缺少 %@，其 bottle 需要它（需要 Westmere 或更新的 CPU）。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Intelbrew não é oferecido: esta CPU não tem %@, que os bottles dele exigem (Westmere ou mais recente)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intelbrew non è disponibile: questa CPU non ha %@, richiesto dai suoi bottle (Westmere o più recente)."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intelbrew를 제공하지 않습니다: 이 CPU에는 보틀에 필요한 %@이(가) 없습니다 (Westmere 이상 필요)."
+          }
+        }
+      }
+    },
     "Intelbrew mode: names from the taps on this Mac, details from brew info. formulae.brew.sh isn't used: it describes upstream Homebrew.": {
       "localizations": {
         "de": {

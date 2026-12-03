@@ -632,6 +632,7 @@
 "Intelbrew bottle ✓" = "Intelbrew bottle ✓";
 "Intelbrew bottles from d4rkwyng/intelbrew" = "d4rkwyng/intelbrew의 Intelbrew bottle";
 "Intelbrew is up to date (%@)" = "Intelbrew가 최신 상태입니다(%@)";
+"Intelbrew isn't offered: this CPU lacks %@, which its bottles need (Westmere or newer)." = "Intelbrew를 제공하지 않습니다: 이 CPU에는 보틀에 필요한 %@이(가) 없습니다 (Westmere 이상 필요).";
 "Intelbrew mode: names from the taps on this Mac, details from brew info. formulae.brew.sh isn't used: it describes upstream Homebrew." = "Intelbrew 모드: 이름은 이 Mac의 tap에서, 상세 정보는 brew info에서 가져옵니다. formulae.brew.sh는 upstream Homebrew를 설명하므로 사용하지 않습니다.";
 "Intelbrew settings found but homebrew/core's origin is %@: run `brew update` to switch it." = "Intelbrew 설정이 있지만 homebrew/core의 origin이 %@입니다: `brew update`를 실행해 전환하세요.";
 "Intelbrew settings found but there is no local homebrew/core tap (API mode): run `brew tap homebrew/core` and `brew update`." = "Intelbrew 설정이 있지만 로컬 homebrew/core tap이 없습니다(API 모드): `brew tap homebrew/core`와 `brew update`를 실행하세요.";
