@@ -144,6 +144,8 @@ public enum RemoteUpgrade {
         String(localized: "Left out because you're connected remotely: \(ListFormatter.localizedString(byJoining: names)). Upgrade each one on its own, or at this Mac.")
     }
 
+    public static var waitsTitle: String { String(localized: "Not while you're connected remotely") }
+
     public static var deferButton: String { String(localized: "Upgrade when at this Mac") }
 
     public static func deferredNotice(_ names: [String]) -> String {

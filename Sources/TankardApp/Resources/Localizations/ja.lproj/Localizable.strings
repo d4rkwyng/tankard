@@ -789,6 +789,7 @@
 "Not stated" = "記載なし";
 "Not tapped: Homebrew reads this tap from its API, so there is nothing to remove." = "タップされていません: Homebrewはこのtapをその APIから読み込むため、削除するものはありません。";
 "Not trusted" = "信頼されていません";
+"Not while you're connected remotely" = "リモート接続中は実行できません";
 "Notes from %lld %@ packages" = "%lld個の%@パッケージのメモ";
 "Notes from brew" = "brewからのメモ";
 "Nothing changed since then" = "それ以降の変更はありません";

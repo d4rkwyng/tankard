@@ -43,12 +43,15 @@ struct UpgradePlanView: View {
             HStack(spacing: 12) {
                 BrandMark(size: 64, intelbrew: store.intelbrewMode)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(String(localized: "Upgrade \(plan.rows.count) packages?", bundle: L10n.bundle))
+                    Text(plan.waitsForThisMac ? RemoteUpgrade.waitsTitle
+                         : String(localized: "Upgrade \(plan.rows.count) packages?", bundle: L10n.bundle))
                         .font(.system(size: 14, weight: .bold))
                     // 0.8.3: a notification's Upgrade All… shows the plan
                     // even when nothing compiles.
                     Group {
-                        if compiling.isEmpty {
+                        if plan.waitsForThisMac {
+                            EmptyView()
+                        } else if compiling.isEmpty {
                             Text("Nothing will compile from source.")
                         } else {
                             // 0.8.6 (UI M4): one whole sentence per count, no English verb in a placeholder.
@@ -177,7 +180,9 @@ struct UpgradePlanView: View {
             HStack {
                 // 0.9.7 (gate nit): not under the one-dialog group note.
                 Group {
-                    if store.planPasswordGroup(plan).isEmpty {
+                    if plan.waitsForThisMac {
+                        EmptyView()
+                    } else if store.planPasswordGroup(plan).isEmpty {
                         Text("Each runs as its own brew upgrade, one at a time.")
                     } else {
                         Text("The apps in the password group run as one brew upgrade; the rest run one at a time.")
@@ -192,16 +197,19 @@ struct UpgradePlanView: View {
                     Button(RemoteUpgrade.deferButton) { store.deferUpgradesUntilLocal(plan.remoteDeferred) }
                         .accessibilityIdentifier("plan.remote.defer")
                 }
-                Button {
-                    store.confirmUpgradePlan()
-                } label: {
-                    Text(plan.startTitle)
+                // 0.9.10: with only class B casks there is nothing to start.
+                if !plan.waitsForThisMac {
+                    Button {
+                        store.confirmUpgradePlan()
+                    } label: {
+                        Text(plan.startTitle)
+                    }
+                    .buttonStyle(.primaryAction)
+                    .keyboardShortcut(.defaultAction)
+                    // 0.9.4 (bug hunt): an automatic update has the queue.
+                    // 0.9.4 (bug hunt R3): and until a read after its upgrades.
+                    .disabled(plan.toRun.isEmpty || store.autoUpdate.isRunning || store.statusStale)
                 }
-                .buttonStyle(.primaryAction)
-                .keyboardShortcut(.defaultAction)
-                // 0.9.4 (bug hunt): an automatic update has the queue.
-                // 0.9.4 (bug hunt R3): and until a read after its upgrades.
-                .disabled(plan.toRun.isEmpty || store.autoUpdate.isRunning || store.statusStale)
             }
             .panelButtonRow("plan.buttons")
             .padding(.top, 14)

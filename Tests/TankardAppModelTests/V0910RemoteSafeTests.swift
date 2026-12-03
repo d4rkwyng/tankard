@@ -161,6 +161,7 @@ struct V0910RemoteSafeTests {
         store.requestUpgrade([ts])
         let plan = try #require(store.upgradePlan)
         #expect(plan.rows.map(\.package.name) == ["tailscale-app"] && plan.remoteSafe.map(\.name) == ["tailscale-app"])
+        #expect(!plan.waitsForThisMac)
         // brew is told not to quit it, so the plan doesn't claim the app will be closed.
         #expect(plan.runningApps.isEmpty)
         store.confirmUpgradePlan()
@@ -202,6 +203,8 @@ struct V0910RemoteSafeTests {
         store.requestUpgrade([chrome])
         let plan = try #require(store.upgradePlan)
         #expect(plan.rows.isEmpty && plan.remoteDeferred.map(\.name) == ["google-chrome"] && plan.toRun.isEmpty)
+        #expect(plan.waitsForThisMac, "only Upgrade when at this Mac is on offer")
+        #expect(RemoteUpgrade.waitsTitle == "Not while you're connected remotely")
         store.deferUpgradesUntilLocal(plan.remoteDeferred)
         #expect(store.upgradePlan == nil && store.deferredUpgrades == [chrome.id: "google-chrome"])
         // Still remote: nothing is offered.

@@ -789,6 +789,7 @@
 "Not stated" = "未说明";
 "Not tapped: Homebrew reads this tap from its API, so there is nothing to remove." = "未添加 tap：Homebrew 通过其 API 读取此 tap，因此无需移除。";
 "Not trusted" = "不受信任";
+"Not while you're connected remotely" = "远程连接期间不可用";
 "Notes from %lld %@ packages" = "来自 %lld 个 %@ 软件包的说明";
 "Notes from brew" = "来自 brew 的说明";
 "Nothing changed since then" = "此后没有变化";

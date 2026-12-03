@@ -789,6 +789,7 @@
 "Not stated" = "Nicht angegeben";
 "Not tapped: Homebrew reads this tap from its API, so there is nothing to remove." = "Kein Tap: Homebrew liest diesen Tap aus seiner API, es gibt also nichts zu entfernen.";
 "Not trusted" = "Nicht vertrauenswürdig";
+"Not while you're connected remotely" = "Nicht, solange du remote verbunden bist";
 "Notes from %lld %@ packages" = "Hinweise von %lld %@-Paketen";
 "Notes from brew" = "Hinweise von brew";
 "Nothing changed since then" = "Seitdem nichts geändert";

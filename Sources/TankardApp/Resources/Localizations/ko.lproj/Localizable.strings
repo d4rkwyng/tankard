@@ -789,6 +789,7 @@
 "Not stated" = "명시되지 않음";
 "Not tapped: Homebrew reads this tap from its API, so there is nothing to remove." = "탭되지 않음: Homebrew가 이 tap을 API에서 읽으므로 제거할 것이 없습니다.";
 "Not trusted" = "신뢰하지 않음";
+"Not while you're connected remotely" = "원격으로 연결된 동안에는 안 됩니다";
 "Notes from %lld %@ packages" = "%lld개 %@ 패키지의 참고 사항";
 "Notes from brew" = "brew의 참고 사항";
 "Nothing changed since then" = "그 이후 변경된 것 없음";
