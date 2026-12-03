@@ -42,6 +42,16 @@ struct CaskArtifactTests {
         #expect(names == ["Tailscale", nil, nil, nil])
     }
 
+    // A status cache written by 0.9.9 has no displayName key; it must still decode.
+    @Test func aCachedPackageWithoutDisplayNameStillDecodes() throws {
+        let c = try decode(#"{"token":"tailscale-app","full_token":"tailscale-app","tap":"homebrew/cask","version":"2.0","installed":"1.0","outdated":true,"name":["Tailscale"],"artifacts":[{"app":["Tailscale.app"]}]}"#)
+        let pkg = StatusClassifier(platform: .armGoldenGate, intelbrewMode: false).classify(cask: c[0], outdated: true)
+        var dict = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(pkg)) as? [String: Any])
+        #expect(dict.removeValue(forKey: "displayName") != nil)
+        let old = try JSONDecoder().decode(Package.self, from: JSONSerialization.data(withJSONObject: dict))
+        #expect(old.displayName == nil && old.name == pkg.name)
+    }
+
     @Test func otherShapes() throws {
         let c = try decode([
             // No top-level target: the app name under /Applications; a renamed item's own target.
