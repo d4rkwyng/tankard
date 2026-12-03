@@ -6,7 +6,7 @@ each time. New here? Start with the [Quick start](#quick-start), seven short ste
 pictures. Stuck? The [FAQ and troubleshooting](#faq-and-troubleshooting) answers the
 questions people ask most. Everything after that is the full reference, one section per
 part of the app. For what Tankard is, see the [README](../README.md); for how it is built,
-see [architecture.md](architecture.md). This guide describes Tankard 0.8.9.
+see [architecture.md](architecture.md). This guide describes Tankard 0.9.9.
 
 ## Contents
 
@@ -52,6 +52,7 @@ Install Tankard with Homebrew, or download `Tankard.zip` from
 Applications. It needs macOS 14 Sonoma or later, on Intel or Apple silicon.
 
 ```sh
+brew trust --tap d4rkwyng/tap      # once: Homebrew 7 asks you to trust a third-party tap
 brew install --cask d4rkwyng/tap/tankard
 ```
 
@@ -742,7 +743,7 @@ top, with **Keep Old Versions** to turn it on. An upgrade whose old version is g
 "Old version removed by cleanup".
 
 Only formulae whose old version is still installed can be rolled back. Casks, keg-only and
-pinned formulae, HEAD builds and formulae other packages depend on can't. Tankard marks
+pinned formulae, HEAD builds, formulae other packages depend on and formulae with another old version installed can't. Tankard marks
 those and shows the commands to do it by hand. A restore never uninstalls what was added
 since.
 
@@ -1012,8 +1013,9 @@ opens Terminal with the commands, and waits for you to press Return.
   removed. It removes every package installed there.
 
 **Right-click menus** on the Installed list, Discover and the menu-bar list offer the same
-actions as the buttons, plus Copy Name, Copy Upgrade (or Install) Command, Open Homepage,
-Open Release Page and Show in Finder.
+actions as the buttons. Installed adds Copy Name, Copy Upgrade (or Install) Command, Open
+Homepage, Open Release Page and Show in Finder; Discover adds Copy Name, Copy Install
+Command and Open Homepage; a menu-bar row has Upgrade and Copy Name.
 
 ## Privacy and network
 
@@ -1076,8 +1078,8 @@ it straight to sudo (or you can run the command in Terminal). See below.
 | you click | Tankard runs |
 |---|---|
 | Refresh (⌘R) or Check Now | `brew update` |
-| Upgrade | `brew upgrade --formula\|--cask <tap>/<name>`, one per package; first, for two or more bottled formulae or two or more casks, one `brew fetch --formula\|--cask <tap>/<name>...` per kind |
-| Install | `brew install --formula\|--cask <tap>/<name>`; installing a Brewfile's missing packages fetches first, as Upgrade does |
+| Upgrade | `brew upgrade --formula\|--cask <tap>/<name>`, one per package; first, one `brew fetch --formula\|--cask <tap>/<name>...` per kind for the bottled formulae and casks about to download (even a single package; not pinned formulae or `version :latest` casks) |
+| Install | `brew install --formula\|--cask <tap>/<name>`; an install from Discover or a Brewfile's missing packages fetches first, as Upgrade does |
 | Uninstall | `HOMEBREW_NO_AUTOREMOVE=1 brew uninstall --formula\|--cask <tap>/<name>` (once per installed version of a formula), then each dependency you chose to remove |
 | Adopt | `brew install --cask --adopt <tap>/<name>`, one per app |
 | Replace with Homebrew's Version | `brew install --cask --force <tap>/<name>` |
@@ -1086,7 +1088,8 @@ it straight to sudo (or you can run the command in Terminal). See below.
 | Clean Up | `brew cleanup` |
 | Remove Unused Dependencies | `brew autoremove` |
 | Start / Stop / Restart a service | `brew services start\|stop\|restart -- <name>` |
-| Add / Remove a tap | `brew tap <user/repo>` / `brew untap <user/repo>` |
+| Add / Remove a tap | `brew tap <user/repo>` / `brew untap <user/repo>` (for a third-party tap, `brew untrust --tap <user/repo>` first) |
+| Trust / Stop Trusting a tap | `brew trust --tap <user/repo>` / `brew untrust --tap <user/repo>` |
 
 The background `brew update` updates Homebrew and its package lists. It doesn't install or
 upgrade any of your packages.

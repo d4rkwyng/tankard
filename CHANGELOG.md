@@ -58,7 +58,7 @@ are its section below (`Scripts/changelog-section.sh`).
 - **The Upgrade button shows only in Installed.** Discover and Services also had the status bar's Upgrade button, which in Discover read as an action on the package in the detail pane, where the button is Install. The button and the pinned-upgrades note beside it now show only in Installed. The rest of the status bar is unchanged, as are Homebrew > Upgrade All and the menu-bar icon.
 - **App Management is checked again after the welcome sheet.** If you allowed it and clicked Done without **Check**, Tankard could still show "Allow Tankard to update apps" before your first app install; **Relaunch Tankard** could also skip that sheet when the permission wasn't in effect. Tankard now repeats the check at later launches and at the first-use permission check when an installed Homebrew app is available. Retries and actions that bypass that permission check skip the probe. When the probe gives a clear answer, Tankard uses it to decide whether to show the permission sheet. The welcome sheet doesn't come back, and now says that some installs and upgrades may still ask for your administrator password.
 
-## [0.9.4]
+## [0.9.4] - 2026-11-29
 
 ### Added
 - **Upgrade only the packages you pick.** In Installed, ⌘-click (or ⇧-click) to select several packages; the status bar's Upgrade button then reads "Upgrade 3 Selected" and upgrades only those, through the same plan and confirmation as before. Rows without an upgrade and pinned ones don't count. With nothing upgradable selected the button upgrades everything, as before. Right-clicking the selection offers the same, and Homebrew ▸ Upgrade (⌘U) follows the selection. Esc clears the selection. The detail pane shows the last package you clicked.
