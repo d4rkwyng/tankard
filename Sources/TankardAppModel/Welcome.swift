@@ -10,11 +10,33 @@ public struct MacHardware: Sendable, Equatable {
     /// hw.optional.arm64 == 1: the CPU is Apple silicon (also seen under Rosetta).
     public var arm64Capable: Bool
 
-    public init(machine: String, translated: Bool, arm64Capable: Bool) {
+    /// `sysctl machdep.cpu.features` as a set of upper-case flags ("SSE4.2",
+    /// "AES", ...). nil = unknown (the sysctl could not be read): then the
+    /// Intelbrew installer, which makes the same check, has the last word.
+    public var cpuFeatures: Set<String>?
+
+    public init(machine: String, translated: Bool, arm64Capable: Bool, cpuFeatures: Set<String>? = nil) {
         self.machine = machine
         self.translated = translated
         self.arm64Capable = arm64Capable
+        self.cpuFeatures = cpuFeatures
     }
+
+    /// The CPU features Intelbrew's bottles need (they are built for
+    /// -march=westmere). The same list, in the same order, as the CPU gate
+    /// in intelbrew's install.sh. Core 2 / Penryn / Nehalem lack AES and
+    /// PCLMULQDQ; some Core i3 models lack AES-NI.
+    public static let intelbrewRequiredFeatures = ["SSE4.2", "POPCNT", "AES", "PCLMULQDQ"]
+
+    /// The required features this CPU lacks. Empty when they are all there
+    /// or when the features are unknown.
+    public var missingIntelbrewFeatures: [String] {
+        guard let cpuFeatures else { return [] }
+        return Self.intelbrewRequiredFeatures.filter { !cpuFeatures.contains($0) }
+    }
+
+    /// Intel, and not known to lack a feature Intelbrew's bottles need.
+    public var canRunIntelbrew: Bool { isIntel && missingIntelbrewFeatures.isEmpty }
 
     /// A real Intel Mac: x86_64, not translated, and no arm64 CPU.
     public var isIntel: Bool { machine == "x86_64" && !translated && !arm64Capable }
@@ -29,7 +51,21 @@ public struct MacHardware: Sendable, Equatable {
             String(decoding: raw.prefix { $0 != 0 }, as: UTF8.self)
         }
         return MacHardware(machine: machine, translated: sysctlInt("sysctl.proc_translated") == 1,
-                           arm64Capable: sysctlInt("hw.optional.arm64") == 1)
+                           arm64Capable: sysctlInt("hw.optional.arm64") == 1,
+                           cpuFeatures: sysctlString("machdep.cpu.features").map(parseFeatures))
+    }
+
+    /// "FPU VME SSE4.2 ..." as a set of upper-case flags.
+    public static func parseFeatures(_ text: String) -> Set<String> {
+        Set(text.split(whereSeparator: { $0 == " " || $0 == "\n" || $0 == "\t" }).map { $0.uppercased() })
+    }
+
+    static func sysctlString(_ name: String) -> String? {
+        var size = 0
+        guard sysctlbyname(name, nil, &size, nil, 0) == 0, size > 0 else { return nil }
+        var buffer = [CChar](repeating: 0, count: size)
+        guard sysctlbyname(name, &buffer, &size, nil, 0) == 0 else { return nil }
+        return String(cString: buffer)
     }
 
     static func sysctlInt(_ name: String) -> Int32? {
@@ -76,9 +112,19 @@ public enum HomebrewInstaller: String, Sendable, CaseIterable, Identifiable {
         }
     }
 
-    /// Intel Macs: Intelbrew first, standard Homebrew second. Apple silicon: Homebrew only.
+    /// Intel Macs: Intelbrew first, standard Homebrew second. Apple silicon,
+    /// and Intel CPUs Intelbrew's installer would refuse: Homebrew only.
     public static func options(for hw: MacHardware) -> [HomebrewInstaller] {
-        hw.isIntel ? [.intelbrew, .homebrew] : [.homebrew]
+        hw.canRunIntelbrew ? [.intelbrew, .homebrew] : [.homebrew]
+    }
+
+    /// One line for the welcome screen when this is an Intel Mac that gets
+    /// no Intelbrew option; nil otherwise.
+    public static func intelbrewUnavailableReason(for hw: MacHardware) -> String? {
+        let missing = hw.isIntel ? hw.missingIntelbrewFeatures : []
+        guard !missing.isEmpty else { return nil }
+        let list = missing.joined(separator: ", ")
+        return String(localized: "Intelbrew isn't offered: this CPU lacks \(list), which its bottles need (Westmere or newer).")
     }
 
     /// The `.command` file opened in Terminal: the one-liner, then a note.

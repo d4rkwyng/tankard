@@ -11,6 +11,27 @@ extension ScriptRunner {
             try await c.waitUntil("the brew check", timeout: 60) { c.store.homebrewState != .checking && !c.store.isRefreshing }
             c.check("welcome screen shown", c.store.homebrewState.needsWelcome, "\(c.store.homebrewState)")
         },
+        "expect-installers": ScriptStepDef("expect-installers <intelbrew|homebrew>...  (the welcome screen's install options, in order: the first is the prominent one)") { c in
+            let want = c.args
+            let got = HomebrewInstaller.options(for: c.store.deps.hardware).map(\.rawValue)
+            c.check("welcome offers \(want.joined(separator: ", "))", got == want, "offers \(got.joined(separator: ", "))")
+            if let reason = HomebrewInstaller.intelbrewUnavailableReason(for: c.store.deps.hardware) {
+                c.check("unavailable-Intelbrew note shown", true, reason)
+            }
+        },
+        "write-installer": ScriptStepDef("write-installer <intelbrew|homebrew> <dir>  (what Open in Terminal writes, into <dir>; its path goes to <dir>/installer-path.txt; the caller opens it)") { c in
+            guard let which = HomebrewInstaller(rawValue: try c.arg(0, "installer")) else { throw ScriptFailure("no installer \(c.args[0])") }
+            let dir = URL(fileURLWithPath: try c.arg(1, "dir"), isDirectory: true)
+            let url = try which.writeScript(in: dir)
+            try Data((url.path + "\n").utf8).write(to: dir.appendingPathComponent("installer-path.txt"))
+            c.check("script is executable", FileManager.default.isExecutableFile(atPath: url.path), url.path)
+            c.check("script holds the installer's one-liner", ((try? String(contentsOf: url, encoding: .utf8)) ?? "").contains(which.command))
+        },
+        "wait-for-file": ScriptStepDef("wait-for-file <path> [seconds]  (waits until the file exists, default 3600 s; for an installer run outside the app)") { c in
+            let path = try c.arg(0, "path")
+            let seconds = c.arg(1).flatMap(Double.init) ?? 3600
+            try await c.waitUntil("\(path) to appear", timeout: seconds) { FileManager.default.fileExists(atPath: path) }
+        },
         "check-again": ScriptStepDef("check-again  (the welcome screen's Check Again)") { c in
             await c.store.checkAgain()
         },
