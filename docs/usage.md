@@ -495,8 +495,12 @@ login password and click **OK**:
 - A wrong password brings the dialog back ("Wrong password, try again."); after three
   wrong tries sudo gives up and the sheet shows the Terminal command.
 - Each brew command asks at most once: brew clears sudo's remembered password before its
-  first sudo, and later sudo steps of the same command don't ask again. Upgrading two such
-  casks asks twice.
+  first sudo, and later sudo steps of the same command don't ask again. Since 0.9.7, an
+  upgrade of two or more such casks runs them as one group (one `brew upgrade --cask a b c`),
+  so you get one dialog for the group. The group runs after the other upgrades, and once it
+  has started it can't be stopped partway: Stop Now lets it finish. With **Ask for my
+  password once for apps that need it** off (Settings ▸ Upgrades), each cask is its own step
+  and asks separately.
 - These casks show a small lock at the end of their row in Installed and Discover, in the
   upgrade plan and in the running upgrade ("Needs your password to upgrade"). Casks whose
   uninstall removes a background service, package receipts, a kernel extension or system
@@ -754,8 +758,8 @@ vulnerabilities on OSV.dev.
 
 **Scan:** choose **Homebrew ▸ Scan for Vulnerabilities**, or **Scan Now** in the Vulnerable
 filter or in **Settings ▸ Upgrades**. To scan after every refresh, turn on **Scan for
-vulnerabilities when refreshing**. It is off by default, because brew sends your formula
-names and versions to OSV.dev.
+vulnerabilities when refreshing**. It is off by default, because brew sends each formula's
+source repository URL and version tag to OSV.dev.
 
 - A vulnerable formula gets a ⚠ tag with its severity. The detail pane lists each advisory,
   linked to OSV.dev, with the version that fixes it, if there is one.
@@ -938,10 +942,11 @@ Open with **Tankard ▸ Settings…** (⌘,). Each setting has an ⓘ button wit
 |---|---|---|
 | Include self-updating apps | off | Counts and upgrades apps that update themselves. Off, Tankard leaves them to their own updater. |
 | Don't quit running apps during upgrades | off | brew upgrades a running app without quitting it. |
+| Ask for my password once for apps that need it | on | Upgrades two or more apps that need your administrator password together, with one dialog instead of one per app. Once started, that group can't be stopped partway. Off: each app asks separately. |
 | Keep the previous version after upgrades | off | Needed for rollback. Uses disk space. |
 | Upgrade packages automatically | off | Schedule, version rule and Snooze. See [Automatic updates](#automatic-updates). |
 | Automatically upgrade | All versions | Or Minor and patch only, or Patch only. |
-| Scan for vulnerabilities when refreshing | off | Sends formula names and versions to OSV.dev. |
+| Scan for vulnerabilities when refreshing | off | Sends each formula's source repository URL and version tag to OSV.dev. |
 | Show new vulnerabilities in the menu bar | off | A notice in the menu-bar icon. |
 
 **Technical details.** The settings' ⓘ notes are in plain words; this is what they do underneath:
@@ -1028,9 +1033,14 @@ Tankard has no telemetry and no account. Its own network requests:
   counts (about 13 MB, for every package), and keeps them for a day. Because these are the
   files for every package, the site never learns which packages you look at. Adopt Apps uses
   the same catalog.
-- **Download progress for a cask:** one request to the cask's own download server for the
-  file size.
+- **Download progress:** while an install, upgrade or similar step downloads, one file-size
+  request (HTTP HEAD, no data) to the download's own server for each cask and each formula
+  bottle that step may download. For a bottle that is usually ghcr.io, asked with Homebrew's
+  public anonymous token.
 - **Check for Tankard Updates…:** one request to GitHub, only when you choose it.
+- **Uninstall Homebrew…:** after you press Return in Terminal, Homebrew's official
+  uninstaller script is downloaded from raw.githubusercontent.com. That request comes from
+  the Terminal command, not from Tankard itself.
 - **Intelbrew mode:** Discover reads your local taps instead of formulae.brew.sh. When a
   compile warning is shown, Tankard downloads Intelbrew's build times from GitHub.
 
@@ -1038,7 +1048,8 @@ brew's own requests:
 
 - `brew update` (Refresh, Check Now and the background update) fetches from GitHub and
   formulae.brew.sh, as it does in Terminal.
-- `brew vulns` sends each formula's source repository and version to OSV.dev. It runs only
+- `brew vulns` sends each formula's source repository URL and version tag to OSV.dev (not
+  the formula's name; casks aren't scanned). It runs only
   when you scan, or on every refresh if you turn that on.
 - Installing, upgrading and adopting download from where brew always does.
 - **Analytics:** set `HOMEBREW_NO_ANALYTICS=1` in your shell profile or brew.env and the
@@ -1053,7 +1064,7 @@ brew's own requests:
   go through your proxy as they do in Terminal. brew itself ignores the upper-case
   `HTTP_PROXY` and `NO_PROXY`, so Tankard doesn't pass them either; use the lower-case
   names. A brew.env file can set the lower-case ones too.
-- **Tankard's own requests** (Discover's catalog and install counts, cask download sizes,
+- **Tankard's own requests** (Discover's catalog and install counts, download sizes,
   Check for Tankard Updates…) use the proxy in **System Settings ▸ Network ▸ Details… ▸
   Proxies**, like other Mac apps, not the shell variables above.
 
@@ -1090,6 +1101,19 @@ it straight to sudo (or you can run the command in Terminal). See below.
 | Start / Stop / Restart a service | `brew services start\|stop\|restart -- <name>` |
 | Add / Remove a tap | `brew tap <user/repo>` / `brew untap <user/repo>` (for a third-party tap, `brew untrust --tap <user/repo>` first) |
 | Trust / Stop Trusting a tap | `brew trust --tap <user/repo>` / `brew untrust --tap <user/repo>` |
+
+The table lists the commands that change something when you click. Tankard also runs
+commands that only read or preview, and one that marks a package:
+
+- `brew info`, `brew outdated` and the other status reads behind the lists.
+- `brew cleanup -n` and `brew autoremove --dry-run`, which show what Clean Up and Remove
+  Unused Dependencies would remove, without removing it.
+- `brew doctor`, `brew config` and `brew missing`, for Health.
+- `brew vulns --json`, for the vulnerability scan (see [Privacy and network](#privacy-and-network)).
+- `brew bundle check`, `brew bundle list` and, when you save a Brewfile, `brew bundle dump`
+  (a read of your packages, and it writes the file you chose).
+- `brew tab --installed-on-request --formula <names>`, when you keep a dependency that
+  Remove Unused Dependencies would have removed. It marks the formula as installed by you.
 
 The background `brew update` updates Homebrew and its package lists. It doesn't install or
 upgrade any of your packages.
