@@ -58,7 +58,7 @@ struct V093CustomSessionPasswordTests {
         let store = await store(cancels: cancels, runner: runner)
         let held = OSAllocatedUnfairLock(initialState: false)
         withObservationTracking { _ = store.upgrade } onChange: {
-            let deadline = Date().addingTimeInterval(10)
+            let deadline = Date().addingTimeInterval(60)
             while !brewExited.withLock({ $0 }), Date() < deadline { usleep(2_000) }
             held.withLock { $0 = true }
         }

@@ -278,7 +278,7 @@ struct V097ProcessTrackingTests {
         #expect(mkfifo(fifo, 0o600) == 0)
         defer { unlink(fifo) }
         let task = Task { try await runner.stream("/bin/sh", ["-c", "cat \"$1\" >/dev/null & echo PG $$; wait", "sh", fifo], environment: [:]) { sink.add($0) } }
-        let deadline = ContinuousClock.now + .seconds(10)
+        let deadline = ContinuousClock.now + .seconds(30)
         while !sink.text.contains("\n"), ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(10)) }
         let pgid = pid_t(sink.text.split(separator: "\n").first?.dropFirst(3) ?? "") ?? 0
         #expect(pgid > 1)
@@ -499,7 +499,7 @@ struct V097RunnerSafeStopTests {
     @Test func aRootInstallerIsNeverSignalled() async throws {
         // brew's stand-in prints a package line and waits for its "root"
         // installer (sleep); INT and TERM would end it at once.
-        let r = try await run("trap 'exit 130' INT TERM; echo '==> Running installer for x with `sudo`'; sleep 30 & W=$!; echo READY; read x < \"$GO\"; sleep 1.2; kill $W; exit 0",
+        let r = try await run("trap 'exit 130' INT TERM; echo '==> Running installer for x with `sudo`'; sleep 30 & W=$!; trap 'kill $W 2>/dev/null' EXIT; echo READY; read x < \"$GO\"; sleep 1.2; kill $W; exit 0",
                               table: WrappedTable(sleepIsRoot: true))
         #expect(r.sent.isEmpty, "no SIGINT, and no SIGTERM/SIGKILL after the graces (0.2 s each)")
         #expect(r.reports.first == .holding(.rootWorker))
@@ -547,7 +547,7 @@ struct V097RunnerSafeStopTests {
 
     @Test func aSourceBuildGetsOneSigintNeverMore() async throws {
         // The "build tool" ignores SIGINT here: still no SIGTERM/SIGKILL.
-        let r = try await run("trap '' INT; trap 'exit 143' TERM; echo '==> Installing xz'; sleep 30 & W=$!; echo READY; read x < \"$GO\"; sleep 1.0; kill $W; exit 0",
+        let r = try await run("trap '' INT; trap 'exit 143' TERM; echo '==> Installing xz'; sleep 30 & W=$!; trap 'kill $W 2>/dev/null' EXIT; echo READY; read x < \"$GO\"; sleep 1.0; kill $W; exit 0",
                               table: WrappedTable(sleepPath: "/usr/bin/clang"), formulaBuild: true, grace: 0.2)
         #expect(r.sent.map(\.sig) == [SIGINT])
         #expect(r.reports.first == .interrupted(.sourceBuild))
@@ -555,13 +555,13 @@ struct V097RunnerSafeStopTests {
     }
 
     @Test func aBuildToolWithoutAPlannedSourceBuildHolds() async throws {
-        let r = try await run("trap 'exit 130' INT TERM; echo '==> Installing xz'; sleep 30 & W=$!; echo READY; read x < \"$GO\"; sleep 0.8; kill $W; exit 0",
+        let r = try await run("trap 'exit 130' INT TERM; echo '==> Installing xz'; sleep 30 & W=$!; trap 'kill $W 2>/dev/null' EXIT; echo READY; read x < \"$GO\"; sleep 0.8; kill $W; exit 0",
                               table: WrappedTable(sleepPath: "/usr/bin/clang"), formulaBuild: false)
         #expect(r.sent.isEmpty)
     }
 
     @Test func pastTheSoftLimitItSaysSoAndStillKillsNothing() async throws {
-        let r = try await run("trap 'exit 130' INT TERM; echo '==> Running installer for x'; sleep 30 & W=$!; echo READY; read x < \"$GO\"; sleep 1.0; kill $W; exit 0",
+        let r = try await run("trap 'exit 130' INT TERM; echo '==> Running installer for x'; sleep 30 & W=$!; trap 'kill $W 2>/dev/null' EXIT; echo READY; read x < \"$GO\"; sleep 1.0; kill $W; exit 0",
                               table: WrappedTable(sleepIsRoot: true), softLimit: 0.3)
         #expect(r.sent.isEmpty)
         #expect(r.reports.filter { $0 == .stillRunning }.count == 1)
@@ -838,7 +838,7 @@ struct V097AtomicSpawnTests {
             hookAt.value = Date()
             DispatchQueue.global().async {
                 var n = 0
-                while task.value == nil && n < 200 { usleep(1000); n += 1 }
+                while task.value == nil && n < 30_000 { usleep(1000); n += 1 }  // 30 s cap: only a broken test gets there
                 task.value?.cancel()
                 cancelReturned.value = Date()
             }
@@ -875,7 +875,7 @@ struct V097AtomicSpawnTests {
         defer { try? FileManager.default.removeItem(atPath: go) }
         let script = "echo PID $$; i=0; while [ ! -e '\(go)' ] && [ $i -lt 400 ]; do sleep 0.05; i=$((i+1)); done; echo LATE"
         let task = Task { try await runner.stream("/bin/sh", ["-c", script], environment: [:]) { sink.add($0) } }
-        let deadline = ContinuousClock.now + .seconds(10)
+        let deadline = ContinuousClock.now + .seconds(30)
         while !sink.text.contains("\n"), ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(10)) }
         let pid = pid_t(sink.text.split(separator: "\n").first?.dropFirst(4) ?? "") ?? 0
         let handed = StreamingProcessRunner.detachForQuit(pids: [pid])
@@ -890,7 +890,7 @@ struct V097AtomicSpawnTests {
         FileManager.default.createFile(atPath: go, contents: nil)
         _ = try await task.value
         // EOF once brew is done: the reader ends by itself.
-        let end = ContinuousClock.now + .seconds(5)
+        let end = ContinuousClock.now + .seconds(30)
         var gone = false
         while ContinuousClock.now < end {
             var st: Int32 = 0

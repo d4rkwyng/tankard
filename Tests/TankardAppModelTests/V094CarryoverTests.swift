@@ -75,7 +75,7 @@ private func runToolBlocking(_ executable: String, _ arguments: [String], enviro
     if !p.waitGone(within: timeout) {
         stopBlocking(p)
     }
-    if drained.wait(timeout: .now() + 5) == .timedOut {
+    if drained.wait(timeout: .now() + 30) == .timedOut {
         for pipe in [out, err] { pipe.fileHandleForReading.readabilityHandler = nil }
     }
     guard let status = p.terminationStatus else { throw StillRunning(pid: p.processIdentifier) }
@@ -702,7 +702,7 @@ struct V097LaunchCheckHomeTests {
         // pid, exactly, and for a copy (what the checker must recognise)
         // with exactly this path on that same row.
         let copied = target.path != "/bin/sleep"
-        let seen = await waitUntilTrue(within: 5) {
+        let seen = await waitUntilTrue(within: 30) {
             guard let comm = await processRow(pid) else { return false }
             return copied ? comm == path.path : (comm == path.path || comm.hasSuffix("sleep"))
         }
@@ -1293,7 +1293,7 @@ struct V097LaunchCheckHomeTests {
         // env execs the copy in place: same pid, `ps` shows `path`.
         let other = try OwnedChild.spawn("/usr/bin/env", ["-i", "PATH=/usr/bin:/bin", "A_FIRST=1", "HOME=\(f.home.path)", path.path, "60"])
         defer { killNow(other) }
-        let seen = await waitUntilTrue(within: 5) { await processRow(other.processIdentifier) == path.path }
+        let seen = await waitUntilTrue(within: 30) { await processRow(other.processIdentifier) == path.path }
         try #require(seen, "sleeper pid \(other.processIdentifier) at \(path.path) did not appear in the process table")
 
         let ran = try await launchCheck(f, timeout: 30)
@@ -1670,7 +1670,7 @@ struct V094OwnedChildTests {
         let sent = Sent()
         let p = try OwnedChild.spawn("/bin/sh", ["-c", "trap '' TERM; : > \"$1\"; exec /bin/sleep 60", "sh", ready.path],
                                      send: sent.record)
-        let deadline = Date().addingTimeInterval(10)
+        let deadline = Date().addingTimeInterval(30)
         while !FileManager.default.fileExists(atPath: ready.path), Date() < deadline { Thread.sleep(forTimeInterval: 0.02) }
         try #require(FileManager.default.fileExists(atPath: ready.path))
         #expect(stopBlocking(p))

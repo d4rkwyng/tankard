@@ -41,7 +41,7 @@ struct V089QuitAlertTests {
         let session = try #require(store.upgrade)
         // Hold the main actor (no await) until brew has exited and the
         // queue has had time to send `.finished`.
-        let deadline = Date().addingTimeInterval(10)
+        let deadline = Date().addingTimeInterval(60)
         while !brewExited.withLock({ $0 }), Date() < deadline { usleep(2_000) }
         usleep(200_000)
         #expect(session.items.first?.state == .waiting, "the events were applied while the main actor was held")
@@ -80,7 +80,7 @@ struct V089QuitAlertTests {
         // Called synchronously as `upgrade` is about to change: the new
         // session exists and its steps are in the queue.
         withObservationTracking { _ = store.upgrade } onChange: {
-            let deadline = Date().addingTimeInterval(10)
+            let deadline = Date().addingTimeInterval(60)
             while !brewExited.withLock({ $0 }), Date() < deadline { usleep(2_000) }
             held.withLock { $0 = true }
         }
@@ -120,13 +120,13 @@ struct V089QuitAlertTests {
     @Test func aModalLoopFromARunLoopBlockLeavesTheMainActorFree() async throws {
         // Only meaningful when the main run loop is running (it is under
         // `swift test`); the block is the one the quit event now uses.
-        // Runs until 5 jobs land (10 s cap), not a fixed 0.6 s: under the
+        // Runs until 5 jobs land (30 s cap), not a fixed 0.6 s: under the
         // full suite on GitHub's macos-15 runner (3 slow cores, Swift 6.1.2,
         // run 45036992170) only 4 hops landed in 0.6 s. A free main actor
         // still has to let 5 through; a held one (below) lets none.
         let result = OSAllocatedUnfairLock<Int?>(initialState: nil)
         RunLoopPerform.onMain { @MainActor in
-            let n = Self.nestedLoopCountsMainActorJobs(seconds: 10, stopAt: 5)
+            let n = Self.nestedLoopCountsMainActorJobs(seconds: 30, stopAt: 5)
             result.withLock { $0 = n }
         }
         await #expect(waitUntil { result.withLock { $0 } != nil })

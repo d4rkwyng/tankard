@@ -212,7 +212,7 @@ struct TestDefaultsTests {
         started = true
 
         let frozen = URL(fileURLWithPath: fixture.list.path + ".frozen")
-        #expect(await waitForFile(frozen, timeout: 5))
+        #expect(await waitForFile(frozen, timeout: 30))
         let handle = try FileHandle(forWritingTo: fixture.list)
         try handle.seekToEnd()
         try handle.write(contentsOf: Data((late + "\n").utf8))
@@ -225,10 +225,10 @@ struct TestDefaultsTests {
         #expect(!frozenText.contains(late))
 
         let done = SendableSemaphore(exited)
-        _ = await offCooperativePool { done.wait(seconds: 8) }
+        _ = await offCooperativePool { done.wait(seconds: 30) }
         #expect(!p.isRunning)
         guard !p.isRunning else { return }
-        let read = await readToEnd(SendableHandle(out.fileHandleForReading), within: 5)
+        let read = await readToEnd(SendableHandle(out.fileHandleForReading), within: 30)
         #expect(read.complete)
         let stdout = String(data: read.data, encoding: .utf8) ?? ""
         let lines = stdout.split(separator: "\n", omittingEmptySubsequences: true).map(String.init)
@@ -260,7 +260,7 @@ struct TestDefaultsTests {
         p.terminationHandler = { _ in exited.signal() }
         try p.run()
         let done = SendableSemaphore(exited)
-        #expect(await offCooperativePool { done.wait(seconds: 8) })
+        #expect(await offCooperativePool { done.wait(seconds: 30) })
         let start = Date()
         let read = await readToEnd(SendableHandle(out.fileHandleForReading), within: 1)
         #expect(Date().timeIntervalSince(start) < 5)

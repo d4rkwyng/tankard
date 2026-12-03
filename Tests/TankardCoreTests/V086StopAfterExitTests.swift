@@ -14,7 +14,7 @@ struct V086StopAfterExitTests {
     /// before the fix the leftover was SIGKILLed after both graces, through a
     /// group id that belonged to an already reaped process.
     @Test func noSignalAfterTheChildWasReaped() async throws {
-        let script = "trap 'exit 0' INT; (trap '' INT TERM; exec sleep 6) </dev/null >/dev/null 2>&1 & echo BG $!; while :; do sleep 0.05; done"
+        let script = "trap 'exit 0' INT; (trap '' INT TERM; exec sleep 60) </dev/null >/dev/null 2>&1 & echo BG $!; while :; do sleep 0.05; done"
         let runner = StreamingProcessRunner(killGrace: 0.3, interruptGrace: 0.3)
         let sink = TextSink()
         let task = Task {
@@ -26,6 +26,8 @@ struct V086StopAfterExitTests {
         }
         let line = sink.text.split(separator: "\n").first ?? ""
         #expect(line.hasPrefix("BG "))
+        // The leftover sleeps 60 s (it was 6): a loaded runner that stalls the test
+        // for seconds must not let it end by itself before the check; the test kills it.
         let bg = pid_t(line.dropFirst("BG ".count)) ?? 0
         #expect(bg > 0)
         try await Task.sleep(for: .milliseconds(100))

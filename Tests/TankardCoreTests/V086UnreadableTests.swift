@@ -159,10 +159,13 @@ struct V086StopTreeTests {
         let task = Task {
             try await runner.stream("/usr/bin/perl", ["-e", script], environment: [:]) { sink.add($0) }
         }
-        while !sink.text.contains("started") && clock.now - t0 < .seconds(10) { try await Task.sleep(for: .milliseconds(50)) }
+        while !sink.text.contains("started") && clock.now - t0 < .seconds(30) { try await Task.sleep(for: .milliseconds(50)) }
         try await Task.sleep(for: .milliseconds(200))
+        let cancelledAt = clock.now
         task.cancel()
         _ = try? await task.value
-        #expect(clock.now - t0 < .seconds(8), "the setsid child must get the interrupt too")
+        // From the cancel, not from the start: a slow start must not eat the bound. Without the
+        // interrupt the stream ends when the children's 25 s sleeps do (the grace is 30 s).
+        #expect(clock.now - cancelledAt < .seconds(15), "the setsid child must get the interrupt too")
     }
 }

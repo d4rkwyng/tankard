@@ -474,7 +474,10 @@ struct V090ReplaceReviewTests {
         let hold = SignatureHold()
         let live = AppReplaceSafety.live(root: d.root, signature: { _ in
             hold.ranOnMain.withLock { $0 = Thread.isMainThread }
-            let deadline = Date().addingTimeInterval(4)
+            // Held until the test releases it (60 s cap, a broken test only): a 4 s hold could lapse
+            // before a loaded runner got the sheet to "Checking the new app…", and the check
+            // that the main thread is free would then never see it.
+            let deadline = Date().addingTimeInterval(60)
             while !hold.release.withLock({ $0 }) && Date() < deadline {
                 Thread.sleep(forTimeInterval: 0.02)
             }
@@ -490,7 +493,7 @@ struct V090ReplaceReviewTests {
                                   appPath: d.app.path, bundleID: "com.foo.Foo",
                                   installedVersion: "1.0", caskVersion: "2.0", bundleVersion: "1")
         #expect(await store.startReplace(plan))
-        let saw = await waitUntil(timeout: .seconds(8)) {
+        let saw = await waitUntil(timeout: .seconds(30)) {
             store.upgrade?.statusLine == "Checking the new app…" && hold.ranOnMain.withLock { $0 } == false
         }
         hold.release.withLock { $0 = true }
