@@ -842,7 +842,8 @@ reason and suggested replacement.
 A mug in the menu bar with the number of upgrades ready. Click it for:
 
 - the upgrades (up to 8; "and N more…" opens the list);
-- the scan's progress or the last scan's result, a new-vulnerabilities notice, the last
+- the scan's progress or the last scan's result, a new-vulnerabilities notice, a notice when a
+  formula built from source now has a bottle (**Show** opens Installed ▸ Bottle available), the last
   automatic update, and **Snooze**, when they apply;
 - **Upgrade All** and **Check Now** (the same as Refresh), then **Open Tankard**, then
   **Quit Tankard**.

@@ -46,7 +46,7 @@ are its section below (`Scripts/changelog-section.sh`).
 - **Stop Now closes the password dialog.** Pressing Stop Now while Tankard's password dialog is showing now dismisses it. In a password group, the apps after it are recorded as stopped or not run, not as failed.
 - **History shows what really happened.** When a stop was held while brew ran on to its own end, History records brew's real result (succeeded or failed) instead of "stopped". A password group's entry lists each app's outcome.
 
-## [0.9.6] - 2026-12-01
+## [0.9.6] - 2026-11-30
 
 ### Changed
 - **The password dialog says how many to expect.** During Upgrade All, when several apps need your administrator password, each dialog now says which one it is, for example "To upgrade windows-app (about 2 of 4 that need your password)". The plan notes that each of these asks separately. A single password step looks as before.
@@ -114,7 +114,7 @@ are its section below (`Scripts/changelog-section.sh`).
 - **Auto-update leaves self-updating casks to their own updater.** A scheduled or background Auto-update could upgrade a self-updating cask that was left to the app's own updater, even with "Don't quit running apps" on. This is the default when "Include self-updating apps" is off. It affected casks `brew outdated` lists by default, and the upgrades above that are now kept visible. Auto-update now skips those casks and logs "set to update itself". Casks you set to "Homebrew updates it" still upgrade.
 - **Long command paths wrap at path separators.** Fetch commands used to break inside paths such as `homebrew/core/libffi`. They now wrap at slashes, using invisible break points after each `/`. Copy and the tooltip keep the original command; the command text itself isn't selectable, so those break points don't end up on the pasteboard.
 
-## [0.9.0] - 2026-11-21
+## [0.9.0] - 2026-11-20
 
 ### Highlights
 - Check Brewfile… runs exactly the file it showed you, and warns when that file loads other files
