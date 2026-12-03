@@ -585,7 +585,7 @@ and Tankard never runs sudo), so it changes what it runs while a session is remo
   restarts briefly afterward; your remote session may drop for a moment and reconnect."; a
   class B cask can't run and the plan offers only "Upgrade when at this Mac"
   (`deferUpgradesUntilLocal`; `offerDeferredUpgradesIfLocal` opens its plan after a status
-  read once nobody is remote). `startSession` filters class B again, so a Retry or a menu
+  read once nobody is remote, and when the app comes forward: `appDidBecomeActive`, at most every 30 s and only while casks wait, so no `netstat` at launch). `startSession` filters class B again, so a Retry or a menu
   start can't run it either.
 - **The `--no-quit` guard** (`GUISession`): passed only when the effective and real user
   are the console user (`/dev/console`'s owner), not root, and the security session has
@@ -602,7 +602,7 @@ and Tankard never runs sudo), so it changes what it runs while a session is remo
   tailnet), and the network extension (it never left "activated waiting for user" in the
   VM).
 - **Reopen safety net** (`ReopenWatch`): a run that starts with a critical app open
-  remembers its bundle id (the cask's `quit` ids). When the run ends, Tankard looks for the
+  remembers its bundle id (the cask's `quit` ids). The line names the app by brew's display name (`name[0]`, "Tailscale"), else the app file's name, else the token. When the run ends, Tankard looks for the
   app for 15 s (every second); if it isn't running it runs `open -b <id>`, looks for 5 s
   more, and writes a line in the finished sheet and the status bar either way
   ("... Tankard opened it again" / "... could not open it again. Open it from the

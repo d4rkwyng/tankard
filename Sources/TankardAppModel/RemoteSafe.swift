@@ -190,7 +190,9 @@ public enum ReopenWatch {
             guard ConnectionCritical.classify(p, userTokens: userTokens) != nil,
                   let id = (p.quitBundleIDs ?? []).first(where: running.contains) else { return nil }
             let file = p.appPaths?.first.map { ($0 as NSString).lastPathComponent }
-            let name = file.map { $0.hasSuffix(".app") ? String($0.dropLast(4)) : $0 } ?? p.name
+            let fromPath = file.map { $0.hasSuffix(".app") ? String($0.dropLast(4)) : $0 }
+            // brew's display name ("Tailscale") first; else the app's file name; else the token.
+            let name = p.displayName ?? fromPath ?? p.name
             return ReopenTarget(packageID: p.id, appName: name, bundleID: id)
         }
     }

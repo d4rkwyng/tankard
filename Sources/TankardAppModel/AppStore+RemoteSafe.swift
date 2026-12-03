@@ -93,6 +93,25 @@ extension AppStore {
         requestUpgrade(packages)
     }
 
+    /// Whether a look at the deferred casks is due: never looked, or at
+    /// least `gap` since the last one. Pure, so the debounce is testable.
+    nonisolated static func activationOfferDue(last: Date?, now: Date, gap: TimeInterval) -> Bool {
+        guard let last else { return true }
+        return now.timeIntervalSince(last) >= gap
+    }
+
+    /// The app came forward (the user is back at this Mac). With casks
+    /// waiting, at most once per `activationOfferGap`, offer them if nobody
+    /// is connected remotely now. With nothing waiting it does nothing, so
+    /// there is no `netstat` at launch or on every switch to the app.
+    public func appDidBecomeActive() {
+        guard !deferredUpgrades.isEmpty else { return }
+        let now = deps.now()
+        guard Self.activationOfferDue(last: lastActivationOffer, now: now, gap: deps.activationOfferGap) else { return }
+        lastActivationOffer = now
+        offerDeferredUpgradesIfLocal()
+    }
+
     // MARK: reopen safety net
 
     /// When a run that had a connection-critical app open ends, look for the

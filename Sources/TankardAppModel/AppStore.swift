@@ -198,6 +198,8 @@ public final class AppStore {
         /// running again after a run, looks every `reopenPoll`, then checks
         /// for `reopenVerify` after opening it.
         public var remoteProbeTTL: TimeInterval = 2
+        /// 0.9.10: the least time between two looks at the deferred casks when the app comes forward.
+        public var activationOfferGap: TimeInterval = 30
         public var reopenGrace: Duration = .seconds(15)
         public var reopenPoll: Duration = .seconds(1)
         public var reopenVerify: Duration = .seconds(5)
@@ -346,6 +348,8 @@ public final class AppStore {
     /// What the reopen safety net found for each app, by package id (tests read it).
     @ObservationIgnored var reopenOutcomes: [String: ReopenWatch.Outcome] = [:]
     @ObservationIgnored var remoteReading: (Date, RemoteSession)?
+    /// 0.9.10: when the app last came forward and looked at the deferred casks.
+    @ObservationIgnored var lastActivationOffer: Date?
     /// The activity (plan, session, App Management pages) is showing:
     /// the main window's sheet, or (0.8.5) the progress panel a menu-bar
     /// Upgrade opens (`activityPresentation`). Hiding it puts the next one

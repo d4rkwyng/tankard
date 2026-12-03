@@ -236,6 +236,65 @@ struct V0910RemoteSafeTests {
         #expect(ReopenWatch.targets([ts], userTokens: [], running: []).isEmpty, "an app that wasn't open isn't opened")
     }
 
+    @Test func reopenNoteNamesTheAppByBrewsDisplayNameAndFallsBackToTheToken() {
+        var named = cask("tailscale-app", quit: ["io.tailscale.ipn.macsys"])
+        named.displayName = "Tailscale"
+        var bare = cask("tailscale-app", quit: ["io.tailscale.ipn.macsys"])
+        bare.appPaths = nil
+        let running: Set<String> = ["io.tailscale.ipn.macsys"]
+        #expect(ReopenWatch.targets([named], userTokens: [], running: running).map(\.appName) == ["Tailscale"])
+        #expect(ReopenWatch.targets([bare], userTokens: [], running: running).map(\.appName) == ["tailscale-app"],
+                "no display name and no app path: the token")
+    }
+
+    @Test func aLookAtDeferredCasksIsDueOnlyAfterTheGap() {
+        let t0 = Date(timeIntervalSince1970: 1_000_000)
+        #expect(AppStore.activationOfferDue(last: nil, now: t0, gap: 30), "the first one is due")
+        #expect(!AppStore.activationOfferDue(last: t0, now: t0.addingTimeInterval(29.9), gap: 30))
+        #expect(AppStore.activationOfferDue(last: t0, now: t0.addingTimeInterval(30), gap: 30))
+        #expect(!AppStore.activationOfferDue(last: t0, now: t0.addingTimeInterval(-5), gap: 30), "a clock set back waits")
+    }
+
+    @Test func comingForwardOffersDeferredCasksDebouncedAndNeverProbesWithNoneWaiting() async throws {
+        let probe = OSAllocatedUnfairLock(initialState: Self.ssh)
+        let probes = OSAllocatedUnfairLock(initialState: 0)
+        let clock = OSAllocatedUnfairLock(initialState: Date(timeIntervalSince1970: 2_000_000))
+        var deps = Demo.dependencies(.arm64, pace: 0)
+        deps.appManagementGate = false
+        deps.askpassHelper = AdminPasswordTests.helper
+        deps.remoteProbe = { probes.withLock { $0 += 1 }; return probe.withLock { $0 } }
+        deps.guiSession = { true }
+        deps.remoteProbeTTL = 0
+        deps.now = { clock.withLock { $0 } }
+        let settings = testSettings()
+        settings.appManagementExplained = true
+        InsightSettings(defaults: settings.defaults).includeSelfUpdatingApps = true
+        InsightSettings(defaults: settings.defaults).connectionCriticalCasks = "google-chrome"
+        let store = AppStore(deps: deps, settings: settings)
+        await store.start()
+        // Nothing waiting: coming forward doesn't run netstat.
+        let before = probes.withLock { $0 }
+        store.appDidBecomeActive()
+        #expect(probes.withLock { $0 } == before)
+        store.demoRequirePassword("google-chrome")
+        let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
+        store.requestUpgrade([chrome])
+        store.deferUpgradesUntilLocal(try #require(store.upgradePlan).remoteDeferred)
+        // Still remote: looked, nothing offered.
+        let p0 = probes.withLock { $0 }
+        store.appDidBecomeActive()
+        #expect(probes.withLock { $0 } == p0 + 1 && store.upgradePlan == nil)
+        // Back at this Mac, but inside the gap: not looked at again.
+        probe.withLock { $0 = RemoteSession.none }
+        clock.withLock { $0 = $0.addingTimeInterval(10) }
+        store.appDidBecomeActive()
+        #expect(probes.withLock { $0 } == p0 + 1 && store.upgradePlan == nil)
+        // After the gap: offered.
+        clock.withLock { $0 = $0.addingTimeInterval(25) }
+        store.appDidBecomeActive()
+        #expect(store.upgradePlan?.rows.map(\.package.name) == ["google-chrome"] && store.deferredUpgrades.isEmpty)
+    }
+
     @Test func reopenWaitsThenOpensThenVerifies() async {
         let t = ReopenTarget(packageID: "x", appName: "Tailscale", bundleID: "b")
         // Already running: nothing is opened.

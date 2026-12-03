@@ -26,6 +26,22 @@ struct CaskArtifactTests {
         #expect(p.quitBundleIDs == ["com.primatelabs.parkdale"])
     }
 
+    @Test func displayNameComesFromTheCasksNameList() throws {
+        func named(_ token: String, _ name: String?) -> String {
+            let n = name.map { #","name":\#($0)"# } ?? ""
+            return #"{"token":"\#(token)","full_token":"\#(token)","tap":"homebrew/cask","version":"2.0","installed":"1.0","outdated":true\#(n),"artifacts":[{"app":["Tailscale.app"]}]}"#
+        }
+        let c = try decode([
+            named("tailscale-app", #"["Tailscale","Tailscale (legacy)"]"#),
+            named("no-name", nil),
+            named("empty-list", "[]"),
+            named("blank", #"["  "]"#),
+        ].joined(separator: ","))
+        let classifier = StatusClassifier(platform: .armGoldenGate, intelbrewMode: false)
+        let names = c.map { classifier.classify(cask: $0, outdated: true).displayName }
+        #expect(names == ["Tailscale", nil, nil, nil])
+    }
+
     @Test func otherShapes() throws {
         let c = try decode([
             // No top-level target: the app name under /Applications; a renamed item's own target.
