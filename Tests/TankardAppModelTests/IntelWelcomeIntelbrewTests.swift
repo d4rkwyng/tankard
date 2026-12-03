@@ -20,16 +20,18 @@ struct IntelWelcomeIntelbrewTests {
     /// to Tankard's copy has to be a change to this test too.
     static let documentedOneLiner = #"/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/d4rkwyng/intelbrew/main/install.sh)""#
 
-    /// A store with no brew anywhere. `appearsOnCall`: the locator finds brew
-    /// from that call on (nil = never).
-    func noBrewStore(_ hw: MacHardware, appearsOnCall: Int? = nil) -> (AppStore, CallCounter) {
+    /// A store with no brew anywhere until `found` is switched on: the faked
+    /// locator then returns the brew on its next call. (Not "on call N": the
+    /// store may also look when its window activates, so the count of looks
+    /// before the switch is not fixed.)
+    func noBrewStore(_ hw: MacHardware, found: Switch = Switch()) -> (AppStore, CallCounter) {
         let log = CallLog()
         let client = makeClient(FakeInfoRunner(log: log, info: demoIntelInfo()))
         let calls = CallCounter()
         let deps = AppStore.Dependencies(
             makeClient: {
-                let n = calls.next()
-                guard let appearsOnCall, n >= appearsOnCall else {
+                _ = calls.next()
+                guard found.isOn else {
                     throw BrewClientError.brewNotFound(searched: BrewInstallation.candidates)
                 }
                 return client
@@ -89,12 +91,17 @@ struct IntelWelcomeIntelbrewTests {
     }
 
     @Test func checkAgainMovesPastWelcomeOnceBrewAppears() async throws {
-        let (store, calls) = noBrewStore(Self.intel(Self.westmere), appearsOnCall: 2)
+        let found = Switch()
+        let (store, calls) = noBrewStore(Self.intel(Self.westmere), found: found)
         await store.start()
-        #expect(calls.count == 1)
+        #expect(calls.count >= 1)
         #expect(store.homebrewState == .missing(searched: BrewInstallation.candidates))
-        await store.checkAgain() // the locator's second answer: brew is there
-        #expect(calls.count >= 2)
+        await store.checkAgain() // still nothing
+        #expect(store.homebrewState.needsWelcome)
+        let before = calls.count
+        found.set(true) // the installer finished: the locator now returns brew
+        await store.checkAgain()
+        #expect(calls.count > before)
         #expect(store.homebrewState == .ready)
         #expect(!store.homebrewState.needsWelcome)
         #expect(store.packages.count == 20)
