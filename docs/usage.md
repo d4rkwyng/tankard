@@ -1082,9 +1082,10 @@ only.
 ## What Tankard runs
 
 Reading your packages never changes anything. Your packages change only when you click,
-or when automatic updates is on. Commands run one at a time and never through a shell. Tankard never runs sudo
-itself; when a cask's installer needs your administrator password, a Tankard dialog passes
-it straight to sudo (or you can run the command in Terminal). See below.
+or when automatic updates is on. Commands run one at a time and never through a shell. Tankard never runs anything as
+root. The only sudo command it starts is `sudo -k`, which forgets the cached password. When a
+cask's installer needs your administrator password, a Tankard dialog passes it straight to sudo
+(or you can run the command in Terminal). See below.
 
 | you click | Tankard runs |
 |---|---|
