@@ -50,6 +50,7 @@
 "%@ is being changed now and can't be interrupted safely. The password group is one Homebrew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Tankard then checks each app." = "%@이(가) 지금 변경 중이라 안전하게 중단할 수 없습니다. 암호 그룹은 하나의 Homebrew 명령이므로 그룹의 다른 앱으로 계속 진행할 수 있으며, 표시되는 암호 대화상자는 Tankard가 닫습니다. 그런 다음 Tankard가 각 앱을 확인합니다.";
 "%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts." = "%@을(를) 소스에서 빌드하는 중입니다. 지금 중지하면 빌드가 중단되고, Homebrew가 완료되지 않은 빌드를 제거하며, 이후에는 아무것도 시작되지 않습니다.";
 "%@ is installed" = "%@ 설치됨";
+"%@ is not running and Tankard could not open it again. Open it from the Applications folder when you are at this Mac." = "%@이(가) 실행 중이 아니며 Tankard도 다시 열지 못했습니다. 이 Mac 앞에 있을 때 응용 프로그램 폴더에서 여세요.";
 "%@ is now %@: it was already being changed, so Tankard let it finish." = "%@이(가) 이제 %@입니다. 이미 변경 중이었으므로 Tankard가 완료되도록 두었습니다.";
 "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you." = "%@이(가) 열려 있습니다. 먼저 종료한 다음 다시 확인을 클릭하세요. Tankard가 대신 종료하지 않습니다.";
 "%@ is partly installed: Homebrew lists %@, but the macOS installer's record is missing. Run it again to finish it." = "%@이(가) 일부만 설치되었습니다. Homebrew에는 %@(으)로 표시되지만 macOS 설치 프로그램의 기록이 없습니다. 완료하려면 다시 실행하세요.";
@@ -73,6 +74,7 @@
 "%@ stopped" = "%@ 중지됨";
 "%@ uninstalled" = "%@ 제거됨";
 "%@ upgraded" = "%@ 업그레이드됨";
+"%@ was not running after the upgrade, so Tankard opened it again." = "업그레이드 후 %@이(가) 실행 중이 아니어서 Tankard가 다시 열었습니다.";
 "%@ was updated to %@, but Homebrew reported an error. Tankard kept a copy of the old version at %@." = "%1$@이(가) %2$@(으)로 업데이트되었지만 Homebrew가 오류를 보고했습니다. Tankard가 이전 버전의 사본을 %3$@에 보관했습니다.";
 "%@ wasn't replaced." = "%@을(를) 교체하지 않았습니다.";
 "%@ wasn't replaced; it is as it was." = "%@을(를) 교체하지 않았습니다. 그대로 남아 있습니다.";
@@ -251,9 +253,11 @@
 "Apps that update themselves keep doing so. Your choice of who updates each one is saved with the adoption." = "자체 업데이트하는 앱은 계속 스스로 업데이트합니다. 각 앱을 누가 업데이트할지 선택한 내용은 가져오기와 함께 저장됩니다.";
 "Apps you installed yourself that Homebrew can manage: %lld" = "직접 설치한 앱 중 Homebrew가 관리할 수 있는 앱: %lld";
 "Apps you installed yourself that a Homebrew cask also installs. Adopting lets brew update them, without reinstalling." = "직접 설치한 앱 중 Homebrew cask로도 설치되는 앱입니다. 가져오면 재설치 없이 brew로 업데이트할 수 있습니다.";
+"Apps your remote connection runs on" = "원격 연결이 사용하는 앱";
 "Ask for my password once for apps that need it" = "암호가 필요한 앱에 대해 한 번만 묻기";
 "Asking brew info…" = "brew info 요청 중…";
 "Asks first, then turns apps on" = "먼저 확인한 다음 앱을 켭니다";
+"Asks for your password first, while you're still connected. The app restarts briefly afterward; your remote session may drop for a moment and reconnect." = "연결이 아직 유지되는 동안 먼저 암호를 묻습니다. 이후 앱이 잠시 다시 시작되며, 원격 세션이 잠깐 끊겼다가 다시 연결될 수 있습니다.";
 "Auto-update" = "자동 업데이트";
 "Auto-update didn't run" = "자동 업데이트가 실행되지 않음";
 "Auto-update failed" = "자동 업데이트 실패";
@@ -299,6 +303,7 @@
 "Cancel" = "취소";
 "Cancelled" = "취소됨";
 "Cask" = "Cask";
+"Cask names, separated by commas" = "Cask 이름, 쉼표로 구분";
 "Cask, updates itself" = "cask, 자체 업데이트";
 "Cask: installs a command-line tool; no bottles." = "Cask: 명령어 도구를 설치합니다. bottle 없음.";
 "Cask: installs a plug-in; no bottles." = "Cask: 플러그인을 설치합니다. bottle 없음.";
@@ -666,6 +671,7 @@
 "Last refresh failed" = "마지막 새로 고침 실패";
 "Later" = "나중에";
 "Leave %@ out of Upgrade All, the counts and auto-update. Upgrade still works by hand; a newer version clears this." = "%@을(를) 모두 업그레이드, 개수, 자동 업데이트에서 제외합니다. 직접 업그레이드는 여전히 가능하며, 새 버전이 나오면 해제됩니다.";
+"Left out because you're connected remotely: %@. Upgrade each one on its own, or at this Mac." = "원격으로 연결되어 있어 제외됨: %@. 하나씩 개별적으로, 또는 이 Mac에서 업그레이드하세요.";
 "Left out, changed or done since: %@" = "제외됨(이후 변경되었거나 완료됨): %@";
 "Left to the app: %@ isn't in Upgrade All or auto-update." = "앱에 맡김: %@은(는) 모두 업그레이드 및 자동 업데이트에 포함되지 않습니다.";
 "Leftover links point at files that are gone. Usually harmless; brew cleanup removes most of them." = "남은 링크가 사라진 파일을 가리킵니다. 대개 무해하며 brew cleanup이 대부분 제거합니다.";
@@ -784,6 +790,7 @@
 "Not stated" = "명시되지 않음";
 "Not tapped: Homebrew reads this tap from its API, so there is nothing to remove." = "탭되지 않음: Homebrew가 이 tap을 API에서 읽으므로 제거할 것이 없습니다.";
 "Not trusted" = "신뢰하지 않음";
+"Not while you're connected remotely" = "원격으로 연결된 동안에는 안 됩니다";
 "Notes from %lld %@ packages" = "%lld개 %@ 패키지의 참고 사항";
 "Notes from brew" = "brew의 참고 사항";
 "Nothing changed since then" = "그 이후 변경된 것 없음";
@@ -1266,6 +1273,7 @@
 "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)" = "이 복원 지점의 tap, formulae, cask를 Brewfile로 만듭니다(버전 없음: Brewfile에는 버전이 없습니다)";
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "이 단계에는 관리자 권한이 필요하며 Tankard가 요청할 수 없습니다. 터미널에서 실행하세요:";
 "This tap isn't trusted yet" = "이 Tap은 아직 신뢰되지 않았습니다";
+"This will drop your remote connection: %@ stops its service during the upgrade. Upgrade it when you're at this Mac." = "원격 연결이 끊어집니다. %@은(는) 업그레이드하는 동안 서비스를 중지합니다. 이 Mac 앞에 있을 때 업그레이드하세요.";
 "Time of the automatic update" = "자동 업데이트 시간";
 "To install %@ (about %lld of %lld that need your password)." = "%@ 설치용(암호가 필요한 약 %lld/%lld).";
 "To install %@." = "%@ 설치를 위해.";
@@ -1357,6 +1365,7 @@
 "Upgrade the Remaining Package" = "남은 패키지 업그레이드";
 "Upgrade the casks skipped for your password now. Tankard asks for your password." = "암호 때문에 건너뛴 cask를 지금 업그레이드합니다. Tankard가 암호를 묻습니다.";
 "Upgrade vulnerable packages. " = "취약한 패키지를 업그레이드합니다. ";
+"Upgrade when at this Mac" = "이 Mac 앞에 있을 때 업그레이드";
 "Upgrade with Homebrew" = "Homebrew로 업그레이드";
 "Upgraded (%lld)" = "업그레이드됨 (%lld)";
 "Upgrades" = "업그레이드";
@@ -1385,6 +1394,7 @@
 "Waiting for brew update to finish…" = "brew update가 끝나기를 기다리는 중…";
 "Waiting for brew…" = "brew를 기다리는 중…";
 "Waiting for data…" = "데이터를 기다리는 중…";
+"Waiting for this Mac: %@ will be offered when you're no longer connected remotely." = "이 Mac을 기다리는 중: 원격 연결이 끝나면 %@을(를) 제안합니다.";
 "Waiting for your password in the Tankard dialog. Don't see it? Cancel it and run this in Terminal:" = "Tankard 대화상자에서 암호를 기다리는 중입니다. 보이지 않나요? 취소하고 터미널에서 다음을 실행하세요:";
 "Welcome to Tankard" = "Tankard에 오신 것을 환영합니다";
 "What %@ needs, and what those need in turn" = "%@에 필요한 항목과 그 항목들에 다시 필요한 항목";
@@ -1395,6 +1405,7 @@
 "When upgrading" = "업그레이드 시";
 "Where Homebrew gets formulae and casks. Click a tap to see what you installed from it." = "Homebrew가 formulae와 cask를 가져오는 곳입니다. tap을 클릭하면 그곳에서 설치한 항목을 볼 수 있습니다.";
 "Where Tankard can fix something itself, there's a button. Terminal commands are under Details." = "Tankard가 직접 고칠 수 있는 항목에는 버튼이 있습니다. 터미널 명령은 세부사항에 있습니다.";
+"While you're connected to this Mac from elsewhere (SSH or Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here." = "다른 곳에서 이 Mac에 연결되어 있는 동안(SSH 또는 화면 공유), 이 cask들은 ‘모두 업그레이드’에서 제외되며, 연결이 끊어질 업그레이드는 이 Mac 앞에 있을 때까지 기다립니다. Tailscale, VPN, 원격 데스크톱 앱은 이미 포함되어 있으며, 다른 앱은 여기에 추가하세요.";
 "Who updates %@" = "%@ 업데이트 주체";
 "Will try again" = "다시 시도 예정";
 "With every Tankard window closed, the Dock icon and the app menu go away and Tankard stays in the menu bar; opening a window brings them back. Needs \"Show Tankard in the menu bar\". On by default." = "Tankard 윈도우를 모두 닫으면 Dock 아이콘과 앱 메뉴가 사라지고 Tankard는 메뉴 막대에 남습니다. 윈도우를 열면 다시 나타납니다. '메뉴 막대에 Tankard 표시'가 켜져 있어야 합니다. 기본값은 켬.";

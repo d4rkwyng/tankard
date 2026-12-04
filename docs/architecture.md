@@ -559,6 +559,62 @@ Intelbrew mode (homebrew/core origin is https://github.com/d4rkwyng/intelbrew-co
 - Exit codes: 0 for success, 1 when brew isn't found or a brew call fails, 2 for a usage
   error.
 
+## Remote-safe upgrades
+
+(Unreleased, 0.9.10.) Upgrading the app a remote connection runs on can cut you off: for
+tailscale-app brew quits the app first and asks for sudo second, so the password dialog
+appears on a screen you can't reach. Tankard can't ask earlier (brew resets sudo's timestamp
+and Tankard never runs sudo), so it changes what it runs while a session is remote.
+
+- **Detection** (`RemoteSessionProbe`, TankardCore): `/usr/sbin/netstat -an -p tcp`, no
+  privileges. An ESTABLISHED socket whose local port is 22 or 5900 with a foreign address
+  that isn't loopback is a remote peer; 100.64.0.0/10 (and fd7a:115c:a1e0::/48, from
+  Tailscale's documentation, unchecked) marks `viaTailscale`. It runs when a plan or a run
+  is built (`AppStore.remotePolicyNow`, 2 s reuse), never at launch and never on a timer.
+  Unreadable output is "not remote": the probe never blocks an upgrade. Tools that use
+  their own ports (AnyDesk, Parsec) and Tailscale SSH aren't seen; the critical list covers
+  them by app.
+- **Classes** (`ConnectionCritical`, TankardAppModel): class A (tailscale-app, anydesk,
+  parsec): `uninstall` quits the app with no launchctl step, so `--no-quit` moves the
+  password dialog ahead of any stop. Class B (the launchctl casks, rustdesk, and every cask
+  the user adds under Settings ▸ Upgrades, key `connectionCriticalCasks`): the service stops
+  whatever the flags say. Built-in entries can't be removed.
+- **While remote** (`RemoteUpgrade`): Upgrade All leaves class A and B out (plan line
+  `remoteLeftOut`); an explicit class A upgrade runs with `HOMEBREW_NO_UPGRADE_QUIT_CASKS=1`
+  and the plan says "Asks for your password first, while you're still connected. The app
+  restarts briefly afterward; your remote session may drop for a moment and reconnect."; a
+  class B cask can't run and the plan offers only "Upgrade when at this Mac"
+  (`deferUpgradesUntilLocal`; `offerDeferredUpgradesIfLocal` opens its plan after a status
+  read once nobody is remote, and when the app comes forward: `appDidBecomeActive`, at most every 30 s and only while casks wait, so no `netstat` at launch). `startSession` filters class B again, so a Retry or a menu
+  start can't run it either.
+- **The `--no-quit` guard** (`GUISession`): passed only when the effective and real user
+  are the console user (`/dev/console`'s owner), not root, and the security session has
+  `sessionHasGraphicAccess`. Without it class A counts as class B. Measured on macOS 15.7.7
+  (tailscale-app 1.104.5 to 1.106.3, brew 7.0.19, a VM): run over plain ssh, `--no-quit`
+  made the pkg's own quit fail and brew reverted the upgrade; in the GUI session it
+  worked. The existing "Don't quit running apps" setting and automatic updates are not
+  guarded by this (they already ran only in the app).
+- **What `--no-quit` does and doesn't do** (same measurement): the app keeps running while
+  the password is asked (without the flag brew had quit it about 0.2 s before asking), but
+  the pkg's `preinstall` quits it again (osascript) and its `postinstall` opens it
+  (`open -a`), so the process restarts, about 0.3 s apart in the VM. The wording therefore
+  never says "stays connected" or names a duration. Not tested: the real tunnel (no
+  tailnet), and the network extension (it never left "activated waiting for user" in the
+  VM).
+- **Reopen safety net** (`ReopenWatch`): a run that starts with a critical app open
+  remembers its bundle id (the cask's `quit` ids). The line names the app by brew's display name (`name[0]`, "Tailscale"), else the app file's name, else the token. When the run ends, Tankard looks for the
+  app for 15 s (every second); if it isn't running it runs `open -b <id>`, looks for 5 s
+  more, and writes a line in the finished sheet and the status bar either way
+  ("... Tankard opened it again" / "... could not open it again. Open it from the
+  Applications folder when you are at this Mac."). It covers a cancelled or timed-out
+  password dialog after brew quit the app. An app that wasn't open isn't opened.
+
+### Hand check before every release that touches upgrades
+
+Tankard's VM can't have a tailnet. **Derek: upgrade tailscale-app via Tankard once over a
+remote session from another device; confirm the password prompt is reachable and the
+session reconnects.**
+
 ## Package status
 
 Each installed package gets exactly one `status`. When more than one applies, the first

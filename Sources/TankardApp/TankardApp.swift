@@ -283,6 +283,7 @@ struct TankardApp: App {
         AppDelegate.settings = settings
         QuitGuard.store = store
         AppDelegate.dock = DockIconController(settings: settings)
+        AppDelegate.store = store
         // 0.8.5: the menu-bar Upgrade's progress panel.
         ProgressPanelController.shared = ProgressPanelController(store: store, appearance: appearance)
         let checker = self.checker
@@ -659,6 +660,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @MainActor static var onLaunch: (() -> Void)?
     /// 0.8.1: Hide Dock icon when the window is closed.
     @MainActor static var dock: DockIconController?
+    /// 0.9.10: offers casks deferred to "when at this Mac" when the app comes forward.
+    @MainActor static var store: AppStore?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         // Under `swift run` there is no bundle to say "regular app".
@@ -688,6 +691,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             ProgressPanelController.shared?.start()
             MainWindowState.start()
         }
+    }
+
+    func applicationDidBecomeActive(_ notification: Notification) {
+        MainActor.assumeIsolated { Self.store?.appDidBecomeActive() }
     }
 
     /// Reopen (Finder, Spotlight, a notification click) while the Dock icon

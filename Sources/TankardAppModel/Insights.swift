@@ -17,6 +17,7 @@ public final class InsightSettings {
         static let includeSelfUpdating = "includeSelfUpdatingApps"
         static let dontQuitApps = "dontQuitAppsDuringUpgrade"
         static let passwordOnce = "askPasswordOnceForGroups"
+        static let criticalCasks = "connectionCriticalCasks"
         static let scanOnRefresh = "scanVulnerabilitiesOnRefresh"
         static let notifyNewVulnerabilities = "notifyNewVulnerabilities"
         static let seenVulnerabilities = "seenVulnerabilities"
@@ -69,6 +70,20 @@ public final class InsightSettings {
         }
     }
     @ObservationIgnored private var _askPasswordOnce: Bool
+    /// 0.9.10: extra casks to treat as connection-critical while you are
+    /// connected remotely (cask names, separated by commas). Added to the
+    /// built-in list (`ConnectionCritical`), which can't be edited here.
+    public var connectionCriticalCasks: String {
+        get { access(keyPath: \.connectionCriticalCasks); return _connectionCriticalCasks }
+        set {
+            guard newValue != _connectionCriticalCasks else { return }
+            withMutation(keyPath: \.connectionCriticalCasks) { _connectionCriticalCasks = newValue }
+            defaults.set(newValue, forKey: Key.criticalCasks)
+        }
+    }
+    @ObservationIgnored private var _connectionCriticalCasks: String
+    /// The same list, as tokens.
+    public var connectionCriticalTokens: Set<String> { Set(ConnectionCritical.tokens(from: connectionCriticalCasks)) }
     /// Run `brew vulns` after each status read. Default off: brew sends the
     /// installed formula names and versions to OSV.dev, so that happens only
     /// once the user turns this on, or clicks Scan now.
@@ -109,6 +124,7 @@ public final class InsightSettings {
         _includeSelfUpdatingApps = defaults.bool(forKey: Key.includeSelfUpdating)
         _dontQuitAppsDuringUpgrade = defaults.bool(forKey: Key.dontQuitApps)
         _askPasswordOnce = defaults.object(forKey: Key.passwordOnce) as? Bool ?? true
+        _connectionCriticalCasks = defaults.string(forKey: Key.criticalCasks) ?? ""
         _scanVulnerabilitiesOnRefresh = defaults.bool(forKey: Key.scanOnRefresh)
         _notifyNewVulnerabilities = defaults.bool(forKey: Key.notifyNewVulnerabilities)
         _seenVulnerabilities = (defaults.array(forKey: Key.seenVulnerabilities) as? [String]).map(Set.init)

@@ -50,6 +50,7 @@
 "%@ is being changed now and can't be interrupted safely. The password group is one Homebrew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Tankard then checks each app." = "%@ se está modificando ahora y no se puede interrumpir de forma segura. El grupo de la contraseña es un solo comando de Homebrew, así que puede seguir con las demás apps del grupo; Tankard cierra cualquier cuadro de contraseña que muestre. Después Tankard comprueba cada app.";
 "%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts." = "%@ se está compilando desde el código fuente. Detener ahora interrumpe la compilación, Homebrew elimina la compilación sin terminar, y no empieza nada más después.";
 "%@ is installed" = "%@ está instalado";
+"%@ is not running and Tankard could not open it again. Open it from the Applications folder when you are at this Mac." = "%@ no está en ejecución y Tankard no pudo abrirlo de nuevo. Ábrelo desde la carpeta Aplicaciones cuando estés en este Mac.";
 "%@ is now %@: it was already being changed, so Tankard let it finish." = "%@ ahora está en %@: ya se estaba modificando, así que Tankard dejó que terminara.";
 "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you." = "La app %@ está abierta. Ciérrala primero y luego haz clic en Comprobar de nuevo. Tankard no la cierra por ti.";
 "%@ is partly installed: Homebrew lists %@, but the macOS installer's record is missing. Run it again to finish it." = "%@ está instalado parcialmente: Homebrew indica %@, pero falta el registro del instalador de macOS. Vuelve a ejecutarlo para terminarlo.";
@@ -73,6 +74,7 @@
 "%@ stopped" = "%@ detenido";
 "%@ uninstalled" = "%@ desinstalado";
 "%@ upgraded" = "%@ actualizado";
+"%@ was not running after the upgrade, so Tankard opened it again." = "%@ no estaba en ejecución después de la actualización, así que Tankard lo ha abierto de nuevo.";
 "%@ was updated to %@, but Homebrew reported an error. Tankard kept a copy of the old version at %@." = "La app %1$@ se actualizó a %2$@, pero Homebrew informó un error. Tankard guardó una copia de la versión anterior en %3$@.";
 "%@ wasn't replaced." = "%@ no se ha reemplazado.";
 "%@ wasn't replaced; it is as it was." = "%@ no se ha reemplazado; sigue como estaba.";
@@ -251,9 +253,11 @@
 "Apps that update themselves keep doing so. Your choice of who updates each one is saved with the adoption." = "Las apps que se actualizan solas lo siguen haciendo. Lo que elijas sobre quién actualiza cada una se guarda con la adopción.";
 "Apps you installed yourself that Homebrew can manage: %lld" = "Apps que instalaste tú y que Homebrew puede gestionar: %lld";
 "Apps you installed yourself that a Homebrew cask also installs. Adopting lets brew update them, without reinstalling." = "Apps que instalaste tú y que un cask de Homebrew también instala. Adoptarlas permite que brew las actualice, sin reinstalar.";
+"Apps your remote connection runs on" = "Apps de las que depende tu conexión remota";
 "Ask for my password once for apps that need it" = "Pedir mi contraseña una sola vez para las apps que la necesitan";
 "Asking brew info…" = "Consultando brew info…";
 "Asks first, then turns apps on" = "Pregunta primero y luego activa las apps";
+"Asks for your password first, while you're still connected. The app restarts briefly afterward; your remote session may drop for a moment and reconnect." = "Pide primero la contraseña, mientras sigues conectado. La app se reinicia brevemente después; la sesión remota puede caerse un momento y volver a conectarse.";
 "Auto-update" = "Actualización automática";
 "Auto-update didn't run" = "La actualización automática no se ejecutó";
 "Auto-update failed" = "La actualización automática falló";
@@ -299,6 +303,7 @@
 "Cancel" = "Cancelar";
 "Cancelled" = "Cancelado";
 "Cask" = "Cask";
+"Cask names, separated by commas" = "Nombres de casks, separados por comas";
 "Cask, updates itself" = "Cask, se actualiza solo";
 "Cask: installs a command-line tool; no bottles." = "Cask: instala una herramienta de línea de comandos; sin bottles.";
 "Cask: installs a plug-in; no bottles." = "Cask: instala un plug-in; sin bottles.";
@@ -666,6 +671,7 @@
 "Last refresh failed" = "La última actualización falló";
 "Later" = "Más tarde";
 "Leave %@ out of Upgrade All, the counts and auto-update. Upgrade still works by hand; a newer version clears this." = "Excluir %@ de Actualizar todo, de los recuentos y de la actualización automática. Actualizar sigue funcionando manualmente; una versión más reciente lo revierte.";
+"Left out because you're connected remotely: %@. Upgrade each one on its own, or at this Mac." = "Omitido porque estás conectado de forma remota: %@. Actualiza cada uno por separado, o desde este Mac.";
 "Left out, changed or done since: %@" = "Omitidos, cambiados o hechos desde entonces: %@";
 "Left to the app: %@ isn't in Upgrade All or auto-update." = "La gestiona la app: %@ no está en Actualizar todo ni en la actualización automática.";
 "Leftover links point at files that are gone. Usually harmless; brew cleanup removes most of them." = "Los enlaces sobrantes apuntan a archivos que ya no existen. Suele ser inofensivo; brew cleanup elimina la mayoría.";
@@ -784,6 +790,7 @@
 "Not stated" = "No indicado";
 "Not tapped: Homebrew reads this tap from its API, so there is nothing to remove." = "Sin tap: Homebrew lee este tap desde su API, así que no hay nada que quitar.";
 "Not trusted" = "No confiable";
+"Not while you're connected remotely" = "No mientras estés conectado de forma remota";
 "Notes from %lld %@ packages" = "Notas de %lld paquetes de %@";
 "Notes from brew" = "Notas de brew";
 "Nothing changed since then" = "No ha cambiado nada desde entonces";
@@ -1266,6 +1273,7 @@
 "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)" = "Los taps, formulae y casks de este punto de restauración como Brewfile (sin versiones: los Brewfiles no las tienen)";
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "Este paso requiere derechos de administrador, que Tankard no puede pedir. Ejecuta esto en Terminal:";
 "This tap isn't trusted yet" = "Este tap aún no es de confianza";
+"This will drop your remote connection: %@ stops its service during the upgrade. Upgrade it when you're at this Mac." = "Esto cortará tu conexión remota: %@ detiene su servicio durante la actualización. Actualízalo cuando estés delante de este Mac.";
 "Time of the automatic update" = "Hora de la actualización automática";
 "To install %@ (about %lld of %lld that need your password)." = "Para instalar %@ (aprox. %lld de %lld que necesitan tu contraseña).";
 "To install %@." = "Para instalar %@.";
@@ -1357,6 +1365,7 @@
 "Upgrade the Remaining Package" = "Actualizar el paquete restante";
 "Upgrade the casks skipped for your password now. Tankard asks for your password." = "Actualiza ahora los casks omitidos por la contraseña. Tankard te pide la contraseña.";
 "Upgrade vulnerable packages. " = "Actualiza los paquetes vulnerables. ";
+"Upgrade when at this Mac" = "Actualizar cuando esté en este Mac";
 "Upgrade with Homebrew" = "Actualizar con Homebrew";
 "Upgraded (%lld)" = "Actualizados (%lld)";
 "Upgrades" = "Actualizaciones";
@@ -1385,6 +1394,7 @@
 "Waiting for brew update to finish…" = "Esperando a que termine brew update…";
 "Waiting for brew…" = "Esperando a brew…";
 "Waiting for data…" = "Esperando datos…";
+"Waiting for this Mac: %@ will be offered when you're no longer connected remotely." = "Esperando a este Mac: %@ se ofrecerá cuando ya no estés conectado de forma remota.";
 "Waiting for your password in the Tankard dialog. Don't see it? Cancel it and run this in Terminal:" = "Esperando tu contraseña en el cuadro de Tankard. ¿No lo ves? Cancélalo y ejecuta esto en Terminal:";
 "Welcome to Tankard" = "Te damos la bienvenida a Tankard";
 "What %@ needs, and what those need in turn" = "Lo que necesita %@, y lo que esos necesitan a su vez";
@@ -1395,6 +1405,7 @@
 "When upgrading" = "Al actualizar";
 "Where Homebrew gets formulae and casks. Click a tap to see what you installed from it." = "Dónde obtiene Homebrew formulae y casks. Haz clic en un tap para ver qué instalaste de él.";
 "Where Tankard can fix something itself, there's a button. Terminal commands are under Details." = "Cuando Tankard puede arreglar algo por sí mismo, hay un botón. Los comandos de Terminal están en Detalles.";
+"While you're connected to this Mac from elsewhere (SSH or Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here." = "Mientras estés conectado a este Mac desde otro lugar (SSH o compartir pantalla), estos casks se omiten en «Actualizar todo», y una actualización que cortaría tu conexión espera hasta que estés en este Mac. Tailscale, las VPN y las apps de escritorio remoto ya están cubiertas; añade otras aquí.";
 "Who updates %@" = "Quién actualiza %@";
 "Will try again" = "Se volverá a intentar";
 "With every Tankard window closed, the Dock icon and the app menu go away and Tankard stays in the menu bar; opening a window brings them back. Needs \"Show Tankard in the menu bar\". On by default." = "Con todas las ventanas de Tankard cerradas, el icono del Dock y el menú de la app desaparecen y Tankard sigue en la barra de menús; al abrir una ventana vuelven. Requiere «Mostrar Tankard en la barra de menús». Activado por omisión.";

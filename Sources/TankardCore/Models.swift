@@ -115,6 +115,9 @@ public struct Package: Codable, Sendable, Identifiable, Equatable {
     /// artifacts. nil for formulae and in reports written before 0.5.
     public var appPaths: [String]? = nil
     public var quitBundleIDs: [String]? = nil
+    /// 0.9.10, casks: brew's display name (`name[0]`, "Tailscale"), for
+    /// words shown to the user. nil when brew gives none.
+    public var displayName: String? = nil
     /// 0.6: brew's deprecation and disable details (dates, reason,
     /// replacement). nil when brew gives none, and in older reports.
     public var lifecycle: PackageLifecycle? = nil

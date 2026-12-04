@@ -235,7 +235,7 @@ extension AppStore {
     /// at least two do, they get the same environment, and Tankard's own
     /// dialog can ask (no foreign helper). nil: steps as before.
     func passwordGroupPlan(_ action: SessionAction, _ ordered: [Package], env: [String: String], brew: String,
-                           foreign: ForeignAskpass?) -> PasswordGroupPlan? {
+                           foreign: ForeignAskpass?, remote: RemotePolicy = .off) -> PasswordGroupPlan? {
         guard action == .upgrade, insights.settings.askPasswordOnce, foreign == nil,
               let helper = deps.askpassHelper else { return nil }
         let members = AdminPassword.passwordGroup(ordered)
@@ -243,6 +243,7 @@ extension AppStore {
         let dontQuit = insights.settings.dontQuitAppsDuringUpgrade, keep = restorePoints.settings.keepPreviousVersion
         let extras = members.map {
             InsightSettings.extraEnvironment(action, $0, dontQuitApps: dontQuit)
+                .merging(RemoteUpgrade.environment(action, $0, policy: remote)) { $1 }
                 .merging(RollbackSettings.extraEnvironment(action, $0, keep: keep)) { $1 }
         }
         guard let extra = extras.first, extras.allSatisfy({ $0 == extra }) else { return nil }

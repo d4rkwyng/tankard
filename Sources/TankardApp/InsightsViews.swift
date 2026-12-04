@@ -521,6 +521,16 @@ struct UpgradeSettings: View {
         if let rollbackSettings {
             KeepPreviousVersionToggle(settings: rollbackSettings)
         }
+        // 0.9.10: remote-safe upgrades.
+        ExplainedRow(help: SettingsHelp.connectionCritical) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Apps your remote connection runs on")
+                TextField("Cask names, separated by commas", text: $settings.connectionCriticalCasks)
+                    .textFieldStyle(.roundedBorder)
+                    .controlSize(.small)
+                    .accessibilityIdentifier("settings.connectionCritical")
+            }
+        }
     }
 
     @ViewBuilder private var vulnerability: some View {

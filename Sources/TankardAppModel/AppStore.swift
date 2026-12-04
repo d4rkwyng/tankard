@@ -184,6 +184,25 @@ public final class AppStore {
         /// var/homebrew/linked folders), for a re-read when that is newer
         /// than the report. nil (tests, demo): never.
         public var homebrewChangedAt: (@Sendable (BrewClient) -> Date?)?
+        /// 0.9.10: reads who is connected to this Mac (SSH, Screen Sharing);
+        /// nil: unreadable, treated as not remote. Default: nobody (tests,
+        /// demo); `live()` runs `netstat`.
+        public var remoteProbe: @Sendable () -> RemoteSession? = { RemoteSession.none }
+        /// 0.9.10: Tankard runs in the user's GUI session as the console
+        /// user, not as root (`GUISession.allowsNoQuit`). Default false: the
+        /// remote-safe `--no-quit` is passed only when this says so.
+        public var guiSession: @Sendable () -> Bool = { false }
+        /// 0.9.10: `open -b <bundle id>`; true when it started. Default fails.
+        public var reopenApp: @Sendable (String) async -> Bool = { _ in false }
+        /// 0.9.10: the reopen safety net waits this long for an app to be
+        /// running again after a run, looks every `reopenPoll`, then checks
+        /// for `reopenVerify` after opening it.
+        public var remoteProbeTTL: TimeInterval = 2
+        /// 0.9.10: the least time between two looks at the deferred casks when the app comes forward.
+        public var activationOfferGap: TimeInterval = 30
+        public var reopenGrace: Duration = .seconds(15)
+        public var reopenPoll: Duration = .seconds(1)
+        public var reopenVerify: Duration = .seconds(5)
         /// A Brewfile's bytes (demo: a fixed one). 0.9.0 (F4): read once,
         /// regular files only, capped (BrewfileSnapshot.read); brew runs a
         /// private copy of these bytes, never the user's path.
@@ -269,6 +288,9 @@ public final class AppStore {
                 HomebrewProcesses.running(prefix: client.installation.prefix, table: SystemProcessTable())
             }
             d.electronGPU = .live
+            d.remoteProbe = { RemoteSessionProbe.run() }
+            d.guiSession = { GUISession.allowsNoQuit(GUISession.current()) }
+            d.reopenApp = { await RemoteSafeLive.open(bundleID: $0) }
             d.homebrewChangedAt = { HomebrewChanges.latest(client: $0) }
             let times = BuildTimeSource.live()
             d.buildTimes = times
@@ -315,6 +337,19 @@ public final class AppStore {
         didSet { settings.lastUpdateFailure = updateFailure.flatMap { UpdateFailureRecord(error: $0, at: deps.now()).encoded() } }
     }
     public private(set) var upgrade: UpgradeSession?
+    /// 0.9.10: class B casks the user chose to upgrade "when at this Mac",
+    /// by package id (name for the notice). Offered again, as a plan, once
+    /// the session is no longer remote.
+    public internal(set) var deferredUpgrades: [String: String] = [:]
+    /// 0.9.10: critical apps that were open when a session started (the
+    /// reopen safety net looks for them when it ends).
+    @ObservationIgnored var reopenTargets: [UUID: [ReopenTarget]] = [:]
+    @ObservationIgnored var reopenWatchTask: Task<Void, Never>?
+    /// What the reopen safety net found for each app, by package id (tests read it).
+    @ObservationIgnored var reopenOutcomes: [String: ReopenWatch.Outcome] = [:]
+    @ObservationIgnored var remoteReading: (Date, RemoteSession)?
+    /// 0.9.10: when the app last came forward and looked at the deferred casks.
+    @ObservationIgnored var lastActivationOffer: Date?
     /// The activity (plan, session, App Management pages) is showing:
     /// the main window's sheet, or (0.8.5) the progress panel a menu-bar
     /// Upgrade opens (`activityPresentation`). Hiding it puts the next one
@@ -950,6 +985,8 @@ public final class AppStore {
             isRefreshing = false
             refreshPhase = nil
             refreshesCompleted += 1
+            // 0.9.10: back at this Mac: what waited for it is offered.
+            offerDeferredUpgradesIfLocal()
         }
         let client: BrewClient
         do {
@@ -1384,7 +1421,10 @@ public final class AppStore {
     /// Queues `brew upgrade` for each package, in order, and opens the sheet.
     /// `fromActivity`: started from the activity itself (startSession).
     public func startUpgrade(_ packages: [Package]? = nil, fromActivity: Bool = false) {
-        startSession(.upgrade, packages: packages?.filter(\.isManualUpgradeTarget) ?? upgradable, fromActivity: fromActivity)
+        // 0.9.10: Upgrade All leaves connection-critical casks out while remote.
+        let targets = packages?.filter(\.isManualUpgradeTarget)
+            ?? RemoteUpgrade.filterUpgradeAll(upgradable, policy: remotePolicyNow()).kept
+        startSession(.upgrade, packages: targets, fromActivity: fromActivity)
     }
 
     /// 0.9.4 (bug hunt R5): explicit upgrade targets as the list on screen
@@ -1425,10 +1465,12 @@ public final class AppStore {
         guard !statusStale else { return rereadStaleStatus() }
         let targets = upgradeTargets(packages)
         guard !targets.isEmpty else { return }
-        var plan = UpgradePlan(packages: targets, classifier: deps.classifier)
+        // 0.9.10: while remote, connection-critical casks are left out of
+        // Upgrade All, and class B ones can't run (see RemoteUpgrade).
+        var plan = makeUpgradePlan(targets, explicit: packages != nil)
         plan.skipCompiling = skipCompiling
         // 0.8.5: and when brew would close an app that is open now.
-        plan.runningApps = runningCaskApps(targets)
+        plan.runningApps = runningCaskApps(plan.rows.map(\.package))
         // 0.9.4 (QA hold, R3): the plan names the selected targets the
         // filter or the search hides (a label only: whether the plan shows
         // and what it runs are as before). Not for Upgrade All.
@@ -1448,7 +1490,9 @@ public final class AppStore {
     /// running apps during upgrades" is on: brew then leaves them running.
     func runningCaskApps(_ targets: [Package]) -> [RunningCaskApp] {
         guard !insights.settings.dontQuitAppsDuringUpgrade else { return [] }
-        let casks = targets.filter { $0.kind == .cask }
+        // 0.9.10: a class A cask runs with --no-quit while remote: not closed.
+        let policy = remotePolicyNow()
+        let casks = targets.filter { $0.kind == .cask && RemoteUpgrade.environment(.upgrade, $0, policy: policy).isEmpty }
         guard !casks.isEmpty else { return [] }
         let running = autoUpdate.conditions.runningApps()
         guard !running.isEmpty else { return [] }
@@ -1478,6 +1522,11 @@ public final class AppStore {
         let kept = plan.rows.compactMap { now[$0.package.id] }.filter(\.isManualUpgradeTarget)
         var fresh = UpgradePlan(packages: kept, classifier: deps.classifier)
         fresh.id = plan.id
+        // 0.9.10: the remote lists follow the same read.
+        let keptIDs = Set(kept.map(\.id))
+        fresh.remoteSafe = plan.remoteSafe.filter { keptIDs.contains($0.id) }
+        fresh.remoteDeferred = plan.remoteDeferred.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget)
+        fresh.remoteLeftOut = plan.remoteLeftOut.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget)
         fresh.skipCompiling = plan.skipCompiling
         fresh.hiddenIDs = plan.hiddenIDs
         fresh.runningApps = plan.runningApps.filter { a in kept.contains { $0.id == a.packageID } }
@@ -2092,7 +2141,7 @@ public final class AppStore {
     /// One sheet run of `action` over `targets`, each a queued command.
     /// `fromActivity`: started from the activity on screen (its plan, Retry,
     /// the App Management pages), which may replace the run it shows.
-    func startSession(_ action: SessionAction, packages targets: [Package], isRetry: Bool = false, skipGate: Bool = false,
+    func startSession(_ action: SessionAction, packages requested: [Package], isRetry: Bool = false, skipGate: Bool = false,
                       skipCheck: ((Package) -> CommandQueue.SkipCheck?)? = nil, fromActivity: Bool = false,
                       acknowledgedApps: Set<RunningCaskApp> = [], grantChecked: Bool = false,
                       passwordGroup: Bool = false) {
@@ -2100,6 +2149,10 @@ public final class AppStore {
         // run (a hidden, failed one nobody has read among them): Clean Up,
         // Remove Unused, Taps, Brewfile, Adopt, Turn On Apps say why.
         guard fromActivity || !progressPanelBlocksNewRun() else { return }
+        // 0.9.10: one look at the session for this run. Class B casks never
+        // start while remote (the plan offers them "when at this Mac").
+        let policy = remotePolicyNow()
+        let targets = withoutRemoteBlocked(action, requested, policy: policy)
         if appManagementGrantCheck != nil, let first = targets.first {
             let command = BrewCommands.display(BrewCommands.arguments(action, for: first))
             showBusyNotice(String(localized: "App Management is being checked. Try \(command) again when the check finishes."))
@@ -2158,7 +2211,7 @@ public final class AppStore {
         let ordered = action == .upgrade ? AdminPassword.passwordStepsLast(targets) : targets
         // 0.9.7 (option A): the casks that need the password as one group,
         // only from a confirmed plan that named them, with the setting on.
-        let groupPlan = passwordGroup ? passwordGroupPlan(action, ordered, env: env, brew: brew, foreign: foreign) : nil
+        let groupPlan = passwordGroup ? passwordGroupPlan(action, ordered, env: env, brew: brew, foreign: foreign, remote: policy) : nil
         // 0.9.6: N/M for the password dialog when several steps need it
         // (0.9.7: none when they are one group: one dialog).
         let passwordCounts = groupPlan == nil ? AdminPassword.passwordStepCounts(ordered) : [:]
@@ -2166,7 +2219,7 @@ public final class AppStore {
         let receiptCheck = deps.receiptReader
         upgrade = UpgradeSession(
             packages: ordered, intelbrewMode: detection.detected, action: action, queue: queue,
-            makeCommand: { [dontQuit = insights.settings.dontQuitAppsDuringUpgrade,
+            makeCommand: { [policy, dontQuit = insights.settings.dontQuitAppsDuringUpgrade,
                             keep = restorePoints.settings.keepPreviousVersion,
                             askpass = deps.askpassHelper, foreign, passwordCounts,
                             cleanupKeep = cleanupKeepList] p in
@@ -2175,6 +2228,7 @@ public final class AppStore {
                 // 0.7: "Keep the previous version" adds HOMEBREW_NO_INSTALL_CLEANUP to every
                 // upgrade, install and reinstall (any of them can run brew's periodic cleanup).
                 let extra = InsightSettings.extraEnvironment(action, p, dontQuitApps: dontQuit)
+                    .merging(RemoteUpgrade.environment(action, p, policy: policy)) { $1 }
                     .merging(RollbackSettings.extraEnvironment(action, p, keep: keep)) { $1 }
                     .merging(Self.uninstallEnvironment(action)) { $1 }
                     .merging(cleanupKeep) { $1 }
@@ -2230,6 +2284,12 @@ public final class AppStore {
         }
         // 0.8.6 (walkthrough L7): dropped again if the run changes nothing.
         if let u = upgrade, let point = sessionPoint { sessionRestorePoints[u.id] = point.id }
+        // 0.9.10: critical apps open now are looked for again when it ends.
+        if action == .upgrade, let u = upgrade {
+            let open = Set(autoUpdate.conditions.runningApps().compactMap(\.bundleID))
+            let watch = ReopenWatch.targets(targets, userTokens: insights.settings.connectionCriticalTokens, running: open)
+            if !watch.isEmpty { reopenTargets[u.id] = watch }
+        }
         upgrade?.foreignAskpass = foreign
         // 0.8.5: time so far and an estimate for builds from source.
         if let u = upgrade {
@@ -2309,6 +2369,8 @@ public final class AppStore {
     private func sessionFinished(_ session: UpgradeSession) {
         // 0.8.5: after the rest (it may open the App Management page).
         defer { progressPanelSessionFinished(session) }
+        // 0.9.10: an app the run closed and nothing reopened.
+        startReopenWatch(session)
         // 0.9.4 (bug hunt R6): the change boundary. Until a read begun from
         // here succeeds, Clean Up waits (the run's own retries don't).
         markInventoryUnsettled()

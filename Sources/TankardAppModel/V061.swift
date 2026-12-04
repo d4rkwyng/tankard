@@ -16,6 +16,8 @@ public enum SettingsHelp {
     public static let checkInterval = String(localized: "How often Tankard checks for new versions in the background.")
     /// 0.8: the background `brew update`.
     public static let backgroundUpdate = String(localized: "Checks Homebrew for new versions in the background, so the upgrade counts stay current. If it can't (offline), it tries again later. On by default.")
+    /// 0.9.10: the remote-safe upgrade list.
+    public static let connectionCritical = String(localized: "While you're connected to this Mac from elsewhere (SSH or Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here.")
     public static let openAtLogin = String(localized: "Opens Tankard when you log in, as a macOS login item.")
 
     // Upgrades

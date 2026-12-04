@@ -85,9 +85,9 @@ extension AppStore {
             return
         }
         guard upgradePlan == nil, !upgradable.isEmpty else { return }
-        var plan = UpgradePlan(packages: upgradable, classifier: deps.classifier)
+        var plan = makeUpgradePlan(upgradable, explicit: false)
         // 0.8.5 (newbie review H2): this plan names open apps too.
-        plan.runningApps = runningCaskApps(upgradable)
+        plan.runningApps = runningCaskApps(plan.rows.map(\.package))
         upgradePlan = plan
         showUpgradeSheet = true
     }
