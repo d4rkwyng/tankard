@@ -730,8 +730,10 @@ password from its stdout; a non-zero exit makes sudo fail with "no password was 
   signals to brew's process group (SIGINT, then SIGTERM) reach sudo and the helper too (brew starts sudo without
   a new process group: `pgroup: sudo? ? nil : true` in system_command.rb; sudo itself
   ignores SIGTERM while it waits for a password, the helper doesn't). It
-  refuses to run with stdout on a terminal, writes nothing to disk, logs or defaults, and
-  never executes anything from its environment.
+  refuses to run with stdout on a terminal and never executes anything from its
+  environment. The helper never writes the password anywhere. It logs status lines to the
+  system log (never the password) and keeps cancel marks in a private ticket file
+  (owner-only, mode 0600; see *Gate*).
 - *Gate (security review).* Before drawing or reading anything, debug hooks included, the
   helper checks `AskpassGate.decide` (pure, tested) over kernel facts: the parent's
   `proc_pidpath` must be exactly `/usr/bin/sudo` (SIP-protected; never p_comm), and within
@@ -740,7 +742,12 @@ password from its stdout; a non-zero exit makes sudo fail with "no password was 
   resolves to the real helper, and a copy outside a `.app/Contents/MacOS/` has no Tankard).
   When the helper carries a Team ID (Developer ID release), that Tankard process must pass
   `SecCodeCheckValidity` and have the same Team ID, which stops a copied helper in a
-  home-made bundle next to a program named Tankard. (0.8.10: these signature checks, and
+  home-made bundle next to a program named Tankard. Since 0.8.8 a fourth condition applies:
+  the sudo must come from a brew command Tankard itself started for that step. When
+  Tankard starts a step that may need a password, it writes a ticket naming that brew process
+  (pid and start time; `AskpassTicket`, a 0600 file in a 0700 folder under Application
+  Support, removed when brew exits), and one of sudo's ancestors must be exactly a ticketed
+  process (`ticketMatched` in `AskpassGate.decide`). (0.8.10: these signature checks, and
   the app's own TestHooks check at launch, run on a worker thread the caller waits for,
   `OffMain.run`: same order and answer, but Security no longer logs its main-thread
   runtime issue.) Anything else: exit 1, one
@@ -788,7 +795,16 @@ password from its stdout; a non-zero exit makes sudo fail with "no password was 
   brew.env: brew then refuses sudo ("…requires sudo, but HOMEBREW_NO_SUDO is set").
 - *Timestamp.* Before its first sudo, brew runs `sudo --reset-timestamp`
   (`utils/sudo.sh`), so every brew command asks once; later sudo calls from the same brew
-  process reuse sudo's ppid-keyed timestamp (no tty), so they don't ask again.
+  process reuse sudo's ppid-keyed timestamp (no tty), so they don't ask again. *Password
+  groups (0.9.7).* With **Ask for my password once for apps that need it** on (the default,
+  `Insights.askPasswordOnce`), an upgrade whose run has two or more casks that need the
+  password (`AdminPassword.passwordGroup`) runs them as one `brew upgrade --cask a b c`
+  after the other upgrades: one brew process, so one dialog. A started group is not stopped
+  between its casks (Stop Now lets it finish; Tankard then checks each app), and when the
+  group's brew and any fallback steps have ended Tankard runs `sudo -k` (`SudoReset`; the one sudo command Tankard starts itself; it needs no password, and
+  unlike `-K` leaves the user's Terminal credentials alone) so no credentials outlive it
+  under a `timestamp_type=global` sudoers. Off, or with a foreign askpass, each cask is its
+  own step and asks by itself.
 - *Failure.* `SudoOutcome.classify`: "no password was provided" is a cancel, "N incorrect
   password attempts" a wrong password; both keep the Terminal command in the sheet.
 - *Signing.* `bundle-app.sh` builds and copies the helper (lipo for universal);
@@ -803,7 +819,9 @@ password from its stdout; a non-zero exit makes sudo fail with "no password was 
 
 **Download progress (0.8.1).** brew prints no progress when it isn't in a terminal, so
 Tankard watches brew's downloads folder. A bottle's size comes from the manifest brew
-already fetched; for a cask, one HEAD request to the cask's own URL from `brew info`.
+already fetched when it is there; otherwise, and for a cask, one HEAD request to the
+download's own URL (a cask's from `brew info`, a formula's `bottleURL`; ghcr.io gets brew's
+anonymous bearer token), asked once per command, while brew is still starting up.
 Without a size, the bytes so far and an indeterminate bar.
 
 **Parallel downloads (0.8.3, `Prefetch`).** brew 7's `brew fetch` puts every package it

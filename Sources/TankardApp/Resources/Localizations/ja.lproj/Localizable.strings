@@ -637,6 +637,7 @@
 "Intelbrew bottle ✓" = "Intelbrew bottle ✓";
 "Intelbrew bottles from d4rkwyng/intelbrew" = "d4rkwyng/intelbrew のIntelbrew bottle";
 "Intelbrew is up to date (%@)" = "Intelbrewは最新です(%@)";
+"Intelbrew isn't offered: this CPU lacks %@, which its bottles need (Westmere or newer)." = "Intelbrew は利用できません: この CPU には、ボトルに必要な %@ がありません (Westmere 以降が必要です)。";
 "Intelbrew mode: names from the taps on this Mac, details from brew info. formulae.brew.sh isn't used: it describes upstream Homebrew." = "Intelbrewモード: 名前はこのMac上のtapから、詳細は brew info から取得します。formulae.brew.sh は使いません。アップストリームのHomebrewについて記述しているためです。";
 "Intelbrew settings found but homebrew/core's origin is %@: run `brew update` to switch it." = "Intelbrewの設定が見つかりましたが、homebrew/core のoriginは %@ です: `brew update` を実行して切り替えてください。";
 "Intelbrew settings found but there is no local homebrew/core tap (API mode): run `brew tap homebrew/core` and `brew update`." = "Intelbrewの設定が見つかりましたが、ローカルの homebrew/core tapがありません(APIモード): `brew tap homebrew/core` と `brew update` を実行してください。";

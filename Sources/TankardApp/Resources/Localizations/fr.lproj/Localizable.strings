@@ -637,6 +637,7 @@
 "Intelbrew bottle ✓" = "Bottle Intelbrew ✓";
 "Intelbrew bottles from d4rkwyng/intelbrew" = "Bottles Intelbrew depuis d4rkwyng/intelbrew";
 "Intelbrew is up to date (%@)" = "Intelbrew est à jour (%@)";
+"Intelbrew isn't offered: this CPU lacks %@, which its bottles need (Westmere or newer)." = "Intelbrew n’est pas proposé : ce processeur n’a pas %@, requis par ses bouteilles (Westmere ou plus récent).";
 "Intelbrew mode: names from the taps on this Mac, details from brew info. formulae.brew.sh isn't used: it describes upstream Homebrew." = "Mode Intelbrew : noms issus des taps de ce Mac, détails issus de brew info. formulae.brew.sh n’est pas utilisé : il décrit Homebrew amont.";
 "Intelbrew settings found but homebrew/core's origin is %@: run `brew update` to switch it." = "Réglages Intelbrew trouvés mais l’origine de homebrew/core est %@ : exécutez `brew update` pour la changer.";
 "Intelbrew settings found but there is no local homebrew/core tap (API mode): run `brew tap homebrew/core` and `brew update`." = "Réglages Intelbrew trouvés mais il n’y a pas de tap homebrew/core local (mode API) : exécutez `brew tap homebrew/core` puis `brew update`.";

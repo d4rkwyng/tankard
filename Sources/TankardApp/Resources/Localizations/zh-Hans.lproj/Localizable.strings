@@ -637,6 +637,7 @@
 "Intelbrew bottle ✓" = "Intelbrew bottle ✓";
 "Intelbrew bottles from d4rkwyng/intelbrew" = "来自 d4rkwyng/intelbrew 的 Intelbrew bottle";
 "Intelbrew is up to date (%@)" = "Intelbrew 已是最新版本（%@）";
+"Intelbrew isn't offered: this CPU lacks %@, which its bottles need (Westmere or newer)." = "不提供 Intelbrew：此 CPU 缺少 %@，其 bottle 需要它（需要 Westmere 或更新的 CPU）。";
 "Intelbrew mode: names from the taps on this Mac, details from brew info. formulae.brew.sh isn't used: it describes upstream Homebrew." = "Intelbrew 模式：名称来自这台 Mac 上的 tap，详细信息来自 brew info。不使用 formulae.brew.sh：它描述的是上游 Homebrew。";
 "Intelbrew settings found but homebrew/core's origin is %@: run `brew update` to switch it." = "发现 Intelbrew 设置，但 homebrew/core 的来源是 %@：请运行 `brew update` 来切换。";
 "Intelbrew settings found but there is no local homebrew/core tap (API mode): run `brew tap homebrew/core` and `brew update`." = "发现 Intelbrew 设置，但没有本地 homebrew/core tap（API 模式）：请运行 `brew tap homebrew/core` 和 `brew update`。";

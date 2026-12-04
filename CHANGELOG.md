@@ -10,6 +10,9 @@ are its section below (`Scripts/changelog-section.sh`).
 - **Remote-safe upgrades.** When someone is connected to your Mac over SSH or Screen Sharing (a Tailscale address is noted), Tankard changes how it upgrades the apps your connection may run on. Tailscale, AnyDesk and Parsec are asked for their password first, while you are still connected: brew's `--no-quit` is used, only when Tankard runs in your own desktop session. The app still restarts briefly afterward, so your session may drop for a moment and reconnect. Upgrade All leaves these apps out and says so; an app whose upgrade stops its service (ZeroTier, NordVPN, Mullvad, ProtonVPN, TeamViewer, Splashtop, Jump Desktop Connect, Chrome Remote Desktop Host, RustDesk) is offered only "Upgrade when at this Mac" and comes back as a plan when nobody is connected remotely. Settings ▸ Upgrades has a list for more apps (treated like the second kind).
 - **Tankard reopens a connection app an upgrade left closed.** After an upgrade run, if Tailscale or another listed app that was open is not running within about 15 seconds (a cancelled or timed-out password dialog after brew quit it, for example), Tankard opens it again and says so in the finished sheet. If that fails, the sheet names the app and what to do.
 
+### Fixed
+- **Intel Macs whose CPU can't run Intelbrew bottles are now offered standard Homebrew, with the reason.**
+
 ## [0.9.9] - 2026-12-02
 
 0.9.8 was tagged but never released; its changes ship here.
@@ -47,7 +50,7 @@ are its section below (`Scripts/changelog-section.sh`).
 - **Stop Now closes the password dialog.** Pressing Stop Now while Tankard's password dialog is showing now dismisses it. In a password group, the apps after it are recorded as stopped or not run, not as failed.
 - **History shows what really happened.** When a stop was held while brew ran on to its own end, History records brew's real result (succeeded or failed) instead of "stopped". A password group's entry lists each app's outcome.
 
-## [0.9.6] - 2026-12-01
+## [0.9.6] - 2026-11-30
 
 ### Changed
 - **The password dialog says how many to expect.** During Upgrade All, when several apps need your administrator password, each dialog now says which one it is, for example "To upgrade windows-app (about 2 of 4 that need your password)". The plan notes that each of these asks separately. A single password step looks as before.
@@ -115,7 +118,7 @@ are its section below (`Scripts/changelog-section.sh`).
 - **Auto-update leaves self-updating casks to their own updater.** A scheduled or background Auto-update could upgrade a self-updating cask that was left to the app's own updater, even with "Don't quit running apps" on. This is the default when "Include self-updating apps" is off. It affected casks `brew outdated` lists by default, and the upgrades above that are now kept visible. Auto-update now skips those casks and logs "set to update itself". Casks you set to "Homebrew updates it" still upgrade.
 - **Long command paths wrap at path separators.** Fetch commands used to break inside paths such as `homebrew/core/libffi`. They now wrap at slashes, using invisible break points after each `/`. Copy and the tooltip keep the original command; the command text itself isn't selectable, so those break points don't end up on the pasteboard.
 
-## [0.9.0] - 2026-11-21
+## [0.9.0] - 2026-11-20
 
 ### Highlights
 - Check Brewfile… runs exactly the file it showed you, and warns when that file loads other files
