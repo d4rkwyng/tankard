@@ -6,7 +6,7 @@ each time. New here? Start with the [Quick start](#quick-start), seven short ste
 pictures. Stuck? The [FAQ and troubleshooting](#faq-and-troubleshooting) answers the
 questions people ask most. Everything after that is the full reference, one section per
 part of the app. For what Tankard is, see the [README](../README.md); for how it is built,
-see [architecture.md](architecture.md). This guide describes Tankard 0.9.9.
+see [architecture.md](architecture.md). This guide describes Tankard 0.9.10.
 
 ## Contents
 
@@ -207,7 +207,7 @@ Upgrade All leaves out, on purpose:
   someone is connected to this Mac over SSH or Screen Sharing. Upgrade one on its own and
   Tankard asks for your password first, while you are still connected; the app then
   restarts briefly, so your session may drop for a moment and reconnect. If its upgrade
-  stops the service (most VPNs), it is offered only as **Upgrade when at this Mac**. Add
+  stops the service (most VPNs), it is offered only as **Upgrade when at this Mac**: when you next bring Tankard forward at this Mac (nobody connected remotely), its plan opens and asks first; nothing runs until you confirm. Add
   more apps under **Settings ▸ Upgrades ▸ Apps your remote connection runs on**. If such
   an app is left closed afterward, Tankard opens it again and says so.
 
