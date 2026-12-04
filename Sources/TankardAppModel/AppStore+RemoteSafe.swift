@@ -55,7 +55,31 @@ extension AppStore {
         plan.remoteSafe = safe
         plan.remoteDeferred = deferred
         plan.remoteLeftOut = left
+        plan.remoteExplicit = explicit
         return plan
+    }
+
+    /// 0.9.11: Confirm's own look at the session. The plan was split when the
+    /// sheet opened; someone may have connected (or left) since. Takes a fresh
+    /// reading (never the reused one) and splits the same targets the same
+    /// way `makeUpgradePlan` did. Returns the plan to show instead when the
+    /// split differs (nothing runs; the page shows the same remote wording as
+    /// the original split), nil when it still holds.
+    func resplitPlanForRemote(_ plan: UpgradePlan) -> UpgradePlan? {
+        remoteReading = nil
+        let targets = plan.rows.map(\.package) + plan.remoteDeferred + plan.remoteLeftOut
+        var fresh = makeUpgradePlan(targets, explicit: plan.remoteExplicit)
+        func ids(_ ps: [Package]) -> Set<Package.ID> { Set(ps.map(\.id)) }
+        guard ids(fresh.rows.map(\.package)) != ids(plan.rows.map(\.package))
+            || ids(fresh.remoteSafe) != ids(plan.remoteSafe)
+            || ids(fresh.remoteDeferred) != ids(plan.remoteDeferred)
+            || ids(fresh.remoteLeftOut) != ids(plan.remoteLeftOut) else { return nil }
+        fresh.id = plan.id
+        fresh.skipCompiling = plan.skipCompiling
+        fresh.hiddenIDs = plan.hiddenIDs
+        fresh.changedNote = plan.changedNote
+        fresh.runningApps = runningCaskApps(fresh.rows.map(\.package))
+        return fresh
     }
 
     /// What a run may start: while remote, class B casks never do (the plan

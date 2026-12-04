@@ -1531,6 +1531,7 @@ public final class AppStore {
         fresh.remoteSafe = plan.remoteSafe.filter { keptIDs.contains($0.id) }
         fresh.remoteDeferred = plan.remoteDeferred.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget)
         fresh.remoteLeftOut = plan.remoteLeftOut.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget)
+        fresh.remoteExplicit = plan.remoteExplicit
         fresh.skipCompiling = plan.skipCompiling
         fresh.hiddenIDs = plan.hiddenIDs
         fresh.runningApps = plan.runningApps.filter { a in kept.contains { $0.id == a.packageID } }
@@ -1569,6 +1570,14 @@ public final class AppStore {
         // 0.9.4 (bug hunt R1 review): a plan gone stale since the last
         // read shows its new targets first; the next Upgrade runs them.
         guard !revalidateUpgradePlan(), let plan = upgradePlan else { return }
+        // 0.9.11: the session may have changed since the sheet opened (SSH or
+        // Screen Sharing started, or ended). A fresh reading splits the plan
+        // again; if that differs, the page shows the new split and nothing
+        // runs until the next Confirm.
+        if let resplit = resplitPlanForRemote(plan) {
+            upgradePlan = resplit
+            return
+        }
         upgradePlan = nil
         let run = plan.toRun
         if run.isEmpty {

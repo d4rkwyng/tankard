@@ -199,6 +199,9 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     public var remoteSafe: [Package] = []
     public var remoteDeferred: [Package] = []
     public var remoteLeftOut: [Package] = []
+    /// 0.9.11: whether the plan was built for an explicit selection (else
+    /// Upgrade All), so Confirm can split it again the same way.
+    public var remoteExplicit = false
     /// 0.9.10: nothing here can run now: the only thing on offer is
     /// "Upgrade when at this Mac".
     public var waitsForThisMac: Bool { rows.isEmpty && !remoteDeferred.isEmpty }

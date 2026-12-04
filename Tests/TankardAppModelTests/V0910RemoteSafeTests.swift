@@ -242,6 +242,94 @@ struct V0910RemoteSafeTests {
         return (store, chrome)
     }
 
+    // 0.9.11: Confirm takes its own fresh reading and splits the plan again.
+
+    /// A store whose probe is `probe`, with google-chrome (class B) listed as critical. The
+    /// reading is reused for an hour, so only Confirm's own fresh reading can see a change.
+    private func storeWithChromeListed(probe: OSAllocatedUnfairLock<RemoteSession>, probes: OSAllocatedUnfairLock<Int>? = nil) async throws -> (AppStore, Package) {
+        var deps = Demo.dependencies(.arm64, pace: 0)
+        deps.appManagementGate = false
+        deps.askpassHelper = AdminPasswordTests.helper
+        deps.remoteProbe = { probes?.withLock { $0 += 1 }; return probe.withLock { $0 } }
+        deps.guiSession = { true }
+        deps.remoteProbeTTL = 3600
+        let settings = testSettings()
+        settings.appManagementExplained = true
+        InsightSettings(defaults: settings.defaults).includeSelfUpdatingApps = true
+        InsightSettings(defaults: settings.defaults).connectionCriticalCasks = "google-chrome"
+        let store = AppStore(deps: deps, settings: settings)
+        await store.start()
+        let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
+        return (store, chrome)
+    }
+
+    @Test func remoteStartingWhileTheSheetIsOpenDefersTheClassBCaskAtConfirm() async throws {
+        let probe = OSAllocatedUnfairLock(initialState: RemoteSession.none)
+        let (store, chrome) = try await storeWithChromeListed(probe: probe)
+        store.requestUpgradeInActivity([chrome], forceConfirmation: true)
+        let opened = try #require(store.upgradePlan)
+        #expect(opened.rows.map(\.package.name) == ["google-chrome"] && opened.remoteDeferred.isEmpty)
+        let ssh = Self.ssh
+        probe.withLock { $0 = ssh }                      // a session starts while the sheet is open
+        store.confirmUpgradePlan()
+        #expect(store.upgrade == nil && !store.isUpgrading, "the critical cask does not run")
+        let plan = try #require(store.upgradePlan)
+        #expect(store.showUpgradeSheet)
+        #expect(plan.rows.isEmpty && plan.remoteDeferred.map(\.name) == ["google-chrome"] && plan.toRun.isEmpty)
+        #expect(plan.waitsForThisMac, "the same 'Upgrade when at this Mac' offer the first split shows")
+        #expect(plan.id == opened.id)
+        // Confirm again changes nothing: still nothing runs.
+        store.confirmUpgradePlan()
+        #expect(store.upgrade == nil && !store.isUpgrading)
+    }
+
+    @Test func remoteStartingWhileTheSheetIsOpenLeavesTheCaskOutOfUpgradeAll() async throws {
+        let probe = OSAllocatedUnfairLock(initialState: RemoteSession.none)
+        let (store, chrome) = try await storeWithChromeListed(probe: probe)
+        store.demoRequirePassword("google-chrome")       // so the Upgrade All plan shows a sheet
+        store.requestUpgrade()
+        let opened = try #require(store.upgradePlan)
+        #expect(opened.rows.contains { $0.package.id == chrome.id } && !opened.remoteExplicit)
+        let ssh = Self.ssh
+        probe.withLock { $0 = ssh }
+        store.confirmUpgradePlan()
+        #expect(store.upgrade == nil, "re-split, nothing started")
+        let plan = try #require(store.upgradePlan)
+        #expect(plan.rows.allSatisfy { $0.package.id != chrome.id })
+        #expect(plan.remoteLeftOut.contains { $0.id == chrome.id }, "left out like any critical cask in Upgrade All")
+    }
+
+    @Test func remoteStayingInactiveRunsTheConfirmedPlanAsBefore() async throws {
+        let probe = OSAllocatedUnfairLock(initialState: RemoteSession.none)
+        let probes = OSAllocatedUnfairLock(initialState: 0)
+        let (store, chrome) = try await storeWithChromeListed(probe: probe, probes: probes)
+        store.requestUpgradeInActivity([chrome], forceConfirmation: true)
+        let before = probes.withLock { $0 }
+        store.confirmUpgradePlan()
+        #expect(probes.withLock { $0 } > before, "Confirm took a fresh reading, not the reused one")
+        let session = try #require(store.upgrade)
+        #expect(session.items.map(\.package.id) == [chrome.id])
+        #expect(store.upgradePlan == nil)
+        await #expect(waitUntil { session.isFinished })
+    }
+
+    @Test func remoteEndingWhileTheSheetIsOpenAllowsTheCaskAtConfirm() async throws {
+        let probe = OSAllocatedUnfairLock(initialState: Self.ssh)
+        let (store, chrome) = try await storeWithChromeListed(probe: probe)
+        store.requestUpgradeInActivity([chrome], forceConfirmation: true)
+        let opened = try #require(store.upgradePlan)
+        #expect(opened.remoteDeferred.map(\.id) == [chrome.id] && opened.rows.isEmpty)
+        probe.withLock { $0 = RemoteSession.none }       // the session ends
+        store.confirmUpgradePlan()
+        #expect(store.upgrade == nil, "the page shows what it will run first")
+        let plan = try #require(store.upgradePlan)
+        #expect(plan.rows.map(\.package.id) == [chrome.id] && plan.remoteDeferred.isEmpty)
+        store.confirmUpgradePlan()
+        let session = try #require(store.upgrade)
+        #expect(session.items.map(\.package.id) == [chrome.id])
+        await #expect(waitUntil { session.isFinished })
+    }
+
     @Test func aBackgroundStatusReadAfterTheSessionEndsOffersNothingAndStartsNothing() async throws {
         let probe = OSAllocatedUnfairLock(initialState: Self.ssh)
         let (store, chrome) = try await storeWithDeferredChrome(probe: probe)
