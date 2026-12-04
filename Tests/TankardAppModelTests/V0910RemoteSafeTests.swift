@@ -260,7 +260,8 @@ struct V0910RemoteSafeTests {
         // A long reuse window: only a fresh reading at the moment of coming forward sees the new session.
         let (store, chrome) = try await storeWithDeferredChrome(probe: probe, ttl: 3600)
         _ = store.remotePolicyNow()                      // caches "not remote"
-        probe.withLock { $0 = Self.ssh }                 // the user reconnected
+        let ssh = Self.ssh
+        probe.withLock { $0 = ssh }                      // the user reconnected
         store.appDidBecomeActive()
         #expect(store.upgradePlan == nil && !store.showUpgradeSheet && store.upgrade == nil)
         #expect(store.deferredUpgrades == [chrome.id: "google-chrome"], "they stay deferred")
