@@ -985,8 +985,9 @@ public final class AppStore {
             isRefreshing = false
             refreshPhase = nil
             refreshesCompleted += 1
-            // 0.9.10: back at this Mac: what waited for it is offered.
-            offerDeferredUpgradesIfLocal()
+            // 0.9.10: deliberately NOT here: a background status read never
+            // offers (or starts) the casks that wait for this Mac; only
+            // `appDidBecomeActive` does (AppStore+RemoteSafe.swift).
         }
         let client: BrewClient
         do {
@@ -1454,7 +1455,10 @@ public final class AppStore {
     /// finished run it shows.
     /// `skipCompiling`: the plan starts with "Skip packages that would
     /// compile" ticked (the Upgrades filter's button).
-    func requestUpgradeInActivity(_ packages: [Package]? = nil, skipCompiling: Bool = false) {
+    /// `forceConfirmation` (0.9.10): the plan sheet always shows, whatever
+    /// the password and running-app state (the deferred class B casks).
+    func requestUpgradeInActivity(_ packages: [Package]? = nil, skipCompiling: Bool = false,
+                                  forceConfirmation: Bool = false) {
         // 0.9.4 (bug hunt): nor while an automatic update has the queue
         // (startSession refuses then; a plan opened now couldn't start).
         guard !newRunBlocked else { return }
@@ -1476,7 +1480,7 @@ public final class AppStore {
         // and what it runs are as before). Not for Upgrade All.
         if packages != nil { plan.hiddenIDs = Set(hiddenSelectedUpgradeTargets(among: targets).map(\.id)) }
         // 0.8.3: also when a cask's installer will ask for the password.
-        if plan.needsConfirmation {
+        if plan.needsConfirmation || forceConfirmation {
             upgradePlan = plan
             showUpgradeSheet = true
         } else {

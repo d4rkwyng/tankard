@@ -192,6 +192,7 @@ struct V0910RemoteSafeTests {
         deps.remoteProbe = { probe.withLock { $0 } }
         deps.guiSession = { true }
         deps.remoteProbeTTL = 0
+        deps.activationOfferGap = 0
         let settings = testSettings()
         settings.appManagementExplained = true
         InsightSettings(defaults: settings.defaults).includeSelfUpdatingApps = true
@@ -208,13 +209,90 @@ struct V0910RemoteSafeTests {
         store.deferUpgradesUntilLocal(plan.remoteDeferred)
         #expect(store.upgradePlan == nil && store.deferredUpgrades == [chrome.id: "google-chrome"])
         // Still remote: nothing is offered.
-        store.offerDeferredUpgradesIfLocal()
+        store.appDidBecomeActive()
         #expect(store.upgradePlan == nil && store.deferredUpgrades.count == 1)
-        // Back at this Mac: the plan comes back, and the wait is over.
+        // Back at this Mac, Tankard comes forward: the plan comes back, and the wait is over.
         probe.withLock { $0 = RemoteSession.none }
-        store.offerDeferredUpgradesIfLocal()
+        store.appDidBecomeActive()
         #expect(store.upgradePlan?.rows.map(\.package.name) == ["google-chrome"])
         #expect(store.deferredUpgrades.isEmpty)
+    }
+
+    // 0.9.10 (HK-47 review): deferred class B casks are offered only when Tankard
+    // comes forward, only when nobody is remote at that moment, and always as a
+    // plan that waits for Confirm.
+
+    /// A store with google-chrome (class B, no password needed) deferred while remote.
+    private func storeWithDeferredChrome(probe: OSAllocatedUnfairLock<RemoteSession>, ttl: TimeInterval = 0) async throws -> (AppStore, Package) {
+        var deps = Demo.dependencies(.arm64, pace: 0)
+        deps.appManagementGate = false
+        deps.askpassHelper = AdminPasswordTests.helper
+        deps.remoteProbe = { probe.withLock { $0 } }
+        deps.guiSession = { true }
+        deps.remoteProbeTTL = ttl
+        deps.activationOfferGap = 0
+        let settings = testSettings()
+        settings.appManagementExplained = true
+        InsightSettings(defaults: settings.defaults).includeSelfUpdatingApps = true
+        InsightSettings(defaults: settings.defaults).connectionCriticalCasks = "google-chrome"
+        let store = AppStore(deps: deps, settings: settings)
+        await store.start()
+        let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
+        store.deferUpgradesUntilLocal([chrome])
+        return (store, chrome)
+    }
+
+    @Test func aBackgroundStatusReadAfterTheSessionEndsOffersNothingAndStartsNothing() async throws {
+        let probe = OSAllocatedUnfairLock(initialState: Self.ssh)
+        let (store, chrome) = try await storeWithDeferredChrome(probe: probe)
+        // The session ends; two background status reads follow.
+        probe.withLock { $0 = RemoteSession.none }
+        await store.refresh(manual: false)
+        await store.refresh(manual: false)
+        #expect(store.upgrade == nil, "no upgrade started")
+        #expect(!store.isUpgrading)
+        #expect(store.upgradePlan == nil && !store.showUpgradeSheet, "no sheet")
+        #expect(store.deferredUpgrades == [chrome.id: "google-chrome"], "still waiting, nothing queued or cleared")
+    }
+
+    @Test func comingForwardWhileStillRemoteOffersNothingEvenIfTheLastReadingSaidLocal() async throws {
+        let probe = OSAllocatedUnfairLock(initialState: RemoteSession.none)
+        // A long reuse window: only a fresh reading at the moment of coming forward sees the new session.
+        let (store, chrome) = try await storeWithDeferredChrome(probe: probe, ttl: 3600)
+        _ = store.remotePolicyNow()                      // caches "not remote"
+        let ssh = Self.ssh
+        probe.withLock { $0 = ssh }                      // the user reconnected
+        store.appDidBecomeActive()
+        #expect(store.upgradePlan == nil && !store.showUpgradeSheet && store.upgrade == nil)
+        #expect(store.deferredUpgrades == [chrome.id: "google-chrome"], "they stay deferred")
+    }
+
+    @Test func comingForwardLocallyAlwaysShowsThePlanAndNothingRunsUntilConfirm() async throws {
+        let probe = OSAllocatedUnfairLock(initialState: Self.ssh)
+        let (store, chrome) = try await storeWithDeferredChrome(probe: probe)
+        probe.withLock { $0 = RemoteSession.none }
+        store.appDidBecomeActive()
+        // google-chrome needs no password and nothing of it is open: the sheet still comes up.
+        let plan = try #require(store.upgradePlan)
+        #expect(store.showUpgradeSheet && plan.rows.map(\.package.name) == ["google-chrome"])
+        #expect(store.upgrade == nil && !store.isUpgrading, "nothing runs before Confirm")
+        #expect(store.deferredUpgrades.isEmpty, "offered once")
+        store.confirmUpgradePlan()
+        let session = try #require(store.upgrade)
+        #expect(session.items.first?.package.id == chrome.id)
+        await #expect(waitUntil { session.isFinished })
+    }
+
+    @Test func cancellingTheOfferedPlanLeavesNothingWaitingAndRunsNothing() async throws {
+        let probe = OSAllocatedUnfairLock(initialState: Self.ssh)
+        let (store, _) = try await storeWithDeferredChrome(probe: probe)
+        probe.withLock { $0 = RemoteSession.none }
+        store.appDidBecomeActive()
+        #expect(store.upgradePlan != nil)
+        store.cancelUpgradePlan()
+        #expect(store.upgradePlan == nil && store.upgrade == nil && store.deferredUpgrades.isEmpty)
+        store.appDidBecomeActive()
+        #expect(store.upgradePlan == nil, "cleared: not offered again")
     }
 
     @Test func aPasswordGroupIsNotFormedWhenOnlyOneMemberGetsNoQuit() async throws {

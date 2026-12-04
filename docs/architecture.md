@@ -561,7 +561,7 @@ Intelbrew mode (homebrew/core origin is https://github.com/d4rkwyng/intelbrew-co
 
 ## Remote-safe upgrades
 
-(Unreleased, 0.9.10.) Upgrading the app a remote connection runs on can cut you off: for
+Upgrading the app a remote connection runs on can cut you off: for
 tailscale-app brew quits the app first and asks for sudo second, so the password dialog
 appears on a screen you can't reach. Tankard can't ask earlier (brew resets sudo's timestamp
 and Tankard never runs sudo), so it changes what it runs while a session is remote.
@@ -584,8 +584,13 @@ and Tankard never runs sudo), so it changes what it runs while a session is remo
   and the plan says "Asks for your password first, while you're still connected. The app
   restarts briefly afterward; your remote session may drop for a moment and reconnect."; a
   class B cask can't run and the plan offers only "Upgrade when at this Mac"
-  (`deferUpgradesUntilLocal`; `offerDeferredUpgradesIfLocal` opens its plan after a status
-  read once nobody is remote, and when the app comes forward: `appDidBecomeActive`, at most every 30 s and only while casks wait, so no `netstat` at launch). `startSession` filters class B again, so a Retry or a menu
+  (`deferUpgradesUntilLocal`). The deferred casks are offered from one place only,
+  `appDidBecomeActive` (the app coming forward, at most every 30 s and only while casks wait,
+  so no `netstat` at launch). It takes a fresh `netstat` reading at that moment: still remote
+  (the user reconnected and brought Tankard forward remotely) means nothing is offered and
+  they stay deferred. At this Mac it opens their plan with confirmation forced (whatever the
+  password and running-app state), and nothing runs until Confirm; Cancel leaves nothing
+  waiting. A background status read never offers or starts them. `startSession` filters class B again, so a Retry or a menu
   start can't run it either.
 - **The `--no-quit` guard** (`GUISession`): passed only when the effective and real user
   are the console user (`/dev/console`'s owner), not root, and the security session has

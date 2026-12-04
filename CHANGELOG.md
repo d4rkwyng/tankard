@@ -6,8 +6,10 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+## [0.9.10] - 2026-12-04
+
 ### Added
-- **Remote-safe upgrades.** When someone is connected to your Mac over SSH or Screen Sharing (a Tailscale address is noted), Tankard changes how it upgrades the apps your connection may run on. Tailscale, AnyDesk and Parsec are asked for their password first, while you are still connected: brew's `--no-quit` is used, only when Tankard runs in your own desktop session. The app still restarts briefly afterward, so your session may drop for a moment and reconnect. Upgrade All leaves these apps out and says so; an app whose upgrade stops its service (ZeroTier, NordVPN, Mullvad, ProtonVPN, TeamViewer, Splashtop, Jump Desktop Connect, Chrome Remote Desktop Host, RustDesk) is offered only "Upgrade when at this Mac" and comes back as a plan when nobody is connected remotely. Settings ▸ Upgrades has a list for more apps (treated like the second kind).
+- **Remote-safe upgrades.** When someone is connected to your Mac over SSH or Screen Sharing (a Tailscale address is noted), Tankard changes how it upgrades the apps your connection may run on. Tailscale, AnyDesk and Parsec are asked for their password first, while you are still connected: brew's `--no-quit` is used, only when Tankard runs in your own desktop session. The app still restarts briefly afterward, so your session may drop for a moment and reconnect. Upgrade All leaves these apps out and says so; an app whose upgrade stops its service (ZeroTier, NordVPN, Mullvad, ProtonVPN, TeamViewer, Splashtop, Jump Desktop Connect, Chrome Remote Desktop Host, RustDesk) is offered only "Upgrade when at this Mac": when you next bring Tankard forward at this Mac, its plan opens and asks first, and nothing runs until you confirm. Settings ▸ Upgrades has a list for more apps (treated like the second kind).
 - **Tankard reopens a connection app an upgrade left closed.** After an upgrade run, if Tailscale or another listed app that was open is not running within about 15 seconds (a cancelled or timed-out password dialog after brew quit it, for example), Tankard opens it again and says so in the finished sheet. If that fails, the sheet names the app and what to do.
 
 ### Fixed
