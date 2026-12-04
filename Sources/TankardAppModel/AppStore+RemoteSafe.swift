@@ -72,7 +72,8 @@ extension AppStore {
     // MARK: Upgrade when at this Mac
 
     /// The plan page's "Upgrade when at this Mac": the class B casks wait
-    /// until the session isn't remote, then are offered as a plan.
+    /// until the user brings Tankard forward at this Mac (see
+    /// `appDidBecomeActive`). Nothing else offers or starts them.
     public func deferUpgradesUntilLocal(_ packages: [Package]) {
         for p in packages { deferredUpgrades[p.id] = p.name }
         upgradePlan = nil
@@ -81,16 +82,28 @@ extension AppStore {
         showBusyNotice(RemoteUpgrade.deferredNotice(packages.map(\.name)), seconds: 12)
     }
 
-    /// Called after a status read and when the app comes forward: when
-    /// nobody is connected remotely any more, the deferred casks are offered
-    /// as a plan (they still ask to be started).
-    public func offerDeferredUpgradesIfLocal() {
-        guard !deferredUpgrades.isEmpty, !remotePolicyNow().isRemote, !isSheetPresented, !isUpgrading else { return }
+    /// Shows the plan for the deferred casks, if nobody is connected
+    /// remotely right now. The caller is `appDidBecomeActive` only (a
+    /// background status read must never come here: an upgrade that stops a
+    /// connection's service may not start unasked). The remote check is a
+    /// fresh netstat reading, not a reused one. While remote, or while a
+    /// sheet or a run is in the way, or while a new run is blocked, nothing
+    /// is shown and the casks stay deferred. When the plan is shown, the
+    /// casks leave the waiting list, the sheet always opens (confirmation is
+    /// forced, whatever the password and running-app state), and nothing
+    /// runs until Confirm. Cancel leaves them cleared: they were offered
+    /// once, and Upgrade offers them again like any outdated cask.
+    func offerDeferredUpgradesIfLocal() {
+        guard !deferredUpgrades.isEmpty, !isSheetPresented, !isUpgrading, !progressPanelHoldsActivity else { return }
+        remoteReading = nil
+        guard !remotePolicyNow().isRemote else { return }
         let ids = Set(deferredUpgrades.keys)
-        deferredUpgrades = [:]
         let packages = self.packages.filter { ids.contains($0.id) && $0.isManualUpgradeTarget }
-        guard !packages.isEmpty else { return }
-        requestUpgrade(packages)
+        guard !packages.isEmpty else { deferredUpgrades = [:]; return }
+        requestUpgradeInActivity(packages, forceConfirmation: true)
+        // Only a plan that is up ends the wait; a blocked or stale-list
+        // request leaves the casks deferred for the next time Tankard comes forward.
+        if showUpgradeSheet, upgradePlan != nil { deferredUpgrades = [:] }
     }
 
     /// Whether a look at the deferred casks is due: never looked, or at
@@ -100,10 +113,13 @@ extension AppStore {
         return now.timeIntervalSince(last) >= gap
     }
 
-    /// The app came forward (the user is back at this Mac). With casks
-    /// waiting, at most once per `activationOfferGap`, offer them if nobody
-    /// is connected remotely now. With nothing waiting it does nothing, so
-    /// there is no `netstat` at launch or on every switch to the app.
+    /// The app came forward: the only place the deferred casks are offered.
+    /// With casks waiting, at most once per `activationOfferGap`, it looks
+    /// at the remote state afresh; if someone is still connected remotely it
+    /// offers nothing and they stay deferred, otherwise it shows their plan
+    /// sheet (always, and nothing runs until Confirm). With nothing waiting
+    /// it does nothing, so there is no `netstat` at launch or on every
+    /// switch to the app.
     public func appDidBecomeActive() {
         guard !deferredUpgrades.isEmpty else { return }
         let now = deps.now()
