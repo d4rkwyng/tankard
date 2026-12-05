@@ -429,7 +429,9 @@ struct V088AskpassTicketTests {
         let base = try tempDir()
         defer { try? FileManager.default.removeItem(atPath: base) }
         let dir = base + "/askpass-tickets"
-        let me = getpid()
+        let child = try SleepChild()
+        defer { child.end() }
+        let me = child.pid
         #expect(T.issue(pid: me, environment: ["HOMEBREW_NO_SUDO": "1"], directory: dir) == nil)
         #expect(T.read(in: dir).isEmpty)
         let revoke = try #require(T.issue(pid: me, environment: [Askpass.askpassKey: "/x/tankard-askpass"], directory: dir))

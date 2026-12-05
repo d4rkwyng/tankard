@@ -82,9 +82,7 @@ struct V097AskpassLockCancelTests {
         let base = FileManager.default.temporaryDirectory.appendingPathComponent("tankard-lc-\(UUID().uuidString)").path
         defer { try? FileManager.default.removeItem(atPath: base) }
         let dir = base + "/askpass-tickets"
-        let me = getpid()
-        let ticket = T.Ticket(pid: me, start: try #require(T.processStart(me)))
-        return try body(dir, ticket)
+        return try SleepChild.with { try body(dir, $0.ticket) }
     }
 
     @Test func reasonRoundTripsAndTheMarkIsStillTheOldMark() throws {
