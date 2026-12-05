@@ -207,6 +207,47 @@ struct BottleReplacementTests {
         #expect(try vm().filter(BottleReplacement.isEligible).map(\.name) == ["vim"])
     }
 
+    /// 0.9.11: brew's pkgconf.rb rebuilds a pkgconf whose bottle macOS major
+    /// differs from the running one, so the swap would loop. brew 7.0.14
+    /// skips outdated releases (< 15); prereleases are not exempted, since
+    /// brew's upper bound moves every year.
+    @Test func pkgconfSwapOnlyWhenBottleMatchesRunningMacOS() throws {
+        var p = try #require(try vm()["vim"])
+        p.name = "pkgconf"; p.bottleTag = "sonoma"
+        // Sonoma (14) is an outdated release to brew 7.0.14: it never checks, swap as before.
+        #expect(BottleReplacement.isEligible(p, runningMacOSMajor: 14))
+        #expect(!BottleReplacement.isEligible(p, runningMacOSMajor: 15))
+        #expect(!BottleReplacement.isEligible(p, runningMacOSMajor: 26))
+        #expect(!BottleReplacement.isEligible(p, runningMacOSMajor: 27))
+        // 28 and later: no swap either (brew's prerelease bound moves yearly).
+        #expect(!BottleReplacement.isEligible(p, runningMacOSMajor: 28))
+        #expect(!BottleReplacement.isEligible(p, runningMacOSMajor: 29))
+        // A bottle built for the running major is fine.
+        p.bottleTag = "arm64_sequoia"
+        #expect(BottleReplacement.isEligible(p, runningMacOSMajor: 15))
+        #expect(!BottleReplacement.isEligible(p, runningMacOSMajor: 26))
+        // An "all" bottle names no macOS.
+        p.bottleTag = "all"
+        #expect(BottleReplacement.isEligible(p, runningMacOSMajor: 26))
+        // Another formula with the same Sonoma bottle is unchanged.
+        var other = try #require(try vm()["vim"])
+        other.bottleTag = "sonoma"
+        #expect(BottleReplacement.isEligible(other, runningMacOSMajor: 15))
+        #expect(BottleReplacement.isEligible(other, runningMacOSMajor: 26))
+        #expect(BottleReplacement.stayBuiltNote(other, runningMacOSMajor: 26) == nil)
+    }
+
+    @Test func pkgconfStaysBuiltNote() throws {
+        var p = try #require(try vm()["vim"])
+        p.name = "pkgconf"; p.bottleTag = "sonoma"
+        #expect(BottleReplacement.stayBuiltNote(p, runningMacOSMajor: 26) == "Homebrew rebuilds pkgconf for this macOS, so it stays built from source")
+        #expect(BottleReplacement.stayBuiltNote(p, runningMacOSMajor: 14) == nil)
+        #expect(BottleReplacement.stayBuiltNote(p, runningMacOSMajor: 28) == "Homebrew rebuilds pkgconf for this macOS, so it stays built from source")
+        // Not a source build: nothing to explain.
+        p.pouredFromBottle = true; p.status = .bottle
+        #expect(BottleReplacement.stayBuiltNote(p, runningMacOSMajor: 26) == nil)
+    }
+
     @Test func notEligible() throws {
         let base = try #require(try vm()["vim"])
         var p = base

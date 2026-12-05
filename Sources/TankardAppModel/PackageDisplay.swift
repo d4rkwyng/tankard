@@ -180,6 +180,8 @@ public extension Package {
             parts.append(String(localized: "Upgrade builds from source"))
         } else if BottleReplacement.isEligible(self) {
             parts.append(bottleOrigin(of: bottleURL) == .intelbrew ? String(localized: "Bottle available (Intelbrew)") : String(localized: "Bottle available"))
+        } else if let stays = BottleReplacement.stayBuiltNote(self) {
+            parts.append(stays)
         } else if status == .noBottle {
             parts.append(String(localized: "No bottle for this Mac; reinstalling compiles"))
         }

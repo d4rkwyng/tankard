@@ -6,6 +6,9 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+### Fixed
+- **Tankard no longer swaps pkgconf for a bottle built for another macOS version.** Homebrew rebuilds pkgconf from source after every upgrade when its bottle was built for a different macOS major than the running one, so the swap only started a loop. Homebrew keeps pkgconf built for this macOS; Tankard offers no replacement for it.
+
 ## [0.9.10] - 2026-12-04
 
 ### Added
