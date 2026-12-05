@@ -162,7 +162,12 @@ public enum BottleReplacement {
     /// upgrade pending, and the current version has a usable bottle here.
     ///
     /// 0.9.11: pkgconf is excluded where `pkgconfSwapWouldLoop` (below).
-    public static func isEligible(_ p: Package, runningMacOSMajor: Int = currentMacOSMajor) -> Bool {
+    public static func isEligible(_ p: Package) -> Bool {
+        isEligible(p, runningMacOSMajor: currentMacOSMajor)
+    }
+
+    /// Injectable OS major for tests (no default, so `isEligible` stays usable as a plain function reference).
+    public static func isEligible(_ p: Package, runningMacOSMajor: Int) -> Bool {
         baseEligible(p) && !pkgconfSwapWouldLoop(p, runningMacOSMajor: runningMacOSMajor)
     }
 
@@ -199,7 +204,7 @@ public enum BottleReplacement {
     /// If brew raises the oldest supported major, Tankard withholds the swap
     /// on a macOS brew no longer checks: harmless, never a loop.
     /// `runningMacOSMajor` is injectable for tests.
-    public static func pkgconfSwapWouldLoop(_ p: Package, runningMacOSMajor: Int = currentMacOSMajor) -> Bool {
+    public static func pkgconfSwapWouldLoop(_ p: Package, runningMacOSMajor: Int) -> Bool {
         guard p.kind == .formula, p.name == "pkgconf" else { return false }
         guard runningMacOSMajor >= brewOldestSupportedMacOSMajor, runningMacOSMajor < brewNewestUnsupportedMacOSMajor else { return false }
         return bottleMajorDiffers(p, from: runningMacOSMajor)
@@ -210,7 +215,9 @@ public enum BottleReplacement {
 
     /// The one line the build list and detail pane show instead of an offer:
     /// set only when the swap would otherwise have been offered.
-    public static func stayBuiltNote(_ p: Package, runningMacOSMajor: Int = currentMacOSMajor) -> String? {
+    public static func stayBuiltNote(_ p: Package) -> String? { stayBuiltNote(p, runningMacOSMajor: currentMacOSMajor) }
+
+    public static func stayBuiltNote(_ p: Package, runningMacOSMajor: Int) -> String? {
         guard baseEligible(p), pkgconfSwapWouldLoop(p, runningMacOSMajor: runningMacOSMajor) else { return nil }
         return String(localized: "Homebrew rebuilds pkgconf for this macOS, so it stays built from source")
     }
