@@ -10,7 +10,7 @@ git commit -q --allow-empty -m one && first=$(git rev-parse HEAD)
 git commit -q --allow-empty -m two && head=$(git rev-parse HEAD)
 common="$(git rev-parse --path-format=absolute --git-common-dir)"
 mkdir -p "$common/verify-stamps"
-printf 'sha=%s\nclean=1\n' "$head" > "$common/verify-stamps/$head"
+printf 'sha=%s\nclean=1\ntree=%s\n' "$head" "$(git rev-parse "$head^{tree}")" > "$common/verify-stamps/$head"
 zeros=0000000000000000000000000000000000000000
 run() { printf '%s %s %s %s\n' "$1" "$2" "$1" "$zeros" | bash "$hook" origin x >/dev/null 2>&1; }
 fails=0
