@@ -575,7 +575,7 @@ and Tankard never runs sudo), so it changes what it runs while a session is remo
   `RemoteSessionProbe.consoleDriven` then drops SSH peers while Tankard runs in the console
   user's own graphic session (`GUISession.allowsNoQuit`), because a plain SSH login (an
   automation agent over the tailnet) gives its peer a shell, not the screen; a Screen
-  Sharing peer (5900) always stays. Any other facts (another user at the screen, root, no
+  Sharing peer (5900) always stays, and so do SSH peers while a loopback connection to local port 5900 exists (`hasLoopbackViewer`: Screen Sharing tunnelled over `ssh -L`, which `parse` ignores as this Mac itself). Any other facts (another user at the screen, root, no
   graphic access, unreadable console owner) keep every peer, the remote-safe direction.
   Signals used: `/dev/console`'s owner (`stat`), Security's `SessionGetInfo` attribute
   `sessionHasGraphicAccess` (AuthSession.h); `sessionIsRemote` (same header) and

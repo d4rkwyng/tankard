@@ -92,24 +92,48 @@ public enum RemoteSessionProbe {
     /// effective user is the owner of /dev/console, not root, and the
     /// security session has graphic access) SSH peers are dropped. A Screen
     /// Sharing peer (port 5900) connects to the console session, so it stays.
+    /// One exception: Screen Sharing tunnelled over SSH (`ssh -L 5900:...`)
+    /// reaches screensharingd from sshd on loopback, which `parse` rightly
+    /// ignores as this Mac itself; `loopbackViewer` says such a connection
+    /// exists, and then the SSH peers stay as the reason it is remote.
     /// Anything else is ambiguous (Tankard runs as another user, as root,
     /// outside a graphic session, or the console owner can't be read) and
     /// keeps every peer: the conservative, remote-safe direction.
-    public static func consoleDriven(_ session: RemoteSession, gui: GUISession.Facts) -> RemoteSession {
+    public static func consoleDriven(_ session: RemoteSession, gui: GUISession.Facts,
+                                     loopbackViewer: Bool = false) -> RemoteSession {
         guard GUISession.allowsNoQuit(gui) else { return session }
-        return RemoteSession(peers: session.peers.filter { $0.service == .screenSharing })
+        return RemoteSession(peers: session.peers.filter { $0.service == .screenSharing || loopbackViewer })
     }
 
-    /// What the app acts on: `run()` read through `consoleDriven`. nil when
+    /// Pure: is there an ESTABLISHED connection whose local port is 5900 and
+    /// whose foreign address is this Mac (a viewer arriving through a tunnel)?
+    /// netstat lists a tunnelled pair as two rows, `127.0.0.1.5900` to
+    /// `127.0.0.1.<p>` and the reverse; the first is the one matched.
+    public static func hasLoopbackViewer(netstat output: String) -> Bool {
+        for line in output.split(whereSeparator: \.isNewline) {
+            let f = line.split(whereSeparator: { $0 == " " || $0 == "\t" }).map(String.init)
+            guard f.count >= 6, f[0].hasPrefix("tcp"), f[5] == "ESTABLISHED",
+                  let local = splitPort(f[3]), let foreign = splitPort(f[4]),
+                  local.port == "5900", isThisMac(foreign.address) else { continue }
+            return true
+        }
+        return false
+    }
+
+    /// What the app acts on: netstat read through `consoleDriven`. nil when
     /// netstat can't be read (not remote).
     public static func runForConsole(gui: @autoclosure () -> GUISession.Facts = GUISession.current()) -> RemoteSession? {
-        guard let seen = run() else { return nil }
-        return consoleDriven(seen, gui: gui())
+        guard let text = netstatText() else { return nil }
+        return consoleDriven(parse(netstat: text), gui: gui(), loopbackViewer: hasLoopbackViewer(netstat: text))
     }
 
     /// Runs netstat (no privileges needed). nil when it can't be read: the
     /// caller treats that as not remote.
     public static func run(netstat path: String = "/usr/sbin/netstat") -> RemoteSession? {
+        netstatText(path).map { parse(netstat: $0) }
+    }
+
+    static func netstatText(_ path: String = "/usr/sbin/netstat") -> String? {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: path)
         p.arguments = ["-an", "-p", "tcp"]
@@ -122,7 +146,7 @@ public enum RemoteSessionProbe {
         let data = out.fileHandleForReading.readDataToEndOfFile()
         p.waitUntilExit()
         guard p.terminationStatus == 0, let text = String(data: data, encoding: .utf8), !text.isEmpty else { return nil }
-        return parse(netstat: text)
+        return text
     }
 }
 

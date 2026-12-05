@@ -119,4 +119,37 @@ struct V0910RemoteSessionTests {
         #expect(RemoteSessionProbe.consoleDriven(seen, gui: f) == seen, "root")
         #expect(RemoteSessionProbe.consoleDriven(.none, gui: f) == .none)
     }
+
+    // Screen Sharing tunnelled over SSH: sshd connects to 5900 on loopback.
+    static let tunnel = Self.sshOnly + """
+
+    tcp4  0  0  127.0.0.1.5900   127.0.0.1.52311  ESTABLISHED
+    tcp4  0  0  127.0.0.1.52311  127.0.0.1.5900   ESTABLISHED
+    """
+
+    @Test func tunnelledViewerPlusSshIsRemote() {
+        let seen = RemoteSessionProbe.parse(netstat: Self.tunnel)
+        let viewer = RemoteSessionProbe.hasLoopbackViewer(netstat: Self.tunnel)
+        #expect(viewer)
+        let s = RemoteSessionProbe.consoleDriven(seen, gui: Self.console, loopbackViewer: viewer)
+        #expect(s.isRemote && s.viaTailscale)
+        #expect(s.peers.map(\.service) == [.ssh], "the SSH peer stays as the reason")
+    }
+
+    @Test func sshAloneStaysLocalWithoutALoopbackViewer() {
+        #expect(!RemoteSessionProbe.hasLoopbackViewer(netstat: Self.sshOnly))
+        let s = RemoteSessionProbe.consoleDriven(RemoteSessionProbe.parse(netstat: Self.sshOnly), gui: Self.console,
+                                                 loopbackViewer: RemoteSessionProbe.hasLoopbackViewer(netstat: Self.sshOnly))
+        #expect(s == .none)
+    }
+
+    @Test func loopbackViewerWithoutSshIsLocal() {
+        let out = Self.header + "\ntcp4  0  0  127.0.0.1.5900  127.0.0.1.52311  ESTABLISHED"
+        let viewer = RemoteSessionProbe.hasLoopbackViewer(netstat: out)
+        #expect(viewer)
+        #expect(RemoteSessionProbe.consoleDriven(RemoteSessionProbe.parse(netstat: out), gui: Self.console, loopbackViewer: viewer) == .none)
+        #expect(!RemoteSessionProbe.hasLoopbackViewer(netstat: Self.header + "\ntcp4  0  0  127.0.0.1.5900  *.*  LISTEN"))
+        #expect(!RemoteSessionProbe.hasLoopbackViewer(netstat: Self.header + "\ntcp4  0  0  127.0.0.1.52311  127.0.0.1.5900  ESTABLISHED"),
+                "only the 5900 side's own row is matched")
+    }
 }
