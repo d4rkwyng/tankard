@@ -110,6 +110,11 @@ public enum AskpassTicket {
         /// 0.9.7 (gate S3/B5): Tankard's Stop Now asked for it
         /// (`requestStop`), and that was the dialog's first decision.
         case stopNow
+        /// 0.9.11 (hardening): no dialog at all: the helper's gate refused
+        /// this sudo (`markRefused`). How the app tells a refusal from a
+        /// Cancel: never from brew's output, which a formula or cask can
+        /// print anything into, but from this file next to the ticket.
+        case helperRefused
     }
 
     static let reasonMagic = "tankard-askpass-cancel-reason 1"
@@ -168,16 +173,32 @@ public enum AskpassTicket {
     /// The helper, after Cancel: the mark (0600, created exclusively, never
     /// through a symlink). An existing mark is left as it is. Only in a
     /// folder `read` would accept.
+    /// 0.9.11 (hardening): an existing mark keeps its reason, or its lack of
+    /// one: a later refusal never relabels a plain Cancel.
     @discardableResult
     public static func markCancelled(_ t: Ticket, in dir: String, reason: CancelReason? = nil) -> Bool {
         var st = stat()
         guard lstat(dir, &st) == 0, st.st_mode & S_IFMT == S_IFDIR, st.st_uid == getuid(), st.st_mode & 0o077 == 0 else { return false }
+        if lstat(cancelPath(t, in: dir), &st) == 0 { return true }
         if let reason { writeReason(reason, for: t, in: dir) }
         let fd = open(cancelPath(t, in: dir), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o600)
         guard fd >= 0 else { return errno == EEXIST }
         defer { close(fd) }
         let bytes = Array("\(cancelMagic) \(t.pid) \(t.start.sec) \(t.start.usec)\n".utf8)
         return bytes.withUnsafeBytes { Darwin.write(fd, $0.baseAddress, $0.count) } == bytes.count
+    }
+
+    /// 0.9.11 (hardening): the helper's gate refused a sudo of `t`'s step
+    /// (no dialog was shown). The step's mark, with the reason
+    /// `helperRefused`: the app learns of the refusal from this file when
+    /// brew exits (`issue`'s closure), exactly as it learns of a Cancel, so
+    /// a line in brew's output can neither fake a refusal nor hide a real
+    /// Cancel or wrong password behind one. The step's later sudos are
+    /// refused at once, as after a Cancel (the gate would refuse them too).
+    /// A step already cancelled keeps its mark and reason.
+    @discardableResult
+    public static func markRefused(_ t: Ticket, in dir: String) -> Bool {
+        markCancelled(t, in: dir, reason: .helperRefused)
     }
 
     /// The sidecar (0600, exclusive, no symlink). Best effort: without it

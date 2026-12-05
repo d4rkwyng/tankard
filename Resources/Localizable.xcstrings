@@ -45121,6 +45121,58 @@
         }
       }
     },
+    "Not run: %@. They need your password, which Tankard can ask for only after it relaunches. Relaunch Tankard, then upgrade them again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht ausgeführt: %@. Dafür ist dein Passwort nötig, und Tankard kann erst nach einem Neustart danach fragen. Starte Tankard neu und aktualisiere sie dann erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non exécuté : %@. Ces éléments nécessitent votre mot de passe, que Tankard ne pourra demander qu’après sa relance. Relancez Tankard, puis mettez-les à jour à nouveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ejecutó: %@. Necesitan tu contraseña, que Tankard solo puede pedir después de reiniciarse. Reinicia Tankard y vuelve a actualizarlos."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未実行: %@。これらにはパスワードが必要ですが、Tankardが再起動するまでパスワードを求めることはできません。Tankardを再起動してから、もう一度アップグレードしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未运行：%@。它们需要你的密码，而 Tankard 只有在重新启动后才能请求密码。请重新启动 Tankard，然后再次升级它们。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não executado: %@. Eles precisam da sua senha, que o Tankard só pode pedir depois de ser reaberto. Reabra o Tankard e depois atualize-os de novo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non eseguiti: %@. Richiedono la password, che Tankard può chiedere solo dopo il riavvio. Riavvia Tankard, poi aggiornali di nuovo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실행되지 않음: %@. 이 항목에는 암호가 필요하며, Tankard는 다시 시작한 후에만 암호를 요청할 수 있습니다. Tankard를 다시 시작한 다음 다시 업그레이드하세요."
+          }
+        }
+      }
+    },
     "Not running": {
       "localizations": {
         "de": {
@@ -53395,6 +53447,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "사용하지 않는 의존성 제거 중"
+          }
+        }
+      }
+    },
+    "Reopen Tankard yourself": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne Tankard selbst"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rouvrez Tankard vous-même"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve a abrir Tankard tú mismo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankardを自分で開き直してください"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请自行重新打开 Tankard"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reabra o Tankard você mesmo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riapri Tankard manualmente"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard를 직접 다시 여세요"
           }
         }
       }
@@ -67527,6 +67631,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 tap으로 필터링한 설치됨 목록 (tap:%@)"
+          }
+        }
+      }
+    },
+    "The Tankard app on disk isn't signed the way this copy is (another developer, or no valid signature), so Tankard didn't open it. Quit Tankard, then open a copy you trust yourself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Tankard-App auf dem Volume ist nicht so signiert wie diese Kopie (anderer Entwickler oder keine gültige Signatur), daher hat Tankard sie nicht geöffnet. Beende Tankard und öffne dann selbst eine Kopie, der du vertraust."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’app Tankard sur le disque n’est pas signée comme cette copie (autre développeur ou signature non valide), Tankard ne l’a donc pas ouverte. Quittez Tankard, puis ouvrez vous-même une copie de confiance."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La app Tankard del disco no está firmada como esta copia (otro desarrollador o sin una firma válida), así que Tankard no la abrió. Sal de Tankard y abre tú mismo una copia de confianza."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ディスク上のTankardアプリはこのコピーと同じ署名ではない（別の開発元、または有効な署名がない）ため、Tankardは開きませんでした。Tankardを終了してから、信頼できるコピーを自分で開いてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磁盘上的 Tankard App 与此副本的签名方式不同（其他开发者，或没有有效签名），因此 Tankard 没有打开它。请退出 Tankard，然后自行打开你信任的副本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O app Tankard no disco não está assinado como esta cópia (outro desenvolvedor ou sem assinatura válida), então o Tankard não o abriu. Encerre o Tankard e abra você mesmo uma cópia confiável."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’app Tankard sul disco non è firmata come questa copia (altro sviluppatore o nessuna firma valida), quindi Tankard non l’ha aperta. Esci da Tankard, poi apri tu stesso una copia di cui ti fidi."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "디스크에 있는 Tankard 앱이 이 사본과 같은 방식으로 서명되어 있지 않아(다른 개발자이거나 유효한 서명이 없음) Tankard가 열지 않았습니다. Tankard를 종료한 다음 신뢰할 수 있는 사본을 직접 여세요."
           }
         }
       }

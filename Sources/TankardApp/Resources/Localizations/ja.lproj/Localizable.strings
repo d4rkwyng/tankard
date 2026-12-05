@@ -791,6 +791,7 @@
 "Not passed: changes where brew lives or keeps its files." = "渡しません：brew の場所やファイルの保存先が変わります。";
 "Not read: needs brew to evaluate" = "読み取っていません: brewによる評価が必要";
 "Not run" = "未実行";
+"Not run: %@. They need your password, which Tankard can ask for only after it relaunches. Relaunch Tankard, then upgrade them again." = "未実行: %@。これらにはパスワードが必要ですが、Tankardが再起動するまでパスワードを求めることはできません。Tankardを再起動してから、もう一度アップグレードしてください。";
 "Not running" = "実行中ではありません";
 "Not scanned yet" = "まだスキャンされていません";
 "Not stated" = "記載なし";
@@ -948,6 +949,7 @@
 "Remove…" = "削除…";
 "Removing tap" = "tapを削除中";
 "Removing unused dependencies" = "未使用の依存関係を削除中";
+"Reopen Tankard yourself" = "Tankardを自分で開き直してください";
 "Replace" = "置き換える";
 "Replace %@ with Homebrew's version" = "%@ を Homebrew のバージョンに置き換える";
 "Replace %@ with Homebrew's version?" = "%@ を Homebrew のバージョンに置き換えますか？";
@@ -1211,6 +1213,7 @@
 "The Command Line Tools are out of date" = "コマンドラインツールが古くなっています";
 "The Homebrew folders aren't writable by this user. `brew doctor` (Homebrew ▸ Health) usually says which, and the command to fix it." = "このユーザーはHomebrewのフォルダに書き込めません。通常は `brew doctor`（Homebrew ▸ ヘルス）で原因と修正コマンドが分かります。";
 "The Installed list, filtered to this tap (tap:%@)" = "このtapで絞り込んだインストール済みリスト (tap:%@)";
+"The Tankard app on disk isn't signed the way this copy is (another developer, or no valid signature), so Tankard didn't open it. Quit Tankard, then open a copy you trust yourself." = "ディスク上のTankardアプリはこのコピーと同じ署名ではない（別の開発元、または有効な署名がない）ため、Tankardは開きませんでした。Tankardを終了してから、信頼できるコピーを自分で開いてください。";
 "The URL must be https://, http://, ssh://, git:// or file://, or git@host:path, with no spaces." = "URLは https://、http://、ssh://、git:// または file://、もしくは git@host:path 形式で、スペースを含められません。";
 "The app at %@ isn't %@ %@, so Tankard kept the copy of the old version at %@." = "%1$@ のアプリは %2$@ %3$@ ではないため、Tankard は古いバージョンのコピーを %4$@ に残しました。";
 "The app has no version brew can compare." = "このアプリには brew が比較できるバージョンがありません。";

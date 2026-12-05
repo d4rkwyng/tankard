@@ -300,18 +300,27 @@ public enum SudoOutcome: Equatable, Sendable {
     /// Cancel after one wrong answer prints "no password was provided" and
     /// "1 incorrect password attempt", which counts as cancelled: that was
     /// the last thing the user did).
+    /// 0.9.11 (hardening): never `.helperRefused` or `.tankardReplaced`. The
+    /// lines are brew's output for the step, which a formula or cask (its
+    /// installer, its postflight) can print anything into, including the
+    /// helper's own refusal line. A refusal comes only from the step's
+    /// refusal mark (`classify(_:helperRefused:)`), "replaced" only from
+    /// Tankard's own bundle (UpgradeSession.refinedRefusal).
     public static func classify(_ lines: some Sequence<String>) -> SudoOutcome? {
         let lower = lines.map { $0.lowercased() }
-        // 0.9.11: the helper refused (and said why on stderr, which brew
-        // shows): sudo's "no password was provided" follows, but nobody
-        // cancelled anything. Checked first.
-        if lower.contains(where: { $0.contains(AskpassGate.replacedMarker.lowercased()) }) { return .tankardReplaced }
-        if lower.contains(where: { $0.contains("tankard-askpass: refused") }) { return .helperRefused }
         if lower.contains(where: { $0.contains("sudo: no password was provided") }) { return .cancelled }
         if lower.contains(where: { $0.contains("incorrect password attempt") }) { return .wrongPassword }
         if lower.contains(where: { $0.contains("homebrew_no_sudo") }) { return .sudoDisabled }
         if SudoDetector.needsSudo(lower) { return .noPrompt }
         return nil
+    }
+
+    /// 0.9.11 (hardening): `helperRefused`: the step's refusal mark is there
+    /// (the cancel reason AskpassTicket.CancelReason.helperRefused, read
+    /// when brew exited). It decides before the output: sudo then printed
+    /// "no password was provided", but nobody cancelled anything.
+    public static func classify(_ lines: some Sequence<String>, helperRefused: Bool) -> SudoOutcome? {
+        helperRefused ? .helperRefused : classify(lines)
     }
 
     /// 0.9.7: the sheet's sentence when the dialog was cancelled because

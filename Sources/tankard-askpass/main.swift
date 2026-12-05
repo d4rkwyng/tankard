@@ -152,13 +152,27 @@ let decision = AskpassGate.decide(parentPath: parentPath, ancestorPaths: above.m
                                   helperTeam: helperTeam, tankardTeam: tankardTeam, ticketMatched: ticketMatched)
 // The parent must still be the one checked (not exited and replaced).
 guard decision == .allow, getppid() == ppid else {
-    if case .deny(let why) = decision { fail(AskpassGate.refusal(why, tankardCodeChanged: tankardCodeChanged)) }
+    if case .deny(let why) = decision {
+        // 0.9.11 (hardening): tell Tankard through the ticket folder, not
+        // only on stderr (brew's output, which a cask can print anything
+        // into): the step's mark with the reason `helperRefused`. Only for
+        // a request from sudo itself (the one whose failure the step
+        // reports) under a ticketed brew of Tankard's.
+        if parentPath == AskpassGate.sudoPath, let matchedTicket, let ticketDir {
+            AskpassTicket.markRefused(matchedTicket, in: ticketDir)
+        }
+        fail(AskpassGate.refusal(why, tankardCodeChanged: tankardCodeChanged))
+    }
     fail("refused: the calling sudo went away.")
 }
 
 // 0.8.8 (gauntlet 3, B2): the user already cancelled this step's dialog:
 // no dialog again for its next sudo (brew runs several for one step).
+// 0.9.11: or an earlier sudo of the step was refused.
 if let matchedTicket, let ticketDir, AskpassTicket.isCancelled(matchedTicket, in: ticketDir) {
+    if AskpassTicket.cancelReason(matchedTicket, in: ticketDir) == .helperRefused {
+        fail("refused: an earlier password request of this step was refused.")
+    }
     fail("the password dialog was already cancelled for this step.")
 }
 // 0.9.7 (gate S3/B5): Stop Now in Tankard is waiting for this step's

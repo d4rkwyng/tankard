@@ -229,8 +229,16 @@ struct UpgradeSheet: View {
                 HStack(alignment: .center, spacing: 8) {
                     Image(systemName: "arrow.clockwise.circle.fill").foregroundStyle(Color.accentColor)
                         .accessibilityHidden(true)
-                    Text(AppStore.selfReplacedSheetLine)
-                        .font(.system(size: 12)).fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(AppStore.selfReplacedSheetLine)
+                            .font(.system(size: 12)).fixedSize(horizontal: false, vertical: true)
+                        // 0.9.11 (hardening): which steps still need a run after the relaunch.
+                        if let held = AppStore.selfReplacedHeldLine(session.waitingForRelaunchPackages) {
+                            Text(held)
+                                .font(.system(size: 12, weight: .medium)).fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("session.heldForRelaunch")
+                        }
+                    }
                     Spacer(minLength: 8)
                     Button(String(localized: "Relaunch Tankard")) { store.relaunchAfterSelfUpgrade() }
                         .controlSize(.small)

@@ -791,6 +791,7 @@
 "Not passed: changes where brew lives or keeps its files." = "Non passata: cambia dove si trova brew o dove tiene i suoi file.";
 "Not read: needs brew to evaluate" = "Non letto: brew dovrebbe valutarlo";
 "Not run" = "Non eseguito";
+"Not run: %@. They need your password, which Tankard can ask for only after it relaunches. Relaunch Tankard, then upgrade them again." = "Non eseguiti: %@. Richiedono la password, che Tankard può chiedere solo dopo il riavvio. Riavvia Tankard, poi aggiornali di nuovo.";
 "Not running" = "Non in esecuzione";
 "Not scanned yet" = "Non ancora scansionato";
 "Not stated" = "Non indicato";
@@ -948,6 +949,7 @@
 "Remove…" = "Rimuovi…";
 "Removing tap" = "Rimozione del tap";
 "Removing unused dependencies" = "Rimozione delle dipendenze inutilizzate";
+"Reopen Tankard yourself" = "Riapri Tankard manualmente";
 "Replace" = "Sostituisci";
 "Replace %@ with Homebrew's version" = "Sostituisci %@ con la versione di Homebrew";
 "Replace %@ with Homebrew's version?" = "Sostituire %@ con la versione di Homebrew?";
@@ -1211,6 +1213,7 @@
 "The Command Line Tools are out of date" = "Gli strumenti da riga di comando sono obsoleti";
 "The Homebrew folders aren't writable by this user. `brew doctor` (Homebrew ▸ Health) usually says which, and the command to fix it." = "Le cartelle di Homebrew non sono scrivibili da questo utente. `brew doctor` (Homebrew ▸ Salute) di solito indica quali, e il comando per risolvere.";
 "The Installed list, filtered to this tap (tap:%@)" = "L'elenco Installati, filtrato per questo tap (tap:%@)";
+"The Tankard app on disk isn't signed the way this copy is (another developer, or no valid signature), so Tankard didn't open it. Quit Tankard, then open a copy you trust yourself." = "L’app Tankard sul disco non è firmata come questa copia (altro sviluppatore o nessuna firma valida), quindi Tankard non l’ha aperta. Esci da Tankard, poi apri tu stesso una copia di cui ti fidi.";
 "The URL must be https://, http://, ssh://, git:// or file://, or git@host:path, with no spaces." = "L'URL deve essere https://, http://, ssh://, git:// o file://, oppure git@host:path, senza spazi.";
 "The app at %@ isn't %@ %@, so Tankard kept the copy of the old version at %@." = "L'app in %1$@ non è %2$@ %3$@, quindi Tankard ha tenuto la copia della vecchia versione in %4$@.";
 "The app has no version brew can compare." = "L'app non ha una versione che brew possa confrontare.";

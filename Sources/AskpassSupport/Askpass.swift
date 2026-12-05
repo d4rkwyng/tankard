@@ -385,8 +385,11 @@ public enum AskpassGate {
 
     /// 0.9.11: the helper's refusal line names this when the Tankard above
     /// sudo failed its signature check because its bundle was replaced on
-    /// disk while it ran (brew upgraded the tankard cask). The app looks
-    /// for it in brew's output (SudoOutcome.classify).
+    /// disk while it ran (brew upgraded the tankard cask). Words for the log
+    /// only: the app never reads a refusal from brew's output (a cask can
+    /// print this line); it reads the step's refusal mark
+    /// (AskpassTicket.markRefused) and decides "replaced" from its own
+    /// bundle (SelfBundleIdentity).
     public static let replacedMarker = "the running Tankard was replaced on disk"
 
     /// errSecCSStaticCodeChanged (-67034): "the code on disk does not match

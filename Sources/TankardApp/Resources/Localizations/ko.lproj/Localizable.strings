@@ -791,6 +791,7 @@
 "Not passed: changes where brew lives or keeps its files." = "전달 안 함: brew의 위치나 파일 보관 위치를 바꿉니다.";
 "Not read: needs brew to evaluate" = "읽지 않음: brew가 평가해야 함";
 "Not run" = "실행 안 됨";
+"Not run: %@. They need your password, which Tankard can ask for only after it relaunches. Relaunch Tankard, then upgrade them again." = "실행되지 않음: %@. 이 항목에는 암호가 필요하며, Tankard는 다시 시작한 후에만 암호를 요청할 수 있습니다. Tankard를 다시 시작한 다음 다시 업그레이드하세요.";
 "Not running" = "실행 중 아님";
 "Not scanned yet" = "아직 검사 안 됨";
 "Not stated" = "명시되지 않음";
@@ -948,6 +949,7 @@
 "Remove…" = "제거…";
 "Removing tap" = "tap 제거 중";
 "Removing unused dependencies" = "사용하지 않는 의존성 제거 중";
+"Reopen Tankard yourself" = "Tankard를 직접 다시 여세요";
 "Replace" = "교체";
 "Replace %@ with Homebrew's version" = "%@을(를) Homebrew 버전으로 교체";
 "Replace %@ with Homebrew's version?" = "%@을(를) Homebrew 버전으로 교체하겠습니까?";
@@ -1211,6 +1213,7 @@
 "The Command Line Tools are out of date" = "Command Line Tools가 오래되었습니다";
 "The Homebrew folders aren't writable by this user. `brew doctor` (Homebrew ▸ Health) usually says which, and the command to fix it." = "이 사용자는 Homebrew 폴더에 쓸 수 없습니다. 보통 `brew doctor`(Homebrew ▸ 상태)가 어느 폴더인지와 해결 명령을 알려 줍니다.";
 "The Installed list, filtered to this tap (tap:%@)" = "이 tap으로 필터링한 설치됨 목록 (tap:%@)";
+"The Tankard app on disk isn't signed the way this copy is (another developer, or no valid signature), so Tankard didn't open it. Quit Tankard, then open a copy you trust yourself." = "디스크에 있는 Tankard 앱이 이 사본과 같은 방식으로 서명되어 있지 않아(다른 개발자이거나 유효한 서명이 없음) Tankard가 열지 않았습니다. Tankard를 종료한 다음 신뢰할 수 있는 사본을 직접 여세요.";
 "The URL must be https://, http://, ssh://, git:// or file://, or git@host:path, with no spaces." = "URL은 https://, http://, ssh://, git:// 또는 file://, 혹은 git@host:path 형식이어야 하며 공백이 없어야 합니다.";
 "The app at %@ isn't %@ %@, so Tankard kept the copy of the old version at %@." = "%1$@의 앱이 %2$@ %3$@이(가) 아니므로 Tankard가 이전 버전의 사본을 %4$@에 보관했습니다.";
 "The app has no version brew can compare." = "이 앱에는 brew가 비교할 수 있는 버전이 없습니다.";
