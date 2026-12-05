@@ -258,6 +258,8 @@
 "Asking brew info…" = "Asking brew info…";
 "Asks first, then turns apps on" = "Asks first, then turns apps on";
 "Asks for your password first, while you're still connected. The app restarts briefly afterward; your remote session may drop for a moment and reconnect." = "Asks for your password first, while you're still connected. The app restarts briefly afterward; your remote session may drop for a moment and reconnect.";
+"At this Mac, Tankard upgrades these as usual. From here, upgrade %@ on its own; it may drop your connection for a moment, so do it when you can reconnect." = "At this Mac, Tankard upgrades these as usual. From here, upgrade %@ on its own; it may drop your connection for a moment, so do it when you can reconnect.";
+"At this Mac, Tankard upgrades these as usual. Upgrading them from here would drop your connection." = "At this Mac, Tankard upgrades these as usual. Upgrading them from here would drop your connection.";
 "Auto-update" = "Auto-update";
 "Auto-update didn't run" = "Auto-update didn't run";
 "Auto-update failed" = "Auto-update failed";
@@ -671,7 +673,7 @@
 "Last refresh failed" = "Last refresh failed";
 "Later" = "Later";
 "Leave %@ out of Upgrade All, the counts and auto-update. Upgrade still works by hand; a newer version clears this." = "Leave %@ out of Upgrade All, the counts and auto-update. Upgrade still works by hand; a newer version clears this.";
-"Left out because you're connected remotely: %@. Upgrade each one on its own, or at this Mac." = "Left out because you're connected remotely: %@. Upgrade each one on its own, or at this Mac.";
+"Left out because you're connected remotely: %@." = "Left out because you're connected remotely: %@.";
 "Left out, changed or done since: %@" = "Left out, changed or done since: %@";
 "Left to the app: %@ isn't in Upgrade All or auto-update." = "Left to the app: %@ isn't in Upgrade All or auto-update.";
 "Leftover links point at files that are gone. Usually harmless; brew cleanup removes most of them." = "Leftover links point at files that are gone. Usually harmless; brew cleanup removes most of them.";
@@ -808,6 +810,7 @@
 "Nothing to restore" = "Nothing to restore";
 "Nothing to retry" = "Nothing to retry";
 "Nothing to upgrade" = "Nothing to upgrade";
+"Nothing to upgrade from here" = "Nothing to upgrade from here";
 "Nothing upgraded" = "Nothing upgraded";
 "Nothing was removed because keeping %@ failed." = "Nothing was removed because keeping %@ failed.";
 "Nothing will compile from source." = "Nothing will compile from source.";
@@ -872,7 +875,6 @@
 "Pinned at %@" = "Pinned at %@";
 "Pinned packages are skipped, and so are packages whose dependencies are pinned." = "Pinned packages are skipped, and so are packages whose dependencies are pinned.";
 "Pinned packages stay at their version. Unpin one to include it." = "Pinned packages stay at their version. Unpin one to include it.";
-"Pinned: unpin it first" = "Pinned: unpin it first";
 "Pinned: upgrades leave it at this version" = "Pinned: upgrades leave it at this version";
 "Plist" = "Plist";
 "Post-install notes" = "Post-install notes";

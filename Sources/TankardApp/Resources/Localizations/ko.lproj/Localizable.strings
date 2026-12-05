@@ -258,6 +258,8 @@
 "Asking brew info…" = "brew info 요청 중…";
 "Asks first, then turns apps on" = "먼저 확인한 다음 앱을 켭니다";
 "Asks for your password first, while you're still connected. The app restarts briefly afterward; your remote session may drop for a moment and reconnect." = "연결이 아직 유지되는 동안 먼저 암호를 묻습니다. 이후 앱이 잠시 다시 시작되며, 원격 세션이 잠깐 끊겼다가 다시 연결될 수 있습니다.";
+"At this Mac, Tankard upgrades these as usual. From here, upgrade %@ on its own; it may drop your connection for a moment, so do it when you can reconnect." = "이 Mac에서는 Tankard가 평소처럼 업그레이드합니다. 여기서는 %@을(를) 개별적으로 업그레이드할 수 있지만 연결이 잠시 끊길 수 있으니, 다시 연결할 수 있을 때 진행하세요.";
+"At this Mac, Tankard upgrades these as usual. Upgrading them from here would drop your connection." = "이 Mac에서는 Tankard가 평소처럼 업그레이드합니다. 여기서 업그레이드하면 연결이 끊어집니다.";
 "Auto-update" = "자동 업데이트";
 "Auto-update didn't run" = "자동 업데이트가 실행되지 않음";
 "Auto-update failed" = "자동 업데이트 실패";
@@ -671,7 +673,7 @@
 "Last refresh failed" = "마지막 새로 고침 실패";
 "Later" = "나중에";
 "Leave %@ out of Upgrade All, the counts and auto-update. Upgrade still works by hand; a newer version clears this." = "%@을(를) 모두 업그레이드, 개수, 자동 업데이트에서 제외합니다. 직접 업그레이드는 여전히 가능하며, 새 버전이 나오면 해제됩니다.";
-"Left out because you're connected remotely: %@. Upgrade each one on its own, or at this Mac." = "원격으로 연결되어 있어 제외됨: %@. 하나씩 개별적으로, 또는 이 Mac에서 업그레이드하세요.";
+"Left out because you're connected remotely: %@." = "원격으로 연결되어 있어 제외됨: %@.";
 "Left out, changed or done since: %@" = "제외됨(이후 변경되었거나 완료됨): %@";
 "Left to the app: %@ isn't in Upgrade All or auto-update." = "앱에 맡김: %@은(는) 모두 업그레이드 및 자동 업데이트에 포함되지 않습니다.";
 "Leftover links point at files that are gone. Usually harmless; brew cleanup removes most of them." = "남은 링크가 사라진 파일을 가리킵니다. 대개 무해하며 brew cleanup이 대부분 제거합니다.";
@@ -808,6 +810,7 @@
 "Nothing to restore" = "복원할 항목 없음";
 "Nothing to retry" = "다시 시도할 항목 없음";
 "Nothing to upgrade" = "업그레이드할 항목 없음";
+"Nothing to upgrade from here" = "여기서는 업그레이드할 항목이 없습니다";
 "Nothing upgraded" = "업그레이드된 항목 없음";
 "Nothing was removed because keeping %@ failed." = "%@ 유지에 실패하여 아무것도 제거되지 않았습니다.";
 "Nothing will compile from source." = "소스에서 컴파일할 항목이 없습니다.";
@@ -872,7 +875,6 @@
 "Pinned at %@" = "%@에 고정됨";
 "Pinned packages are skipped, and so are packages whose dependencies are pinned." = "고정된 패키지와, 의존하는 패키지가 고정된 패키지는 건너뜁니다.";
 "Pinned packages stay at their version. Unpin one to include it." = "고정된 패키지는 현재 버전을 유지합니다. 포함하려면 고정을 해제하세요.";
-"Pinned: unpin it first" = "고정됨: 먼저 고정을 해제하세요";
 "Pinned: upgrades leave it at this version" = "고정됨: 업그레이드해도 이 버전을 유지합니다";
 "Plist" = "Plist";
 "Post-install notes" = "설치 후 참고 사항";

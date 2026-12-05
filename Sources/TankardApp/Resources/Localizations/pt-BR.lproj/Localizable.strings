@@ -258,6 +258,8 @@
 "Asking brew info…" = "Consultando brew info…";
 "Asks first, then turns apps on" = "Pergunta primeiro e depois ativa os apps";
 "Asks for your password first, while you're still connected. The app restarts briefly afterward; your remote session may drop for a moment and reconnect." = "Pede a senha primeiro, enquanto você ainda está conectado. O app reinicia por um instante depois; a sessão remota pode cair por um momento e se reconectar.";
+"At this Mac, Tankard upgrades these as usual. From here, upgrade %@ on its own; it may drop your connection for a moment, so do it when you can reconnect." = "Neste Mac, o Tankard atualiza esses itens normalmente. Daqui, atualize %@ separadamente; a conexão pode cair por um instante, então faça isso quando puder se reconectar.";
+"At this Mac, Tankard upgrades these as usual. Upgrading them from here would drop your connection." = "Neste Mac, o Tankard atualiza esses itens normalmente. Daqui, atualizá-los derrubaria sua conexão.";
 "Auto-update" = "Atualização automática";
 "Auto-update didn't run" = "A atualização automática não foi executada";
 "Auto-update failed" = "A atualização automática falhou";
@@ -671,7 +673,7 @@
 "Last refresh failed" = "Última atualização falhou";
 "Later" = "Mais Tarde";
 "Leave %@ out of Upgrade All, the counts and auto-update. Upgrade still works by hand; a newer version clears this." = "Deixar %@ fora de Atualizar tudo, das contagens e da atualização automática. Atualizar ainda funciona manualmente; uma versão mais nova remove isto.";
-"Left out because you're connected remotely: %@. Upgrade each one on its own, or at this Mac." = "Deixado de fora porque você está conectado remotamente: %@. Atualize cada um separadamente, ou neste Mac.";
+"Left out because you're connected remotely: %@." = "Deixado de fora porque você está conectado remotamente: %@.";
 "Left out, changed or done since: %@" = "Deixados de fora, alterados ou feitos desde então: %@";
 "Left to the app: %@ isn't in Upgrade All or auto-update." = "Deixado ao app: %@ não está em Atualizar tudo nem na atualização automática.";
 "Leftover links point at files that are gone. Usually harmless; brew cleanup removes most of them." = "Links remanescentes apontam para arquivos que não existem mais. Geralmente inofensivo; brew cleanup remove a maioria.";
@@ -808,6 +810,7 @@
 "Nothing to restore" = "Nada a restaurar";
 "Nothing to retry" = "Nada para tentar novamente";
 "Nothing to upgrade" = "Nada para atualizar";
+"Nothing to upgrade from here" = "Nada para atualizar daqui";
 "Nothing upgraded" = "Nada atualizado";
 "Nothing was removed because keeping %@ failed." = "Nada foi removido porque não foi possível manter %@.";
 "Nothing will compile from source." = "Nada será compilado a partir do código-fonte.";
@@ -872,7 +875,6 @@
 "Pinned at %@" = "Fixado em %@";
 "Pinned packages are skipped, and so are packages whose dependencies are pinned." = "Pacotes fixados são ignorados, assim como pacotes cujas dependências estão fixadas.";
 "Pinned packages stay at their version. Unpin one to include it." = "Pacotes fixados ficam na versão deles. Desafixe um para incluí-lo.";
-"Pinned: unpin it first" = "Fixado: desafixe primeiro";
 "Pinned: upgrades leave it at this version" = "Fixado: as atualizações o mantêm nesta versão";
 "Plist" = "Plist";
 "Post-install notes" = "Notas pós-instalação";

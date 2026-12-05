@@ -44,12 +44,13 @@ struct UpgradePlanView: View {
                 BrandMark(size: 64, intelbrew: store.intelbrewMode)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(plan.waitsForThisMac ? RemoteUpgrade.waitsTitle
+                         : plan.nothingFromHere ? RemoteUpgrade.nothingFromHereTitle
                          : String(localized: "Upgrade \(plan.rows.count) packages?", bundle: L10n.bundle))
                         .font(.system(size: 14, weight: .bold))
                     // 0.8.3: a notification's Upgrade All… shows the plan
                     // even when nothing compiles.
                     Group {
-                        if plan.waitsForThisMac {
+                        if plan.waitsForThisMac || plan.nothingFromHere {
                             EmptyView()
                         } else if compiling.isEmpty {
                             Text("Nothing will compile from source.")
@@ -159,6 +160,16 @@ struct UpgradePlanView: View {
                 .font(.system(size: 12))
                 .padding(.top, 12)
                 .accessibilityIdentifier("plan.remote.leftOut")
+                // 0.9.11: and how to do them.
+                Label {
+                    Text(RemoteUpgrade.leftOutHow(runnable: plan.remoteLeftOutRunnable.map(\.name)))
+                        .fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "info.circle").foregroundStyle(.secondary)
+                }
+                .font(.system(size: 12))
+                .padding(.top, 8)
+                .accessibilityIdentifier("plan.remote.leftOutHow")
             }
             // 0.8.3: say before starting that brew's sudo will ask.
             let password = plan.needingPassword
@@ -180,7 +191,7 @@ struct UpgradePlanView: View {
             HStack {
                 // 0.9.7 (gate nit): not under the one-dialog group note.
                 Group {
-                    if plan.waitsForThisMac {
+                    if plan.waitsForThisMac || plan.nothingFromHere {
                         EmptyView()
                     } else if store.planPasswordGroup(plan).isEmpty {
                         Text("Each runs as its own brew upgrade, one at a time.")
@@ -190,15 +201,23 @@ struct UpgradePlanView: View {
                 }
                     .font(.system(size: 11)).foregroundStyle(.secondary)
                 Spacer()
-                Button("Cancel") { store.cancelUpgradePlan() }
-                    .keyboardShortcut(.cancelAction)
+                // 0.9.11: nothing to confirm: one OK, no "Upgrade 0".
+                if plan.nothingFromHere {
+                    Button("OK") { store.cancelUpgradePlan() }
+                        .buttonStyle(.primaryAction)
+                        .keyboardShortcut(.defaultAction)
+                        .accessibilityIdentifier("plan.ok")
+                } else {
+                    Button("Cancel") { store.cancelUpgradePlan() }
+                        .keyboardShortcut(.cancelAction)
+                }
                 // 0.9.10: class B casks can't be upgraded over the connection.
                 if !plan.remoteDeferred.isEmpty {
                     Button(RemoteUpgrade.deferButton) { store.deferUpgradesUntilLocal(plan.remoteDeferred) }
                         .accessibilityIdentifier("plan.remote.defer")
                 }
                 // 0.9.10: with only class B casks there is nothing to start.
-                if !plan.waitsForThisMac {
+                if !plan.waitsForThisMac && !plan.nothingFromHere {
                     Button {
                         store.confirmUpgradePlan()
                     } label: {

@@ -17063,6 +17063,110 @@
         }
       }
     },
+    "At this Mac, Tankard upgrades these as usual. From here, upgrade %@ on its own; it may drop your connection for a moment, so do it when you can reconnect.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An diesem Mac aktualisiert Tankard diese wie gewohnt. Von hier kannst du %@ einzeln aktualisieren; die Verbindung kann kurz abbrechen, also tu es, wenn du dich wieder verbinden kannst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur ce Mac, Tankard les met à jour comme d'habitude. D'ici, mettez à jour %@ séparément ; la connexion peut être coupée un instant, faites-le donc quand vous pouvez vous reconnecter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En este Mac, Tankard los actualiza como siempre. Desde aquí, actualiza %@ por separado; la conexión puede cortarse un momento, así que hazlo cuando puedas volver a conectarte."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacでは、Tankardがいつもどおりアップグレードします。ここからは%@を単独でアップグレードできますが、接続が一時的に切れることがあります。再接続できるときに行ってください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在这台 Mac 上，Tankard 会照常升级它们。在这里可以单独升级 %@；连接可能会短暂中断，请在能够重新连接时再进行。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neste Mac, o Tankard atualiza esses itens normalmente. Daqui, atualize %@ separadamente; a conexão pode cair por um instante, então faça isso quando puder se reconectar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su questo Mac, Tankard li aggiorna come al solito. Da qui, aggiorna %@ singolarmente; la connessione potrebbe cadere per un attimo, quindi fallo quando puoi riconnetterti."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac에서는 Tankard가 평소처럼 업그레이드합니다. 여기서는 %@을(를) 개별적으로 업그레이드할 수 있지만 연결이 잠시 끊길 수 있으니, 다시 연결할 수 있을 때 진행하세요."
+          }
+        }
+      }
+    },
+    "At this Mac, Tankard upgrades these as usual. Upgrading them from here would drop your connection.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An diesem Mac aktualisiert Tankard diese wie gewohnt. Von hier würde ein Update die Verbindung trennen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur ce Mac, Tankard les met à jour comme d'habitude. D'ici, leur mise à jour couperait votre connexion."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En este Mac, Tankard los actualiza como siempre. Desde aquí, actualizarlos cortaría tu conexión."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacでは、Tankardがいつもどおりアップグレードします。ここからアップグレードすると接続が切れます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在这台 Mac 上，Tankard 会照常升级它们。从这里升级会断开你的连接。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neste Mac, o Tankard atualiza esses itens normalmente. Daqui, atualizá-los derrubaria sua conexão."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su questo Mac, Tankard li aggiorna come al solito. Da qui, aggiornarli interromperebbe la connessione."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac에서는 Tankard가 평소처럼 업그레이드합니다. 여기서 업그레이드하면 연결이 끊어집니다."
+          }
+        }
+      }
+    },
     "Auto-update": {
       "localizations": {
         "de": {
@@ -38881,54 +38985,54 @@
         }
       }
     },
-    "Left out because you're connected remotely: %@. Upgrade each one on its own, or at this Mac.": {
+    "Left out because you're connected remotely: %@.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ausgelassen, weil du remote verbunden bist: %@. Aktualisiere jedes einzeln oder an diesem Mac."
+            "value": "Ausgelassen, weil du remote verbunden bist: %@."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Exclus car vous êtes connecté à distance : %@. Mettez chacun à jour séparément, ou depuis ce Mac."
+            "value": "Exclus car vous êtes connecté à distance : %@."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Omitido porque estás conectado de forma remota: %@. Actualiza cada uno por separado, o desde este Mac."
+            "value": "Omitido porque estás conectado de forma remota: %@."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "リモート接続中のため除外しました：%@。1つずつ個別に、またはこのMacでアップグレードしてください。"
+            "value": "リモート接続中のため除外しました：%@。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "因为你正在远程连接，已排除：%@。可逐个单独升级，或在这台 Mac 上升级。"
+            "value": "因为你正在远程连接，已排除：%@。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deixado de fora porque você está conectado remotamente: %@. Atualize cada um separadamente, ou neste Mac."
+            "value": "Deixado de fora porque você está conectado remotamente: %@."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escluso perché sei connesso da remoto: %@. Aggiorna ciascuno singolarmente, oppure da questo Mac."
+            "value": "Escluso perché sei connesso da remoto: %@."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "원격으로 연결되어 있어 제외됨: %@. 하나씩 개별적으로, 또는 이 Mac에서 업그레이드하세요."
+            "value": "원격으로 연결되어 있어 제외됨: %@."
           }
         }
       }
@@ -46119,6 +46223,58 @@
         }
       }
     },
+    "Nothing to upgrade from here": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von hier gibt es nichts zu aktualisieren"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien à mettre à jour d'ici"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada que actualizar desde aquí"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここからアップグレードできるものはありません"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法从这里升级任何内容"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada para atualizar daqui"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niente da aggiornare da qui"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기서는 업그레이드할 항목이 없습니다"
+          }
+        }
+      }
+    },
     "Nothing upgraded": {
       "localizations": {
         "de": {
@@ -49443,58 +49599,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pacotes fixados ficam na versão deles. Desafixe um para incluí-lo."
-          }
-        }
-      }
-    },
-    "Pinned: unpin it first": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fixiert: zuerst die Fixierung lösen"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Épinglé : désépinglez-le d’abord"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fijado: desfíjalo primero"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ピン留め済み: 先にピン留めを解除してください"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已固定：请先取消固定"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fixado: desafixe primeiro"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bloccato: sbloccalo prima"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "고정됨: 먼저 고정을 해제하세요"
           }
         }
       }
@@ -68884,7 +68988,6 @@
       }
     },
     "The password request was cancelled because the screen locked. Nothing was changed; use Retry.": {
-      "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {

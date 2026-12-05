@@ -42,7 +42,7 @@ extension AppStore {
     /// The plan page's rows and remote lists for `targets`.
     func makeUpgradePlan(_ targets: [Package], explicit: Bool) -> UpgradePlan {
         let policy = remotePolicyNow()
-        var safe: [Package] = [], deferred: [Package] = [], left: [Package] = []
+        var safe: [Package] = [], deferred: [Package] = [], left: [Package] = [], leftRunnable: [Package] = []
         let run: [Package]
         if explicit {
             let split = RemoteUpgrade.splitExplicit(targets, policy: policy)
@@ -50,11 +50,13 @@ extension AppStore {
         } else {
             let filtered = RemoteUpgrade.filterUpgradeAll(targets, policy: policy)
             (run, left) = (filtered.kept, filtered.leftOut)
+            leftRunnable = left.filter { policy.effectiveClass($0) == .a }
         }
         var plan = UpgradePlan(packages: run, classifier: deps.classifier)
         plan.remoteSafe = safe
         plan.remoteDeferred = deferred
         plan.remoteLeftOut = left
+        plan.remoteLeftOutRunnable = leftRunnable
         plan.remoteExplicit = explicit
         return plan
     }
@@ -73,7 +75,8 @@ extension AppStore {
         guard ids(fresh.rows.map(\.package)) != ids(plan.rows.map(\.package))
             || ids(fresh.remoteSafe) != ids(plan.remoteSafe)
             || ids(fresh.remoteDeferred) != ids(plan.remoteDeferred)
-            || ids(fresh.remoteLeftOut) != ids(plan.remoteLeftOut) else { return nil }
+            || ids(fresh.remoteLeftOut) != ids(plan.remoteLeftOut)
+            || ids(fresh.remoteLeftOutRunnable) != ids(plan.remoteLeftOutRunnable) else { return nil }
         fresh.id = plan.id
         fresh.skipCompiling = plan.skipCompiling
         fresh.hiddenIDs = plan.hiddenIDs

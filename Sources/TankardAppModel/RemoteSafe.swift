@@ -141,8 +141,19 @@ public enum RemoteUpgrade {
     }
 
     public static func leftOutNote(_ names: [String]) -> String {
-        String(localized: "Left out because you're connected remotely: \(ListFormatter.localizedString(byJoining: names)). Upgrade each one on its own, or at this Mac.")
+        String(localized: "Left out because you're connected remotely: \(ListFormatter.localizedString(byJoining: names)).")
     }
+
+    /// 0.9.11: how to do the held upgrades. `runnable`: the left-out casks a
+    /// single-package upgrade can run from here (class A); it never says the
+    /// connection stays up.
+    public static func leftOutHow(runnable: [String]) -> String {
+        runnable.isEmpty
+            ? String(localized: "At this Mac, Tankard upgrades these as usual. Upgrading them from here would drop your connection.")
+            : String(localized: "At this Mac, Tankard upgrades these as usual. From here, upgrade \(ListFormatter.localizedString(byJoining: runnable)) on its own; it may drop your connection for a moment, so do it when you can reconnect.")
+    }
+
+    public static var nothingFromHereTitle: String { String(localized: "Nothing to upgrade from here") }
 
     public static var waitsTitle: String { String(localized: "Not while you're connected remotely") }
 
