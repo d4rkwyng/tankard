@@ -6,11 +6,14 @@
 #   Scripts/gate-tests.sh
 #
 # Exit status: 0 when every test passed. Script tests are named explicitly or
-# match *-hook-check.sh / verify-*-check.sh (a new one is picked up on landing);
+# match *-hook-check.sh / verify-*-check.sh (a new one is picked up on landing; required
+# ones are named so that deleting or renaming one fails CI);
 # the *-check.sh scripts that launch the app are not script tests.
 set -u
-here="$(cd "$(dirname "$0")" && pwd)"
-tests=" snapshot-gates-check e2e-exit-check "
+here="${GATE_TESTS_DIR:-$(cd "$(dirname "$0")" && pwd)}"   # GATE_TESTS_DIR: only for gate-tests-check.sh
+# REQUIRED tests are listed explicitly: a missing or renamed one fails (bash cannot open it) instead of
+# silently dropping out of CI. The glob below only ADDS new ones.
+tests=" snapshot-gates-check e2e-exit-check verify-stamp-check prepush-hook-check gate-tests-check "
 for f in "$here"/*-hook-check.sh "$here"/verify-*-check.sh; do
     [ -f "$f" ] || continue
     n="$(basename "$f" .sh)"
