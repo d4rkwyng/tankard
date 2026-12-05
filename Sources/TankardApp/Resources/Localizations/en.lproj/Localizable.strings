@@ -1192,10 +1192,13 @@
 "Tankard update available" = "Tankard update available";
 "Tankard updates itself through brew" = "Tankard updates itself through brew";
 "Tankard upgraded %lld packages" = "Tankard upgraded %lld packages";
+"Tankard was updated during this run, so it can't ask for your password until it restarts: the new version isn't running until you relaunch Tankard. Relaunch Tankard, then retry, or run this in Terminal:" = "Tankard was updated during this run, so it can't ask for your password until it restarts: the new version isn't running until you relaunch Tankard. Relaunch Tankard, then retry, or run this in Terminal:";
 "Tankard was upgraded" = "Tankard was upgraded";
+"Tankard was upgraded during this run. The new version isn't running until you relaunch Tankard." = "Tankard was upgraded during this run. The new version isn't running until you relaunch Tankard.";
 "Tankard will ask for it in a dialog when the upgrade gets there. It never stores it." = "Tankard will ask for it in a dialog when the upgrade gets there. It never stores it.";
 "Tankard will ask for it in a dialog while removing it. It never stores it." = "Tankard will ask for it in a dialog while removing it. It never stores it.";
 "Tankard's own downloads (Discover, install counts, update check) use the proxy in System Settings, not these." = "Tankard's own downloads (Discover, install counts, update check) use the proxy in System Settings, not these.";
+"Tankard's password dialog refused this request, so no dialog was shown and this step didn't run. To run it yourself, use Terminal:" = "Tankard's password dialog refused this request, so no dialog was shown and this step didn't run. To run it yourself, use Terminal:";
 "Tankard: upgrades ready" = "Tankard: upgrades ready";
 "Tap" = "Tap";
 "Tap has %@" = "Tap has %@";

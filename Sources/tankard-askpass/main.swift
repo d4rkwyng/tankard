@@ -75,15 +75,22 @@ func ownTeamID() -> String? {
 }
 
 /// A running process's Team ID, only after its dynamic signature is valid.
-func runningTeamID(_ pid: pid_t) -> String? {
+/// 0.9.11: also whether the check failed because the code on disk no longer
+/// matches the running code (-67049 from the guest lookup, or -67034 from
+/// the validity check: brew replaced Tankard.app under the running
+/// Tankard; AskpassGate.isCodeChanged). That only picks the refusal's
+/// wording; the Team ID is still nil, so the gate still refuses.
+func runningTeamID(_ pid: pid_t) -> (team: String?, codeChanged: Bool) {
     OffMain.assertOffMain("runningTeamID")
     var code: SecCode?
     let attributes = [kSecGuestAttributePid: NSNumber(value: pid)] as CFDictionary
-    guard SecCodeCopyGuestWithAttributes(nil, attributes, [], &code) == errSecSuccess, let code,
-          SecCodeCheckValidity(code, [], nil) == errSecSuccess else { return nil }
+    let guest = SecCodeCopyGuestWithAttributes(nil, attributes, [], &code)
+    guard guest == errSecSuccess, let code else { return (nil, AskpassGate.isCodeChanged(guest)) }
+    let validity = SecCodeCheckValidity(code, [], nil)
+    guard validity == errSecSuccess else { return (nil, AskpassGate.isCodeChanged(validity)) }
     var staticCode: SecStaticCode?
-    guard SecCodeCopyStaticCode(code, [], &staticCode) == errSecSuccess, let staticCode else { return nil }
-    return teamID(staticCode)
+    guard SecCodeCopyStaticCode(code, [], &staticCode) == errSecSuccess, let staticCode else { return (nil, false) }
+    return (teamID(staticCode), false)
 }
 
 /// 0.9.7 (review round 2): the one decision about how the dialog ends.
@@ -126,12 +133,12 @@ let parentPath = executablePath(ppid)
 let above = ancestors(above: ppid, limit: AskpassGate.maxAncestors)
 // 0.8.10: the signature checks on a worker thread (OffMain), waited for
 // here: same order, same answer, nothing drawn before the gate decides.
-let (helperTeam, tankardTeam): (String?, String?) = OffMain.run { [helperPath, above] in
+let (helperTeam, tankardTeam, tankardCodeChanged): (String?, String?, Bool) = OffMain.run { [helperPath, above] in
     let helperTeam = ownTeamID()
-    let tankardTeam: String? = helperTeam == nil ? nil : AskpassGate.expectedTankard(helperPath: helperPath)
+    let tankard = helperTeam == nil ? nil : AskpassGate.expectedTankard(helperPath: helperPath)
         .flatMap { expected in above.first { $0.path == expected } }
-        .flatMap { runningTeamID($0.pid) }
-    return (helperTeam, tankardTeam)
+        .map { runningTeamID($0.pid) }
+    return (helperTeam, tankard?.team, tankard?.codeChanged ?? false)
 }
 // 0.8.8 (security review #3): one of the ancestors must be the brew run
 // Tankard ticketed for this step (AskpassTicket), same pid and start time.
@@ -145,7 +152,7 @@ let decision = AskpassGate.decide(parentPath: parentPath, ancestorPaths: above.m
                                   helperTeam: helperTeam, tankardTeam: tankardTeam, ticketMatched: ticketMatched)
 // The parent must still be the one checked (not exited and replaced).
 guard decision == .allow, getppid() == ppid else {
-    if case .deny(let why) = decision { fail("refused: \(why). Only Tankard's own brew commands can use this dialog.") }
+    if case .deny(let why) = decision { fail(AskpassGate.refusal(why, tankardCodeChanged: tankardCodeChanged)) }
     fail("refused: the calling sudo went away.")
 }
 

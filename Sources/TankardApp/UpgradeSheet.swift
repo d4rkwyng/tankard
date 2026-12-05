@@ -223,6 +223,25 @@ struct UpgradeSheet: View {
                 .padding(.bottom, 8)
             }
 
+            // 0.9.11: Tankard's own cask was upgraded (or replaced on disk)
+            // during this run: the new version isn't running until a relaunch.
+            if session.isFinished, store.selfReplaced {
+                HStack(alignment: .center, spacing: 8) {
+                    Image(systemName: "arrow.clockwise.circle.fill").foregroundStyle(Color.accentColor)
+                        .accessibilityHidden(true)
+                    Text(AppStore.selfReplacedSheetLine)
+                        .font(.system(size: 12)).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    Button(String(localized: "Relaunch Tankard")) { store.relaunchAfterSelfUpgrade() }
+                        .controlSize(.small)
+                        .accessibilityIdentifier("session.relaunchTankard")
+                }
+                .padding(8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 8).fill(Color.accentColor.opacity(0.08)))
+                .padding(.bottom, 8)
+            }
+
             // 0.8.8: the log gives way first when the window is short.
             LogView(assembler: session.log)
                 .frame(minHeight: CGFloat(SessionSheetLayout.logMinHeight), idealHeight: CGFloat(SessionSheetLayout.logHeight),

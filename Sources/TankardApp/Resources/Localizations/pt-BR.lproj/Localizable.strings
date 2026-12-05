@@ -1192,10 +1192,13 @@
 "Tankard update available" = "Atualização do Tankard disponível";
 "Tankard updates itself through brew" = "O Tankard se atualiza pelo brew";
 "Tankard upgraded %lld packages" = "O Tankard atualizou %lld pacotes";
+"Tankard was updated during this run, so it can't ask for your password until it restarts: the new version isn't running until you relaunch Tankard. Relaunch Tankard, then retry, or run this in Terminal:" = "O Tankard foi atualizado durante esta execução e não pode pedir sua senha até ser reaberto: a nova versão só roda depois que você reabrir o Tankard. Reabra o Tankard e tente de novo, ou execute isto no Terminal:";
 "Tankard was upgraded" = "O Tankard foi atualizado";
+"Tankard was upgraded during this run. The new version isn't running until you relaunch Tankard." = "O Tankard foi atualizado durante esta execução. A nova versão só roda depois que você reabrir o Tankard.";
 "Tankard will ask for it in a dialog when the upgrade gets there. It never stores it." = "O Tankard vai pedi-la em uma caixa de diálogo quando a atualização chegar lá. Nunca a guarda.";
 "Tankard will ask for it in a dialog while removing it. It never stores it." = "O Tankard vai pedi-la em uma caixa de diálogo durante a remoção. Nunca a guarda.";
 "Tankard's own downloads (Discover, install counts, update check) use the proxy in System Settings, not these." = "Os downloads do próprio Tankard (Descobrir, número de instalações, verificação de atualização) usam o proxy dos Ajustes do Sistema, não estes.";
+"Tankard's password dialog refused this request, so no dialog was shown and this step didn't run. To run it yourself, use Terminal:" = "A caixa de senha do Tankard recusou este pedido, então nenhuma caixa foi exibida e esta etapa não foi executada. Para executá-la você mesmo, use o Terminal:";
 "Tankard: upgrades ready" = "Tankard: atualizações prontas";
 "Tap" = "Tap";
 "Tap has %@" = "O tap tem %@";

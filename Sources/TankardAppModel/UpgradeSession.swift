@@ -203,6 +203,26 @@ public final class UpgradeSession: Identifiable {
     /// 0.9.7: the cancelled password dialog was cancelled by the helper
     /// because the screen locked (the ticket's reason), not by the user.
     public private(set) var cancelledByScreenLock = false
+    /// 0.9.11: a step that needed the password was held (not started)
+    /// because Tankard had been replaced on disk during the run.
+    public private(set) var heldForRelaunch = false
+    /// 0.9.11: whether the running Tankard has been replaced on disk (the
+    /// store's `selfBundleReplaced`); nil: unknown (tests, demo).
+    public var selfReplacedCheck: (@Sendable () -> Bool)?
+
+    /// 0.9.11: Tankard replaced itself during this run: its own cask's step
+    /// finished, or the disk says so.
+    public var tankardReplacedDuringRun: Bool {
+        items.contains { $0.state == .done && AdminPassword.isSelfCask($0.package) } || selfReplacedCheck?() == true
+    }
+
+    /// 0.9.11: a refusal by the password helper after Tankard replaced
+    /// itself is that, whatever words the helper could find (the window
+    /// between removing the old bundle and moving in the new one fails the
+    /// path check instead of the signature check).
+    func refinedRefusal(_ outcome: SudoOutcome) -> SudoOutcome {
+        outcome == .helperRefused && tankardReplacedDuringRun ? .tankardReplaced : outcome
+    }
     /// Only a reason recorded since this step started counts (`cancelsAtStart`);
     /// without that start count, no reason: the normal cancel text.
     /// Shared by the single-step path (`cancelsAtStart`) and the password
@@ -993,13 +1013,15 @@ public final class UpgradeSession: Identifiable {
             if code != 0 {
                 if SudoDetector.needsSudo(commandLines) {
                     sudoCommand = items[i].command.display
-                    sudoOutcome = SudoOutcome.classify(commandLines) ?? .noPrompt
+                    sudoOutcome = refinedRefusal(SudoOutcome.classify(commandLines) ?? .noPrompt)
                     if let f = foreignAskpass, sudoOutcome == .sudoDisabled { sudoOutcome = .foreignHelper(f.helper) }
                     switch sudoOutcome {
                     case .cancelled:
                         cancelledByScreenLock = lockCancelReason(since: cancelsAtStart)
                         note(cancelledByScreenLock ? "The password request was cancelled because the screen locked; sudo didn't run." : "The password dialog was cancelled; sudo didn't run.")
                     case .wrongPassword: note("macOS didn't accept the password.")
+                    case .helperRefused: note("Tankard's password dialog refused the request (no dialog was shown); sudo didn't run.")
+                    case .tankardReplaced: note("Tankard was replaced on disk during this run, so its password dialog refused the request; sudo didn't run. Relaunch Tankard, then retry.")
                     default: break
                     }
                 }
@@ -1070,7 +1092,16 @@ public final class UpgradeSession: Identifiable {
                 sudoCommand = items[i].command.display
                 sudoOutcome = .foreignHelper(f.helper)
             }
-            note("Couldn't run brew: \(message)")
+            // 0.9.11: held before it started: Tankard was replaced on disk
+            // (AdminPassword.selfReplacedHold).
+            if message == AdminPassword.selfReplacedMessage {
+                sudoCommand = items[i].command.display
+                sudoOutcome = .tankardReplaced
+                heldForRelaunch = true
+                note("Not started: Tankard was replaced on disk during this run, so its password dialog can't be used until Tankard is relaunched.")
+            } else {
+                note("Couldn't run brew: \(message)")
+            }
             noteChainSkipped(after: i)
         }
         finishIfDone()
@@ -1719,7 +1750,9 @@ extension UpgradeSession {
                 if wasRunning.contains(items[i].id) { stoppedWhileRunning.insert(items[i].id) }
                 continue
             }
-            if sudo == .cancelled || sudo == .wrongPassword || cancelRose {
+            // 0.9.11: or the helper refused (no dialog): running the members
+            // one at a time would be refused the same way.
+            if sudo == .cancelled || sudo == .wrongPassword || sudo == .helperRefused || sudo == .tankardReplaced || cancelRose {
                 items[i].state = .failed(max(1, code ?? 1))
                 failedMembers.append(i)
                 continue
@@ -1735,7 +1768,7 @@ extension UpgradeSession {
         // the stop, not the user's cancel: no Terminal command, no cancel text.
         if !failedMembers.isEmpty, !g.stopCancelledPassword, SudoDetector.needsSudo(lines) || sudo != nil || cancelRose {
             sudoCommand = BrewCommands.display(AdminPassword.groupArguments(failedMembers.map { items[$0].package }))
-            sudoOutcome = sudo ?? (cancelRose ? .cancelled : .noPrompt)
+            sudoOutcome = refinedRefusal(sudo ?? (cancelRose ? .cancelled : .noPrompt))
             if sudoOutcome == .cancelled {
                 cancelledByScreenLock = lockCancelReason(since: groupCancelsAtStart)
                 note(cancelledByScreenLock ? "The password request was cancelled because the screen locked; sudo didn't run." : "The password dialog was cancelled; sudo didn't run.")

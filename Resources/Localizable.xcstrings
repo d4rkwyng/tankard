@@ -66543,6 +66543,58 @@
         }
       }
     },
+    "Tankard was updated during this run, so it can't ask for your password until it restarts: the new version isn't running until you relaunch Tankard. Relaunch Tankard, then retry, or run this in Terminal:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard wurde während dieses Laufs aktualisiert und kann erst nach einem Neustart nach deinem Passwort fragen: Die neue Version läuft erst, wenn du Tankard neu startest. Starte Tankard neu und versuche es dann erneut, oder führe dies im Terminal aus:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard a été mis à jour pendant cette exécution et ne peut plus demander votre mot de passe tant qu’il n’a pas redémarré : la nouvelle version ne tourne qu’après la relance de Tankard. Relancez Tankard, puis réessayez, ou exécutez ceci dans Terminal :"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard se actualizó durante esta ejecución, así que no puede pedir tu contraseña hasta que se reinicie: la nueva versión no se ejecuta hasta que reinicies Tankard. Reinicia Tankard y vuelve a intentarlo, o ejecuta esto en Terminal:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この実行中にTankardがアップデートされたため、再起動するまでパスワードを求めることができません。新しいバージョンはTankardを再起動するまで動作しません。Tankardを再起動してから再試行するか、ターミナルで次を実行してください:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 在这次运行中已更新，在重新启动之前无法请求你的密码：新版本要在你重新启动 Tankard 后才会运行。请重新启动 Tankard 后重试，或在“终端”中运行："
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard foi atualizado durante esta execução e não pode pedir sua senha até ser reaberto: a nova versão só roda depois que você reabrir o Tankard. Reabra o Tankard e tente de novo, ou execute isto no Terminal:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard è stato aggiornato durante questa esecuzione, quindi non può chiedere la password finché non viene riavviato: la nuova versione non è in uso finché non riavvii Tankard. Riavvia Tankard e riprova, oppure esegui questo nel Terminale:"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이번 실행 중에 Tankard가 업데이트되어 다시 시작하기 전까지 암호를 요청할 수 없습니다. 새 버전은 Tankard를 다시 시작해야 실행됩니다. Tankard를 다시 시작한 다음 재시도하거나 터미널에서 다음을 실행하세요:"
+          }
+        }
+      }
+    },
     "Tankard was upgraded": {
       "localizations": {
         "de": {
@@ -66591,6 +66643,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tankard가 업그레이드됨"
+          }
+        }
+      }
+    },
+    "Tankard was upgraded during this run. The new version isn't running until you relaunch Tankard.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard wurde während dieses Laufs aktualisiert. Die neue Version läuft erst, wenn du Tankard neu startest."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard a été mis à jour pendant cette exécution. La nouvelle version ne tourne qu’après la relance de Tankard."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard se actualizó durante esta ejecución. La nueva versión no se ejecuta hasta que reinicies Tankard."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この実行中にTankardがアップデートされました。新しいバージョンはTankardを再起動するまで動作しません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 在这次运行中已更新。新版本要在你重新启动 Tankard 后才会运行。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard foi atualizado durante esta execução. A nova versão só roda depois que você reabrir o Tankard."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard è stato aggiornato durante questa esecuzione. La nuova versione non è in uso finché non riavvii Tankard."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이번 실행 중에 Tankard가 업데이트되었습니다. 새 버전은 Tankard를 다시 시작해야 실행됩니다."
           }
         }
       }
@@ -66747,6 +66851,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tankard 자체 다운로드(둘러보기, 설치 수, 업데이트 확인)는 이 값이 아닌 시스템 설정의 프록시를 사용합니다."
+          }
+        }
+      }
+    },
+    "Tankard's password dialog refused this request, so no dialog was shown and this step didn't run. To run it yourself, use Terminal:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Passwortdialog von Tankard hat diese Anfrage abgelehnt. Es wurde kein Dialog angezeigt, und der Schritt lief nicht. Selbst ausführen im Terminal:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fenêtre du mot de passe de Tankard a refusé cette demande : aucune fenêtre ne s’est affichée et cette étape n’a pas été exécutée. Pour l’exécuter vous-même, utilisez Terminal :"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El cuadro de la contraseña de Tankard rechazó esta solicitud, así que no se mostró ningún cuadro y este paso no se ejecutó. Para ejecutarlo tú, usa Terminal:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankardのパスワードダイアログがこの要求を拒否したため、ダイアログは表示されず、このステップは実行されませんでした。自分で実行するには、ターミナルを使用してください:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 的密码对话框拒绝了此请求，因此没有显示对话框，这一步也没有运行。要自己运行，请使用“终端”："
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A caixa de senha do Tankard recusou este pedido, então nenhuma caixa foi exibida e esta etapa não foi executada. Para executá-la você mesmo, use o Terminal:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La finestra della password di Tankard ha rifiutato questa richiesta, quindi non è apparsa nessuna finestra e questo passaggio non è stato eseguito. Per eseguirlo tu, usa il Terminale:"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard의 암호 대화상자가 이 요청을 거부하여 대화상자가 표시되지 않았고 이 단계가 실행되지 않았습니다. 직접 실행하려면 터미널을 사용하세요:"
           }
         }
       }

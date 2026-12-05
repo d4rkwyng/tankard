@@ -60,9 +60,13 @@ extension AppStore {
 
     /// After a run: the tankard cask upgraded, so the app on disk is new
     /// and this process is the old one.
+    /// 0.9.11: also when a step was held or refused because Tankard had
+    /// been replaced on disk during the run (by this run or by brew in
+    /// Terminal): this process is the old one either way.
     func selfUpgradeFinished(_ session: UpgradeSession) {
         guard session.action == .upgrade else { return }
-        if session.items.contains(where: { $0.state == .done && SelfInstall.isTankardCask($0.package) }) {
+        if session.items.contains(where: { $0.state == .done && SelfInstall.isTankardCask($0.package) })
+            || session.heldForRelaunch || session.sudoOutcome == .tankardReplaced {
             selfReplaced = true
             offerRelaunch = true
         }
@@ -103,6 +107,11 @@ extension AppStore {
         // Counted by isSheetPresented but missing here before 0.8.5.
         brewfile.dismiss()
         discover?.confirmInstall = nil
+    }
+
+    /// 0.9.11: the finished run sheet's line next to Relaunch Tankard.
+    public static var selfReplacedSheetLine: String {
+        String(localized: "Tankard was upgraded during this run. The new version isn't running until you relaunch Tankard.")
     }
 
     /// The relaunch couldn't quit this copy (or couldn't start).
