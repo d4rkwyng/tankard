@@ -160,11 +160,68 @@ public enum BottleReplacement {
     /// not merely unknown), not a HEAD install, installed version equal to
     /// the current one (otherwise it's an upgrade, not a reinstall), no
     /// upgrade pending, and the current version has a usable bottle here.
-    public static func isEligible(_ p: Package) -> Bool {
+    ///
+    /// 0.9.11: pkgconf is excluded where `pkgconfSwapWouldLoop` (below).
+    public static func isEligible(_ p: Package, runningMacOSMajor: Int = currentMacOSMajor) -> Bool {
+        baseEligible(p) && !pkgconfSwapWouldLoop(p, runningMacOSMajor: runningMacOSMajor)
+    }
+
+    public static var currentMacOSMajor: Int { ProcessInfo.processInfo.operatingSystemVersion.majorVersion }
+
+    static func baseEligible(_ p: Package) -> Bool {
         guard p.kind == .formula, p.pouredFromBottle == false, p.currentHasBottle == true else { return false }
         guard !p.upgradeAvailable, p.status == .source else { return false }
         guard !BrewVersion(p.installedVersion).isHead, let current = p.currentVersion else { return false }
         return p.installedVersion == current
+    }
+
+    /// Homebrew's `extend/os/mac/pkgconf.rb` (`macos_sdk_mismatch`) compares
+    /// the installed pkgconf's Tab `built_on.os_version` major with the
+    /// running macOS major, and `brew upgrade` / `brew update-report` then
+    /// rebuild pkgconf from source ("Reinstalled pkgconf due to macOS version
+    /// mismatch"). Swapping in a bottle built for another major (Intelbrew's
+    /// only pkgconf bottle is Sonoma, 14) would be undone by the next
+    /// upgrade, forever, so Tankard does not offer it.
+    ///
+    /// Which major: the bottle's own build major, read from its tag
+    /// ("sonoma" = 14), because a poured keg's `built_on` is the builder's
+    /// OS. `brew info --json=v2` carries no `built_on` for the installed
+    /// keg (checked in brew's formula.rb), and the currently installed
+    /// source build was built here, so it always matches; the question is
+    /// only what the swap would install. Tags with no macOS ("all", or
+    /// none) never mismatch.
+    ///
+    /// Brew's early return is mirrored: `macos_sdk_mismatch` does nothing on
+    /// an outdated release (`self < HOMEBREW_MACOS_OLDEST_SUPPORTED`) or a
+    /// prerelease (`self >= HOMEBREW_MACOS_NEWEST_UNSUPPORTED`), where the
+    /// swap is safe. The bounds are brew's `brew.sh` values as of brew
+    /// 7.0.14 (15 and 28); they are an approximation that moves with brew.
+    /// If brew raises the oldest supported major, Tankard withholds the swap
+    /// on a macOS brew no longer checks: harmless, never a loop.
+    /// `runningMacOSMajor` is injectable for tests.
+    public static func pkgconfSwapWouldLoop(_ p: Package, runningMacOSMajor: Int = currentMacOSMajor) -> Bool {
+        guard p.kind == .formula, p.name == "pkgconf" else { return false }
+        guard runningMacOSMajor >= brewOldestSupportedMacOSMajor, runningMacOSMajor < brewNewestUnsupportedMacOSMajor else { return false }
+        return bottleMajorDiffers(p, from: runningMacOSMajor)
+    }
+
+    static let brewOldestSupportedMacOSMajor = 15
+    static let brewNewestUnsupportedMacOSMajor = 28
+
+    /// The one line the build list and detail pane show instead of an offer:
+    /// set only when the swap would otherwise have been offered.
+    public static func stayBuiltNote(_ p: Package, runningMacOSMajor: Int = currentMacOSMajor) -> String? {
+        guard baseEligible(p), pkgconfSwapWouldLoop(p, runningMacOSMajor: runningMacOSMajor) else { return nil }
+        return String(localized: "Homebrew rebuilds pkgconf for this macOS, so it stays built from source")
+    }
+
+    /// True when the bottle's tag names a macOS whose major differs from
+    /// `major`. Tags without a macOS (nil, "all") never differ.
+    static func bottleMajorDiffers(_ p: Package, from major: Int) -> Bool {
+        guard let tag = p.bottleTag, let (_, version) = BottlePlatform.parse(tag: tag) else { return false }
+        // "10.15" style versions: the major is "10".
+        let tagMajor = Int(version.split(separator: ".").first ?? "") ?? major
+        return tagMajor != major
     }
 
     /// Whose bottle it would pour (from the current version's bottle URL).

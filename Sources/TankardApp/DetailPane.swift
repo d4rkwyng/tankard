@@ -116,6 +116,11 @@ struct PackageDetail: View {
                 if BottleReplacement.isEligible(p) {
                     ReplaceWithBottleBox(package: p, intelbrew: intelbrew, enabled: canUpgrade, action: replaceWithBottle)
                 }
+                if let stays = BottleReplacement.stayBuiltNote(p) {
+                    // 0.9.11: why there is no Replace with Bottle here; not a failed swap.
+                    Text(stays).font(.system(size: 11.5)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
 
                 Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 7) {
                     row(String(localized: "Installed"), p.installedVersionDisplay)
