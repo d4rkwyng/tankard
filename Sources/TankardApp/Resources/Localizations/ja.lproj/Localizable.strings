@@ -45,6 +45,7 @@
 "%@ has no bottle for this Mac, so brew compiles it. That can take a long time on older Macs." = "%@ にはこの Mac 用の bottle がないため、brew がコンパイルします。古い Mac では時間がかかる場合があります。";
 "%@ has nothing left to upgrade." = "%@ にはアップグレードするものがありません。";
 "%@ installed" = "%@をインストールしました";
+"%@ is available, but it no longer supports macOS (it needs %@). Unpinning won't make it upgrade." = "%@ は利用可能ですが、macOSには対応しなくなりました（%@が必要）。ピン留めを外しても更新されません。";
 "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade." = "%@ は利用可能ですが、このパッケージはピン留めされているため、brew upgradeと「すべてアップグレード」ではスキップされます。アップグレードするにはピン留めを解除してください。";
 "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed." = "%@ は現在変更中のため、安全に中断できません。停止すると、まずこれが完了し、その後は何も開始されません。そのあと Tankard がインストール状態を確認します。";
 "%@ is being changed now and can't be interrupted safely. The password group is one Homebrew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Tankard then checks each app." = "%@ は現在変更中のため、安全に中断できません。パスワードグループは 1 つの Homebrew コマンドなので、グループのほかのアプリへ進むことがあります。表示されるパスワードダイアログは Tankard が閉じます。そのあと Tankard が各アプリを確認します。";
@@ -574,6 +575,7 @@
 "Homebrew no longer maintains them, or soon won't. The Deprecated filter lists them, with the replacement when brew names one." = "Homebrewはもうメンテナンスしていないか、まもなく終了します。「非推奨」フィルタで一覧でき、brewが代替を示す場合はそれも表示されます。";
 "Homebrew no longer makes bottles (prebuilt packages) for Intel Macs, so standard Homebrew compiles most packages from source here, which is slow. Intelbrew is Homebrew with Intel bottles." = "HomebrewはIntel Mac用のbottle(ビルド済みパッケージ)をもう提供していないため、標準のHomebrewではここでほとんどのパッケージがソースからコンパイルされ、時間がかかります。IntelbrewはIntel用bottleを備えたHomebrewです。";
 "Homebrew not found" = "Homebrewが見つかりません";
+"Homebrew rebuilds pkgconf for this macOS, so it stays built from source" = "HomebrewはこのmacOS向けにpkgconfをビルドし直すため、ソースからビルドされたままになります";
 "Homebrew records it as %@; brew doesn't compare versions for apps that update themselves." = "Homebrew は %@ として記録します。自己更新するアプリについて brew はバージョンを比較しません。";
 "Homebrew reported an error and %@ may be incomplete. Tankard kept a copy of the old version at %@." = "Homebrew がエラーを報告し、%1$@ は不完全な可能性があります。Tankard は古いバージョンのコピーを %2$@ に残しました。";
 "Homebrew still has it, but will disable it later." = "Homebrewにはまだありますが、後で無効化されます。";
@@ -722,6 +724,7 @@
 "Newer version: %@ → %@ (left to the app's own updater)" = "新しいバージョン：%@ → %@（アプリ自身のアップデータに任せています）";
 "Newer version: %@ → %@ (pinned: upgrades leave it)" = "新しいバージョン：%@ → %@（固定中：アップグレードの対象外）";
 "Newer version: %@ → %@ (you skipped this version)" = "新しいバージョン：%@ → %@（このバージョンはスキップ済み）";
+"Newer version: %@ → %@. This update no longer supports macOS (it needs %@). Pin %@ to stop it being offered." = "新しいバージョン: %@ → %@。このアップデートはmacOSに対応しなくなりました（%@が必要）。提案されないようにするには %@ をピン留めしてください。";
 "Next run: %@" = "次回の実行: %@";
 "No Homebrew app to check with yet" = "確認に使えるHomebrewのアプリがまだありません";
 "No Homebrew cask installs these apps." = "これらのアプリをインストールする Homebrew の cask はありません。";
@@ -871,6 +874,7 @@
 "Pause automatic updates. Manual upgrades still work." = "自動アップデートを一時停止します。手動のアップグレードは引き続き使えます。";
 "Pin" = "ピン留め";
 "Pin %@" = "%@ をピン留め";
+"Pin it (right-click ▸ Pin) so Tankard stops offering this update. The version you have keeps working." = "Tankardがこのアップデートを提案しないよう、ピン留めしてください（右クリック ▸ ピン留め）。現在のバージョンはそのまま使えます。";
 "Pin rolled-back formulae" = "ロールバックしたformulaをピン留め";
 "Pinned" = "ピン留め済み";
 "Pinned at %@" = "%@でピン留め";
@@ -1231,6 +1235,7 @@
 "The macOS installer failed" = "macOS のインストーラが失敗しました";
 "The macOS installer stopped with an error after it had started, and Homebrew's rollback doesn't restore the installer's record. The package may be left partly installed even though Homebrew still lists the old version. Run it again to finish it; the log below has the installer's message." = "macOS のインストーラが開始後にエラーで停止しました。Homebrew のロールバックではインストーラの記録が元に戻りません。Homebrew が古いバージョンを表示していても、パッケージが一部だけインストールされている可能性があります。完了するにはもう一度実行してください。下のログにインストーラのメッセージがあります。";
 "The menu-bar icon is off, so Tankard quits when you close its window, and nothing runs then." = "メニューバーアイコンがオフのため、ウインドウを閉じるとTankardは終了し、その間は何も実行されません。";
+"The new version needs Linux, so Homebrew can't install it on this Mac. The version you have keeps working. Pin it to stop Tankard offering this update." = "新しいバージョンはLinuxが必要なため、HomebrewはこのMacにインストールできません。現在のバージョンはそのまま使えます。Tankardがこのアップデートを提案しないよう、ピン留めしてください。";
 "The official installer from brew.sh." = "brew.shの公式インストーラ。";
 "The old versions were removed by cleanup, so nothing here can be rolled back." = "古いバージョンはクリーンアップで削除されたため、ここでは何も元に戻せません。";
 "The older version is still on this Mac, so Tankard can switch back to it." = "古いバージョンがまだこのMacにあるため、Tankardはそれに戻せます。";
@@ -1276,6 +1281,7 @@
 "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)" = "この復元ポイントのtap、formula、caskをBrewfileとして（バージョンなし: Brewfileにはバージョンがありません）";
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "この手順には管理者権限が必要ですが、Tankardは要求できません。ターミナルでこれを実行してください:";
 "This tap isn't trusted yet" = "この Tap はまだ信頼されていません";
+"This update no longer supports macOS" = "このアップデートはmacOSに対応しなくなりました";
 "This will drop your remote connection: %@ stops its service during the upgrade. Upgrade it when you're at this Mac." = "リモート接続が切断されます。%@はアップグレード中にサービスを停止します。このMacの前にいるときにアップグレードしてください。";
 "Time of the automatic update" = "自動アップデートの時刻";
 "To install %@ (about %lld of %lld that need your password)." = "%@をインストールするため（パスワードが必要な約%lld/%lld）。";
@@ -1328,6 +1334,7 @@
 "Untrust" = "信頼を解除";
 "Up to date" = "最新です";
 "Update" = "アップデート";
+"Update needs Linux" = "アップデートにはLinuxが必要です";
 "Updated %@" = "更新: %@";
 "Updates" = "アップデート";
 "Updates and notifications" = "アップデートと通知";
@@ -1336,6 +1343,7 @@
 "Upgrade" = "アップグレード";
 "Upgrade %@" = "%@をアップグレード";
 "Upgrade %@ (compiles)…" = "%@をアップグレード（コンパイルあり）…";
+"Upgrade %@ (no longer supports macOS)" = "%@ をアップグレード（macOSに対応しなくなりました）";
 "Upgrade %@ (pinned)" = "%@をアップグレード（ピン留め済み）";
 "Upgrade %@." = "%@をアップグレードします。";
 "Upgrade %@…" = "%@をアップグレード…";
@@ -1521,6 +1529,7 @@
 "is now only on the Mac App Store" = "Mac App Storeのみになりました";
 "it is a versioned formula" = "バージョン付きformulaです";
 "its dependency %@ is pinned" = "依存関係%@がピン留めされています";
+"its dependency %@ no longer supports macOS (its new version needs Linux)" = "依存先の %@ がmacOSに対応しなくなりました（新しいバージョンはLinuxが必要です）";
 "its dependency %@ would compile from source" = "依存関係%@がソースからコンパイルされることになります";
 "just now" = "たった今";
 "macOS already provides this software" = "macOSがすでにこのソフトウェアを提供しています";
@@ -1564,6 +1573,7 @@
 "tap added" = "tapを追加しました";
 "tap removed" = "tapを削除しました";
 "tapped" = "タップ済み";
+"the new version no longer supports macOS (it needs %@)" = "新しいバージョンはmacOSに対応しなくなりました（%@が必要）";
 "today %@" = "今日 %@";
 "tomorrow %@" = "明日 %@";
 "took too long and was stopped; the next automatic run tries again" = "時間がかかりすぎたため停止されました。次の自動実行で再試行します";

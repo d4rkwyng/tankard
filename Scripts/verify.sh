@@ -36,6 +36,9 @@ echo "==> verify.sh: HEAD $SHA  jobs=$JOBS  DEVELOPER_DIR=${DEVELOPER_DIR:-<unse
 echo "==> [1-2/4] clean build and full suite (Scripts/test.sh)"
 Scripts/test.sh --jobs "$JOBS"
 
+echo "==> string catalog covers every key in the source (Scripts/l10n.py check)"
+python3 Scripts/l10n.py check
+
 echo "==> [3/4] timing-test 5x loop"
 echo "verify.sh: SKIPPED timing-test 5x loop: this repo has no Scripts/ timing-stress script."
 

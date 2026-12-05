@@ -45,6 +45,7 @@
 "%@ has no bottle for this Mac, so brew compiles it. That can take a long time on older Macs." = "%@ non ha una bottle per questo Mac, quindi brew lo compila. Può richiedere molto tempo sui Mac meno recenti.";
 "%@ has nothing left to upgrade." = "%@ non ha più nulla da aggiornare.";
 "%@ installed" = "%@ installato";
+"%@ is available, but it no longer supports macOS (it needs %@). Unpinning won't make it upgrade." = "%@ è disponibile, ma non supporta più macOS (richiede %@). Sbloccarlo non lo farà aggiornare.";
 "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade." = "%@ è disponibile, ma questo pacchetto è bloccato: brew upgrade e Aggiorna tutto lo saltano. Sbloccalo per aggiornarlo.";
 "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed." = "%@ è in fase di modifica e non può essere interrotto in sicurezza. Se arresti, prima viene completato, poi non parte nient’altro. Tankard controlla quindi cosa è installato.";
 "%@ is being changed now and can't be interrupted safely. The password group is one Homebrew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Tankard then checks each app." = "%@ è in fase di modifica e non può essere interrotto in sicurezza. Il gruppo della password è un unico comando Homebrew, quindi può proseguire con le altre app del gruppo; Tankard chiude ogni finestra della password che mostra. Tankard controlla quindi ogni app.";
@@ -574,6 +575,7 @@
 "Homebrew no longer maintains them, or soon won't. The Deprecated filter lists them, with the replacement when brew names one." = "Homebrew non li mantiene più, o presto non lo farà. Il filtro Obsoleti li elenca, con il sostituto quando brew ne indica uno.";
 "Homebrew no longer makes bottles (prebuilt packages) for Intel Macs, so standard Homebrew compiles most packages from source here, which is slow. Intelbrew is Homebrew with Intel bottles." = "Homebrew non fornisce più bottle (pacchetti precompilati) per i Mac Intel, quindi l'Homebrew standard compila qui la maggior parte dei pacchetti dai sorgenti, il che è lento. Intelbrew è Homebrew con bottle Intel.";
 "Homebrew not found" = "Homebrew non trovato";
+"Homebrew rebuilds pkgconf for this macOS, so it stays built from source" = "Homebrew ricompila pkgconf per questo macOS, quindi resta compilato dal sorgente";
 "Homebrew records it as %@; brew doesn't compare versions for apps that update themselves." = "Homebrew la registra come %@; brew non confronta le versioni delle app che si aggiornano da sole.";
 "Homebrew reported an error and %@ may be incomplete. Tankard kept a copy of the old version at %@." = "Homebrew ha segnalato un errore e l'app %1$@ potrebbe essere incompleta. Tankard ha tenuto una copia della vecchia versione in %2$@.";
 "Homebrew still has it, but will disable it later." = "Homebrew lo ha ancora, ma lo disabiliterà più avanti.";
@@ -722,6 +724,7 @@
 "Newer version: %@ → %@ (left to the app's own updater)" = "Versione più recente: %@ → %@ (lasciata al sistema di aggiornamento dell’app)";
 "Newer version: %@ → %@ (pinned: upgrades leave it)" = "Versione più recente: %@ → %@ (bloccato: gli aggiornamenti lo lasciano)";
 "Newer version: %@ → %@ (you skipped this version)" = "Versione più recente: %@ → %@ (hai saltato questa versione)";
+"Newer version: %@ → %@. This update no longer supports macOS (it needs %@). Pin %@ to stop it being offered." = "Versione più recente: %@ → %@. Questo aggiornamento non supporta più macOS (richiede %@). Blocca %@ per non vedere più la proposta.";
 "Next run: %@" = "Prossima esecuzione: %@";
 "No Homebrew app to check with yet" = "Ancora nessuna app di Homebrew da verificare";
 "No Homebrew cask installs these apps." = "Nessun cask di Homebrew installa queste app.";
@@ -871,6 +874,7 @@
 "Pause automatic updates. Manual upgrades still work." = "Sospendi gli aggiornamenti automatici. Gli aggiornamenti manuali funzionano comunque.";
 "Pin" = "Blocca";
 "Pin %@" = "Blocca %@";
+"Pin it (right-click ▸ Pin) so Tankard stops offering this update. The version you have keeps working." = "Bloccalo (clic destro ▸ Blocca) così Tankard smette di proporre questo aggiornamento. La versione che hai continua a funzionare.";
 "Pin rolled-back formulae" = "Blocca le formula di cui è stato fatto il rollback";
 "Pinned" = "Bloccato";
 "Pinned at %@" = "Bloccato a %@";
@@ -1231,6 +1235,7 @@
 "The macOS installer failed" = "Il programma di installazione di macOS non è riuscito";
 "The macOS installer stopped with an error after it had started, and Homebrew's rollback doesn't restore the installer's record. The package may be left partly installed even though Homebrew still lists the old version. Run it again to finish it; the log below has the installer's message." = "Il programma di installazione di macOS si è fermato con un errore dopo l’avvio, e il ripristino di Homebrew non recupera la sua registrazione. Il pacchetto potrebbe restare installato in parte anche se Homebrew indica ancora la versione precedente. Eseguilo di nuovo per completarlo; il registro qui sotto contiene il messaggio del programma di installazione.";
 "The menu-bar icon is off, so Tankard quits when you close its window, and nothing runs then." = "L'icona nella barra dei menu è disattivata, quindi Tankard si chiude quando chiudi la sua finestra, e nulla viene eseguito.";
+"The new version needs Linux, so Homebrew can't install it on this Mac. The version you have keeps working. Pin it to stop Tankard offering this update." = "La nuova versione richiede Linux, quindi Homebrew non può installarla su questo Mac. La versione che hai continua a funzionare. Bloccala così Tankard smette di proporre questo aggiornamento.";
 "The official installer from brew.sh." = "Il programma di installazione ufficiale da brew.sh.";
 "The old versions were removed by cleanup, so nothing here can be rolled back." = "Le versioni precedenti sono state rimosse dalla pulizia, quindi qui non si può tornare indietro.";
 "The older version is still on this Mac, so Tankard can switch back to it." = "La versione precedente è ancora su questo Mac, quindi Tankard può tornare a essa.";
@@ -1276,6 +1281,7 @@
 "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)" = "I tap, le formulae e i cask di questo punto di ripristino come Brewfile (senza versioni: i Brewfile non le hanno)";
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "Questo passaggio richiede diritti di amministratore, che Tankard non può chiedere. Esegui questo nel Terminale:";
 "This tap isn't trusted yet" = "Questo tap non è ancora considerato attendibile";
+"This update no longer supports macOS" = "Questo aggiornamento non supporta più macOS";
 "This will drop your remote connection: %@ stops its service during the upgrade. Upgrade it when you're at this Mac." = "Questo interromperà la connessione remota: %@ arresta il suo servizio durante l’aggiornamento. Aggiornalo quando sei davanti a questo Mac.";
 "Time of the automatic update" = "Ora dell’aggiornamento automatico";
 "To install %@ (about %lld of %lld that need your password)." = "Per installare %@ (circa %lld di %lld che richiedono la password).";
@@ -1328,6 +1334,7 @@
 "Untrust" = "Non considerare più attendibile";
 "Up to date" = "Aggiornato";
 "Update" = "Aggiorna";
+"Update needs Linux" = "L'aggiornamento richiede Linux";
 "Updated %@" = "Aggiornato %@";
 "Updates" = "Aggiorna";
 "Updates and notifications" = "Aggiornamenti e notifiche";
@@ -1336,6 +1343,7 @@
 "Upgrade" = "Aggiorna";
 "Upgrade %@" = "Aggiorna %@";
 "Upgrade %@ (compiles)…" = "Aggiorna %@ (compila)…";
+"Upgrade %@ (no longer supports macOS)" = "Aggiorna %@ (non supporta più macOS)";
 "Upgrade %@ (pinned)" = "Aggiorna %@ (bloccato)";
 "Upgrade %@." = "Aggiorna %@.";
 "Upgrade %@…" = "Aggiorna %@…";
@@ -1521,6 +1529,7 @@
 "is now only on the Mac App Store" = "ora è solo sul Mac App Store";
 "it is a versioned formula" = "è una formula con versione";
 "its dependency %@ is pinned" = "la sua dipendenza %@ è bloccata";
+"its dependency %@ no longer supports macOS (its new version needs Linux)" = "la sua dipendenza %@ non supporta più macOS (la nuova versione richiede Linux)";
 "its dependency %@ would compile from source" = "la sua dipendenza %@ verrebbe compilata da sorgente";
 "just now" = "proprio ora";
 "macOS already provides this software" = "macOS fornisce già questo software";
@@ -1564,6 +1573,7 @@
 "tap added" = "tap aggiunto";
 "tap removed" = "tap rimosso";
 "tapped" = "aggiunto come tap";
+"the new version no longer supports macOS (it needs %@)" = "la nuova versione non supporta più macOS (richiede %@)";
 "today %@" = "oggi %@";
 "tomorrow %@" = "domani %@";
 "took too long and was stopped; the next automatic run tries again" = "ha richiesto troppo tempo ed è stato interrotto; la prossima esecuzione automatica riproverà";

@@ -45,6 +45,7 @@
 "%@ has no bottle for this Mac, so brew compiles it. That can take a long time on older Macs." = "%@ 没有适用于这台 Mac 的 bottle，因此 brew 会从源码编译。在较旧的 Mac 上这可能需要很长时间。";
 "%@ has nothing left to upgrade." = "%@ 已无可升级内容。";
 "%@ installed" = "已安装 %@";
+"%@ is available, but it no longer supports macOS (it needs %@). Unpinning won't make it upgrade." = "%@ 有新版本，但不再支持 macOS（需要 %@）。取消固定也不会使其升级。";
 "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade." = "%@ 已可用，但此软件包已固定：brew upgrade 和“全部升级”会跳过它。取消固定后即可升级。";
 "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed." = "%@ 正在被更改，无法安全中断。如果停止，它会先完成，之后不会再开始任何操作。随后 Tankard 会检查安装情况。";
 "%@ is being changed now and can't be interrupted safely. The password group is one Homebrew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Tankard then checks each app." = "%@ 正在被更改，无法安全中断。密码组是一条 Homebrew 命令，因此它可能会继续处理该组的其他应用；它显示的任何密码对话框都会被 Tankard 关闭。随后 Tankard 会逐个检查这些应用。";
@@ -574,6 +575,7 @@
 "Homebrew no longer maintains them, or soon won't. The Deprecated filter lists them, with the replacement when brew names one." = "Homebrew 已不再维护它们，或即将停止维护。“已弃用”筛选会列出它们，并在 brew 给出替代项时一并显示。";
 "Homebrew no longer makes bottles (prebuilt packages) for Intel Macs, so standard Homebrew compiles most packages from source here, which is slow. Intelbrew is Homebrew with Intel bottles." = "Homebrew 不再为 Intel Mac 提供 bottle（预构建的软件包），因此标准 Homebrew 在此会从源码编译大多数软件包，速度很慢。Intelbrew 是带有 Intel bottle 的 Homebrew。";
 "Homebrew not found" = "未找到 Homebrew";
+"Homebrew rebuilds pkgconf for this macOS, so it stays built from source" = "Homebrew 会为这个 macOS 重新构建 pkgconf，因此它仍从源代码构建";
 "Homebrew records it as %@; brew doesn't compare versions for apps that update themselves." = "Homebrew 记录的版本为 %@；对于自行更新的 App，brew 不比较版本。";
 "Homebrew reported an error and %@ may be incomplete. Tankard kept a copy of the old version at %@." = "Homebrew 报告了错误，%1$@ 可能不完整。Tankard 在 %2$@ 保留了旧版本的副本。";
 "Homebrew still has it, but will disable it later." = "Homebrew 仍保留它，但之后会将其停用。";
@@ -722,6 +724,7 @@
 "Newer version: %@ → %@ (left to the app's own updater)" = "更新的版本：%@ → %@（交给 App 自己的更新程序）";
 "Newer version: %@ → %@ (pinned: upgrades leave it)" = "更新的版本：%@ → %@（已固定：升级时跳过）";
 "Newer version: %@ → %@ (you skipped this version)" = "更新的版本：%@ → %@（你已跳过此版本）";
+"Newer version: %@ → %@. This update no longer supports macOS (it needs %@). Pin %@ to stop it being offered." = "新版本：%@ → %@。此更新不再支持 macOS（需要 %@）。固定 %@ 可停止提供此更新。";
 "Next run: %@" = "下次运行：%@";
 "No Homebrew app to check with yet" = "还没有可用于检查的 Homebrew App";
 "No Homebrew cask installs these apps." = "没有 Homebrew cask 会安装这些 App。";
@@ -871,6 +874,7 @@
 "Pause automatic updates. Manual upgrades still work." = "暂停自动更新。手动升级仍然可用。";
 "Pin" = "固定";
 "Pin %@" = "固定 %@";
+"Pin it (right-click ▸ Pin) so Tankard stops offering this update. The version you have keeps working." = "固定它（右键 ▸ 固定），Tankard 就不再提供此更新。你现有的版本可继续使用。";
 "Pin rolled-back formulae" = "固定已回滚的 formula";
 "Pinned" = "已固定";
 "Pinned at %@" = "固定于 %@";
@@ -1231,6 +1235,7 @@
 "The macOS installer failed" = "macOS 安装器失败";
 "The macOS installer stopped with an error after it had started, and Homebrew's rollback doesn't restore the installer's record. The package may be left partly installed even though Homebrew still lists the old version. Run it again to finish it; the log below has the installer's message." = "macOS 安装器在开始后因错误停止，而 Homebrew 的回滚不会恢复安装器的记录。即使 Homebrew 仍显示旧版本，该软件包也可能只部分安装。请再运行一次以完成安装；下方日志中有安装器的消息。";
 "The menu-bar icon is off, so Tankard quits when you close its window, and nothing runs then." = "菜单栏图标已关闭，因此关闭窗口时 Tankard 会退出，且届时不会运行任何任务。";
+"The new version needs Linux, so Homebrew can't install it on this Mac. The version you have keeps working. Pin it to stop Tankard offering this update." = "新版本需要 Linux，因此 Homebrew 无法在这台 Mac 上安装它。你现有的版本可继续使用。固定它可让 Tankard 不再提供此更新。";
 "The official installer from brew.sh." = "来自 brew.sh 的官方安装程序。";
 "The old versions were removed by cleanup, so nothing here can be rolled back." = "旧版本已被清理删除，因此这里没有可回滚的内容。";
 "The older version is still on this Mac, so Tankard can switch back to it." = "旧版本仍在这台 Mac 上，因此 Tankard 可以切换回去。";
@@ -1276,6 +1281,7 @@
 "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)" = "此恢复点的 tap、formula 和 cask，以 Brewfile 形式导出（不含版本：Brewfile 中没有版本）";
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "此步骤需要管理员权限，而 Tankard 无法请求。请在“终端”中运行：";
 "This tap isn't trusted yet" = "此 Tap 尚未被信任";
+"This update no longer supports macOS" = "此更新不再支持 macOS";
 "This will drop your remote connection: %@ stops its service during the upgrade. Upgrade it when you're at this Mac." = "这会断开你的远程连接：%@ 在升级期间会停止其服务。请在这台 Mac 前再升级。";
 "Time of the automatic update" = "自动更新的时间";
 "To install %@ (about %lld of %lld that need your password)." = "用于安装 %@（约 %lld/%lld 个需要你的密码）。";
@@ -1328,6 +1334,7 @@
 "Untrust" = "取消信任";
 "Up to date" = "已是最新";
 "Update" = "更新";
+"Update needs Linux" = "更新需要 Linux";
 "Updated %@" = "已更新 %@";
 "Updates" = "更新";
 "Updates and notifications" = "更新和通知";
@@ -1336,6 +1343,7 @@
 "Upgrade" = "升级";
 "Upgrade %@" = "升级 %@";
 "Upgrade %@ (compiles)…" = "升级 %@（需编译）…";
+"Upgrade %@ (no longer supports macOS)" = "升级 %@（不再支持 macOS）";
 "Upgrade %@ (pinned)" = "升级 %@（已固定）";
 "Upgrade %@." = "升级 %@。";
 "Upgrade %@…" = "升级 %@…";
@@ -1521,6 +1529,7 @@
 "is now only on the Mac App Store" = "现仅在 Mac App Store 提供";
 "it is a versioned formula" = "它是带版本号的 formula";
 "its dependency %@ is pinned" = "其依赖项 %@ 已固定";
+"its dependency %@ no longer supports macOS (its new version needs Linux)" = "其依赖项 %@ 不再支持 macOS（其新版本需要 Linux）";
 "its dependency %@ would compile from source" = "其依赖项 %@ 需要从源码编译";
 "just now" = "刚刚";
 "macOS already provides this software" = "macOS 已提供此软件";
@@ -1564,6 +1573,7 @@
 "tap added" = "已添加 tap";
 "tap removed" = "已移除 tap";
 "tapped" = "已添加 tap";
+"the new version no longer supports macOS (it needs %@)" = "新版本不再支持 macOS（需要 %@）";
 "today %@" = "今天 %@";
 "tomorrow %@" = "明天 %@";
 "took too long and was stopped; the next automatic run tries again" = "耗时过长，已停止；下次自动运行时会重试";
