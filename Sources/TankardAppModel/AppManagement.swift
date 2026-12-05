@@ -96,12 +96,29 @@ extension AppManagement {
     /// helper logs it (`logger -t Tankard`) and the user reopens it. Arguments are passed as
     /// positional parameters ($0 the bundle, $1 the pid), never spliced
     /// into the script.
-    public static func relaunchCommand(bundlePath: String, pid: Int32, waitTenths: Int = 100) -> (executable: String, arguments: [String]) {
+    ///
+    /// 0.9.11 (hardening): with a `requirement` ($2, RelaunchTrust), the
+    /// helper checks the bundle against it right before `open` (`codesign
+    /// --verify --strict --deep -R`) and opens nothing if it fails (exit 2,
+    /// logged). The app checks too before it quits (RelaunchTrust.verdict);
+    /// this re-check narrows the window in which the bundle at the path
+    /// could be swapped to the helper's last two commands. nil (a build
+    /// without a Team ID): no check, the script as before.
+    public static func relaunchCommand(bundlePath: String, pid: Int32, waitTenths: Int = 100,
+                                       requirement: String? = nil) -> (executable: String, arguments: [String]) {
         let script = "i=0; while kill -0 \"$1\" 2>/dev/null && [ $i -lt \(waitTenths) ]; do sleep 0.1; i=$((i+1)); done; "
             + "if kill -0 \"$1\" 2>/dev/null; then /usr/bin/logger -t Tankard \"relaunch: Tankard (pid $1) still running, not reopening\"; "
-            + "echo \"still running\" >&2; exit 1; fi; exec /usr/bin/open -n \"$0\""
-        return ("/bin/sh", ["-c", script, bundlePath, String(pid)])
+            + "echo \"still running\" >&2; exit 1; fi; "
+            + "if [ -n \"${2:-}\" ] && ! \(relaunchVerify) \"=$2\" \"$0\" 2>/dev/null; then "
+            + "/usr/bin/logger -t Tankard \"relaunch: $0 doesn't satisfy Tankard's code requirement, not reopening\"; "
+            + "echo \"signature check failed\" >&2; exit 2; fi; exec /usr/bin/open -n \"$0\""
+        var arguments = ["-c", script, bundlePath, String(pid)]
+        if let requirement, !requirement.isEmpty { arguments.append(requirement) }
+        return ("/bin/sh", arguments)
     }
+
+    /// The helper's check, before the requirement text and the bundle path.
+    public static let relaunchVerify = "/usr/bin/codesign --verify --strict --deep -R"
 
     /// Relaunch is offered only from a real app bundle (not `swift run`).
     public static func canRelaunch(bundlePath: String) -> Bool {

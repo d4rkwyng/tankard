@@ -768,7 +768,27 @@ password from its stdout; a non-zero exit makes sudo fail with "no password was 
   (`SelfBundleIdentity`, advisory: it only decides when Tankard does not ask); the refusal
   line names the replaced bundle (`AskpassGate.refusal`, words only, same decision); and the
   sheet reports a refusal as a refusal (`SudoOutcome.helperRefused`/`.tankardReplaced`),
-  never as a cancel. Residual risk,
+  never as a cancel. 0.9.11 hardening: the app never reads a refusal from brew's output (a
+  formula or cask can print the helper's exact line). A refused sudo (parent
+  `/usr/bin/sudo`, a matched ticket) gets the step's cancel mark with the reason
+  `helperRefused` (`AskpassTicket.markRefused`; an existing mark keeps its reason), read when
+  brew exits like any cancel; `.tankardReplaced` and the app's "replaced" latch
+  (`selfReplaced`) come only from `SelfBundleIdentity`. Relaunch (`RelaunchTrust`) opens the
+  bundle at Tankard's path only if it satisfies `anchor apple generic and identifier
+  "net.mindtricks.tankard" and certificate leaf[subject.OU] = <this copy's Team ID>`
+  (`SecStaticCodeCheckValidity`, strict, all architectures, nested code; the Team ID is read
+  at launch, since after a replacement "my own signature" reads the new bundle). The relaunch
+  helper re-checks with `codesign --verify --strict --deep -R` right before `exec open`; a
+  build without a Team ID (ad-hoc, the e2e runs) reopens unchecked. Otherwise: "Reopen
+  Tankard yourself". Accepted limits of the refusal mark: a refusal with no matched ticket
+  (the app couldn't write the step's ticket) leaves no mark, so the sheet shows it as a plain
+  cancel, as before 0.9.11; and a request whose parent isn't `/usr/bin/sudo` is refused without
+  a mark (only a sudo's failure is what a step reports, and a stray caller under the step's
+  brew must not be able to end the step's later dialogs). The "replaced" latch needs positive
+  evidence: the executable's device/inode or a version string differs from launch
+  (`SelfBundleIdentity.State.replaced`, sticky once seen). A read that fails
+  (`.unreadable`) holds only the step that asked, with the same held wording, and the next
+  password step reads again; it never latches. Residual risk,
   inherent to Homebrew: brew's prefix is user-writable, so a process that already runs as
   the user can replace `brew` itself, and the real Tankard would then run that brew, which
   could ask through the dialog for a command of its choosing. The same is true of

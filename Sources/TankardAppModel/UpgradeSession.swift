@@ -208,12 +208,36 @@ public final class UpgradeSession: Identifiable {
     public private(set) var heldForRelaunch = false
     /// 0.9.11: whether the running Tankard has been replaced on disk (the
     /// store's `selfBundleReplaced`); nil: unknown (tests, demo).
-    public var selfReplacedCheck: (@Sendable () -> Bool)?
+    public var selfReplacedCheck: (@Sendable () -> SelfBundleIdentity.State)?
+    /// 0.9.11 (hardening): the steps that didn't run because Tankard had been
+    /// replaced on disk (held before they started, or refused by the
+    /// helper), in run order. They need the password, so they need a
+    /// relaunched Tankard: the finished sheet names them. The run journal
+    /// is gone once the run finished, so nothing offers them again after
+    /// the relaunch on its own.
+    public private(set) var waitingForRelaunch: [UUID] = []
+
+    /// 0.9.11 (hardening): the packages of `waitingForRelaunch`, in order.
+    public var waitingForRelaunchPackages: [Package] {
+        waitingForRelaunch.compactMap { id in items.first { $0.id == id }?.package }
+    }
+
+    private func needsRelaunch(_ i: Int) {
+        if !waitingForRelaunch.contains(items[i].id) { waitingForRelaunch.append(items[i].id) }
+    }
+
+    /// 0.9.11 (hardening): the disk says this Tankard's bundle was replaced
+    /// (SelfBundleIdentity), and nothing else: never brew's output, and
+    /// never a held step (a hold can come from one unreadable read). Only
+    /// positive evidence: the executable's device/inode or a version differs.
+    public var bundleReplacedOnDisk: Bool {
+        selfReplacedCheck?() == .replaced
+    }
 
     /// 0.9.11: Tankard replaced itself during this run: its own cask's step
     /// finished, or the disk says so.
     public var tankardReplacedDuringRun: Bool {
-        items.contains { $0.state == .done && AdminPassword.isSelfCask($0.package) } || selfReplacedCheck?() == true
+        items.contains { $0.state == .done && AdminPassword.isSelfCask($0.package) } || selfReplacedCheck?() == .replaced
     }
 
     /// 0.9.11: a refusal by the password helper after Tankard replaced
@@ -973,9 +997,17 @@ public final class UpgradeSession: Identifiable {
                let before = cancelsAtStart, let after = cancels, after > before {
                 let services = Self.launchctlServices(commandLines)
                 sudoSkipped[items[i].id] = services
-                note(services.isEmpty
-                     ? "The password dialog was cancelled, so brew skipped the part of this step that needed sudo."
-                     : "The password dialog was cancelled, so brew couldn't remove the background service \(services.joined(separator: ", ")); it may still be installed.")
+                if cancelReason(since: before) == .helperRefused {
+                    // 0.9.11 (hardening): the helper refused; nobody cancelled.
+                    // Refused because Tankard was replaced: named with the held
+                    // steps (the same rule as a non-zero exit).
+                    if refinedRefusal(.helperRefused) == .tankardReplaced { needsRelaunch(i) }
+                    note("Tankard's password dialog refused the request (no dialog was shown), so brew skipped the part of this step that needed sudo.")
+                } else {
+                    note(services.isEmpty
+                         ? "The password dialog was cancelled, so brew skipped the part of this step that needed sudo."
+                         : "The password dialog was cancelled, so brew couldn't remove the background service \(services.joined(separator: ", ")); it may still be installed.")
+                }
             }
             if code == 0, !refused, action == .upgrade || action == .install, BrewRefusal.alreadyInstalled(commandLines) {
                 let name = items[i].package.name
@@ -1011,9 +1043,12 @@ public final class UpgradeSession: Identifiable {
                 note("The next step removes the next installed version (plain brew uninstall again, with its checks; not --force).")
             }
             if code != 0 {
-                if SudoDetector.needsSudo(commandLines) {
+                // 0.9.11 (hardening): the helper's refusal mark, not brew's output.
+                let helperRefused = cancelReason(since: cancelsAtStart) == .helperRefused
+                if SudoDetector.needsSudo(commandLines) || helperRefused {
                     sudoCommand = items[i].command.display
-                    sudoOutcome = refinedRefusal(SudoOutcome.classify(commandLines) ?? .noPrompt)
+                    sudoOutcome = refinedRefusal(SudoOutcome.classify(commandLines, helperRefused: helperRefused) ?? .noPrompt)
+                    if sudoOutcome == .tankardReplaced { needsRelaunch(i) }
                     if let f = foreignAskpass, sudoOutcome == .sudoDisabled { sudoOutcome = .foreignHelper(f.helper) }
                     switch sudoOutcome {
                     case .cancelled:
@@ -1098,7 +1133,15 @@ public final class UpgradeSession: Identifiable {
                 sudoCommand = items[i].command.display
                 sudoOutcome = .tankardReplaced
                 heldForRelaunch = true
+                needsRelaunch(i)
                 note("Not started: Tankard was replaced on disk during this run, so its password dialog can't be used until Tankard is relaunched.")
+            } else if message == AdminPassword.selfCheckUnreadableMessage {
+                // 0.9.11 (hardening): held because Tankard couldn't read its
+                // own app on disk (one failed read). Not "replaced": no
+                // relaunch line, not in the held-for-relaunch list.
+                sudoCommand = items[i].command.display
+                sudoOutcome = .selfCheckUnreadable
+                note("Not started: Tankard couldn't read its own app on disk right before this step, so it didn't ask for the password. Try the upgrade again.")
             } else {
                 note("Couldn't run brew: \(message)")
             }
@@ -1696,8 +1739,10 @@ extension UpgradeSession {
         let members = g.memberIDs.compactMap { id in items.firstIndex { $0.id == id } }
         let code: Int32? = { if case .finished(let c) = event { return c }; return nil }()
         let stopped = event == .cancelled
-        let sudo = SudoOutcome.classify(lines)
         let cancelRose = (groupCancelsAtStart.flatMap { b in cancels.map { $0 > b } }) ?? false
+        // 0.9.11 (hardening): a refusal only from the helper's mark, never
+        // from the group's output.
+        let sudo = SudoOutcome.classify(lines, helperRefused: cancelRose && cancelReason(since: groupCancelsAtStart) == .helperRefused)
         // Re-gate H2: the stop's own reason first, whatever the runner saw
         // before brew ended.
         if stopped, g.brewRan, !g.stopCancelledPassword, stopClosedTheDialog(g.id, since: groupCancelsAtStart) {
@@ -1705,6 +1750,8 @@ extension UpgradeSession {
         }
         var unknown: [Int] = []
         var failedMembers: [Int] = []
+        // 0.9.11: the members that failed for want of the password only.
+        var passwordFailed: [Int] = []
         for i in members {
             let p = items[i].package
             let named = Self.errorLines(lines, naming: p)
@@ -1755,6 +1802,7 @@ extension UpgradeSession {
             if sudo == .cancelled || sudo == .wrongPassword || sudo == .helperRefused || sudo == .tankardReplaced || cancelRose {
                 items[i].state = .failed(max(1, code ?? 1))
                 failedMembers.append(i)
+                passwordFailed.append(i)
                 continue
             }
             if code == 0 {
@@ -1769,9 +1817,15 @@ extension UpgradeSession {
         if !failedMembers.isEmpty, !g.stopCancelledPassword, SudoDetector.needsSudo(lines) || sudo != nil || cancelRose {
             sudoCommand = BrewCommands.display(AdminPassword.groupArguments(failedMembers.map { items[$0].package }))
             sudoOutcome = refinedRefusal(sudo ?? (cancelRose ? .cancelled : .noPrompt))
-            if sudoOutcome == .cancelled {
+            switch sudoOutcome {
+            case .cancelled:
                 cancelledByScreenLock = lockCancelReason(since: groupCancelsAtStart)
                 note(cancelledByScreenLock ? "The password request was cancelled because the screen locked; sudo didn't run." : "The password dialog was cancelled; sudo didn't run.")
+            case .helperRefused: note("Tankard's password dialog refused the request (no dialog was shown); sudo didn't run.")
+            case .tankardReplaced:
+                note("Tankard was replaced on disk during this run, so its password dialog refused the request; sudo didn't run. Relaunch Tankard, then retry.")
+                for i in passwordFailed { needsRelaunch(i) }
+            default: break
             }
         }
         failureKinds = items.compactMap { failureKindByItem[$0.id] }

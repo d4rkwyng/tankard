@@ -791,6 +791,7 @@
 "Not passed: changes where brew lives or keeps its files." = "No se pasa: cambia dónde está brew o dónde guarda sus archivos.";
 "Not read: needs brew to evaluate" = "No leído: brew tendría que evaluarlo";
 "Not run" = "No ejecutado";
+"Not run: %@. They need your password, which Tankard can ask for only after it relaunches. Relaunch Tankard, then upgrade them again." = "No se ejecutó: %@. Necesitan tu contraseña, que Tankard solo puede pedir después de reiniciarse. Reinicia Tankard y vuelve a actualizarlos.";
 "Not running" = "No en ejecución";
 "Not scanned yet" = "Aún no analizado";
 "Not stated" = "No indicado";
@@ -948,6 +949,7 @@
 "Remove…" = "Quitar…";
 "Removing tap" = "Quitando el tap";
 "Removing unused dependencies" = "Quitando dependencias sin uso";
+"Reopen Tankard yourself" = "Vuelve a abrir Tankard tú mismo";
 "Replace" = "Reemplazar";
 "Replace %@ with Homebrew's version" = "Reemplazar %@ por la versión de Homebrew";
 "Replace %@ with Homebrew's version?" = "¿Reemplazar %@ por la versión de Homebrew?";
@@ -1152,6 +1154,7 @@
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard no puede pedirla aquí. En Detalles se explica qué hacer.";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard compara la versión de cada app con la de Homebrew. Cuando coinciden, Homebrew se encarga de las actualizaciones sin mover la app.";
 "Tankard couldn't check %@ after the stop. Run it again if it misbehaves." = "Tankard no pudo comprobar %@ después de la detención. Vuelve a ejecutarlo si falla.";
+"Tankard couldn't check its own app on disk, so this step waited. Try the upgrade again, or run this in Terminal:" = "Tankard no pudo comprobar su propia app en el disco, así que este paso quedó en espera. Vuelve a intentar la actualización o ejecuta esto en Terminal:";
 "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it." = "Tankard no pudo comprobar la copia de seguridad de la app %@ (tiene demasiados archivos), así que no la reemplazó.";
 "Tankard couldn't check whether %@ has a bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard no pudo comprobar si %@ tiene un bottle para este Mac. Si no lo tiene, brew lo compila, lo que puede tardar mucho en Macs antiguos.";
 "Tankard couldn't check whether %@ has an Intelbrew bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard no pudo comprobar si %@ tiene un bottle de Intelbrew para este Mac. Si no lo tiene, brew lo compila, lo que puede tardar mucho en Macs antiguos.";
@@ -1211,6 +1214,7 @@
 "The Command Line Tools are out of date" = "Las Herramientas de Línea de Comandos están desactualizadas";
 "The Homebrew folders aren't writable by this user. `brew doctor` (Homebrew ▸ Health) usually says which, and the command to fix it." = "Las carpetas de Homebrew no tienen permiso de escritura para este usuario. `brew doctor` (Homebrew ▸ Salud) suele indicar cuáles y el comando para corregirlo.";
 "The Installed list, filtered to this tap (tap:%@)" = "La lista de Instalados, filtrada por este tap (tap:%@)";
+"The Tankard app on disk isn't signed the way this copy is (another developer, or no valid signature), so Tankard didn't open it. Quit Tankard, then open a copy you trust yourself." = "La app Tankard del disco no está firmada como esta copia (otro desarrollador o sin una firma válida), así que Tankard no la abrió. Sal de Tankard y abre tú mismo una copia de confianza.";
 "The URL must be https://, http://, ssh://, git:// or file://, or git@host:path, with no spaces." = "La URL debe ser https://, http://, ssh://, git:// o file://, o git@host:ruta, sin espacios.";
 "The app at %@ isn't %@ %@, so Tankard kept the copy of the old version at %@." = "La app en %1$@ no es %2$@ %3$@, así que Tankard guardó la copia de la versión anterior en %4$@.";
 "The app has no version brew can compare." = "La app no tiene una versión que brew pueda comparar.";

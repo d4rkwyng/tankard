@@ -66,13 +66,16 @@ struct V0911SelfUpgradeLastTests {
 
     // MARK: the order (store: Upgrade All, multi-select, Retry Failed)
 
-    func store(runner: StreamingCommandRunning? = nil, replaced: (@Sendable () -> Bool)? = nil,
-               relaunch: (@MainActor @Sendable () -> Bool)? = nil) async throws -> AppStore {
+    func store(runner: StreamingCommandRunning? = nil, replaced: (@Sendable () -> SelfBundleIdentity.State)? = nil,
+               relaunch: (@MainActor @Sendable () -> Bool)? = nil, focus: AskpassFocus? = nil,
+               relaunchVerdict: (@Sendable () -> RelaunchTrust.Verdict)? = nil) async throws -> AppStore {
         var deps = Demo.dependencies(.arm64, pace: 0)
         deps.appManagementGate = false
         deps.askpassHelper = AdminPasswordTests.helper
         deps.selfBundleReplaced = replaced
         deps.relaunch = relaunch
+        deps.relaunchVerdict = relaunchVerdict
+        if let focus { deps.askpassFocus = focus }
         if let runner { deps.streamRunner = runner }
         let settings = testSettings()
         settings.appManagementExplained = true
@@ -164,10 +167,13 @@ struct V0911SelfUpgradeLastTests {
         "sudo: a password is required",
     ]
 
-    @Test func helperRefusalsAreClassifiedBeforeCancel() {
-        #expect(SudoOutcome.classify(Self.refusedLines) == .helperRefused)
+    /// 0.9.11 (hardening): the refusal comes from the helper's mark; the
+    /// same words in brew's output are not trusted (a cask can print them).
+    @Test func helperRefusalsAreClassifiedFromTheMarkBeforeCancel() {
+        #expect(SudoOutcome.classify(Self.refusedLines, helperRefused: true) == .helperRefused)
+        #expect(SudoOutcome.classify(Self.refusedLines) == .cancelled)
         let replaced = AskpassGate.refusal("Tankard process is not signed by team V868MD2SHX", tankardCodeChanged: true)
-        #expect(SudoOutcome.classify(["tankard-askpass: " + replaced, "sudo: no password was provided"]) == .tankardReplaced)
+        #expect(SudoOutcome.classify(["tankard-askpass: " + replaced, "sudo: no password was provided"]) == .cancelled)
         // A real cancel is still a cancel.
         #expect(SudoOutcome.classify(["sudo: no password was provided", "sudo: a password is required"]) == .cancelled)
         #expect(SudoOutcome.helperRefused.message != SudoOutcome.cancelled.message)
@@ -197,8 +203,42 @@ struct V0911SelfUpgradeLastTests {
         #expect(!AskpassGate.isCodeChanged(0) && !AskpassGate.isCodeChanged(-67062) && !AskpassGate.isCodeChanged(-67065))
     }
 
+    /// The password dialog's marks as the ticket's closure records them
+    /// when brew exits (AskpassTicket.issue): a test's own log.
+    nonisolated static func focus(_ log: AskpassCancelLog) -> AskpassFocus {
+        AskpassFocus(find: { nil }, yield: { _ in }, cancelCount: { log.count }, cancelReason: { log.reason(since: $0) })
+    }
+
+    enum Mark: Sendable { case none, cancel, refused }
+
+    /// One upgrade step of `pick` whose brew prints `lines`, exits `code`,
+    /// and leaves `mark` behind (recorded as its brew exits).
+    func runStep(_ lines: [String], code: Int32 = 1, mark: Mark, replaced: (@Sendable () -> SelfBundleIdentity.State)? = { .same },
+                 pick: (AppStore) -> Package?) async throws -> (AppStore, UpgradeSession) {
+        let log = AskpassCancelLog()
+        let runner = FakeStreamRunner(log: CallLog()) { args, out in
+            guard args.first == "upgrade" else { return 0 }
+            out(Data((lines.joined(separator: "\n") + "\n").utf8))
+            switch mark {
+            case .none: break
+            case .cancel: log.record()
+            case .refused: log.record(reason: .helperRefused)
+            }
+            return code
+        }
+        let store = try await store(runner: runner, replaced: replaced, focus: Self.focus(log))
+        let picked = pick(store)
+        let p = try #require(picked)
+        store.startSession(.upgrade, packages: [p])
+        let s = try #require(store.upgrade)
+        await #expect(waitUntil { s.isFinished })
+        return (store, s)
+    }
+
+    func chrome(_ store: AppStore) -> Package? { store.packages.first { $0.name == "google-chrome" } }
+
     @Test func theOwnersSheetNoLongerSaysCancelled() async throws {
-        let session = try await AdminPasswordTests().runCancelled(Array(Self.refusedLines.dropFirst()))
+        let (_, session) = try await runStep(Self.refusedLines, mark: .refused, pick: chrome)
         #expect(session.sudoOutcome == .helperRefused)
         #expect(!session.passwordCancelledOnly)
         #expect(session.title != "Upgrade cancelled")
@@ -211,7 +251,7 @@ struct V0911SelfUpgradeLastTests {
         let calls = CallLog()
         let relaunches = CallLog()
         let runner = FakeStreamRunner(log: calls) { _, _ in 0 }
-        let store = try await store(runner: runner, replaced: { replaced.isOpen },
+        let store = try await store(runner: runner, replaced: { replaced.isOpen ? .replaced : .same },
                                     relaunch: { relaunches.add(["relaunch"]); return true })
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
         let formula = try #require(store.upgradable.first { $0.kind == .formula })
@@ -236,7 +276,7 @@ struct V0911SelfUpgradeLastTests {
 
     @Test func notReplacedRunsThePasswordStep() async throws {
         let calls = CallLog()
-        let store = try await store(runner: FakeStreamRunner(log: calls) { _, _ in 0 }, replaced: { false })
+        let store = try await store(runner: FakeStreamRunner(log: calls) { _, _ in 0 }, replaced: { .same })
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
         store.startSession(.upgrade, packages: [chrome])
         let s = try #require(store.upgrade)
@@ -249,17 +289,11 @@ struct V0911SelfUpgradeLastTests {
     /// need sudo at all); if the helper refuses it, the refusal is reported
     /// as Tankard having been replaced.
     @Test func aRefusalAfterReplacementSaysReplaced() async throws {
-        let runner = FakeStreamRunner(log: CallLog()) { args, out in
-            guard args.first == "upgrade" else { return 0 }
-            out(Data((Self.refusedLines.joined(separator: "\n") + "\n").utf8))
-            return 1
+        let (store, s) = try await runStep(Self.refusedLines, mark: .refused, replaced: { .replaced }) { store in
+            store.packages.first { $0.kind == .cask && $0.upgradeAvailable && !AdminPassword.required($0) && $0.name != "tankard" }
         }
-        let store = try await store(runner: runner, replaced: { true })
-        let plain = try #require(store.packages.first { $0.kind == .cask && $0.upgradeAvailable && !AdminPassword.required($0) && $0.name != "tankard" })
-        store.startSession(.upgrade, packages: [plain])
-        let s = try #require(store.upgrade)
-        await #expect(waitUntil { s.isFinished })
         #expect(s.sudoOutcome == .tankardReplaced && !s.heldForRelaunch)
+        #expect(s.waitingForRelaunchPackages.map(\.id) == s.items.map(\.package.id))
         #expect(store.selfReplaced && store.offerRelaunch)
     }
 
@@ -275,7 +309,7 @@ struct V0911SelfUpgradeLastTests {
             if args.contains(where: { $0.hasSuffix("/tankard") }) { replaced.release() }
             return 0
         }
-        let store = try await store(runner: runner, replaced: { replaced.isOpen })
+        let store = try await store(runner: runner, replaced: { replaced.isOpen ? .replaced : .same })
         store.requestUpgrade()
         store.confirmUpgradePlan()
         let s = try #require(store.upgrade)
@@ -303,18 +337,19 @@ struct V0911SelfUpgradeLastTests {
         let app = root.appendingPathComponent("Tankard.app")
         try make(app, version: "0.9.9")
         let launch = try #require(SelfBundleIdentity.read(bundleURL: app, executableName: "Tankard"))
-        #expect(!SelfBundleIdentity.replaced(launch: launch, now: SelfBundleIdentity.read(bundleURL: app, executableName: "Tankard")))
+        #expect(SelfBundleIdentity.state(launch: launch, now: SelfBundleIdentity.read(bundleURL: app, executableName: "Tankard")) == .same)
         // brew's upgrade: the old bundle copied aside and removed, the new one moved in.
+        // 0.9.11 (hardening): gone is no evidence of a replacement: unreadable.
         try FileManager.default.removeItem(at: app)
-        #expect(SelfBundleIdentity.replaced(launch: launch, now: SelfBundleIdentity.read(bundleURL: app, executableName: "Tankard")))
+        #expect(SelfBundleIdentity.state(launch: launch, now: SelfBundleIdentity.read(bundleURL: app, executableName: "Tankard")) == .unreadable)
         let staged = root.appendingPathComponent("staged.app")
         try make(staged, version: "0.9.9") // same version: still a new file
         try FileManager.default.moveItem(at: staged, to: app)
-        #expect(SelfBundleIdentity.replaced(launch: launch, now: SelfBundleIdentity.read(bundleURL: app, executableName: "Tankard")))
+        #expect(SelfBundleIdentity.state(launch: launch, now: SelfBundleIdentity.read(bundleURL: app, executableName: "Tankard")) == .replaced)
         // A version change alone counts too.
         var bumped = launch
         bumped.bundleVersion = "0.9.10"
-        #expect(SelfBundleIdentity.replaced(launch: launch, now: bumped))
+        #expect(SelfBundleIdentity.state(launch: launch, now: bumped) == .replaced)
         // Outside an .app bundle: no check.
         #expect(SelfBundleIdentity.liveCheck(bundle: Bundle(for: BundleToken.self)) == nil)
     }

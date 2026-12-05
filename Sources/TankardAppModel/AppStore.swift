@@ -71,6 +71,10 @@ public final class AppStore {
         /// a real bundle only). Nil: no "Relaunch Tankard" (tests, `swift run`).
         /// True when the relaunch helper started (Tankard quits right after).
         public var relaunch: (@MainActor @Sendable () -> Bool)?
+        /// 0.9.11 (hardening): whether the bundle Relaunch would open is
+        /// signed the way this Tankard is (RelaunchTrust); asked right
+        /// before every relaunch. Nil: no check (tests, demo).
+        public var relaunchVerdict: (@Sendable () -> RelaunchTrust.Verdict)?
         /// 0.8.1: the welcome sheet's App Management check (Onboarding.swift):
         /// the write test, and whether a candidate app exists. Demo fakes both.
         public var appManagementProbe: @Sendable (String) async -> AppManagementProbe.Result = { path in
@@ -153,11 +157,12 @@ public final class AppStore {
         public var askpassFocus: AskpassFocus?
         /// 0.9.11: whether the running Tankard's bundle has been replaced on
         /// disk since launch (SelfBundleIdentity). Asked right before each
-        /// step that needs the password: once true, the password helper
+        /// step that needs the password: once `.replaced`, the password helper
         /// would refuse (the running code no longer matches the disk), so
-        /// the step is held with "relaunch Tankard". nil (tests, demo,
-        /// `swift run`): never replaced.
-        public var selfBundleReplaced: (@Sendable () -> Bool)?
+        /// the step is held with "relaunch Tankard". 0.9.11 (hardening):
+        /// `.unreadable` holds that one step too but latches nothing. nil
+        /// (tests, demo, `swift run`): never replaced.
+        public var selfBundleReplaced: (@Sendable () -> SelfBundleIdentity.State)?
         /// Screenshots only: act as if this cask installed the running app.
         public var selfCaskOverride: Package?
         /// 0.8.4: the brew.env files as brew reads them now (the live app
@@ -1942,6 +1947,12 @@ public final class AppStore {
     public func appManagementRelaunch() {
         guard let p = appManagementPrompt, let relaunch = deps.relaunch, !isUpgrading, !autoUpdate.isRunning else { return }
         settings.appManagementExplained = true
+        // 0.9.11 (hardening): nothing is kept for a relaunch that won't happen.
+        if relaunchRefused() {
+            appManagementPrompt = nil
+            if upgrade == nil || upgrade?.isFinished == true { showUpgradeSheet = false }
+            return
+        }
         let classifier = deps.classifier
         var pending = p.canRetry
             ? AppManagementPendingRetry.make(action: p.action, targets: p.packages, root: p.packages.first, savedAt: deps.now(),

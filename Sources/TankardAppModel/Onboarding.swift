@@ -85,6 +85,7 @@ public extension AppStore {
         guard canRelaunch, let relaunch = deps.relaunch else { return }
         settings.onboardingDone = true
         settings.appManagementExplained = true
+        if relaunchRefused() { return }
         if !relaunch() {
             error = StoreError(title: String(localized: "Couldn't relaunch Tankard"),
                                detail: String(localized: "Quit Tankard and open it again, then run it again."))

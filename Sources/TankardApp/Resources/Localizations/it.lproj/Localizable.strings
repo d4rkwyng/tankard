@@ -791,6 +791,7 @@
 "Not passed: changes where brew lives or keeps its files." = "Non passata: cambia dove si trova brew o dove tiene i suoi file.";
 "Not read: needs brew to evaluate" = "Non letto: brew dovrebbe valutarlo";
 "Not run" = "Non eseguito";
+"Not run: %@. They need your password, which Tankard can ask for only after it relaunches. Relaunch Tankard, then upgrade them again." = "Non eseguiti: %@. Richiedono la password, che Tankard può chiedere solo dopo il riavvio. Riavvia Tankard, poi aggiornali di nuovo.";
 "Not running" = "Non in esecuzione";
 "Not scanned yet" = "Non ancora scansionato";
 "Not stated" = "Non indicato";
@@ -948,6 +949,7 @@
 "Remove…" = "Rimuovi…";
 "Removing tap" = "Rimozione del tap";
 "Removing unused dependencies" = "Rimozione delle dipendenze inutilizzate";
+"Reopen Tankard yourself" = "Riapri Tankard manualmente";
 "Replace" = "Sostituisci";
 "Replace %@ with Homebrew's version" = "Sostituisci %@ con la versione di Homebrew";
 "Replace %@ with Homebrew's version?" = "Sostituire %@ con la versione di Homebrew?";
@@ -1152,6 +1154,7 @@
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard non può chiederla qui. In Dettagli trovi cosa fare.";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard confronta la versione di ogni app con quella di Homebrew. Quando corrispondono, Homebrew si occupa degli aggiornamenti senza spostare l'app.";
 "Tankard couldn't check %@ after the stop. Run it again if it misbehaves." = "Tankard non ha potuto controllare %@ dopo l’arresto. Eseguilo di nuovo se dà problemi.";
+"Tankard couldn't check its own app on disk, so this step waited. Try the upgrade again, or run this in Terminal:" = "Tankard non è riuscito a controllare la propria app sul disco, quindi questo passaggio è stato sospeso. Riprova l’aggiornamento, oppure esegui questo nel Terminale:";
 "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it." = "Tankard non è riuscito a controllare la copia di sicurezza dell'app %@ (ha troppi file), quindi non l'ha sostituita.";
 "Tankard couldn't check whether %@ has a bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard non è riuscito a verificare se %@ ha un bottle per questo Mac. Se non ce l’ha, brew lo compila, il che può richiedere molto tempo sui Mac meno recenti.";
 "Tankard couldn't check whether %@ has an Intelbrew bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard non è riuscito a verificare se %@ ha un bottle Intelbrew per questo Mac. Se non ce l’ha, brew lo compila, il che può richiedere molto tempo sui Mac meno recenti.";
@@ -1211,6 +1214,7 @@
 "The Command Line Tools are out of date" = "Gli strumenti da riga di comando sono obsoleti";
 "The Homebrew folders aren't writable by this user. `brew doctor` (Homebrew ▸ Health) usually says which, and the command to fix it." = "Le cartelle di Homebrew non sono scrivibili da questo utente. `brew doctor` (Homebrew ▸ Salute) di solito indica quali, e il comando per risolvere.";
 "The Installed list, filtered to this tap (tap:%@)" = "L'elenco Installati, filtrato per questo tap (tap:%@)";
+"The Tankard app on disk isn't signed the way this copy is (another developer, or no valid signature), so Tankard didn't open it. Quit Tankard, then open a copy you trust yourself." = "L’app Tankard sul disco non è firmata come questa copia (altro sviluppatore o nessuna firma valida), quindi Tankard non l’ha aperta. Esci da Tankard, poi apri tu stesso una copia di cui ti fidi.";
 "The URL must be https://, http://, ssh://, git:// or file://, or git@host:path, with no spaces." = "L'URL deve essere https://, http://, ssh://, git:// o file://, oppure git@host:path, senza spazi.";
 "The app at %@ isn't %@ %@, so Tankard kept the copy of the old version at %@." = "L'app in %1$@ non è %2$@ %3$@, quindi Tankard ha tenuto la copia della vecchia versione in %4$@.";
 "The app has no version brew can compare." = "L'app non ha una versione che brew possa confrontare.";

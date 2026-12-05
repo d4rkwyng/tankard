@@ -791,6 +791,7 @@
 "Not passed: changes where brew lives or keeps its files." = "Não passada: muda onde o brew fica ou guarda seus arquivos.";
 "Not read: needs brew to evaluate" = "Não lido: o brew precisaria avaliá-lo";
 "Not run" = "Não executado";
+"Not run: %@. They need your password, which Tankard can ask for only after it relaunches. Relaunch Tankard, then upgrade them again." = "Não executado: %@. Eles precisam da sua senha, que o Tankard só pode pedir depois de ser reaberto. Reabra o Tankard e depois atualize-os de novo.";
 "Not running" = "Não está em execução";
 "Not scanned yet" = "Ainda não verificado";
 "Not stated" = "Não informado";
@@ -948,6 +949,7 @@
 "Remove…" = "Remover…";
 "Removing tap" = "Removendo tap";
 "Removing unused dependencies" = "Removendo dependências não usadas";
+"Reopen Tankard yourself" = "Reabra o Tankard você mesmo";
 "Replace" = "Substituir";
 "Replace %@ with Homebrew's version" = "Substituir %@ pela versão do Homebrew";
 "Replace %@ with Homebrew's version?" = "Substituir %@ pela versão do Homebrew?";
@@ -1152,6 +1154,7 @@
 "Tankard can't ask for it here. Details says what to do instead." = "O Tankard não pode pedi-la aqui. Em Detalhes você vê o que fazer.";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "O Tankard compara a versão de cada app com a do Homebrew. Quando coincidem, o Homebrew assume as atualizações sem mover o app.";
 "Tankard couldn't check %@ after the stop. Run it again if it misbehaves." = "O Tankard não conseguiu verificar %@ após a parada. Execute novamente se apresentar problemas.";
+"Tankard couldn't check its own app on disk, so this step waited. Try the upgrade again, or run this in Terminal:" = "O Tankard não conseguiu verificar o próprio app no disco, então esta etapa ficou em espera. Tente atualizar de novo ou execute isto no Terminal:";
 "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it." = "O Tankard não conseguiu verificar a cópia de segurança do app %@ (há arquivos demais), então não o substituiu.";
 "Tankard couldn't check whether %@ has a bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "O Tankard não conseguiu verificar se %@ tem um bottle para este Mac. Se não tiver, o brew o compila, o que pode demorar muito em Macs mais antigos.";
 "Tankard couldn't check whether %@ has an Intelbrew bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "O Tankard não conseguiu verificar se %@ tem um bottle do Intelbrew para este Mac. Se não tiver, o brew o compila, o que pode demorar muito em Macs mais antigos.";
@@ -1211,6 +1214,7 @@
 "The Command Line Tools are out of date" = "As Command Line Tools estão desatualizadas";
 "The Homebrew folders aren't writable by this user. `brew doctor` (Homebrew ▸ Health) usually says which, and the command to fix it." = "As pastas do Homebrew não são graváveis por este usuário. O `brew doctor` (Homebrew ▸ Saúde) geralmente diz quais são e o comando para corrigir.";
 "The Installed list, filtered to this tap (tap:%@)" = "A lista de Instalados, filtrada por este tap (tap:%@)";
+"The Tankard app on disk isn't signed the way this copy is (another developer, or no valid signature), so Tankard didn't open it. Quit Tankard, then open a copy you trust yourself." = "O app Tankard no disco não está assinado como esta cópia (outro desenvolvedor ou sem assinatura válida), então o Tankard não o abriu. Encerre o Tankard e abra você mesmo uma cópia confiável.";
 "The URL must be https://, http://, ssh://, git:// or file://, or git@host:path, with no spaces." = "A URL deve ser https://, http://, ssh://, git:// ou file://, ou git@host:path, sem espaços.";
 "The app at %@ isn't %@ %@, so Tankard kept the copy of the old version at %@." = "O app em %1$@ não é %2$@ %3$@, então o Tankard guardou a cópia da versão antiga em %4$@.";
 "The app has no version brew can compare." = "O app não tem uma versão que o brew possa comparar.";

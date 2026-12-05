@@ -293,6 +293,11 @@ public enum SudoOutcome: Equatable, Sendable {
     /// upgraded), so its password dialog can't be used until it is
     /// relaunched: the helper refused, or Tankard held the step.
     case tankardReplaced
+    /// 0.9.11 (hardening): Tankard couldn't read its own app on disk right
+    /// before a step that needs the password (SelfBundleIdentity:
+    /// `.unreadable`), so it held that step. Not "replaced": a relaunch is
+    /// not the fix, and nothing is latched; trying again reads again.
+    case selfCheckUnreadable
 
     /// sudo 1.9's messages (verified on macOS 27 with `sudo -A`: a helper
     /// that exits 1 prints "no password was provided" then "a password is
@@ -300,18 +305,27 @@ public enum SudoOutcome: Equatable, Sendable {
     /// Cancel after one wrong answer prints "no password was provided" and
     /// "1 incorrect password attempt", which counts as cancelled: that was
     /// the last thing the user did).
+    /// 0.9.11 (hardening): never `.helperRefused` or `.tankardReplaced`. The
+    /// lines are brew's output for the step, which a formula or cask (its
+    /// installer, its postflight) can print anything into, including the
+    /// helper's own refusal line. A refusal comes only from the step's
+    /// refusal mark (`classify(_:helperRefused:)`), "replaced" only from
+    /// Tankard's own bundle (UpgradeSession.refinedRefusal).
     public static func classify(_ lines: some Sequence<String>) -> SudoOutcome? {
         let lower = lines.map { $0.lowercased() }
-        // 0.9.11: the helper refused (and said why on stderr, which brew
-        // shows): sudo's "no password was provided" follows, but nobody
-        // cancelled anything. Checked first.
-        if lower.contains(where: { $0.contains(AskpassGate.replacedMarker.lowercased()) }) { return .tankardReplaced }
-        if lower.contains(where: { $0.contains("tankard-askpass: refused") }) { return .helperRefused }
         if lower.contains(where: { $0.contains("sudo: no password was provided") }) { return .cancelled }
         if lower.contains(where: { $0.contains("incorrect password attempt") }) { return .wrongPassword }
         if lower.contains(where: { $0.contains("homebrew_no_sudo") }) { return .sudoDisabled }
         if SudoDetector.needsSudo(lower) { return .noPrompt }
         return nil
+    }
+
+    /// 0.9.11 (hardening): `helperRefused`: the step's refusal mark is there
+    /// (the cancel reason AskpassTicket.CancelReason.helperRefused, read
+    /// when brew exited). It decides before the output: sudo then printed
+    /// "no password was provided", but nobody cancelled anything.
+    public static func classify(_ lines: some Sequence<String>, helperRefused: Bool) -> SudoOutcome? {
+        helperRefused ? .helperRefused : classify(lines)
     }
 
     /// 0.9.7: the sheet's sentence when the dialog was cancelled because
@@ -342,6 +356,8 @@ public enum SudoOutcome: Equatable, Sendable {
             return String(localized: "Tankard's password dialog refused this request, so no dialog was shown and this step didn't run. To run it yourself, use Terminal:")
         case .tankardReplaced:
             return AdminPassword.selfReplacedMessage
+        case .selfCheckUnreadable:
+            return AdminPassword.selfCheckUnreadableMessage
         }
     }
 }
@@ -356,9 +372,25 @@ extension AdminPassword {
     /// 0.9.11: a step that needs Tankard's password dialog (`holds`), with no
     /// foreign helper, right before it starts: held (the reason) when this
     /// Tankard was replaced on disk, else nil (it runs).
-    public static func selfReplacedHold(holds: Bool, foreign: ForeignAskpass?, replaced: (@Sendable () -> Bool)?) -> String? {
-        guard holds, foreign == nil, let replaced, replaced() else { return nil }
-        return selfReplacedMessage
+    /// 0.9.11 (hardening): also held when the bundle couldn't be read this
+    /// once (`.unreadable`): conservative for this one step only, with its
+    /// own words (`selfCheckUnreadableMessage`), since nothing shows Tankard
+    /// was replaced. Whether Tankard counts as replaced (the latch) is
+    /// decided from `.replaced` alone (UpgradeSession.bundleReplacedOnDisk).
+    public static func selfReplacedHold(holds: Bool, foreign: ForeignAskpass?,
+                                        replaced: (@Sendable () -> SelfBundleIdentity.State)?) -> String? {
+        guard holds, foreign == nil, let replaced else { return nil }
+        switch replaced() {
+        case .same: return nil
+        case .replaced: return selfReplacedMessage
+        case .unreadable: return selfCheckUnreadableMessage
+        }
+    }
+
+    /// 0.9.11 (hardening): the sheet's sentence (and the held step's reason)
+    /// when Tankard couldn't read its own app on disk before the step.
+    public static var selfCheckUnreadableMessage: String {
+        String(localized: "Tankard couldn't check its own app on disk, so this step waited. Try the upgrade again, or run this in Terminal:")
     }
 }
 

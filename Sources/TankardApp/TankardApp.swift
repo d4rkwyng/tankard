@@ -205,6 +205,13 @@ struct TankardApp: App {
         if !SingleInstance.isDevRun(environment: env) && options.noBrew == nil
             && AppManagement.canRelaunch(bundlePath: Bundle.main.bundlePath) {
             deps.relaunch = { Relauncher.relaunch() }
+            // 0.9.11 (hardening): the bundle Relaunch opens must be signed
+            // the way this copy is. The policy (this copy's Team ID) is
+            // read now, at launch, before brew can replace the bundle.
+            let policy = RelaunchTrust.launchPolicy()
+            Relauncher.policy = policy
+            let bundlePath = Bundle.main.bundlePath
+            deps.relaunchVerdict = { RelaunchTrust.liveVerdict(bundlePath: bundlePath, policy: policy) }
         } else if options.demoAppManagement == "relaunch" {
             deps.relaunch = { false }
         }
@@ -487,6 +494,10 @@ enum Relauncher {
     private static let log = Logger(subsystem: AppPaths.bundleID, category: "relaunch")
     /// Still running after the retry: the store says to quit and reopen.
     static var onGaveUp: (@MainActor () -> Void)?
+    /// 0.9.11 (hardening): this copy's RelaunchTrust policy, read at launch.
+    /// The helper re-checks the bundle against its requirement right before
+    /// `open`; an unverifiable copy doesn't relaunch at all.
+    static var policy: RelaunchTrust.Policy = .unverifiable
 
     /// Starts the helper, closes every sheet, then quits on the next turn
     /// of the run loop (so the caller can save first). False: the helper
@@ -516,7 +527,12 @@ enum Relauncher {
     }
 
     private static func startHelper(pid: Int32) -> Bool {
-        let c = AppManagement.relaunchCommand(bundlePath: Bundle.main.bundlePath, pid: pid)
+        if policy == .unverifiable {
+            log.error("relaunch: this copy's signature can't be read; not relaunching")
+            return false
+        }
+        let c = AppManagement.relaunchCommand(bundlePath: Bundle.main.bundlePath, pid: pid,
+                                              requirement: RelaunchTrust.helperRequirement(policy))
         let p = Process()
         p.executableURL = URL(fileURLWithPath: c.executable)
         p.arguments = c.arguments

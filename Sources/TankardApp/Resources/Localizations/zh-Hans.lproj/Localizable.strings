@@ -791,6 +791,7 @@
 "Not passed: changes where brew lives or keeps its files." = "不传递：会改变 brew 的位置或文件存放位置。";
 "Not read: needs brew to evaluate" = "未读取：需要 brew 求值";
 "Not run" = "未运行";
+"Not run: %@. They need your password, which Tankard can ask for only after it relaunches. Relaunch Tankard, then upgrade them again." = "未运行：%@。它们需要你的密码，而 Tankard 只有在重新启动后才能请求密码。请重新启动 Tankard，然后再次升级它们。";
 "Not running" = "未运行";
 "Not scanned yet" = "尚未扫描";
 "Not stated" = "未说明";
@@ -948,6 +949,7 @@
 "Remove…" = "移除…";
 "Removing tap" = "正在移除 tap";
 "Removing unused dependencies" = "正在移除未使用的依赖项";
+"Reopen Tankard yourself" = "请自行重新打开 Tankard";
 "Replace" = "替换";
 "Replace %@ with Homebrew's version" = "用 Homebrew 的版本替换 %@";
 "Replace %@ with Homebrew's version?" = "要用 Homebrew 的版本替换 %@ 吗？";
@@ -1152,6 +1154,7 @@
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard 无法在这里询问密码。请在“详细信息”中查看替代做法。";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard 会将每个 App 的版本与 Homebrew 的版本对比。版本一致时，Homebrew 会接管更新，而不移动该 App。";
 "Tankard couldn't check %@ after the stop. Run it again if it misbehaves." = "停止后 Tankard 无法检查 %@。如有异常请再运行一次。";
+"Tankard couldn't check its own app on disk, so this step waited. Try the upgrade again, or run this in Terminal:" = "Tankard 无法检查磁盘上它自己的 App，因此这一步已暂缓。请再次尝试升级，或在“终端”中运行：";
 "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it." = "Tankard 无法检查 %@ 的安全副本（文件太多），因此没有替换它。";
 "Tankard couldn't check whether %@ has a bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard 无法确认 %@ 是否有适用于这台 Mac 的 bottle。如果没有，brew 会编译它，在较旧的 Mac 上可能需要很长时间。";
 "Tankard couldn't check whether %@ has an Intelbrew bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard 无法确认 %@ 是否有适用于这台 Mac 的 Intelbrew bottle。如果没有，brew 会编译它，在较旧的 Mac 上可能需要很长时间。";
@@ -1211,6 +1214,7 @@
 "The Command Line Tools are out of date" = "命令行工具已过期";
 "The Homebrew folders aren't writable by this user. `brew doctor` (Homebrew ▸ Health) usually says which, and the command to fix it." = "此用户无法写入 Homebrew 文件夹。`brew doctor`（Homebrew ▸ 健康状况）通常会指出是哪些，以及修复命令。";
 "The Installed list, filtered to this tap (tap:%@)" = "“已安装”列表，已按此 tap 过滤 (tap:%@)";
+"The Tankard app on disk isn't signed the way this copy is (another developer, or no valid signature), so Tankard didn't open it. Quit Tankard, then open a copy you trust yourself." = "磁盘上的 Tankard App 与此副本的签名方式不同（其他开发者，或没有有效签名），因此 Tankard 没有打开它。请退出 Tankard，然后自行打开你信任的副本。";
 "The URL must be https://, http://, ssh://, git:// or file://, or git@host:path, with no spaces." = "URL 必须是 https://、http://、ssh://、git:// 或 file://，或 git@host:path，且不含空格。";
 "The app at %@ isn't %@ %@, so Tankard kept the copy of the old version at %@." = "%1$@ 处的应用不是 %2$@ %3$@，因此 Tankard 在 %4$@ 保留了旧版本的副本。";
 "The app has no version brew can compare." = "该 App 没有 brew 可比较的版本。";

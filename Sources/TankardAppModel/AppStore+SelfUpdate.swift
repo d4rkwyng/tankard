@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import TankardCore
 
 // Tankard ▸ Check for Tankard Updates… (see SelfUpdate.swift).
@@ -63,10 +64,18 @@ extension AppStore {
     /// 0.9.11: also when a step was held or refused because Tankard had
     /// been replaced on disk during the run (by this run or by brew in
     /// Terminal): this process is the old one either way.
+    /// 0.9.11 (hardening): decided by the bundle on disk only
+    /// (SelfBundleIdentity, `bundleReplacedOnDisk`), never by brew's output
+    /// or a sheet outcome: a cask can print the helper's words, and this
+    /// latch stops refreshes, runs and background updates for the rest of
+    /// the process. Without the identity check (tests, `swift run`, demo),
+    /// the tankard cask's own step finishing, as before 0.9.11.
     func selfUpgradeFinished(_ session: UpgradeSession) {
         guard session.action == .upgrade else { return }
-        if session.items.contains(where: { $0.state == .done && SelfInstall.isTankardCask($0.package) })
-            || session.heldForRelaunch || session.sudoOutcome == .tankardReplaced {
+        let replaced = session.selfReplacedCheck != nil
+            ? session.bundleReplacedOnDisk
+            : session.items.contains(where: { $0.state == .done && SelfInstall.isTankardCask($0.package) })
+        if replaced {
             selfReplaced = true
             offerRelaunch = true
         }
@@ -81,6 +90,7 @@ extension AppStore {
     public func relaunchAfterSelfUpgrade() {
         offerRelaunch = false
         dismissPresentations()
+        if relaunchRefused() { return }
         if let relaunch = deps.relaunch, relaunch() { return }
         error = StoreError(title: String(localized: "Couldn't relaunch Tankard"),
                            detail: Self.quitAndReopen)
@@ -112,6 +122,36 @@ extension AppStore {
     /// 0.9.11: the finished run sheet's line next to Relaunch Tankard.
     public static var selfReplacedSheetLine: String {
         String(localized: "Tankard was upgraded during this run. The new version isn't running until you relaunch Tankard.")
+    }
+
+    /// 0.9.11 (hardening): under that line, the steps that didn't run because
+    /// they needed the password after Tankard was replaced
+    /// (UpgradeSession.waitingForRelaunch). After the relaunch nothing offers
+    /// them again on its own (the run is over, its journal gone), so the
+    /// sheet names them. nil: none.
+    public static func selfReplacedHeldLine(_ packages: [Package]) -> String? {
+        guard !packages.isEmpty else { return nil }
+        let names = ListFormatter.localizedString(byJoining: packages.map(\.name))
+        return String(localized: "Not run: \(names). They need your password, which Tankard can ask for only after it relaunches. Relaunch Tankard, then upgrade them again.")
+    }
+
+    /// 0.9.11 (hardening): the bundle at Tankard's path isn't signed the way
+    /// this Tankard is (RelaunchTrust): it is not opened, Tankard keeps
+    /// running, and the user is told to reopen it themselves. true: refused
+    /// (the alert is set).
+    func relaunchRefused() -> Bool {
+        guard let check = deps.relaunchVerdict, case .refuse(let why) = check() else { return false }
+        Self.relaunchLog.error("relaunch: not reopening: \(why, privacy: .public)")
+        error = StoreError(title: Self.reopenYourselfTitle, detail: Self.reopenYourself)
+        return true
+    }
+
+    static let relaunchLog = Logger(subsystem: AppPaths.bundleID, category: "relaunch")
+
+    public static var reopenYourselfTitle: String { String(localized: "Reopen Tankard yourself") }
+
+    public static var reopenYourself: String {
+        String(localized: "The Tankard app on disk isn't signed the way this copy is (another developer, or no valid signature), so Tankard didn't open it. Quit Tankard, then open a copy you trust yourself.")
     }
 
     /// The relaunch couldn't quit this copy (or couldn't start).

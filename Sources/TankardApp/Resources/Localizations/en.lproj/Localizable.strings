@@ -791,6 +791,7 @@
 "Not passed: changes where brew lives or keeps its files." = "Not passed: changes where brew lives or keeps its files.";
 "Not read: needs brew to evaluate" = "Not read: needs brew to evaluate";
 "Not run" = "Not run";
+"Not run: %@. They need your password, which Tankard can ask for only after it relaunches. Relaunch Tankard, then upgrade them again." = "Not run: %@. They need your password, which Tankard can ask for only after it relaunches. Relaunch Tankard, then upgrade them again.";
 "Not running" = "Not running";
 "Not scanned yet" = "Not scanned yet";
 "Not stated" = "Not stated";
@@ -948,6 +949,7 @@
 "Remove…" = "Remove…";
 "Removing tap" = "Removing tap";
 "Removing unused dependencies" = "Removing unused dependencies";
+"Reopen Tankard yourself" = "Reopen Tankard yourself";
 "Replace" = "Replace";
 "Replace %@ with Homebrew's version" = "Replace %@ with Homebrew's version";
 "Replace %@ with Homebrew's version?" = "Replace %@ with Homebrew's version?";
@@ -1152,6 +1154,7 @@
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard can't ask for it here. Details says what to do instead.";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app.";
 "Tankard couldn't check %@ after the stop. Run it again if it misbehaves." = "Tankard couldn't check %@ after the stop. Run it again if it misbehaves.";
+"Tankard couldn't check its own app on disk, so this step waited. Try the upgrade again, or run this in Terminal:" = "Tankard couldn't check its own app on disk, so this step waited. Try the upgrade again, or run this in Terminal:";
 "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it." = "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it.";
 "Tankard couldn't check whether %@ has a bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard couldn't check whether %@ has a bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs.";
 "Tankard couldn't check whether %@ has an Intelbrew bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard couldn't check whether %@ has an Intelbrew bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs.";
@@ -1211,6 +1214,7 @@
 "The Command Line Tools are out of date" = "The Command Line Tools are out of date";
 "The Homebrew folders aren't writable by this user. `brew doctor` (Homebrew ▸ Health) usually says which, and the command to fix it." = "The Homebrew folders aren't writable by this user. `brew doctor` (Homebrew ▸ Health) usually says which, and the command to fix it.";
 "The Installed list, filtered to this tap (tap:%@)" = "The Installed list, filtered to this tap (tap:%@)";
+"The Tankard app on disk isn't signed the way this copy is (another developer, or no valid signature), so Tankard didn't open it. Quit Tankard, then open a copy you trust yourself." = "The Tankard app on disk isn't signed the way this copy is (another developer, or no valid signature), so Tankard didn't open it. Quit Tankard, then open a copy you trust yourself.";
 "The URL must be https://, http://, ssh://, git:// or file://, or git@host:path, with no spaces." = "The URL must be https://, http://, ssh://, git:// or file://, or git@host:path, with no spaces.";
 "The app at %@ isn't %@ %@, so Tankard kept the copy of the old version at %@." = "The app at %@ isn't %@ %@, so Tankard kept the copy of the old version at %@.";
 "The app has no version brew can compare." = "The app has no version brew can compare.";
