@@ -258,6 +258,7 @@
 "Asking brew info…" = "Interrogation de brew info…";
 "Asks first, then turns apps on" = "Demande d’abord, puis active les apps";
 "Asks for your password first, while you're still connected. The app restarts briefly afterward; your remote session may drop for a moment and reconnect." = "Demande d'abord le mot de passe, alors que la connexion est encore active. L'app redémarre brièvement ensuite ; la session à distance peut se couper un instant puis se reconnecter.";
+"At this Mac, Tankard upgrades these as usual. From here, upgrade %@ each on its own; it may drop your connection for a moment, so do it when you can reconnect." = "Sur ce Mac, Tankard les met à jour comme d'habitude. D'ici, mettez à jour %@ chacun séparément ; la connexion peut être coupée un instant, faites-le donc quand vous pouvez vous reconnecter.";
 "At this Mac, Tankard upgrades these as usual. From here, upgrade %@ on its own; it may drop your connection for a moment, so do it when you can reconnect." = "Sur ce Mac, Tankard les met à jour comme d'habitude. D'ici, mettez à jour %@ séparément ; la connexion peut être coupée un instant, faites-le donc quand vous pouvez vous reconnecter.";
 "At this Mac, Tankard upgrades these as usual. Upgrading them from here would drop your connection." = "Sur ce Mac, Tankard les met à jour comme d'habitude. D'ici, leur mise à jour couperait votre connexion.";
 "Auto-update" = "Mise à jour auto";

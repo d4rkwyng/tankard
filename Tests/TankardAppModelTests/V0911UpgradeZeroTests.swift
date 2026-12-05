@@ -73,6 +73,15 @@ struct V0911UpgradeZeroTests {
         #expect(RemoteUpgrade.leftOutHow(runnable: []) == "At this Mac, Tankard upgrades these as usual. Upgrading them from here would drop your connection.")
     }
 
+    @Test func twoOrMoreRunnableCasksReadEachOnItsOwn() async throws {
+        let store = await store()
+        let plan = store.makeUpgradePlan([cask("tailscale-app"), cask("anydesk")], explicit: false)
+        #expect(plan.nothingFromHere && plan.remoteLeftOutRunnable.map(\.name) == ["tailscale-app", "anydesk"])
+        let how = RemoteUpgrade.leftOutHow(runnable: plan.remoteLeftOutRunnable.map(\.name))
+        #expect(how == "At this Mac, Tankard upgrades these as usual. From here, upgrade tailscale-app and anydesk each on its own; it may drop your connection for a moment, so do it when you can reconnect.")
+        #expect(!how.localizedCaseInsensitiveContains("stays connected"))
+    }
+
     @Test func theRunnableListSurvivesAReadWhileTheSheetIsOpen() async throws {
         let store = await store()
         let ts = try #require(store.packages.first { $0.name == "tailscale-app" })

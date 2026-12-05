@@ -148,9 +148,15 @@ public enum RemoteUpgrade {
     /// single-package upgrade can run from here (class A); it never says the
     /// connection stays up.
     public static func leftOutHow(runnable: [String]) -> String {
-        runnable.isEmpty
-            ? String(localized: "At this Mac, Tankard upgrades these as usual. Upgrading them from here would drop your connection.")
-            : String(localized: "At this Mac, Tankard upgrades these as usual. From here, upgrade \(ListFormatter.localizedString(byJoining: runnable)) on its own; it may drop your connection for a moment, so do it when you can reconnect.")
+        let list = ListFormatter.localizedString(byJoining: runnable)
+        switch runnable.count {
+        case 0:
+            return String(localized: "At this Mac, Tankard upgrades these as usual. Upgrading them from here would drop your connection.")
+        case 1:
+            return String(localized: "At this Mac, Tankard upgrades these as usual. From here, upgrade \(list) on its own; it may drop your connection for a moment, so do it when you can reconnect.")
+        default:
+            return String(localized: "At this Mac, Tankard upgrades these as usual. From here, upgrade \(list) each on its own; it may drop your connection for a moment, so do it when you can reconnect.")
+        }
     }
 
     public static var nothingFromHereTitle: String { String(localized: "Nothing to upgrade from here") }

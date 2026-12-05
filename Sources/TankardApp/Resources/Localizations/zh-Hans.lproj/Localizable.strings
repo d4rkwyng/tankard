@@ -258,6 +258,7 @@
 "Asking brew info…" = "正在询问 brew info…";
 "Asks first, then turns apps on" = "先询问，然后开启应用";
 "Asks for your password first, while you're still connected. The app restarts briefly afterward; your remote session may drop for a moment and reconnect." = "先在连接仍然有效时询问密码。之后应用会短暂重启；远程会话可能会中断片刻，然后重新连接。";
+"At this Mac, Tankard upgrades these as usual. From here, upgrade %@ each on its own; it may drop your connection for a moment, so do it when you can reconnect." = "在这台 Mac 上，Tankard 会照常升级它们。在这里可以分别单独升级 %@；连接可能会短暂中断，请在能够重新连接时再进行。";
 "At this Mac, Tankard upgrades these as usual. From here, upgrade %@ on its own; it may drop your connection for a moment, so do it when you can reconnect." = "在这台 Mac 上，Tankard 会照常升级它们。在这里可以单独升级 %@；连接可能会短暂中断，请在能够重新连接时再进行。";
 "At this Mac, Tankard upgrades these as usual. Upgrading them from here would drop your connection." = "在这台 Mac 上，Tankard 会照常升级它们。从这里升级会断开你的连接。";
 "Auto-update" = "自动更新";

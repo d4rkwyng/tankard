@@ -17063,6 +17063,58 @@
         }
       }
     },
+    "At this Mac, Tankard upgrades these as usual. From here, upgrade %@ each on its own; it may drop your connection for a moment, so do it when you can reconnect.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An diesem Mac aktualisiert Tankard diese wie gewohnt. Von hier kannst du %@ jeweils einzeln aktualisieren; die Verbindung kann kurz abbrechen, also tu es, wenn du dich wieder verbinden kannst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur ce Mac, Tankard les met à jour comme d'habitude. D'ici, mettez à jour %@ chacun séparément ; la connexion peut être coupée un instant, faites-le donc quand vous pouvez vous reconnecter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En este Mac, Tankard los actualiza como siempre. Desde aquí, actualiza %@ cada uno por separado; la conexión puede cortarse un momento, así que hazlo cuando puedas volver a conectarte."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacでは、Tankardがいつもどおりアップグレードします。ここからは%@をそれぞれ単独でアップグレードできますが、接続が一時的に切れることがあります。再接続できるときに行ってください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在这台 Mac 上，Tankard 会照常升级它们。在这里可以分别单独升级 %@；连接可能会短暂中断，请在能够重新连接时再进行。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neste Mac, o Tankard atualiza esses itens normalmente. Daqui, atualize %@ cada um separadamente; a conexão pode cair por um instante, então faça isso quando puder se reconectar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su questo Mac, Tankard li aggiorna come al solito. Da qui, aggiorna %@ ciascuno singolarmente; la connessione potrebbe cadere per un attimo, quindi fallo quando puoi riconnetterti."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac에서는 Tankard가 평소처럼 업그레이드합니다. 여기서는 %@을(를) 각각 개별적으로 업그레이드할 수 있지만 연결이 잠시 끊길 수 있으니, 다시 연결할 수 있을 때 진행하세요."
+          }
+        }
+      }
+    },
     "At this Mac, Tankard upgrades these as usual. From here, upgrade %@ on its own; it may drop your connection for a moment, so do it when you can reconnect.": {
       "localizations": {
         "de": {
