@@ -78,4 +78,45 @@ struct V0910RemoteSessionTests {
         f = ok; f.euid = 502
         #expect(!GUISession.allowsNoQuit(f), "setuid to another user")
     }
+
+    // MARK: 0.9.12: a plain SSH login doesn't drive the GUI
+
+    static let console = GUISession.Facts(uid: 501, euid: 501, consoleUID: 501, hasGraphicAccess: true)
+    static let sshOnly = Self.header + "\ntcp4  0  0  100.89.204.83.22  100.70.1.1.50122  ESTABLISHED"
+    static let viewer = Self.header + "\ntcp4  0  0  100.89.204.83.5900  100.70.1.2.61000  ESTABLISHED"
+
+    @Test func sshOnlyWithLocalConsoleIsLocal() {
+        let seen = RemoteSessionProbe.parse(netstat: Self.sshOnly)
+        #expect(seen.isRemote, "parse still reports the raw peer")
+        #expect(RemoteSessionProbe.consoleDriven(seen, gui: Self.console) == .none)
+    }
+
+    @Test func screenSharingViewerOnTheConsoleIsRemote() {
+        let seen = RemoteSessionProbe.parse(netstat: Self.viewer)
+        let s = RemoteSessionProbe.consoleDriven(seen, gui: Self.console)
+        #expect(s.isRemote && s.viaTailscale)
+        #expect(s.peers.map(\.service) == [.screenSharing])
+    }
+
+    @Test func sshPlusViewerKeepsOnlyTheViewer() {
+        let both = RemoteSessionProbe.parse(netstat: Self.sshOnly + "\ntcp4  0  0  100.89.204.83.5900  100.70.1.2.61000  ESTABLISHED")
+        #expect(both.peers.count == 2)
+        let s = RemoteSessionProbe.consoleDriven(both, gui: Self.console)
+        #expect(s.peers.map(\.service) == [.screenSharing])
+    }
+
+    /// Every case where Tankard can't show it is the console user's own
+    /// graphic session keeps the SSH peer: the conservative direction.
+    @Test func ambiguousFactsStayRemoteSafe() {
+        let seen = RemoteSessionProbe.parse(netstat: Self.sshOnly)
+        var f = Self.console; f.hasGraphicAccess = false
+        #expect(RemoteSessionProbe.consoleDriven(seen, gui: f) == seen, "run over ssh itself")
+        f = Self.console; f.consoleUID = 502
+        #expect(RemoteSessionProbe.consoleDriven(seen, gui: f) == seen, "another user at the screen")
+        f = Self.console; f.consoleUID = nil
+        #expect(RemoteSessionProbe.consoleDriven(seen, gui: f) == seen, "console owner unknown")
+        f = Self.console; f.euid = 0
+        #expect(RemoteSessionProbe.consoleDriven(seen, gui: f) == seen, "root")
+        #expect(RemoteSessionProbe.consoleDriven(.none, gui: f) == .none)
+    }
 }

@@ -1423,7 +1423,7 @@
 "When upgrading" = "アップグレード時";
 "Where Homebrew gets formulae and casks. Click a tap to see what you installed from it." = "Homebrewがformulaとcaskを取得する場所です。tapをクリックすると、そこからインストールしたものが表示されます。";
 "Where Tankard can fix something itself, there's a button. Terminal commands are under Details." = "Tankardで直せるものにはボタンがあります。ターミナルコマンドは「詳細」にあります。";
-"While you're connected to this Mac from elsewhere (SSH or Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here." = "別の場所からこのMacに接続している間（SSHまたは画面共有）、これらのcaskは「すべてアップグレード」から除外され、接続が切れるアップグレードは、このMacの前に来るまで待機します。Tailscale、VPN、リモートデスクトップのアプリはすでに対象です。ほかのアプリはここに追加してください。";
+"While someone is using this Mac's screen from elsewhere (Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here." = "別の場所からこのMacの画面を操作している間（画面共有）、これらのcaskは「すべてアップグレード」から除外され、接続が切れるアップグレードは、このMacの前に来るまで待機します。Tailscale、VPN、リモートデスクトップのアプリはすでに対象です。ほかのアプリはここに追加してください。";
 "Who updates %@" = "%@ のアップデート担当";
 "Will try again" = "再試行します";
 "With every Tankard window closed, the Dock icon and the app menu go away and Tankard stays in the menu bar; opening a window brings them back. Needs \"Show Tankard in the menu bar\". On by default." = "Tankardのウインドウをすべて閉じると、Dockアイコンとアプリメニューが消え、Tankardはメニューバーに残ります。ウインドウを開くと元に戻ります。「メニューバーにTankardを表示」が必要です。デフォルトでオン。";

@@ -301,7 +301,7 @@ public final class AppStore {
                 HomebrewProcesses.running(prefix: client.installation.prefix, table: SystemProcessTable())
             }
             d.electronGPU = .live
-            d.remoteProbe = { RemoteSessionProbe.run() }
+            d.remoteProbe = { RemoteSessionProbe.runForConsole() }
             d.guiSession = { GUISession.allowsNoQuit(GUISession.current()) }
             d.reopenApp = { await RemoteSafeLive.open(bundleID: $0) }
             d.homebrewChangedAt = { HomebrewChanges.latest(client: $0) }

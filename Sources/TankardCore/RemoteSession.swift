@@ -8,6 +8,11 @@ import Security
 /// and whose foreign address isn't this Mac. A peer in Tailscale's
 /// 100.64.0.0/10 is flagged `viaTailscale`.
 ///
+/// 0.9.12: `parse` still reports every peer, but what the app acts on is
+/// `RemoteSessionProbe.consoleDriven`: a plain SSH login does not drive the
+/// GUI, so while Tankard runs in the console user's own desktop session only
+/// Screen Sharing peers count as remote.
+///
 /// Heuristic by design: other remote tools (AnyDesk, Parsec, Tailscale SSH
 /// handled by tailscaled) use their own ports and are not seen here; the
 /// connection-critical list covers those by app. Unreadable output means
@@ -77,6 +82,29 @@ public enum RemoteSessionProbe {
         let parts = address.split(separator: ".")
         if parts.count == 4, parts[0] == "100", let second = Int(parts[1]) { return (64...127).contains(second) }
         return address.lowercased().hasPrefix("fd7a:115c:a1e0:")
+    }
+
+    /// 0.9.12: the peers that can be driving this GUI session. Pure.
+    ///
+    /// A plain SSH login (an automation agent over the tailnet, say) gives
+    /// its peer a shell, not the screen, so while Tankard runs in the console
+    /// user's own graphic session (`GUISession.allowsNoQuit`: the real and
+    /// effective user is the owner of /dev/console, not root, and the
+    /// security session has graphic access) SSH peers are dropped. A Screen
+    /// Sharing peer (port 5900) connects to the console session, so it stays.
+    /// Anything else is ambiguous (Tankard runs as another user, as root,
+    /// outside a graphic session, or the console owner can't be read) and
+    /// keeps every peer: the conservative, remote-safe direction.
+    public static func consoleDriven(_ session: RemoteSession, gui: GUISession.Facts) -> RemoteSession {
+        guard GUISession.allowsNoQuit(gui) else { return session }
+        return RemoteSession(peers: session.peers.filter { $0.service == .screenSharing })
+    }
+
+    /// What the app acts on: `run()` read through `consoleDriven`. nil when
+    /// netstat can't be read (not remote).
+    public static func runForConsole(gui: @autoclosure () -> GUISession.Facts = GUISession.current()) -> RemoteSession? {
+        guard let seen = run() else { return nil }
+        return consoleDriven(seen, gui: gui())
     }
 
     /// Runs netstat (no privileges needed). nil when it can't be read: the

@@ -571,7 +571,15 @@ and Tankard never runs sudo), so it changes what it runs while a session is remo
   that isn't loopback is a remote peer; 100.64.0.0/10 (and fd7a:115c:a1e0::/48, from
   Tailscale's documentation, unchecked) marks `viaTailscale`. It runs when a plan or a run
   is built (`AppStore.remotePolicyNow`, 2 s reuse), never at launch and never on a timer.
-  Unreadable output is "not remote": the probe never blocks an upgrade. Tools that use
+  Unreadable output is "not remote": the probe never blocks an upgrade. 0.9.12:
+  `RemoteSessionProbe.consoleDriven` then drops SSH peers while Tankard runs in the console
+  user's own graphic session (`GUISession.allowsNoQuit`), because a plain SSH login (an
+  automation agent over the tailnet) gives its peer a shell, not the screen; a Screen
+  Sharing peer (5900) always stays. Any other facts (another user at the screen, root, no
+  graphic access, unreadable console owner) keep every peer, the remote-safe direction.
+  Signals used: `/dev/console`'s owner (`stat`), Security's `SessionGetInfo` attribute
+  `sessionHasGraphicAccess` (AuthSession.h); `sessionIsRemote` (same header) and
+  CoreGraphics' `kCGSessionOnConsoleKey` (CGSession.h) were checked and not needed. Tools that use
   their own ports (AnyDesk, Parsec) and Tailscale SSH aren't seen; the critical list covers
   them by app.
 - **Classes** (`ConnectionCritical`, TankardAppModel): class A (tailscale-app, anydesk,
