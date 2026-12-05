@@ -13,6 +13,7 @@
 #   APP_LANG=de Scripts/layout-check.sh  in another language (-AppleLanguages)
 set -euo pipefail
 cd "$(dirname "$0")/.."
+. Scripts/check-wait.sh
 APP=${1:-dist/Tankard.app}
 BIN="$APP/Contents/MacOS/Tankard"
 [ -x "$BIN" ] || { echo "no app at $APP: run Scripts/bundle-app.sh first" >&2; exit 1; }
@@ -35,9 +36,8 @@ run() { # name env...
     env "${DATA[@]}" "$@" TANKARD_SELECT="$SEL" TANKARD_SNAPSHOT="$OUT/$name.png" TANKARD_SNAPSHOT_DELAY=$DELAY \
         TANKARD_SNAPSHOT_QUIT=1 TANKARD_SNAPSHOT_LAYOUT=1 TANKARD_LOG_FRAMES=1 "$BIN" -ApplePersistenceIgnoreState YES ${LANG_ARGS[@]+"${LANG_ARGS[@]}"} >/dev/null 2>"$OUT/$name.log" &
     local pid=$!
-    for _ in $(seq 1 $((DELAY + 30))); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
-    kill "$pid" 2>/dev/null || true
-    wait "$pid" 2>/dev/null || true
+    # The app must quit by itself with status 0 (a hang or a non-zero exit fails the check).
+    wait_snapshot_app "$pid" $((DELAY + 30)) "$name" || status=1
     # The window frame, the table's x, its clip view (the visible width),
     # and the visible cells must match. Left out: the table's own y and
     # height (SwiftUI measures off-screen rows lazily) and the table's and

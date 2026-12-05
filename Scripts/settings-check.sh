@@ -15,6 +15,7 @@
 # kept in OUT_DIR (default: a temp dir).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+. Scripts/check-wait.sh
 APP=${1:-dist/Tankard.app}
 BIN="$APP/Contents/MacOS/Tankard"
 [ -x "$BIN" ] || { echo "no app at $APP: run Scripts/bundle-app.sh first" >&2; exit 1; }
@@ -29,11 +30,11 @@ for lang in en de es fr it ja ko pt-BR zh-Hans; do
             TANKARD_SETTINGS_CHECK=1 TANKARD_SNAPSHOT_DELAY=4 TANKARD_SNAPSHOT_QUIT=1 \
             "$BIN" -ApplePersistenceIgnoreState YES -AppleLanguages "($lang)" >/dev/null 2>"$OUT/$name.log" &
         pid=$!
-        for _ in $(seq 1 40); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
-        kill "$pid" 2>/dev/null || true
-        wait "$pid" 2>/dev/null || true
+        app_ok=1
+        # The app must quit by itself with status 0 (a hang or a non-zero exit fails the tab).
+        wait_snapshot_app "$pid" 40 "$name" || app_ok=0
         grep "settings-check:" "$OUT/$name.log" > "$OUT/$name.txt" || true
-        if grep -q "^settings-check: OK$" "$OUT/$name.txt" && grep -q "tab $tab width" "$OUT/$name.txt"; then
+        if [ $app_ok = 1 ] && grep -q "^settings-check: OK$" "$OUT/$name.txt" && grep -q "tab $tab width" "$OUT/$name.txt"; then
             echo "$name: OK ($(grep "tab $tab width" "$OUT/$name.txt" | sed 's/settings-check: //'))"
         else
             echo "$name: FAIL" >&2
