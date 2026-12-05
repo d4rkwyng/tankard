@@ -1507,6 +1507,7 @@
 "cancelled" = "cancelled";
 "cask" = "cask";
 "changes where apps go, which Adopt and App Management rely on" = "changes where apps go, which Adopt and App Management rely on";
+"couldn't check for remote sessions" = "couldn't check for remote sessions";
 "couldn't start %@: %@" = "couldn't start %@: %@";
 "couldn't tell whether its app is running" = "couldn't tell whether its app is running";
 "dep" = "dep";

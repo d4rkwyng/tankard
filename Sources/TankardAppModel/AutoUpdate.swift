@@ -237,6 +237,9 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
     /// peer is connected (SSH included), or while the probe can't be read.
     /// Not a failure: the next run tries again.
     case remoteSessionConnected
+    /// 0.9.12: the same cask kinds, because the remote check itself failed
+    /// (netstat unreadable): nothing is known, so an unattended run waits.
+    case remoteCheckFailed
 
     public var text: String {
         switch self {
@@ -252,6 +255,7 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
         case .tankardItself: return String(localized: "Tankard updates itself through brew")
         case .versionSkipped(let v): return String(localized: "you chose to skip \(v)")
         case .remoteSessionConnected: return String(localized: "a remote session is connected")
+        case .remoteCheckFailed: return String(localized: "couldn't check for remote sessions")
         case .appUpdatesItself: return String(localized: "set to update itself")
         case .needsPassword: return String(localized: "needs your administrator password; upgrade it by hand")
         case .homebrewBusy: return String(localized: "Homebrew was busy")
@@ -275,6 +279,23 @@ public struct AutoUpdatePlan: Equatable, Sendable {
 
     public static func == (a: Self, b: Self) -> Bool {
         a.run == b.run && a.skipped.map(\.package) == b.skipped.map(\.package) && a.skipped.map(\.reason) == b.skipped.map(\.reason)
+    }
+}
+
+/// 0.9.12: what an unattended run's full remote probe said.
+public enum AutoRemoteState: Equatable, Sendable {
+    case clear
+    case connected
+    /// netstat couldn't be read: nothing is known.
+    case unreadable
+
+    /// The skip for a connection-critical cask, nil when the way is clear.
+    public var skip: AutoUpdateSkip? {
+        switch self {
+        case .clear: return nil
+        case .connected: return .remoteSessionConnected
+        case .unreadable: return .remoteCheckFailed
+        }
     }
 }
 
@@ -342,7 +363,7 @@ public enum AutoUpdateSafeMode {
     public static func plan(_ packages: [Package], classifier: CompileClassifier, running: [RunningApp],
                             dontQuitApps: Bool, only: Set<String>? = nil,
                             rules: UpgradeRuleSnapshot = UpgradeRuleSnapshot(),
-                            remoteConnected: Bool = false, criticalTokens: Set<String> = []) -> AutoUpdatePlan {
+                            remote: AutoRemoteState = .clear, criticalTokens: Set<String> = []) -> AutoUpdatePlan {
         let graph = DependencyGraph(packages)
         var run: [Package] = []
         var skipped: [(Package, AutoUpdateSkip)] = []
@@ -363,8 +384,8 @@ public enum AutoUpdateSafeMode {
             if let reason = rules.skipReason(p) { skipped.append((p, reason)); continue }
             // 0.9.12: unattended, nobody can answer a dropped connection:
             // class A and B casks wait while any remote peer is connected.
-            if remoteConnected, ConnectionCritical.classify(p, userTokens: criticalTokens) != nil {
-                skipped.append((p, .remoteSessionConnected)); continue
+            if let reason = remote.skip, ConnectionCritical.classify(p, userTokens: criticalTokens) != nil {
+                skipped.append((p, reason)); continue
             }
             if p.kind == .formula {
                 if compiles(p) { skipped.append((p, .compiles)); continue }
@@ -872,10 +893,12 @@ public final class AutoUpdater {
     /// SSH and Screen Sharing peer, not `consoleDriven` (an interactive
     /// click may treat a plain SSH login as not driving the GUI; an
     /// unattended run never does). A fresh reading each call. An unreadable
-    /// probe counts as connected: skipping only postpones a cask to the next
-    /// run, while a wrong "nobody" can cut off someone's only way in.
-    func remoteSessionConnected(store: AppStore) -> Bool {
-        store.deps.autoRemoteProbe()?.isRemote ?? true
+    /// probe is its own state, and an unattended run waits on it too:
+    /// skipping only postpones a cask to the next run, while a wrong
+    /// "nobody" can cut off someone's only way in.
+    func remoteState(store: AppStore) -> AutoRemoteState {
+        guard let session = store.deps.autoRemoteProbe() else { return .unreadable }
+        return session.isRemote ? .connected : .clear
     }
 
     public nonisolated static let dependentsCheckKey = "HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK"
@@ -962,7 +985,7 @@ public final class AutoUpdater {
                                            running: conditions.runningApps(),
                                            dontQuitApps: store.insights.settings.dontQuitAppsDuringUpgrade,
                                            only: settings.only, rules: rules.snapshot,
-                                           remoteConnected: criticalWaiting && remoteSessionConnected(store: store),
+                                           remote: criticalWaiting ? remoteState(store: store) : .clear,
                                            criticalTokens: criticalTokens)
         record.skipped = plan.skipped.map {
             .init(name: $0.package.name, isCask: $0.package.kind == .cask, detail: $0.reason.text,
@@ -1007,8 +1030,7 @@ public final class AutoUpdater {
             // 0.9.12: a connection-critical step looks again right before it
             // starts: a run can be long (downloads, lock waits), and someone
             // may have connected since the plan was made.
-            if ConnectionCritical.classify(p, userTokens: criticalTokens) != nil, remoteSessionConnected(store: store) {
-                let skip = AutoUpdateSkip.remoteSessionConnected
+            if ConnectionCritical.classify(p, userTokens: criticalTokens) != nil, let skip = remoteState(store: store).skip {
                 record.skipped.append(.init(name: p.name, isCask: p.kind == .cask, detail: skip.text))
                 logFile?.append(["tankard: skipped \(p.name): \(skip.text)"])
                 continue

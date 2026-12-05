@@ -1507,6 +1507,7 @@
 "cancelled" = "キャンセル済み";
 "cask" = "cask";
 "changes where apps go, which Adopt and App Management rely on" = "アプリの保存先が変わります（引き継ぎと App 管理はこれに依存）";
+"couldn't check for remote sessions" = "リモートセッションを確認できませんでした";
 "couldn't start %@: %@" = "%@を開始できませんでした: %@";
 "couldn't tell whether its app is running" = "アプリが実行中かどうか確認できませんでした";
 "dep" = "dep";

@@ -1507,6 +1507,7 @@
 "cancelled" = "已取消";
 "cask" = "cask";
 "changes where apps go, which Adopt and App Management rely on" = "会改变 App 的安装位置，而接管和 App 管理依赖于此";
+"couldn't check for remote sessions" = "无法检查远程会话";
 "couldn't start %@: %@" = "无法启动 %@：%@";
 "couldn't tell whether its app is running" = "无法判断其 App 是否正在运行";
 "dep" = "依赖";

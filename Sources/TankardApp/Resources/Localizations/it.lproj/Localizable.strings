@@ -1507,6 +1507,7 @@
 "cancelled" = "annullato";
 "cask" = "cask";
 "changes where apps go, which Adopt and App Management rely on" = "cambia dove vanno le app, su cui si basano l'adozione e la gestione app";
+"couldn't check for remote sessions" = "impossibile verificare le sessioni remote";
 "couldn't start %@: %@" = "impossibile avviare %@: %@";
 "couldn't tell whether its app is running" = "impossibile stabilire se la sua app è in esecuzione";
 "dep" = "dip.";

@@ -1507,6 +1507,7 @@
 "cancelled" = "취소됨";
 "cask" = "cask";
 "changes where apps go, which Adopt and App Management rely on" = "앱 설치 위치를 바꿉니다(가져오기와 앱 관리가 이에 의존)";
+"couldn't check for remote sessions" = "원격 세션을 확인할 수 없습니다";
 "couldn't start %@: %@" = "%@을(를) 시작할 수 없음: %@";
 "couldn't tell whether its app is running" = "앱이 실행 중인지 확인할 수 없음";
 "dep" = "의존";

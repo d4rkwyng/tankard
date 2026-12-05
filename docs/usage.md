@@ -213,7 +213,8 @@ Upgrade All leaves out, on purpose:
 
 Automatic updates also skip running apps, casks that need your password and anything that
 would compile, and (0.9.12) those same connection apps while anyone is connected to this Mac
-over SSH or Screen Sharing, or while that can't be checked ("a remote session is connected"; they
+over SSH or Screen Sharing ("a remote session is connected"), or while that can't be checked
+("couldn't check for remote sessions"; they
 are tried again at the next run, and an unattended run does not treat a plain SSH login as
 harmless the way a click at this Mac does); the Auto-update log says why for each ([details](#automatic-updates)). If
 brew upgraded a package along the way as another one's dependency, History says "upgraded

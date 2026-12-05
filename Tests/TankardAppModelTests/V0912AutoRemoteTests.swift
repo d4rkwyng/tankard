@@ -107,11 +107,14 @@ struct V0912AutoRemoteTests {
         #expect(!run.skipped.contains { $0.detail == AutoUpdateSkip.remoteSessionConnected.text })
     }
 
-    /// Unreadable (nil) is the unattended direction: skip, never run.
+    /// Unreadable (nil) is the unattended direction: skip, never run, and the
+    /// reason says the check failed, not that a session is connected.
     @Test func unreadableProbeSkipsCriticalCasks() async throws {
         let r = try await rig(auto: { nil })
         let run = try #require(await r.store.autoUpdate.run(store: r.store, notifier: nil))
-        #expect(run.skipped.contains { $0.name == r.critical && $0.detail == AutoUpdateSkip.remoteSessionConnected.text })
+        #expect(AutoUpdateSkip.remoteCheckFailed.text == "couldn't check for remote sessions")
+        #expect(run.skipped.contains { $0.name == r.critical && $0.detail == AutoUpdateSkip.remoteCheckFailed.text })
+        #expect(!run.skipped.contains { $0.detail == AutoUpdateSkip.remoteSessionConnected.text })
         #expect(!caskUpgrades(r.envs).contains { $0.hasSuffix(r.critical) })
         #expect(run.upgraded.contains { $0.isCask && $0.name != r.critical })
     }
@@ -147,7 +150,7 @@ struct V0912AutoRemoteTests {
         let pkgs = [cask("tailscale-app"), cask("rustdesk"), cask("anydesk"), cask("zerotier-one")]
         func plan(_ connected: Bool) -> AutoUpdatePlan {
             AutoUpdateSafeMode.plan(pkgs, classifier: CompileClassifier(), running: [], dontQuitApps: true,
-                                    remoteConnected: connected)
+                                    remote: connected ? .connected : .clear)
         }
         #expect(plan(true).run.isEmpty)
         #expect(plan(true).skipped.map(\.reason) == Array(repeating: .remoteSessionConnected, count: 4))

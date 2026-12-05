@@ -610,9 +610,11 @@ and Tankard never runs sudo), so it changes what it runs while a session is remo
   again at the next run. The reading is taken when the plan is built (so a dry run shows it) and
   again, fresh, right before each such cask's step, because a run can last long (downloads,
   lock waits) and someone may connect meanwhile. `netstat` runs only when such a cask is
-  waiting. An unreadable probe counts as connected for an unattended run (the opposite of the
-  interactive rule): a skipped cask only waits a run, while a wrong "nobody there" can cut off
-  the owner's only way in. Formulae and other casks are unaffected.
+  waiting. An unreadable probe (`nil`) is a state of its own, `AutoRemoteState.unreadable`: an
+  unattended run skips the same casks with "couldn't check for remote sessions"
+  (`AutoUpdateSkip.remoteCheckFailed`), the opposite of the interactive rule, because a
+  skipped cask only waits a run while a wrong "nobody there" can cut off the owner's only way
+  in. It never claims a session is connected. Formulae and other casks are unaffected.
 - **The `--no-quit` guard** (`GUISession`): passed only when the effective and real user
   are the console user (`/dev/console`'s owner), not root, and the security session has
   `sessionHasGraphicAccess`. Without it class A counts as class B. Measured on macOS 15.7.7
