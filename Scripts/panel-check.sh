@@ -15,6 +15,7 @@
 # each page's check lines are kept in OUT_DIR (default: a temp dir).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+. Scripts/check-wait.sh
 BIN=${1:-}
 if [ -z "$BIN" ]; then
     swift build --product TankardApp >/dev/null 2>&1
@@ -31,11 +32,10 @@ check() {
         TANKARD_SNAPSHOT="$OUT/$page.png" TANKARD_SNAPSHOT_VIEW=progress TANKARD_SNAPSHOT_DELAY="$delay" \
         TANKARD_SNAPSHOT_QUIT=1 "$BIN" -ApplePersistenceIgnoreState YES >/dev/null 2>"$OUT/$page.log" &
     local pid=$!
-    for _ in $(seq 1 $((delay + 30))); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
-    kill "$pid" 2>/dev/null || true
-    wait "$pid" 2>/dev/null || true
-    grep "panel-check:" "$OUT/$page.log" > "$OUT/$page.txt" || true
     local ok=1
+    # The app must quit by itself with status 0 (a hang or a non-zero exit fails the page).
+    wait_snapshot_app "$pid" $((delay + 30)) "$page" || ok=0
+    grep "panel-check:" "$OUT/$page.log" > "$OUT/$page.txt" || true
     grep -q "^panel-check: OK$" "$OUT/$page.txt" || ok=0
     grep -q "title \"$title\"" "$OUT/$page.txt" || { echo "$page: window title isn't \"$title\"" >&2; ok=0; }
     for r in "$@"; do
