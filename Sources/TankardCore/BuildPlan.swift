@@ -196,22 +196,23 @@ public enum BottleReplacement {
     /// only what the swap would install. Tags with no macOS ("all", or
     /// none) never mismatch.
     ///
-    /// Brew's early return is mirrored: `macos_sdk_mismatch` does nothing on
-    /// an outdated release (`self < HOMEBREW_MACOS_OLDEST_SUPPORTED`) or a
-    /// prerelease (`self >= HOMEBREW_MACOS_NEWEST_UNSUPPORTED`), where the
-    /// swap is safe. The bounds are brew's `brew.sh` values as of brew
-    /// 7.0.14 (15 and 28); they are an approximation that moves with brew.
-    /// If brew raises the oldest supported major, Tankard withholds the swap
-    /// on a macOS brew no longer checks: harmless, never a loop.
+    /// Brew's early return: `macos_sdk_mismatch` does nothing on an outdated
+    /// release (`self < HOMEBREW_MACOS_OLDEST_SUPPORTED`, 15 in brew 7.0.14)
+    /// or a prerelease (`self >= HOMEBREW_MACOS_NEWEST_UNSUPPORTED`, 28).
+    /// Only the lower bound is mirrored. When brew raises it, Tankard just
+    /// withholds a swap on a macOS brew no longer checks: harmless. The upper
+    /// bound is deliberately not mirrored: brew raises it every year, and a
+    /// stale copy would re-offer the swap on the newly supported macOS and
+    /// bring the loop back. Withholding a pkgconf swap on a prerelease costs
+    /// nothing.
     /// `runningMacOSMajor` is injectable for tests.
     public static func pkgconfSwapWouldLoop(_ p: Package, runningMacOSMajor: Int) -> Bool {
         guard p.kind == .formula, p.name == "pkgconf" else { return false }
-        guard runningMacOSMajor >= brewOldestSupportedMacOSMajor, runningMacOSMajor < brewNewestUnsupportedMacOSMajor else { return false }
+        guard runningMacOSMajor >= brewOldestSupportedMacOSMajor else { return false }
         return bottleMajorDiffers(p, from: runningMacOSMajor)
     }
 
     static let brewOldestSupportedMacOSMajor = 15
-    static let brewNewestUnsupportedMacOSMajor = 28
 
     /// The one line the build list and detail pane show instead of an offer:
     /// set only when the swap would otherwise have been offered.

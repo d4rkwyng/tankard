@@ -209,7 +209,8 @@ struct BottleReplacementTests {
 
     /// 0.9.11: brew's pkgconf.rb rebuilds a pkgconf whose bottle macOS major
     /// differs from the running one, so the swap would loop. brew 7.0.14
-    /// only checks on macOS 15...27 (outdated and prerelease return early).
+    /// skips outdated releases (< 15); prereleases are not exempted, since
+    /// brew's upper bound moves every year.
     @Test func pkgconfSwapOnlyWhenBottleMatchesRunningMacOS() throws {
         var p = try #require(try vm()["vim"])
         p.name = "pkgconf"; p.bottleTag = "sonoma"
@@ -218,8 +219,9 @@ struct BottleReplacementTests {
         #expect(!BottleReplacement.isEligible(p, runningMacOSMajor: 15))
         #expect(!BottleReplacement.isEligible(p, runningMacOSMajor: 26))
         #expect(!BottleReplacement.isEligible(p, runningMacOSMajor: 27))
-        // Prerelease (>= 28): brew leaves pkgconf alone.
-        #expect(BottleReplacement.isEligible(p, runningMacOSMajor: 28))
+        // 28 and later: no swap either (brew's prerelease bound moves yearly).
+        #expect(!BottleReplacement.isEligible(p, runningMacOSMajor: 28))
+        #expect(!BottleReplacement.isEligible(p, runningMacOSMajor: 29))
         // A bottle built for the running major is fine.
         p.bottleTag = "arm64_sequoia"
         #expect(BottleReplacement.isEligible(p, runningMacOSMajor: 15))
@@ -240,7 +242,7 @@ struct BottleReplacementTests {
         p.name = "pkgconf"; p.bottleTag = "sonoma"
         #expect(BottleReplacement.stayBuiltNote(p, runningMacOSMajor: 26) == "Homebrew rebuilds pkgconf for this macOS, so it stays built from source")
         #expect(BottleReplacement.stayBuiltNote(p, runningMacOSMajor: 14) == nil)
-        #expect(BottleReplacement.stayBuiltNote(p, runningMacOSMajor: 28) == nil)
+        #expect(BottleReplacement.stayBuiltNote(p, runningMacOSMajor: 28) == "Homebrew rebuilds pkgconf for this macOS, so it stays built from source")
         // Not a source build: nothing to explain.
         p.pouredFromBottle = true; p.status = .bottle
         #expect(BottleReplacement.stayBuiltNote(p, runningMacOSMajor: 26) == nil)

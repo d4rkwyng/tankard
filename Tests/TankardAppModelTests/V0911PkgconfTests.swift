@@ -19,7 +19,7 @@ struct V0911PkgconfTests {
     @Test func subtitleSaysWhyOnThisMac() {
         let p = pkgconf(tag: "sonoma")
         let major = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
-        if (15..<28).contains(major) {
+        if major >= 15 {
             #expect(p.subtitle == "Homebrew rebuilds pkgconf for this macOS, so it stays built from source")
             #expect(!BottleReplacement.isEligible(p))
         } else {
