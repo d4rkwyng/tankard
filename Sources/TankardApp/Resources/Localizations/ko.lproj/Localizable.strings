@@ -1192,10 +1192,13 @@
 "Tankard update available" = "Tankard 업데이트 사용 가능";
 "Tankard updates itself through brew" = "Tankard는 brew를 통해 스스로 업데이트합니다";
 "Tankard upgraded %lld packages" = "Tankard가 패키지 %lld개를 업그레이드함";
+"Tankard was updated during this run, so it can't ask for your password until it restarts: the new version isn't running until you relaunch Tankard. Relaunch Tankard, then retry, or run this in Terminal:" = "이번 실행 중에 Tankard가 업데이트되어 다시 시작하기 전까지 암호를 요청할 수 없습니다. 새 버전은 Tankard를 다시 시작해야 실행됩니다. Tankard를 다시 시작한 다음 재시도하거나 터미널에서 다음을 실행하세요:";
 "Tankard was upgraded" = "Tankard가 업그레이드됨";
+"Tankard was upgraded during this run. The new version isn't running until you relaunch Tankard." = "이번 실행 중에 Tankard가 업데이트되었습니다. 새 버전은 Tankard를 다시 시작해야 실행됩니다.";
 "Tankard will ask for it in a dialog when the upgrade gets there. It never stores it." = "업그레이드가 그 단계에 이르면 Tankard가 대화상자에서 암호를 묻습니다. 절대 저장하지 않습니다.";
 "Tankard will ask for it in a dialog while removing it. It never stores it." = "제거하는 동안 Tankard가 대화상자에서 암호를 묻습니다. 절대 저장하지 않습니다.";
 "Tankard's own downloads (Discover, install counts, update check) use the proxy in System Settings, not these." = "Tankard 자체 다운로드(둘러보기, 설치 수, 업데이트 확인)는 이 값이 아닌 시스템 설정의 프록시를 사용합니다.";
+"Tankard's password dialog refused this request, so no dialog was shown and this step didn't run. To run it yourself, use Terminal:" = "Tankard의 암호 대화상자가 이 요청을 거부하여 대화상자가 표시되지 않았고 이 단계가 실행되지 않았습니다. 직접 실행하려면 터미널을 사용하세요:";
 "Tankard: upgrades ready" = "Tankard: 업그레이드 준비됨";
 "Tap" = "Tap";
 "Tap has %@" = "Tap에 %@ 있음";

@@ -756,7 +756,19 @@ password from its stdout; a non-zero exit makes sudo fail with "no password was 
   the app's own TestHooks check at launch, run on a worker thread the caller waits for,
   `OffMain.run`: same order and answer, but Security no longer logs its main-thread
   runtime issue.) Anything else: exit 1, one
-  "refused: …" line on stderr, no window; sudo then fails as on Cancel. Residual risk,
+  "refused: …" line on stderr, no window; sudo then fails as on Cancel. 0.9.11: once brew
+  has replaced Tankard.app under the running Tankard (its own cask upgraded), that
+  Tankard fails its signature check (measured: `SecCodeCopyGuestWithAttributes` returns
+  errSecCSBadObjectFormat, -67049, for 0.9.9 replaced by 0.9.10 on macOS 26; a bundle swapped
+  at the same path can also pass that and fail `SecCodeCheckValidity` with
+  errSecCSStaticCodeChanged, -67034) and the gate refuses, correctly: nothing on disk
+  vouches for the running process any more. So a run upgrades the tankard cask last, after
+  every password step (`AdminPassword.runOrder`); a step known to need the password is held
+  with a relaunch message once the bundle on disk differs from launch
+  (`SelfBundleIdentity`, advisory: it only decides when Tankard does not ask); the refusal
+  line names the replaced bundle (`AskpassGate.refusal`, words only, same decision); and the
+  sheet reports a refusal as a refusal (`SudoOutcome.helperRefused`/`.tankardReplaced`),
+  never as a cancel. Residual risk,
   inherent to Homebrew: brew's prefix is user-writable, so a process that already runs as
   the user can replace `brew` itself, and the real Tankard would then run that brew, which
   could ask through the dialog for a command of its choosing. The same is true of

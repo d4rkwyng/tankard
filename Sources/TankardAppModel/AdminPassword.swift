@@ -95,6 +95,29 @@ public enum AdminPassword {
         return packages.filter { !last.contains($0.id) } + packages.filter { last.contains($0.id) }
     }
 
+    /// 0.9.11: Tankard's own cask (any cask whose token is `tankard`). brew
+    /// replaces /Applications/Tankard.app under the running process when
+    /// it upgrades it, and from then on the password helper refuses every
+    /// sudo of this run: the running Tankard's code no longer matches its
+    /// bundle on disk (AskpassGate.isCodeChanged: -67049 or -67034), so
+    /// its Team ID can't be verified (AskpassGate).
+    public static func isSelfCask(_ p: Package) -> Bool {
+        AutoUpdateSafeMode.isTankard(p)
+    }
+
+    /// 0.9.11: the order a run takes (the plan page lists the same):
+    /// `passwordStepsLast`, then Tankard's own cask after everything else,
+    /// password steps included, so every dialog is asked for while the
+    /// running Tankard is still the one on disk. Nothing depends on the
+    /// tankard cask, so moving it last can't put a step before what it
+    /// needs. Used by Upgrade All, a multi-select upgrade and Retry Failed
+    /// alike (all go through the plan and `startSession`).
+    public static func runOrder(_ packages: [Package]) -> [Package] {
+        let ordered = passwordStepsLast(packages)
+        guard ordered.contains(where: isSelfCask) else { return ordered }
+        return ordered.filter { !isSelfCask($0) } + ordered.filter(isSelfCask)
+    }
+
     /// 0.9.6: N/M for the password dialog when several steps need it. M is
     /// how many packages in `packages` need the password (`required`); N is
     /// each one's 1-based position among those, in list order. Empty when
@@ -118,8 +141,9 @@ public enum AdminPassword {
     /// one dialog, measured in scratch S0-a). Every cask that needs the
     /// password, in run order; empty unless there are at least two (one
     /// alone is a plain step, as before).
+    /// 0.9.11: never Tankard's own cask: it runs on its own, after the group.
     public static func passwordGroup(_ ordered: [Package]) -> [Package] {
-        let members = ordered.filter { $0.kind == .cask && required($0) }
+        let members = ordered.filter { $0.kind == .cask && required($0) && !isSelfCask($0) }
         return members.count >= 2 ? members : []
     }
 
@@ -261,6 +285,14 @@ public enum SudoOutcome: Equatable, Sendable {
     /// 0.8.4: brew.env sets another password helper (its path): Tankard
     /// refused the step, or ran it without sudo and it needed sudo.
     case foreignHelper(String)
+    /// 0.9.11: Tankard's password helper refused the request (its gate,
+    /// AskpassGate): no dialog was shown. Not a cancel; sudo then also
+    /// prints "no password was provided".
+    case helperRefused
+    /// 0.9.11: Tankard was replaced on disk during the run (its own cask
+    /// upgraded), so its password dialog can't be used until it is
+    /// relaunched: the helper refused, or Tankard held the step.
+    case tankardReplaced
 
     /// sudo 1.9's messages (verified on macOS 27 with `sudo -A`: a helper
     /// that exits 1 prints "no password was provided" then "a password is
@@ -270,6 +302,11 @@ public enum SudoOutcome: Equatable, Sendable {
     /// the last thing the user did).
     public static func classify(_ lines: some Sequence<String>) -> SudoOutcome? {
         let lower = lines.map { $0.lowercased() }
+        // 0.9.11: the helper refused (and said why on stderr, which brew
+        // shows): sudo's "no password was provided" follows, but nobody
+        // cancelled anything. Checked first.
+        if lower.contains(where: { $0.contains(AskpassGate.replacedMarker.lowercased()) }) { return .tankardReplaced }
+        if lower.contains(where: { $0.contains("tankard-askpass: refused") }) { return .helperRefused }
         if lower.contains(where: { $0.contains("sudo: no password was provided") }) { return .cancelled }
         if lower.contains(where: { $0.contains("incorrect password attempt") }) { return .wrongPassword }
         if lower.contains(where: { $0.contains("homebrew_no_sudo") }) { return .sudoDisabled }
@@ -301,7 +338,27 @@ public enum SudoOutcome: Equatable, Sendable {
         case .sudoDisabled, .noPrompt: return String(localized: "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:")
         case .foreignHelper(let helper):
             return ForeignAskpass(helper: helper, source: "", unstoppable: false).message
+        case .helperRefused:
+            return String(localized: "Tankard's password dialog refused this request, so no dialog was shown and this step didn't run. To run it yourself, use Terminal:")
+        case .tankardReplaced:
+            return AdminPassword.selfReplacedMessage
         }
+    }
+}
+
+extension AdminPassword {
+    /// 0.9.11: the sheet's sentence (and a held step's reason) when Tankard
+    /// was replaced on disk during the run.
+    public static var selfReplacedMessage: String {
+        String(localized: "Tankard was updated during this run, so it can't ask for your password until it restarts: the new version isn't running until you relaunch Tankard. Relaunch Tankard, then retry, or run this in Terminal:")
+    }
+
+    /// 0.9.11: a step that needs Tankard's password dialog (`holds`), with no
+    /// foreign helper, right before it starts: held (the reason) when this
+    /// Tankard was replaced on disk, else nil (it runs).
+    public static func selfReplacedHold(holds: Bool, foreign: ForeignAskpass?, replaced: (@Sendable () -> Bool)?) -> String? {
+        guard holds, foreign == nil, let replaced, replaced() else { return nil }
+        return selfReplacedMessage
     }
 }
 

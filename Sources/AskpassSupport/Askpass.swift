@@ -372,11 +372,45 @@ public enum AskpassGate {
             return .deny("no \(expected) above sudo within \(maxAncestors) processes")
         }
         if let helperTeam, helperTeam != tankardTeam {
-            return .deny("Tankard process is not signed by team \(helperTeam)")
+            return .deny("\(teamMismatch) \(helperTeam)")
         }
         guard ticketMatched else {
             return .deny("this sudo doesn't come from a Tankard step that may need a password (no matching ticket in \(AskpassTicket.directory(home: "~")))")
         }
         return .allow
+    }
+
+    /// The team check's refusal, before the Team ID.
+    static let teamMismatch = "Tankard process is not signed by team"
+
+    /// 0.9.11: the helper's refusal line names this when the Tankard above
+    /// sudo failed its signature check because its bundle was replaced on
+    /// disk while it ran (brew upgraded the tankard cask). The app looks
+    /// for it in brew's output (SudoOutcome.classify).
+    public static let replacedMarker = "the running Tankard was replaced on disk"
+
+    /// errSecCSStaticCodeChanged (-67034): "the code on disk does not match
+    /// what is running". Measured with SecCodeCheckValidity on a running
+    /// process whose bundle was removed and a new one moved in at the same
+    /// path (brew's cask upgrade); its proc_pidpath is the old path again.
+    public static let staticCodeChanged: Int32 = -67034
+    /// errSecCSBadObjectFormat (-67049): what SecCodeCopyGuestWithAttributes
+    /// itself returned for a running Tankard 0.9.9 once brew had replaced
+    /// /Applications/Tankard.app with 0.9.10 (macOS 26 VM, 2026-12-05); it
+    /// returned success for the same process before the replacement.
+    public static let badObjectFormat: Int32 = -67049
+
+    /// Either failure: the running code no longer matches its bundle on disk.
+    public static func isCodeChanged(_ status: Int32) -> Bool { status == staticCodeChanged || status == badObjectFormat }
+
+    /// 0.9.11: the line after "tankard-askpass: " for a refusal. The decision
+    /// is the same either way (a refusal); only the words differ: when the
+    /// team check refused because the running Tankard's code no longer
+    /// matches its bundle on disk, say that and what to do.
+    public static func refusal(_ why: String, tankardCodeChanged: Bool) -> String {
+        if tankardCodeChanged, why.hasPrefix(teamMismatch) {
+            return "refused: \(replacedMarker) (\(why)); its password dialog works again once Tankard is relaunched."
+        }
+        return "refused: \(why). Only Tankard's own brew commands can use this dialog."
     }
 }

@@ -1192,10 +1192,13 @@
 "Tankard update available" = "Tankardのアップデートがあります";
 "Tankard updates itself through brew" = "Tankardはbrew経由で自己アップデートします";
 "Tankard upgraded %lld packages" = "Tankardが%lld個のパッケージをアップグレードしました";
+"Tankard was updated during this run, so it can't ask for your password until it restarts: the new version isn't running until you relaunch Tankard. Relaunch Tankard, then retry, or run this in Terminal:" = "この実行中にTankardがアップデートされたため、再起動するまでパスワードを求めることができません。新しいバージョンはTankardを再起動するまで動作しません。Tankardを再起動してから再試行するか、ターミナルで次を実行してください:";
 "Tankard was upgraded" = "Tankardがアップグレードされました";
+"Tankard was upgraded during this run. The new version isn't running until you relaunch Tankard." = "この実行中にTankardがアップデートされました。新しいバージョンはTankardを再起動するまで動作しません。";
 "Tankard will ask for it in a dialog when the upgrade gets there. It never stores it." = "アップグレードがその段階に来たら、Tankardがダイアログでパスワードを尋ねます。保存することはありません。";
 "Tankard will ask for it in a dialog while removing it. It never stores it." = "削除中にTankardがダイアログでパスワードを尋ねます。保存することはありません。";
 "Tankard's own downloads (Discover, install counts, update check) use the proxy in System Settings, not these." = "Tankard 自身のダウンロード（見つける、インストール数、アップデート確認）は、これらではなくシステム設定のプロキシを使います。";
+"Tankard's password dialog refused this request, so no dialog was shown and this step didn't run. To run it yourself, use Terminal:" = "Tankardのパスワードダイアログがこの要求を拒否したため、ダイアログは表示されず、このステップは実行されませんでした。自分で実行するには、ターミナルを使用してください:";
 "Tankard: upgrades ready" = "Tankard: アップグレードの準備完了";
 "Tap" = "Tap";
 "Tap has %@" = "tapに%@があります";
