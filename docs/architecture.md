@@ -582,6 +582,21 @@ and Tankard never runs sudo), so it changes what it runs while a session is remo
   CoreGraphics' `kCGSessionOnConsoleKey` (CGSession.h) were checked and not needed. Tools that use
   their own ports (AnyDesk, Parsec) and Tailscale SSH aren't seen; the critical list covers
   them by app.
+  0.9.12 note on netstat's text: it cuts an IPv6 address to 22 characters and keeps the port
+  (`fe80::1c33:a6e6:.22  fe80::d011:e5ff:.55733`, captured in a macOS 15 VM), so `parse` reads
+  the port from the end. An ESTABLISHED row on local port 22 or 5900 whose foreign field can't
+  be read at all is an unknown remote peer, not a dropped row; only a foreign side that is
+  clearly this Mac (127.x, ::1, `*.*`) is ignored.
+  **Limits**, by design or by what netstat shows:
+  (a) sshd on a port other than 22 is unseen by both probes (only local ports 22 and 5900
+  count).
+  (b) A remote-desktop tool tunnelled over SSH to a local port other than 5900 isn't caught
+  by the interactive probe: `hasLoopbackViewer` looks only at 5900, and the console rule
+  assumes whoever clicks is at the screen. On `main` such a session was caught only by
+  accident, through its port-22 SSH peer, which the console rule now drops. The automatic
+  path still sees that port-22 peer and skips.
+  (c) AnyDesk, Parsec and Tailscale SSH use their own ports, which no probe reads; the
+  connection-critical classes (A and B, below) cover the first two and Tailscale by app.
 - **Classes** (`ConnectionCritical`, TankardAppModel): class A (tailscale-app, anydesk,
   parsec): `uninstall` quits the app with no launchctl step, so `--no-quit` moves the
   password dialog ahead of any stop. Class B (the launchctl casks, rustdesk, and every cask

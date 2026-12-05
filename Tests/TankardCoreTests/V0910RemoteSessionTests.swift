@@ -152,4 +152,57 @@ struct V0910RemoteSessionTests {
         #expect(!RemoteSessionProbe.hasLoopbackViewer(netstat: Self.header + "\ntcp4  0  0  127.0.0.1.52311  127.0.0.1.5900  ESTABLISHED"),
                 "only the 5900 side's own row is matched")
     }
+
+    // MARK: 0.9.12: IPv6 rows and unreadable foreign fields
+
+    /// Captured in a macOS 15 tart VM (2026-12-05) with `netstat -an -p tcp`
+    /// while `ssh -6 admin@fe80::1c33:a6e6:ccde:3606%bridge100` was open from
+    /// the host (link-local on both ends: the only IPv6 the host-VM link has;
+    /// the VM's ULA was not reachable from the host). netstat cuts both
+    /// addresses to 22 characters and keeps the port. Kept verbatim.
+    static let vmIPv6 = """
+    Active Internet connections (including servers)
+    Proto Recv-Q Send-Q  Local Address          Foreign Address        (state)
+    tcp4       0      0  192.168.64.2.22        192.168.64.1.55755     ESTABLISHED
+    tcp4       0      0  192.168.64.2.22        192.168.64.1.55754     LAST_ACK
+    tcp6       0      0  fe80::1c33:a6e6:.22    fe80::d011:e5ff:.55733 ESTABLISHED
+    tcp4       0      0  192.168.64.2.22        192.168.64.1.55732     LAST_ACK
+    tcp4       0      0  *.22                   *.*                    LISTEN
+    tcp6       0      0  *.22                   *.*                    LISTEN
+    """
+    static let vmIPv6Line = Self.header + "\ntcp6       0      0  fe80::1c33:a6e6:.22    fe80::d011:e5ff:.55733 ESTABLISHED"
+
+    @Test func aTruncatedIPv6SshRowFromARealVmIsAPeer() {
+        let s = RemoteSessionProbe.parse(netstat: Self.vmIPv6Line)
+        #expect(s.peers == [.init(service: .ssh, address: "fe80::d011:e5ff:", viaTailscale: false)])
+        let all = RemoteSessionProbe.parse(netstat: Self.vmIPv6)
+        #expect(all.peers.map(\.address) == ["192.168.64.1", "fe80::d011:e5ff:"])
+        // The plain-SSH console rule treats the IPv6 peer like any SSH peer.
+        #expect(RemoteSessionProbe.consoleDriven(s, gui: Self.console) == .none)
+    }
+
+    @Test func anUnreadableForeignFieldIsAnUnknownRemotePeer() {
+        func peers(_ local: String, _ foreign: String) -> [RemoteSession.Peer] {
+            RemoteSessionProbe.parse(netstat: Self.header + "\ntcp6  0  0  \(local)  \(foreign)  ESTABLISHED").peers
+        }
+        // The port cut off, no dot at all, or plain garbage.
+        for foreign in ["fe80::d011:e5ff:55733", "fe80::d011:e5ff:", "garbled", "?"] {
+            #expect(peers("fe80::1c33:a6e6:.22", foreign).map(\.service) == [.ssh], "\(foreign) on 22")
+            #expect(peers("fe80::1c33:a6e6:.5900", foreign).map(\.service) == [.screenSharing], "\(foreign) on 5900")
+        }
+        let unknown = RemoteSessionProbe.parse(netstat: Self.header + "\ntcp4  0  0  10.0.0.2.22  garbled  ESTABLISHED")
+        #expect(unknown.isRemote && !unknown.viaTailscale)
+        // Interactive path: an unknown SSH peer is dropped at the console like any SSH peer;
+        // an unknown Screen Sharing peer stays (and anywhere but the console keeps both).
+        let ssh = RemoteSession(peers: peers("fe80::1c33:a6e6:.22", "garbled"))
+        let vnc = RemoteSession(peers: peers("fe80::1c33:a6e6:.5900", "garbled"))
+        #expect(RemoteSessionProbe.consoleDriven(ssh, gui: Self.console) == .none)
+        #expect(RemoteSessionProbe.consoleDriven(vnc, gui: Self.console) == vnc)
+        var notConsole = Self.console; notConsole.hasGraphicAccess = false
+        #expect(RemoteSessionProbe.consoleDriven(ssh, gui: notConsole) == ssh)
+        // Clearly this Mac stays ignored, readable or not.
+        for foreign in ["127.0.0.1.50122", "127.0.0.1", "::1.50122", "::1", "::ffff:127.0.0.1.5"] {
+            #expect(peers("fe80::1c33:a6e6:.22", foreign).isEmpty, "\(foreign) is this Mac")
+        }
+    }
 }

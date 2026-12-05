@@ -50,10 +50,23 @@ public enum RemoteSessionProbe {
             let f = line.split(whereSeparator: { $0 == " " || $0 == "\t" }).map(String.init)
             // tcp4  0  0  local  foreign  ESTABLISHED
             guard f.count >= 6, f[0].hasPrefix("tcp"), f[5] == "ESTABLISHED",
-                  let local = splitPort(f[3]), let foreign = splitPort(f[4]),
-                  let service = ports[local.port], !isThisMac(foreign.address) else { continue }
-            let peer = RemoteSession.Peer(service: service, address: foreign.address,
-                                          viaTailscale: isTailscale(foreign.address))
+                  let local = splitPort(f[3]), let service = ports[local.port] else { continue }
+            // 0.9.12: the row is ESTABLISHED on port 22 or 5900, so it is a
+            // peer unless the foreign side is clearly this Mac. A foreign
+            // field that can't be read (netstat cuts long IPv6 addresses to
+            // 22 characters and keeps the port, as the VM capture in the
+            // tests shows; anything else odd) is an unknown remote peer, never
+            // a reason to drop the row.
+            let address: String
+            if let foreign = splitPort(f[4]) {
+                if isThisMac(foreign.address) { continue }
+                address = foreign.address
+            } else {
+                if looksLikeThisMac(f[4]) { continue }
+                address = f[4]
+            }
+            let peer = RemoteSession.Peer(service: service, address: address,
+                                          viaTailscale: isTailscale(address))
             if !peers.contains(peer) { peers.append(peer) }
         }
         return RemoteSession(peers: peers)
@@ -73,6 +86,13 @@ public enum RemoteSessionProbe {
     /// Loopback and the unspecified address: a connection from this Mac itself.
     static func isThisMac(_ address: String) -> Bool {
         address.hasPrefix("127.") || address == "::1" || address == "*" || address == "::" || address == "0.0.0.0"
+    }
+
+    /// An unreadable foreign field that is still clearly this Mac: 127.x or
+    /// ::1 (with or without a port), or netstat's own "*.*".
+    static func looksLikeThisMac(_ raw: String) -> Bool {
+        let r = raw.lowercased()
+        return r.hasPrefix("127.") || r == "::1" || r.hasPrefix("::1.") || r.hasPrefix("::ffff:127.") || r == "*.*"
     }
 
     /// 100.64.0.0/10 (carrier-grade NAT space, what Tailscale hands out), and

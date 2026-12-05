@@ -31,7 +31,7 @@ struct V0912AutoRemoteTests {
     /// first ordinary outdated cask is class B through the user's list; the
     /// rest are ordinary (tailscale-app, class A, is outdated too).
     func rig(interactive: RemoteSession = .none, auto: @escaping @Sendable () -> RemoteSession?,
-             critical: Bool = true) async throws -> (store: AppStore, envs: EnvLog, critical: String) {
+             critical: Bool = true) async throws -> (store: AppStore, envs: EnvLog, critical: String, others: [String]) {
         var deps = Demo.dependencies(.arm64, pace: 0)
         let envs = EnvLog()
         deps.streamRunner = RecordingRunner(inner: deps.streamRunner, log: envs)
@@ -47,14 +47,19 @@ struct V0912AutoRemoteTests {
         #expect(await waitUntil { store.packages.filter { $0.kind == .cask && $0.isUpgradeTarget }.count >= 2 })
         let casks = store.packages.filter { $0.kind == .cask && $0.isUpgradeTarget }.map(\.name).sorted()
         // The demo's greedy list holds tailscale-app (built-in class A): it is
-        // outdated in every rig, so the "ordinary" casks are the others.
-        let ordinary = casks.filter { $0 != "tailscale-app" }
+        // outdated in every rig. "Ordinary" casks are those no list classifies
+        // (built-in A or B), so an "ordinary cask upgraded" assert can't pass by
+        // a connection-critical one slipping through.
+        let ordinary = casks.filter { name in
+            store.packages.first { $0.kind == .cask && $0.name == name }
+                .map { ConnectionCritical.classify($0, userTokens: []) == nil } ?? false
+        }
         let token = try #require(ordinary.first)
         if critical { store.insights.settings.connectionCriticalCasks = token }
         // No critical cask at all: leave tailscale-app out of scope.
         else { store.autoUpdate.settings.defaults.set(ordinary, forKey: "autoUpdateOnly") }
         store.autoUpdate.settings.enabled = true
-        return (store, envs, token)
+        return (store, envs, token, ordinary.filter { $0 != token })
     }
 
     func caskUpgrades(_ envs: EnvLog) -> [String] {
@@ -72,8 +77,9 @@ struct V0912AutoRemoteTests {
         #expect(run.skipped.contains { $0.name == r.critical && $0.detail == skip })
         #expect(!caskUpgrades(r.envs).contains { $0.hasSuffix(r.critical) })
         #expect(!run.upgraded.contains { $0.name == r.critical } && !run.failed.contains { $0.name == r.critical })
-        // Everything else still runs.
-        #expect(run.upgraded.contains { $0.isCask && $0.name != r.critical })
+        // Everything else still runs: a cask no list classifies, by name.
+        #expect(!r.others.isEmpty)
+        #expect(run.upgraded.contains { r.others.contains($0.name) })
         #expect(run.upgraded.contains { !$0.isCask })
     }
 
@@ -116,7 +122,25 @@ struct V0912AutoRemoteTests {
         #expect(run.skipped.contains { $0.name == r.critical && $0.detail == AutoUpdateSkip.remoteCheckFailed.text })
         #expect(!run.skipped.contains { $0.detail == AutoUpdateSkip.remoteSessionConnected.text })
         #expect(!caskUpgrades(r.envs).contains { $0.hasSuffix(r.critical) })
-        #expect(run.upgraded.contains { $0.isCask && $0.name != r.critical })
+        #expect(!r.others.isEmpty)
+        #expect(run.upgraded.contains { r.others.contains($0.name) })
+    }
+
+    /// The real VM capture: a truncated IPv6 SSH peer is remote on the auto
+    /// path, and the unreadable-foreign-field fallback does the same.
+    @Test func truncatedIPv6AndUnreadablePeersSkipOnTheAutoPath() async throws {
+        // Verbatim from a macOS 15 VM (ssh -6 over link-local); see V0910RemoteSessionTests.vmIPv6.
+        let line = Self.header + "\ntcp6       0      0  fe80::1c33:a6e6:.22    fe80::d011:e5ff:.55733 ESTABLISHED"
+        let garbled = Self.header + "\ntcp6  0  0  fe80::1c33:a6e6:.22  garbled  ESTABLISHED"
+        for text in [line, garbled] {
+            let p = Self.probes(text)
+            #expect(p.auto.isRemote && !p.interactive.isRemote, "console rule drops SSH; the auto probe keeps it")
+            let r = try await rig(interactive: p.interactive, auto: { p.auto })
+            let run = try #require(await r.store.autoUpdate.run(store: r.store, notifier: nil))
+            #expect(run.skipped.contains { $0.name == r.critical && $0.detail == AutoUpdateSkip.remoteSessionConnected.text })
+            #expect(!caskUpgrades(r.envs).contains { $0.hasSuffix(r.critical) })
+            #expect(run.upgraded.contains { r.others.contains($0.name) })
+        }
     }
 
     /// A peer who connects after the plan was made is caught right before the step.
