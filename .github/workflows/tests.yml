@@ -57,8 +57,8 @@ jobs:
       - name: Pre-push hook check
         run: Scripts/prepush-hook-check.sh
 
-      - name: Verify-stamp check
-        run: Scripts/verify-stamp-check.sh
+      - name: Script tests (gate tests, verify stamp)
+        run: Scripts/gate-tests.sh
 
       - name: Release-config build (unsigned, as release.sh)
         run: Scripts/bundle-app.sh --no-sign --universal
