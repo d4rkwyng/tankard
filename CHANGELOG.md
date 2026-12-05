@@ -7,6 +7,7 @@ are its section below (`Scripts/changelog-section.sh`).
 ## [Unreleased]
 
 ### Fixed
+- **Upgrade no longer opens an "Upgrade 0 packages?" sheet when you are connected remotely and every upgrade is a connection app.** When Upgrade All leaves out everything (Tailscale alone, for example), the sheet is now titled "Nothing to upgrade from here", names what was left out, and says how: at this Mac Tankard upgrades them as usual, and from here a single-package upgrade works for the apps that can run with `--no-quit` (it may drop your connection for a moment, so do it when you can reconnect); the others (ZeroTier, NordVPN and the like) wait for this Mac. It has one OK button. The old note's "Upgrade each one on its own" was wrong for those apps. The toolbar count still counts every outdated package.
 - **Tankard no longer swaps pkgconf for a bottle built for another macOS version.** Homebrew rebuilds pkgconf from source after every upgrade when its bottle was built for a different macOS major than the running one, so the swap only started a loop. Homebrew keeps pkgconf built for this macOS; Tankard offers no replacement for it.
 
 ## [0.9.10] - 2026-12-04

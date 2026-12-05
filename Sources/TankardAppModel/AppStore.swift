@@ -1531,6 +1531,8 @@ public final class AppStore {
         fresh.remoteSafe = plan.remoteSafe.filter { keptIDs.contains($0.id) }
         fresh.remoteDeferred = plan.remoteDeferred.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget)
         fresh.remoteLeftOut = plan.remoteLeftOut.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget)
+        let leftIDs = Set(fresh.remoteLeftOut.map(\.id))
+        fresh.remoteLeftOutRunnable = plan.remoteLeftOutRunnable.filter { leftIDs.contains($0.id) }
         fresh.remoteExplicit = plan.remoteExplicit
         fresh.skipCompiling = plan.skipCompiling
         fresh.hiddenIDs = plan.hiddenIDs

@@ -258,6 +258,9 @@
 "Asking brew info…" = "brew info wird abgefragt…";
 "Asks first, then turns apps on" = "Fragt zuerst, dann werden Apps eingeschaltet";
 "Asks for your password first, while you're still connected. The app restarts briefly afterward; your remote session may drop for a moment and reconnect." = "Fragt zuerst nach dem Passwort, solange die Verbindung noch besteht. Die App startet danach kurz neu; die Remote-Sitzung kann für einen Moment abbrechen und sich wieder verbinden.";
+"At this Mac, Tankard upgrades these as usual. From here, upgrade %@ each on its own; it may drop your connection for a moment, so do it when you can reconnect." = "An diesem Mac aktualisiert Tankard diese wie gewohnt. Von hier kannst du %@ jeweils einzeln aktualisieren; die Verbindung kann kurz abbrechen, also tu es, wenn du dich wieder verbinden kannst.";
+"At this Mac, Tankard upgrades these as usual. From here, upgrade %@ on its own; it may drop your connection for a moment, so do it when you can reconnect." = "An diesem Mac aktualisiert Tankard diese wie gewohnt. Von hier kannst du %@ einzeln aktualisieren; die Verbindung kann kurz abbrechen, also tu es, wenn du dich wieder verbinden kannst.";
+"At this Mac, Tankard upgrades these as usual. Upgrading them from here would drop your connection." = "An diesem Mac aktualisiert Tankard diese wie gewohnt. Von hier würde ein Update die Verbindung trennen.";
 "Auto-update" = "Auto-Update";
 "Auto-update didn't run" = "Auto-Update wurde nicht ausgeführt";
 "Auto-update failed" = "Auto-Update fehlgeschlagen";
@@ -671,7 +674,7 @@
 "Last refresh failed" = "Letzte Aktualisierung fehlgeschlagen";
 "Later" = "Später";
 "Leave %@ out of Upgrade All, the counts and auto-update. Upgrade still works by hand; a newer version clears this." = "%@ bei „Alle upgraden“, den Zählern und Auto-Update auslassen. Upgrade funktioniert weiterhin manuell; eine neuere Version hebt das auf.";
-"Left out because you're connected remotely: %@. Upgrade each one on its own, or at this Mac." = "Ausgelassen, weil du remote verbunden bist: %@. Aktualisiere jedes einzeln oder an diesem Mac.";
+"Left out because you're connected remotely: %@." = "Ausgelassen, weil du remote verbunden bist: %@.";
 "Left out, changed or done since: %@" = "Ausgelassen, seitdem geändert oder erledigt: %@";
 "Left to the app: %@ isn't in Upgrade All or auto-update." = "Der App überlassen: %@ ist nicht in „Alle upgraden“ oder Auto-Update.";
 "Leftover links point at files that are gone. Usually harmless; brew cleanup removes most of them." = "Übrig gebliebene Links zeigen auf nicht mehr vorhandene Dateien. Meist harmlos; brew cleanup entfernt die meisten.";
@@ -808,6 +811,7 @@
 "Nothing to restore" = "Nichts wiederherzustellen";
 "Nothing to retry" = "Nichts zu wiederholen";
 "Nothing to upgrade" = "Nichts zu aktualisieren";
+"Nothing to upgrade from here" = "Von hier gibt es nichts zu aktualisieren";
 "Nothing upgraded" = "Nichts aktualisiert";
 "Nothing was removed because keeping %@ failed." = "Es wurde nichts entfernt, weil das Behalten von %@ fehlgeschlagen ist.";
 "Nothing will compile from source." = "Nichts wird aus dem Quellcode kompiliert.";
@@ -872,7 +876,6 @@
 "Pinned at %@" = "Fixiert bei %@";
 "Pinned packages are skipped, and so are packages whose dependencies are pinned." = "Fixierte Pakete werden übersprungen, ebenso Pakete, deren Abhängigkeiten fixiert sind.";
 "Pinned packages stay at their version. Unpin one to include it." = "Fixierte Pakete bleiben auf ihrer Version. Löse bei einem die Fixierung, um es einzubeziehen.";
-"Pinned: unpin it first" = "Fixiert: zuerst die Fixierung lösen";
 "Pinned: upgrades leave it at this version" = "Fixiert: Upgrades lassen es auf dieser Version";
 "Plist" = "Plist";
 "Post-install notes" = "Hinweise nach der Installation";

@@ -258,6 +258,9 @@
 "Asking brew info…" = "正在询问 brew info…";
 "Asks first, then turns apps on" = "先询问，然后开启应用";
 "Asks for your password first, while you're still connected. The app restarts briefly afterward; your remote session may drop for a moment and reconnect." = "先在连接仍然有效时询问密码。之后应用会短暂重启；远程会话可能会中断片刻，然后重新连接。";
+"At this Mac, Tankard upgrades these as usual. From here, upgrade %@ each on its own; it may drop your connection for a moment, so do it when you can reconnect." = "在这台 Mac 上，Tankard 会照常升级它们。在这里可以分别单独升级 %@；连接可能会短暂中断，请在能够重新连接时再进行。";
+"At this Mac, Tankard upgrades these as usual. From here, upgrade %@ on its own; it may drop your connection for a moment, so do it when you can reconnect." = "在这台 Mac 上，Tankard 会照常升级它们。在这里可以单独升级 %@；连接可能会短暂中断，请在能够重新连接时再进行。";
+"At this Mac, Tankard upgrades these as usual. Upgrading them from here would drop your connection." = "在这台 Mac 上，Tankard 会照常升级它们。从这里升级会断开你的连接。";
 "Auto-update" = "自动更新";
 "Auto-update didn't run" = "自动更新未运行";
 "Auto-update failed" = "自动更新失败";
@@ -671,7 +674,7 @@
 "Last refresh failed" = "上次刷新失败";
 "Later" = "稍后";
 "Leave %@ out of Upgrade All, the counts and auto-update. Upgrade still works by hand; a newer version clears this." = "将 %@ 排除在“全部升级”、计数和自动更新之外。仍可手动升级；出现更新的版本后会自动解除。";
-"Left out because you're connected remotely: %@. Upgrade each one on its own, or at this Mac." = "因为你正在远程连接，已排除：%@。可逐个单独升级，或在这台 Mac 上升级。";
+"Left out because you're connected remotely: %@." = "因为你正在远程连接，已排除：%@。";
 "Left out, changed or done since: %@" = "已略过（之后有变化或已完成）：%@";
 "Left to the app: %@ isn't in Upgrade All or auto-update." = "交由 App：%@ 不在“全部升级”或自动更新中。";
 "Leftover links point at files that are gone. Usually harmless; brew cleanup removes most of them." = "残留的链接指向已不存在的文件。通常无害；brew cleanup 会移除其中大部分。";
@@ -808,6 +811,7 @@
 "Nothing to restore" = "没有可恢复的内容";
 "Nothing to retry" = "没有可重试的项目";
 "Nothing to upgrade" = "没有可升级的项目";
+"Nothing to upgrade from here" = "无法从这里升级任何内容";
 "Nothing upgraded" = "没有已升级的项目";
 "Nothing was removed because keeping %@ failed." = "保留 %@ 失败，因此没有移除任何内容。";
 "Nothing will compile from source." = "没有需要从源代码编译的软件包。";
@@ -872,7 +876,6 @@
 "Pinned at %@" = "固定于 %@";
 "Pinned packages are skipped, and so are packages whose dependencies are pinned." = "已固定的软件包会被跳过，依赖项已固定的软件包也会被跳过。";
 "Pinned packages stay at their version. Unpin one to include it." = "已固定的软件包会保持当前版本。取消固定后才会包含。";
-"Pinned: unpin it first" = "已固定：请先取消固定";
 "Pinned: upgrades leave it at this version" = "已固定：升级时保持此版本";
 "Plist" = "Plist";
 "Post-install notes" = "安装后说明";
