@@ -115,6 +115,10 @@ struct V097AskpassLockCancelTests {
             T.writeReason(.screenLocked, for: ticket, in: dir)
             #expect(T.cancelReason(ticket, in: dir) == nil)
             #expect(T.markCancelled(ticket, in: dir))
+            // 0.9.11 (hardening): a plain Cancel's new mark removes a sidecar
+            // that was there before it: the cancel reads as plain.
+            #expect(T.cancelReason(ticket, in: dir) == nil)
+            T.writeReason(.screenLocked, for: ticket, in: dir)
             #expect(T.cancelReason(ticket, in: dir) == .screenLocked) // mark + matching reason
             // Another process's ticket doesn't pick it up.
             #expect(T.cancelReason(T.Ticket(pid: ticket.pid, start: T.ProcessStart(sec: 1, usec: 2)), in: dir) == nil)

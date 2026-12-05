@@ -365,8 +365,13 @@ extension AdminPassword {
     /// 0.9.11: a step that needs Tankard's password dialog (`holds`), with no
     /// foreign helper, right before it starts: held (the reason) when this
     /// Tankard was replaced on disk, else nil (it runs).
-    public static func selfReplacedHold(holds: Bool, foreign: ForeignAskpass?, replaced: (@Sendable () -> Bool)?) -> String? {
-        guard holds, foreign == nil, let replaced, replaced() else { return nil }
+    /// 0.9.11 (hardening): also held, with the same words, when the bundle
+    /// couldn't be read this once (`.unreadable`): conservative for this one
+    /// step only. Whether Tankard counts as replaced (the latch) is decided
+    /// from `.replaced` alone (UpgradeSession.bundleReplacedOnDisk).
+    public static func selfReplacedHold(holds: Bool, foreign: ForeignAskpass?,
+                                        replaced: (@Sendable () -> SelfBundleIdentity.State)?) -> String? {
+        guard holds, foreign == nil, let replaced, replaced() != .same else { return nil }
         return selfReplacedMessage
     }
 }

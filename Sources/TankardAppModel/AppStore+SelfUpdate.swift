@@ -74,7 +74,7 @@ extension AppStore {
         guard session.action == .upgrade else { return }
         let replaced = session.selfReplacedCheck != nil
             ? session.bundleReplacedOnDisk
-            : session.items.contains(where: { $0.state == .done && SelfInstall.isTankardCask($0.package) }) || session.heldForRelaunch
+            : session.items.contains(where: { $0.state == .done && SelfInstall.isTankardCask($0.package) })
         if replaced {
             selfReplaced = true
             offerRelaunch = true

@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import os
 
 /// 0.9.11: has the running Tankard been replaced on disk since it started?
 ///
@@ -49,21 +50,46 @@ public struct SelfBundleIdentity: Equatable, Sendable {
                                   shortVersion: plist["CFBundleShortVersionString"] as? String)
     }
 
-    /// Replaced: the bundle is unreadable now, its executable is another
-    /// file, or its versions differ from launch.
-    public static func replaced(launch: SelfBundleIdentity, now: SelfBundleIdentity?) -> Bool {
-        guard let now else { return true }
-        return now != launch
+    /// 0.9.11 (hardening): what one read of the disk says.
+    public enum State: Equatable, Sendable {
+        /// The same executable file (device and inode) and versions as at launch.
+        case same
+        /// Positive evidence: the executable is another file, or a version
+        /// string differs. The only state that latches "replaced".
+        case replaced
+        /// The executable or Info.plist couldn't be read (the bundle is gone,
+        /// half moved, or one read failed). No evidence either way: the step
+        /// that asked is held, and the next step reads again. Never latches.
+        case unreadable
+    }
+
+    public static func state(launch: SelfBundleIdentity, now: SelfBundleIdentity?) -> State {
+        guard let now else { return .unreadable }
+        return now == launch ? .same : .replaced
     }
 
     /// The live check for the running app: the identity read now (at
     /// launch), compared on each call with the disk. nil outside an .app
     /// bundle (`swift run`, tests) or when the bundle can't be read.
-    public static func liveCheck(bundle: Bundle = .main) -> (@Sendable () -> Bool)? {
+    /// Once a read has shown `.replaced`, every later call says so too
+    /// (a moved-in bundle doesn't become the running one again; a later
+    /// unreadable read mid-swap mustn't hide it).
+    public static func liveCheck(bundle: Bundle = .main) -> (@Sendable () -> State)? {
         let url = bundle.bundleURL
         guard url.pathExtension == "app",
               let name = bundle.object(forInfoDictionaryKey: "CFBundleExecutable") as? String,
               let launch = read(bundleURL: url, executableName: name) else { return nil }
-        return { replaced(launch: launch, now: read(bundleURL: url, executableName: name)) }
+        return check(launch: launch, read: { read(bundleURL: url, executableName: name) })
+    }
+
+    /// `liveCheck`'s comparison with its read injected (tests).
+    public static func check(launch: SelfBundleIdentity, read: @escaping @Sendable () -> SelfBundleIdentity?) -> @Sendable () -> State {
+        let seen = OSAllocatedUnfairLock(initialState: false)
+        return {
+            if seen.withLock({ $0 }) { return .replaced }
+            let s = state(launch: launch, now: read())
+            if s == .replaced { seen.withLock { $0 = true } }
+            return s
+        }
     }
 }

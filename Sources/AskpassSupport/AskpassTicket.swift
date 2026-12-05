@@ -180,6 +180,11 @@ public enum AskpassTicket {
         var st = stat()
         guard lstat(dir, &st) == 0, st.st_mode & S_IFMT == S_IFDIR, st.st_uid == getuid(), st.st_mode & 0o077 == 0 else { return false }
         if lstat(cancelPath(t, in: dir), &st) == 0 { return true }
+        // 0.9.11 (hardening): a new mark carries exactly its own reason. A
+        // sidecar already there (planted, or stale) goes first: a plain
+        // Cancel must not read back as a refusal or a lock, and writeReason
+        // (O_EXCL) wouldn't replace it.
+        unlink(reasonPath(t, in: dir))
         if let reason { writeReason(reason, for: t, in: dir) }
         let fd = open(cancelPath(t, in: dir), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o600)
         guard fd >= 0 else { return errno == EEXIST }

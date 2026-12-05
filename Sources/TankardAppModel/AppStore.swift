@@ -157,11 +157,12 @@ public final class AppStore {
         public var askpassFocus: AskpassFocus?
         /// 0.9.11: whether the running Tankard's bundle has been replaced on
         /// disk since launch (SelfBundleIdentity). Asked right before each
-        /// step that needs the password: once true, the password helper
+        /// step that needs the password: once `.replaced`, the password helper
         /// would refuse (the running code no longer matches the disk), so
-        /// the step is held with "relaunch Tankard". nil (tests, demo,
-        /// `swift run`): never replaced.
-        public var selfBundleReplaced: (@Sendable () -> Bool)?
+        /// the step is held with "relaunch Tankard". 0.9.11 (hardening):
+        /// `.unreadable` holds that one step too but latches nothing. nil
+        /// (tests, demo, `swift run`): never replaced.
+        public var selfBundleReplaced: (@Sendable () -> SelfBundleIdentity.State)?
         /// Screenshots only: act as if this cask installed the running app.
         public var selfCaskOverride: Package?
         /// 0.8.4: the brew.env files as brew reads them now (the live app

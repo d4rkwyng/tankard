@@ -208,7 +208,7 @@ public final class UpgradeSession: Identifiable {
     public private(set) var heldForRelaunch = false
     /// 0.9.11: whether the running Tankard has been replaced on disk (the
     /// store's `selfBundleReplaced`); nil: unknown (tests, demo).
-    public var selfReplacedCheck: (@Sendable () -> Bool)?
+    public var selfReplacedCheck: (@Sendable () -> SelfBundleIdentity.State)?
     /// 0.9.11 (hardening): the steps that didn't run because Tankard had been
     /// replaced on disk (held before they started, or refused by the
     /// helper), in run order. They need the password, so they need a
@@ -227,16 +227,17 @@ public final class UpgradeSession: Identifiable {
     }
 
     /// 0.9.11 (hardening): the disk says this Tankard's bundle was replaced
-    /// (SelfBundleIdentity), and nothing else: a held step was decided by
-    /// it too. Never brew's output.
+    /// (SelfBundleIdentity), and nothing else: never brew's output, and
+    /// never a held step (a hold can come from one unreadable read). Only
+    /// positive evidence: the executable's device/inode or a version differs.
     public var bundleReplacedOnDisk: Bool {
-        heldForRelaunch || selfReplacedCheck?() == true
+        selfReplacedCheck?() == .replaced
     }
 
     /// 0.9.11: Tankard replaced itself during this run: its own cask's step
     /// finished, or the disk says so.
     public var tankardReplacedDuringRun: Bool {
-        items.contains { $0.state == .done && AdminPassword.isSelfCask($0.package) } || selfReplacedCheck?() == true
+        items.contains { $0.state == .done && AdminPassword.isSelfCask($0.package) } || selfReplacedCheck?() == .replaced
     }
 
     /// 0.9.11: a refusal by the password helper after Tankard replaced
@@ -998,6 +999,9 @@ public final class UpgradeSession: Identifiable {
                 sudoSkipped[items[i].id] = services
                 if cancelReason(since: before) == .helperRefused {
                     // 0.9.11 (hardening): the helper refused; nobody cancelled.
+                    // Refused because Tankard was replaced: named with the held
+                    // steps (the same rule as a non-zero exit).
+                    if refinedRefusal(.helperRefused) == .tankardReplaced { needsRelaunch(i) }
                     note("Tankard's password dialog refused the request (no dialog was shown), so brew skipped the part of this step that needed sudo.")
                 } else {
                     note(services.isEmpty

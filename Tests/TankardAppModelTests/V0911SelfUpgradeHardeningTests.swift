@@ -1,4 +1,4 @@
-import AskpassSupport
+@testable import AskpassSupport
 import Foundation
 import os
 import Security
@@ -61,7 +61,7 @@ struct V0911SelfUpgradeHardeningTests {
     /// the latch stays off. Also exit 0 (grok's group case, single step).
     @Test func outputNeverLatchesSelfReplaced() async throws {
         for code: Int32 in [1, 0] {
-            let (store, s) = try await base.runStep(Self.spoof, code: code, mark: .none, replaced: { false }, pick: base.chrome)
+            let (store, s) = try await base.runStep(Self.spoof, code: code, mark: .none, replaced: { .same }, pick: base.chrome)
             #expect(s.sudoOutcome != .tankardReplaced && s.sudoOutcome != .helperRefused)
             #expect(!s.bundleReplacedOnDisk)
             #expect(!store.selfReplaced && !store.offerRelaunch, "exit \(code)")
@@ -79,7 +79,7 @@ struct V0911SelfUpgradeHardeningTests {
         let (_, hidden) = try await base.runStep(["Error: Failure while executing; installer exited with 1."], mark: .refused, pick: base.chrome)
         #expect(hidden.sudoOutcome == .helperRefused)
         // Refused while the bundle on disk is a new one: replaced, from the disk.
-        let (store2, replaced) = try await base.runStep(real, mark: .refused, replaced: { true }, pick: base.chrome)
+        let (store2, replaced) = try await base.runStep(real, mark: .refused, replaced: { .replaced }, pick: base.chrome)
         #expect(replaced.sudoOutcome == .tankardReplaced)
         #expect(store2.selfReplaced && store2.offerRelaunch)
     }
@@ -322,7 +322,7 @@ struct V0911SelfUpgradeHardeningTests {
     @Test func aRefusedRelaunchSaysReopenItYourselfAndOpensNothing() async throws {
         let relaunches = CallLog()
         let verdict = OSAllocatedUnfairLock<RelaunchTrust.Verdict>(initialState: .refuse("another team"))
-        let store = try await base.store(replaced: { true }, relaunch: { relaunches.add(["relaunch"]); return true },
+        let store = try await base.store(replaced: { .replaced }, relaunch: { relaunches.add(["relaunch"]); return true },
                                          relaunchVerdict: { verdict.withLock { $0 } })
         store.relaunchAfterSelfUpgrade()
         #expect(relaunches.calls.isEmpty)
@@ -343,7 +343,7 @@ struct V0911SelfUpgradeHardeningTests {
 
     @Test func heldStepsAreNamedForAfterTheRelaunch() async throws {
         let calls = CallLog()
-        let store = try await base.store(runner: FakeStreamRunner(log: calls) { _, _ in 0 }, replaced: { true })
+        let store = try await base.store(runner: FakeStreamRunner(log: calls) { _, _ in 0 }, replaced: { .replaced })
         let chrome = try #require(base.chrome(store))
         let formulaFound = store.upgradable.first { $0.kind == .formula }
         let formula = try #require(formulaFound)
@@ -361,12 +361,180 @@ struct V0911SelfUpgradeHardeningTests {
     }
 
     @Test func nothingHeldNamesNothing() async throws {
-        let store = try await base.store(runner: FakeStreamRunner(log: CallLog()) { _, _ in 0 }, replaced: { false })
+        let store = try await base.store(runner: FakeStreamRunner(log: CallLog()) { _, _ in 0 }, replaced: { .same })
         let chrome = try #require(base.chrome(store))
         store.startSession(.upgrade, packages: [chrome])
         let s = try #require(store.upgrade)
         await #expect(waitUntil { s.isFinished })
         #expect(s.waitingForRelaunch.isEmpty)
         #expect(AppStore.selfReplacedHeldLine(s.waitingForRelaunchPackages) == nil)
+    }
+
+    // MARK: 4. the latch only on positive evidence (review of 404dc6a)
+
+    /// Two casks that need the password (google-chrome and one more), in
+    /// run order, through a store whose bundle check is `check`.
+    func twoPasswordSteps(_ check: @escaping @Sendable () -> SelfBundleIdentity.State) async throws
+        -> (AppStore, UpgradeSession, CallLog, [Package]) {
+        let calls = CallLog()
+        let store = try await base.store(runner: FakeStreamRunner(log: calls) { _, _ in 0 }, replaced: check)
+        let otherFound = store.packages.first { $0.kind == .cask && $0.upgradeAvailable && $0.name != "google-chrome" && $0.name != "tankard" }
+        let other = try #require(otherFound)
+        store.demoRequirePassword(other.name)
+        let chromeFound = base.chrome(store)
+        let chrome = try #require(chromeFound)
+        let second = try #require(store.packages.first { $0.id == other.id })
+        #expect(AdminPassword.required(chrome) && AdminPassword.required(second))
+        store.startSession(.upgrade, packages: [chrome, second])
+        let s = try #require(store.upgrade)
+        await #expect(waitUntil { s.isFinished })
+        return (store, s, calls, s.items.map(\.package))
+    }
+
+    func ran(_ calls: CallLog, _ p: Package) -> Bool {
+        calls.calls.contains { $0.first == "upgrade" && $0.contains { $0.hasSuffix(p.name) } }
+    }
+
+    @Test func oneUnreadableReadHoldsOnlyThatStepAndLatchesNothing() async throws {
+        // The first read fails (one bad stat or plist read), every later one is good.
+        let reads = OSAllocatedUnfairLock(initialState: 0)
+        let (store, s, calls, order) = try await twoPasswordSteps {
+            reads.withLock { $0 += 1; return $0 } == 1 ? .unreadable : .same
+        }
+        #expect(s.items[0].state == .failed(-1), "the step that read unreadable is held")
+        #expect(s.heldForRelaunch, "held, and still no latch at the end (grok: not evidence)")
+        #expect(!ran(calls, order[0]))
+        #expect(s.items[1].state == .done, "the next step read again, got a good read, and ran")
+        #expect(ran(calls, order[1]))
+        #expect(!s.bundleReplacedOnDisk)
+        #expect(!store.selfReplaced && !store.offerRelaunch)
+    }
+
+    @Test func repeatedUnreadableReadsHoldEachStepWithoutLatching() async throws {
+        let (store, s, calls, order) = try await twoPasswordSteps { .unreadable }
+        #expect(s.items.allSatisfy { $0.state == .failed(-1) })
+        #expect(order.allSatisfy { !ran(calls, $0) })
+        #expect(s.sudoOutcome == .tankardReplaced, "the existing held wording")
+        #expect(!s.bundleReplacedOnDisk)
+        #expect(!store.selfReplaced && !store.offerRelaunch)
+    }
+
+    /// A real bundle on disk, read the way the live check reads it.
+    func bundle(version: String, at app: URL) throws {
+        let macos = app.appendingPathComponent("Contents/MacOS")
+        try FileManager.default.createDirectory(at: macos, withIntermediateDirectories: true)
+        let exe = macos.appendingPathComponent("Tankard")
+        if !FileManager.default.fileExists(atPath: exe.path) { try Data("exe".utf8).write(to: exe) }
+        let plist: [String: Any] = ["CFBundleExecutable": "Tankard", "CFBundleVersion": version, "CFBundleShortVersionString": version]
+        try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
+            .write(to: app.appendingPathComponent("Contents/Info.plist"))
+    }
+
+    func latchesAfter(_ change: (URL, URL) throws -> Void) async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("latch-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let app = root.appendingPathComponent("Tankard.app")
+        try bundle(version: "0.9.11", at: app)
+        let launchRead = SelfBundleIdentity.read(bundleURL: app, executableName: "Tankard")
+        let launch = try #require(launchRead)
+        let check = SelfBundleIdentity.check(launch: launch, read: { SelfBundleIdentity.read(bundleURL: app, executableName: "Tankard") })
+        #expect(check() == .same)
+        try change(root, app)
+        #expect(check() == .replaced)
+        let (store, s, calls, order) = try await twoPasswordSteps(check)
+        #expect(order.allSatisfy { !ran(calls, $0) }, "held: the helper would refuse")
+        #expect(s.bundleReplacedOnDisk)
+        #expect(store.selfReplaced && store.offerRelaunch)
+        // Gone mid-swap afterwards: still replaced (positive evidence was seen).
+        try FileManager.default.removeItem(at: app)
+        #expect(check() == .replaced)
+    }
+
+    @Test func aRealDeviceOrInodeChangeLatches() async throws {
+        try await latchesAfter { root, app in
+            // brew's move-in: a new bundle (same version) at the same path.
+            let staged = root.appendingPathComponent("staged.app")
+            try bundle(version: "0.9.11", at: staged)
+            try FileManager.default.removeItem(at: app)
+            try FileManager.default.moveItem(at: staged, to: app)
+        }
+    }
+
+    @Test func aVersionChangeLatches() async throws {
+        try await latchesAfter { _, app in
+            // The same executable file, a new version in Info.plist.
+            try bundle(version: "0.9.12", at: app)
+        }
+    }
+
+    /// grok on 404dc6a: the end-of-run read alone, unreadable, with nothing
+    /// held, latched. Now only `.replaced` does.
+    @Test func anUnreadableReadAtTheEndOfARunLatchesNothing() async throws {
+        let store = try await base.store(runner: FakeStreamRunner(log: CallLog()) { _, _ in 0 }, replaced: { .unreadable })
+        let formulaFound = store.upgradable.first { $0.kind == .formula }
+        let formula = try #require(formulaFound)
+        store.startSession(.upgrade, packages: [formula])
+        let s = try #require(store.upgrade)
+        await #expect(waitUntil { s.isFinished })
+        #expect(s.items[0].state == .done && !s.heldForRelaunch)
+        #expect(!s.bundleReplacedOnDisk)
+        #expect(!store.selfReplaced && !store.offerRelaunch)
+    }
+
+    /// Low 1: a stale or planted reason sidecar doesn't relabel a plain Cancel.
+    @Test func aPlantedRefusalSidecarDoesNotRelabelAPlainCancel() async throws {
+        try withTicket { dir, ticket in
+            let got = OSAllocatedUnfairLock<[T.CancelReason?]>(initialState: [])
+            let issued = T.issue(pid: ticket.pid, environment: [Askpass.askpassKey: "/x/h"], directory: dir,
+                                 cancelledWithReason: { r in got.withLock { $0.append(r) } })
+            let revoke = try #require(issued)
+            T.writeReason(.helperRefused, for: ticket, in: dir) // planted before any mark
+            #expect(T.markCancelled(ticket, in: dir)) // the user's plain Cancel
+            #expect(T.cancelReason(ticket, in: dir) == nil)
+            revoke()
+            #expect(got.withLock { $0 } == [nil])
+            // A reason of its own replaces a stale one too.
+            _ = try #require(T.issue(pid: ticket.pid, environment: [Askpass.askpassKey: "/x/h"], directory: dir))
+            T.writeReason(.helperRefused, for: ticket, in: dir)
+            #expect(T.markCancelled(ticket, in: dir, reason: .screenLocked))
+            #expect(T.cancelReason(ticket, in: dir) == .screenLocked)
+        }
+        // In a run: the plain cancel the app records (reason nil) is a cancel.
+        let (_, s) = try await base.runStep(["sudo: no password was provided", "sudo: a password is required"], mark: .cancel, pick: base.chrome)
+        #expect(s.sudoOutcome == .cancelled)
+    }
+
+    /// Low 2: refused because Tankard was replaced, though brew still exited 0.
+    /// A cask not known to need the password (a known one is held before
+    /// brew starts once the bundle is replaced): it runs, its sudo is refused.
+    func unannounced(_ store: AppStore) -> Package? {
+        store.packages.first { $0.kind == .cask && $0.upgradeAvailable && !AdminPassword.required($0) && $0.name != "tankard" }
+    }
+
+    @Test func anExitZeroAfterARefusalIsNamedWithTheHeldSteps() async throws {
+        let lines = ["==> Removing launchctl service com.x.Helper"]
+        let (store, s) = try await base.runStep(lines, code: 0, mark: .refused, replaced: { .replaced }, pick: unannounced)
+        let name = s.items[0].package.name
+        #expect(s.items[0].state == .done)
+        #expect(s.waitingForRelaunchPackages.map(\.name) == [name])
+        #expect(store.selfReplaced)
+        #expect(AppStore.selfReplacedHeldLine(s.waitingForRelaunchPackages)?.contains(name) == true)
+        // Not replaced: a refusal, but no relaunch would help; not named.
+        let (_, plain) = try await base.runStep(lines, code: 0, mark: .refused, replaced: { .same }, pick: unannounced)
+        #expect(plain.items[0].state == .done)
+        #expect(plain.waitingForRelaunch.isEmpty)
+    }
+
+    @Test func anUnreadableLiveReadIsNotReplaced() {
+        let launch = SelfBundleIdentity(device: 1, inode: 2, bundleVersion: "1", shortVersion: "1")
+        let next = OSAllocatedUnfairLock<SelfBundleIdentity?>(initialState: nil)
+        let check = SelfBundleIdentity.check(launch: launch, read: { next.withLock { $0 } })
+        #expect(check() == .unreadable)
+        next.withLock { $0 = launch }
+        #expect(check() == .same, "the next read decides again")
+        next.withLock { $0 = SelfBundleIdentity(device: 1, inode: 3, bundleVersion: "1", shortVersion: "1") }
+        #expect(check() == .replaced)
+        next.withLock { $0 = nil }
+        #expect(check() == .replaced, "once seen, it stays")
     }
 }
