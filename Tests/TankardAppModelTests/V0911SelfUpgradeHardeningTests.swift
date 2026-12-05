@@ -402,7 +402,8 @@ struct V0911SelfUpgradeHardeningTests {
             reads.withLock { $0 += 1; return $0 } == 1 ? .unreadable : .same
         }
         #expect(s.items[0].state == .failed(-1), "the step that read unreadable is held")
-        #expect(s.heldForRelaunch, "held, and still no latch at the end (grok: not evidence)")
+        #expect(s.sudoOutcome == .selfCheckUnreadable && !s.heldForRelaunch, "its own outcome, not replaced")
+        #expect(s.waitingForRelaunch.isEmpty, "a relaunch isn't the fix: not in that list")
         #expect(!ran(calls, order[0]))
         #expect(s.items[1].state == .done, "the next step read again, got a good read, and ran")
         #expect(ran(calls, order[1]))
@@ -414,9 +415,40 @@ struct V0911SelfUpgradeHardeningTests {
         let (store, s, calls, order) = try await twoPasswordSteps { .unreadable }
         #expect(s.items.allSatisfy { $0.state == .failed(-1) })
         #expect(order.allSatisfy { !ran(calls, $0) })
-        #expect(s.sudoOutcome == .tankardReplaced, "the existing held wording")
+        #expect(s.sudoOutcome == .selfCheckUnreadable)
+        #expect(s.waitingForRelaunch.isEmpty && !s.heldForRelaunch)
         #expect(!s.bundleReplacedOnDisk)
         #expect(!store.selfReplaced && !store.offerRelaunch)
+    }
+
+    /// An unreadable hold says so, in its own words; the replaced hold is unchanged.
+    @Test func anUnreadableHoldHasItsOwnOutcomeAndWords() async throws {
+        let (store, s, _, _) = try await twoPasswordSteps { .unreadable }
+        #expect(s.sudoOutcome == .selfCheckUnreadable && s.sudoOutcome != .tankardReplaced)
+        let shown = try #require(s.sudoOutcome).message
+        #expect(shown == AdminPassword.selfCheckUnreadableMessage)
+        #expect(shown == "Tankard couldn't check its own app on disk, so this step waited. Try the upgrade again, or run this in Terminal:")
+        #expect(!shown.lowercased().contains("relaunch"))
+        #expect(s.sudoCommand == s.items.last?.command.display)
+        #expect(AppStore.selfReplacedHeldLine(s.waitingForRelaunchPackages) == nil, "no relaunch line")
+        #expect(s.log.lines.contains { $0.contains("couldn't read its own app on disk") })
+        #expect(!s.log.lines.contains { $0.contains("replaced on disk") })
+        #expect(!store.selfReplaced && !store.offerRelaunch)
+        // The pure hold: one read each.
+        #expect(AdminPassword.selfReplacedHold(holds: true, foreign: nil, replaced: { .unreadable }) == AdminPassword.selfCheckUnreadableMessage)
+        #expect(AdminPassword.selfReplacedHold(holds: true, foreign: nil, replaced: { .replaced }) == AdminPassword.selfReplacedMessage)
+        #expect(AdminPassword.selfReplacedHold(holds: true, foreign: nil, replaced: { .same }) == nil)
+        #expect(AdminPassword.selfReplacedHold(holds: false, foreign: nil, replaced: { .unreadable }) == nil)
+    }
+
+    @Test func theReplacedHoldIsStillReplacedWithTheRelaunchLine() async throws {
+        let (store, s, _, order) = try await twoPasswordSteps { .replaced }
+        #expect(s.sudoOutcome == .tankardReplaced && s.heldForRelaunch)
+        #expect(s.sudoOutcome?.message == AdminPassword.selfReplacedMessage)
+        #expect(s.waitingForRelaunchPackages.map(\.id) == order.map(\.id))
+        let line = try #require(AppStore.selfReplacedHeldLine(s.waitingForRelaunchPackages))
+        #expect(line.contains("Relaunch Tankard"))
+        #expect(store.selfReplaced && store.offerRelaunch)
     }
 
     /// A real bundle on disk, read the way the live check reads it.

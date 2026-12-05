@@ -64453,6 +64453,58 @@
         }
       }
     },
+    "Tankard couldn't check its own app on disk, so this step waited. Try the upgrade again, or run this in Terminal:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard konnte seine eigene App auf dem Volume nicht prüfen, deshalb wurde dieser Schritt zurückgestellt. Versuche das Upgrade erneut oder führe dies im Terminal aus:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard n’a pas pu vérifier sa propre app sur le disque, cette étape a donc été mise en attente. Relancez la mise à jour, ou exécutez ceci dans Terminal :"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard no pudo comprobar su propia app en el disco, así que este paso quedó en espera. Vuelve a intentar la actualización o ejecuta esto en Terminal:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankardがディスク上の自身のアプリを確認できなかったため、このステップは保留されました。もう一度アップグレードするか、ターミナルで次を実行してください:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 无法检查磁盘上它自己的 App，因此这一步已暂缓。请再次尝试升级，或在“终端”中运行："
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard não conseguiu verificar o próprio app no disco, então esta etapa ficou em espera. Tente atualizar de novo ou execute isto no Terminal:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard non è riuscito a controllare la propria app sul disco, quindi questo passaggio è stato sospeso. Riprova l’aggiornamento, oppure esegui questo nel Terminale:"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 디스크에 있는 자체 앱을 확인할 수 없어 이 단계를 보류했습니다. 업그레이드를 다시 시도하거나 터미널에서 다음을 실행하세요:"
+          }
+        }
+      }
+    },
     "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it.": {
       "localizations": {
         "de": {

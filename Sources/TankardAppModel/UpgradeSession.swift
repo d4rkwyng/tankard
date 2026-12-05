@@ -1135,6 +1135,13 @@ public final class UpgradeSession: Identifiable {
                 heldForRelaunch = true
                 needsRelaunch(i)
                 note("Not started: Tankard was replaced on disk during this run, so its password dialog can't be used until Tankard is relaunched.")
+            } else if message == AdminPassword.selfCheckUnreadableMessage {
+                // 0.9.11 (hardening): held because Tankard couldn't read its
+                // own app on disk (one failed read). Not "replaced": no
+                // relaunch line, not in the held-for-relaunch list.
+                sudoCommand = items[i].command.display
+                sudoOutcome = .selfCheckUnreadable
+                note("Not started: Tankard couldn't read its own app on disk right before this step, so it didn't ask for the password. Try the upgrade again.")
             } else {
                 note("Couldn't run brew: \(message)")
             }
