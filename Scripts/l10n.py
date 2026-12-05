@@ -14,7 +14,10 @@ in Bundle.main).
                                      add new keys to the catalog (existing
                                      translations are kept; keys no longer
                                      in the source are reported as stale)
-  Scripts/l10n.py import LANG FILE   merge a JSON {key: translation} map
+  Scripts/l10n.py check              like extract, but changes nothing: exits 1
+                                     when the source uses a key the catalog
+                                     lacks (Scripts/verify.sh runs it)
+  Scripts/l10n.py import LANG FILE  merge a JSON {key: translation} map
   Scripts/l10n.py compile            write the .lproj/Localizable.strings
                                      (and Localizable.stringsdict for keys
                                      with plural variations)
@@ -80,7 +83,7 @@ def positional(key, value):
     return "".join(out) + value[pos:]
 
 
-def extract():
+def extract(check=False):
     tmp = tempfile.mkdtemp(prefix="tankard-strings-")
     # Every source file has to be compiled with the flag; an incremental
     # build skips unchanged files and so misses their strings. A throwaway
@@ -112,6 +115,17 @@ def extract():
         sys.exit("extract: no strings found (was anything recompiled?)")
     cat = load()
     strings = cat["strings"]
+    if check:
+        # Read-only: the catalog must already have every key the source uses
+        # (the l10n tests only compare the catalog with itself).
+        absent = sorted(k for k in keys if k not in strings)
+        if absent:
+            print(f"check: {len(absent)} keys in the source are not in the catalog; run Scripts/l10n.py extract, translate, compile:")
+            for k in absent:
+                print(f"  {k}")
+            sys.exit(1)
+        print(f"check: all {len(keys)} source keys are in the catalog")
+        return
     added = 0
     for k, comment in keys.items():
         if k not in strings:
@@ -250,6 +264,8 @@ def main():
     cmd = args[0]
     if cmd == "extract":
         extract()
+    elif cmd == "check":
+        extract(check=True)
     elif cmd == "import":
         import_(args[1], args[2])
     elif cmd == "compile":

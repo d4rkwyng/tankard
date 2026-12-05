@@ -2393,6 +2393,58 @@
         }
       }
     },
+    "%@ is available, but it no longer supports macOS (it needs %@). Unpinning won't make it upgrade.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist verfügbar, unterstützt macOS aber nicht mehr (benötigt %@). Das Lösen der Fixierung ändert daran nichts."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est disponible, mais ne prend plus en charge macOS (il faut %@). Désépingler ne le fera pas se mettre à jour."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está disponible, pero ya no es compatible con macOS (requiere %@). Quitar la fijación no hará que se actualice."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は利用可能ですが、macOSには対応しなくなりました（%@が必要）。ピン留めを外しても更新されません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 有新版本，但不再支持 macOS（需要 %@）。取消固定也不会使其升级。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está disponível, mas não oferece mais suporte ao macOS (requer %@). Desafixar não fará com que ele seja atualizado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è disponibile, ma non supporta più macOS (richiede %@). Sbloccarlo non lo farà aggiornare."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 업데이트가 있지만 더 이상 macOS를 지원하지 않습니다(%@ 필요). 고정을 해제해도 업그레이드되지 않습니다."
+          }
+        }
+      }
+    },
     "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade.": {
       "localizations": {
         "de": {
@@ -33609,6 +33661,58 @@
         }
       }
     },
+    "Homebrew rebuilds pkgconf for this macOS, so it stays built from source": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew baut pkgconf für dieses macOS neu, deshalb bleibt es aus dem Quellcode gebaut"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew recompile pkgconf pour ce macOS, il reste donc compilé depuis les sources"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew recompila pkgconf para este macOS, por eso se mantiene compilado desde el código fuente"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HomebrewはこのmacOS向けにpkgconfをビルドし直すため、ソースからビルドされたままになります"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 会为这个 macOS 重新构建 pkgconf，因此它仍从源代码构建"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew recompila o pkgconf para este macOS, por isso ele continua compilado a partir do código-fonte"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew ricompila pkgconf per questo macOS, quindi resta compilato dal sorgente"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew가 이 macOS용으로 pkgconf를 다시 빌드하므로 소스에서 빌드된 상태로 유지됩니다"
+          }
+        }
+      }
+    },
     "Homebrew records it as %@; brew doesn't compare versions for apps that update themselves.": {
       "localizations": {
         "de": {
@@ -41533,6 +41637,58 @@
         }
       }
     },
+    "Newer version: %@ → %@. This update no longer supports macOS (it needs %@). Pin %@ to stop it being offered.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuere Version: %@ → %@. Dieses Update unterstützt macOS nicht mehr (benötigt %@). Fixiere %@, damit es nicht mehr angeboten wird."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle version : %@ → %@. Cette mise à jour ne prend plus en charge macOS (il faut %@). Épinglez %@ pour qu'elle ne soit plus proposée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión más reciente: %@ → %@. Esta actualización ya no es compatible con macOS (requiere %@). Fija %@ para que deje de ofrecerse."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいバージョン: %@ → %@。このアップデートはmacOSに対応しなくなりました（%@が必要）。提案されないようにするには %@ をピン留めしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新版本：%@ → %@。此更新不再支持 macOS（需要 %@）。固定 %@ 可停止提供此更新。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versão mais recente: %@ → %@. Esta atualização não oferece mais suporte ao macOS (requer %@). Fixe %@ para que deixe de ser oferecida."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versione più recente: %@ → %@. Questo aggiornamento non supporta più macOS (richiede %@). Blocca %@ per non vedere più la proposta."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 버전: %@ → %@. 이 업데이트는 더 이상 macOS를 지원하지 않습니다(%@ 필요). 제안되지 않게 하려면 %@을(를) 고정하세요."
+          }
+        }
+      }
+    },
     "Next run: %@": {
       "localizations": {
         "de": {
@@ -49391,6 +49547,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fixar %@"
+          }
+        }
+      }
+    },
+    "Pin it (right-click ▸ Pin) so Tankard stops offering this update. The version you have keeps working.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fixiere es (Rechtsklick ▸ Fixieren), damit Tankard dieses Update nicht mehr anbietet. Die vorhandene Version funktioniert weiter."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Épinglez-le (clic droit ▸ Épingler) pour que Tankard ne propose plus cette mise à jour. La version installée continue de fonctionner."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fíjalo (clic derecho ▸ Fijar) para que Tankard deje de ofrecer esta actualización. La versión que tienes sigue funcionando."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankardがこのアップデートを提案しないよう、ピン留めしてください（右クリック ▸ ピン留め）。現在のバージョンはそのまま使えます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "固定它（右键 ▸ 固定），Tankard 就不再提供此更新。你现有的版本可继续使用。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fixe-o (clique direito ▸ Fixar) para que o Tankard pare de oferecer esta atualização. A versão que você tem continua funcionando."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloccalo (clic destro ▸ Blocca) così Tankard smette di proporre questo aggiornamento. La versione che hai continua a funzionare."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 이 업데이트를 더 이상 제안하지 않도록 고정하세요(오른쪽 클릭 ▸ 고정). 현재 버전은 계속 작동합니다."
           }
         }
       }
@@ -68571,6 +68779,58 @@
         }
       }
     },
+    "The new version needs Linux, so Homebrew can't install it on this Mac. The version you have keeps working. Pin it to stop Tankard offering this update.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die neue Version benötigt Linux, daher kann Homebrew sie auf diesem Mac nicht installieren. Die vorhandene Version funktioniert weiter. Fixiere sie, damit Tankard dieses Update nicht mehr anbietet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La nouvelle version nécessite Linux, Homebrew ne peut donc pas l'installer sur ce Mac. La version installée continue de fonctionner. Épinglez-la pour que Tankard ne propose plus cette mise à jour."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La nueva versión requiere Linux, así que Homebrew no puede instalarla en este Mac. La versión que tienes sigue funcionando. Fíjala para que Tankard deje de ofrecer esta actualización."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいバージョンはLinuxが必要なため、HomebrewはこのMacにインストールできません。現在のバージョンはそのまま使えます。Tankardがこのアップデートを提案しないよう、ピン留めしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新版本需要 Linux，因此 Homebrew 无法在这台 Mac 上安装它。你现有的版本可继续使用。固定它可让 Tankard 不再提供此更新。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A nova versão requer Linux, então o Homebrew não consegue instalá-la neste Mac. A versão que você tem continua funcionando. Fixe-a para que o Tankard pare de oferecer esta atualização."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La nuova versione richiede Linux, quindi Homebrew non può installarla su questo Mac. La versione che hai continua a funzionare. Bloccala così Tankard smette di proporre questo aggiornamento."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 버전에는 Linux가 필요해서 Homebrew가 이 Mac에 설치할 수 없습니다. 현재 버전은 계속 작동합니다. Tankard가 이 업데이트를 더 이상 제안하지 않도록 고정하세요."
+          }
+        }
+      }
+    },
     "The official installer from brew.sh.": {
       "localizations": {
         "de": {
@@ -70907,6 +71167,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 Tap은 아직 신뢰되지 않았습니다"
+          }
+        }
+      }
+    },
+    "This update no longer supports macOS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Update unterstützt macOS nicht mehr"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette mise à jour ne prend plus en charge macOS"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta actualización ya no es compatible con macOS"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアップデートはmacOSに対応しなくなりました"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此更新不再支持 macOS"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta atualização não oferece mais suporte ao macOS"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo aggiornamento non supporta più macOS"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 업데이트는 더 이상 macOS를 지원하지 않습니다"
           }
         }
       }
@@ -73615,6 +73927,58 @@
         }
       }
     },
+    "Update needs Linux": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update benötigt Linux"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mise à jour nécessite Linux"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La actualización requiere Linux"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップデートにはLinuxが必要です"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新需要 Linux"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A atualização requer Linux"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'aggiornamento richiede Linux"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업데이트에 Linux가 필요합니다"
+          }
+        }
+      }
+    },
     "Updated %@": {
       "localizations": {
         "de": {
@@ -74027,6 +74391,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 업그레이드 (컴파일)…"
+          }
+        }
+      }
+    },
+    "Upgrade %@ (no longer supports macOS)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ aktualisieren (unterstützt macOS nicht mehr)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à jour %@ (ne prend plus en charge macOS)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar %@ (ya no es compatible con macOS)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ をアップグレード（macOSに対応しなくなりました）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升级 %@（不再支持 macOS）"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualizar %@ (não oferece mais suporte ao macOS)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna %@ (non supporta più macOS)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 업그레이드(더 이상 macOS를 지원하지 않음)"
           }
         }
       }
@@ -85247,6 +85663,58 @@
         }
       }
     },
+    "its dependency %@ no longer supports macOS (its new version needs Linux)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "die Abhängigkeit %@ unterstützt macOS nicht mehr (ihre neue Version benötigt Linux)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sa dépendance %@ ne prend plus en charge macOS (sa nouvelle version nécessite Linux)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "su dependencia %@ ya no es compatible con macOS (su nueva versión requiere Linux)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依存先の %@ がmacOSに対応しなくなりました（新しいバージョンはLinuxが必要です）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其依赖项 %@ 不再支持 macOS（其新版本需要 Linux）"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a dependência %@ não oferece mais suporte ao macOS (a nova versão dela requer Linux)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la sua dipendenza %@ non supporta più macOS (la nuova versione richiede Linux)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "종속 항목 %@이(가) 더 이상 macOS를 지원하지 않습니다(새 버전에 Linux 필요)"
+          }
+        }
+      }
+    },
     "its dependency %@ would compile from source": {
       "localizations": {
         "de": {
@@ -87479,6 +87947,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "탭됨"
+          }
+        }
+      }
+    },
+    "the new version no longer supports macOS (it needs %@)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "die neue Version unterstützt macOS nicht mehr (benötigt %@)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la nouvelle version ne prend plus en charge macOS (il faut %@)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la nueva versión ya no es compatible con macOS (requiere %@)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいバージョンはmacOSに対応しなくなりました（%@が必要）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新版本不再支持 macOS（需要 %@）"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a nova versão não oferece mais suporte ao macOS (requer %@)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la nuova versione non supporta più macOS (richiede %@)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 버전은 더 이상 macOS를 지원하지 않습니다(%@ 필요)"
           }
         }
       }

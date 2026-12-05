@@ -45,6 +45,7 @@
 "%@ has no bottle for this Mac, so brew compiles it. That can take a long time on older Macs." = "%@은(는) 이 Mac용 bottle이 없어 brew가 컴파일합니다. 오래된 Mac에서는 오래 걸릴 수 있습니다.";
 "%@ has nothing left to upgrade." = "%@에는 더 업그레이드할 항목이 없습니다.";
 "%@ installed" = "%@ 설치됨";
+"%@ is available, but it no longer supports macOS (it needs %@). Unpinning won't make it upgrade." = "%@ 업데이트가 있지만 더 이상 macOS를 지원하지 않습니다(%@ 필요). 고정을 해제해도 업그레이드되지 않습니다.";
 "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade." = "%@ 업그레이드가 가능하지만 이 패키지는 고정되어 있어 brew upgrade와 모두 업그레이드에서 건너뜁니다. 업그레이드하려면 고정을 해제하세요.";
 "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed." = "%@이(가) 지금 변경 중이라 안전하게 중단할 수 없습니다. 중지하면 먼저 완료된 후 이후에는 아무것도 시작되지 않습니다. 그런 다음 Tankard가 설치 상태를 확인합니다.";
 "%@ is being changed now and can't be interrupted safely. The password group is one Homebrew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Tankard then checks each app." = "%@이(가) 지금 변경 중이라 안전하게 중단할 수 없습니다. 암호 그룹은 하나의 Homebrew 명령이므로 그룹의 다른 앱으로 계속 진행할 수 있으며, 표시되는 암호 대화상자는 Tankard가 닫습니다. 그런 다음 Tankard가 각 앱을 확인합니다.";
@@ -574,6 +575,7 @@
 "Homebrew no longer maintains them, or soon won't. The Deprecated filter lists them, with the replacement when brew names one." = "Homebrew가 더 이상 유지 관리하지 않거나 곧 중단합니다. 지원 중단됨 필터에 나열되며, brew가 대체 항목을 알려주면 함께 표시됩니다.";
 "Homebrew no longer makes bottles (prebuilt packages) for Intel Macs, so standard Homebrew compiles most packages from source here, which is slow. Intelbrew is Homebrew with Intel bottles." = "Homebrew는 더 이상 Intel Mac용 bottle(미리 빌드된 패키지)을 제공하지 않으므로, 표준 Homebrew는 여기서 대부분의 패키지를 소스에서 컴파일하며 오래 걸립니다. Intelbrew는 Intel bottle을 제공하는 Homebrew입니다.";
 "Homebrew not found" = "Homebrew를 찾을 수 없음";
+"Homebrew rebuilds pkgconf for this macOS, so it stays built from source" = "Homebrew가 이 macOS용으로 pkgconf를 다시 빌드하므로 소스에서 빌드된 상태로 유지됩니다";
 "Homebrew records it as %@; brew doesn't compare versions for apps that update themselves." = "Homebrew에는 %@(으)로 기록됩니다. 자체 업데이트하는 앱은 brew가 버전을 비교하지 않습니다.";
 "Homebrew reported an error and %@ may be incomplete. Tankard kept a copy of the old version at %@." = "Homebrew가 오류를 보고했고 %1$@이(가) 불완전할 수 있습니다. Tankard가 이전 버전의 사본을 %2$@에 보관했습니다.";
 "Homebrew still has it, but will disable it later." = "Homebrew에는 아직 있지만 나중에 비활성화할 예정입니다.";
@@ -722,6 +724,7 @@
 "Newer version: %@ → %@ (left to the app's own updater)" = "새 버전: %@ → %@ (앱 자체 업데이트에 맡김)";
 "Newer version: %@ → %@ (pinned: upgrades leave it)" = "새 버전: %@ → %@ (고정됨: 업그레이드에서 제외)";
 "Newer version: %@ → %@ (you skipped this version)" = "새 버전: %@ → %@ (이 버전을 건너뜀)";
+"Newer version: %@ → %@. This update no longer supports macOS (it needs %@). Pin %@ to stop it being offered." = "새 버전: %@ → %@. 이 업데이트는 더 이상 macOS를 지원하지 않습니다(%@ 필요). 제안되지 않게 하려면 %@을(를) 고정하세요.";
 "Next run: %@" = "다음 실행: %@";
 "No Homebrew app to check with yet" = "아직 확인할 Homebrew 앱이 없음";
 "No Homebrew cask installs these apps." = "이 앱들을 설치하는 Homebrew cask가 없습니다.";
@@ -871,6 +874,7 @@
 "Pause automatic updates. Manual upgrades still work." = "자동 업데이트를 일시 중지합니다. 수동 업그레이드는 계속 사용할 수 있습니다.";
 "Pin" = "고정";
 "Pin %@" = "%@ 고정";
+"Pin it (right-click ▸ Pin) so Tankard stops offering this update. The version you have keeps working." = "Tankard가 이 업데이트를 더 이상 제안하지 않도록 고정하세요(오른쪽 클릭 ▸ 고정). 현재 버전은 계속 작동합니다.";
 "Pin rolled-back formulae" = "롤백한 formulae 고정";
 "Pinned" = "고정됨";
 "Pinned at %@" = "%@에 고정됨";
@@ -1231,6 +1235,7 @@
 "The macOS installer failed" = "macOS 설치 프로그램이 실패했습니다";
 "The macOS installer stopped with an error after it had started, and Homebrew's rollback doesn't restore the installer's record. The package may be left partly installed even though Homebrew still lists the old version. Run it again to finish it; the log below has the installer's message." = "macOS 설치 프로그램이 시작된 후 오류로 중지되었으며, Homebrew의 롤백은 설치 프로그램의 기록을 복원하지 않습니다. Homebrew에 이전 버전이 표시되더라도 패키지가 일부만 설치되었을 수 있습니다. 완료하려면 다시 실행하세요. 아래 로그에 설치 프로그램의 메시지가 있습니다.";
 "The menu-bar icon is off, so Tankard quits when you close its window, and nothing runs then." = "메뉴 막대 아이콘이 꺼져 있어 윈도우를 닫으면 Tankard가 종료되며, 그 후에는 아무것도 실행되지 않습니다.";
+"The new version needs Linux, so Homebrew can't install it on this Mac. The version you have keeps working. Pin it to stop Tankard offering this update." = "새 버전에는 Linux가 필요해서 Homebrew가 이 Mac에 설치할 수 없습니다. 현재 버전은 계속 작동합니다. Tankard가 이 업데이트를 더 이상 제안하지 않도록 고정하세요.";
 "The official installer from brew.sh." = "brew.sh의 공식 설치 프로그램입니다.";
 "The old versions were removed by cleanup, so nothing here can be rolled back." = "이전 버전이 정리로 삭제되어 여기서는 되돌릴 수 있는 항목이 없습니다.";
 "The older version is still on this Mac, so Tankard can switch back to it." = "이전 버전이 아직 이 Mac에 있어서 Tankard가 그 버전으로 되돌릴 수 있습니다.";
@@ -1276,6 +1281,7 @@
 "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)" = "이 복원 지점의 tap, formulae, cask를 Brewfile로 만듭니다(버전 없음: Brewfile에는 버전이 없습니다)";
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "이 단계에는 관리자 권한이 필요하며 Tankard가 요청할 수 없습니다. 터미널에서 실행하세요:";
 "This tap isn't trusted yet" = "이 Tap은 아직 신뢰되지 않았습니다";
+"This update no longer supports macOS" = "이 업데이트는 더 이상 macOS를 지원하지 않습니다";
 "This will drop your remote connection: %@ stops its service during the upgrade. Upgrade it when you're at this Mac." = "원격 연결이 끊어집니다. %@은(는) 업그레이드하는 동안 서비스를 중지합니다. 이 Mac 앞에 있을 때 업그레이드하세요.";
 "Time of the automatic update" = "자동 업데이트 시간";
 "To install %@ (about %lld of %lld that need your password)." = "%@ 설치용(암호가 필요한 약 %lld/%lld).";
@@ -1328,6 +1334,7 @@
 "Untrust" = "신뢰 중단";
 "Up to date" = "최신 상태";
 "Update" = "업데이트";
+"Update needs Linux" = "업데이트에 Linux가 필요합니다";
 "Updated %@" = "%@에 업데이트됨";
 "Updates" = "업데이트";
 "Updates and notifications" = "업데이트 및 알림";
@@ -1336,6 +1343,7 @@
 "Upgrade" = "업그레이드";
 "Upgrade %@" = "%@ 업그레이드";
 "Upgrade %@ (compiles)…" = "%@ 업그레이드 (컴파일)…";
+"Upgrade %@ (no longer supports macOS)" = "%@ 업그레이드(더 이상 macOS를 지원하지 않음)";
 "Upgrade %@ (pinned)" = "%@ 업그레이드 (고정됨)";
 "Upgrade %@." = "%@ 업그레이드.";
 "Upgrade %@…" = "%@ 업그레이드…";
@@ -1521,6 +1529,7 @@
 "is now only on the Mac App Store" = "이제 Mac App Store에만 있음";
 "it is a versioned formula" = "버전이 지정된 formula임";
 "its dependency %@ is pinned" = "의존성 %@이(가) 고정되어 있음";
+"its dependency %@ no longer supports macOS (its new version needs Linux)" = "종속 항목 %@이(가) 더 이상 macOS를 지원하지 않습니다(새 버전에 Linux 필요)";
 "its dependency %@ would compile from source" = "의존성 %@을(를) 소스에서 컴파일해야 함";
 "just now" = "방금";
 "macOS already provides this software" = "macOS가 이미 이 소프트웨어를 제공함";
@@ -1564,6 +1573,7 @@
 "tap added" = "tap 추가됨";
 "tap removed" = "tap 제거됨";
 "tapped" = "탭됨";
+"the new version no longer supports macOS (it needs %@)" = "새 버전은 더 이상 macOS를 지원하지 않습니다(%@ 필요)";
 "today %@" = "오늘 %@";
 "tomorrow %@" = "내일 %@";
 "took too long and was stopped; the next automatic run tries again" = "너무 오래 걸려 중지됨. 다음 자동 실행에서 다시 시도합니다";
