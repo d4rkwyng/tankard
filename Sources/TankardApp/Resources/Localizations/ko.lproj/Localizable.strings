@@ -1154,7 +1154,7 @@
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard는 여기서 암호를 물을 수 없습니다. 대신 할 일은 세부사항을 참고하세요.";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard는 각 앱의 버전을 Homebrew의 버전과 비교합니다. 일치하면 앱을 옮기지 않고 Homebrew가 업데이트를 맡습니다.";
 "Tankard couldn't check %@ after the stop. Run it again if it misbehaves." = "중지 후 Tankard가 %@을(를) 확인할 수 없었습니다. 문제가 있으면 다시 실행하세요.";
-"Tankard couldn't check its own app on disk, so this step waited. Try the upgrade again, or run this in Terminal:" = "Tankard가 디스크에 있는 자체 앱을 확인할 수 없어 이 단계를 보류했습니다. 업그레이드를 다시 시도하거나 터미널에서 다음을 실행하세요:";
+"Tankard couldn't check its own app on disk, so this step didn't run. Try the upgrade again, or run this in Terminal:" = "Tankard가 디스크에 있는 자체 앱을 확인할 수 없어 이 단계를 실행하지 않았습니다. 업그레이드를 다시 시도하거나 터미널에서 다음을 실행하세요:";
 "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it." = "Tankard가 %@의 안전 사본을 확인할 수 없어(파일이 너무 많음) 교체하지 않았습니다.";
 "Tankard couldn't check whether %@ has a bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard가 이 Mac용 %@의 보틀이 있는지 확인하지 못했습니다. 없으면 brew가 컴파일하며, 오래된 Mac에서는 시간이 오래 걸릴 수 있습니다.";
 "Tankard couldn't check whether %@ has an Intelbrew bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard가 이 Mac용 %@의 Intelbrew 보틀이 있는지 확인하지 못했습니다. 없으면 brew가 컴파일하며, 오래된 Mac에서는 시간이 오래 걸릴 수 있습니다.";
