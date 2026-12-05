@@ -1423,6 +1423,7 @@
 "When upgrading" = "Beim Upgrade";
 "Where Homebrew gets formulae and casks. Click a tap to see what you installed from it." = "Woher Homebrew Formulae und Casks bezieht. Klicke auf einen Tap, um zu sehen, was du daraus installiert hast.";
 "Where Tankard can fix something itself, there's a button. Terminal commands are under Details." = "Wo Tankard selbst etwas beheben kann, gibt es eine Taste. Terminal-Befehle stehen unter „Details“.";
+"While anyone is connected to this Mac from elsewhere (SSH or Screen Sharing), or that can't be checked, Tailscale, VPN and remote-desktop apps wait for the next run." = "Solange jemand von außen mit diesem Mac verbunden ist (SSH oder Bildschirmfreigabe) oder das nicht geprüft werden kann, warten Tailscale-, VPN- und Remote-Desktop-Apps bis zum nächsten Lauf.";
 "While someone is using this Mac's screen from elsewhere (Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here." = "Solange jemand von anderswo den Bildschirm dieses Macs nutzt (Bildschirmfreigabe), werden diese Casks bei „Alle aktualisieren“ ausgelassen, und eine Aktualisierung, die deine Verbindung trennen würde, wartet, bis du am Mac bist. Tailscale, VPN- und Remote-Desktop-Apps sind bereits abgedeckt; weitere kannst du hier ergänzen.";
 "Who updates %@" = "Wer %@ aktualisiert";
 "Will try again" = "Wird erneut versucht";
@@ -1443,6 +1444,7 @@
 "Your PATH finds other tools before Homebrew's" = "Dein PATH findet andere Tools vor denen von Homebrew";
 "Your settings and data in ~/Library are not touched." = "Deine Einstellungen und Daten in ~/Library bleiben unberührt.";
 "a few seconds left" = "noch wenige Sekunden";
+"a remote session is connected" = "eine Remote-Sitzung ist verbunden";
 "a symlink to %@: that file is backed up and edited" = "ein Symlink auf %@: diese Datei wird gesichert und bearbeitet";
 "about %lld hours and %@ left" = "noch etwa %lld Stunden und %@";
 "about %lld hours left" = "noch etwa %lld Stunden";

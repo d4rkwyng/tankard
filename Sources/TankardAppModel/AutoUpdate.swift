@@ -233,6 +233,10 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
     case unsupportedPlatform(String)
     /// 0.9.8: a dependency `brew upgrade` would upgrade too needs another OS.
     case dependencyUnsupportedPlatform(String)
+    /// 0.9.12: a connection-critical cask (class A or B) while any remote
+    /// peer is connected (SSH included), or while the probe can't be read.
+    /// Not a failure: the next run tries again.
+    case remoteSessionConnected
 
     public var text: String {
         switch self {
@@ -247,6 +251,7 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
         case .appUnknown: return String(localized: "couldn't tell whether its app is running")
         case .tankardItself: return String(localized: "Tankard updates itself through brew")
         case .versionSkipped(let v): return String(localized: "you chose to skip \(v)")
+        case .remoteSessionConnected: return String(localized: "a remote session is connected")
         case .appUpdatesItself: return String(localized: "set to update itself")
         case .needsPassword: return String(localized: "needs your administrator password; upgrade it by hand")
         case .homebrewBusy: return String(localized: "Homebrew was busy")
@@ -336,7 +341,8 @@ public enum AutoUpdateSafeMode {
     /// installed package.
     public static func plan(_ packages: [Package], classifier: CompileClassifier, running: [RunningApp],
                             dontQuitApps: Bool, only: Set<String>? = nil,
-                            rules: UpgradeRuleSnapshot = UpgradeRuleSnapshot()) -> AutoUpdatePlan {
+                            rules: UpgradeRuleSnapshot = UpgradeRuleSnapshot(),
+                            remoteConnected: Bool = false, criticalTokens: Set<String> = []) -> AutoUpdatePlan {
         let graph = DependencyGraph(packages)
         var run: [Package] = []
         var skipped: [(Package, AutoUpdateSkip)] = []
@@ -355,6 +361,11 @@ public enum AutoUpdateSafeMode {
             if AdminPassword.required(p) { skipped.append((p, .needsPassword)); continue }
             // 0.6: skip this version, then the bump rule.
             if let reason = rules.skipReason(p) { skipped.append((p, reason)); continue }
+            // 0.9.12: unattended, nobody can answer a dropped connection:
+            // class A and B casks wait while any remote peer is connected.
+            if remoteConnected, ConnectionCritical.classify(p, userTokens: criticalTokens) != nil {
+                skipped.append((p, .remoteSessionConnected)); continue
+            }
             if p.kind == .formula {
                 if compiles(p) { skipped.append((p, .compiles)); continue }
                 if let reason = dependencyProblem(p, graph: graph, compiles: compiles) { skipped.append((p, reason)); continue }
@@ -424,6 +435,7 @@ public enum AutoUpdateSafeMode {
         String(localized: "Bottles only: a formula with no bottle, or one whose upgrade would also upgrade a dependency that has none, is skipped. So is a formula whose upgrade would make brew upgrade or rebuild an installed dependent that has none: it stays in Upgrades to upgrade by hand."),
         String(localized: "Pinned packages are skipped, and so are packages whose dependencies are pinned."),
         String(localized: "Never quits an app: a cask whose app is running is skipped, unless \"Don't quit running apps\" is on (then it upgrades and the new version opens next time)."),
+        String(localized: "While anyone is connected to this Mac from elsewhere (SSH or Screen Sharing), or that can't be checked, Tailscale, VPN and remote-desktop apps wait for the next run."),
         String(localized: "Self-updating apps are included only when \"Include self-updating apps\" is on, or when you chose \"Homebrew updates it\" for that app; never when you chose \"App updates itself\"."),
         String(localized: "Tankard itself is never upgraded automatically: use brew upgrade --cask tankard."),
     ]
@@ -856,6 +868,16 @@ public final class AutoUpdater {
         return nil
     }
 
+    /// 0.9.12: is anyone connected from elsewhere, by the FULL probe: every
+    /// SSH and Screen Sharing peer, not `consoleDriven` (an interactive
+    /// click may treat a plain SSH login as not driving the GUI; an
+    /// unattended run never does). A fresh reading each call. An unreadable
+    /// probe counts as connected: skipping only postpones a cask to the next
+    /// run, while a wrong "nobody" can cut off someone's only way in.
+    func remoteSessionConnected(store: AppStore) -> Bool {
+        store.deps.autoRemoteProbe()?.isRemote ?? true
+    }
+
     public nonisolated static let dependentsCheckKey = "HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK"
     public static var pausedText: String {
         String(localized: "brew.env turns off brew's dependents check; automatic updates paused.")
@@ -929,10 +951,19 @@ public final class AutoUpdater {
             record.note = String(localized: "No Homebrew status to work from")
             return finish(record, store: store, notifier: notifier, now: now)
         }
+        // 0.9.12: the probe runs only when a connection-critical cask is
+        // waiting (no netstat otherwise).
+        let criticalTokens = store.insights.settings.connectionCriticalTokens
+        let criticalWaiting = store.packages.contains {
+            $0.upgradeAvailable && (settings.only?.contains($0.name) ?? true)
+                && ConnectionCritical.classify($0, userTokens: criticalTokens) != nil
+        }
         let plan = AutoUpdateSafeMode.plan(store.packages, classifier: store.deps.classifier,
                                            running: conditions.runningApps(),
                                            dontQuitApps: store.insights.settings.dontQuitAppsDuringUpgrade,
-                                           only: settings.only, rules: rules.snapshot)
+                                           only: settings.only, rules: rules.snapshot,
+                                           remoteConnected: criticalWaiting && remoteSessionConnected(store: store),
+                                           criticalTokens: criticalTokens)
         record.skipped = plan.skipped.map {
             .init(name: $0.package.name, isCask: $0.package.kind == .cask, detail: $0.reason.text,
                   needsPassword: $0.reason == .needsPassword ? true : nil)
@@ -969,6 +1000,15 @@ public final class AutoUpdater {
             // step: a foreign password helper, or HOMEBREW_NO_SUDO cleared
             // there, means the step is skipped, never run unattended.
             if AdminPassword.mayNeedSudo(BrewCommands.upgradeArguments(for: p)), let skip = foreignAskpassSkip(store: store) {
+                record.skipped.append(.init(name: p.name, isCask: p.kind == .cask, detail: skip.text))
+                logFile?.append(["tankard: skipped \(p.name): \(skip.text)"])
+                continue
+            }
+            // 0.9.12: a connection-critical step looks again right before it
+            // starts: a run can be long (downloads, lock waits), and someone
+            // may have connected since the plan was made.
+            if ConnectionCritical.classify(p, userTokens: criticalTokens) != nil, remoteSessionConnected(store: store) {
+                let skip = AutoUpdateSkip.remoteSessionConnected
                 record.skipped.append(.init(name: p.name, isCask: p.kind == .cask, detail: skip.text))
                 logFile?.append(["tankard: skipped \(p.name): \(skip.text)"])
                 continue

@@ -1423,6 +1423,7 @@
 "When upgrading" = "アップグレード時";
 "Where Homebrew gets formulae and casks. Click a tap to see what you installed from it." = "Homebrewがformulaとcaskを取得する場所です。tapをクリックすると、そこからインストールしたものが表示されます。";
 "Where Tankard can fix something itself, there's a button. Terminal commands are under Details." = "Tankardで直せるものにはボタンがあります。ターミナルコマンドは「詳細」にあります。";
+"While anyone is connected to this Mac from elsewhere (SSH or Screen Sharing), or that can't be checked, Tailscale, VPN and remote-desktop apps wait for the next run." = "このMacに外部から誰かが接続している間(SSHまたは画面共有)、または確認できない場合、Tailscale、VPN、リモートデスクトップのAppは次回の実行まで待機します。";
 "While someone is using this Mac's screen from elsewhere (Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here." = "別の場所からこのMacの画面を操作している間（画面共有）、これらのcaskは「すべてアップグレード」から除外され、接続が切れるアップグレードは、このMacの前に来るまで待機します。Tailscale、VPN、リモートデスクトップのアプリはすでに対象です。ほかのアプリはここに追加してください。";
 "Who updates %@" = "%@ のアップデート担当";
 "Will try again" = "再試行します";
@@ -1443,6 +1444,7 @@
 "Your PATH finds other tools before Homebrew's" = "PATHでHomebrewより先に他のツールが見つかります";
 "Your settings and data in ~/Library are not touched." = "~/Library 内の設定とデータには触れません。";
 "a few seconds left" = "残り数秒";
+"a remote session is connected" = "リモートセッションが接続されています";
 "a symlink to %@: that file is backed up and edited" = "%@へのシンボリックリンク: そのファイルがバックアップされ、編集されます";
 "about %lld hours and %@ left" = "残り約%lld時間%@";
 "about %lld hours left" = "残り約%lld時間";

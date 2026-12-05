@@ -1423,6 +1423,7 @@
 "When upgrading" = "Durante gli aggiornamenti";
 "Where Homebrew gets formulae and casks. Click a tap to see what you installed from it." = "Da dove Homebrew prende formulae e cask. Clicca su un tap per vedere cosa hai installato da esso.";
 "Where Tankard can fix something itself, there's a button. Terminal commands are under Details." = "Dove Tankard può risolvere qualcosa da solo, c'è un pulsante. I comandi del Terminale sono in Dettagli.";
+"While anyone is connected to this Mac from elsewhere (SSH or Screen Sharing), or that can't be checked, Tailscale, VPN and remote-desktop apps wait for the next run." = "Finché qualcuno è connesso a questo Mac dall’esterno (SSH o Condivisione schermo), o non è possibile verificarlo, le app Tailscale, VPN e desktop remoto attendono la prossima esecuzione.";
 "While someone is using this Mac's screen from elsewhere (Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here." = "Mentre qualcuno usa lo schermo di questo Mac da un altro luogo (Condivisione schermo), questi cask vengono esclusi da «Aggiorna tutto», e un aggiornamento che interromperebbe la connessione attende finché non sei a questo Mac. Tailscale, le VPN e le app di desktop remoto sono già incluse; aggiungi le altre qui.";
 "Who updates %@" = "Chi aggiorna %@";
 "Will try again" = "Verrà ritentato";
@@ -1443,6 +1444,7 @@
 "Your PATH finds other tools before Homebrew's" = "Il tuo PATH trova altri strumenti prima di quelli di Homebrew";
 "Your settings and data in ~/Library are not touched." = "Le tue impostazioni e i tuoi dati in ~/Library non vengono toccati.";
 "a few seconds left" = "mancano pochi secondi";
+"a remote session is connected" = "è connessa una sessione remota";
 "a symlink to %@: that file is backed up and edited" = "un collegamento simbolico a %@: quel file viene salvato in backup e modificato";
 "about %lld hours and %@ left" = "circa %lld ore e %@ rimanenti";
 "about %lld hours left" = "circa %lld ore rimanenti";

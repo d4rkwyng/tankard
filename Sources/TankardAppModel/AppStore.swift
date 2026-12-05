@@ -200,6 +200,10 @@ public final class AppStore {
         /// nil: unreadable, treated as not remote. Default: nobody (tests,
         /// demo); `live()` runs `netstat`.
         public var remoteProbe: @Sendable () -> RemoteSession? = { RemoteSession.none }
+        /// 0.9.12: the probe automatic runs use: the FULL reading (SSH
+        /// peers included, never `consoleDriven`). nil: unreadable, which an
+        /// unattended run treats as connected. Default: nobody (tests, demo).
+        public var autoRemoteProbe: @Sendable () -> RemoteSession? = { RemoteSession.none }
         /// 0.9.10: Tankard runs in the user's GUI session as the console
         /// user, not as root (`GUISession.allowsNoQuit`). Default false: the
         /// remote-safe `--no-quit` is passed only when this says so.
@@ -302,6 +306,7 @@ public final class AppStore {
             }
             d.electronGPU = .live
             d.remoteProbe = { RemoteSessionProbe.runForConsole() }
+            d.autoRemoteProbe = { RemoteSessionProbe.run() }
             d.guiSession = { GUISession.allowsNoQuit(GUISession.current()) }
             d.reopenApp = { await RemoteSafeLive.open(bundleID: $0) }
             d.homebrewChangedAt = { HomebrewChanges.latest(client: $0) }

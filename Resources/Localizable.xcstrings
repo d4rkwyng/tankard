@@ -79011,6 +79011,58 @@
         }
       }
     },
+    "While anyone is connected to this Mac from elsewhere (SSH or Screen Sharing), or that can't be checked, Tailscale, VPN and remote-desktop apps wait for the next run.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solange jemand von außen mit diesem Mac verbunden ist (SSH oder Bildschirmfreigabe) oder das nicht geprüft werden kann, warten Tailscale-, VPN- und Remote-Desktop-Apps bis zum nächsten Lauf."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tant que quelqu’un est connecté à ce Mac depuis l’extérieur (SSH ou partage d’écran), ou que cela ne peut pas être vérifié, les apps Tailscale, VPN et bureau à distance attendent la prochaine exécution."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mientras alguien esté conectado a este Mac desde fuera (SSH o Compartir pantalla), o no se pueda comprobar, las apps de Tailscale, VPN y escritorio remoto esperan a la siguiente ejecución."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacに外部から誰かが接続している間(SSHまたは画面共有)、または確認できない場合、Tailscale、VPN、リモートデスクトップのAppは次回の実行まで待機します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当有人从外部连接到这台 Mac(SSH 或屏幕共享),或无法确认时,Tailscale、VPN 和远程桌面类 App 会等到下一次运行。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enquanto alguém estiver conectado a este Mac de fora (SSH ou Compartilhamento de Tela), ou isso não puder ser verificado, os apps Tailscale, VPN e área de trabalho remota aguardam a próxima execução."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finché qualcuno è connesso a questo Mac dall’esterno (SSH o Condivisione schermo), o non è possibile verificarlo, le app Tailscale, VPN e desktop remoto attendono la prossima esecuzione."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "누군가 외부에서 이 Mac에 연결되어 있거나(SSH 또는 화면 공유) 확인할 수 없는 동안에는 Tailscale, VPN, 원격 데스크탑 앱이 다음 실행까지 대기합니다."
+          }
+        }
+      }
+    },
     "While someone is using this Mac's screen from elsewhere (Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here.": {
       "localizations": {
         "de": {
@@ -80161,6 +80213,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "몇 초 남음"
+          }
+        }
+      }
+    },
+    "a remote session is connected": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eine Remote-Sitzung ist verbunden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "une session à distance est connectée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hay una sesión remota conectada"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リモートセッションが接続されています"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有远程会话已连接"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "há uma sessão remota conectada"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "è connessa una sessione remota"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원격 세션이 연결되어 있습니다"
           }
         }
       }

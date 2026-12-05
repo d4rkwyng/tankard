@@ -600,6 +600,19 @@ and Tankard never runs sudo), so it changes what it runs while a session is remo
   password and running-app state), and nothing runs until Confirm; Cancel leaves nothing
   waiting. A background status read never offers or starts them. `startSession` filters class B again, so a Retry or a menu
   start can't run it either.
+- **Automatic runs** (0.9.12; `AutoUpdater.run`, `AutoUpdateSkip.remoteSessionConnected`):
+  an unattended run keeps the conservative rule, because nobody is at this Mac to see a
+  dropped connection or a password dialog. While the FULL probe (`RemoteSessionProbe.run()`,
+  injected as `deps.autoRemoteProbe`; every SSH and Screen Sharing peer, never
+  `consoleDriven`) sees any peer, every class A and class B cask (built-in or the user's
+  list, whatever "Don't quit running apps" says and whether or not its app is running) is
+  skipped with "a remote session is connected" in the log and the run record; it is tried
+  again at the next run. The reading is taken when the plan is built (so a dry run shows it) and
+  again, fresh, right before each such cask's step, because a run can last long (downloads,
+  lock waits) and someone may connect meanwhile. `netstat` runs only when such a cask is
+  waiting. An unreadable probe counts as connected for an unattended run (the opposite of the
+  interactive rule): a skipped cask only waits a run, while a wrong "nobody there" can cut off
+  the owner's only way in. Formulae and other casks are unaffected.
 - **The `--no-quit` guard** (`GUISession`): passed only when the effective and real user
   are the console user (`/dev/console`'s owner), not root, and the security session has
   `sessionHasGraphicAccess`. Without it class A counts as class B. Measured on macOS 15.7.7
