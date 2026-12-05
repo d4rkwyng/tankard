@@ -390,7 +390,7 @@ extension AdminPassword {
     /// 0.9.11 (hardening): the sheet's sentence (and the held step's reason)
     /// when Tankard couldn't read its own app on disk before the step.
     public static var selfCheckUnreadableMessage: String {
-        String(localized: "Tankard couldn't check its own app on disk, so this step waited. Try the upgrade again, or run this in Terminal:")
+        String(localized: "Tankard couldn't check its own app on disk, so this step didn't run. Try the upgrade again, or run this in Terminal:")
     }
 }
 

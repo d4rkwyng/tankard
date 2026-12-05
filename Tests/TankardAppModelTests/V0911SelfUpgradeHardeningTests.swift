@@ -427,7 +427,7 @@ struct V0911SelfUpgradeHardeningTests {
         #expect(s.sudoOutcome == .selfCheckUnreadable && s.sudoOutcome != .tankardReplaced)
         let shown = try #require(s.sudoOutcome).message
         #expect(shown == AdminPassword.selfCheckUnreadableMessage)
-        #expect(shown == "Tankard couldn't check its own app on disk, so this step waited. Try the upgrade again, or run this in Terminal:")
+        #expect(shown == "Tankard couldn't check its own app on disk, so this step didn't run. Try the upgrade again, or run this in Terminal:")
         #expect(!shown.lowercased().contains("relaunch"))
         #expect(s.sudoCommand == s.items.last?.command.display)
         #expect(AppStore.selfReplacedHeldLine(s.waitingForRelaunchPackages) == nil, "no relaunch line")
