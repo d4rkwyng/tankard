@@ -17,7 +17,9 @@
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 LC="${LAUNCH_CHECK_UNDER_CHECK:-$here/launch-check.sh}"
-tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+tmp="$(mktemp -d)" || { echo "mktemp failed" >&2; exit 1; }
+[ -n "$tmp" ] && [ -d "$tmp" ] || { echo "mktemp gave no directory" >&2; exit 1; }
+trap 'rm -rf "$tmp"' EXIT
 fails=0
 want() { if [ "$3" = "$2" ]; then echo "ok   $1 (got $3)"; else echo "FAIL $1 (got $3, want $2)"; fails=$((fails+1)); fi; }
 
