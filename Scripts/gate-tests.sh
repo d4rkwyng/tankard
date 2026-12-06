@@ -13,7 +13,7 @@ set -u
 here="${GATE_TESTS_DIR:-$(cd "$(dirname "$0")" && pwd)}"   # GATE_TESTS_DIR: only for gate-tests-check.sh
 # REQUIRED tests are listed explicitly: a missing or renamed one fails (bash cannot open it) instead of
 # silently dropping out of CI. The glob below only ADDS new ones.
-tests=" snapshot-gates-check e2e-exit-check verify-stamp-check prepush-hook-check gate-tests-check "
+tests=" snapshot-gates-check launch-check-stub-check e2e-exit-check verify-stamp-check prepush-hook-check gate-tests-check "
 for f in "$here"/*-hook-check.sh "$here"/verify-*-check.sh; do
     [ -f "$f" ] || continue
     n="$(basename "$f" .sh)"

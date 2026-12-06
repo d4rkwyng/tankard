@@ -3,7 +3,7 @@
 # (it used to pick them up only by glob, so a deleted or renamed one dropped out of CI silently).
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
-req="snapshot-gates-check e2e-exit-check verify-stamp-check prepush-hook-check gate-tests-check"
+req="snapshot-gates-check launch-check-stub-check e2e-exit-check verify-stamp-check prepush-hook-check gate-tests-check"
 bad=0
 run() { # $1 = label, $2 = expected exit (0 or nonzero), $3.. = required names to leave out
     local label=$1 want=$2; shift 2
