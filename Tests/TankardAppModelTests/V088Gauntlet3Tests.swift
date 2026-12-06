@@ -101,9 +101,11 @@ struct V088UninstallSudoTests {
         let base = FileManager.default.temporaryDirectory.appendingPathComponent("tankard-cm-\(UUID().uuidString)").path
         defer { try? FileManager.default.removeItem(atPath: base) }
         let dir = base + "/askpass-tickets"
-        let me = getpid()
-        let start = try #require(T.processStart(me))
-        let ticket = T.Ticket(pid: me, start: start)
+        let child = try SleepChild()
+        defer { child.end() }
+        let me = child.pid
+        let start = child.start
+        let ticket = child.ticket
         let cancels = OSAllocatedUnfairLock(initialState: 0)
         let onCancel: @Sendable () -> Void = { cancels.withLock { $0 += 1 } }
         let issued = T.issue(pid: me, environment: [Askpass.askpassKey: "/x/tankard-askpass"], directory: dir, cancelled: onCancel)

@@ -137,9 +137,7 @@ struct V0911SelfUpgradeHardeningTests {
     func withTicket(_ body: (String, T.Ticket) throws -> Void) throws {
         let base = FileManager.default.temporaryDirectory.appendingPathComponent("tankard-refuse-\(UUID().uuidString)").path
         defer { try? FileManager.default.removeItem(atPath: base) }
-        let me = getpid()
-        let start = try #require(T.processStart(me))
-        try body(base + "/askpass-tickets", T.Ticket(pid: me, start: start))
+        try SleepChild.with { try body(base + "/askpass-tickets", $0.ticket) }
     }
 
     @Test func theRefusalMarkIsTheCancelMarkWithItsReason() throws {

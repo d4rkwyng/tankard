@@ -165,27 +165,30 @@ struct V097GateLaunchProbeTests {
 
 // MARK: S3/B5: Stop Now and the password dialog
 
-// Review (labels): Stop Now requests are kept per process (pid + start); these
-// tests all use this test process's own ticket, so they run one at a time.
-@Suite(.serialized)
-struct V097GateStopRequestTests {
+// Review (labels): Stop Now requests are kept per process (pid + start), in one
+// process-wide set. Each test gets a brew stand-in child of its own (flake
+// 2026-12-05: with getpid() the tests, and any other test's ticket cleanup for
+// this process, shared one ticket and erased each other's request).
+final class V097GateStopRequestTests {
+    let child: SleepChild
+    init() throws { child = try SleepChild() }
+    deinit { child.end() }
+
     func privateDir() throws -> String {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("v097-tickets-\(UUID().uuidString)").path
         try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         return dir
     }
 
-    var me: AskpassTicket.Ticket {
-        AskpassTicket.Ticket(pid: getpid(), start: AskpassTicket.processStart(getpid())!)
-    }
+    var me: AskpassTicket.Ticket { child.ticket }
 
     @Test func stopNowIsARequestAndOnlyTheHelpersDecisionMarksTheStep() throws {
         let dir = try privateDir()
         defer { try? FileManager.default.removeItem(atPath: dir) }
-        #expect(AskpassTicket.cancelDialog(pid: getpid(), directory: dir))
+        #expect(AskpassTicket.cancelDialog(pid: child.pid, directory: dir))
         #expect(AskpassTicket.stopRequested(me, in: dir))
         #expect(!AskpassTicket.isCancelled(me, in: dir), "a request alone refuses nothing")
-        #expect(AskpassTicket.dialogStopOutcome(pid: getpid(), directory: dir) == .pending)
+        #expect(AskpassTicket.dialogStopOutcome(pid: child.pid, directory: dir) == .pending)
         // The helper's watch: Stop Now is the first decision.
         var d = AskpassDecision()
         let stopFirst = d.decideCancel(.stopNow)
@@ -196,7 +199,7 @@ struct V097GateStopRequestTests {
         AskpassTicket.markCancelled(me, in: dir, reason: d.cancelReason)
         #expect(AskpassTicket.isCancelled(me, in: dir))
         #expect(AskpassTicket.cancelReason(me, in: dir) == .stopNow)
-        #expect(AskpassTicket.dialogStopOutcome(pid: getpid(), directory: dir) == .cancelled)
+        #expect(AskpassTicket.dialogStopOutcome(pid: child.pid, directory: dir) == .cancelled)
     }
 
     @Test func theUsersOKFirstWithdrawsTheRequestAndMarksNothing() throws {
@@ -213,9 +216,9 @@ struct V097GateStopRequestTests {
         AskpassTicket.withdrawStop(me, in: dir)
         #expect(!AskpassTicket.stopRequested(me, in: dir))
         #expect(!AskpassTicket.isCancelled(me, in: dir), "no later sudo of the step is refused")
-        #expect(AskpassTicket.dialogStopOutcome(pid: getpid(), directory: dir) == .pending)
+        #expect(AskpassTicket.dialogStopOutcome(pid: child.pid, directory: dir) == .pending)
         // The app's side withdraws too (idempotent).
-        AskpassTicket.withdrawDialogStop(pid: getpid(), directory: dir)
+        AskpassTicket.withdrawDialogStop(pid: child.pid, directory: dir)
         #expect(!AskpassTicket.stopRequested(me, in: dir))
     }
 
@@ -235,7 +238,7 @@ struct V097GateStopRequestTests {
     @Test func theRequestGoesWithTheTicketAndIsNotAStray() throws {
         let dir = try privateDir()
         defer { try? FileManager.default.removeItem(atPath: dir) }
-        let cleanup = try #require(AskpassTicket.issue(pid: getpid(), environment: [Askpass.askpassKey: "/x/tankard-askpass"], directory: dir))
+        let cleanup = try #require(AskpassTicket.issue(pid: child.pid, environment: [Askpass.askpassKey: "/x/tankard-askpass"], directory: dir))
         #expect(AskpassTicket.requestStop(me, in: dir))
         _ = AskpassTicket.readAll(in: dir, deleteStray: true)
         #expect(AskpassTicket.stopRequested(me, in: dir), "a .stoprequest is a known name, not a stray")
