@@ -40,9 +40,9 @@ public enum ShowWindowStep: Equatable, Sendable {
 
 public enum ShowWindowPlan {
     /// Open Tankard from the menu-bar icon. A switch to `.regular` must not
-    /// be followed by an activate in the same turn (the window is left behind
-    /// and the menu bar stops answering until you switch apps): activate on
-    /// the next turn. With `.regular` already in place nothing switches, so
+    /// be followed by an activate in the same turn: that can leave the window
+    /// behind and the menu bar unresponsive until you switch apps (reported
+    /// on macOS 27; not reproduced on 26 or 15). Activate on the next turn. With `.regular` already in place nothing switches, so
     /// activating at once is fine.
     public static func steps(from current: DockIconPolicy) -> [ShowWindowStep] {
         current == .regular ? [.activateNow] : [.setRegular, .activateNextTurn]
