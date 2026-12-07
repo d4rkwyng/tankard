@@ -473,8 +473,12 @@ struct MenuBarPanel: View {
 
     private func openMain() {
         // 0.8.1: back to a Dock icon before the window shows.
-        AppDelegate.dock?.prepareToShowWindow()
-        NSApp.activate(ignoringOtherApps: true)
+        // The controller activates on the next turn after a policy switch.
+        if let dock = AppDelegate.dock {
+            dock.showWindowFromMenuBar()
+        } else {
+            NSApp.activate(ignoringOtherApps: true)
+        }
         // 0.8.5 (M5): a minimized window comes back, not a second window.
         if !NotificationActions.bringBackMainWindow() {
             openWindow(id: "main")

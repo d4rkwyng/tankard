@@ -38,6 +38,20 @@ final class DockIconController {
         apply(.regular, activate: false)
     }
 
+    /// Open Tankard from the menu-bar icon: the steps come from
+    /// `ShowWindowPlan`, so the activate never shares a turn with the switch
+    /// to `.regular`.
+    func showWindowFromMenuBar() {
+        for step in ShowWindowPlan.steps(from: current) {
+            switch step {
+            case .setRegular: apply(.regular, activate: false)
+            case .activateNow: NSApp.activate(ignoringOtherApps: true)
+            case .activateNextTurn:
+                DispatchQueue.main.async { NSApp.activate(ignoringOtherApps: true) }
+            }
+        }
+    }
+
     /// A window that keeps the Dock icon: a titled window that is visible or
     /// minimized (it lives in the Dock). The menu-bar panel and the status
     /// item's window are not titled windows; the progress panel is left out.

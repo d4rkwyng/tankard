@@ -56,3 +56,18 @@ struct V081DockIconTests {
         #expect(SettingsHelp.hideDockIcon.contains("Show Tankard in the menu bar"))
     }
 }
+
+// Open Tankard from the menu-bar icon: order of the policy switch and the activate.
+struct TrayOpenOrderTests {
+    @Test func fromAccessorySwitchesThenActivatesOnlyOnALaterTurn() {
+        let steps = ShowWindowPlan.steps(from: .accessory)
+        #expect(steps == [.setRegular, .activateNextTurn])
+        #expect(!steps.contains(.activateNow))
+    }
+
+    @Test func fromRegularActivatesWithoutSwitching() {
+        let steps = ShowWindowPlan.steps(from: .regular)
+        #expect(steps == [.activateNow])
+        #expect(!steps.contains(.setRegular))
+    }
+}
