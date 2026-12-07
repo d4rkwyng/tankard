@@ -38,6 +38,28 @@ final class DockIconController {
         apply(.regular, activate: false)
     }
 
+    /// Open Tankard from the menu-bar icon: the steps come from
+    /// `ShowWindowPlan`, so the activate never shares a turn with the switch
+    /// to `.regular`.
+    /// Activate and bring a counted window to the front on the next turn
+    /// (also used by `apply` after a switch to `.regular`).
+    private func activateNextTurn() {
+        DispatchQueue.main.async {
+            NSApp.activate(ignoringOtherApps: true)
+            (NSApp.windows.first { $0.isVisible && $0.canBecomeKey && Self.counts($0) })?.makeKeyAndOrderFront(nil)
+        }
+    }
+
+    func showWindowFromMenuBar() {
+        for step in ShowWindowPlan.steps(from: current) {
+            switch step {
+            case .setRegular: apply(.regular, activate: false)
+            case .activateNow: NSApp.activate(ignoringOtherApps: true)
+            case .activateNextTurn: activateNextTurn()
+            }
+        }
+    }
+
     /// A window that keeps the Dock icon: a titled window that is visible or
     /// minimized (it lives in the Dock). The menu-bar panel and the status
     /// item's window are not titled windows; the progress panel is left out.
@@ -72,12 +94,7 @@ final class DockIconController {
             AppResources.reapplyDockIcon()
             // Activating in the same turn as the switch often leaves the
             // window behind and the app menu missing: activate on the next turn.
-            if activate {
-                DispatchQueue.main.async {
-                    NSApp.activate(ignoringOtherApps: true)
-                    (NSApp.windows.first { $0.isVisible && $0.canBecomeKey && Self.counts($0) })?.makeKeyAndOrderFront(nil)
-                }
-            }
+            if activate { activateNextTurn() }
         }
     }
 
