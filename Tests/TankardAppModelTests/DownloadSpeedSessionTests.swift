@@ -3,8 +3,8 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// 0.9.4: the sheet's download speed and time left (Derek: on a slow
-// connection "2.1 of 2.3 GB (91%)" barely moves, and he couldn't tell
+// 0.9.4: the sheet's download speed and time left (user report: on a slow
+// connection "2.1 of 2.3 GB (91%)" barely moves, and it was unclear
 // whether it was still working). brew is a fake; the download is a fake
 // file in a fake folder; the session's clock is the test's, moved by hand.
 // 0.9.4 (review): polls are delivered by the test, not by the session's

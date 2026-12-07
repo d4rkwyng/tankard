@@ -499,7 +499,7 @@ public final class BackgroundChecker {
             if updated { postIfNewBottles(before: bottlesBefore) }
             // 0.8.5: it didn't finish (offline, brew busy, slept): no second
             // `brew update` right behind it from the notification check
-            // (Derek's History: a lock failure 0.2 s after each network one).
+            // (from the History: a lock failure 0.2 s after each network one).
             if attempted && !updated { return waits.min() ?? 300 }
         }
         if settings.notifyNewUpgrades { waits.append(await notificationStep()) }

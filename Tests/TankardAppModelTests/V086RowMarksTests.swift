@@ -4,7 +4,7 @@ import Testing
 @testable import TankardAppModel
 
 // 0.8.6: the package row's trailing marks are one cluster in a fixed order:
-// updates itself, needs the password, Electron (Derek: the "updates
+// updates itself, needs the password, Electron (user report: the "updates
 // itself" arrows sat after the name, apart from the lock at the end).
 
 struct V086RowMarksTests {
