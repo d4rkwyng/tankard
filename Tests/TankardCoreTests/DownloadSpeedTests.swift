@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import TankardCore
 
-// 0.9.4: the sheet's download speed and time left (Derek: on a slow
+// 0.9.4: the sheet's download speed and time left (user report: on a slow
 // connection "2.1 of 2.3 GB (91%)" barely moves). The tracker gets every
 // time from the test: polls every 250 ms, as the sheet's.
 

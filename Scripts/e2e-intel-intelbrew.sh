@@ -3,7 +3,7 @@
 #
 #   *** UNRUN. Written 2026-12-03, never executed anywhere. ***
 #   It is meant for a DISPOSABLE Intel macOS Sonoma VM that does not exist
-#   yet (Derek must approve the Proxmox VM first). Do NOT run it on a Mac you
+#   yet (the maintainer must approve the Proxmox VM first). Do NOT run it on a Mac you
 #   care about: it installs a real Homebrew (Intelbrew) into /usr/local,
 #   asks for sudo, and installs a bottle. Do not run it on geonosis.
 #

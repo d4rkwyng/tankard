@@ -3,7 +3,7 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// 0.8: the sheet's download progress (Derek: "Installing an app doesn't show
+// 0.8: the sheet's download progress (user report: "Installing an app doesn't show
 // download progress"). brew is a fake that grows a fake file in a fake
 // downloads folder, as curl grows <hash>--<name>.incomplete.
 
