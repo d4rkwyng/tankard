@@ -77,7 +77,7 @@ struct UserCheckFeedbackTests {
 
     @Test func settingOffNeverPostsAndHintsOnce() async throws {
         let settings = testSettings()
-        #expect(!settings.notifyNewUpgrades) // off by default (Derek's case)
+        #expect(!settings.notifyNewUpgrades) // off by default (the usual case)
         let (store, runner, _, notifier) = await rig(settings)
         runner.info = demoIntelInfo()
         await store.refreshFromUser(windowInFront: { false })

@@ -1,6 +1,6 @@
 import Foundation
 
-/// 0.8.6: tooltips on the row icons came up "too slowly" (Derek). SwiftUI's
+/// 0.8.6: tooltips on the row icons came up "too slowly" (user report). SwiftUI's
 /// `.help` is an AppKit tooltip, shown after NSToolTipManager's delay,
 /// 1.5 s by default, which it reads once from the `NSInitialToolTipDelay`
 /// default (milliseconds) when it is created. Tankard registers a shorter

@@ -1087,7 +1087,7 @@ struct NotInstalledEmptyState: View {
 }
 
 /// 0.8.1: marks a self-updating cask (auto_updates). It replaced the
-/// "Updates itself" line under the name (Derek: a symbol, so the row isn't
+/// "Updates itself" line under the name (user report: a symbol, so the row isn't
 /// messy). The tooltip says it in words and who updates the app. 0.8.6: at
 /// the end of the row with the other marks (TrailingRowMarks), 11 pt like
 /// the lock.
