@@ -28,9 +28,15 @@ struct V093CustomSessionPasswordTests {
     }
 
     /// A restore's cask step, with the password dialog's environment.
-    func startRestoreStep(_ store: AppStore) {
+    /// 0.9.12: and the restore sheet's own precondition (brew.env read again
+    /// right before the step; none set here, so it runs), as the app passes it:
+    /// the queue refuses a password step without one.
+    func startRestoreStep(_ store: AppStore) throws {
         let display = BrewCommands.display(Self.args)
         let row = Package.command(display)
+        let client = try store.resolvedClient()
+        let files = store.deps.brewEnvFiles
+        let step = RestoreStep(kind: .reinstall, package: "google-chrome", arguments: Self.args, environment: [:])
         store.startCustomSession(.restore, packages: [row], intelbrewMode: false,
                                  makeCommand: { _ in
                                      QueuedCommand(executable: "/opt/homebrew/bin/brew", arguments: Self.args,
@@ -38,7 +44,11 @@ struct V093CustomSessionPasswordTests {
                                                                                           display: display),
                                                    display: display)
                                  },
-                                 chainKey: nil)
+                                 chainKey: nil,
+                                 precondition: { _ in
+                                     AppStore.restorePrecondition(step, client: client, brew: "/opt/homebrew/bin/brew",
+                                                                  askpass: Self.helper, foreign: nil, files: files)
+                                 })
     }
 
     /// The store's `upgrade` assignment (the session's init done, its step
@@ -62,7 +72,7 @@ struct V093CustomSessionPasswordTests {
             while !brewExited.withLock({ $0 }), Date() < deadline { usleep(2_000) }
             held.withLock { $0 = true }
         }
-        startRestoreStep(store)
+        try startRestoreStep(store)
         #expect(held.withLock { $0 } && brewExited.withLock { $0 }, "brew ran while the store was still setting up the session")
         let session = try #require(store.upgrade)
         #expect(session.action == .restore)
@@ -84,7 +94,7 @@ struct V093CustomSessionPasswordTests {
             return 0
         }
         let store = await store(cancels: cancels, runner: runner)
-        startRestoreStep(store)
+        try startRestoreStep(store)
         let session = try #require(store.upgrade)
         await #expect(waitUntil { session.isFinished })
         let item = try #require(session.items.first)

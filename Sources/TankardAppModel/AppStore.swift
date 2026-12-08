@@ -593,9 +593,11 @@ public final class AppStore {
     public init(deps: Dependencies, settings: AppSettings? = nil) {
         self.deps = deps
         let recorder = HistoryRecorder()
+        // 0.9.12 (g44 #1): the queue knows Tankard's own password helper
+        // (its structural gate refuses a password step with no precondition).
         self.queue = CommandQueue(runner: deps.streamRunner, observer: { id, command, event in
             recorder.observe(id, command, event)
-        })
+        }, ownAskpass: deps.askpassHelper)
         self.history = HistoryLog(url: deps.historyURL)
         self.system = ScheduleConditions()
         self.electron = ElectronGPUStore(probe: deps.electronGPU)
@@ -2308,6 +2310,8 @@ public final class AppStore {
             receiptCheck: readsAfterStop ? receiptCheck : nil,
             // 0.9.2: in init, before the steps are enqueued (not after).
             passwordGroup: groupPlan,
+            // 0.9.12 (g44 #1): the group's own last look before it starts.
+            groupPrecondition: groupPlan == nil ? nil : groupAskpassPrecondition(client),
             sudoReset: groupPlan == nil ? nil : deps.sudoReset,
             passwordFocus: deps.askpassFocus,
             onFinish: { [weak self] session in
@@ -2354,19 +2358,40 @@ public final class AppStore {
     /// (AdminPassword.refusal); the sheet then shows the Terminal command.
     nonisolated func foreignAskpassPrecondition(_ client: BrewClient, action: SessionAction, foreignAtStart: ForeignAskpass?)
         -> (Package) -> (@Sendable () -> String?)? {
-        let files = deps.brewEnvFiles, own = deps.askpassHelper, replaced = deps.selfBundleReplaced
+        let own = deps.askpassHelper
+        let check = askpassPrecondition(client)
         return { p in
             let args = BrewCommands.arguments(action, for: p)
-            guard AdminPassword.mayNeedSudo(args) else { return nil }
             // What the step's command carries (makeCommand builds it the same way).
             let env = AdminPassword.environment(helper: own, arguments: args, display: "", foreign: foreignAtStart)
+            return check(args, env, [p])
+        }
+    }
+
+    /// 0.9.12 (g44 #1): the same for the password group: its own command
+    /// (arguments and environment as it will run) and every member.
+    nonisolated func groupAskpassPrecondition(_ client: BrewClient) -> (QueuedCommand, [Package]) -> CommandQueue.Precondition? {
+        let check = askpassPrecondition(client)
+        return { command, members in check(command.arguments, command.environment, members) }
+    }
+
+    /// The check both use: brew.env read again right before the start
+    /// (AdminPassword.refusal, for each package), then the hold once this
+    /// Tankard was replaced on disk. nil: the command can't run sudo.
+    nonisolated func askpassPrecondition(_ client: BrewClient)
+        -> (_ arguments: [String], _ environment: [String: String], _ packages: [Package]) -> CommandQueue.Precondition? {
+        let files = deps.brewEnvFiles, own = deps.askpassHelper, replaced = deps.selfBundleReplaced
+        return { args, env, packages in
+            guard AdminPassword.mayNeedSudo(args) else { return nil }
             // 0.9.11: a step known to need the password, with Tankard's own
             // dialog, is held once this Tankard was replaced on disk.
-            let holdsWhenReplaced = own != nil && AdminPassword.required(p)
+            let holdsWhenReplaced = own != nil && packages.contains(where: AdminPassword.required)
             return {
                 let foreign = ForeignAskpass.detect(brewEnvFiles: files(client), own: own)
-                if let refusal = AdminPassword.refusal(arguments: args, package: p, environment: env, foreign: foreign) {
-                    return refusal
+                for p in packages.isEmpty ? [nil] : packages.map(Optional.some) {
+                    if let refusal = AdminPassword.refusal(arguments: args, package: p, environment: env, foreign: foreign) {
+                        return refusal
+                    }
                 }
                 return AdminPassword.selfReplacedHold(holds: holdsWhenReplaced, foreign: foreign, replaced: replaced)
             }

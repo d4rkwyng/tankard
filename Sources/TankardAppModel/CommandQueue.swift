@@ -1,3 +1,4 @@
+import AskpassSupport
 import Foundation
 import os
 import TankardCore
@@ -109,7 +110,20 @@ public final class CommandQueue: Sendable {
     let afterRunningTaskCancel = OSAllocatedUnfairLock<(@Sendable () -> Void)?>(initialState: nil)
     #endif
 
-    public init(runner: StreamingCommandRunning, observer: Observer? = nil) {
+    /// 0.9.12 (g44 #1, structural gate): Tankard's own password helper (the
+    /// path), to recognise a command that would ask through its dialog.
+    let ownAskpass: String?
+    /// 0.9.12 (g44 #1, structural gate): called with each command refused
+    /// because it would ask for the password with no precondition. Tests
+    /// install it to see the violation; with none installed, a debug build
+    /// stops at an assertionFailure.
+    let unguardedSudoHook = OSAllocatedUnfairLock<(@Sendable (QueuedCommand) -> Void)?>(initialState: nil)
+
+    /// The refusal's words (the step ends `.failed` with them).
+    static let unguardedSudoMessage = "Tankard didn't start this step: it would ask for your password without its last check of your Homebrew settings. Please report this."
+
+    public init(runner: StreamingCommandRunning, observer: Observer? = nil, ownAskpass: String? = nil) {
+        self.ownAskpass = ownAskpass
         self.observer = observer
         let (stream, continuation) = AsyncStream.makeStream(of: Job.self, bufferingPolicy: .unbounded)
         self.continuation = continuation
@@ -134,6 +148,22 @@ public final class CommandQueue: Sendable {
                         formulaBuild: (@Sendable () -> Bool)? = nil,
                         handler: @escaping Handler) -> UUID {
         var handler = handler
+        // 0.9.12 (g44 #1, structural gate): a command that would ask for the
+        // password through Tankard's own dialog runs only with a
+        // precondition (its last look at brew.env right before it starts).
+        // Without one it is refused as the job's precondition, so it ends
+        // `.failed` in its turn and no process starts.
+        var precondition = precondition
+        if precondition == nil, asksThroughOwnDialog(command) {
+            let hook = unguardedSudoHook.withLock { $0 }
+            if let hook {
+                hook(command)
+            } else {
+                assertionFailure("CommandQueue: \(command.display) would ask for the password with no precondition")
+            }
+            let message = Self.unguardedSudoMessage
+            precondition = { message }
+        }
         if let observer {
             let inner = handler
             handler = { event in
@@ -149,6 +179,21 @@ public final class CommandQueue: Sendable {
                                    skipCheck: skipCheck, lockWait: lockWait, formulaBuild: formulaBuild, handler: handler))
         }
         return id
+    }
+
+    /// 0.9.12 (g44 #1, structural gate): a cask change (it may run sudo)
+    /// whose environment carries Tankard's own password helper: its
+    /// SUDO_ASKPASS is `ownAskpass` (symlinks resolved, as
+    /// ForeignAskpass.detect compares them), or it has the dialog's context
+    /// variable, which only Tankard's own environment sets
+    /// (Askpass.environment). Automatic updates carry neither.
+    func asksThroughOwnDialog(_ command: QueuedCommand) -> Bool {
+        guard AdminPassword.mayNeedSudo(command.arguments),
+              let helper = command.environment[Askpass.askpassKey], !helper.isEmpty else { return false }
+        if command.environment[Askpass.contextKey] != nil { return true }
+        guard let own = ownAskpass, !own.isEmpty else { return false }
+        let resolve = { (p: String) in URL(fileURLWithPath: p).resolvingSymlinksInPath().path }
+        return helper == own || resolve(helper) == resolve(own)
     }
 
     /// Runs `command` through the queue and waits for it. The output
