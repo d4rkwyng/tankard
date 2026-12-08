@@ -42,6 +42,9 @@ extension AppStore {
     /// the confirmation shows the new plan and why, to confirm again.
     public func confirmRestore() {
         guard let shown = restorePoints.pendingPlan else { return }
+        // 0.9.12: not once Tankard replaced itself on disk: a cask reinstall
+        // could fail its sudo after brew moved the old app aside.
+        guard !refuseRestoreAfterSelfReplace() else { return }
         guard let client = try? resolvedClient() else { return }
         let plan = shown.rechecked(installed: packages) { client.fileExists(client.kegPath($0.name, $0.version)) }
         if plan.steps != shown.steps {
@@ -71,7 +74,18 @@ extension AppStore {
                              display: step.display)
     }
 
+    /// 0.9.12: after Tankard replaced itself on disk (`selfReplaced`) no
+    /// restore starts, formulae only included: the restore stays as it is,
+    /// the notice says why and the relaunch is offered again. true: refused.
+    func refuseRestoreAfterSelfReplace() -> Bool {
+        guard selfReplaced else { return false }
+        offerRelaunch = true
+        showBusyNotice(String(localized: "Tankard was upgraded. Relaunch Tankard, then restore."), seconds: 12)
+        return true
+    }
+
     private func startRestoreSession(_ steps: [RestoreStep]) {
+        guard !refuseRestoreAfterSelfReplace() else { return }
         guard !isUpgrading, !autoUpdate.isRunning, let client = try? resolvedClient(),
               let detection = report?.intelbrew else { return }
         let brew = client.installation.brewPath
@@ -79,6 +93,7 @@ extension AppStore {
         let askpass = deps.askpassHelper
         let foreign = foreignAskpass(client)
         let files = deps.brewEnvFiles
+        let replaced = deps.selfBundleReplaced
         // One sheet row per step; a rollback's steps chain (a failed
         // uninstall skips its link and pin).
         var byID: [String: RestoreStep] = [:]
@@ -98,7 +113,7 @@ extension AppStore {
                            precondition: { p in
                                guard let s = byID[p.id] else { return nil }
                                return Self.restorePrecondition(s, client: client, brew: brew, askpass: askpass,
-                                                               foreign: foreign, files: files)
+                                                               foreign: foreign, files: files, replaced: replaced)
                            })
         upgrade?.foreignAskpass = foreign
     }
@@ -109,7 +124,8 @@ extension AppStore {
     /// 0.9.12: one factory, for the restore sheet and its tests.
     nonisolated static func restorePrecondition(_ s: RestoreStep, client: BrewClient, brew: String, askpass: String?,
                                                 foreign: ForeignAskpass?,
-                                                files: @escaping @Sendable (BrewClient) -> [(String, [String: String])])
+                                                files: @escaping @Sendable (BrewClient) -> [(String, [String: String])],
+                                                replaced: (@Sendable () -> SelfBundleIdentity.State)? = nil)
         -> CommandQueue.Precondition? {
         let keg = kegCheck(s, client: client)
         guard AdminPassword.mayNeedSudo(s.arguments) else { return keg }
@@ -117,8 +133,14 @@ extension AppStore {
         let env = restoreCommand(s, brew: brew, base: [:], askpass: askpass, foreign: foreign).environment
         return {
             if let refusal = keg?() { return refusal }
-            return AdminPassword.refusal(arguments: s.arguments, package: nil, environment: env,
-                                         foreign: ForeignAskpass.detect(brewEnvFiles: files(client), own: askpass))
+            let foreignNow = ForeignAskpass.detect(brewEnvFiles: files(client), own: askpass)
+            if let refusal = AdminPassword.refusal(arguments: s.arguments, package: nil, environment: env, foreign: foreignNow) {
+                return refusal
+            }
+            // 0.9.12: Tankard replaced itself while the restore ran: a cask
+            // step is held (as in an upgrade run), not started.
+            return AdminPassword.selfReplacedHold(holds: true, foreign: foreignNow, replaced: replaced,
+                                                  alsoWhenUnreadable: false)
         }
     }
 
