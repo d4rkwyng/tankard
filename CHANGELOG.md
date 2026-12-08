@@ -6,6 +6,9 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+### Fixed
+- **In a group of apps that need your password, an app whose name starts with a digit (1Password, for example) now shows as upgrading when brew reaches it.** Before, its row stayed waiting, and Stop Now reported it as not run instead of stopped.
+
 ## [0.9.11] - 2026-12-08
 
 ### Fixed
