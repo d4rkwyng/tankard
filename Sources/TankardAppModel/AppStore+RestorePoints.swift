@@ -80,7 +80,7 @@ extension AppStore {
     func refuseRestoreAfterSelfReplace() -> Bool {
         guard selfReplaced else { return false }
         offerRelaunch = true
-        showBusyNotice(String(localized: "Tankard was upgraded. Relaunch Tankard, then restore."), seconds: 12)
+        showBusyNotice(Self.selfReplacedSheetLine, seconds: 12)
         return true
     }
 
