@@ -889,5 +889,10 @@ fi
 echo
 echo "e2e summary ($OUT):"
 printf '  %s\n' "${RESULTS[@]}"
-printf '%s\n' "${RESULTS[@]}" | grep -q ": FAIL" && exit 1
+# Fail closed: no results is a failure (nothing ran), and the FAIL test reads
+# a here-string, not a pipe: under pipefail, `printf ... | grep -q` is
+# status 141 (SIGPIPE to printf) once grep -q exits on an early FAIL line and
+# the output is large, and the `&& exit 1` was skipped: a failing run exited 0.
+[ "${#RESULTS[@]}" -gt 0 ] || { echo "e2e: no results recorded: nothing ran" >&2; exit 1; }
+if grep -q ": FAIL" <<<"$(printf '%s\n' "${RESULTS[@]}")"; then exit 1; fi
 exit 0

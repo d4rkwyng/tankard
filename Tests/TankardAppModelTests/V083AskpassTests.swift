@@ -38,7 +38,7 @@ struct AskpassSupportTests {
                                 parentAge: 0.2)
         #expect(r == Askpass.Request(prompt: "Password:", context: "brew upgrade --cask iterm2", isRetry: false))
         // HOMEBREW_SUDO_THROUGH_SUDO_USER: brew's own prompt is kept.
-        #expect(Askpass.request(arguments: ["a", "Password for derek:"], environment: [:]).prompt == "Password for derek:")
+        #expect(Askpass.request(arguments: ["a", "Password for alex:"], environment: [:]).prompt == "Password for alex:")
         // No prompt, no context: defaults, never a crash.
         let bare = Askpass.request(arguments: ["a"], environment: [:])
         #expect(bare.prompt == "Password:")

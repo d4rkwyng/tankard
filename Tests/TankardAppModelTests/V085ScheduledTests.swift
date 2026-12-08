@@ -234,7 +234,7 @@ struct ScheduledTickTests {
     }
 
     @Test func aFailedBackgroundUpdateIsntFollowedByASecondOne() async throws {
-        // Derek's History: a lock failure 0.2 s after each network failure.
+        // From the History: a lock failure 0.2 s after each network failure.
         let clock = FakeClock85()
         let r = try await base.rig(backgroundUpdates: true, now: { clock.now }, stream: { args, out in
             out(Data(offlineOutput.utf8))

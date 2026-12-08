@@ -11,10 +11,11 @@ struct V098WatchSourceTests {
         let base = FileManager.default.temporaryDirectory.appendingPathComponent("tankard-ws-\(UUID().uuidString)").path
         defer { try? FileManager.default.removeItem(atPath: base) }
         let dir = base + "/askpass-tickets"
-        let me = getpid()
-        let ticket = T.Ticket(pid: me, start: try #require(T.processStart(me)))
-        _ = try #require(T.issue(pid: ticket.pid, environment: [Askpass.askpassKey: "/x/h"], directory: dir))
-        return try body(dir, ticket)
+        return try SleepChild.with { child in
+            let ticket = child.ticket
+            _ = try #require(T.issue(pid: ticket.pid, environment: [Askpass.askpassKey: "/x/h"], directory: dir))
+            return try body(dir, ticket)
+        }
     }
 
     @Test func nothingThereIsNil() throws {
@@ -67,10 +68,11 @@ struct V098CancelReasonConsumerTests {
         let base = FileManager.default.temporaryDirectory.appendingPathComponent("tankard-cr-\(UUID().uuidString)").path
         defer { try? FileManager.default.removeItem(atPath: base) }
         let dir = base + "/askpass-tickets"
-        let me = getpid()
-        let ticket = T.Ticket(pid: me, start: try #require(T.processStart(me)))
-        _ = try #require(T.issue(pid: ticket.pid, environment: [Askpass.askpassKey: "/x/h"], directory: dir))
-        return try body(dir, ticket)
+        return try SleepChild.with { child in
+            let ticket = child.ticket
+            _ = try #require(T.issue(pid: ticket.pid, environment: [Askpass.askpassKey: "/x/h"], directory: dir))
+            return try body(dir, ticket)
+        }
     }
 
     /// The helper's own sequence (main.swift watch timer, then its exit): watch, decide, mark.
@@ -107,8 +109,10 @@ struct V098CancelReasonConsumerTests {
         let base = FileManager.default.temporaryDirectory.appendingPathComponent("tankard-cb-\(UUID().uuidString)").path
         defer { try? FileManager.default.removeItem(atPath: base) }
         let dir = base + "/askpass-tickets"
-        let me = getpid()
-        let t = T.Ticket(pid: me, start: try #require(T.processStart(me)))
+        let child = try SleepChild()
+        defer { child.end() }
+        let me = child.pid
+        let t = child.ticket
         final class Box: @unchecked Sendable { var got: [AskpassTicket.CancelReason?] = [] }
         for (stop, expected) in [(true, AskpassTicket.CancelReason.stopNow), (false, nil)] {
             let box = Box()

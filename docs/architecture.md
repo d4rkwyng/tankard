@@ -654,7 +654,7 @@ and Tankard never runs sudo), so it changes what it runs while a session is remo
 
 ### Hand check before every release that touches upgrades
 
-Tankard's VM can't have a tailnet. **Derek: upgrade tailscale-app via Tankard once over a
+Tankard's VM can't have a tailnet. **Upgrade tailscale-app via Tankard once over a
 remote session from another device; confirm the password prompt is reachable and the
 session reconnects.**
 

@@ -139,7 +139,7 @@ public enum Askpass {
 
     /// What the helper was asked, read from its argv and environment.
     public struct Request: Equatable, Sendable {
-        /// sudo's prompt ("Password:", or "Password for derek:" when brew
+        /// sudo's prompt ("Password:", or "Password for alex:" when brew
         /// asks for another user), cleaned.
         public var prompt: String
         /// Tankard's sentence about the step; nil when not set (the helper
@@ -239,7 +239,7 @@ public enum AskpassText {
     public static var ok: String { String(localized: "OK") }
     public static var cancel: String { String(localized: "Cancel") }
     /// sudo's usual prompt in the user's language; any other prompt
-    /// ("Password for derek:") is shown as sudo wrote it.
+    /// ("Password for alex:") is shown as sudo wrote it.
     public static func promptLabel(_ prompt: String) -> String {
         prompt == "Password:" ? String(localized: "Password:") : prompt
     }

@@ -1,6 +1,6 @@
 import Foundation
 
-// 0.9.4: download speed and time left for the install/upgrade sheet (Derek:
+// 0.9.4: download speed and time left for the install/upgrade sheet (user report:
 // on a slow connection "2.1 of 2.3 GB (91%)" barely moves, and nothing
 // says whether it is still working).
 //

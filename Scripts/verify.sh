@@ -10,6 +10,12 @@
 #
 # The stamp lives under $(git rev-parse --git-common-dir)/verify-stamps/<sha>,
 # outside the work tree, so it does not dirty the tree.
+# Scripts/verify-stamp.sh writes it, and refuses (no stamp, exit 1) if HEAD moved
+# or the tree went dirty during the run.
+#
+# Do not run verify in a work tree where anything else is working: no commits,
+# checkouts or edits while it runs. The recheck only sees the final state, so an
+# edit that is made and reverted mid-run cannot be detected.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -26,6 +32,7 @@ fi
 
 # Never call xcode-select. Honor DEVELOPER_DIR if the caller set it.
 SHA="$(git rev-parse HEAD)"
+TREE="$(git rev-parse "$SHA^{tree}")"
 JOBS="${VERIFY_JOBS:-4}"
 echo "==> verify.sh: HEAD $SHA  jobs=$JOBS  DEVELOPER_DIR=${DEVELOPER_DIR:-<unset>}"
 
@@ -66,15 +73,5 @@ else
     DEVELOPER_DIR="$SDK16" TOOLCHAINS="$SWIFT61_ID" xcrun --toolchain "$SWIFT61_ID" swift build --build-tests --jobs "$JOBS"
 fi
 
-stamp_dir="$(git rev-parse --git-common-dir)/verify-stamps"
-mkdir -p "$stamp_dir"
-stamp="$stamp_dir/$SHA"
-{
-    echo "sha=$SHA"
-    echo "clean=1"
-    echo "tree=$(git rev-parse "HEAD^{tree}")"
-    echo "verified_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    echo "host=$(hostname)"
-    echo "worktree=$(pwd)"
-} > "$stamp"
-echo "verify.sh: stamped $SHA -> $stamp"
+# Rechecks HEAD == $SHA and a clean tree, then writes the stamp (or exits 1 without one).
+Scripts/verify-stamp.sh "$SHA" "$TREE"

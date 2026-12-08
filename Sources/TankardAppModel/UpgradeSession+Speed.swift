@@ -2,8 +2,8 @@ import Foundation
 import TankardCore
 
 // 0.9.4: the download's speed and time left on the sheet's status line
-// (Derek: on a slow connection "2.1 of 2.3 GB (91%)" barely moves, and he
-// couldn't tell whether it was still working). The tracker is
+// (user report: on a slow connection "2.1 of 2.3 GB (91%)" barely moves, and it
+// was unclear whether it was still working). The tracker is
 // TankardCore's DownloadSpeed, fed by each download poll with the
 // session's clock.
 
