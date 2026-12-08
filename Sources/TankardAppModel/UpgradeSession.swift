@@ -432,6 +432,10 @@ public final class UpgradeSession: Identifiable {
     /// when a later part fails (a dependent it upgrades next, refused over
     /// a pinned dependency), after it has upgraded the package asked for.
     @ObservationIgnored private let upgradeCheck: (@Sendable ([Package]) async -> [String: InstalledNow]?)?
+    /// 0.9.12 (g44 #1): each step's precondition and lock wait, kept for the
+    /// password group's fallback steps (enqueued once the group has ended).
+    @ObservationIgnored private let stepPrecondition: ((Package) -> CommandQueue.Precondition?)?
+    @ObservationIgnored private let stepLockWait: BrewLockWait?
     @ObservationIgnored private var upgradeChecked = false
     /// The read is running: the run isn't finished until it answers.
     public private(set) var checkingUpgraded = false
@@ -470,10 +474,14 @@ public final class UpgradeSession: Identifiable {
          upgradeCheck: (@Sendable ([Package]) async -> [String: InstalledNow]?)? = nil,
          receiptCheck: (@Sendable ([String]) async -> [String: ReceiptState])? = nil,
          passwordGroup: PasswordGroupPlan? = nil,
+         groupPrecondition: ((QueuedCommand, [Package]) -> CommandQueue.Precondition?)? = nil,
          sudoReset: (@Sendable () async -> Bool)? = nil,
          passwordFocus: AskpassFocus? = nil,
          onFinish: @escaping @MainActor (UpgradeSession) -> Void) {
         self.chainKey = chainKey
+        self.stepPrecondition = precondition
+        // 0.8.10: never for Replace (see below).
+        self.stepLockWait = action == .replaceApp ? nil : lockWait
         self.upgradeCheck = upgradeCheck
         self.receiptCheck = receiptCheck
         self.sudoReset = sudoReset
@@ -550,7 +558,13 @@ public final class UpgradeSession: Identifiable {
                 // members are part of it.
                 guard g.memberIDs.first == itemID else { continue }
                 let gid = g.id
-                queue.enqueue(g.command, id: gid) { event in send(gid, event) }
+                // 0.9.12 (g44 #1): the same last look as a single password
+                // step right before it starts (brew.env read again, the hold
+                // once Tankard was replaced on disk), for the group's own
+                // command and every member; and the same wait for brew's lock.
+                let members = items.filter { g.memberIDs.contains($0.id) }.map(\.package)
+                let check = groupPrecondition?(g.command, members) ?? Self.allOf(members.compactMap { precondition?($0) })
+                queue.enqueue(g.command, id: gid, precondition: check, lockWait: stepLockWait) { event in send(gid, event) }
                 continue
             }
             let rest = chainRest[itemID] ?? []
@@ -559,7 +573,7 @@ public final class UpgradeSession: Identifiable {
             // is still closed, and brew --force can delete a running app.
             // A lock failure stops the run (CommandQueue skips
             // runWaitingForLock when lockWait is nil).
-            let waitForLock = action == .replaceApp ? nil : lockWait
+            let waitForLock = stepLockWait
             let flags = buildFlags
             queue.enqueue(item.command, id: itemID, precondition: precondition?(item.package),
                           launchCheck: launchCheck?(item.package),
@@ -1688,7 +1702,19 @@ extension UpgradeSession {
                 applyStopProgress(progress, item: i, inGroup: true)
             }
         case .lockWait(let holder):
-            lockWait = holder
+            // 0.9.12 (g44 #1): the group waits for brew's lock as a single
+            // step does (its words, its output started over on the retry).
+            flush()
+            if let holder {
+                lockWait = holder
+                note(holder.isEmpty ? "Another Homebrew command holds brew's lock. Waiting for it to finish, then running this again."
+                     : "Another Homebrew command holds brew's lock (pid \(holder)). Waiting for it to finish, then running this again.")
+            } else {
+                commandLines = []
+                lockWait = nil
+                note("brew's lock is free: running it again.")
+                log.feed("$ \(g.command.display)\n")
+            }
         case .finished, .cancelled, .failed, .skipped:
             flush()
             stopWatchingPassword()
@@ -1706,11 +1732,18 @@ extension UpgradeSession {
             g.state = event == .cancelled ? .cancelled : .done
             group = g
             guard g.brewRan else {
+                // 0.9.12 (g44 #1): refused before brew ran (its precondition):
+                // the outcome and the Terminal command, as for a single step.
+                var explained = false
+                if case .failed(let message) = event {
+                    explained = noteGroupRefusal(message, command: g.command.display,
+                                                 members: members.filter { !items[$0].state.isTerminal })
+                }
                 for i in members where !items[i].state.isTerminal {
                     switch event {
                     case .failed(let message):
                         items[i].state = .failed(-1)
-                        note("Couldn't run brew for \(items[i].package.name): \(message)")
+                        if !explained { note("Couldn't run brew for \(items[i].package.name): \(message)") }
                     case .skipped(let reason):
                         items[i].state = .skipped
                         note(reason)
@@ -1732,6 +1765,44 @@ extension UpgradeSession {
                 let found = await check?(packages)
                 self?.finishGroup(event, found: found, lines: lines, cancels: cancels, wasRunning: Set(wasRunning))
             }
+        }
+    }
+
+    /// 0.9.12 (g44 #1): a group refused before brew started (its
+    /// precondition): the single step's `.failed` outcomes, with the group's
+    /// command for Terminal. true: the note says why (no per-member
+    /// "Couldn't run brew" lines).
+    fileprivate func noteGroupRefusal(_ message: String, command: String, members: [Int]) -> Bool {
+        if let f = foreignAskpass ?? Self.foreignHelper(in: message), message == f.message {
+            sudoCommand = command
+            sudoOutcome = .foreignHelper(f.helper)
+            return false
+        }
+        if message == AdminPassword.selfReplacedMessage {
+            sudoCommand = command
+            sudoOutcome = .tankardReplaced
+            heldForRelaunch = true
+            for i in members { needsRelaunch(i) }
+            note("Not started: Tankard was replaced on disk during this run, so its password dialog can't be used until Tankard is relaunched.")
+            return true
+        }
+        if message == AdminPassword.selfCheckUnreadableMessage {
+            sudoCommand = command
+            sudoOutcome = .selfCheckUnreadable
+            note("Not started: Tankard couldn't read its own app on disk right before this step, so it didn't ask for the password. Try the upgrade again.")
+            return true
+        }
+        return false
+    }
+
+    /// 0.9.12 (g44 #1): every check in order; the first refusal wins. nil: none.
+    nonisolated static func allOf(_ checks: [CommandQueue.Precondition]) -> CommandQueue.Precondition? {
+        guard !checks.isEmpty else { return nil }
+        return {
+            for check in checks {
+                if let refusal = check() { return refusal }
+            }
+            return nil
         }
     }
 
@@ -1840,7 +1911,9 @@ extension UpgradeSession {
                 items[i].state = .waiting
                 g.fallback.append(items[i].id)
                 let id = items[i].id
-                queue.enqueue(items[i].command, id: id) { event in send(id, event) }
+                // 0.9.12 (g44 #1): as a single step: its precondition, its lock wait.
+                queue.enqueue(items[i].command, id: id, precondition: stepPrecondition?(items[i].package),
+                              lockWait: stepLockWait) { event in send(id, event) }
             }
         }
         group = g

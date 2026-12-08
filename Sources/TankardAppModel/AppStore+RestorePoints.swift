@@ -97,17 +97,29 @@ extension AppStore {
                            chainKey: { p in byID[p.id].flatMap { $0.kind == .reinstall ? nil : $0.package } },
                            precondition: { p in
                                guard let s = byID[p.id] else { return nil }
-                               let keg = Self.kegCheck(s, client: client)
-                               guard AdminPassword.mayNeedSudo(s.arguments) else { return keg }
-                               // 0.8.4: brew.env read again right before the step.
-                               let env = Self.restoreCommand(s, brew: brew, base: [:], askpass: askpass, foreign: foreign).environment
-                               return {
-                                   if let refusal = keg?() { return refusal }
-                                   return AdminPassword.refusal(arguments: s.arguments, package: nil, environment: env,
-                                                                foreign: ForeignAskpass.detect(brewEnvFiles: files(client), own: askpass))
-                               }
+                               return Self.restorePrecondition(s, client: client, brew: brew, askpass: askpass,
+                                                               foreign: foreign, files: files)
                            })
         upgrade?.foreignAskpass = foreign
+    }
+
+    /// A restore step's precondition: its keg check (a rollback's
+    /// uninstall), and for a step that may run sudo, brew.env read again
+    /// right before it starts (0.8.4, AdminPassword.refusal). nil: none.
+    /// 0.9.12: one factory, for the restore sheet and its tests.
+    nonisolated static func restorePrecondition(_ s: RestoreStep, client: BrewClient, brew: String, askpass: String?,
+                                                foreign: ForeignAskpass?,
+                                                files: @escaping @Sendable (BrewClient) -> [(String, [String: String])])
+        -> CommandQueue.Precondition? {
+        let keg = kegCheck(s, client: client)
+        guard AdminPassword.mayNeedSudo(s.arguments) else { return keg }
+        // 0.8.4: brew.env read again right before the step.
+        let env = restoreCommand(s, brew: brew, base: [:], askpass: askpass, foreign: foreign).environment
+        return {
+            if let refusal = keg?() { return refusal }
+            return AdminPassword.refusal(arguments: s.arguments, package: nil, environment: env,
+                                         foreign: ForeignAskpass.detect(brewEnvFiles: files(client), own: askpass))
+        }
     }
 
     /// For a rollback's uninstall: checked by the queue right before it
