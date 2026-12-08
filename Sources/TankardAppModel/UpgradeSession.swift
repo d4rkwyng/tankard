@@ -1823,6 +1823,8 @@ extension UpgradeSession {
         }
         var unknown: [Int] = []
         var failedMembers: [Int] = []
+        // A `.failed` event's members (not advanced): brew couldn't run them.
+        var refusedMembers: [Int] = []
         // 0.9.11: the members that failed for want of the password only.
         var passwordFailed: [Int] = []
         for i in members {
@@ -1842,10 +1844,11 @@ extension UpgradeSession {
                 note(reason)
                 continue
             }
-            if case .failed(let message) = event {
+            if case .failed = event {
+                // Noted after the loop (a refusal reports as one).
                 items[i].state = .failed(-1)
-                note("Couldn't run brew for \(p.name): \(message)")
                 failedMembers.append(i)
+                refusedMembers.append(i)
                 continue
             }
             // Gate S3/B5: Stop Now closed the group's dialog. A member that
@@ -1885,9 +1888,24 @@ extension UpgradeSession {
             }
             unknown.append(i)
         }
+        // 0.9.12 (lock-wait precondition): brew ran once, found its lock
+        // held, and the retry was refused by the group's precondition
+        // checked again after the wait: reported as a refusal before brew
+        // ran (the outcome, the group's command for Terminal, the relaunch
+        // list), not as a failure of brew's.
+        var checkRefused = false
+        if case .failed(let message) = event, !refusedMembers.isEmpty {
+            let before = (sudoCommand, sudoOutcome)
+            let explained = noteGroupRefusal(message, command: g.command.display, members: refusedMembers)
+            checkRefused = before.0 != sudoCommand || before.1 != sudoOutcome
+            if !explained {
+                for i in refusedMembers { note("Couldn't run brew for \(items[i].package.name): \(message)") }
+            }
+        }
         // Re-gate H2: after Stop Now closed the dialog, the refused sudos are
         // the stop, not the user's cancel: no Terminal command, no cancel text.
-        if !failedMembers.isEmpty, !g.stopCancelledPassword, SudoDetector.needsSudo(lines) || sudo != nil || cancelRose {
+        if !checkRefused, !failedMembers.isEmpty, !g.stopCancelledPassword,
+           SudoDetector.needsSudo(lines) || sudo != nil || cancelRose {
             sudoCommand = BrewCommands.display(AdminPassword.groupArguments(failedMembers.map { items[$0].package }))
             sudoOutcome = refinedRefusal(sudo ?? (cancelRose ? .cancelled : .noPrompt))
             switch sudoOutcome {

@@ -299,6 +299,7 @@ public final class CommandQueue: Sendable {
             }
             let lockWait = job.lockWait
             let launchCheck = job.launchCheck
+            let precondition = job.precondition
             let context = Self.stopContext(formulaBuild: job.formulaBuild, state: state, handler: handler)
             let t = Task<Int32, Error> {
                 // Sent from inside the task so it always precedes any output.
@@ -310,8 +311,8 @@ public final class CommandQueue: Sendable {
                             handler(.output(data))
                         }
                     }
-                    return try await Self.runWaitingForLock(command, runner: runner, wait: lockWait, launchCheck: launchCheck,
-                                                            handler: handler)
+                    return try await Self.runWaitingForLock(command, runner: runner, wait: lockWait, precondition: precondition,
+                                                            launchCheck: launchCheck, handler: handler)
                 }
             }
             s.running = (job.id, t)
@@ -351,14 +352,20 @@ extension CommandQueue {
     /// lock to be free (cancellable: the wait is the running task's) and
     /// runs it again. The last run's exit code.
     /// 0.9.4: `launchCheck` runs right before every start, the retries too.
+    /// 0.9.12: so does the job's `precondition` before every retry (the
+    /// queue checked it before the first start): what changed during the
+    /// wait (brew.env, Tankard replaced on disk, a keg gone) refuses the
+    /// retry as it would have refused the first start, and the step ends
+    /// `.failed` with exactly that message, brew not started again.
     static func runWaitingForLock(_ command: QueuedCommand, runner: StreamingCommandRunning, wait: BrewLockWait,
-                                  launchCheck: Precondition? = nil,
+                                  precondition: Precondition? = nil, launchCheck: Precondition? = nil,
                                   handler: @escaping Handler) async throws -> Int32 {
         let start = ContinuousClock.now
         let prefix = BrewLock.prefix(ofBrew: command.executable)
         var attempts = 0
         while true {
             let tail = OutputTail()
+            if attempts > 0 { try checkLaunch(precondition) }
             try checkLaunch(launchCheck)
             let code = try await runner.stream(command.executable, command.arguments, environment: command.environment) { data in
                 tail.add(data)
