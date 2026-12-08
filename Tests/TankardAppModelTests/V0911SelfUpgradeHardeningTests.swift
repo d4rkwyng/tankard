@@ -535,15 +535,21 @@ struct V0911SelfUpgradeHardeningTests {
     }
 
     /// Low 2: refused because Tankard was replaced, though brew still exited 0.
-    /// A cask not known to need the password (a known one is held before
-    /// brew starts once the bundle is replaced): it runs, its sudo is refused.
+    /// A cask not known to need the password that starts while the bundle is
+    /// still the one on disk (0.9.12: every cask step is held once it was
+    /// replaced) and sees it replaced while it runs: its sudo is refused.
     func unannounced(_ store: AppStore) -> Package? {
         store.packages.first { $0.kind == .cask && $0.upgradeAvailable && !AdminPassword.required($0) && $0.name != "tankard" }
     }
 
     @Test func anExitZeroAfterARefusalIsNamedWithTheHeldSteps() async throws {
         let lines = ["==> Removing launchctl service com.x.Helper"]
-        let (store, s) = try await base.runStep(lines, code: 0, mark: .refused, replaced: { .replaced }, pick: unannounced)
+        // The precondition's look (the first) sees it unchanged; every later one, replaced.
+        let looks = OSAllocatedUnfairLock(initialState: 0)
+        let replacedWhileRunning: @Sendable () -> SelfBundleIdentity.State = {
+            looks.withLock { $0 += 1; return $0 } == 1 ? .same : .replaced
+        }
+        let (store, s) = try await base.runStep(lines, code: 0, mark: .refused, replaced: replacedWhileRunning, pick: unannounced)
         let name = s.items[0].package.name
         #expect(s.items[0].state == .done)
         #expect(s.waitingForRelaunchPackages.map(\.name) == [name])
