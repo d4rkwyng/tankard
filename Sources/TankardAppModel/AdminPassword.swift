@@ -377,13 +377,20 @@ extension AdminPassword {
     /// own words (`selfCheckUnreadableMessage`), since nothing shows Tankard
     /// was replaced. Whether Tankard counts as replaced (the latch) is
     /// decided from `.replaced` alone (UpgradeSession.bundleReplacedOnDisk).
+    ///
+    /// 0.9.12: `holds` is every cask step (brew may run an unannounced sudo
+    /// in a cask's uninstall, and a refusal after brew moved the old app
+    /// aside leaves it half-removed). `alsoWhenUnreadable`: only the steps
+    /// known to need the password are held on one unreadable look; the
+    /// others are held only on evidence of the replacement.
     public static func selfReplacedHold(holds: Bool, foreign: ForeignAskpass?,
-                                        replaced: (@Sendable () -> SelfBundleIdentity.State)?) -> String? {
+                                        replaced: (@Sendable () -> SelfBundleIdentity.State)?,
+                                        alsoWhenUnreadable: Bool = true) -> String? {
         guard holds, foreign == nil, let replaced else { return nil }
         switch replaced() {
         case .same: return nil
         case .replaced: return selfReplacedMessage
-        case .unreadable: return selfCheckUnreadableMessage
+        case .unreadable: return alsoWhenUnreadable ? selfCheckUnreadableMessage : nil
         }
     }
 

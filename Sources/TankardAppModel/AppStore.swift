@@ -2385,7 +2385,10 @@ public final class AppStore {
             guard AdminPassword.mayNeedSudo(args) else { return nil }
             // 0.9.11: a step known to need the password, with Tankard's own
             // dialog, is held once this Tankard was replaced on disk.
-            let holdsWhenReplaced = own != nil && packages.contains(where: AdminPassword.required)
+            // 0.9.12: and every other cask step, with or without Tankard's
+            // helper: an unannounced sudo in its uninstall fails the same
+            // way after brew moved the old app aside.
+            let holdsOnUnreadable = own != nil && packages.contains(where: AdminPassword.required)
             return {
                 let foreign = ForeignAskpass.detect(brewEnvFiles: files(client), own: own)
                 for p in packages.isEmpty ? [nil] : packages.map(Optional.some) {
@@ -2393,7 +2396,8 @@ public final class AppStore {
                         return refusal
                     }
                 }
-                return AdminPassword.selfReplacedHold(holds: holdsWhenReplaced, foreign: foreign, replaced: replaced)
+                return AdminPassword.selfReplacedHold(holds: true, foreign: foreign, replaced: replaced,
+                                                     alsoWhenUnreadable: holdsOnUnreadable)
             }
         }
     }
