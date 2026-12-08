@@ -8,6 +8,11 @@ import Security
 /// and whose foreign address isn't this Mac. A peer in Tailscale's
 /// 100.64.0.0/10 is flagged `viaTailscale`.
 ///
+/// 0.9.12: `parse` still reports every peer, but what the app acts on is
+/// `RemoteSessionProbe.consoleDriven`: a plain SSH login does not drive the
+/// GUI, so while Tankard runs in the console user's own desktop session only
+/// Screen Sharing peers count as remote.
+///
 /// Heuristic by design: other remote tools (AnyDesk, Parsec, Tailscale SSH
 /// handled by tailscaled) use their own ports and are not seen here; the
 /// connection-critical list covers those by app. Unreadable output means
@@ -45,10 +50,23 @@ public enum RemoteSessionProbe {
             let f = line.split(whereSeparator: { $0 == " " || $0 == "\t" }).map(String.init)
             // tcp4  0  0  local  foreign  ESTABLISHED
             guard f.count >= 6, f[0].hasPrefix("tcp"), f[5] == "ESTABLISHED",
-                  let local = splitPort(f[3]), let foreign = splitPort(f[4]),
-                  let service = ports[local.port], !isThisMac(foreign.address) else { continue }
-            let peer = RemoteSession.Peer(service: service, address: foreign.address,
-                                          viaTailscale: isTailscale(foreign.address))
+                  let local = splitPort(f[3]), let service = ports[local.port] else { continue }
+            // 0.9.12: the row is ESTABLISHED on port 22 or 5900, so it is a
+            // peer unless the foreign side is clearly this Mac. A foreign
+            // field that can't be read (netstat cuts long IPv6 addresses to
+            // 22 characters and keeps the port, as the VM capture in the
+            // tests shows; anything else odd) is an unknown remote peer, never
+            // a reason to drop the row.
+            let address: String
+            if let foreign = splitPort(f[4]) {
+                if isThisMac(foreign.address) { continue }
+                address = foreign.address
+            } else {
+                if looksLikeThisMac(f[4]) { continue }
+                address = f[4]
+            }
+            let peer = RemoteSession.Peer(service: service, address: address,
+                                          viaTailscale: isTailscale(address))
             if !peers.contains(peer) { peers.append(peer) }
         }
         return RemoteSession(peers: peers)
@@ -70,6 +88,13 @@ public enum RemoteSessionProbe {
         address.hasPrefix("127.") || address == "::1" || address == "*" || address == "::" || address == "0.0.0.0"
     }
 
+    /// An unreadable foreign field that is still clearly this Mac: 127.x or
+    /// ::1 (with or without a port), or netstat's own "*.*".
+    static func looksLikeThisMac(_ raw: String) -> Bool {
+        let r = raw.lowercased()
+        return r.hasPrefix("127.") || r == "::1" || r.hasPrefix("::1.") || r.hasPrefix("::ffff:127.") || r == "*.*"
+    }
+
     /// 100.64.0.0/10 (carrier-grade NAT space, what Tailscale hands out), and
     /// Tailscale's IPv6 range fd7a:115c:a1e0::/48 (the IPv6 range is from
     /// Tailscale's documentation, not checked on a live tailnet).
@@ -79,9 +104,56 @@ public enum RemoteSessionProbe {
         return address.lowercased().hasPrefix("fd7a:115c:a1e0:")
     }
 
+    /// 0.9.12: the peers that can be driving this GUI session. Pure.
+    ///
+    /// A plain SSH login (an automation agent over the tailnet, say) gives
+    /// its peer a shell, not the screen, so while Tankard runs in the console
+    /// user's own graphic session (`GUISession.allowsNoQuit`: the real and
+    /// effective user is the owner of /dev/console, not root, and the
+    /// security session has graphic access) SSH peers are dropped. A Screen
+    /// Sharing peer (port 5900) connects to the console session, so it stays.
+    /// One exception: Screen Sharing tunnelled over SSH (`ssh -L 5900:...`)
+    /// reaches screensharingd from sshd on loopback, which `parse` rightly
+    /// ignores as this Mac itself; `loopbackViewer` says such a connection
+    /// exists, and then the SSH peers stay as the reason it is remote.
+    /// Anything else is ambiguous (Tankard runs as another user, as root,
+    /// outside a graphic session, or the console owner can't be read) and
+    /// keeps every peer: the conservative, remote-safe direction.
+    public static func consoleDriven(_ session: RemoteSession, gui: GUISession.Facts,
+                                     loopbackViewer: Bool = false) -> RemoteSession {
+        guard GUISession.allowsNoQuit(gui) else { return session }
+        return RemoteSession(peers: session.peers.filter { $0.service == .screenSharing || loopbackViewer })
+    }
+
+    /// Pure: is there an ESTABLISHED connection whose local port is 5900 and
+    /// whose foreign address is this Mac (a viewer arriving through a tunnel)?
+    /// netstat lists a tunnelled pair as two rows, `127.0.0.1.5900` to
+    /// `127.0.0.1.<p>` and the reverse; the first is the one matched.
+    public static func hasLoopbackViewer(netstat output: String) -> Bool {
+        for line in output.split(whereSeparator: \.isNewline) {
+            let f = line.split(whereSeparator: { $0 == " " || $0 == "\t" }).map(String.init)
+            guard f.count >= 6, f[0].hasPrefix("tcp"), f[5] == "ESTABLISHED",
+                  let local = splitPort(f[3]), let foreign = splitPort(f[4]),
+                  local.port == "5900", isThisMac(foreign.address) else { continue }
+            return true
+        }
+        return false
+    }
+
+    /// What the app acts on: netstat read through `consoleDriven`. nil when
+    /// netstat can't be read (not remote).
+    public static func runForConsole(gui: @autoclosure () -> GUISession.Facts = GUISession.current()) -> RemoteSession? {
+        guard let text = netstatText() else { return nil }
+        return consoleDriven(parse(netstat: text), gui: gui(), loopbackViewer: hasLoopbackViewer(netstat: text))
+    }
+
     /// Runs netstat (no privileges needed). nil when it can't be read: the
     /// caller treats that as not remote.
     public static func run(netstat path: String = "/usr/sbin/netstat") -> RemoteSession? {
+        netstatText(path).map { parse(netstat: $0) }
+    }
+
+    static func netstatText(_ path: String = "/usr/sbin/netstat") -> String? {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: path)
         p.arguments = ["-an", "-p", "tcp"]
@@ -94,7 +166,7 @@ public enum RemoteSessionProbe {
         let data = out.fileHandleForReading.readDataToEndOfFile()
         p.waitUntilExit()
         guard p.terminationStatus == 0, let text = String(data: data, encoding: .utf8), !text.isEmpty else { return nil }
-        return parse(netstat: text)
+        return text
     }
 }
 

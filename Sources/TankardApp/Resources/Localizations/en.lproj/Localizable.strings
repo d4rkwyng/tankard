@@ -1423,7 +1423,8 @@
 "When upgrading" = "When upgrading";
 "Where Homebrew gets formulae and casks. Click a tap to see what you installed from it." = "Where Homebrew gets formulae and casks. Click a tap to see what you installed from it.";
 "Where Tankard can fix something itself, there's a button. Terminal commands are under Details." = "Where Tankard can fix something itself, there's a button. Terminal commands are under Details.";
-"While you're connected to this Mac from elsewhere (SSH or Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here." = "While you're connected to this Mac from elsewhere (SSH or Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here.";
+"While anyone is connected to this Mac from elsewhere (SSH or Screen Sharing), or that can't be checked, Tailscale, VPN and remote-desktop apps wait for the next run." = "While anyone is connected to this Mac from elsewhere (SSH or Screen Sharing), or that can't be checked, Tailscale, VPN and remote-desktop apps wait for the next run.";
+"While someone is using this Mac's screen from elsewhere (Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here." = "While someone is using this Mac's screen from elsewhere (Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here.";
 "Who updates %@" = "Who updates %@";
 "Will try again" = "Will try again";
 "With every Tankard window closed, the Dock icon and the app menu go away and Tankard stays in the menu bar; opening a window brings them back. Needs \"Show Tankard in the menu bar\". On by default." = "With every Tankard window closed, the Dock icon and the app menu go away and Tankard stays in the menu bar; opening a window brings them back. Needs \"Show Tankard in the menu bar\". On by default.";
@@ -1443,6 +1444,7 @@
 "Your PATH finds other tools before Homebrew's" = "Your PATH finds other tools before Homebrew's";
 "Your settings and data in ~/Library are not touched." = "Your settings and data in ~/Library are not touched.";
 "a few seconds left" = "a few seconds left";
+"a remote session is connected" = "a remote session is connected";
 "a symlink to %@: that file is backed up and edited" = "a symlink to %@: that file is backed up and edited";
 "about %lld hours and %@ left" = "about %lld hours and %@ left";
 "about %lld hours left" = "about %lld hours left";
@@ -1505,6 +1507,7 @@
 "cancelled" = "cancelled";
 "cask" = "cask";
 "changes where apps go, which Adopt and App Management rely on" = "changes where apps go, which Adopt and App Management rely on";
+"couldn't check for remote sessions" = "couldn't check for remote sessions";
 "couldn't start %@: %@" = "couldn't start %@: %@";
 "couldn't tell whether its app is running" = "couldn't tell whether its app is running";
 "dep" = "dep";

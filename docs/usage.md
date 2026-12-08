@@ -204,7 +204,7 @@ Upgrade All leaves out, on purpose:
   ([details](#pin-a-package-or-skip-a-version));
 - packages that would compile, if you ticked **Skip packages that would compile**.
 - **apps your remote connection runs on** (Tailscale, VPN and remote-desktop apps), while
-  someone is connected to this Mac over SSH or Screen Sharing. Upgrade one on its own and
+  someone is using this Mac's screen over Screen Sharing (a plain SSH login doesn't count while you are signed in at this Mac). Upgrade one on its own and
   Tankard asks for your password first, while you are still connected; the app then
   restarts briefly, so your session may drop for a moment and reconnect. If its upgrade
   stops the service (most VPNs), it is offered only as **Upgrade when at this Mac**: when you next bring Tankard forward at this Mac (nobody connected remotely), its plan opens and asks first; nothing runs until you confirm. Add
@@ -212,7 +212,11 @@ Upgrade All leaves out, on purpose:
   an app is left closed afterward, Tankard opens it again and says so.
 
 Automatic updates also skip running apps, casks that need your password and anything that
-would compile; the Auto-update log says why for each ([details](#automatic-updates)). If
+would compile, and (0.9.12) those same connection apps while anyone is connected to this Mac
+over SSH or Screen Sharing ("a remote session is connected"), or while that can't be checked
+("couldn't check for remote sessions"; they
+are tried again at the next run, and an unattended run does not treat a plain SSH login as
+harmless the way a click at this Mac does); the Auto-update log says why for each ([details](#automatic-updates)). If
 brew upgraded a package along the way as another one's dependency, History says "upgraded
 earlier in this run".
 

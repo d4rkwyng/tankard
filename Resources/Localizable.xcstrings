@@ -79011,54 +79011,106 @@
         }
       }
     },
-    "While you're connected to this Mac from elsewhere (SSH or Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here.": {
+    "While anyone is connected to this Mac from elsewhere (SSH or Screen Sharing), or that can't be checked, Tailscale, VPN and remote-desktop apps wait for the next run.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solange du von anderswo mit diesem Mac verbunden bist (SSH oder Bildschirmfreigabe), werden diese Casks bei „Alle aktualisieren“ ausgelassen, und eine Aktualisierung, die deine Verbindung trennen würde, wartet, bis du am Mac bist. Tailscale, VPN- und Remote-Desktop-Apps sind bereits abgedeckt; weitere kannst du hier ergänzen."
+            "value": "Solange jemand von außen mit diesem Mac verbunden ist (SSH oder Bildschirmfreigabe) oder das nicht geprüft werden kann, warten Tailscale-, VPN- und Remote-Desktop-Apps bis zum nächsten Lauf."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tant que vous êtes connecté à ce Mac depuis un autre endroit (SSH ou partage d'écran), ces casks sont exclus de « Tout mettre à jour », et une mise à jour qui couperait votre connexion attend que vous soyez devant ce Mac. Tailscale, les VPN et les apps de bureau à distance sont déjà couverts ; ajoutez-en d'autres ici."
+            "value": "Tant que quelqu’un est connecté à ce Mac depuis l’extérieur (SSH ou partage d’écran), ou que cela ne peut pas être vérifié, les apps Tailscale, VPN et bureau à distance attendent la prochaine exécution."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mientras estés conectado a este Mac desde otro lugar (SSH o compartir pantalla), estos casks se omiten en «Actualizar todo», y una actualización que cortaría tu conexión espera hasta que estés en este Mac. Tailscale, las VPN y las apps de escritorio remoto ya están cubiertas; añade otras aquí."
+            "value": "Mientras alguien esté conectado a este Mac desde fuera (SSH o Compartir pantalla), o no se pueda comprobar, las apps de Tailscale, VPN y escritorio remoto esperan a la siguiente ejecución."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "別の場所からこのMacに接続している間（SSHまたは画面共有）、これらのcaskは「すべてアップグレード」から除外され、接続が切れるアップグレードは、このMacの前に来るまで待機します。Tailscale、VPN、リモートデスクトップのアプリはすでに対象です。ほかのアプリはここに追加してください。"
+            "value": "このMacに外部から誰かが接続している間(SSHまたは画面共有)、または確認できない場合、Tailscale、VPN、リモートデスクトップのAppは次回の実行まで待機します。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "当你从别处连接到这台 Mac（SSH 或屏幕共享）时，这些 cask 不会包含在“全部升级”中，会断开连接的升级会等到你在这台 Mac 前再进行。Tailscale、VPN 和远程桌面应用已默认包含；其他应用可在此添加。"
+            "value": "当有人从外部连接到这台 Mac(SSH 或屏幕共享),或无法确认时,Tailscale、VPN 和远程桌面类 App 会等到下一次运行。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enquanto você estiver conectado a este Mac de outro lugar (SSH ou Compartilhamento de Tela), esses casks ficam de fora de “Atualizar tudo”, e uma atualização que derrubaria sua conexão espera até você estar neste Mac. Tailscale, VPNs e apps de área de trabalho remota já estão cobertos; adicione outros aqui."
+            "value": "Enquanto alguém estiver conectado a este Mac de fora (SSH ou Compartilhamento de Tela), ou isso não puder ser verificado, os apps Tailscale, VPN e área de trabalho remota aguardam a próxima execução."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mentre sei connesso a questo Mac da un altro luogo (SSH o Condivisione schermo), questi cask vengono esclusi da «Aggiorna tutto», e un aggiornamento che interromperebbe la connessione attende finché non sei a questo Mac. Tailscale, le VPN e le app di desktop remoto sono già incluse; aggiungi le altre qui."
+            "value": "Finché qualcuno è connesso a questo Mac dall’esterno (SSH o Condivisione schermo), o non è possibile verificarlo, le app Tailscale, VPN e desktop remoto attendono la prossima esecuzione."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "다른 곳에서 이 Mac에 연결되어 있는 동안(SSH 또는 화면 공유), 이 cask들은 ‘모두 업그레이드’에서 제외되며, 연결이 끊어질 업그레이드는 이 Mac 앞에 있을 때까지 기다립니다. Tailscale, VPN, 원격 데스크톱 앱은 이미 포함되어 있으며, 다른 앱은 여기에 추가하세요."
+            "value": "누군가 외부에서 이 Mac에 연결되어 있거나(SSH 또는 화면 공유) 확인할 수 없는 동안에는 Tailscale, VPN, 원격 데스크탑 앱이 다음 실행까지 대기합니다."
+          }
+        }
+      }
+    },
+    "While someone is using this Mac's screen from elsewhere (Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solange jemand von anderswo den Bildschirm dieses Macs nutzt (Bildschirmfreigabe), werden diese Casks bei „Alle aktualisieren“ ausgelassen, und eine Aktualisierung, die deine Verbindung trennen würde, wartet, bis du am Mac bist. Tailscale, VPN- und Remote-Desktop-Apps sind bereits abgedeckt; weitere kannst du hier ergänzen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tant que quelqu'un utilise l'écran de ce Mac depuis un autre endroit (partage d'écran), ces casks sont exclus de « Tout mettre à jour », et une mise à jour qui couperait votre connexion attend que vous soyez devant ce Mac. Tailscale, les VPN et les apps de bureau à distance sont déjà couverts ; ajoutez-en d'autres ici."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mientras alguien use la pantalla de este Mac desde otro lugar (compartir pantalla), estos casks se omiten en «Actualizar todo», y una actualización que cortaría tu conexión espera hasta que estés en este Mac. Tailscale, las VPN y las apps de escritorio remoto ya están cubiertas; añade otras aquí."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別の場所からこのMacの画面を操作している間（画面共有）、これらのcaskは「すべてアップグレード」から除外され、接続が切れるアップグレードは、このMacの前に来るまで待機します。Tailscale、VPN、リモートデスクトップのアプリはすでに対象です。ほかのアプリはここに追加してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当有人从别处使用这台 Mac 的屏幕（屏幕共享）时，这些 cask 不会包含在“全部升级”中，会断开连接的升级会等到你在这台 Mac 前再进行。Tailscale、VPN 和远程桌面应用已默认包含；其他应用可在此添加。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enquanto alguém estiver usando a tela deste Mac de outro lugar (Compartilhamento de Tela), esses casks ficam de fora de “Atualizar tudo”, e uma atualização que derrubaria sua conexão espera até você estar neste Mac. Tailscale, VPNs e apps de área de trabalho remota já estão cobertos; adicione outros aqui."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mentre qualcuno usa lo schermo di questo Mac da un altro luogo (Condivisione schermo), questi cask vengono esclusi da «Aggiorna tutto», e un aggiornamento che interromperebbe la connessione attende finché non sei a questo Mac. Tailscale, le VPN e le app di desktop remoto sono già incluse; aggiungi le altre qui."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 곳에서 이 Mac의 화면을 사용하는 동안(화면 공유), 이 cask들은 ‘모두 업그레이드’에서 제외되며, 연결이 끊어질 업그레이드는 이 Mac 앞에 있을 때까지 기다립니다. Tailscale, VPN, 원격 데스크톱 앱은 이미 포함되어 있으며, 다른 앱은 여기에 추가하세요."
           }
         }
       }
@@ -80161,6 +80213,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "몇 초 남음"
+          }
+        }
+      }
+    },
+    "a remote session is connected": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eine Remote-Sitzung ist verbunden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "une session à distance est connectée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hay una sesión remota conectada"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リモートセッションが接続されています"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有远程会话已连接"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "há uma sessão remota conectada"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "è connessa una sessione remota"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원격 세션이 연결되어 있습니다"
           }
         }
       }
@@ -84411,6 +84515,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "앱 설치 위치를 바꿉니다(가져오기와 앱 관리가 이에 의존)"
+          }
+        }
+      }
+    },
+    "couldn't check for remote sessions": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfung auf Remote-Sitzungen nicht möglich"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "impossible de vérifier les sessions à distance"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no se pudo comprobar si hay sesiones remotas"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リモートセッションを確認できませんでした"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法检查远程会话"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível verificar sessões remotas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "impossibile verificare le sessioni remote"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원격 세션을 확인할 수 없습니다"
           }
         }
       }

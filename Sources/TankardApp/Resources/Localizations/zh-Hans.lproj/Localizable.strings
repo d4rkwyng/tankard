@@ -1423,7 +1423,8 @@
 "When upgrading" = "升级时";
 "Where Homebrew gets formulae and casks. Click a tap to see what you installed from it." = "Homebrew 获取 formula 和 cask 的来源。点按某个 tap 可查看你从中安装了什么。";
 "Where Tankard can fix something itself, there's a button. Terminal commands are under Details." = "Tankard 能自行修复的地方会有一个按钮。终端命令位于“详细信息”中。";
-"While you're connected to this Mac from elsewhere (SSH or Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here." = "当你从别处连接到这台 Mac（SSH 或屏幕共享）时，这些 cask 不会包含在“全部升级”中，会断开连接的升级会等到你在这台 Mac 前再进行。Tailscale、VPN 和远程桌面应用已默认包含；其他应用可在此添加。";
+"While anyone is connected to this Mac from elsewhere (SSH or Screen Sharing), or that can't be checked, Tailscale, VPN and remote-desktop apps wait for the next run." = "当有人从外部连接到这台 Mac(SSH 或屏幕共享),或无法确认时,Tailscale、VPN 和远程桌面类 App 会等到下一次运行。";
+"While someone is using this Mac's screen from elsewhere (Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here." = "当有人从别处使用这台 Mac 的屏幕（屏幕共享）时，这些 cask 不会包含在“全部升级”中，会断开连接的升级会等到你在这台 Mac 前再进行。Tailscale、VPN 和远程桌面应用已默认包含；其他应用可在此添加。";
 "Who updates %@" = "由谁更新 %@";
 "Will try again" = "将重试";
 "With every Tankard window closed, the Dock icon and the app menu go away and Tankard stays in the menu bar; opening a window brings them back. Needs \"Show Tankard in the menu bar\". On by default." = "关闭所有 Tankard 窗口后，程序坞图标和应用菜单会消失，Tankard 保留在菜单栏中；打开窗口即可恢复。需要开启“在菜单栏中显示 Tankard”。默认开启。";
@@ -1443,6 +1444,7 @@
 "Your PATH finds other tools before Homebrew's" = "你的 PATH 会先找到其他工具，而不是 Homebrew 的";
 "Your settings and data in ~/Library are not touched." = "你在 ~/Library 中的设置和数据不会被改动。";
 "a few seconds left" = "还剩几秒";
+"a remote session is connected" = "有远程会话已连接";
 "a symlink to %@: that file is backed up and edited" = "指向 %@ 的符号链接：该文件会被备份并编辑";
 "about %lld hours and %@ left" = "约剩 %lld 小时 %@";
 "about %lld hours left" = "约剩 %lld 小时";
@@ -1505,6 +1507,7 @@
 "cancelled" = "已取消";
 "cask" = "cask";
 "changes where apps go, which Adopt and App Management rely on" = "会改变 App 的安装位置，而接管和 App 管理依赖于此";
+"couldn't check for remote sessions" = "无法检查远程会话";
 "couldn't start %@: %@" = "无法启动 %@：%@";
 "couldn't tell whether its app is running" = "无法判断其 App 是否正在运行";
 "dep" = "依赖";

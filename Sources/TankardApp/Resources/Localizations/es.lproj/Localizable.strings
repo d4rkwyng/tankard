@@ -1423,7 +1423,8 @@
 "When upgrading" = "Al actualizar";
 "Where Homebrew gets formulae and casks. Click a tap to see what you installed from it." = "Dónde obtiene Homebrew formulae y casks. Haz clic en un tap para ver qué instalaste de él.";
 "Where Tankard can fix something itself, there's a button. Terminal commands are under Details." = "Cuando Tankard puede arreglar algo por sí mismo, hay un botón. Los comandos de Terminal están en Detalles.";
-"While you're connected to this Mac from elsewhere (SSH or Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here." = "Mientras estés conectado a este Mac desde otro lugar (SSH o compartir pantalla), estos casks se omiten en «Actualizar todo», y una actualización que cortaría tu conexión espera hasta que estés en este Mac. Tailscale, las VPN y las apps de escritorio remoto ya están cubiertas; añade otras aquí.";
+"While anyone is connected to this Mac from elsewhere (SSH or Screen Sharing), or that can't be checked, Tailscale, VPN and remote-desktop apps wait for the next run." = "Mientras alguien esté conectado a este Mac desde fuera (SSH o Compartir pantalla), o no se pueda comprobar, las apps de Tailscale, VPN y escritorio remoto esperan a la siguiente ejecución.";
+"While someone is using this Mac's screen from elsewhere (Screen Sharing), these casks are left out of Upgrade All, and an upgrade that would drop your connection waits until you're at this Mac. Tailscale, VPN and remote-desktop apps are already covered; add others here." = "Mientras alguien use la pantalla de este Mac desde otro lugar (compartir pantalla), estos casks se omiten en «Actualizar todo», y una actualización que cortaría tu conexión espera hasta que estés en este Mac. Tailscale, las VPN y las apps de escritorio remoto ya están cubiertas; añade otras aquí.";
 "Who updates %@" = "Quién actualiza %@";
 "Will try again" = "Se volverá a intentar";
 "With every Tankard window closed, the Dock icon and the app menu go away and Tankard stays in the menu bar; opening a window brings them back. Needs \"Show Tankard in the menu bar\". On by default." = "Con todas las ventanas de Tankard cerradas, el icono del Dock y el menú de la app desaparecen y Tankard sigue en la barra de menús; al abrir una ventana vuelven. Requiere «Mostrar Tankard en la barra de menús». Activado por omisión.";
@@ -1443,6 +1444,7 @@
 "Your PATH finds other tools before Homebrew's" = "Tu PATH encuentra otras herramientas antes que las de Homebrew";
 "Your settings and data in ~/Library are not touched." = "Tus ajustes y datos en ~/Library no se tocan.";
 "a few seconds left" = "quedan unos segundos";
+"a remote session is connected" = "hay una sesión remota conectada";
 "a symlink to %@: that file is backed up and edited" = "un enlace simbólico a %@: se hace copia de seguridad de ese archivo y se edita";
 "about %lld hours and %@ left" = "quedan unas %lld horas y %@";
 "about %lld hours left" = "quedan unas %lld horas";
@@ -1505,6 +1507,7 @@
 "cancelled" = "cancelado";
 "cask" = "cask";
 "changes where apps go, which Adopt and App Management rely on" = "cambia dónde van las apps, algo de lo que dependen la adopción y la gestión de apps";
+"couldn't check for remote sessions" = "no se pudo comprobar si hay sesiones remotas";
 "couldn't start %@: %@" = "no se pudo iniciar %@: %@";
 "couldn't tell whether its app is running" = "no se pudo saber si su app está en ejecución";
 "dep" = "dep";
