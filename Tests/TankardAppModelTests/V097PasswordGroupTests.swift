@@ -182,6 +182,15 @@ struct V097PasswordGroupTests {
         #expect(UpgradeSession.advanced(a, nil) == nil)
     }
 
+    @Test func groupMarkerKeepsATokenThatStartsWithADigit() {
+        // A cask token may start with a digit ("1password"). The plan lines
+        // have more than one word, so they stay unmarked.
+        #expect(UpgradeSession.groupMarker("==> Upgrading 1password") == "1password")
+        #expect(UpgradeSession.groupMarker("==> Upgrading 3 outdated packages:") == nil)
+        #expect(UpgradeSession.groupMarker("==> Upgrading 1 outdated package:") == nil)
+        #expect(UpgradeSession.groupMarker("==> Upgrading a") == "a")
+    }
+
     @Test func stopNowMidGroupLetsTheGroupFinish() async {
         let calls = Calls()
         let gate = Latch()
