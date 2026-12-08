@@ -285,14 +285,15 @@ struct V0911SelfUpgradeLastTests {
         #expect(!store.selfReplaced)
     }
 
-    /// A step that isn't known to need the password still runs (it may not
-    /// need sudo at all); if the helper refuses it, the refusal is reported
-    /// as Tankard having been replaced.
+    /// 0.9.12: a cask step that isn't known to need the password is held too
+    /// once Tankard was replaced (its uninstall may run an unannounced sudo,
+    /// and a refusal after brew moved the old app aside leaves it
+    /// half-removed): it doesn't run, the sheet says Tankard was replaced.
     @Test func aRefusalAfterReplacementSaysReplaced() async throws {
         let (store, s) = try await runStep(Self.refusedLines, mark: .refused, replaced: { .replaced }) { store in
             store.packages.first { $0.kind == .cask && $0.upgradeAvailable && !AdminPassword.required($0) && $0.name != "tankard" }
         }
-        #expect(s.sudoOutcome == .tankardReplaced && !s.heldForRelaunch)
+        #expect(s.sudoOutcome == .tankardReplaced && s.heldForRelaunch)
         #expect(s.waitingForRelaunchPackages.map(\.id) == s.items.map(\.package.id))
         #expect(store.selfReplaced && store.offerRelaunch)
     }
