@@ -1569,10 +1569,12 @@ extension UpgradeSession {
     var groupJobIDs: [UUID] { group.map { $0.state.isTerminal ? [] : [$0.id] } ?? [] }
 
     /// "==> Upgrading <token>": a member's start (not "N outdated packages:").
+    /// A token may start with a digit ("1password"). The plan line is more
+    /// than one word ("3 outdated packages:"), so word count excludes it.
     nonisolated static func groupMarker(_ line: String) -> String? {
         guard line.hasPrefix("==> Upgrading ") else { return nil }
         let words = line.dropFirst("==> Upgrading ".count).split(separator: " ")
-        guard words.count == 1, let w = words.first, !(w.first?.isNumber ?? true) else { return nil }
+        guard words.count == 1, let w = words.first else { return nil }
         return String(w)
     }
 
