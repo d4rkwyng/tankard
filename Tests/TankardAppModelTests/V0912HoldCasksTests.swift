@@ -66,8 +66,10 @@ struct V0912HoldCasksTests {
         let plain = v097.cask("zz-plain", pkg: false)
         #expect(!AdminPassword.required(plain))
         let s = try await run([v097.formula("xz"), tankard(), plain], calls: calls)
-        #expect(!calls.brews.contains { $0.contains("zz-plain") }, "brew never ran for it")
-        #expect(calls.brews.count == 2 && Self.isTankard(calls.brews[1]))
+        let brews = calls.brews
+        let ranPlain = brews.contains { $0.contains("zz-plain") }
+        #expect(!ranPlain, "brew never ran for it")
+        #expect(brews.count == 2 && Self.isTankard(brews[1]))
         let item = try #require(s.items.first { $0.package.name == "zz-plain" })
         #expect(item.state == .failed(-1))
         #expect(s.sudoOutcome == .tankardReplaced && s.heldForRelaunch)
@@ -82,9 +84,12 @@ struct V0912HoldCasksTests {
         let ordered = AdminPassword.runOrder([tankard(), v097.formula("xz")] + group)
         let s = try await run(ordered, helper: nil, group: group, calls: calls)
         #expect(s.group?.fallback.count == 3, "fell back")
-        #expect(!calls.brews.contains { $0.count == 3 && $0[1] == "--cask" && ["a", "b", "c"].contains($0[2]) },
-                "no member's brew ran after Tankard")
-        #expect(s.items.filter { group.map(\.id).contains($0.package.id) }.allSatisfy { $0.state == .failed(-1) })
+        let memberIDs = group.map(\.id)
+        let singles = ["a", "b", "c"]
+        let ranMember = calls.brews.contains { (b: [String]) -> Bool in b.count == 3 && b[1] == "--cask" && singles.contains(b[2]) }
+        #expect(!ranMember, "no member's brew ran after Tankard")
+        let members = s.items.filter { memberIDs.contains($0.package.id) }
+        #expect(members.allSatisfy { $0.state == .failed(-1) })
         #expect(s.sudoOutcome == .tankardReplaced && s.heldForRelaunch)
         #expect(s.waitingForRelaunchPackages.map(\.name) == ["a", "b", "c"])
     }
