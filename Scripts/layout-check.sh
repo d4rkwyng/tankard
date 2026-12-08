@@ -23,9 +23,9 @@ trap 'rm -rf "$OUT"' EXIT
 if [ "${REAL:-0}" = 1 ]; then
     # (a no-op variable: bash 3 treats an empty array as unset under set -u)
     # TANKARD_REAL is unused by the app: bash 3 treats an empty array as unset under set -u.
-    DATA=(TANKARD_REAL=1); SEL=${REAL_SELECT:-libsndfile}; RESEL=${REAL_RESELECT:-abseil}; DELAY=12
+    DATA=(TANKARD_REAL=1 TANKARD_SNAPSHOT_ORIGIN=200,200); SEL=${REAL_SELECT:-libsndfile}; RESEL=${REAL_RESELECT:-abseil}; DELAY=12
 else
-    DATA=(TANKARD_DEMO=1); SEL=python@3.15; RESEL=curl-impersonate; DELAY=6
+    DATA=(TANKARD_DEMO=1 TANKARD_SNAPSHOT_ORIGIN=200,200); SEL=python@3.15; RESEL=curl-impersonate; DELAY=6
 fi
 
 LANG_ARGS=()
