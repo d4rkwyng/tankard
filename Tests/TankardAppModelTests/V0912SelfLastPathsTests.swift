@@ -169,6 +169,9 @@ struct V0912SelfLastPathsTests {
         store.startSession(.upgrade, packages: [chrome], fromActivity: true)
         store.requestUpgrade([chrome])
         #expect(store.upgrade === s)
-        #expect(runner.calls.map(\.args).filter { $0.first == "upgrade" }.count == 2, "only the first run's two steps ever ran")
+        // Split out of #expect: CI's compiler can't type-check the chained closure in time.
+        let argLists: [[String]] = runner.calls.map(\.args)
+        let upgradeRuns: Int = argLists.filter { (args: [String]) -> Bool in args.first == "upgrade" }.count
+        #expect(upgradeRuns == 2, "only the first run's two steps ever ran")
     }
 }
