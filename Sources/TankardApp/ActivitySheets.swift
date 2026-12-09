@@ -117,6 +117,17 @@ struct UpgradePlanView: View {
                 .font(.system(size: 12))
                 .padding(.top, 12)
             }
+            // 0.9.12: an input-hook app that is open: quit first, never reopened.
+            if let note = plan.inputHookNote {
+                Label {
+                    Text(note).fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "keyboard").foregroundStyle(.orange)
+                }
+                .font(.system(size: 12))
+                .padding(.top, 12)
+                .accessibilityIdentifier("plan.inputHookNote")
+            }
             // 0.8.9: Tankard's own cask: it stays open, then offers to relaunch.
             if let note = plan.selfUpgradeNote {
                 Label {

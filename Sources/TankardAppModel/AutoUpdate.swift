@@ -93,6 +93,15 @@ public protocol AutoUpdateConditions: AnyObject {
     /// (treated as "not idle").
     func idleSeconds() -> TimeInterval?
     func runningApps() -> [RunningApp]
+    /// 0.9.12: asks the app to quit, gracefully (NSRunningApplication.terminate
+    /// in the app); never a force-terminate. Returns at once: the caller
+    /// looks at `runningApps()` until it is gone.
+    func requestQuit(_ app: RunningApp)
+}
+
+extension AutoUpdateConditions {
+    /// Default: nothing (the demo and tests that don't quit anything).
+    public func requestQuit(_ app: RunningApp) {}
 }
 
 /// The default when nothing real is wired in (tests, demo): never on AC,
@@ -196,6 +205,10 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
     case dependentCompiles(package: String, dependent: String)
     /// The cask's app is running (and "Don't quit running apps" is off).
     case appRunning(String)
+    /// 0.9.12: an input-hook app (dictation, shortcut or key-remapping tool)
+    /// is running. An unattended run never quits it, and never replaces it
+    /// while it runs, whatever "Don't quit running apps" says.
+    case inputHookRunning(String)
     /// A cask whose apps brew didn't list, with "Don't quit running apps" off.
     case appUnknown
     /// Tankard's own cask: that update stays with brew.
@@ -251,6 +264,7 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
         case .dependencyUnsupportedPlatform(let d): return String(localized: "its dependency \(d) no longer supports macOS (its new version needs Linux)")
         case .dependentCompiles(let p, let d): return String(localized: "upgrading \(p) would need \(d) rebuilt from source; upgrade by hand")
         case .appRunning(let a): return String(localized: "\(a) is running")
+        case .inputHookRunning(let a): return String(localized: "\(a) is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it")
         case .appUnknown: return String(localized: "couldn't tell whether its app is running")
         case .tankardItself: return String(localized: "Tankard updates itself through brew")
         case .versionSkipped(let v): return String(localized: "you chose to skip \(v)")
@@ -321,16 +335,33 @@ public enum AutoUpdateSafeMode {
     /// uninstall stanza quits. The app's file name ("Cursor.app") as text.
     public static func runningApp(_ p: Package, running: [RunningApp]) -> String? {
         let paths = Set((p.appPaths ?? []).map { ($0 as NSString).standardizingPath })
-        let ids = Set(p.quitBundleIDs ?? [])
+        let ids = p.quitBundleIDs ?? []
         for app in running {
             if let path = app.path.map({ ($0 as NSString).standardizingPath }), paths.contains(path) {
                 return (path as NSString).lastPathComponent
             }
-            if let id = app.bundleID, ids.contains(id) {
+            if let id = app.bundleID, quits(ids, id) {
                 return app.path.map { ($0 as NSString).lastPathComponent } ?? id
             }
         }
         return nil
+    }
+
+    /// Whether a cask's `uninstall quit` IDs (exact, or ending in one `*`)
+    /// name this bundle ID (`QuitID`).
+    static func quits(_ ids: [String], _ bundleID: String) -> Bool {
+        ids.contains { QuitID.matches(pattern: $0, bundleID: bundleID) }
+    }
+
+    /// 0.9.12: the running apps of a cask, as the list gave them (what an
+    /// input-hook cask's quit step is asked to close).
+    public static func matchingRunningApps(_ p: Package, running: [RunningApp]) -> [RunningApp] {
+        let paths = Set((p.appPaths ?? []).map { ($0 as NSString).standardizingPath })
+        let ids = p.quitBundleIDs ?? []
+        return running.filter { app in
+            (app.path.map { paths.contains(($0 as NSString).standardizingPath) } ?? false)
+                || (app.bundleID.map { quits(ids, $0) } ?? false)
+        }
     }
 
     /// 0.9.4 (bug hunt R4): every running app of a cask (a cask can ship
@@ -339,12 +370,12 @@ public enum AutoUpdateSafeMode {
     /// apps of the same cask apart.
     public static func runningApps(_ p: Package, running: [RunningApp]) -> [(name: String, identity: String)] {
         let paths = Set((p.appPaths ?? []).map { ($0 as NSString).standardizingPath })
-        let ids = Set(p.quitBundleIDs ?? [])
+        let ids = p.quitBundleIDs ?? []
         var seen = Set<String>()
         var out: [(name: String, identity: String)] = []
         for app in running {
             let path = app.path.map { ($0 as NSString).standardizingPath }
-            let match = (path.map(paths.contains) ?? false) || (app.bundleID.map(ids.contains) ?? false)
+            let match = (path.map(paths.contains) ?? false) || (app.bundleID.map { quits(ids, $0) } ?? false)
             guard match, let identity = path ?? app.bundleID, seen.insert(identity).inserted else { continue }
             out.append((path.map { ($0 as NSString).lastPathComponent } ?? identity, identity))
         }
@@ -386,6 +417,12 @@ public enum AutoUpdateSafeMode {
             // class A and B casks wait while any remote peer is connected.
             if let reason = remote.skip, ConnectionCritical.classify(p, userTokens: criticalTokens) != nil {
                 skipped.append((p, reason)); continue
+            }
+            // 0.9.12: an input-hook app that is open is never quit and never
+            // replaced while open, "Don't quit running apps" or not.
+            if p.kind == .cask, InputHookApps.isFlagged(cask: p.name, quitBundleIDs: p.quitBundleIDs),
+               let app = runningApp(p, running: running) {
+                skipped.append((p, .inputHookRunning(app))); continue
             }
             if p.kind == .formula {
                 if compiles(p) { skipped.append((p, .compiles)); continue }
@@ -456,6 +493,7 @@ public enum AutoUpdateSafeMode {
         String(localized: "Bottles only: a formula with no bottle, or one whose upgrade would also upgrade a dependency that has none, is skipped. So is a formula whose upgrade would make brew upgrade or rebuild an installed dependent that has none: it stays in Upgrades to upgrade by hand."),
         String(localized: "Pinned packages are skipped, and so are packages whose dependencies are pinned."),
         String(localized: "Never quits an app: a cask whose app is running is skipped, unless \"Don't quit running apps\" is on (then it upgrades and the new version opens next time)."),
+        String(localized: "An app that watches your keyboard (a dictation, launcher or key-remapping app) is never upgraded while it is open, even with \"Don't quit running apps\" on."),
         String(localized: "While anyone is connected to this Mac from elsewhere (SSH or Screen Sharing), or that can't be checked, Tailscale, VPN and remote-desktop apps wait for the next run."),
         String(localized: "Self-updating apps are included only when \"Include self-updating apps\" is on, or when you chose \"Homebrew updates it\" for that app; never when you chose \"App updates itself\"."),
         String(localized: "Tankard itself is never upgraded automatically: use brew upgrade --cask tankard."),

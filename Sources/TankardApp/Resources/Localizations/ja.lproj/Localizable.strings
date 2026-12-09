@@ -28,6 +28,7 @@
 "%@ cancelled" = "%@ はキャンセルされました";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "%1$@ はスキャン後に変更されました（現在のバージョンは %2$@）。そのため Tankard は置き換えませんでした。「再スキャン」をクリックして、Homebrew で何ができるか確認してください。";
 "%@ complete" = "%@ が完了しました";
+"%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@が終了しなかったため、アップグレードを保留しました。ご自身で終了してから、もう一度アップグレードしてください。";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ を開始できませんでした: %@ がまだ実行中です。終了してからもう一度お試しください。";
 "%@ didn't start: Homebrew isn't ready yet. Refresh, then try again." = "%@ を開始できませんでした: Homebrewの準備ができていません。更新してからもう一度お試しください。";
 "%@ didn't start: an upgrade is still running. Try again when it finishes." = "%@ を開始できませんでした: アップグレードがまだ実行中です。終了してからもう一度お試しください。";
@@ -59,6 +60,8 @@
 "%@ is partly installed: the macOS installer ran, but Homebrew doesn't list it. Run it again to finish it." = "%@ は一部だけインストールされています：macOS のインストーラは実行されましたが、Homebrew には登録されていません。完了するにはもう一度実行してください。";
 "%@ is pinned" = "%@ はピン留めされています";
 "%@ is running" = "%@ は実行中です";
+"%@ is running and \"Don't quit running apps during upgrades\" is on, so its upgrade was held. Quit it, then upgrade again." = "%@は実行中で、「アップグレード中に実行中のアプリを終了しない」がオンのため、アップグレードを保留しました。終了してからもう一度アップグレードしてください。";
+"%@ is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it" = "%@は実行中でキーボードを監視しているため、自動実行では手を付けません。終了すると、次回の実行でアップグレードされます";
 "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@ は10分経ってもまだ実行中です。Tankard は中断しておらず、終了したら結果を報告します。";
 "%@ is there but doesn't run. It said:" = "%@ はありますが、実行できません。出力:";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ はまだ信頼されていません。ターミナルで `%@` を実行するか、「Tapを信頼…」をクリックしてから、もう一度お試しください。";
@@ -75,7 +78,9 @@
 "%@ stopped" = "%@ は停止しました";
 "%@ uninstalled" = "%@をアンインストールしました";
 "%@ upgraded" = "%@をアップグレードしました";
+"%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@はアップグレードのために終了しましたが、アップグレードは完了せず、終了したままです。準備ができたら開いてください。";
 "%@ was not running after the upgrade, so Tankard opened it again." = "アップグレード後に%@が起動していなかったため、Tankardが再度開きました。";
+"%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again." = "%@をアップデートし、終了したままです。準備ができたら開いてください。macOSが「アクセシビリティ」の許可を再度求めることがあります。";
 "%@ was updated to %@, but Homebrew reported an error. Tankard kept a copy of the old version at %@." = "%1$@ は %2$@ に更新されましたが、Homebrew がエラーを報告しました。Tankard は古いバージョンのコピーを %3$@ に残しました。";
 "%@ wasn't replaced." = "%@ は置き換えられませんでした。";
 "%@ wasn't replaced; it is as it was." = "%@ は置き換えられませんでした。アプリは元のままです。";
@@ -236,6 +241,7 @@
 "Also upgrades apps that have their own updater, like Chrome, in Upgrade All and automatic updates. Off, Tankard leaves them to their own updater even when Homebrew has a newer version: they show with ⟳ but aren't counted or upgraded unless you upgrade one yourself." = "Chrome のように独自のアップデータを持つアプリも、「すべてアップグレード」と自動アップデートでアップグレードします。オフにすると、Homebrew に新しいバージョンがあっても Tankard はアプリ自身のアップデータに任せます。⟳ 付きで表示されますが、自分でアップグレードしない限り数に含めず、アップグレードもしません。";
 "Always dark." = "常にダーク。";
 "Always light." = "常にライト。";
+"An app that watches your keyboard (a dictation, launcher or key-remapping app) is never upgraded while it is open, even with \"Don't quit running apps\" on." = "キーボードを監視するアプリ(音声入力、ランチャー、キー割り当てアプリ)は、「実行中のアプリを終了しない」がオンでも、開いている間はアップグレードされません。";
 "An independent app for Homebrew (brew.sh)." = "Homebrew(brew.sh)の独立したアプリ。";
 "An install from your last session is still running" = "前回のセッションのインストールがまだ実行中です";
 "An older copy of Tankard is still running. Quit it to finish updating." = "古いTankardがまだ実行中です。アップデートを完了するには終了してください。";
@@ -1200,6 +1206,8 @@
 "Tankard was upgraded during this run. The new version isn't running until you relaunch Tankard." = "この実行中にTankardがアップデートされました。新しいバージョンはTankardを再起動するまで動作しません。";
 "Tankard will ask for it in a dialog when the upgrade gets there. It never stores it." = "アップグレードがその段階に来たら、Tankardがダイアログでパスワードを尋ねます。保存することはありません。";
 "Tankard will ask for it in a dialog while removing it. It never stores it." = "削除中にTankardがダイアログでパスワードを尋ねます。保存することはありません。";
+"Tankard will quit %@ before upgrading it, because it watches your keyboard, and won't reopen it. Save your work in it first. macOS may ask you to allow it again in Privacy & Security." = "%@はキーボードを監視しているため、Tankardはアップグレード前に終了し、再び開くことはしません。先に作業を保存してください。macOSが「プライバシーとセキュリティ」で再度許可を求めることがあります。";
+"Tankard will quit %@ before upgrading them, because they watch your keyboard, and won't reopen them. Save your work in them first. macOS may ask you to allow them again in Privacy & Security." = "%@はキーボードを監視しているため、Tankardはアップグレード前にそれらを終了し、再び開くことはしません。先に作業を保存してください。macOSが「プライバシーとセキュリティ」で再度許可を求めることがあります。";
 "Tankard's own downloads (Discover, install counts, update check) use the proxy in System Settings, not these." = "Tankard 自身のダウンロード（見つける、インストール数、アップデート確認）は、これらではなくシステム設定のプロキシを使います。";
 "Tankard's password dialog refused this request, so no dialog was shown and this step didn't run. To run it yourself, use Terminal:" = "Tankardのパスワードダイアログがこの要求を拒否したため、ダイアログは表示されず、このステップは実行されませんでした。自分で実行するには、ターミナルを使用してください:";
 "Tankard: upgrades ready" = "Tankard: アップグレードの準備完了";

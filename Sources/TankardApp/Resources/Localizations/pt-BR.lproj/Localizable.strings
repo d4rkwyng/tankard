@@ -28,6 +28,7 @@
 "%@ cancelled" = "%@ cancelado";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "%1$@ mudou desde a análise (agora é a versão %2$@), então o Tankard não o substituiu. Clique em Analisar de novo para ver o que o Homebrew pode fazer com ele.";
 "%@ complete" = "%@ concluído";
+"%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ não encerrou, então a atualização ficou em espera. Feche-o você mesmo e atualize de novo.";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ não iniciou: %@ ainda está em execução. Tente novamente quando terminar.";
 "%@ didn't start: Homebrew isn't ready yet. Refresh, then try again." = "%@ não iniciou: o Homebrew ainda não está pronto. Atualize e tente novamente.";
 "%@ didn't start: an upgrade is still running. Try again when it finishes." = "%@ não iniciou: uma atualização ainda está em execução. Tente novamente quando terminar.";
@@ -59,6 +60,8 @@
 "%@ is partly installed: the macOS installer ran, but Homebrew doesn't list it. Run it again to finish it." = "%@ está parcialmente instalado: o instalador do macOS foi executado, mas o Homebrew não o lista. Execute novamente para concluir.";
 "%@ is pinned" = "%@ está fixado";
 "%@ is running" = "%@ está em execução";
+"%@ is running and \"Don't quit running apps during upgrades\" is on, so its upgrade was held. Quit it, then upgrade again." = "%@ está em execução e \"Não encerrar apps em execução durante atualizações\" está ativado, então a atualização ficou em espera. Feche-o e atualize de novo.";
+"%@ is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it" = "%@ está em execução e monitora o teclado, então uma execução automática o deixa em paz; feche-o e a próxima execução o atualizará";
 "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@ ainda está em execução após 10 minutos. O Tankard não o interrompeu e informará o que ficou quando terminar.";
 "%@ is there but doesn't run. It said:" = "%@ existe, mas não executa. Ele disse:";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ ainda não é confiável. Execute `%@` no Terminal ou clique em Confiar no tap… e tente novamente.";
@@ -75,7 +78,9 @@
 "%@ stopped" = "%@ parou";
 "%@ uninstalled" = "%@ desinstalado";
 "%@ upgraded" = "%@ atualizado";
+"%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ foi fechado para a atualização, que não terminou, e continua fechado. Reabra quando quiser.";
 "%@ was not running after the upgrade, so Tankard opened it again." = "%@ não estava em execução após a atualização, então o Tankard o abriu novamente.";
+"%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again." = "%@ foi atualizado e está fechado. Reabra quando quiser; o macOS pode pedir de novo a permissão de Acessibilidade.";
 "%@ was updated to %@, but Homebrew reported an error. Tankard kept a copy of the old version at %@." = "O app %1$@ foi atualizado para %2$@, mas o Homebrew relatou um erro. O Tankard guardou uma cópia da versão antiga em %3$@.";
 "%@ wasn't replaced." = "%@ não foi substituído.";
 "%@ wasn't replaced; it is as it was." = "%@ não foi substituído; continua como estava.";
@@ -236,6 +241,7 @@
 "Also upgrades apps that have their own updater, like Chrome, in Upgrade All and automatic updates. Off, Tankard leaves them to their own updater even when Homebrew has a newer version: they show with ⟳ but aren't counted or upgraded unless you upgrade one yourself." = "Também atualiza apps que têm o próprio atualizador, como o Chrome, em Atualizar tudo e nas atualizações automáticas. Desligado, o Tankard os deixa para o próprio atualizador mesmo quando o Homebrew tem uma versão mais nova: eles aparecem com ⟳, mas não são contados nem atualizados, a menos que você atualize um deles.";
 "Always dark." = "Sempre escuro.";
 "Always light." = "Sempre claro.";
+"An app that watches your keyboard (a dictation, launcher or key-remapping app) is never upgraded while it is open, even with \"Don't quit running apps\" on." = "Um app que monitora o teclado (ditado, lançador ou remapeamento de teclas) nunca é atualizado enquanto está aberto, mesmo com \"Não encerrar apps em execução\" ativado.";
 "An independent app for Homebrew (brew.sh)." = "Um app independente para o Homebrew (brew.sh).";
 "An install from your last session is still running" = "Uma instalação da sua última sessão ainda está em execução";
 "An older copy of Tankard is still running. Quit it to finish updating." = "Uma cópia mais antiga do Tankard ainda está aberta. Encerre-a para concluir a atualização.";
@@ -1200,6 +1206,8 @@
 "Tankard was upgraded during this run. The new version isn't running until you relaunch Tankard." = "O Tankard foi atualizado durante esta execução. A nova versão só roda depois que você reabrir o Tankard.";
 "Tankard will ask for it in a dialog when the upgrade gets there. It never stores it." = "O Tankard vai pedi-la em uma caixa de diálogo quando a atualização chegar lá. Nunca a guarda.";
 "Tankard will ask for it in a dialog while removing it. It never stores it." = "O Tankard vai pedi-la em uma caixa de diálogo durante a remoção. Nunca a guarda.";
+"Tankard will quit %@ before upgrading it, because it watches your keyboard, and won't reopen it. Save your work in it first. macOS may ask you to allow it again in Privacy & Security." = "O Tankard encerrará %@ antes de atualizá-lo, porque ele monitora o teclado, e não o reabrirá. Salve antes seu trabalho nele. O macOS pode pedir que você o permita de novo em Privacidade e Segurança.";
+"Tankard will quit %@ before upgrading them, because they watch your keyboard, and won't reopen them. Save your work in them first. macOS may ask you to allow them again in Privacy & Security." = "O Tankard encerrará %@ antes de atualizá-los, porque eles monitoram o teclado, e não os reabrirá. Salve antes seu trabalho neles. O macOS pode pedir que você os permita de novo em Privacidade e Segurança.";
 "Tankard's own downloads (Discover, install counts, update check) use the proxy in System Settings, not these." = "Os downloads do próprio Tankard (Descobrir, número de instalações, verificação de atualização) usam o proxy dos Ajustes do Sistema, não estes.";
 "Tankard's password dialog refused this request, so no dialog was shown and this step didn't run. To run it yourself, use Terminal:" = "A caixa de senha do Tankard recusou este pedido, então nenhuma caixa foi exibida e esta etapa não foi executada. Para executá-la você mesmo, use o Terminal:";
 "Tankard: upgrades ready" = "Tankard: atualizações prontas";

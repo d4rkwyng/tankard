@@ -28,6 +28,7 @@
 "%@ cancelled" = "%@ 已取消";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "%1$@ 自扫描后已更改（现为 %2$@ 版本），因此 Tankard 没有替换它。点击“重新扫描”查看 Homebrew 可以如何处理它。";
 "%@ complete" = "%@ 已完成";
+"%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ 没有退出，因此其升级已暂缓。请自行退出它，然后再次升级。";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ 未启动：%@ 仍在运行。请在其完成后重试。";
 "%@ didn't start: Homebrew isn't ready yet. Refresh, then try again." = "%@ 未启动：Homebrew 尚未就绪。请刷新后重试。";
 "%@ didn't start: an upgrade is still running. Try again when it finishes." = "%@ 未启动：升级仍在运行。请在其完成后重试。";
@@ -59,6 +60,8 @@
 "%@ is partly installed: the macOS installer ran, but Homebrew doesn't list it. Run it again to finish it." = "%@ 仅部分安装：macOS 安装器已运行，但 Homebrew 未列出它。请再运行一次以完成安装。";
 "%@ is pinned" = "%@ 已固定";
 "%@ is running" = "%@ 正在运行";
+"%@ is running and \"Don't quit running apps during upgrades\" is on, so its upgrade was held. Quit it, then upgrade again." = "%@ 正在运行，且“升级期间不退出正在运行的 App”已开启，因此其升级已暂缓。请退出它，然后再次升级。";
+"%@ is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it" = "%@ 正在运行并监视键盘，因此自动运行不会处理它；关闭它后，下次运行会升级它";
 "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@ 在 10 分钟后仍在运行。Tankard 没有中断它，结束后会报告结果。";
 "%@ is there but doesn't run. It said:" = "%@ 存在但无法运行。它的输出：";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ 尚未被信任。请在终端中运行 `%@`，或点按“信任 Tap…”，然后重试。";
@@ -75,7 +78,9 @@
 "%@ stopped" = "%@ 已停止";
 "%@ uninstalled" = "已卸载 %@";
 "%@ upgraded" = "已升级 %@";
+"%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ 已为升级而关闭，但升级未完成，它仍处于关闭状态。准备好后请重新打开。";
 "%@ was not running after the upgrade, so Tankard opened it again." = "升级后 %@ 没有在运行，因此 Tankard 已将其重新打开。";
+"%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again." = "%@ 已更新并保持关闭。准备好后请重新打开；macOS 可能会再次请求“辅助功能”权限。";
 "%@ was updated to %@, but Homebrew reported an error. Tankard kept a copy of the old version at %@." = "%1$@ 已更新到 %2$@，但 Homebrew 报告了错误。Tankard 在 %3$@ 保留了旧版本的副本。";
 "%@ wasn't replaced." = "%@ 未被替换。";
 "%@ wasn't replaced; it is as it was." = "%@ 未被替换，保持原样。";
@@ -236,6 +241,7 @@
 "Also upgrades apps that have their own updater, like Chrome, in Upgrade All and automatic updates. Off, Tankard leaves them to their own updater even when Homebrew has a newer version: they show with ⟳ but aren't counted or upgraded unless you upgrade one yourself." = "在“全部升级”和自动更新中也升级自带更新程序的 App（如 Chrome）。关闭时，即使 Homebrew 有更新的版本，Tankard 也交给 App 自己的更新程序：它们带 ⟳ 显示，但不计入数量、也不会升级，除非你自己升级某一个。";
 "Always dark." = "始终为深色。";
 "Always light." = "始终为浅色。";
+"An app that watches your keyboard (a dictation, launcher or key-remapping app) is never upgraded while it is open, even with \"Don't quit running apps\" on." = "监视键盘的 App（听写、启动器或按键映射 App）在打开期间绝不会被升级，即使开启了“不退出正在运行的 App”。";
 "An independent app for Homebrew (brew.sh)." = "一款独立的 Homebrew App（brew.sh）。";
 "An install from your last session is still running" = "上次会话中的安装仍在运行";
 "An older copy of Tankard is still running. Quit it to finish updating." = "旧版 Tankard 仍在运行。请退出它以完成更新。";
@@ -1200,6 +1206,8 @@
 "Tankard was upgraded during this run. The new version isn't running until you relaunch Tankard." = "Tankard 在这次运行中已更新。新版本要在你重新启动 Tankard 后才会运行。";
 "Tankard will ask for it in a dialog when the upgrade gets there. It never stores it." = "升级进行到这一步时，Tankard 会在对话框中询问密码。从不存储。";
 "Tankard will ask for it in a dialog while removing it. It never stores it." = "删除时，Tankard 会在对话框中询问密码。从不存储。";
+"Tankard will quit %@ before upgrading it, because it watches your keyboard, and won't reopen it. Save your work in it first. macOS may ask you to allow it again in Privacy & Security." = "Tankard 会在升级前退出 %@，因为它会监视键盘，并且不会重新打开它。请先保存其中的工作。macOS 可能会在“隐私与安全性”中再次请求你允许它。";
+"Tankard will quit %@ before upgrading them, because they watch your keyboard, and won't reopen them. Save your work in them first. macOS may ask you to allow them again in Privacy & Security." = "Tankard 会在升级前退出 %@，因为它们会监视键盘，并且不会重新打开它们。请先保存其中的工作。macOS 可能会在“隐私与安全性”中再次请求你允许它们。";
 "Tankard's own downloads (Discover, install counts, update check) use the proxy in System Settings, not these." = "Tankard 自己的下载（探索、安装次数、更新检查）使用“系统设置”中的代理，而不是这些。";
 "Tankard's password dialog refused this request, so no dialog was shown and this step didn't run. To run it yourself, use Terminal:" = "Tankard 的密码对话框拒绝了此请求，因此没有显示对话框，这一步也没有运行。要自己运行，请使用“终端”：";
 "Tankard: upgrades ready" = "Tankard：升级已就绪";

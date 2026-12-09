@@ -223,6 +223,21 @@ struct UpgradeSheet: View {
                 .padding(.bottom, 8)
             }
 
+            // 0.9.12: input-hook apps Tankard closed for their upgrade (never
+            // reopened), or held because one wouldn't quit.
+            if !session.appNotices.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(session.appNotices, id: \.self) { line in
+                        Text(line).font(.system(size: 12)).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .accessibilityIdentifier("session.appNotices")
+                .padding(8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 8).fill(Color.orange.opacity(0.06)))
+                .padding(.bottom, 8)
+            }
+
             // 0.9.11: Tankard's own cask was upgraded (or replaced on disk)
             // during this run: the new version isn't running until a relaunch.
             if session.isFinished, store.selfReplaced {

@@ -240,6 +240,9 @@ extension AppStore {
               let helper = deps.askpassHelper else { return nil }
         let members = AdminPassword.passwordGroup(ordered)
         guard members.count >= 2 else { return nil }
+        // 0.9.12: one brew for the group has no step of its own to quit an
+        // input-hook app before: such a cask runs as a single step.
+        guard !members.contains(where: Self.isInputHook) else { return nil }
         let dontQuit = insights.settings.dontQuitAppsDuringUpgrade, keep = restorePoints.settings.keepPreviousVersion
         let extras = members.map {
             InsightSettings.extraEnvironment(action, $0, dontQuitApps: dontQuit)

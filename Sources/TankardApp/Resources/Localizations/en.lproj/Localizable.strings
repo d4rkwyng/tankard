@@ -28,6 +28,7 @@
 "%@ cancelled" = "%@ cancelled";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it.";
 "%@ complete" = "%@ complete";
+"%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again.";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ didn't start: %@ is still running. Try again when it finishes.";
 "%@ didn't start: Homebrew isn't ready yet. Refresh, then try again." = "%@ didn't start: Homebrew isn't ready yet. Refresh, then try again.";
 "%@ didn't start: an upgrade is still running. Try again when it finishes." = "%@ didn't start: an upgrade is still running. Try again when it finishes.";
@@ -59,6 +60,8 @@
 "%@ is partly installed: the macOS installer ran, but Homebrew doesn't list it. Run it again to finish it." = "%@ is partly installed: the macOS installer ran, but Homebrew doesn't list it. Run it again to finish it.";
 "%@ is pinned" = "%@ is pinned";
 "%@ is running" = "%@ is running";
+"%@ is running and \"Don't quit running apps during upgrades\" is on, so its upgrade was held. Quit it, then upgrade again." = "%@ is running and \"Don't quit running apps during upgrades\" is on, so its upgrade was held. Quit it, then upgrade again.";
+"%@ is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it" = "%@ is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it";
 "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends.";
 "%@ is there but doesn't run. It said:" = "%@ is there but doesn't run. It said:";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again.";
@@ -75,7 +78,9 @@
 "%@ stopped" = "%@ stopped";
 "%@ uninstalled" = "%@ uninstalled";
 "%@ upgraded" = "%@ upgraded";
+"%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready.";
 "%@ was not running after the upgrade, so Tankard opened it again." = "%@ was not running after the upgrade, so Tankard opened it again.";
+"%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again." = "%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again.";
 "%@ was updated to %@, but Homebrew reported an error. Tankard kept a copy of the old version at %@." = "%@ was updated to %@, but Homebrew reported an error. Tankard kept a copy of the old version at %@.";
 "%@ wasn't replaced." = "%@ wasn't replaced.";
 "%@ wasn't replaced; it is as it was." = "%@ wasn't replaced; it is as it was.";
@@ -236,6 +241,7 @@
 "Also upgrades apps that have their own updater, like Chrome, in Upgrade All and automatic updates. Off, Tankard leaves them to their own updater even when Homebrew has a newer version: they show with ⟳ but aren't counted or upgraded unless you upgrade one yourself." = "Also upgrades apps that have their own updater, like Chrome, in Upgrade All and automatic updates. Off, Tankard leaves them to their own updater even when Homebrew has a newer version: they show with ⟳ but aren't counted or upgraded unless you upgrade one yourself.";
 "Always dark." = "Always dark.";
 "Always light." = "Always light.";
+"An app that watches your keyboard (a dictation, launcher or key-remapping app) is never upgraded while it is open, even with \"Don't quit running apps\" on." = "An app that watches your keyboard (a dictation, launcher or key-remapping app) is never upgraded while it is open, even with \"Don't quit running apps\" on.";
 "An independent app for Homebrew (brew.sh)." = "An independent app for Homebrew (brew.sh).";
 "An install from your last session is still running" = "An install from your last session is still running";
 "An older copy of Tankard is still running. Quit it to finish updating." = "An older copy of Tankard is still running. Quit it to finish updating.";
@@ -1200,6 +1206,8 @@
 "Tankard was upgraded during this run. The new version isn't running until you relaunch Tankard." = "Tankard was upgraded during this run. The new version isn't running until you relaunch Tankard.";
 "Tankard will ask for it in a dialog when the upgrade gets there. It never stores it." = "Tankard will ask for it in a dialog when the upgrade gets there. It never stores it.";
 "Tankard will ask for it in a dialog while removing it. It never stores it." = "Tankard will ask for it in a dialog while removing it. It never stores it.";
+"Tankard will quit %@ before upgrading it, because it watches your keyboard, and won't reopen it. Save your work in it first. macOS may ask you to allow it again in Privacy & Security." = "Tankard will quit %@ before upgrading it, because it watches your keyboard, and won't reopen it. Save your work in it first. macOS may ask you to allow it again in Privacy & Security.";
+"Tankard will quit %@ before upgrading them, because they watch your keyboard, and won't reopen them. Save your work in them first. macOS may ask you to allow them again in Privacy & Security." = "Tankard will quit %@ before upgrading them, because they watch your keyboard, and won't reopen them. Save your work in them first. macOS may ask you to allow them again in Privacy & Security.";
 "Tankard's own downloads (Discover, install counts, update check) use the proxy in System Settings, not these." = "Tankard's own downloads (Discover, install counts, update check) use the proxy in System Settings, not these.";
 "Tankard's password dialog refused this request, so no dialog was shown and this step didn't run. To run it yourself, use Terminal:" = "Tankard's password dialog refused this request, so no dialog was shown and this step didn't run. To run it yourself, use Terminal:";
 "Tankard: upgrades ready" = "Tankard: upgrades ready";

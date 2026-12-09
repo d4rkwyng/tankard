@@ -1509,6 +1509,58 @@
         }
       }
     },
+    "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wurde nicht beendet, deshalb wurde das Upgrade zurückgehalten. Beende die App selbst und aktualisiere dann erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ne s’est pas fermée : sa mise à niveau a été suspendue. Quittez-la vous-même, puis relancez la mise à niveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ no se cerró, así que su actualización quedó en espera. Ciérrala tú y vuelve a actualizar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@が終了しなかったため、アップグレードを保留しました。ご自身で終了してから、もう一度アップグレードしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 没有退出，因此其升级已暂缓。请自行退出它，然后再次升级。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ não encerrou, então a atualização ficou em espera. Feche-o você mesmo e atualize de novo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ non si è chiusa, quindi l’aggiornamento è stato sospeso. Chiudila tu, poi aggiorna di nuovo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 종료되지 않아 업그레이드를 보류했습니다. 직접 종료한 다음 다시 업그레이드하세요."
+          }
+        }
+      }
+    },
     "%@ didn't start: %@ is still running. Try again when it finishes.": {
       "localizations": {
         "de": {
@@ -3121,6 +3173,110 @@
         }
       }
     },
+    "%@ is running and \"Don't quit running apps during upgrades\" is on, so its upgrade was held. Quit it, then upgrade again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ läuft und „Laufende Apps bei Upgrades nicht beenden“ ist aktiv, deshalb wurde das Upgrade zurückgehalten. Beende die App und aktualisiere dann erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est ouverte et « Ne pas quitter les apps en cours pendant les mises à niveau » est activé : sa mise à niveau a été suspendue. Quittez-la, puis relancez la mise à niveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está en ejecución y \"No cerrar apps en ejecución durante las actualizaciones\" está activado, así que su actualización quedó en espera. Ciérrala y vuelve a actualizar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@は実行中で、「アップグレード中に実行中のアプリを終了しない」がオンのため、アップグレードを保留しました。終了してからもう一度アップグレードしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 正在运行，且“升级期间不退出正在运行的 App”已开启，因此其升级已暂缓。请退出它，然后再次升级。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está em execução e \"Não encerrar apps em execução durante atualizações\" está ativado, então a atualização ficou em espera. Feche-o e atualize de novo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è in esecuzione e \"Non chiudere le app in esecuzione durante gli aggiornamenti\" è attivo, quindi l’aggiornamento è stato sospeso. Chiudila, poi aggiorna di nuovo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 실행 중이고 \"업그레이드 중 실행 중인 앱 종료 안 함\"이 켜져 있어 업그레이드를 보류했습니다. 앱을 종료한 다음 다시 업그레이드하세요."
+          }
+        }
+      }
+    },
+    "%@ is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ läuft und überwacht die Tastatur, deshalb lässt ein automatischer Lauf es in Ruhe; beende es, dann aktualisiert der nächste Lauf es"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est ouverte et surveille le clavier ; une exécution automatique la laisse donc de côté. Quittez-la, et la prochaine exécution la mettra à niveau"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está en ejecución y vigila el teclado, así que una ejecución automática la deja en paz; ciérrala y la próxima ejecución la actualizará"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@は実行中でキーボードを監視しているため、自動実行では手を付けません。終了すると、次回の実行でアップグレードされます"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 正在运行并监视键盘，因此自动运行不会处理它；关闭它后，下次运行会升级它"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está em execução e monitora o teclado, então uma execução automática o deixa em paz; feche-o e a próxima execução o atualizará"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è in esecuzione e controlla la tastiera, quindi un’esecuzione automatica la lascia stare; chiudila e la prossima esecuzione la aggiornerà"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 실행 중이며 키보드를 감시하므로 자동 실행은 건드리지 않습니다. 종료하면 다음 실행에서 업그레이드됩니다"
+          }
+        }
+      }
+    },
     "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends.": {
       "localizations": {
         "de": {
@@ -3953,6 +4109,58 @@
         }
       }
     },
+    "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wurde für das Upgrade geschlossen, das Upgrade wurde aber nicht abgeschlossen, und die App ist weiterhin geschlossen. Öffne sie, wenn du bereit bist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a été fermée pour sa mise à niveau, qui n’a pas abouti, et reste fermée. Rouvrez-la quand vous voulez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ se cerró para su actualización, que no terminó, y sigue cerrada. Ábrela cuando quieras."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@はアップグレードのために終了しましたが、アップグレードは完了せず、終了したままです。準備ができたら開いてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已为升级而关闭，但升级未完成，它仍处于关闭状态。准备好后请重新打开。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ foi fechado para a atualização, que não terminou, e continua fechado. Reabra quando quiser."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è stata chiusa per l’aggiornamento, che non è terminato, ed è ancora chiusa. Riaprila quando vuoi."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 업그레이드를 위해 종료되었지만 업그레이드가 끝나지 않았고 여전히 닫혀 있습니다. 준비되면 다시 여세요."
+          }
+        }
+      }
+    },
     "%@ was not running after the upgrade, so Tankard opened it again.": {
       "localizations": {
         "de": {
@@ -4001,6 +4209,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "업그레이드 후 %@이(가) 실행 중이 아니어서 Tankard가 다시 열었습니다."
+          }
+        }
+      }
+    },
+    "%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wurde aktualisiert und ist geschlossen. Öffne es, wenn du bereit bist; macOS fragt eventuell erneut nach den Bedienungshilfen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a été mise à jour et est fermée. Rouvrez-la quand vous voulez ; macOS pourra vous demander à nouveau l’accès à Accessibilité."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ se actualizó y está cerrada. Ábrela cuando quieras; macOS puede pedirte de nuevo el permiso de Accesibilidad."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@をアップデートし、終了したままです。準備ができたら開いてください。macOSが「アクセシビリティ」の許可を再度求めることがあります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已更新并保持关闭。准备好后请重新打开；macOS 可能会再次请求“辅助功能”权限。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ foi atualizado e está fechado. Reabra quando quiser; o macOS pode pedir de novo a permissão de Acessibilidade."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è stata aggiornata ed è chiusa. Riaprila quando vuoi; macOS potrebbe chiederti di nuovo l’accesso ad Accessibilità."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 업데이트되었으며 닫혀 있습니다. 준비되면 다시 여세요. macOS가 손쉬운 사용 권한을 다시 요청할 수 있습니다."
           }
         }
       }
@@ -15915,6 +16175,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "항상 라이트 모드."
+          }
+        }
+      }
+    },
+    "An app that watches your keyboard (a dictation, launcher or key-remapping app) is never upgraded while it is open, even with \"Don't quit running apps\" on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine App, die deine Tastatur überwacht (Diktier-, Launcher- oder Tastenbelegungs-App), wird nie aktualisiert, solange sie geöffnet ist, auch nicht mit „Laufende Apps nicht beenden“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une app qui surveille votre clavier (dictée, lanceur ou remappage des touches) n’est jamais mise à niveau tant qu’elle est ouverte, même avec « Ne pas quitter les apps en cours » activé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una app que vigila el teclado (dictado, lanzador o reasignación de teclas) nunca se actualiza mientras está abierta, ni siquiera con \"No cerrar apps en ejecución\" activado."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーボードを監視するアプリ(音声入力、ランチャー、キー割り当てアプリ)は、「実行中のアプリを終了しない」がオンでも、開いている間はアップグレードされません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "监视键盘的 App（听写、启动器或按键映射 App）在打开期间绝不会被升级，即使开启了“不退出正在运行的 App”。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um app que monitora o teclado (ditado, lançador ou remapeamento de teclas) nunca é atualizado enquanto está aberto, mesmo com \"Não encerrar apps em execução\" ativado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un’app che controlla la tastiera (dettatura, launcher o rimappatura dei tasti) non viene mai aggiornata finché è aperta, nemmeno con \"Non chiudere le app in esecuzione\" attivo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키보드를 감시하는 앱(받아쓰기, 런처 또는 키 재할당 앱)은 \"실행 중인 앱 종료 안 함\"이 켜져 있어도 열려 있는 동안에는 업그레이드되지 않습니다."
           }
         }
       }
@@ -66955,6 +67267,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "제거하는 동안 Tankard가 대화상자에서 암호를 묻습니다. 절대 저장하지 않습니다."
+          }
+        }
+      }
+    },
+    "Tankard will quit %@ before upgrading it, because it watches your keyboard, and won't reopen it. Save your work in it first. macOS may ask you to allow it again in Privacy & Security.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard beendet %@ vor dem Upgrade, weil es die Tastatur überwacht, und öffnet es nicht wieder. Sichere vorher deine Arbeit darin. macOS fragt eventuell erneut, ob du es unter „Datenschutz & Sicherheit“ erlauben willst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard va quitter %@ avant de la mettre à niveau, car elle surveille le clavier, et ne la rouvrira pas. Enregistrez d’abord votre travail. macOS pourra vous demander de l’autoriser à nouveau dans Confidentialité et sécurité."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard cerrará %@ antes de actualizarla, porque vigila el teclado, y no la volverá a abrir. Guarda antes tu trabajo en ella. macOS puede pedirte que la permitas de nuevo en Privacidad y seguridad."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@はキーボードを監視しているため、Tankardはアップグレード前に終了し、再び開くことはしません。先に作業を保存してください。macOSが「プライバシーとセキュリティ」で再度許可を求めることがあります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 会在升级前退出 %@，因为它会监视键盘，并且不会重新打开它。请先保存其中的工作。macOS 可能会在“隐私与安全性”中再次请求你允许它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard encerrará %@ antes de atualizá-lo, porque ele monitora o teclado, e não o reabrirá. Salve antes seu trabalho nele. O macOS pode pedir que você o permita de novo em Privacidade e Segurança."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard chiuderà %@ prima di aggiornarla, perché controlla la tastiera, e non la riaprirà. Salva prima il tuo lavoro. macOS potrebbe chiederti di consentirla di nuovo in Privacy e sicurezza."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard는 키보드를 감시하는 %@을(를) 업그레이드하기 전에 종료하고 다시 열지 않습니다. 먼저 작업을 저장하세요. macOS가 개인정보 보호 및 보안에서 다시 허용하라고 요청할 수 있습니다."
+          }
+        }
+      }
+    },
+    "Tankard will quit %@ before upgrading them, because they watch your keyboard, and won't reopen them. Save your work in them first. macOS may ask you to allow them again in Privacy & Security.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard beendet %@ vor dem Upgrade, weil sie die Tastatur überwachen, und öffnet sie nicht wieder. Sichere vorher deine Arbeit darin. macOS fragt eventuell erneut, ob du sie unter „Datenschutz & Sicherheit“ erlauben willst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard va quitter %@ avant de les mettre à niveau, car elles surveillent le clavier, et ne les rouvrira pas. Enregistrez d’abord votre travail. macOS pourra vous demander de les autoriser à nouveau dans Confidentialité et sécurité."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard cerrará %@ antes de actualizarlas, porque vigilan el teclado, y no las volverá a abrir. Guarda antes tu trabajo en ellas. macOS puede pedirte que las permitas de nuevo en Privacidad y seguridad."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@はキーボードを監視しているため、Tankardはアップグレード前にそれらを終了し、再び開くことはしません。先に作業を保存してください。macOSが「プライバシーとセキュリティ」で再度許可を求めることがあります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 会在升级前退出 %@，因为它们会监视键盘，并且不会重新打开它们。请先保存其中的工作。macOS 可能会在“隐私与安全性”中再次请求你允许它们。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard encerrará %@ antes de atualizá-los, porque eles monitoram o teclado, e não os reabrirá. Salve antes seu trabalho neles. O macOS pode pedir que você os permita de novo em Privacidade e Segurança."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard chiuderà %@ prima di aggiornarle, perché controllano la tastiera, e non le riaprirà. Salva prima il tuo lavoro. macOS potrebbe chiederti di consentirle di nuovo in Privacy e sicurezza."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard는 키보드를 감시하는 %@을(를) 업그레이드하기 전에 종료하고 다시 열지 않습니다. 먼저 작업을 저장하세요. macOS가 개인정보 보호 및 보안에서 다시 허용하라고 요청할 수 있습니다."
           }
         }
       }
