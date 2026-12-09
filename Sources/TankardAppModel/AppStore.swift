@@ -365,6 +365,9 @@ public final class AppStore {
     /// 0.9.12: how long Tankard waits for an input-hook app to quit (tests
     /// install a virtual clock).
     @ObservationIgnored var inputHookQuitTiming: InputHookQuitTiming = .live
+    /// 0.9.12: the bundle ID of an installed app, read from its Info.plist
+    /// (tests install a fake). nil: it can't be read.
+    @ObservationIgnored var bundleIDResolver: @Sendable (String) -> String? = { Bundle(path: $0)?.bundleIdentifier }
     /// 0.9.12: the input-hook apps Tankard closed in the run now, by package
     /// ID (the name shown), until their step's notice is written.
     @ObservationIgnored var inputHookClosed: [Package.ID: String] = [:]
@@ -1534,7 +1537,7 @@ public final class AppStore {
         // 0.9.4 (bug hunt R4): every open app of each cask, not only the
         // first: one acknowledged app no longer stands for the others.
         return casks.flatMap { p in
-            AutoUpdateSafeMode.runningApps(p, running: running).map {
+            AutoUpdateSafeMode.runningApps(p, running: running, resolved: Self.isInputHook(p) ? resolvedBundleIDs(p) : []).map {
                 RunningCaskApp(packageID: p.id, name: $0.name.hasSuffix(".app") ? String($0.name.dropLast(4)) : p.name,
                                identity: $0.identity)
             }

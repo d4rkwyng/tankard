@@ -3277,6 +3277,58 @@
         }
       }
     },
+    "%@ is running, but Tankard can't tell which app to quit, so its upgrade was held. Quit it yourself, then upgrade again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ läuft, aber Tankard kann nicht erkennen, welche App beendet werden soll, deshalb wurde das Upgrade zurückgehalten. Beende die App selbst und aktualisiere dann erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est ouverte, mais Tankard ne peut pas déterminer quelle app quitter : sa mise à niveau a été suspendue. Quittez-la vous-même, puis relancez la mise à niveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está en ejecución, pero Tankard no puede saber qué app cerrar, así que su actualización quedó en espera. Ciérrala tú y vuelve a actualizar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@は実行中ですが、Tankardが終了すべきアプリを特定できないため、アップグレードを保留しました。ご自身で終了してから、もう一度アップグレードしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 正在运行，但 Tankard 无法确定要退出哪个 App，因此其升级已暂缓。请自行退出它，然后再次升级。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está em execução, mas o Tankard não consegue saber qual app encerrar, então a atualização ficou em espera. Feche-o você mesmo e atualize de novo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è in esecuzione, ma Tankard non riesce a capire quale app chiudere, quindi l’aggiornamento è stato sospeso. Chiudila tu, poi aggiorna di nuovo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 실행 중이지만 Tankard가 종료할 앱을 알 수 없어 업그레이드를 보류했습니다. 직접 종료한 다음 다시 업그레이드하세요."
+          }
+        }
+      }
+    },
     "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends.": {
       "localizations": {
         "de": {

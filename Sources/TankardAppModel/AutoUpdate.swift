@@ -333,14 +333,14 @@ public enum AutoUpdateSafeMode {
 
     /// The running app of a cask, by installed path or by the bundle id its
     /// uninstall stanza quits. The app's file name ("Cursor.app") as text.
-    public static func runningApp(_ p: Package, running: [RunningApp]) -> String? {
+    public static func runningApp(_ p: Package, running: [RunningApp], resolved: [String] = []) -> String? {
         let paths = Set((p.appPaths ?? []).map { ($0 as NSString).standardizingPath })
         let ids = p.quitBundleIDs ?? []
         for app in running {
             if let path = app.path.map({ ($0 as NSString).standardizingPath }), paths.contains(path) {
                 return (path as NSString).lastPathComponent
             }
-            if let id = app.bundleID, quits(ids, id) {
+            if let id = app.bundleID, quits(ids, id, resolved: resolved) {
                 return app.path.map { ($0 as NSString).lastPathComponent } ?? id
             }
         }
@@ -348,19 +348,22 @@ public enum AutoUpdateSafeMode {
     }
 
     /// Whether a cask's `uninstall quit` IDs (exact, or ending in one `*`)
-    /// name this bundle ID (`QuitID`).
-    static func quits(_ ids: [String], _ bundleID: String) -> Bool {
+    /// name this bundle ID (`QuitID`), or it is one of `resolved`: the IDs
+    /// read from the installed apps' Info.plist (0.9.12, input-hook casks,
+    /// whose quit stanza may not name the app at all).
+    static func quits(_ ids: [String], _ bundleID: String, resolved: [String] = []) -> Bool {
         ids.contains { QuitID.matches(pattern: $0, bundleID: bundleID) }
+            || resolved.contains { $0.caseInsensitiveCompare(bundleID) == .orderedSame }
     }
 
     /// 0.9.12: the running apps of a cask, as the list gave them (what an
     /// input-hook cask's quit step is asked to close).
-    public static func matchingRunningApps(_ p: Package, running: [RunningApp]) -> [RunningApp] {
+    public static func matchingRunningApps(_ p: Package, running: [RunningApp], resolved: [String] = []) -> [RunningApp] {
         let paths = Set((p.appPaths ?? []).map { ($0 as NSString).standardizingPath })
         let ids = p.quitBundleIDs ?? []
         return running.filter { app in
             (app.path.map { paths.contains(($0 as NSString).standardizingPath) } ?? false)
-                || (app.bundleID.map { quits(ids, $0) } ?? false)
+                || (app.bundleID.map { quits(ids, $0, resolved: resolved) } ?? false)
         }
     }
 
@@ -368,14 +371,14 @@ public enum AutoUpdateSafeMode {
     /// more than one), each once: its file name ("Cursor.app") and an
     /// identity (its standardized path, else its bundle id) that tells two
     /// apps of the same cask apart.
-    public static func runningApps(_ p: Package, running: [RunningApp]) -> [(name: String, identity: String)] {
+    public static func runningApps(_ p: Package, running: [RunningApp], resolved: [String] = []) -> [(name: String, identity: String)] {
         let paths = Set((p.appPaths ?? []).map { ($0 as NSString).standardizingPath })
         let ids = p.quitBundleIDs ?? []
         var seen = Set<String>()
         var out: [(name: String, identity: String)] = []
         for app in running {
             let path = app.path.map { ($0 as NSString).standardizingPath }
-            let match = (path.map(paths.contains) ?? false) || (app.bundleID.map { quits(ids, $0) } ?? false)
+            let match = (path.map(paths.contains) ?? false) || (app.bundleID.map { quits(ids, $0, resolved: resolved) } ?? false)
             guard match, let identity = path ?? app.bundleID, seen.insert(identity).inserted else { continue }
             out.append((path.map { ($0 as NSString).lastPathComponent } ?? identity, identity))
         }
@@ -394,7 +397,8 @@ public enum AutoUpdateSafeMode {
     public static func plan(_ packages: [Package], classifier: CompileClassifier, running: [RunningApp],
                             dontQuitApps: Bool, only: Set<String>? = nil,
                             rules: UpgradeRuleSnapshot = UpgradeRuleSnapshot(),
-                            remote: AutoRemoteState = .clear, criticalTokens: Set<String> = []) -> AutoUpdatePlan {
+                            remote: AutoRemoteState = .clear, criticalTokens: Set<String> = [],
+                            resolveBundleID: (String) -> String? = { _ in nil }) -> AutoUpdatePlan {
         let graph = DependencyGraph(packages)
         var run: [Package] = []
         var skipped: [(Package, AutoUpdateSkip)] = []
@@ -421,7 +425,7 @@ public enum AutoUpdateSafeMode {
             // 0.9.12: an input-hook app that is open is never quit and never
             // replaced while open, "Don't quit running apps" or not.
             if p.kind == .cask, InputHookApps.isFlagged(cask: p.name, quitBundleIDs: p.quitBundleIDs),
-               let app = runningApp(p, running: running) {
+               let app = runningApp(p, running: running, resolved: (p.appPaths ?? []).compactMap(resolveBundleID)) {
                 skipped.append((p, .inputHookRunning(app))); continue
             }
             if p.kind == .formula {
@@ -1024,7 +1028,8 @@ public final class AutoUpdater {
                                            dontQuitApps: store.insights.settings.dontQuitAppsDuringUpgrade,
                                            only: settings.only, rules: rules.snapshot,
                                            remote: criticalWaiting ? remoteState(store: store) : .clear,
-                                           criticalTokens: criticalTokens)
+                                           criticalTokens: criticalTokens,
+                                           resolveBundleID: store.bundleIDResolver)
         record.skipped = plan.skipped.map {
             .init(name: $0.package.name, isCask: $0.package.kind == .cask, detail: $0.reason.text,
                   needsPassword: $0.reason == .needsPassword ? true : nil)

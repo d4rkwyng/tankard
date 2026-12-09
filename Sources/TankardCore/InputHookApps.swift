@@ -54,6 +54,10 @@ public enum InputHookApps {
 /// the running apps; Tankard supports only the trailing form, and treats any
 /// other `*` as matching nothing, never as a wider pattern).
 public enum QuitID {
+    /// DELIBERATELY NARROWER than Homebrew's `expand_bundle_id` (a plain
+    /// prefix glob, so `x.app*` also names `x.appfoo`): an unrelated ID that
+    /// merely starts the same way is never taken for the cask's app (HK-47,
+    /// 2026-12-09).
     /// The boundary is a dot: `com.electron.wispr-flow*` matches the ID
     /// itself and `com.electron.wispr-flow.helper`, and not
     /// `com.electron.other`, `com.electron.wispr-flowx-unrelated` or

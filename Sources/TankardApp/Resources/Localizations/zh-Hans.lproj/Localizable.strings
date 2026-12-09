@@ -62,6 +62,7 @@
 "%@ is running" = "%@ 正在运行";
 "%@ is running and \"Don't quit running apps during upgrades\" is on, so its upgrade was held. Quit it, then upgrade again." = "%@ 正在运行，且“升级期间不退出正在运行的 App”已开启，因此其升级已暂缓。请退出它，然后再次升级。";
 "%@ is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it" = "%@ 正在运行并监视键盘，因此自动运行不会处理它；关闭它后，下次运行会升级它";
+"%@ is running, but Tankard can't tell which app to quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ 正在运行，但 Tankard 无法确定要退出哪个 App，因此其升级已暂缓。请自行退出它，然后再次升级。";
 "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@ 在 10 分钟后仍在运行。Tankard 没有中断它，结束后会报告结果。";
 "%@ is there but doesn't run. It said:" = "%@ 存在但无法运行。它的输出：";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ 尚未被信任。请在终端中运行 `%@`，或点按“信任 Tap…”，然后重试。";

@@ -43,10 +43,16 @@ extension AppStore {
         }
     }
 
+    /// The bundle IDs of a cask's installed apps, read from their Info.plist.
+    func resolvedBundleIDs(_ p: Package) -> [String] {
+        (p.appPaths ?? []).compactMap(bundleIDResolver)
+    }
+
     /// nil: the step may start (the app wasn't open, or is gone now). A
     /// reason: the step is held; the same words go to the sheet.
     func quitInputHookApps(of p: Package, dontQuit: Bool) async -> String? {
-        let open = AutoUpdateSafeMode.matchingRunningApps(p, running: autoUpdate.conditions.runningApps())
+        let ids = resolvedBundleIDs(p)
+        let open = AutoUpdateSafeMode.matchingRunningApps(p, running: autoUpdate.conditions.runningApps(), resolved: ids)
         guard !open.isEmpty else { return nil }
         let name = Self.inputHookDisplayName(p)
         func hold(_ text: String) -> String {
@@ -58,6 +64,12 @@ extension AppStore {
         // the step waits instead.
         if dontQuit {
             return hold(String(localized: "\(name) is running and \"Don't quit running apps during upgrades\" is on, so its upgrade was held. Quit it, then upgrade again."))
+        }
+        // Open (found by its path) but with no ID to know it by, from the
+        // installed app or the cask's quit stanza: not quit blindly, and
+        // never upgraded while open.
+        if ids.isEmpty, (p.quitBundleIDs ?? []).isEmpty {
+            return hold(String(localized: "\(name) is running, but Tankard can't tell which app to quit, so its upgrade was held. Quit it yourself, then upgrade again."))
         }
         let result = await InputHookQuit.run(open, conditions: autoUpdate.conditions, timing: inputHookQuitTiming)
         guard result.stillRunning.isEmpty else {

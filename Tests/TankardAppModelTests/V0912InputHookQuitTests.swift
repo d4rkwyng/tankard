@@ -116,14 +116,14 @@ struct V0912InputHookQuitStoreTests {
     /// A store whose google-chrome cask is replaced by wispr-flow (installed
     /// as /Applications/Wispr Flow.app, quit ID the wildcard its cask uses).
     func rig(running: [RunningApp], dontQuit: Bool = false, refuses: Bool = false,
-             exit: Int32 = 0, askpass: Bool = false, variant: Demo.Variant = .arm64) async throws -> Rig {
+             exit: Int32 = 0, askpass: Bool = false, block: Bool = false, variant: Demo.Variant = .arm64) async throws -> Rig {
         let conditions = QuitFakeConditions(apps: running)
         conditions.refusesToQuit = refuses
         let seen = Seen()
         var deps = Demo.dependencies(variant, pace: 0)
         deps.appManagementGate = false
         if askpass { deps.askpassHelper = "/Applications/Tankard.app/Contents/MacOS/tankard-askpass" }
-        deps.streamRunner = ConditionAwareRunner(seen: seen, conditions: conditions, exit: exit)
+        deps.streamRunner = ConditionAwareRunner(seen: seen, conditions: conditions, exit: exit, block: block)
         let settings = testSettings()
         InsightSettings(defaults: settings.defaults).dontQuitAppsDuringUpgrade = dontQuit
         let store = AppStore(deps: deps, settings: settings)
@@ -328,7 +328,10 @@ final class ConditionAwareRunner: StreamingCommandRunning, @unchecked Sendable {
     let seen: V0912InputHookQuitStoreTests.Seen
     let conditions: QuitFakeConditions
     let exit: Int32
-    init(seen: V0912InputHookQuitStoreTests.Seen, conditions: QuitFakeConditions, exit: Int32) {
+    /// brew that never finishes on its own (a Stop ends it).
+    let block: Bool
+    init(seen: V0912InputHookQuitStoreTests.Seen, conditions: QuitFakeConditions, exit: Int32, block: Bool = false) {
+        self.block = block
         self.seen = seen
         self.conditions = conditions
         self.exit = exit
@@ -337,6 +340,7 @@ final class ConditionAwareRunner: StreamingCommandRunning, @unchecked Sendable {
                 output: @escaping @Sendable (Data) -> Void) async throws -> Int32 {
         let running = await MainActor.run { !conditions.apps.isEmpty }
         seen.lock.withLock { $0.append((arguments, environment, running)) }
+        if block, arguments.first == "upgrade" { try await sleepUntilCancelled() }
         return arguments.first == "upgrade" ? exit : 0
     }
 }

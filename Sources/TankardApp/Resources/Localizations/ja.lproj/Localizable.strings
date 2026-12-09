@@ -62,6 +62,7 @@
 "%@ is running" = "%@ は実行中です";
 "%@ is running and \"Don't quit running apps during upgrades\" is on, so its upgrade was held. Quit it, then upgrade again." = "%@は実行中で、「アップグレード中に実行中のアプリを終了しない」がオンのため、アップグレードを保留しました。終了してからもう一度アップグレードしてください。";
 "%@ is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it" = "%@は実行中でキーボードを監視しているため、自動実行では手を付けません。終了すると、次回の実行でアップグレードされます";
+"%@ is running, but Tankard can't tell which app to quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@は実行中ですが、Tankardが終了すべきアプリを特定できないため、アップグレードを保留しました。ご自身で終了してから、もう一度アップグレードしてください。";
 "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@ は10分経ってもまだ実行中です。Tankard は中断しておらず、終了したら結果を報告します。";
 "%@ is there but doesn't run. It said:" = "%@ はありますが、実行できません。出力:";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ はまだ信頼されていません。ターミナルで `%@` を実行するか、「Tapを信頼…」をクリックしてから、もう一度お試しください。";

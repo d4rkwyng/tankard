@@ -1114,6 +1114,11 @@ public final class UpgradeSession: Identifiable {
             flush()
             if wasRunning { lockWait = nil }
             items[i].state = .cancelled
+            // 0.9.12: a Stop leaves an app Tankard closed for this step closed.
+            if let n = appNoticeAfter?(items[i].package, false) {
+                appNotices.append(n)
+                note(n)
+            }
             // Round 2b: "it ran" is the runner's `.spawned`, never `.started`
             // (a cancel between the two leaves nothing spawned).
             if spawnedItems.contains(itemID) { stoppedWhileRunning.insert(itemID) }

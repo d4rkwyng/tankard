@@ -62,6 +62,7 @@
 "%@ is running" = "%@ è in esecuzione";
 "%@ is running and \"Don't quit running apps during upgrades\" is on, so its upgrade was held. Quit it, then upgrade again." = "%@ è in esecuzione e \"Non chiudere le app in esecuzione durante gli aggiornamenti\" è attivo, quindi l’aggiornamento è stato sospeso. Chiudila, poi aggiorna di nuovo.";
 "%@ is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it" = "%@ è in esecuzione e controlla la tastiera, quindi un’esecuzione automatica la lascia stare; chiudila e la prossima esecuzione la aggiornerà";
+"%@ is running, but Tankard can't tell which app to quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ è in esecuzione, ma Tankard non riesce a capire quale app chiudere, quindi l’aggiornamento è stato sospeso. Chiudila tu, poi aggiorna di nuovo.";
 "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@ è ancora in esecuzione dopo 10 minuti. Tankard non lo ha interrotto e indicherà cosa ha lasciato quando termina.";
 "%@ is there but doesn't run. It said:" = "%@ è presente ma non si avvia. Ha risposto:";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ non è ancora considerato attendibile. Esegui `%@` nel Terminale, oppure fai clic su Considera attendibile il tap…, poi riprova.";
