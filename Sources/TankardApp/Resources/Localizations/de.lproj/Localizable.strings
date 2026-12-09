@@ -61,7 +61,7 @@
 "%@ is pinned" = "%@ ist fixiert";
 "%@ is running" = "%@ läuft";
 "%@ is running and \"Don't quit running apps during upgrades\" is on, so its upgrade was held. Quit it, then upgrade again." = "%@ läuft und „Laufende Apps bei Upgrades nicht beenden“ ist aktiv, deshalb wurde das Upgrade zurückgehalten. Beende die App und aktualisiere dann erneut.";
-"%@ is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it" = "%@ läuft und überwacht die Tastatur, deshalb lässt ein automatischer Lauf es in Ruhe; beende es, dann aktualisiert der nächste Lauf es";
+"%@ is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it" = "%@ läuft und überwacht die Tastatur, deshalb überspringt ein automatischer Lauf die App; beende sie, dann aktualisiert der nächste Lauf sie";
 "%@ is running, but Tankard can't tell which app to quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ läuft, aber Tankard kann nicht erkennen, welche App beendet werden soll, deshalb wurde das Upgrade zurückgehalten. Beende die App selbst und aktualisiere dann erneut.";
 "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@ läuft nach 10 Minuten noch. Tankard hat es nicht unterbrochen und meldet, was es hinterlassen hat, sobald es endet.";
 "%@ is there but doesn't run. It said:" = "%@ ist vorhanden, läuft aber nicht. Meldung:";
@@ -79,9 +79,9 @@
 "%@ stopped" = "%@ angehalten";
 "%@ uninstalled" = "%@ deinstalliert";
 "%@ upgraded" = "%@ aktualisiert";
-"%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ wurde für das Upgrade geschlossen, das Upgrade wurde aber nicht abgeschlossen, und die App ist weiterhin geschlossen. Öffne sie, wenn du bereit bist.";
+"%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ wurde für das Upgrade geschlossen; das Upgrade wurde nicht abgeschlossen und die App ist weiterhin geschlossen. Öffne sie wieder, wenn du so weit bist.";
 "%@ was not running after the upgrade, so Tankard opened it again." = "%@ lief nach der Aktualisierung nicht, deshalb hat Tankard es erneut geöffnet.";
-"%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again." = "%@ wurde aktualisiert und ist geschlossen. Öffne es, wenn du bereit bist; macOS fragt eventuell erneut nach den Bedienungshilfen.";
+"%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again." = "%@ wurde aktualisiert und ist geschlossen. Öffne die App wieder, wenn du so weit bist; macOS bittet dich eventuell erneut, den Zugriff unter „Bedienungshilfen“ zu erlauben.";
 "%@ was updated to %@, but Homebrew reported an error. Tankard kept a copy of the old version at %@." = "%1$@ wurde auf %2$@ aktualisiert, aber Homebrew hat einen Fehler gemeldet. Tankard hat eine Kopie der alten Version unter %3$@ behalten.";
 "%@ wasn't replaced." = "%@ wurde nicht ersetzt.";
 "%@ wasn't replaced; it is as it was." = "%@ wurde nicht ersetzt; die App ist unverändert.";
@@ -242,7 +242,7 @@
 "Also upgrades apps that have their own updater, like Chrome, in Upgrade All and automatic updates. Off, Tankard leaves them to their own updater even when Homebrew has a newer version: they show with ⟳ but aren't counted or upgraded unless you upgrade one yourself." = "Aktualisiert auch Apps mit eigenem Updater, etwa Chrome, bei „Alle aktualisieren“ und automatischen Updates. Aus: Tankard überlässt sie ihrem eigenen Updater, auch wenn Homebrew eine neuere Version hat. Sie erscheinen mit ⟳, werden aber nicht mitgezählt oder aktualisiert, außer du aktualisierst eine selbst.";
 "Always dark." = "Immer dunkel.";
 "Always light." = "Immer hell.";
-"An app that watches your keyboard (a dictation, launcher or key-remapping app) is never upgraded while it is open, even with \"Don't quit running apps\" on." = "Eine App, die deine Tastatur überwacht (Diktier-, Launcher- oder Tastenbelegungs-App), wird nie aktualisiert, solange sie geöffnet ist, auch nicht mit „Laufende Apps nicht beenden“.";
+"An app that watches your keyboard (a dictation, launcher or key-remapping app) is never upgraded while it is open, even with \"Don't quit running apps\" on." = "Eine App, die deine Tastatur überwacht (Diktier-, Launcher- oder Tastenbelegungs-App), wird nie aktualisiert, solange sie geöffnet ist, auch nicht, wenn „Laufende Apps nicht beenden“ aktiv ist.";
 "An independent app for Homebrew (brew.sh)." = "Eine unabhängige App für Homebrew (brew.sh).";
 "An install from your last session is still running" = "Eine Installation aus deiner letzten Sitzung läuft noch";
 "An older copy of Tankard is still running. Quit it to finish updating." = "Eine ältere Tankard-Kopie läuft noch. Beende sie, um das Update abzuschließen.";
@@ -1210,7 +1210,7 @@
 "Tankard was upgraded during this run. The new version isn't running until you relaunch Tankard." = "Tankard wurde während dieses Laufs aktualisiert. Die neue Version läuft erst, wenn du Tankard neu startest.";
 "Tankard will ask for it in a dialog when the upgrade gets there. It never stores it." = "Tankard fragt in einem Dialog danach, wenn die Aktualisierung so weit ist. Es wird nie gespeichert.";
 "Tankard will ask for it in a dialog while removing it. It never stores it." = "Tankard fragt beim Entfernen in einem Dialog danach. Es wird nie gespeichert.";
-"Tankard will quit %@ before upgrading it, because it watches your keyboard, and won't reopen it. Save your work in it first. macOS may ask you to allow it again in Privacy & Security." = "Tankard beendet %@ vor dem Upgrade, weil es die Tastatur überwacht, und öffnet es nicht wieder. Sichere vorher deine Arbeit darin. macOS fragt eventuell erneut, ob du es unter „Datenschutz & Sicherheit“ erlauben willst.";
+"Tankard will quit %@ before upgrading it, because it watches your keyboard, and won't reopen it. Save your work in it first. macOS may ask you to allow it again in Privacy & Security." = "Tankard beendet %@ vor dem Upgrade, weil die App die Tastatur überwacht, und öffnet sie nicht wieder. Sichere vorher deine Arbeit darin. macOS fragt eventuell erneut, ob du sie unter „Datenschutz & Sicherheit“ erlauben willst.";
 "Tankard will quit %@ before upgrading them, because they watch your keyboard, and won't reopen them. Save your work in them first. macOS may ask you to allow them again in Privacy & Security." = "Tankard beendet %@ vor dem Upgrade, weil sie die Tastatur überwachen, und öffnet sie nicht wieder. Sichere vorher deine Arbeit darin. macOS fragt eventuell erneut, ob du sie unter „Datenschutz & Sicherheit“ erlauben willst.";
 "Tankard's own downloads (Discover, install counts, update check) use the proxy in System Settings, not these." = "Tankards eigene Downloads (Entdecken, Installationszahlen, Update-Prüfung) nutzen den Proxy der Systemeinstellungen.";
 "Tankard's password dialog refused this request, so no dialog was shown and this step didn't run. To run it yourself, use Terminal:" = "Der Passwortdialog von Tankard hat diese Anfrage abgelehnt. Es wurde kein Dialog angezeigt, und der Schritt lief nicht. Selbst ausführen im Terminal:";

@@ -61,7 +61,7 @@
 "%@ is pinned" = "%@ está fijado";
 "%@ is running" = "%@ se está ejecutando";
 "%@ is running and \"Don't quit running apps during upgrades\" is on, so its upgrade was held. Quit it, then upgrade again." = "%@ está en ejecución y \"No cerrar apps en ejecución durante las actualizaciones\" está activado, así que su actualización quedó en espera. Ciérrala y vuelve a actualizar.";
-"%@ is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it" = "%@ está en ejecución y vigila el teclado, así que una ejecución automática la deja en paz; ciérrala y la próxima ejecución la actualizará";
+"%@ is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it" = "%@ está en ejecución y vigila el teclado, así que una ejecución automática no la toca; ciérrala y la próxima ejecución la actualizará";
 "%@ is running, but Tankard can't tell which app to quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ está en ejecución, pero Tankard no puede saber qué app cerrar, así que su actualización quedó en espera. Ciérrala tú y vuelve a actualizar.";
 "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@ sigue ejecutándose tras 10 minutos. Tankard no lo interrumpió e indicará lo que dejó cuando termine.";
 "%@ is there but doesn't run. It said:" = "%@ está ahí pero no se ejecuta. Dijo:";
@@ -79,9 +79,9 @@
 "%@ stopped" = "%@ detenido";
 "%@ uninstalled" = "%@ desinstalado";
 "%@ upgraded" = "%@ actualizado";
-"%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ se cerró para su actualización, que no terminó, y sigue cerrada. Ábrela cuando quieras.";
+"%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ se cerró para su actualización, que no terminó, y sigue cerrada. Vuelve a abrirla cuando quieras.";
 "%@ was not running after the upgrade, so Tankard opened it again." = "%@ no estaba en ejecución después de la actualización, así que Tankard lo ha abierto de nuevo.";
-"%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again." = "%@ se actualizó y está cerrada. Ábrela cuando quieras; macOS puede pedirte de nuevo el permiso de Accesibilidad.";
+"%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again." = "%@ se actualizó y está cerrada. Vuelve a abrirla cuando quieras; macOS puede pedirte de nuevo el permiso de Accesibilidad.";
 "%@ was updated to %@, but Homebrew reported an error. Tankard kept a copy of the old version at %@." = "La app %1$@ se actualizó a %2$@, pero Homebrew informó un error. Tankard guardó una copia de la versión anterior en %3$@.";
 "%@ wasn't replaced." = "%@ no se ha reemplazado.";
 "%@ wasn't replaced; it is as it was." = "%@ no se ha reemplazado; sigue como estaba.";

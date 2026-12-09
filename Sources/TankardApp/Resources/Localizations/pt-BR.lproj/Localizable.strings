@@ -28,7 +28,7 @@
 "%@ cancelled" = "%@ cancelado";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "%1$@ mudou desde a análise (agora é a versão %2$@), então o Tankard não o substituiu. Clique em Analisar de novo para ver o que o Homebrew pode fazer com ele.";
 "%@ complete" = "%@ concluído";
-"%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ não encerrou, então a atualização ficou em espera. Feche-o você mesmo e atualize de novo.";
+"%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ não foi encerrado, então a atualização ficou em espera. Encerre-o você mesmo e atualize de novo.";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ não iniciou: %@ ainda está em execução. Tente novamente quando terminar.";
 "%@ didn't start: Homebrew isn't ready yet. Refresh, then try again." = "%@ não iniciou: o Homebrew ainda não está pronto. Atualize e tente novamente.";
 "%@ didn't start: an upgrade is still running. Try again when it finishes." = "%@ não iniciou: uma atualização ainda está em execução. Tente novamente quando terminar.";
@@ -60,9 +60,9 @@
 "%@ is partly installed: the macOS installer ran, but Homebrew doesn't list it. Run it again to finish it." = "%@ está parcialmente instalado: o instalador do macOS foi executado, mas o Homebrew não o lista. Execute novamente para concluir.";
 "%@ is pinned" = "%@ está fixado";
 "%@ is running" = "%@ está em execução";
-"%@ is running and \"Don't quit running apps during upgrades\" is on, so its upgrade was held. Quit it, then upgrade again." = "%@ está em execução e \"Não encerrar apps em execução durante atualizações\" está ativado, então a atualização ficou em espera. Feche-o e atualize de novo.";
-"%@ is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it" = "%@ está em execução e monitora o teclado, então uma execução automática o deixa em paz; feche-o e a próxima execução o atualizará";
-"%@ is running, but Tankard can't tell which app to quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ está em execução, mas o Tankard não consegue saber qual app encerrar, então a atualização ficou em espera. Feche-o você mesmo e atualize de novo.";
+"%@ is running and \"Don't quit running apps during upgrades\" is on, so its upgrade was held. Quit it, then upgrade again." = "%@ está em execução e \"Não encerrar apps em execução durante atualizações\" está ativado, então a atualização ficou em espera. Encerre-o e atualize de novo.";
+"%@ is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it" = "%@ está em execução e monitora o teclado, então uma execução automática não mexe nele; feche-o e a próxima execução o atualizará";
+"%@ is running, but Tankard can't tell which app to quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ está em execução, mas o Tankard não consegue saber qual app encerrar, então a atualização ficou em espera. Encerre-o você mesmo e atualize de novo.";
 "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@ ainda está em execução após 10 minutos. O Tankard não o interrompeu e informará o que ficou quando terminar.";
 "%@ is there but doesn't run. It said:" = "%@ existe, mas não executa. Ele disse:";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ ainda não é confiável. Execute `%@` no Terminal ou clique em Confiar no tap… e tente novamente.";

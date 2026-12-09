@@ -79,9 +79,9 @@
 "%@ stopped" = "%@ は停止しました";
 "%@ uninstalled" = "%@をアンインストールしました";
 "%@ upgraded" = "%@をアップグレードしました";
-"%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@はアップグレードのために終了しましたが、アップグレードは完了せず、終了したままです。準備ができたら開いてください。";
+"%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@はアップグレードのために終了しましたが、アップグレードは完了せず、終了したままです。準備ができたらもう一度開いてください。";
 "%@ was not running after the upgrade, so Tankard opened it again." = "アップグレード後に%@が起動していなかったため、Tankardが再度開きました。";
-"%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again." = "%@をアップデートし、終了したままです。準備ができたら開いてください。macOSが「アクセシビリティ」の許可を再度求めることがあります。";
+"%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again." = "%@をアップデートし、終了したままです。準備ができたらもう一度開いてください。macOSが「アクセシビリティ」の許可を再度求めることがあります。";
 "%@ was updated to %@, but Homebrew reported an error. Tankard kept a copy of the old version at %@." = "%1$@ は %2$@ に更新されましたが、Homebrew がエラーを報告しました。Tankard は古いバージョンのコピーを %3$@ に残しました。";
 "%@ wasn't replaced." = "%@ は置き換えられませんでした。";
 "%@ wasn't replaced; it is as it was." = "%@ は置き換えられませんでした。アプリは元のままです。";
@@ -1250,7 +1250,7 @@
 "The last scan (%@) found none." = "前回のスキャン（%@）では見つかりませんでした。";
 "The last upgrade didn't finish" = "前回のアップグレードは完了していません";
 "The log below shows what brew printed" = "brewの出力は下のログにあります";
-"The log file is no longer there" = "ログファイルが見つかりません";
+"The log file is no longer there" = "ログファイルはもう存在しません";
 "The log shows where the build stopped. A later version may build; Skip Version keeps it out of Upgrade All until then." = "ログにビルドが止まった箇所が表示されます。後のバージョンならビルドできるかもしれません。それまでは「バージョンをスキップ」で「すべてアップグレード」から外せます。";
 "The macOS installer failed" = "macOS のインストーラが失敗しました";
 "The macOS installer stopped with an error after it had started, and Homebrew's rollback doesn't restore the installer's record. The package may be left partly installed even though Homebrew still lists the old version. Run it again to finish it; the log below has the installer's message." = "macOS のインストーラが開始後にエラーで停止しました。Homebrew のロールバックではインストーラの記録が元に戻りません。Homebrew が古いバージョンを表示していても、パッケージが一部だけインストールされている可能性があります。完了するにはもう一度実行してください。下のログにインストーラのメッセージがあります。";

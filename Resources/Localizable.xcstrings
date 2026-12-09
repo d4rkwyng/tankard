@@ -1544,7 +1544,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ não encerrou, então a atualização ficou em espera. Feche-o você mesmo e atualize de novo."
+            "value": "%@ não foi encerrado, então a atualização ficou em espera. Encerre-o você mesmo e atualize de novo."
           }
         },
         "it": {
@@ -3208,7 +3208,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ está em execução e \"Não encerrar apps em execução durante atualizações\" está ativado, então a atualização ficou em espera. Feche-o e atualize de novo."
+            "value": "%@ está em execução e \"Não encerrar apps em execução durante atualizações\" está ativado, então a atualização ficou em espera. Encerre-o e atualize de novo."
           }
         },
         "it": {
@@ -3220,7 +3220,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@이(가) 실행 중이고 \"업그레이드 중 실행 중인 앱 종료 안 함\"이 켜져 있어 업그레이드를 보류했습니다. 앱을 종료한 다음 다시 업그레이드하세요."
+            "value": "%@이(가) 실행 중이고 \"업그레이드 중 실행 중인 앱을 종료하지 않음\"이 켜져 있어 업그레이드를 보류했습니다. 앱을 종료한 다음 다시 업그레이드하세요."
           }
         }
       }
@@ -3230,7 +3230,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ läuft und überwacht die Tastatur, deshalb lässt ein automatischer Lauf es in Ruhe; beende es, dann aktualisiert der nächste Lauf es"
+            "value": "%@ läuft und überwacht die Tastatur, deshalb überspringt ein automatischer Lauf die App; beende sie, dann aktualisiert der nächste Lauf sie"
           }
         },
         "fr": {
@@ -3242,7 +3242,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ está en ejecución y vigila el teclado, así que una ejecución automática la deja en paz; ciérrala y la próxima ejecución la actualizará"
+            "value": "%@ está en ejecución y vigila el teclado, así que una ejecución automática no la toca; ciérrala y la próxima ejecución la actualizará"
           }
         },
         "ja": {
@@ -3260,13 +3260,13 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ está em execução e monitora o teclado, então uma execução automática o deixa em paz; feche-o e a próxima execução o atualizará"
+            "value": "%@ está em execução e monitora o teclado, então uma execução automática não mexe nele; feche-o e a próxima execução o atualizará"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ è in esecuzione e controlla la tastiera, quindi un’esecuzione automatica la lascia stare; chiudila e la prossima esecuzione la aggiornerà"
+            "value": "%@ è in esecuzione e monitora la tastiera, quindi un’esecuzione automatica non la tocca; chiudila e la prossima esecuzione la aggiornerà"
           }
         },
         "ko": {
@@ -3312,7 +3312,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ está em execução, mas o Tankard não consegue saber qual app encerrar, então a atualização ficou em espera. Feche-o você mesmo e atualize de novo."
+            "value": "%@ está em execução, mas o Tankard não consegue saber qual app encerrar, então a atualização ficou em espera. Encerre-o você mesmo e atualize de novo."
           }
         },
         "it": {
@@ -4166,7 +4166,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ wurde für das Upgrade geschlossen, das Upgrade wurde aber nicht abgeschlossen, und die App ist weiterhin geschlossen. Öffne sie, wenn du bereit bist."
+            "value": "%@ wurde für das Upgrade geschlossen; das Upgrade wurde nicht abgeschlossen und die App ist weiterhin geschlossen. Öffne sie wieder, wenn du so weit bist."
           }
         },
         "fr": {
@@ -4178,13 +4178,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ se cerró para su actualización, que no terminó, y sigue cerrada. Ábrela cuando quieras."
+            "value": "%@ se cerró para su actualización, que no terminó, y sigue cerrada. Vuelve a abrirla cuando quieras."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@はアップグレードのために終了しましたが、アップグレードは完了せず、終了したままです。準備ができたら開いてください。"
+            "value": "%@はアップグレードのために終了しましたが、アップグレードは完了せず、終了したままです。準備ができたらもう一度開いてください。"
           }
         },
         "zh-Hans": {
@@ -4270,25 +4270,25 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ wurde aktualisiert und ist geschlossen. Öffne es, wenn du bereit bist; macOS fragt eventuell erneut nach den Bedienungshilfen."
+            "value": "%@ wurde aktualisiert und ist geschlossen. Öffne die App wieder, wenn du so weit bist; macOS bittet dich eventuell erneut, den Zugriff unter „Bedienungshilfen“ zu erlauben."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ a été mise à jour et est fermée. Rouvrez-la quand vous voulez ; macOS pourra vous demander à nouveau l’accès à Accessibilité."
+            "value": "%@ a été mise à jour et est fermée. Rouvrez-la quand vous voulez ; macOS pourra vous demander à nouveau de l’autoriser dans Accessibilité."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ se actualizó y está cerrada. Ábrela cuando quieras; macOS puede pedirte de nuevo el permiso de Accesibilidad."
+            "value": "%@ se actualizó y está cerrada. Vuelve a abrirla cuando quieras; macOS puede pedirte de nuevo el permiso de Accesibilidad."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@をアップデートし、終了したままです。準備ができたら開いてください。macOSが「アクセシビリティ」の許可を再度求めることがあります。"
+            "value": "%@をアップデートし、終了したままです。準備ができたらもう一度開いてください。macOSが「アクセシビリティ」の許可を再度求めることがあります。"
           }
         },
         "zh-Hans": {
@@ -16236,7 +16236,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine App, die deine Tastatur überwacht (Diktier-, Launcher- oder Tastenbelegungs-App), wird nie aktualisiert, solange sie geöffnet ist, auch nicht mit „Laufende Apps nicht beenden“."
+            "value": "Eine App, die deine Tastatur überwacht (Diktier-, Launcher- oder Tastenbelegungs-App), wird nie aktualisiert, solange sie geöffnet ist, auch nicht, wenn „Laufende Apps nicht beenden“ aktiv ist."
           }
         },
         "fr": {
@@ -16272,7 +16272,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un’app che controlla la tastiera (dettatura, launcher o rimappatura dei tasti) non viene mai aggiornata finché è aperta, nemmeno con \"Non chiudere le app in esecuzione\" attivo."
+            "value": "Un’app che monitora la tastiera (dettatura, launcher o rimappatura dei tasti) non viene mai aggiornata finché è aperta, nemmeno con \"Non chiudere le app in esecuzione\" attivo."
           }
         },
         "ko": {
@@ -67484,7 +67484,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tankard beendet %@ vor dem Upgrade, weil es die Tastatur überwacht, und öffnet es nicht wieder. Sichere vorher deine Arbeit darin. macOS fragt eventuell erneut, ob du es unter „Datenschutz & Sicherheit“ erlauben willst."
+            "value": "Tankard beendet %@ vor dem Upgrade, weil die App die Tastatur überwacht, und öffnet sie nicht wieder. Sichere vorher deine Arbeit darin. macOS fragt eventuell erneut, ob du sie unter „Datenschutz & Sicherheit“ erlauben willst."
           }
         },
         "fr": {
@@ -67520,13 +67520,13 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tankard chiuderà %@ prima di aggiornarla, perché controlla la tastiera, e non la riaprirà. Salva prima il tuo lavoro. macOS potrebbe chiederti di consentirla di nuovo in Privacy e sicurezza."
+            "value": "Tankard chiuderà %@ prima di aggiornarla, perché monitora la tastiera, e non la riaprirà. Salva prima il tuo lavoro. macOS potrebbe chiederti di consentirla di nuovo in Privacy e sicurezza."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tankard는 키보드를 감시하는 %@을(를) 업그레이드하기 전에 종료하고 다시 열지 않습니다. 먼저 작업을 저장하세요. macOS가 개인정보 보호 및 보안에서 다시 허용하라고 요청할 수 있습니다."
+            "value": "%@은(는) 키보드를 감시하므로 Tankard가 업그레이드하기 전에 종료하며 다시 열지 않습니다. 먼저 작업을 저장하세요. macOS가 개인정보 보호 및 보안에서 다시 허용하라고 요청할 수 있습니다."
           }
         }
       }
@@ -67572,13 +67572,13 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tankard chiuderà %@ prima di aggiornarle, perché controllano la tastiera, e non le riaprirà. Salva prima il tuo lavoro. macOS potrebbe chiederti di consentirle di nuovo in Privacy e sicurezza."
+            "value": "Tankard chiuderà %@ prima di aggiornarle, perché monitorano la tastiera, e non le riaprirà. Salva prima il tuo lavoro. macOS potrebbe chiederti di consentirle di nuovo in Privacy e sicurezza."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tankard는 키보드를 감시하는 %@을(를) 업그레이드하기 전에 종료하고 다시 열지 않습니다. 먼저 작업을 저장하세요. macOS가 개인정보 보호 및 보안에서 다시 허용하라고 요청할 수 있습니다."
+            "value": "%@은(는) 키보드를 감시하므로 Tankard가 업그레이드하기 전에 해당 앱들을 종료하며 다시 열지 않습니다. 먼저 작업을 저장하세요. macOS가 개인정보 보호 및 보안에서 다시 허용하라고 요청할 수 있습니다."
           }
         }
       }
@@ -69582,7 +69582,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ログファイルが見つかりません"
+            "value": "ログファイルはもう存在しません"
           }
         },
         "zh-Hans": {
@@ -69606,7 +69606,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "로그 파일이 더 이상 없음"
+            "value": "로그 파일이 더 이상 없습니다"
           }
         }
       }
