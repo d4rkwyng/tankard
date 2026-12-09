@@ -386,6 +386,7 @@
 "Copy Install Command" = "Copier la commande d’installation";
 "Copy Name" = "Copier le nom";
 "Copy Notes" = "Copier les notes";
+"Copy Path" = "Copier le chemin";
 "Copy Upgrade Command" = "Copier la commande de mise à niveau";
 "Copy command" = "Copier la commande";
 "Copy the commands" = "Copier les commandes";
@@ -848,6 +849,7 @@
 "Only the name matches, so this may be a different app rather than an older version of it." = "Seul le nom correspond : ce peut être une autre app plutôt qu’une version plus ancienne.";
 "Only what %@ needed. Dependencies that were already unused stay installed." = "Seulement ce dont %@ avait besoin. Les dépendances déjà inutilisées restent installées.";
 "Open Homepage" = "Ouvrir la page d’accueil";
+"Open Log" = "Ouvrir le journal";
 "Open Notification Settings" = "Ouvrir les réglages des notifications";
 "Open Release Page" = "Ouvrir la page de la version";
 "Open Software Update" = "Ouvrir Mise à jour de logiciels";
@@ -858,6 +860,7 @@
 "Open Terminal" = "Ouvrir Terminal";
 "Open in Terminal" = "Ouvrir dans Terminal";
 "Open the Tankard window with this run in it" = "Ouvrir la fenêtre de Tankard avec cette opération";
+"Open the full log in its default app" = "Ouvrir le journal complet dans l’app par défaut";
 "Opened in Terminal. It lists the commands again and waits for Return. When it finishes, open a new terminal window and click Refresh here." = "Ouvert dans Terminal. Il liste de nouveau les commandes et attend Retour. Une fois terminé, ouvrez une nouvelle fenêtre de Terminal et cliquez sur Actualiser ici.";
 "Opened in Terminal. It waits for Return, then Homebrew's uninstaller asks once more. When it finishes, quit Tankard." = "Ouvert dans Terminal. Il attend Retour, puis le programme de désinstallation de Homebrew demande une dernière confirmation. Une fois terminé, quittez Tankard.";
 "Opens System Settings, where macOS offers the Command Line Tools update" = "Ouvre Réglages Système, où macOS propose la mise à jour des Command Line Tools";
@@ -1247,6 +1250,7 @@
 "The last scan (%@) found none." = "La dernière analyse (%@) n’en a trouvé aucune.";
 "The last upgrade didn't finish" = "La dernière mise à jour ne s'est pas terminée";
 "The log below shows what brew printed" = "Le journal ci-dessous montre ce que brew a affiché";
+"The log file is no longer there" = "Le fichier journal n’existe plus";
 "The log shows where the build stopped. A later version may build; Skip Version keeps it out of Upgrade All until then." = "Le journal montre où la compilation s’est arrêtée. Une version ultérieure compilera peut-être ; « Ignorer la version » l’exclut de « Tout mettre à jour » d’ici là.";
 "The macOS installer failed" = "Le programme d’installation de macOS a échoué";
 "The macOS installer stopped with an error after it had started, and Homebrew's rollback doesn't restore the installer's record. The package may be left partly installed even though Homebrew still lists the old version. Run it again to finish it; the log below has the installer's message." = "Le programme d’installation de macOS s’est arrêté sur une erreur après avoir commencé, et l’annulation de Homebrew ne restaure pas l’enregistrement du programme d’installation. Le paquet peut rester partiellement installé même si Homebrew indique toujours l’ancienne version. Relancez-le pour le terminer ; le journal ci-dessous contient le message du programme d’installation.";

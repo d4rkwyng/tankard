@@ -386,6 +386,7 @@
 "Copy Install Command" = "インストールコマンドをコピー";
 "Copy Name" = "名前をコピー";
 "Copy Notes" = "メモをコピー";
+"Copy Path" = "パスをコピー";
 "Copy Upgrade Command" = "アップグレードコマンドをコピー";
 "Copy command" = "コマンドをコピー";
 "Copy the commands" = "コマンドをコピー";
@@ -848,6 +849,7 @@
 "Only the name matches, so this may be a different app rather than an older version of it." = "名前だけが一致しているため、古いバージョンではなく別のアプリかもしれません。";
 "Only what %@ needed. Dependencies that were already unused stay installed." = "%@ が必要としていたものだけです。すでに使われていなかった依存関係はインストールされたままです。";
 "Open Homepage" = "ホームページを開く";
+"Open Log" = "ログを開く";
 "Open Notification Settings" = "通知設定を開く";
 "Open Release Page" = "リリースページを開く";
 "Open Software Update" = "ソフトウェア・アップデートを開く";
@@ -858,6 +860,7 @@
 "Open Terminal" = "ターミナルを開く";
 "Open in Terminal" = "ターミナルで開く";
 "Open the Tankard window with this run in it" = "この処理を Tankard のウインドウで開きます";
+"Open the full log in its default app" = "完全なログを既定のアプリで開く";
 "Opened in Terminal. It lists the commands again and waits for Return. When it finishes, open a new terminal window and click Refresh here." = "ターミナルで開きました。コマンドをもう一度一覧表示し、Returnを待ちます。完了したら新しいターミナルウインドウを開き、ここで「更新」をクリックしてください。";
 "Opened in Terminal. It waits for Return, then Homebrew's uninstaller asks once more. When it finishes, quit Tankard." = "ターミナルで開きました。Returnを待ってから、Homebrewのアンインストーラがもう一度確認します。完了したらTankardを終了してください。";
 "Opens System Settings, where macOS offers the Command Line Tools update" = "システム設定を開きます。macOSがそこでコマンドラインツールのアップデートを提供します";
@@ -1247,6 +1250,7 @@
 "The last scan (%@) found none." = "前回のスキャン（%@）では見つかりませんでした。";
 "The last upgrade didn't finish" = "前回のアップグレードは完了していません";
 "The log below shows what brew printed" = "brewの出力は下のログにあります";
+"The log file is no longer there" = "ログファイルが見つかりません";
 "The log shows where the build stopped. A later version may build; Skip Version keeps it out of Upgrade All until then." = "ログにビルドが止まった箇所が表示されます。後のバージョンならビルドできるかもしれません。それまでは「バージョンをスキップ」で「すべてアップグレード」から外せます。";
 "The macOS installer failed" = "macOS のインストーラが失敗しました";
 "The macOS installer stopped with an error after it had started, and Homebrew's rollback doesn't restore the installer's record. The package may be left partly installed even though Homebrew still lists the old version. Run it again to finish it; the log below has the installer's message." = "macOS のインストーラが開始後にエラーで停止しました。Homebrew のロールバックではインストーラの記録が元に戻りません。Homebrew が古いバージョンを表示していても、パッケージが一部だけインストールされている可能性があります。完了するにはもう一度実行してください。下のログにインストーラのメッセージがあります。";

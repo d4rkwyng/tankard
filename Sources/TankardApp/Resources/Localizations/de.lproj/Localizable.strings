@@ -386,6 +386,7 @@
 "Copy Install Command" = "Installationsbefehl kopieren";
 "Copy Name" = "Namen kopieren";
 "Copy Notes" = "Hinweise kopieren";
+"Copy Path" = "Pfad kopieren";
 "Copy Upgrade Command" = "Upgrade-Befehl kopieren";
 "Copy command" = "Befehl kopieren";
 "Copy the commands" = "Befehle kopieren";
@@ -848,6 +849,7 @@
 "Only the name matches, so this may be a different app rather than an older version of it." = "Nur der Name stimmt, daher kann es eine andere App sein statt einer älteren Version davon.";
 "Only what %@ needed. Dependencies that were already unused stay installed." = "Nur was %@ brauchte. Bereits ungenutzte Abhängigkeiten bleiben installiert.";
 "Open Homepage" = "Homepage öffnen";
+"Open Log" = "Protokoll öffnen";
 "Open Notification Settings" = "Mitteilungen öffnen";
 "Open Release Page" = "Release-Seite öffnen";
 "Open Software Update" = "Softwareaktualisierung öffnen";
@@ -858,6 +860,7 @@
 "Open Terminal" = "Terminal öffnen";
 "Open in Terminal" = "Im Terminal öffnen";
 "Open the Tankard window with this run in it" = "Tankard-Fenster mit diesem Vorgang öffnen";
+"Open the full log in its default app" = "Das vollständige Protokoll in der Standard-App öffnen";
 "Opened in Terminal. It lists the commands again and waits for Return. When it finishes, open a new terminal window and click Refresh here." = "Im Terminal geöffnet. Es listet die Befehle erneut auf und wartet auf die Eingabetaste. Öffne danach ein neues Terminalfenster und klicke hier auf „Aktualisieren“.";
 "Opened in Terminal. It waits for Return, then Homebrew's uninstaller asks once more. When it finishes, quit Tankard." = "Im Terminal geöffnet. Es wartet auf die Eingabetaste, danach fragt der Homebrew-Uninstaller noch einmal nach. Beende Tankard, sobald er fertig ist.";
 "Opens System Settings, where macOS offers the Command Line Tools update" = "Öffnet die Systemeinstellungen, wo macOS das Update der Command Line Tools anbietet";
@@ -1247,6 +1250,7 @@
 "The last scan (%@) found none." = "Der letzte Scan (%@) hat keine gefunden.";
 "The last upgrade didn't finish" = "Die letzte Aktualisierung wurde nicht fertig";
 "The log below shows what brew printed" = "Das Protokoll unten zeigt, was brew ausgegeben hat";
+"The log file is no longer there" = "Die Protokolldatei ist nicht mehr vorhanden";
 "The log shows where the build stopped. A later version may build; Skip Version keeps it out of Upgrade All until then." = "Das Protokoll zeigt, wo das Kompilieren abbrach. Eine spätere Version lässt sich vielleicht kompilieren; „Version überspringen“ hält es bis dahin aus „Alle aktualisieren“ heraus.";
 "The macOS installer failed" = "Das macOS-Installationsprogramm ist fehlgeschlagen";
 "The macOS installer stopped with an error after it had started, and Homebrew's rollback doesn't restore the installer's record. The package may be left partly installed even though Homebrew still lists the old version. Run it again to finish it; the log below has the installer's message." = "Das macOS-Installationsprogramm brach nach dem Start mit einem Fehler ab, und das Zurücksetzen von Homebrew stellt den Eintrag des Installationsprogramms nicht wieder her. Das Paket kann teilweise installiert sein, obwohl Homebrew noch die alte Version führt. Führe es erneut aus, um es abzuschließen; das Protokoll unten enthält die Meldung des Installationsprogramms.";

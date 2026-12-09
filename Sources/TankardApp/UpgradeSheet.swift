@@ -285,11 +285,7 @@ struct UpgradeSheet: View {
             }
 
             HStack(spacing: 8) {
-                Text(session.logURL.map { String(localized: "Full log saved to \(AppPaths.tilde($0))") } ?? String(localized: "Demo mode: no log file written"))
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+                LogLineView(url: session.logURL)
                 Spacer()
                 if session.isFinished {
                     let retry = session.retryableItems

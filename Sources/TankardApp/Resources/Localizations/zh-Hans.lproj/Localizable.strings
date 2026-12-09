@@ -386,6 +386,7 @@
 "Copy Install Command" = "拷贝安装命令";
 "Copy Name" = "拷贝名称";
 "Copy Notes" = "拷贝说明";
+"Copy Path" = "拷贝路径";
 "Copy Upgrade Command" = "拷贝升级命令";
 "Copy command" = "拷贝命令";
 "Copy the commands" = "拷贝这些命令";
@@ -848,6 +849,7 @@
 "Only the name matches, so this may be a different app rather than an older version of it." = "只有名称一致,因此这可能是另一个应用,而不是它的旧版本。";
 "Only what %@ needed. Dependencies that were already unused stay installed." = "仅限 %@ 所需的项。原本就未使用的依赖项仍保持安装。";
 "Open Homepage" = "打开主页";
+"Open Log" = "打开日志";
 "Open Notification Settings" = "打开通知设置";
 "Open Release Page" = "打开发布页面";
 "Open Software Update" = "打开软件更新";
@@ -858,6 +860,7 @@
 "Open Terminal" = "打开“终端”";
 "Open in Terminal" = "在“终端”中打开";
 "Open the Tankard window with this run in it" = "在 Tankard 窗口中打开此操作";
+"Open the full log in its default app" = "用默认应用打开完整日志";
 "Opened in Terminal. It lists the commands again and waits for Return. When it finishes, open a new terminal window and click Refresh here." = "已在“终端”中打开。它会再次列出这些命令并等待按下 Return。完成后，请打开新的终端窗口，然后在此处点按“刷新”。";
 "Opened in Terminal. It waits for Return, then Homebrew's uninstaller asks once more. When it finishes, quit Tankard." = "已在“终端”中打开。它会等待按下 Return，然后 Homebrew 的卸载程序会再确认一次。完成后，请退出 Tankard。";
 "Opens System Settings, where macOS offers the Command Line Tools update" = "打开“系统设置”，macOS 会在那里提供命令行工具更新";
@@ -1247,6 +1250,7 @@
 "The last scan (%@) found none." = "上次扫描（%@）未发现任何漏洞。";
 "The last upgrade didn't finish" = "上次升级未完成";
 "The log below shows what brew printed" = "下方日志显示了 brew 的输出";
+"The log file is no longer there" = "日志文件已不存在";
 "The log shows where the build stopped. A later version may build; Skip Version keeps it out of Upgrade All until then." = "日志显示了构建停止的位置。后续版本或许能构建成功；在此之前，“跳过此版本”可让它不进入“全部升级”。";
 "The macOS installer failed" = "macOS 安装器失败";
 "The macOS installer stopped with an error after it had started, and Homebrew's rollback doesn't restore the installer's record. The package may be left partly installed even though Homebrew still lists the old version. Run it again to finish it; the log below has the installer's message." = "macOS 安装器在开始后因错误停止，而 Homebrew 的回滚不会恢复安装器的记录。即使 Homebrew 仍显示旧版本，该软件包也可能只部分安装。请再运行一次以完成安装；下方日志中有安装器的消息。";
