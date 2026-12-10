@@ -9,7 +9,7 @@ are its section below (`Scripts/changelog-section.sh`).
 ## [0.9.12.1] - 2026-12-10
 
 ### Fixed
-- **Tankard no longer upgrades Karabiner-Elements while it is running.** 0.9.12 could not tell that Karabiner-Elements was open (it installs from a package, so there is no app file or quit ID to look for) and let brew replace it anyway. Now, when Tankard can't confirm that a keyboard app (a dictation, launcher or key-remapping app) is closed, it holds that upgrade instead of running it. The step shows as skipped, not failed, and says what to do: quit the app, then run `brew upgrade --cask <name>` yourself. An app Tankard can confirm is closed, or one it can quit itself, upgrades as before.
+- **Karabiner-Elements is now held instead of upgraded, because Tankard can't tell whether it is running.** 0.9.12 upgraded it while it was open, which is what the keyboard-app safeguard was meant to prevent. Karabiner-Elements installs from a package, so Tankard has no app file or quit ID to look for, and brew's own quit step was turned off for it. Tankard now holds the upgrade (the step shows as skipped, not failed) and says what to do: quit Karabiner-Elements, then run `brew upgrade --cask karabiner-elements` in Terminal. The same rule covers every keyboard app on the list (dictation, launcher, shortcut and key-remapping apps): if Tankard can't confirm the app is closed, because it has no app file or no ID to know it by, or a part of it is running, the upgrade is held instead of run. Automatic updates leave such an app out too. An app Tankard can confirm is closed, or can quit itself, upgrades as before.
 
 ## [0.9.12] - 2026-12-10
 
