@@ -20,6 +20,8 @@ let inputHookStrings = [
     "%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again.",
     "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready.",
     "%@ is running, but Tankard can't tell which app to quit, so its upgrade was held. Quit it yourself, then upgrade again.",
+    "%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@",
+    "%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@",
 ]
 
 private func placeholders(_ s: String) -> [String] {

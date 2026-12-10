@@ -4109,6 +4109,110 @@
         }
       }
     },
+    "%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@: Upgrade zurückgehalten, Tankard kann nicht sicher erkennen, ob die App läuft. Beende sie und führe dann aus: brew upgrade --cask %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mise à niveau de %@ suspendue : Tankard ne peut pas déterminer avec certitude si l’app est ouverte. Quittez-la, puis exécutez : brew upgrade --cask %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Actualización de %@ en espera: Tankard no puede saber con seguridad si está en ejecución. Ciérrala y luego ejecuta: brew upgrade --cask %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@のアップグレードを保留しました。Tankardは実行中かどうかを確実に判断できません。終了してから次を実行してください: brew upgrade --cask %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ 的升级已暂缓：Tankard 无法确定它是否正在运行。请退出它，然后运行：brew upgrade --cask %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Atualização de %@ em espera: o Tankard não consegue saber com segurança se o app está em execução. Encerre-o e execute: brew upgrade --cask %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aggiornamento di %@ sospeso: Tankard non riesce a stabilire con certezza se è in esecuzione. Chiudila, poi esegui: brew upgrade --cask %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ 업그레이드를 보류했습니다. Tankard가 실행 중인지 안전하게 확인할 수 없습니다. 종료한 다음 실행하세요: brew upgrade --cask %@"
+          }
+        }
+      }
+    },
+    "%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@: Upgrade zurückgehalten, die App läuft. Beende sie und führe dann aus: brew upgrade --cask %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mise à niveau de %@ suspendue : l’app est ouverte. Quittez-la, puis exécutez : brew upgrade --cask %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Actualización de %@ en espera: está en ejecución. Ciérrala y luego ejecuta: brew upgrade --cask %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@のアップグレードを保留しました。実行中です。終了してから次を実行してください: brew upgrade --cask %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ 的升级已暂缓：它正在运行。请退出它，然后运行：brew upgrade --cask %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Atualização de %@ em espera: o app está em execução. Encerre-o e execute: brew upgrade --cask %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aggiornamento di %@ sospeso: è in esecuzione. Chiudila, poi esegui: brew upgrade --cask %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ 업그레이드를 보류했습니다. 실행 중입니다. 종료한 다음 실행하세요: brew upgrade --cask %@"
+          }
+        }
+      }
+    },
     "%@ upgraded": {
       "localizations": {
         "de": {

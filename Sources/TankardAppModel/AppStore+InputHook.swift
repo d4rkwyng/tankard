@@ -25,6 +25,13 @@ extension AppStore {
         return file.hasSuffix(".app") ? String(file.dropLast(4)) : file
     }
 
+    /// How a held notice names the app: its app file when it has one, else
+    /// brew's display name for the cask ("Karabiner-Elements"), else the token.
+    nonisolated static func inputHookHeldName(_ p: Package) -> String {
+        if p.appPaths?.first != nil { return inputHookDisplayName(p) }
+        return p.displayName ?? p.name
+    }
+
     /// The step's last look before it starts (after every step before it
     /// finished): an input-hook cask whose app is open now has the app quit,
     /// and is held, not started, when it can't be. `other`: the caller's own
@@ -52,12 +59,29 @@ extension AppStore {
     /// reason: the step is held; the same words go to the sheet.
     func quitInputHookApps(of p: Package, dontQuit: Bool) async -> String? {
         let ids = resolvedBundleIDs(p)
-        let open = AutoUpdateSafeMode.matchingRunningApps(p, running: autoUpdate.conditions.runningApps(), resolved: ids)
-        guard !open.isEmpty else { return nil }
+        let running = autoUpdate.conditions.runningApps()
+        let open = AutoUpdateSafeMode.matchingRunningApps(p, running: running, resolved: ids)
         let name = Self.inputHookDisplayName(p)
         func hold(_ text: String) -> String {
             upgrade?.appNotices.append(text)
             return text
+        }
+        // 0.9.12.1 (sweep K1): fail closed. A process the cask's `uninstall
+        // signal` stanza names is its app, open, though nothing else finds
+        // it: held, and nothing is sent to it. Held steps never reach brew.
+        let signalOpen = AutoUpdateSafeMode.matchingSignalApps(p, running: running).filter { !open.contains($0) }
+        if !signalOpen.isEmpty {
+            let shown = Self.inputHookHeldName(p)
+            return hold(String(localized: "\(shown) upgrade held: it is running. Quit it, then run: brew upgrade --cask \(p.name)"))
+        }
+        guard !open.isEmpty else {
+            // Nothing found running. That only means "closed" when Tankard
+            // could have found it: the cask has an app, and an ID (from its
+            // Info.plist or its quit stanza) to know it by. A pkg cask with
+            // no app artifact, or an app with no ID, can't be told: held.
+            if !(p.appPaths ?? []).isEmpty, !(ids.isEmpty && (p.quitBundleIDs ?? []).isEmpty) { return nil }
+            let shown = Self.inputHookHeldName(p)
+            return hold(String(localized: "\(shown) upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask \(p.name)"))
         }
         // "Don't quit running apps during upgrades" is the user's word: the
         // app isn't quit. Replaced while running is what locked a Mac, so

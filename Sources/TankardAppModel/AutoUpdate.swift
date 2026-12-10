@@ -367,6 +367,15 @@ public enum AutoUpdateSafeMode {
         }
     }
 
+    /// 0.9.12.1: the running apps whose bundle ID the cask's `uninstall
+    /// signal` stanza names (`signalBundleIDs`). Matching only: nothing in
+    /// Tankard sends a signal. A running one means the cask's app is open
+    /// though no path or quit ID found it (a pkg cask, as karabiner-elements).
+    public static func matchingSignalApps(_ p: Package, running: [RunningApp]) -> [RunningApp] {
+        let ids = p.signalBundleIDs ?? []
+        return running.filter { app in app.bundleID.map { quits(ids, $0) } ?? false }
+    }
+
     /// 0.9.4 (bug hunt R4): every running app of a cask (a cask can ship
     /// more than one), each once: its file name ("Cursor.app") and an
     /// identity (its standardized path, else its bundle id) that tells two
