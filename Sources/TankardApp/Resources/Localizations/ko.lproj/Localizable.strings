@@ -78,6 +78,8 @@
 "%@ s" = "%@초";
 "%@ stopped" = "%@ 중지됨";
 "%@ uninstalled" = "%@ 제거됨";
+"%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@" = "%@ 업그레이드를 보류했습니다. Tankard가 실행 중인지 안전하게 확인할 수 없습니다. 종료한 다음 실행하세요: brew upgrade --cask %@";
+"%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@" = "%@ 업그레이드를 보류했습니다. 실행 중입니다. 종료한 다음 실행하세요: brew upgrade --cask %@";
 "%@ upgraded" = "%@ 업그레이드됨";
 "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@이(가) 업그레이드를 위해 종료되었지만 업그레이드가 끝나지 않았고 여전히 닫혀 있습니다. 준비되면 다시 여세요.";
 "%@ was not running after the upgrade, so Tankard opened it again." = "업그레이드 후 %@이(가) 실행 중이 아니어서 Tankard가 다시 열었습니다.";

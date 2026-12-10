@@ -78,6 +78,8 @@
 "%@ s" = "%@ 秒";
 "%@ stopped" = "%@ は停止しました";
 "%@ uninstalled" = "%@をアンインストールしました";
+"%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@" = "%@のアップグレードを保留しました。Tankardは実行中かどうかを確実に判断できません。終了してから次を実行してください: brew upgrade --cask %@";
+"%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@" = "%@のアップグレードを保留しました。実行中です。終了してから次を実行してください: brew upgrade --cask %@";
 "%@ upgraded" = "%@をアップグレードしました";
 "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@はアップグレードのために終了しましたが、アップグレードは完了せず、終了したままです。準備ができたらもう一度開いてください。";
 "%@ was not running after the upgrade, so Tankard opened it again." = "アップグレード後に%@が起動していなかったため、Tankardが再度開きました。";

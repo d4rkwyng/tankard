@@ -78,6 +78,8 @@
 "%@ s" = "%@ 秒";
 "%@ stopped" = "%@ 已停止";
 "%@ uninstalled" = "已卸载 %@";
+"%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@" = "%@ 的升级已暂缓：Tankard 无法确定它是否正在运行。请退出它，然后运行：brew upgrade --cask %@";
+"%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@" = "%@ 的升级已暂缓：它正在运行。请退出它，然后运行：brew upgrade --cask %@";
 "%@ upgraded" = "已升级 %@";
 "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ 已为升级而关闭，但升级未完成，它仍处于关闭状态。准备好后请重新打开。";
 "%@ was not running after the upgrade, so Tankard opened it again." = "升级后 %@ 没有在运行，因此 Tankard 已将其重新打开。";

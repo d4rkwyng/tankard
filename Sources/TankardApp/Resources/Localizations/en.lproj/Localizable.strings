@@ -78,6 +78,8 @@
 "%@ s" = "%@ s";
 "%@ stopped" = "%@ stopped";
 "%@ uninstalled" = "%@ uninstalled";
+"%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@" = "%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@";
+"%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@" = "%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@";
 "%@ upgraded" = "%@ upgraded";
 "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready.";
 "%@ was not running after the upgrade, so Tankard opened it again." = "%@ was not running after the upgrade, so Tankard opened it again.";
