@@ -78,8 +78,8 @@
 "%@ s" = "%@ s";
 "%@ stopped" = "%@ angehalten";
 "%@ uninstalled" = "%@ deinstalliert";
-"%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@" = "%@: Upgrade zurückgehalten, Tankard kann nicht sicher erkennen, ob die App läuft. Beende sie und führe dann aus: brew upgrade --cask %@";
-"%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@" = "%@: Upgrade zurückgehalten, die App läuft. Beende sie und führe dann aus: brew upgrade --cask %@";
+"%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@" = "%@: Upgrade zurückgehalten. Tankard kann nicht sicher erkennen, ob die App läuft. Beende sie und führe dann aus: brew upgrade --cask %@";
+"%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@" = "%@: Upgrade zurückgehalten, weil die App läuft. Beende sie und führe dann aus: brew upgrade --cask %@";
 "%@ upgraded" = "%@ aktualisiert";
 "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ wurde für das Upgrade geschlossen; das Upgrade wurde nicht abgeschlossen und die App ist weiterhin geschlossen. Öffne sie wieder, wenn du so weit bist.";
 "%@ was not running after the upgrade, so Tankard opened it again." = "%@ lief nach der Aktualisierung nicht, deshalb hat Tankard es erneut geöffnet.";
