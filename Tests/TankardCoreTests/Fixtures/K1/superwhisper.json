@@ -1,0 +1,92 @@
+{
+  "formulae": [],
+  "casks": [
+    {
+      "token": "superwhisper",
+      "full_token": "superwhisper",
+      "old_tokens": [],
+      "tap": "homebrew/cask",
+      "name": [
+        "Superwhisper"
+      ],
+      "desc": "Dictation tool including LLM reformatting",
+      "homepage": "https://superwhisper.com/",
+      "url": "https://builds.superwhisper.com/v3.2.1/superwhisper.zip",
+      "url_specs": {},
+      "version": "3.2.1",
+      "autobump": true,
+      "no_autobump_message": null,
+      "skip_livecheck": false,
+      "installed": null,
+      "installed_time": null,
+      "bundle_version": null,
+      "bundle_short_version": null,
+      "pinned": false,
+      "pinned_version": null,
+      "outdated": false,
+      "sha256": "24a73e68f7e4b022d9e337993cb3897b7bf998b57c0be6bbeb2bd12f36f32c7e",
+      "artifacts": [
+        {
+          "uninstall": [
+            {
+              "quit": "com.superduper.superwhisper"
+            }
+          ]
+        },
+        {
+          "app": [
+            "superwhisper.app"
+          ],
+          "target": "/Applications/superwhisper.app"
+        },
+        {
+          "zap": [
+            {
+              "trash": [
+                "~/Documents/superwhisper",
+                "~/Library/Application Support/com.apple.sharedfilelist/com.apple.LSSharedFileList.ApplicationRecentDocuments/com.superduper.superwhisper.sfl*",
+                "~/Library/Application Support/superwhisper",
+                "~/Library/Caches/com.superduper.superwhisper",
+                "~/Library/HTTPStorages/com.superduper.superwhisper",
+                "~/Library/Preferences/com.superduper.superwhisper.plist",
+                "~/Library/Saved Application State/com.superduper.superwhisper.savedState",
+                "~/Library/WebKit/com.superduper.superwhisper"
+              ]
+            }
+          ]
+        }
+      ],
+      "caveats": null,
+      "caveats_rosetta": null,
+      "depends_on": {
+        "macos": {
+          ">=": [
+            "14"
+          ]
+        }
+      },
+      "conflicts_with": null,
+      "container": null,
+      "rename": [],
+      "auto_updates": true,
+      "deprecated": false,
+      "deprecation_date": null,
+      "deprecation_reason": null,
+      "deprecation_replacement_formula": null,
+      "deprecation_replacement_cask": null,
+      "deprecate_args": null,
+      "disabled": false,
+      "disable_date": null,
+      "disable_reason": null,
+      "disable_replacement_formula": null,
+      "disable_replacement_cask": null,
+      "disable_args": null,
+      "tap_git_head": "6652e8db91d281a1c0e37612a295fd13aa7432e9",
+      "languages": [],
+      "ruby_source_path": "Casks/s/superwhisper.rb",
+      "ruby_source_checksum": {
+        "sha256": "859c84f8d811056ca8b983391e2e41387052880160302edf90122d8f215da9d4"
+      }
+    }
+  ]
+}

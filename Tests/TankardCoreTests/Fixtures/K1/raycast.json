@@ -1,0 +1,96 @@
+{
+  "formulae": [],
+  "casks": [
+    {
+      "token": "raycast",
+      "full_token": "raycast",
+      "old_tokens": [],
+      "tap": "homebrew/cask",
+      "name": [
+        "Raycast"
+      ],
+      "desc": "Control your tools with a few keystrokes",
+      "homepage": "https://raycast.com/",
+      "url": "https://releases.raycast.com/releases/1.104.33/download?build=arm",
+      "url_specs": {},
+      "version": "1.104.33",
+      "autobump": true,
+      "no_autobump_message": null,
+      "skip_livecheck": false,
+      "installed": null,
+      "installed_time": null,
+      "bundle_version": null,
+      "bundle_short_version": null,
+      "pinned": false,
+      "pinned_version": null,
+      "outdated": false,
+      "sha256": "f74c894a54353385f3395419e7ea50f4c42b38ea7faccf9b28fdd888618bf1e0",
+      "artifacts": [
+        {
+          "uninstall": [
+            {
+              "quit": "com.raycast.macos",
+              "login_item": "Raycast"
+            }
+          ]
+        },
+        {
+          "app": [
+            "Raycast.app"
+          ],
+          "target": "/Applications/Raycast.app"
+        },
+        {
+          "zap": [
+            {
+              "trash": [
+                "~/.config/raycast",
+                "~/Library/Application Scripts/com.raycast.macos.BrowserExtension",
+                "~/Library/Application Scripts/SY64MV22J9.com.raycast.macos.shared",
+                "~/Library/Application Support/.com.raycast.macos.backups",
+                "~/Library/Application Support/com.raycast.macos",
+                "~/Library/Application Support/com.raycast.shared",
+                "~/Library/Caches/com.raycast.macos",
+                "~/Library/Caches/SentryCrash/Raycast",
+                "~/Library/Containers/com.raycast.macos.BrowserExtension",
+                "~/Library/Cookies/com.raycast.macos.binarycookies",
+                "~/Library/Group Containers/SY64MV22J9.com.raycast.macos.shared",
+                "~/Library/HTTPStorages/com.raycast.macos",
+                "~/Library/Logs/com.raycast.macos",
+                "~/Library/Preferences/com.raycast.macos.plist",
+                "~/Library/WebKit/com.raycast.macos"
+              ]
+            }
+          ]
+        }
+      ],
+      "caveats": null,
+      "caveats_rosetta": null,
+      "depends_on": {
+        "macos": {}
+      },
+      "conflicts_with": null,
+      "container": null,
+      "rename": [],
+      "auto_updates": true,
+      "deprecated": false,
+      "deprecation_date": null,
+      "deprecation_reason": null,
+      "deprecation_replacement_formula": null,
+      "deprecation_replacement_cask": null,
+      "deprecate_args": null,
+      "disabled": false,
+      "disable_date": null,
+      "disable_reason": null,
+      "disable_replacement_formula": null,
+      "disable_replacement_cask": null,
+      "disable_args": null,
+      "tap_git_head": "6652e8db91d281a1c0e37612a295fd13aa7432e9",
+      "languages": [],
+      "ruby_source_path": "Casks/r/raycast.rb",
+      "ruby_source_checksum": {
+        "sha256": "f8fadb375f1b0e3c846cfcdae2a30606384d87698d0614c31424e4780bcd1a96"
+      }
+    }
+  ]
+}

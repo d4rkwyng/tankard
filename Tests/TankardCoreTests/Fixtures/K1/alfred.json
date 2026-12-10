@@ -1,0 +1,91 @@
+{
+  "formulae": [],
+  "casks": [
+    {
+      "token": "alfred",
+      "full_token": "alfred",
+      "old_tokens": [],
+      "tap": "homebrew/cask",
+      "name": [
+        "Alfred"
+      ],
+      "desc": "Application launcher and productivity software",
+      "homepage": "https://www.alfredapp.com/",
+      "url": "https://cachefly.alfredapp.com/Alfred_5.8.1_2349.tar.gz",
+      "url_specs": {},
+      "version": "5.8.1,2349",
+      "autobump": true,
+      "no_autobump_message": null,
+      "skip_livecheck": false,
+      "installed": null,
+      "installed_time": null,
+      "bundle_version": null,
+      "bundle_short_version": null,
+      "pinned": false,
+      "pinned_version": null,
+      "outdated": false,
+      "sha256": "67a9233c711d9285775c7a8ef0ee9ea551f937f439b1f7b4e4c0996fd2d06426",
+      "artifacts": [
+        {
+          "uninstall": [
+            {
+              "quit": "com.runningwithcrayons.Alfred",
+              "login_item": "Alfred5"
+            }
+          ]
+        },
+        {
+          "app": [
+            "Alfred 5.app"
+          ],
+          "target": "/Applications/Alfred 5.app"
+        },
+        {
+          "zap": [
+            {
+              "trash": [
+                "~/Library/Application Support/Alfred",
+                "~/Library/Caches/com.runningwithcrayons.Alfred",
+                "~/Library/Cookies/com.runningwithcrayons.Alfred.binarycookies",
+                "~/Library/Preferences/com.runningwithcrayons.Alfred-Preferences.plist",
+                "~/Library/Preferences/com.runningwithcrayons.Alfred.plist",
+                "~/Library/Saved Application State/com.runningwithcrayons.Alfred-Preferences.savedState"
+              ]
+            }
+          ]
+        }
+      ],
+      "caveats": null,
+      "caveats_rosetta": null,
+      "depends_on": {
+        "macos": {}
+      },
+      "conflicts_with": {
+        "cask": [
+          "alfred@prerelease"
+        ]
+      },
+      "container": null,
+      "rename": [],
+      "auto_updates": true,
+      "deprecated": false,
+      "deprecation_date": null,
+      "deprecation_reason": null,
+      "deprecation_replacement_formula": null,
+      "deprecation_replacement_cask": null,
+      "deprecate_args": null,
+      "disabled": false,
+      "disable_date": null,
+      "disable_reason": null,
+      "disable_replacement_formula": null,
+      "disable_replacement_cask": null,
+      "disable_args": null,
+      "tap_git_head": "6652e8db91d281a1c0e37612a295fd13aa7432e9",
+      "languages": [],
+      "ruby_source_path": "Casks/a/alfred.rb",
+      "ruby_source_checksum": {
+        "sha256": "2e461f03af355f04b6775c958e2ae15ddf332d8ad887f3e308c299906b80eca7"
+      }
+    }
+  ]
+}

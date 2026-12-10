@@ -267,6 +267,10 @@ public struct BrewInfoJSON: Decodable, Sendable {
         /// lists none (fonts, CLI tools); nil when brew gave no artifacts.
         public var appPaths: [String]?
         public var quitBundleIDs: [String]?
+        /// 0.9.12.1: the bundle IDs `uninstall`'s `signal` names (["TERM",
+        /// "org.pqrs.Karabiner-Menu"] pairs: the signal names are dropped).
+        /// For matching running apps only. nil when brew gave no artifacts.
+        public var signalBundleIDs: [String]?
         /// 0.6: deprecation/disable dates, reasons and replacements.
         public var lifecycle: PackageLifecycle?
         /// 0.6: the cask runs a `.pkg` installer (`artifacts` → `pkg`), so
@@ -384,6 +388,7 @@ public struct BrewInfoJSON: Decodable, Sendable {
             if let list = try? c.decodeIfPresent([Artifact].self, forKey: .artifacts) {
                 appPaths = list.flatMap(\.appPaths)
                 quitBundleIDs = list.flatMap(\.quit)
+                signalBundleIDs = list.flatMap(\.signal)
                 installsPkg = list.contains(where: \.pkg)
                 sudoInstaller = list.contains(where: \.sudoInstaller)
                 sudoUninstall = list.contains(where: \.sudoUninstall)
@@ -405,6 +410,8 @@ public struct BrewInfoJSON: Decodable, Sendable {
         struct Artifact: Decodable {
             var appPaths: [String] = []
             var quit: [String] = []
+            /// 0.9.12.1: `uninstall`'s `signal` bundle IDs (`[["TERM", "id"]]`).
+            var signal: [String] = []
             /// 0.8.5: `uninstall`'s `pkgutil` (receipt ids) and `delete` paths.
             var pkgutil: [String] = []
             var delete: [String] = []
@@ -461,6 +468,7 @@ public struct BrewInfoJSON: Decodable, Sendable {
             /// `"uninstall": [{"quit": "com.example.app"}]` (a string or a list).
             struct Uninstall: Decodable {
                 var quit: [String] = []
+                var signal: [String] = []
                 var pkgutil: [String] = []
                 var delete: [String] = []
                 var ownIDs: [String] = []
@@ -489,6 +497,10 @@ public struct BrewInfoJSON: Decodable, Sendable {
                         return []
                     }
                     quit = list("quit")
+                    // `signal` pairs a signal name with a bundle ID; a bundle
+                    // ID has a dot, a signal name ("TERM", "KILL") never does.
+                    signal = (try? c.decodeIfPresent(JSONStrings.self, forKey: Key(stringValue: "signal")))?
+                        .strings.filter { $0.contains(".") } ?? []
                     pkgutil = list("pkgutil")
                     delete = list("delete")
                 }
@@ -527,6 +539,7 @@ public struct BrewInfoJSON: Decodable, Sendable {
                 }
                 if let u = try? c.decodeIfPresent([Uninstall].self, forKey: Key(stringValue: "uninstall")) {
                     quit = u.flatMap(\.quit)
+                    signal = u.flatMap(\.signal)
                     pkgutil = u.flatMap(\.pkgutil)
                     delete = u.flatMap(\.delete)
                     ownIDStrings = u.flatMap(\.ownIDs)

@@ -1,0 +1,86 @@
+{
+  "formulae": [],
+  "casks": [
+    {
+      "token": "wispr-flow",
+      "full_token": "wispr-flow",
+      "old_tokens": [],
+      "tap": "homebrew/cask",
+      "name": [
+        "Wispr Flow"
+      ],
+      "desc": "Voice-to-text dictation with AI-powered auto-editing",
+      "homepage": "https://wisprflow.ai/",
+      "url": "https://dl.wisprflow.com/wispr-flow/darwin/arm64/dmgs/Flow-v1.6.1400.dmg",
+      "url_specs": {},
+      "version": "1.6.1400",
+      "autobump": true,
+      "no_autobump_message": null,
+      "skip_livecheck": false,
+      "installed": null,
+      "installed_time": null,
+      "bundle_version": null,
+      "bundle_short_version": null,
+      "pinned": false,
+      "pinned_version": null,
+      "outdated": false,
+      "sha256": "5bb439662e30683dff30bceee9f91a3e4d6b9723fdbb26eead5799ca07f8bf82",
+      "artifacts": [
+        {
+          "app": [
+            "Wispr Flow.app"
+          ],
+          "target": "/Applications/Wispr Flow.app"
+        },
+        {
+          "zap": [
+            {
+              "trash": [
+                "~/Library/Application Support/com.apple.sharedfilelist/com.apple.LSSharedFileList.ApplicationRecentDocuments/com.electron.wispr-flow.sfl*",
+                "~/Library/Application Support/Wispr Flow",
+                "~/Library/Caches/com.electron.wispr-flow",
+                "~/Library/Caches/com.electron.wispr-flow.accessibility-mac-app",
+                "~/Library/Caches/com.electron.wispr-flow.ShipIt",
+                "~/Library/Caches/SentryCrash/Wispr Flow",
+                "~/Library/HTTPStorages/com.electron.wispr-flow",
+                "~/Library/Logs/Wispr Flow",
+                "~/Library/Preferences/com.electron.wispr-flow.plist"
+              ]
+            }
+          ]
+        }
+      ],
+      "caveats": null,
+      "caveats_rosetta": null,
+      "depends_on": {
+        "macos": {
+          ">=": [
+            "12"
+          ]
+        }
+      },
+      "conflicts_with": null,
+      "container": null,
+      "rename": [],
+      "auto_updates": true,
+      "deprecated": false,
+      "deprecation_date": null,
+      "deprecation_reason": null,
+      "deprecation_replacement_formula": null,
+      "deprecation_replacement_cask": null,
+      "deprecate_args": null,
+      "disabled": false,
+      "disable_date": null,
+      "disable_reason": null,
+      "disable_replacement_formula": null,
+      "disable_replacement_cask": null,
+      "disable_args": null,
+      "tap_git_head": "6652e8db91d281a1c0e37612a295fd13aa7432e9",
+      "languages": [],
+      "ruby_source_path": "Casks/w/wispr-flow.rb",
+      "ruby_source_checksum": {
+        "sha256": "a17371c7befb781e1f817742ddfdde17ec73dbf98a124db57293e1fadd3b13d1"
+      }
+    }
+  ]
+}
