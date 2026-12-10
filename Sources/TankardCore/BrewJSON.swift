@@ -267,7 +267,7 @@ public struct BrewInfoJSON: Decodable, Sendable {
         /// lists none (fonts, CLI tools); nil when brew gave no artifacts.
         public var appPaths: [String]?
         public var quitBundleIDs: [String]?
-        /// 0.9.12.1: the bundle IDs `uninstall`'s `signal` names (["TERM",
+        /// 0.9.13: the bundle IDs `uninstall`'s `signal` names (["TERM",
         /// "org.pqrs.Karabiner-Menu"] pairs: the signal names are dropped).
         /// For matching running apps only. nil when brew gave no artifacts.
         public var signalBundleIDs: [String]?
@@ -410,7 +410,7 @@ public struct BrewInfoJSON: Decodable, Sendable {
         struct Artifact: Decodable {
             var appPaths: [String] = []
             var quit: [String] = []
-            /// 0.9.12.1: `uninstall`'s `signal` bundle IDs (`[["TERM", "id"]]`).
+            /// 0.9.13: `uninstall`'s `signal` bundle IDs (`[["TERM", "id"]]`).
             var signal: [String] = []
             /// 0.8.5: `uninstall`'s `pkgutil` (receipt ids) and `delete` paths.
             var pkgutil: [String] = []

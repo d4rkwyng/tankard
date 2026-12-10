@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import TankardCore
 
-/// 0.9.12.1 (sweep K1): `uninstall signal` bundle IDs are read from real
+/// 0.9.13 (sweep K1): `uninstall signal` bundle IDs are read from real
 /// `brew info --json=v2 --cask` output (captured in a VM, 2026-12-09) for
 /// every InputHookApps token. They are used to recognise a running app only.
 struct K1SignalIDsTests {

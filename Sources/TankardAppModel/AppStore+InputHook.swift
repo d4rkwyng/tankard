@@ -66,7 +66,7 @@ extension AppStore {
             upgrade?.appNotices.append(text)
             return text
         }
-        // 0.9.12.1 (sweep K1): fail closed. A process the cask's `uninstall
+        // 0.9.13 (sweep K1): fail closed. A process the cask's `uninstall
         // signal` stanza names is its app, open, though nothing else finds
         // it: held, and nothing is sent to it. Held steps never reach brew.
         let signalOpen = AutoUpdateSafeMode.matchingSignalApps(p, running: running).filter { !open.contains($0) }

@@ -367,7 +367,7 @@ public enum AutoUpdateSafeMode {
         }
     }
 
-    /// 0.9.12.1: the running apps whose bundle ID the cask's `uninstall
+    /// 0.9.13: the running apps whose bundle ID the cask's `uninstall
     /// signal` stanza names (`signalBundleIDs`). Matching only: nothing in
     /// Tankard sends a signal. A running one means the cask's app is open
     /// though no path or quit ID found it (a pkg cask, as karabiner-elements).
@@ -438,11 +438,11 @@ public enum AutoUpdateSafeMode {
                 if let app = runningApp(p, running: running, resolved: resolved) {
                     skipped.append((p, .inputHookRunning(app))); continue
                 }
-                // 0.9.12.1 (K1): a process its `uninstall signal` stanza names.
+                // 0.9.13 (K1): a process its `uninstall signal` stanza names.
                 if let app = matchingSignalApps(p, running: running).first {
                     skipped.append((p, .inputHookRunning(app.bundleID ?? "?"))); continue
                 }
-                // 0.9.12.1 (K1): fail closed. Nothing found running proves
+                // 0.9.13 (K1): fail closed. Nothing found running proves
                 // nothing when Tankard has no app to look for, or no ID to
                 // know it by: left alone, as AppStore's step check does.
                 if (p.appPaths ?? []).isEmpty || (resolved.isEmpty && (p.quitBundleIDs ?? []).isEmpty) {

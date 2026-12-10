@@ -3,7 +3,7 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-/// 0.9.12.1 (sweep finding K1): 0.9.12 upgraded karabiner-elements while it
+/// 0.9.13 (sweep finding K1): 0.9.12 upgraded karabiner-elements while it
 /// ran. Its cask is a pkg: no `app` artifact and no `uninstall quit`, so
 /// Tankard had no path and no bundle ID to find the running app by, and the
 /// no-quit setting let brew replace it open. A flagged cask whose app Tankard
