@@ -1539,7 +1539,7 @@ public final class AppStore {
         return casks.flatMap { p in
             AutoUpdateSafeMode.runningApps(p, running: running, resolved: Self.isInputHook(p) ? resolvedBundleIDs(p) : []).map {
                 RunningCaskApp(packageID: p.id, name: $0.name.hasSuffix(".app") ? String($0.name.dropLast(4)) : p.name,
-                               identity: $0.identity)
+                               identity: $0.identity, held: dontQuit)
             }
         }
     }

@@ -121,10 +121,15 @@ public struct RunningCaskApp: Hashable, Sendable {
     /// 0.9.4 (bug hunt R4): which running app this is (its path, else its
     /// bundle id): a cask with two apps has one of these for each open one.
     public var identity: String
-    public init(packageID: String, name: String, identity: String? = nil) {
+    /// 0.9.12: an input-hook app that "Don't quit running apps during
+    /// upgrades" holds (the run leaves it open), so the plan must not say
+    /// Tankard will quit it.
+    public var held: Bool
+    public init(packageID: String, name: String, identity: String? = nil, held: Bool = false) {
         self.packageID = packageID
         self.name = name
         self.identity = identity ?? name
+        self.held = held
     }
 }
 
@@ -252,7 +257,7 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
 
     /// "Tankard will quit Wispr Flow first, …" nil when none is open.
     public var inputHookNote: String? {
-        let names = inputHookCaskAppsToRun.map(\.name)
+        let names = inputHookCaskAppsToRun.filter { !$0.held }.map(\.name)
         guard !names.isEmpty else { return nil }
         let list = ListFormatter.localizedString(byJoining: names)
         return names.count == 1

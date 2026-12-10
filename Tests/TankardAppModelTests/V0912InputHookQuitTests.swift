@@ -277,6 +277,26 @@ struct V0912InputHookQuitStoreTests {
         #expect(plan.runningAppsNote == nil, "\(String(describing: plan.runningAppsNote))")
     }
 
+    // 0.9.12 (VM, 2026-12-10): with "Don't quit running apps during upgrades"
+    // on, the run holds a flagged app that is open instead of quitting it, so
+    // the plan page must not say Tankard will quit it.
+    @Test func thePlanMakesNoQuitClaimWhileDontQuitRunningAppsIsOn() async throws {
+        let r = try await rig(running: [wisprApp], dontQuit: true)
+        r.store.requestUpgrade([r.wispr])
+        let plan = try #require(r.store.upgradePlan, "the held app still shows the plan page")
+        #expect(plan.inputHookNote == nil, "\(String(describing: plan.inputHookNote))")
+        // Nor the generic "closed ... and opened again" line.
+        #expect(plan.runningAppsNote == nil, "\(String(describing: plan.runningAppsNote))")
+    }
+
+    @Test func thePlanStillSaysTankardWillQuitAFlaggedAppWhenTheSettingIsOff() async throws {
+        let r = try await rig(running: [wisprApp], dontQuit: false)
+        r.store.requestUpgrade([r.wispr])
+        let plan = try #require(r.store.upgradePlan)
+        let note = try #require(plan.inputHookNote)
+        #expect(note.contains("will quit") && note.contains("Wispr Flow"), "\(note)")
+    }
+
     @Test func anOrdinaryRunningAppGetsTheOrdinaryNoteAndNoInputHookNotice() async throws {
         let r = try await rig(running: [RunningApp(path: "/Applications/Google Chrome.app", bundleID: "com.google.Chrome")])
         let chrome = try #require(r.store.packages.first { $0.kind == .cask && $0.name != "wispr-flow" && $0.isManualUpgradeTarget })
