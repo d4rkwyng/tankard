@@ -81,4 +81,82 @@ struct LogLineActionsTests {
         r.openResult = false
         #expect(!LogLineActions(url: log, host: r.host()).perform(.open))
     }
+    // 0.9.12 (dead link on a first run): the file is created after the line
+    // was first evaluated.
+
+    @Test func logLineActiveRunWithNoFileYetIsPendingNeverNoLongerThere() {
+        let r = LogLineRecorder()
+        r.exists = false
+        let a = LogLineActions(url: log, runActive: true, host: r.host())
+        #expect(a.state == .pending)
+        #expect(a.tooltip == "Log will appear when the run starts")
+        #expect(a.tooltip != "The log file is no longer there")
+        #expect(!a.isEnabled(.open) && !a.isEnabled(.showInFinder))
+        #expect(!a.perform(.open) && !a.perform(.showInFinder))
+        #expect(r.opened.isEmpty && r.revealed.isEmpty)
+        #expect(a.isEnabled(.copyPath))
+    }
+
+    @Test func logLineTheFileCreatedAfterTheFirstEvaluationEnablesTheLineAndTheClickActs() {
+        let r = LogLineRecorder()
+        r.exists = false
+        let a = LogLineActions(url: log, runActive: true, host: r.host())
+        #expect(a.state == .pending)
+        r.exists = true   // the run's first write
+        #expect(a.state == .available)
+        #expect(a.tooltip == "Open the full log in its default app")
+        #expect(a.perform(.open))
+        #expect(r.opened == [log])
+    }
+
+    @Test func logLineAClickActsWithoutAnEnabledCheckFirstWhenTheFileIsThere() {
+        let r = LogLineRecorder()
+        r.exists = false
+        let a = LogLineActions(url: log, runActive: true, host: r.host())
+        _ = a.state            // evaluated while the file was missing
+        r.exists = true
+        #expect(a.perform(.showInFinder))
+        #expect(r.revealed == [log])
+    }
+
+    @Test func logLineFinishedRunWithNoFileIsNoLongerThere() {
+        let r = LogLineRecorder()
+        r.exists = false
+        let a = LogLineActions(url: log, runActive: false, host: r.host())
+        #expect(a.state == .missing)
+        #expect(a.tooltip == "The log file is no longer there")
+        #expect(!a.isEnabled(.open) && a.isEnabled(.copyPath))
+    }
+
+    @Test func logLineFileThereIsAvailableWhetherOrNotTheRunIsActive() {
+        let r = LogLineRecorder()
+        for active in [true, false] {
+            let a = LogLineActions(url: log, runActive: active, host: r.host())
+            #expect(a.state == .available)
+            #expect(a.isEnabled(.open) && a.isEnabled(.showInFinder) && a.isEnabled(.copyPath))
+        }
+    }
+
+    @Test func logLineDemoModeHasNoStateAndNoTooltip() {
+        let r = LogLineRecorder()
+        let a = LogLineActions(url: nil, runActive: true, host: r.host())
+        #expect(a.state == .noLog)
+        #expect(a.tooltip == nil)
+    }
+
+    @Test func logLineNeutralStringIsInTheCatalogInEveryLanguage() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("Resources/Localizable.xcstrings"))
+        let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let strings = try #require(json["strings"] as? [String: [String: Any]])
+        let entry = try #require(strings["Log will appear when the run starts"], "key missing from the catalog")
+        let locs = entry["localizations"] as? [String: [String: Any]] ?? [:]
+        for lang in ["de", "fr", "es", "ja", "zh-Hans", "pt-BR", "it", "ko"] {
+            let v = (locs[lang]?["stringUnit"] as? [String: Any])?["value"] as? String
+            #expect(v?.isEmpty == false, "\(lang) missing")
+            #expect(v != "Log will appear when the run starts", "\(lang) untranslated")
+            #expect(!(v ?? "").contains("%"), "\(lang) has a placeholder")
+        }
+    }
 }

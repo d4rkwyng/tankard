@@ -699,6 +699,7 @@
 "Local taps (%@) · %@ formulae" = "Taps locaux (%@) · %@ formules";
 "Local taps (%@) · %@ formulae · %@ casks" = "Taps locaux (%@) · %@ formules · %@ casks";
 "Log" = "Journal";
+"Log will appear when the run starts" = "Le journal apparaîtra au démarrage de l’exécution";
 "Logs and other" = "Journaux et autres";
 "Look at the last upgrade's results first: click its button at the bottom right of this window." = "Consultez d'abord les résultats de la dernière mise à jour : cliquez sur son bouton en bas à droite de cette fenêtre.";
 "Low" = "Faible";

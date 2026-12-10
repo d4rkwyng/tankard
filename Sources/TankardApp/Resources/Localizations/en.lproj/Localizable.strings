@@ -699,6 +699,7 @@
 "Local taps (%@) · %@ formulae" = "Local taps (%@) · %@ formulae";
 "Local taps (%@) · %@ formulae · %@ casks" = "Local taps (%@) · %@ formulae · %@ casks";
 "Log" = "Log";
+"Log will appear when the run starts" = "Log will appear when the run starts";
 "Logs and other" = "Logs and other";
 "Look at the last upgrade's results first: click its button at the bottom right of this window." = "Look at the last upgrade's results first: click its button at the bottom right of this window.";
 "Low" = "Low";

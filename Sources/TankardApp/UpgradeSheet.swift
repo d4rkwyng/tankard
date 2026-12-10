@@ -285,7 +285,7 @@ struct UpgradeSheet: View {
             }
 
             HStack(spacing: 8) {
-                LogLineView(url: session.logURL)
+                LogLineView(url: session.logURL, runActive: !session.isFinished)
                 Spacer()
                 if session.isFinished {
                     let retry = session.retryableItems

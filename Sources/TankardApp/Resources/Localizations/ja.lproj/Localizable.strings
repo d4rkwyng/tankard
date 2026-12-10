@@ -699,6 +699,7 @@
 "Local taps (%@) · %@ formulae" = "ローカルtap(%@) · formulae %@個";
 "Local taps (%@) · %@ formulae · %@ casks" = "ローカルtap(%@) · formulae %@個 · cask %@個";
 "Log" = "ログ";
+"Log will appear when the run starts" = "実行が始まるとログが表示されます";
 "Logs and other" = "ログその他";
 "Look at the last upgrade's results first: click its button at the bottom right of this window." = "先に前回のアップグレードの結果を確認してください。このウインドウの右下にあるボタンをクリックします。";
 "Low" = "低";

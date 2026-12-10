@@ -22,12 +22,47 @@ public struct LogLineActions {
         }
     }
 
+    /// What the line shows. Existence is read live every time `state` is asked.
+    public enum State: Equatable, Sendable {
+        /// Demo mode: no log file at all.
+        case noLog
+        /// The run is active and its log is not there yet.
+        case pending
+        /// The file exists.
+        case available
+        /// The run is over and the file is not there.
+        case missing
+    }
+
     public let url: URL?
+    /// The run that writes the log is still going.
+    public let runActive: Bool
     private let host: Host
 
-    public init(url: URL?, host: Host) {
+    public init(url: URL?, runActive: Bool = false, host: Host) {
         self.url = url
+        self.runActive = runActive
         self.host = host
+    }
+
+    /// Read live on every call, never cached: the file appears at the run's
+    /// first write, after the line is first drawn (0.9.12 dead-link bug).
+    /// "No longer there" is only said once the run is over; while it is
+    /// active a missing file is just not written yet.
+    public var state: State {
+        guard hasLog else { return .noLog }
+        if fileExists { return .available }
+        return runActive ? .pending : .missing
+    }
+
+    /// The tooltip for `state`; nil in demo mode.
+    public var tooltip: String? {
+        switch state {
+        case .noLog: return nil
+        case .pending: return String(localized: "Log will appear when the run starts")
+        case .available: return String(localized: "Open the full log in its default app")
+        case .missing: return String(localized: "The log file is no longer there")
+        }
     }
 
     /// Demo mode (no log file) has nothing to act on.

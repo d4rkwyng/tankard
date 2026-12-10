@@ -699,6 +699,7 @@
 "Local taps (%@) · %@ formulae" = "Tap locali (%@) · %@ formulae";
 "Local taps (%@) · %@ formulae · %@ casks" = "Tap locali (%@) · %@ formulae · %@ cask";
 "Log" = "Registro";
+"Log will appear when the run starts" = "Il registro comparirà all’avvio dell’esecuzione";
 "Logs and other" = "Registri e altro";
 "Look at the last upgrade's results first: click its button at the bottom right of this window." = "Guarda prima i risultati dell'ultimo aggiornamento: fai clic sul suo pulsante in basso a destra in questa finestra.";
 "Low" = "Bassa";

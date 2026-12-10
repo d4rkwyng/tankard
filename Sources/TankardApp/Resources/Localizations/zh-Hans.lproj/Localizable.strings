@@ -699,6 +699,7 @@
 "Local taps (%@) · %@ formulae" = "本地 tap（%@）· %@ 个 formula";
 "Local taps (%@) · %@ formulae · %@ casks" = "本地 tap（%@）· %@ 个 formula · %@ 个 cask";
 "Log" = "日志";
+"Log will appear when the run starts" = "运行开始后将显示日志";
 "Logs and other" = "日志和其他";
 "Look at the last upgrade's results first: click its button at the bottom right of this window." = "请先查看上次升级的结果：点按此窗口右下角的按钮。";
 "Low" = "低";

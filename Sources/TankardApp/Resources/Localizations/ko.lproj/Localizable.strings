@@ -699,6 +699,7 @@
 "Local taps (%@) · %@ formulae" = "로컬 tap(%@) · formula %@개";
 "Local taps (%@) · %@ formulae · %@ casks" = "로컬 tap(%@) · formula %@개 · cask %@개";
 "Log" = "로그";
+"Log will appear when the run starts" = "실행이 시작되면 로그가 나타납니다";
 "Logs and other" = "로그 및 기타";
 "Look at the last upgrade's results first: click its button at the bottom right of this window." = "먼저 지난 업그레이드 결과를 확인하세요. 이 윈도우 오른쪽 아래의 버튼을 클릭하세요.";
 "Low" = "낮음";
