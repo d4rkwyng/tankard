@@ -30,8 +30,9 @@ extension V0912InputHookQuitStoreTests {
 
     /// The rig's wispr-flow stand-in, replaced by the real cask's fields.
     func k1Rig(_ token: String, running: [RunningApp], resolver: (@Sendable (String) -> String?)? = { _ in nil },
-               exit: Int32 = 0, other: Bool = false) async throws -> (Rig, Package) {
-        let r = try await rig(running: running, exit: exit)
+               exit: Int32 = 0, askpass: Bool = false, block: Bool = false,
+               makeRunner: ((Seen, QuitFakeConditions) -> StreamingCommandRunning)? = nil) async throws -> (Rig, Package) {
+        let r = try await rig(running: running, exit: exit, askpass: askpass, block: block, makeRunner: makeRunner)
         let cask = try Self.k1Cask(token)
         var rep = try #require(r.store.report)
         let i = try #require(rep.packages.firstIndex { $0.name == "wispr-flow" })
@@ -176,5 +177,167 @@ extension V0912InputHookQuitStoreTests {
         #expect(notice.contains("Quit") && notice.contains("brew upgrade --cask karabiner-elements"), "\(notice)")
         #expect(s.appNotices.filter { $0.contains("karabiner-elements") }.count == 1, "not repeated: \(s.appNotices)")
         #expect(!k1BrewArgs(r).contains { $0.contains { $0.hasSuffix("karabiner-elements") } }, "exit \(exit)")
+    }
+
+    // MARK: 8b, the rest of the matrix: stopped, cancelled, auto-update
+
+    /// A second outdated cask (iterm2), in the same shape as the stand-in.
+    /// `after`: renamed so it sorts after karabiner-elements (steps run in the report's order).
+    func k1Other(_ r: Rig, like p: Package, after: Bool = false, pkgInstaller: Bool = false) throws -> Package {
+        var rep = try #require(r.store.report)
+        let k = try #require(rep.packages.firstIndex { $0.kind == .cask && $0.name == "iterm2" })
+        rep.packages[k].upgradeAvailable = true
+        rep.packages[k].installedVersion = p.installedVersion
+        rep.packages[k].installedVersions = p.installedVersions
+        rep.packages[k].currentVersion = p.currentVersion
+        // karabiner's pkg needs a password, and such steps run last (AdminPassword.runOrder):
+        // for it to be held first, the other step must be one too.
+        if pkgInstaller { rep.packages[k].installsPkg = true }
+        if after {
+            rep.packages[k].id = "cask:homebrew/cask/zz-other"
+            rep.packages[k].name = "zz-other"
+            rep.packages[k].fullName = "homebrew/cask/zz-other"
+            // Steps run in the report's order: move it behind the stand-in.
+            rep.packages.append(rep.packages.remove(at: k))
+        }
+        r.store.report = rep
+        let name = after ? "zz-other" : "iterm2"
+        return try #require(r.store.packages.first { $0.kind == .cask && $0.name == name && $0.isManualUpgradeTarget })
+    }
+
+    func k1Started(_ r: Rig, _ packages: [Package]) throws -> UpgradeSession {
+        r.store.requestUpgrade(packages)
+        if r.store.upgradePlan != nil { r.store.confirmUpgradePlan() }
+        return try #require(r.store.upgrade)
+    }
+
+    /// Held first, then another step that is running when the user presses
+    /// Stop Now: the hold already happened, so its notice is true and stays;
+    /// the held step is skipped (not stopped, not failed); the other is stopped.
+    @Test func k1HeldNoticeSurvivesAStopNowOfALaterStep() async throws {
+        let (r, p) = try await k1Rig("karabiner-elements", running: [], block: true)
+        let other = try k1Other(r, like: p, after: true, pkgInstaller: true)
+        let s = try k1Started(r, [p, other])
+        #expect(await waitUntil { s.current != nil && state(s, "zz-other") == .running })
+        s.stopNow()
+        #expect(await waitUntil { s.isFinished })
+        #expect(state(s, "karabiner-elements") == .skipped, "\(s.items.map { ($0.package.name, $0.state) }) \(s.appNotices)")
+        #expect(s.failedItems.isEmpty, "a held step is not a failure: \(s.failedItems.map(\.package.name))")
+        #expect(s.appNotices.filter { $0.contains("brew upgrade --cask karabiner-elements") }.count == 1, "\(s.appNotices)")
+        #expect(s.title.contains("stopped"), "\(s.title)")
+        #expect(!k1BrewArgs(r).contains { $0.contains { $0.hasSuffix("karabiner-elements") } })
+    }
+
+    /// Stop Now while an earlier step runs: the held step is never reached,
+    /// so it is stopped, not held, and no notice claims otherwise.
+    @Test func k1AStepStoppedBeforeItsHoldIsReachedGetsNoHeldNotice() async throws {
+        let (r, p) = try await k1Rig("karabiner-elements", running: [], block: true)
+        let other = try k1Other(r, like: p)
+        let s = try k1Started(r, [other, p])
+        #expect(await waitUntil { s.current != nil && state(s, "iterm2") == .running })
+        s.stopNow()
+        #expect(await waitUntil { s.isFinished })
+        #expect(state(s, "karabiner-elements") == .cancelled)
+        #expect(s.failedItems.isEmpty)
+        #expect(!s.appNotices.contains { $0.contains("karabiner") || $0.contains("Karabiner") }, "\(s.appNotices)")
+        #expect(!k1BrewArgs(r).contains { $0.contains { $0.hasSuffix("karabiner-elements") } })
+    }
+
+    /// The password dialog cancelled on a later step: that step fails
+    /// ("cancelled" run), the held step stays skipped and its notice stays true.
+    @Test func k1HeldNoticeWhenALaterStepsPasswordIsCancelled() async throws {
+        let lines = ["==> Running installer for zz-other with `sudo` (which may request your password)...",
+                     "Sorry, try again.", "sudo: no password was provided", "sudo: 1 incorrect password attempt",
+                     "Error: Failure while executing; `/usr/bin/sudo -u root -A -E -- /usr/sbin/installer` exited with 1."]
+        let (r, p) = try await k1Rig("karabiner-elements", running: [], askpass: true) { seen, conditions in
+            K1SudoCancelRunner(seen: seen, conditions: conditions, lines: lines)
+        }
+        let other = try k1Other(r, like: p, after: true)
+        let s = try k1Started(r, [p, other])
+        #expect(await waitUntil { s.isFinished })
+        #expect(s.sudoOutcome == .cancelled)
+        #expect(s.title == "Upgrade cancelled", "\(s.title)")
+        #expect(state(s, "karabiner-elements") == .skipped)
+        #expect(s.failedItems.map(\.package.name) == ["zz-other"], "only the step that asked for a password failed")
+        #expect(s.appNotices.filter { $0.contains("brew upgrade --cask karabiner-elements") }.count == 1, "\(s.appNotices)")
+        #expect(!k1BrewArgs(r).contains { $0.contains { $0.hasSuffix("karabiner-elements") } })
+    }
+
+    /// The user cancels the plan sheet: nothing starts, nothing is held,
+    /// nothing is said.
+    @Test func k1CancellingThePlanStartsNothingAndHoldsNothing() async throws {
+        let (r, p) = try await k1Rig("karabiner-elements", running: [])
+        r.store.requestUpgrade([p])
+        if r.store.upgradePlan != nil { r.store.cancelUpgradePlan() } else { r.store.upgrade?.stopNow() }
+        #expect(await waitUntil { r.store.upgrade == nil || r.store.upgrade?.isFinished == true })
+        #expect(!k1BrewArgs(r).contains { $0.contains { $0.hasSuffix("karabiner-elements") } })
+        if let s = r.store.upgrade { #expect(s.failedItems.isEmpty) }
+    }
+
+    // MARK: automatic (unattended) runs
+
+    func k1Packages(_ token: String) throws -> Package {
+        var p = StatusClassifier(platform: BottlePlatform(arch: .arm64, macOSVersion: "27", cellar: "/opt/homebrew/Cellar"), intelbrewMode: false)
+            .classify(cask: try Self.k1Cask(token), outdated: true)
+        p.installedVersion = "1.0"; p.installedVersions = ["1.0"]; p.currentVersion = "2.0"
+        return p
+    }
+
+    /// The real karabiner-elements cask is never in an automatic run's list,
+    /// running or not, every time the plan is made (so nothing retries it).
+    @Test func k1AutoUpdateNeverRunsTheRealKarabinerCask() throws {
+        let p = try k1Packages("karabiner-elements")
+        let menu = RunningApp(path: nil, bundleID: "org.pqrs.Karabiner-Menu")
+        for running in [[], [menu]] {
+            for _ in 0..<2 {
+                let plan = AutoUpdateSafeMode.plan([p], classifier: CompileClassifier(), running: running, dontQuitApps: false)
+                #expect(plan.run.isEmpty, "running=\(running.count)")
+                #expect(plan.skipped.map(\.package.name) == ["karabiner-elements"], "\(plan.skipped.map(\.reason))")
+            }
+        }
+    }
+
+    /// A flagged cask with no app artifact (not a pkg that asks for a password),
+    /// or an app with no ID to know it by, is left out of an automatic run.
+    @Test func k1AutoUpdateLeavesOutAFlaggedCaskItCannotConfirmIsClosed() {
+        let noApp = pkg("wispr-flow", kind: .cask, apps: [], quit: [])
+        let noID = pkg("wispr-flow", kind: .cask, apps: ["/Applications/Wispr Flow.app"], quit: [])
+        for p in [noApp, noID] {
+            let plan = AutoUpdateSafeMode.plan([p], classifier: CompileClassifier(), running: [], dontQuitApps: false)
+            #expect(plan.run.isEmpty)
+            #expect(plan.skipped.contains { $0.reason == .appUnknown }, "\(plan.skipped.map(\.reason))")
+        }
+        // With the installed app's ID read, the same cask runs when it is closed.
+        let plan = AutoUpdateSafeMode.plan([noID], classifier: CompileClassifier(), running: [], dontQuitApps: false,
+                                           resolveBundleID: { _ in "com.electron.wispr-flow" })
+        #expect(plan.run.map(\.name) == ["wispr-flow"])
+    }
+
+    /// A process its `uninstall signal` stanza names, running: left out as running.
+    @Test func k1AutoUpdateLeavesOutACaskWhoseSignalListedProcessRuns() {
+        var p = pkg("wispr-flow", kind: .cask, apps: ["/Applications/Wispr Flow.app"], quit: ["com.electron.wispr-flow*"])
+        p.signalBundleIDs = ["com.electron.wispr-flow.daemon"]
+        let running = [RunningApp(path: nil, bundleID: "com.electron.wispr-flow.daemon")]
+        let plan = AutoUpdateSafeMode.plan([p], classifier: CompileClassifier(), running: running, dontQuitApps: false)
+        #expect(plan.run.isEmpty)
+        #expect(plan.skipped.contains { if case .inputHookRunning = $0.reason { true } else { false } }, "\(plan.skipped.map(\.reason))")
+    }
+}
+
+/// brew whose upgrade step ends as a cancelled password dialog.
+final class K1SudoCancelRunner: StreamingCommandRunning, @unchecked Sendable {
+    let seen: V0912InputHookQuitStoreTests.Seen
+    let conditions: QuitFakeConditions
+    let lines: [String]
+    init(seen: V0912InputHookQuitStoreTests.Seen, conditions: QuitFakeConditions, lines: [String]) {
+        self.seen = seen; self.conditions = conditions; self.lines = lines
+    }
+    func stream(_ executable: String, _ arguments: [String], environment: [String: String],
+                output: @escaping @Sendable (Data) -> Void) async throws -> Int32 {
+        let running = await MainActor.run { !conditions.apps.isEmpty }
+        seen.lock.withLock { $0.append((arguments, environment, running)) }
+        guard arguments.first == "upgrade" else { return 0 }
+        output(Data((lines.joined(separator: "\n") + "\n").utf8))
+        return 1
     }
 }

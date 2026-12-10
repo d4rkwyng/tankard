@@ -116,14 +116,15 @@ struct V0912InputHookQuitStoreTests {
     /// A store whose google-chrome cask is replaced by wispr-flow (installed
     /// as /Applications/Wispr Flow.app, quit ID the wildcard its cask uses).
     func rig(running: [RunningApp], dontQuit: Bool = false, refuses: Bool = false,
-             exit: Int32 = 0, askpass: Bool = false, block: Bool = false, variant: Demo.Variant = .arm64) async throws -> Rig {
+             exit: Int32 = 0, askpass: Bool = false, block: Bool = false, variant: Demo.Variant = .arm64,
+             makeRunner: ((Seen, QuitFakeConditions) -> StreamingCommandRunning)? = nil) async throws -> Rig {
         let conditions = QuitFakeConditions(apps: running)
         conditions.refusesToQuit = refuses
         let seen = Seen()
         var deps = Demo.dependencies(variant, pace: 0)
         deps.appManagementGate = false
         if askpass { deps.askpassHelper = "/Applications/Tankard.app/Contents/MacOS/tankard-askpass" }
-        deps.streamRunner = ConditionAwareRunner(seen: seen, conditions: conditions, exit: exit, block: block)
+        deps.streamRunner = makeRunner?(seen, conditions) ?? ConditionAwareRunner(seen: seen, conditions: conditions, exit: exit, block: block)
         let settings = testSettings()
         InsightSettings(defaults: settings.defaults).dontQuitAppsDuringUpgrade = dontQuit
         let store = AppStore(deps: deps, settings: settings)

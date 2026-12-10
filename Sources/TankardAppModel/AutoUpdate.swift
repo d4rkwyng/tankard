@@ -433,9 +433,21 @@ public enum AutoUpdateSafeMode {
             }
             // 0.9.12: an input-hook app that is open is never quit and never
             // replaced while open, "Don't quit running apps" or not.
-            if p.kind == .cask, InputHookApps.isFlagged(cask: p.name, quitBundleIDs: p.quitBundleIDs),
-               let app = runningApp(p, running: running, resolved: (p.appPaths ?? []).compactMap(resolveBundleID)) {
-                skipped.append((p, .inputHookRunning(app))); continue
+            if p.kind == .cask, InputHookApps.isFlagged(cask: p.name, quitBundleIDs: p.quitBundleIDs) {
+                let resolved = (p.appPaths ?? []).compactMap(resolveBundleID)
+                if let app = runningApp(p, running: running, resolved: resolved) {
+                    skipped.append((p, .inputHookRunning(app))); continue
+                }
+                // 0.9.12.1 (K1): a process its `uninstall signal` stanza names.
+                if let app = matchingSignalApps(p, running: running).first {
+                    skipped.append((p, .inputHookRunning(app.bundleID ?? "?"))); continue
+                }
+                // 0.9.12.1 (K1): fail closed. Nothing found running proves
+                // nothing when Tankard has no app to look for, or no ID to
+                // know it by: left alone, as AppStore's step check does.
+                if (p.appPaths ?? []).isEmpty || (resolved.isEmpty && (p.quitBundleIDs ?? []).isEmpty) {
+                    skipped.append((p, .appUnknown)); continue
+                }
             }
             if p.kind == .formula {
                 if compiles(p) { skipped.append((p, .compiles)); continue }
