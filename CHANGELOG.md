@@ -6,6 +6,8 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+## [0.9.12] - 2026-12-10
+
 ### Changed
 - **The "Full log saved to ..." line on the upgrade sheet and the progress panel is now a link.** Click it to open the log in its default app. Right-click for Show in Finder, Open Log and Copy Path (the full path). If the log file is gone, Open and Show in Finder are dimmed and the tooltip says so; Copy Path still works. Demo mode, which writes no log, is unchanged.
 
