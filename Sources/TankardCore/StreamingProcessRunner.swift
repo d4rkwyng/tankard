@@ -276,7 +276,20 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
     public static func handOff(pid: pid_t, log: String?, table: ProcessTable = SystemProcessTable()) -> Bool {
         guard let reader = detachForQuit(pids: [pid], log: log).first(where: { $0.brew == pid })?.reader,
               let info = table.info(reader) else { return false }
-        return info.name == "cat"
+        return info.name == readerName(log: log)
+    }
+
+    /// 0.9.12 (tank-astra-12): with a log, the reader is `/usr/bin/sed -E`
+    /// running `CredentialMask.sedArguments` (no in-place flag; stdin to
+    /// stdout), so what brew prints after Tankard quits reaches upgrade.log
+    /// masked, as LogFile masks it while Tankard runs. Like cat it starts
+    /// no child and exits at EOF. Without a log, `/bin/cat` to /dev/null.
+    static let maskingReaderPath = "/usr/bin/sed"
+
+    static func readerName(log: String?) -> String { log == nil ? "cat" : "sed" }
+
+    static func readerArguments(log: String?) -> [String] {
+        log == nil ? ["/bin/cat"] : [maskingReaderPath] + CredentialMask.sedArguments
     }
 
     static func spawnReader(fd: Int32, log: String?) -> pid_t? {
@@ -294,11 +307,12 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
         posix_spawnattr_init(&attr)
         defer { posix_spawnattr_destroy(&attr) }
         posix_spawnattr_setflags(&attr, Int16(POSIX_SPAWN_SETSID) | Int16(POSIX_SPAWN_CLOEXEC_DEFAULT))
-        let argv: [UnsafeMutablePointer<CChar>?] = [strdup("/bin/cat"), nil]
+        let args = readerArguments(log: log)
+        let argv: [UnsafeMutablePointer<CChar>?] = args.map { strdup($0) } + [nil]
         defer { argv.forEach { free($0) } }
         let envp: [UnsafeMutablePointer<CChar>?] = [nil]
         var pid: pid_t = 0
-        guard posix_spawn(&pid, "/bin/cat", &actions, &attr, argv, envp) == 0 else { return nil }
+        guard posix_spawn(&pid, args[0], &actions, &attr, argv, envp) == 0 else { return nil }
         return pid
     }
 

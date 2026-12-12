@@ -62,6 +62,22 @@ public struct IntelbrewDetection: Codable, Sendable, Equatable {
     public var env: [String: String]
     /// Where each Intelbrew variable was found, if anywhere.
     public var found: [String: EnvSetting]
+
+    enum CodingKeys: String, CodingKey { case detected, reasons, env, found }
+
+    /// 0.9.12 (tank-astra-10 family): written out (status.json, `tankard
+    /// status --json`) with no credential in a value the user set, such as
+    /// a private remote in HOMEBREW_BREW_GIT_REMOTE. In memory the values
+    /// stay as they are. `env` is not masked: it holds only the canonical
+    /// remotes or a spelling of the fork remote, and a cached report passes
+    /// it to brew again.
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(detected, forKey: .detected)
+        try c.encode(reasons.map { CredentialMask.text($0) }, forKey: .reasons)
+        try c.encode(env, forKey: .env)
+        try c.encode(found.mapValues { EnvSetting(value: CredentialMask.text($0.value), source: $0.source) }, forKey: .found)
+    }
 }
 
 /// Reads HOMEBREW_* assignments the way a user's shell or brew would see them.

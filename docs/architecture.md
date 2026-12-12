@@ -356,6 +356,25 @@ brew's output is masked (`ProxySettings.maskText`) where Tankard keeps or shows 
 sheet's live log, and Health's `brew config`/`brew doctor`. Tankard's other os_log lines
 carry counts and pids only, and its own process environment isn't changed.
 
+**One credential mask for every file (0.9.12).** `CredentialMask` (TankardCore) is the
+only rule table; `ProxySettings.maskText` calls it. Rules: a URL's userinfo, token query or
+fragment parameters, credential headers (`Authorization`, `Proxy-Authorization`,
+`Private-Token`, `X-API-Key`, ...), curl's `-u user:pass`, bare GitHub/GitLab tokens, and
+`*_TOKEN=`/`*_PASSWORD=`/`*_SECRET=`-style assignments. It is applied where text is written,
+never to what runs: History masks an entry's command, arguments and output tail in
+`HistoryLog.record`/`replace` (and rewrites an older file at load; a masked argument
+turns Retry off); `forkStatus` masks the two git remotes after the fork checks and
+`ls-remote` used the real ones; `IntelbrewDetection` masks `found` and `reasons` when
+encoded (`env` stays as is: a cached report's `env` is passed to brew again, and holds
+only the canonical remotes or a spelling of the fork remote); brew's reason for an
+unreadable package; `BrewOutputTail.lines` (the saved refresh failure, the Auto-update
+note); the Auto-update log (`record`, and an older file at load) and its notification
+body; `UpdateFailureRecord` (and one saved earlier, at load); the CLI's error line. Quit
+Anyway's reader, which keeps writing `upgrade.log` after Tankard quits, is `/usr/bin/sed
+-l -E` with `CredentialMask.sedArguments` (the same rules, POSIX ERE that ICU reads the
+same way; a test runs both over the same lines) instead of `/bin/cat`; without a log it is
+still `/bin/cat` to /dev/null.
+
 Mitigations, checked in 7.0.14's source: none of these has a command-line flag that beats
 the environment for the commands Tankard runs. `--greedy` is a plain switch with no
 negation (cmd/upgrade.rb, cmd/outdated.rb), `uninstall` has no autoremove flag, `--verbose`

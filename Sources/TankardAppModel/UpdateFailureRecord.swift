@@ -1,4 +1,5 @@
 import Foundation
+import TankardCore
 
 /// 0.8.8 (final gauntlet, bug 3): the last `brew update` failure, saved
 /// (`AppSettings.lastUpdateFailure`) so "Last refresh failed" survives a
@@ -9,7 +10,15 @@ struct UpdateFailureRecord: Codable, Equatable, Sendable {
     var error: StoreError
     var at: Date
 
-    func encoded() -> Data? { try? JSONEncoder().encode(self) }
+    /// 0.9.12 (tank-astra-88): saved with no credential in its text.
+    func encoded() -> Data? { try? JSONEncoder().encode(masked()) }
+
+    func masked() -> UpdateFailureRecord {
+        var r = self
+        r.error.title = CredentialMask.text(error.title)
+        r.error.detail = CredentialMask.text(error.detail)
+        return r
+    }
 
     @MainActor
     static func load(_ settings: AppSettings) -> StoreError? {
@@ -19,6 +28,9 @@ struct UpdateFailureRecord: Codable, Equatable, Sendable {
             settings.lastUpdateFailure = nil
             return nil
         }
-        return r.error
+        // 0.9.12: one saved before masking is saved again without it.
+        let m = r.masked()
+        if m != r { settings.lastUpdateFailure = m.encoded() }
+        return m.error
     }
 }

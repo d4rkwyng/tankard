@@ -468,10 +468,11 @@ public enum ProxySettings {
     }
 
     /// Text (brew config, brew doctor) with every `scheme://user:pass@`
-    /// masked: brew config prints proxy variables as they are.
+    /// masked: brew config prints proxy variables as they are. 0.9.12: the
+    /// shared `CredentialMask` (also token parameters, credential headers,
+    /// `-u user:pass`, bare tokens).
     public static func maskText(_ text: String) -> String {
-        text.replacingOccurrences(of: #"([A-Za-z][A-Za-z0-9+.-]*://)[^/\s@]*(?:@[^/\s@]*)*@"#,
-                                  with: "$1" + masked + "@", options: .regularExpression)
+        CredentialMask.text(text)
     }
 }
 
