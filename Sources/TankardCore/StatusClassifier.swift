@@ -174,6 +174,7 @@ public struct StatusClassifier: Sendable {
             caveats: c.caveats,
             appPaths: c.appPaths,
             quitBundleIDs: c.quitBundleIDs,
+            signalBundleIDs: c.signalBundleIDs,
             displayName: BrewInfoJSON.Formula.nonEmpty(c.name?.first?.trimmingCharacters(in: .whitespacesAndNewlines)),
             lifecycle: c.lifecycle,
             suitePaths: c.adoptArtifacts?.suites,

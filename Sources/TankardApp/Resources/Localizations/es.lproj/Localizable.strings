@@ -28,6 +28,7 @@
 "%@ cancelled" = "%@ cancelado";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "La app %1$@ ha cambiado desde el análisis (ahora es la versión %2$@), así que Tankard no la reemplazó. Haz clic en Volver a analizar para ver qué puede hacer Homebrew con ella.";
 "%@ complete" = "%@ completado";
+"%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ no se cerró, así que su actualización quedó en espera. Ciérrala tú y vuelve a actualizar.";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ no se inició: %@ sigue en ejecución. Inténtalo de nuevo cuando termine.";
 "%@ didn't start: Homebrew isn't ready yet. Refresh, then try again." = "%@ no se inició: Homebrew aún no está listo. Actualiza e inténtalo de nuevo.";
 "%@ didn't start: an upgrade is still running. Try again when it finishes." = "%@ no se inició: una actualización sigue en ejecución. Inténtalo de nuevo cuando termine.";
@@ -59,6 +60,9 @@
 "%@ is partly installed: the macOS installer ran, but Homebrew doesn't list it. Run it again to finish it." = "%@ está instalado parcialmente: el instalador de macOS se ejecutó, pero Homebrew no lo incluye. Vuelve a ejecutarlo para terminarlo.";
 "%@ is pinned" = "%@ está fijado";
 "%@ is running" = "%@ se está ejecutando";
+"%@ is running and \"Don't quit running apps during upgrades\" is on, so its upgrade was held. Quit it, then upgrade again." = "%@ está en ejecución y \"No cerrar apps en ejecución durante las actualizaciones\" está activado, así que su actualización quedó en espera. Ciérrala y vuelve a actualizar.";
+"%@ is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it" = "%@ está en ejecución y vigila el teclado, así que una ejecución automática no la toca; ciérrala y la próxima ejecución la actualizará";
+"%@ is running, but Tankard can't tell which app to quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ está en ejecución, pero Tankard no puede saber qué app cerrar, así que su actualización quedó en espera. Ciérrala tú y vuelve a actualizar.";
 "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@ sigue ejecutándose tras 10 minutos. Tankard no lo interrumpió e indicará lo que dejó cuando termine.";
 "%@ is there but doesn't run. It said:" = "%@ está ahí pero no se ejecuta. Dijo:";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ aún no es de confianza. Ejecuta `%@` en Terminal o haz clic en Confiar en el tap… y vuelve a intentarlo.";
@@ -74,8 +78,12 @@
 "%@ s" = "%@ s";
 "%@ stopped" = "%@ detenido";
 "%@ uninstalled" = "%@ desinstalado";
+"%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@" = "Actualización de %@ en espera: Tankard no puede saber con seguridad si la app está en ejecución. Ciérrala y luego ejecuta: brew upgrade --cask %@";
+"%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@" = "Actualización de %@ en espera: la app está en ejecución. Ciérrala y luego ejecuta: brew upgrade --cask %@";
 "%@ upgraded" = "%@ actualizado";
+"%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ se cerró para su actualización, que no terminó, y sigue cerrada. Vuelve a abrirla cuando quieras.";
 "%@ was not running after the upgrade, so Tankard opened it again." = "%@ no estaba en ejecución después de la actualización, así que Tankard lo ha abierto de nuevo.";
+"%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again." = "%@ se actualizó y está cerrada. Vuelve a abrirla cuando quieras; macOS puede pedirte de nuevo el permiso de Accesibilidad.";
 "%@ was updated to %@, but Homebrew reported an error. Tankard kept a copy of the old version at %@." = "La app %1$@ se actualizó a %2$@, pero Homebrew informó un error. Tankard guardó una copia de la versión anterior en %3$@.";
 "%@ wasn't replaced." = "%@ no se ha reemplazado.";
 "%@ wasn't replaced; it is as it was." = "%@ no se ha reemplazado; sigue como estaba.";
@@ -236,6 +244,7 @@
 "Also upgrades apps that have their own updater, like Chrome, in Upgrade All and automatic updates. Off, Tankard leaves them to their own updater even when Homebrew has a newer version: they show with ⟳ but aren't counted or upgraded unless you upgrade one yourself." = "También actualiza las apps que tienen su propio actualizador, como Chrome, en Actualizar todo y en las actualizaciones automáticas. Desactivado, Tankard las deja a su propio actualizador aunque Homebrew tenga una versión más nueva: aparecen con ⟳, pero no se cuentan ni se actualizan salvo que actualices una tú mismo.";
 "Always dark." = "Siempre oscuro.";
 "Always light." = "Siempre claro.";
+"An app that watches your keyboard (a dictation, launcher or key-remapping app) is never upgraded while it is open, even with \"Don't quit running apps\" on." = "Una app que vigila el teclado (dictado, lanzador o reasignación de teclas) nunca se actualiza mientras está abierta, ni siquiera con \"No cerrar apps en ejecución\" activado.";
 "An independent app for Homebrew (brew.sh)." = "Una app independiente para Homebrew (brew.sh).";
 "An install from your last session is still running" = "Una instalación de tu última sesión sigue en curso";
 "An older copy of Tankard is still running. Quit it to finish updating." = "Aún hay una copia anterior de Tankard abierta. Ciérrala para terminar la actualización.";
@@ -379,6 +388,7 @@
 "Copy Install Command" = "Copiar comando de instalación";
 "Copy Name" = "Copiar nombre";
 "Copy Notes" = "Copiar notas";
+"Copy Path" = "Copiar ruta";
 "Copy Upgrade Command" = "Copiar comando de actualización";
 "Copy command" = "Copiar comando";
 "Copy the commands" = "Copiar los comandos";
@@ -691,6 +701,7 @@
 "Local taps (%@) · %@ formulae" = "Taps locales (%@) · %@ formulae";
 "Local taps (%@) · %@ formulae · %@ casks" = "Taps locales (%@) · %@ formulae · %@ casks";
 "Log" = "Registro";
+"Log will appear when the run starts" = "El registro aparecerá cuando empiece la ejecución";
 "Logs and other" = "Registros y otros";
 "Look at the last upgrade's results first: click its button at the bottom right of this window." = "Primero revisa los resultados de la última actualización: haz clic en su botón, abajo a la derecha de esta ventana.";
 "Low" = "Baja";
@@ -841,6 +852,7 @@
 "Only the name matches, so this may be a different app rather than an older version of it." = "Solo coincide el nombre, así que puede ser otra app y no una versión anterior.";
 "Only what %@ needed. Dependencies that were already unused stay installed." = "Solo lo que necesitaba %@. Las dependencias que ya no se usaban siguen instaladas.";
 "Open Homepage" = "Abrir página web";
+"Open Log" = "Abrir registro";
 "Open Notification Settings" = "Abrir ajustes de notificaciones";
 "Open Release Page" = "Abrir página de la versión";
 "Open Software Update" = "Abrir Actualización de Software";
@@ -851,6 +863,7 @@
 "Open Terminal" = "Abrir Terminal";
 "Open in Terminal" = "Abrir en Terminal";
 "Open the Tankard window with this run in it" = "Abrir la ventana de Tankard con esta operación";
+"Open the full log in its default app" = "Abrir el registro completo en la app predeterminada";
 "Opened in Terminal. It lists the commands again and waits for Return. When it finishes, open a new terminal window and click Refresh here." = "Abierto en Terminal. Vuelve a listar los comandos y espera a que pulses Retorno. Cuando termine, abre una nueva ventana de Terminal y haz clic en Actualizar aquí.";
 "Opened in Terminal. It waits for Return, then Homebrew's uninstaller asks once more. When it finishes, quit Tankard." = "Abierto en Terminal. Espera a que pulses Retorno y luego el desinstalador de Homebrew pregunta una vez más. Cuando termine, cierra Tankard.";
 "Opens System Settings, where macOS offers the Command Line Tools update" = "Abre Ajustes del Sistema, donde macOS ofrece la actualización de las Herramientas de Línea de Comandos";
@@ -1200,6 +1213,8 @@
 "Tankard was upgraded during this run. The new version isn't running until you relaunch Tankard." = "Tankard se actualizó durante esta ejecución. La nueva versión no se ejecuta hasta que reinicies Tankard.";
 "Tankard will ask for it in a dialog when the upgrade gets there. It never stores it." = "Tankard la pedirá en un cuadro de diálogo cuando la actualización llegue a ese punto. Nunca la guarda.";
 "Tankard will ask for it in a dialog while removing it. It never stores it." = "Tankard la pedirá en un cuadro de diálogo durante la eliminación. Nunca la guarda.";
+"Tankard will quit %@ before upgrading it, because it watches your keyboard, and won't reopen it. Save your work in it first. macOS may ask you to allow it again in Privacy & Security." = "Tankard cerrará %@ antes de actualizarla, porque vigila el teclado, y no la volverá a abrir. Guarda antes tu trabajo en ella. macOS puede pedirte que la permitas de nuevo en Privacidad y seguridad.";
+"Tankard will quit %@ before upgrading them, because they watch your keyboard, and won't reopen them. Save your work in them first. macOS may ask you to allow them again in Privacy & Security." = "Tankard cerrará %@ antes de actualizarlas, porque vigilan el teclado, y no las volverá a abrir. Guarda antes tu trabajo en ellas. macOS puede pedirte que las permitas de nuevo en Privacidad y seguridad.";
 "Tankard's own downloads (Discover, install counts, update check) use the proxy in System Settings, not these." = "Las descargas propias de Tankard (Descubrir, número de instalaciones, comprobación de actualizaciones) usan el proxy de Ajustes del Sistema, no estos.";
 "Tankard's password dialog refused this request, so no dialog was shown and this step didn't run. To run it yourself, use Terminal:" = "El cuadro de la contraseña de Tankard rechazó esta solicitud, así que no se mostró ningún cuadro y este paso no se ejecutó. Para ejecutarlo tú, usa Terminal:";
 "Tankard: upgrades ready" = "Tankard: actualizaciones listas";
@@ -1238,6 +1253,7 @@
 "The last scan (%@) found none." = "El último análisis (%@) no encontró ninguna.";
 "The last upgrade didn't finish" = "La última actualización no terminó";
 "The log below shows what brew printed" = "El registro de abajo muestra lo que imprimió brew";
+"The log file is no longer there" = "El archivo de registro ya no existe";
 "The log shows where the build stopped. A later version may build; Skip Version keeps it out of Upgrade All until then." = "El registro muestra dónde se detuvo la compilación. Puede que una versión posterior compile; «Omitir versión» la deja fuera de Actualizar todo hasta entonces.";
 "The macOS installer failed" = "El instalador de macOS falló";
 "The macOS installer stopped with an error after it had started, and Homebrew's rollback doesn't restore the installer's record. The package may be left partly installed even though Homebrew still lists the old version. Run it again to finish it; the log below has the installer's message." = "El instalador de macOS se detuvo con un error después de empezar, y la reversión de Homebrew no restaura el registro del instalador. El paquete puede quedar instalado parcialmente aunque Homebrew siga indicando la versión anterior. Vuelve a ejecutarlo para terminarlo; el registro de abajo contiene el mensaje del instalador.";

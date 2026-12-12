@@ -1,0 +1,124 @@
+{
+  "formulae": [],
+  "casks": [
+    {
+      "token": "karabiner-elements",
+      "full_token": "karabiner-elements",
+      "old_tokens": [],
+      "tap": "homebrew/cask",
+      "name": [
+        "Karabiner Elements"
+      ],
+      "desc": "Keyboard customiser",
+      "homepage": "https://karabiner-elements.pqrs.org/",
+      "url": "https://github.com/pqrs-org/Karabiner-Elements/releases/download/v16.3.0/Karabiner-Elements-16.3.0.dmg",
+      "url_specs": {},
+      "version": "16.3.0",
+      "autobump": true,
+      "no_autobump_message": null,
+      "skip_livecheck": false,
+      "installed": null,
+      "installed_time": null,
+      "bundle_version": null,
+      "bundle_short_version": null,
+      "pinned": false,
+      "pinned_version": null,
+      "outdated": false,
+      "sha256": "19cce7bed3d48a722242ca683bd1bae406b6a87fed520728d1c91dee175b75e4",
+      "artifacts": [
+        {
+          "uninstall": [
+            {
+              "early_script": {
+                "executable": "/Library/Application Support/org.pqrs/Karabiner-DriverKit-VirtualHIDDevice/scripts/uninstall/remove_files.sh",
+                "sudo": true
+              },
+              "launchctl": [
+                "org.pqrs.karabiner.agent.karabiner_grabber",
+                "org.pqrs.karabiner.agent.karabiner_observer",
+                "org.pqrs.karabiner.karabiner_console_user_server",
+                "org.pqrs.karabiner.karabiner_grabber",
+                "org.pqrs.karabiner.karabiner_observer",
+                "org.pqrs.karabiner.karabiner_session_monitor",
+                "org.pqrs.karabiner.NotificationWindow"
+              ],
+              "signal": [
+                [
+                  "TERM",
+                  "org.pqrs.Karabiner-Menu"
+                ],
+                [
+                  "TERM",
+                  "org.pqrs.Karabiner-NotificationWindow"
+                ]
+              ],
+              "script": {
+                "executable": "/Library/Application Support/org.pqrs/Karabiner-Elements/uninstall_core.sh",
+                "sudo": true
+              },
+              "pkgutil": [
+                "org.pqrs.Karabiner-DriverKit-VirtualHIDDevice",
+                "org.pqrs.Karabiner-Elements"
+              ],
+              "delete": "/Library/Application Support/org.pqrs"
+            }
+          ]
+        },
+        {
+          "pkg": [
+            "Karabiner-Elements.pkg"
+          ]
+        },
+        {
+          "binary": [
+            "/Library/Application Support/org.pqrs/Karabiner-Elements/bin/karabiner_cli"
+          ],
+          "target": "/opt/homebrew/bin/karabiner_cli"
+        },
+        {
+          "zap": [
+            {
+              "trash": [
+                "~/.config/karabiner",
+                "~/.local/share/karabiner",
+                "~/Library/Application Scripts/org.pqrs.Karabiner-VirtualHIDDevice-Manager",
+                "~/Library/Application Support/Karabiner-Elements",
+                "~/Library/Caches/org.pqrs.Karabiner-Elements.Updater",
+                "~/Library/Containers/org.pqrs.Karabiner-VirtualHIDDevice-Manager",
+                "~/Library/HTTPStorages/org.pqrs.Karabiner-Elements.Settings",
+                "~/Library/Preferences/org.pqrs.Karabiner-Elements.Updater.plist"
+              ]
+            }
+          ]
+        }
+      ],
+      "caveats": null,
+      "caveats_rosetta": null,
+      "depends_on": {
+        "macos": {}
+      },
+      "conflicts_with": null,
+      "container": null,
+      "rename": [],
+      "auto_updates": true,
+      "deprecated": false,
+      "deprecation_date": null,
+      "deprecation_reason": null,
+      "deprecation_replacement_formula": null,
+      "deprecation_replacement_cask": null,
+      "deprecate_args": null,
+      "disabled": false,
+      "disable_date": null,
+      "disable_reason": null,
+      "disable_replacement_formula": null,
+      "disable_replacement_cask": null,
+      "disable_args": null,
+      "tap_git_head": "6652e8db91d281a1c0e37612a295fd13aa7432e9",
+      "languages": [],
+      "ruby_source_path": "Casks/k/karabiner-elements.rb",
+      "ruby_source_checksum": {
+        "sha256": "eaeb83ed64daa0407de5aa1e445e76a55e6ac9b6060e00e93435ed051fae813a"
+      }
+    }
+  ]
+}

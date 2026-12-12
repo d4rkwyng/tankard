@@ -362,6 +362,15 @@ public final class AppStore {
     /// 0.9.10: critical apps that were open when a session started (the
     /// reopen safety net looks for them when it ends).
     @ObservationIgnored var reopenTargets: [UUID: [ReopenTarget]] = [:]
+    /// 0.9.12: how long Tankard waits for an input-hook app to quit (tests
+    /// install a virtual clock).
+    @ObservationIgnored var inputHookQuitTiming: InputHookQuitTiming = .live
+    /// 0.9.12: the bundle ID of an installed app, read from its Info.plist
+    /// (tests install a fake). nil: it can't be read.
+    @ObservationIgnored var bundleIDResolver: @Sendable (String) -> String? = { Bundle(path: $0)?.bundleIdentifier }
+    /// 0.9.12: the input-hook apps Tankard closed in the run now, by package
+    /// ID (the name shown), until their step's notice is written.
+    @ObservationIgnored var inputHookClosed: [Package.ID: String] = [:]
     @ObservationIgnored var reopenWatchTask: Task<Void, Never>?
     /// What the reopen safety net found for each app, by package id (tests read it).
     @ObservationIgnored var reopenOutcomes: [String: ReopenWatch.Outcome] = [:]
@@ -1513,19 +1522,24 @@ public final class AppStore {
     /// check automatic updates' safe mode uses). None when "Don't quit
     /// running apps during upgrades" is on: brew then leaves them running.
     func runningCaskApps(_ targets: [Package]) -> [RunningCaskApp] {
-        guard !insights.settings.dontQuitAppsDuringUpgrade else { return [] }
+        // 0.9.12: with the setting on, only input-hook casks (their step is
+        // held while the app is open; the plan says so).
+        let dontQuit = insights.settings.dontQuitAppsDuringUpgrade
         // 0.9.10: a class A cask runs with --no-quit while remote: not closed.
         let policy = remotePolicyNow()
-        let casks = targets.filter { $0.kind == .cask && RemoteUpgrade.environment(.upgrade, $0, policy: policy).isEmpty }
+        let casks = targets.filter {
+            $0.kind == .cask && RemoteUpgrade.environment(.upgrade, $0, policy: policy).isEmpty
+                && (!dontQuit || Self.isInputHook($0))
+        }
         guard !casks.isEmpty else { return [] }
         let running = autoUpdate.conditions.runningApps()
         guard !running.isEmpty else { return [] }
         // 0.9.4 (bug hunt R4): every open app of each cask, not only the
         // first: one acknowledged app no longer stands for the others.
         return casks.flatMap { p in
-            AutoUpdateSafeMode.runningApps(p, running: running).map {
+            AutoUpdateSafeMode.runningApps(p, running: running, resolved: Self.isInputHook(p) ? resolvedBundleIDs(p) : []).map {
                 RunningCaskApp(packageID: p.id, name: $0.name.hasSuffix(".app") ? String($0.name.dropLast(4)) : p.name,
-                               identity: $0.identity)
+                               identity: $0.identity, held: dontQuit)
             }
         }
     }
@@ -1566,7 +1580,8 @@ public final class AppStore {
         fresh.runningApps += runningCaskApps(kept).filter { !known.contains($0) }
         fresh.changedNote = plan.changedNote
         let targetsChanged = !fresh.sameTargets(as: plan)
-        let newlyOpen = !Set(fresh.runningCaskAppsToRun).isSubset(of: Set(plan.runningCaskAppsToRun))
+        let newlyOpen = !Set(fresh.runningCaskAppsToRun + fresh.inputHookCaskAppsToRun)
+            .isSubset(of: Set(plan.runningCaskAppsToRun + plan.inputHookCaskAppsToRun))
         let changed = targetsChanged || newlyOpen
         if targetsChanged {
             fresh.changedNote = kept.isEmpty
@@ -2297,7 +2312,8 @@ public final class AppStore {
             // 0.9.4 (QA hold A1, round 2): the same, right before every start of brew.
             launchCheck: Self.cleanupAutoremovePrecondition(action, environment: env, installation: client.installation,
                                                             resolve: deps.resolveBrewDirectory, read: deps.readBrewEnvFile),
-            skipCheck: skipCheck,
+            // 0.9.12: an input-hook app that is open is quit before its step.
+            skipCheck: inputHookSkipCheck(action, then: skipCheck),
             downloads: deps.downloadMonitor?(client, env),
             // 0.8.3: several packages: one `brew fetch` downloads them all first, in parallel.
             prefetch: Prefetch.steps(action, targets) { [concurrency = Prefetch.environment(brewSources)] args in
@@ -2335,6 +2351,7 @@ public final class AppStore {
             if !watch.isEmpty { reopenTargets[u.id] = watch }
         }
         upgrade?.foreignAskpass = foreign
+        upgrade?.appNoticeAfter = { [weak self] p, succeeded in self?.inputHookNotice(p, succeeded: succeeded) }
         upgrade?.selfReplacedCheck = deps.selfBundleReplaced
         // 0.8.5: time so far and an estimate for builds from source.
         if let u = upgrade {

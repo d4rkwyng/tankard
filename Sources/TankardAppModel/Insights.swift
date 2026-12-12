@@ -138,7 +138,9 @@ public final class InsightSettings {
         // Tankard's own cask: brew must not quit the app that runs it (the
         // run would end mid-way); brew replaces the bundle and Tankard
         // offers to relaunch afterwards (AppStore+SelfUpdate).
-        guard dontQuitApps || SelfInstall.isTankardCask(p) else { return [:] }
+        // 0.9.12: an input-hook app (InputHookApps) is quit by Tankard before
+        // its step, so brew has no quit of its own to do, or to reopen after.
+        guard dontQuitApps || SelfInstall.isTankardCask(p) || AppStore.isInputHook(p) else { return [:] }
         return [noQuitKey: "1"]
     }
 

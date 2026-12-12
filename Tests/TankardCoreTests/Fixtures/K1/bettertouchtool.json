@@ -1,0 +1,97 @@
+{
+  "formulae": [],
+  "casks": [
+    {
+      "token": "bettertouchtool",
+      "full_token": "bettertouchtool",
+      "old_tokens": [],
+      "tap": "homebrew/cask",
+      "name": [
+        "BetterTouchTool"
+      ],
+      "desc": "Tool to customise input devices and automate computer systems",
+      "homepage": "https://folivora.ai/",
+      "url": "https://folivora.ai/releases/btt6.1104-2026110405.zip",
+      "url_specs": {},
+      "version": "6.1104,2026110405",
+      "autobump": true,
+      "no_autobump_message": null,
+      "skip_livecheck": false,
+      "installed": null,
+      "installed_time": null,
+      "bundle_version": null,
+      "bundle_short_version": null,
+      "pinned": false,
+      "pinned_version": null,
+      "outdated": false,
+      "sha256": "c9c874fd4a0982976e942815d363ca8a4f560aa8ff96b348ea31eac764216135",
+      "artifacts": [
+        {
+          "uninstall": [
+            {
+              "quit": "com.hegenberg.BetterTouchTool"
+            }
+          ]
+        },
+        {
+          "app": [
+            "BetterTouchTool.app"
+          ],
+          "target": "/Applications/BetterTouchTool.app"
+        },
+        {
+          "zap": [
+            {
+              "trash": [
+                "~/Library/Application Scripts/com.hegenberg.BetterTouchTool.BetterTouchTool-Widgets",
+                "~/Library/Application Scripts/com.hegenberg.BetterTouchTool.BTTFinderContextMenu",
+                "~/Library/Application Support/BetterTouchTool",
+                "~/Library/Application Support/com.apple.sharedfilelist/com.apple.LSSharedFileList.ApplicationRecentDocuments/com.hegenberg.bettertouchtool.sfl*",
+                "~/Library/Caches/com.hegenberg.BetterTouchTool",
+                "~/Library/Containers/com.hegenberg.BetterTouchTool.BetterTouchTool-Widgets",
+                "~/Library/Containers/com.hegenberg.BetterTouchTool.BTTFinderContextMenu",
+                "~/Library/HTTPStorages/com.hegenberg.BetterTouchTool",
+                "~/Library/Preferences/com.hegenberg.BetterTouchTool.plist"
+              ]
+            }
+          ]
+        }
+      ],
+      "caveats": null,
+      "caveats_rosetta": null,
+      "depends_on": {
+        "macos": {
+          ">=": [
+            "12"
+          ]
+        }
+      },
+      "conflicts_with": {
+        "cask": [
+          "bettertouchtool@alpha"
+        ]
+      },
+      "container": null,
+      "rename": [],
+      "auto_updates": true,
+      "deprecated": false,
+      "deprecation_date": null,
+      "deprecation_reason": null,
+      "deprecation_replacement_formula": null,
+      "deprecation_replacement_cask": null,
+      "deprecate_args": null,
+      "disabled": false,
+      "disable_date": null,
+      "disable_reason": null,
+      "disable_replacement_formula": null,
+      "disable_replacement_cask": null,
+      "disable_args": null,
+      "tap_git_head": "6652e8db91d281a1c0e37612a295fd13aa7432e9",
+      "languages": [],
+      "ruby_source_path": "Casks/b/bettertouchtool.rb",
+      "ruby_source_checksum": {
+        "sha256": "53277c387ebdd7a3de423a7b2eccdf4ec07f865c29f450ef880cbb68ae34cef6"
+      }
+    }
+  ]
+}

@@ -191,6 +191,12 @@ public final class UpgradeSession: Identifiable {
     public let id = UUID()
     public private(set) var items: [Item]
     public private(set) var log = LineAssembler()
+    /// 0.9.12: lines for the sheet about apps Tankard quit for their upgrade
+    /// (an input-hook app, `InputHookApps`) or held because one wouldn't quit.
+    public internal(set) var appNotices: [String] = []
+    /// 0.9.12: the notice for a finished step (`succeeded` or not) of a
+    /// package whose app Tankard quit; nil for any other. Set by the store.
+    @ObservationIgnored var appNoticeAfter: (@MainActor (Package, _ succeeded: Bool) -> String?)?
     /// Result notes, in the order `addNote` recorded them. The sheet shows
     /// these in full under the result line. The log keeps the same words.
     public private(set) var sessionNotes: [SessionNote] = []
@@ -1001,6 +1007,11 @@ public final class UpgradeSession: Identifiable {
             // 0.8: brew refuses a pinned package with exit 0; nothing changed.
             let refused = code == 0 && BrewRefusal.pinned(commandLines)
             items[i].state = code == 0 && !refused ? .done : .failed(code)
+            // 0.9.12: an app Tankard closed for this step stays closed.
+            if let n = appNoticeAfter?(items[i].package, code == 0 && !refused) {
+                appNotices.append(n)
+                note(n)
+            }
             if refused {
                 note("brew didn't do it: \(items[i].package.name) is pinned (brew still exited 0). Unpin it first.")
             }
@@ -1103,6 +1114,11 @@ public final class UpgradeSession: Identifiable {
             flush()
             if wasRunning { lockWait = nil }
             items[i].state = .cancelled
+            // 0.9.12: a Stop leaves an app Tankard closed for this step closed.
+            if let n = appNoticeAfter?(items[i].package, false) {
+                appNotices.append(n)
+                note(n)
+            }
             // Round 2b: "it ran" is the runner's `.spawned`, never `.started`
             // (a cancel between the two leaves nothing spawned).
             if spawnedItems.contains(itemID) { stoppedWhileRunning.insert(itemID) }
@@ -1136,6 +1152,10 @@ public final class UpgradeSession: Identifiable {
         case .failed(let message):
             flush()
             items[i].state = .failed(-1)
+            if let n = appNoticeAfter?(items[i].package, false) {
+                appNotices.append(n)
+                note(n)
+            }
             // 0.8.4: refused before it started: brew.env's own password helper.
             if let f = foreignAskpass ?? Self.foreignHelper(in: message), message == f.message {
                 sudoCommand = items[i].command.display
