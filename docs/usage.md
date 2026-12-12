@@ -1308,6 +1308,21 @@ A proxy's user name and password never appear in what Tankard shows or keeps: th
 shown and copied don't include the environment, and `upgrade.log`, History, the Auto-update
 log, the sheet's log and Health mask any `user:password@` in brew's output as `•••@`. Tokens in brew.env are fine and get no warning.
 
+Since 0.9.12 the same goes for every credential Tankard writes to a file: a tap added from a
+URL with a user name and token (`https://user:token@host/repo`) is run with that URL but kept
+in History as `https://•••@host/repo`, and Retry isn't offered for it; the Homebrew and
+homebrew/core git remotes and the Intelbrew settings in `status.json` and `tankard status`
+are masked; brew's output in `upgrade.log` (also what a held install prints after Quit
+Anyway), History, the Auto-update log, its notifications and the saved "Last refresh
+failed" text is masked. Masked: a URL's user name and password, token parameters such as
+`?access_token=` or `X-Amz-Signature=`, `Authorization:` and similar headers, `-u user:pass`,
+GitHub and GitLab tokens, and `*_TOKEN=`, `*_PASSWORD=`, `*_SECRET=` assignments. History,
+the Auto-update log, `status.json` and `insights.json` written by an earlier version are
+masked when this version reads them, and written without them the next time it saves each
+one. An Intelbrew remote set with
+a password (`HOMEBREW_BREW_GIT_REMOTE=ssh://user:password@github.com/d4rkwyng/brew.git`) is
+masked in `status.json` and `tankard status --json`, and brew still gets it as set.
+
 **Which brew.env.** brew reads `$XDG_CONFIG_HOME/homebrew/brew.env` when
 `XDG_CONFIG_HOME` is set, otherwise `~/.homebrew/brew.env`. Tankard reads
 `XDG_CONFIG_HOME` (and `HOMEBREW_XDG_CONFIG_HOME`) from its environment or your shell

@@ -58,10 +58,39 @@ public struct IntelbrewDetection: Codable, Sendable, Equatable {
     public var detected: Bool
     /// Why: "core tap origin is the fork", "HOMEBREW_CORE_GIT_REMOTE in ~/.zshenv", ...
     public var reasons: [String]
-    /// The three Intelbrew variables as Tankard passes them to brew (empty when not detected).
+    /// The three Intelbrew variables as detection found them for brew
+    /// (empty when not detected). Rework 1: never what brew is run with:
+    /// BrewEnvironment.build and EnvironmentPolicy take them from the live
+    /// settings (`IntelbrewDetector.environment`), because a report read
+    /// back from status.json has them masked.
     public var env: [String: String]
     /// Where each Intelbrew variable was found, if anywhere.
     public var found: [String: EnvSetting]
+
+    enum CodingKeys: String, CodingKey { case detected, reasons, env, found }
+
+    /// 0.9.12 (tank-astra-10 family): written out (status.json, `tankard
+    /// status --json`) with no credential in a value the user set, such as
+    /// a private remote in HOMEBREW_BREW_GIT_REMOTE. In memory the values
+    /// stay as they are. Rework 1: `env` too (the fork remote in the user's
+    /// spelling, `ssh://user:password@…`): brew's environment no longer
+    /// comes from it.
+    public func encode(to encoder: Encoder) throws {
+        let m = masked()
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(m.detected, forKey: .detected)
+        try c.encode(m.reasons, forKey: .reasons)
+        try c.encode(m.env, forKey: .env)
+        try c.encode(m.found, forKey: .found)
+    }
+
+    /// Rework 1: every value with no credential (reasons, found, env), as
+    /// written and as read back from an older status.json.
+    public func masked() -> IntelbrewDetection {
+        IntelbrewDetection(detected: detected, reasons: CredentialMask.lines(reasons),
+                           env: env.mapValues { CredentialMask.text($0) },
+                           found: found.mapValues { EnvSetting(value: CredentialMask.text($0.value), source: $0.source) })
+    }
 }
 
 /// Reads HOMEBREW_* assignments the way a user's shell or brew would see them.
@@ -373,22 +402,31 @@ public enum IntelbrewDetector {
             reasons.append("\(Intelbrew.coreRemoteKey) set in \(s.source)")
         }
         let detected = !reasons.isEmpty
+        return IntelbrewDetection(detected: detected, reasons: reasons,
+                                  env: environment(detected: detected, sources: sources), found: found)
+    }
+
+    /// The three Intelbrew variables brew gets in Intelbrew mode, from the
+    /// settings as they are now (empty when not detected). Rework 1: the
+    /// one source of them for BrewEnvironment.build and EnvironmentPolicy,
+    /// so a report decoded from status.json (whose `env` is masked) never
+    /// decides what brew runs with; only its `detected` does.
+    public static func environment(detected: Bool, sources: EnvironmentSources) -> [String: String] {
         var env: [String: String] = [:]
-        if detected {
-            env[Intelbrew.noAPIKey] = "1"
-            env[Intelbrew.coreRemoteKey] = Intelbrew.coreRemote
-            // Keep the user's own spelling of the brew fork remote if it is the
-            // fork (e.g. an ssh URL); otherwise use the canonical one.
-            if let s = found[Intelbrew.brewRemoteKey], Intelbrew.isBrewFork(s.value) {
-                env[Intelbrew.brewRemoteKey] = s.value
-            } else {
-                env[Intelbrew.brewRemoteKey] = Intelbrew.brewRemote
-            }
-            if let s = found[Intelbrew.coreRemoteKey], Intelbrew.isCoreFork(s.value) {
-                env[Intelbrew.coreRemoteKey] = s.value
-            }
+        guard detected else { return env }
+        env[Intelbrew.noAPIKey] = "1"
+        env[Intelbrew.coreRemoteKey] = Intelbrew.coreRemote
+        // Keep the user's own spelling of the brew fork remote if it is the
+        // fork (e.g. an ssh URL); otherwise use the canonical one.
+        if let s = sources.effective(Intelbrew.brewRemoteKey), Intelbrew.isBrewFork(s.value) {
+            env[Intelbrew.brewRemoteKey] = s.value
+        } else {
+            env[Intelbrew.brewRemoteKey] = Intelbrew.brewRemote
         }
-        return IntelbrewDetection(detected: detected, reasons: reasons, env: env, found: found)
+        if let s = sources.effective(Intelbrew.coreRemoteKey), Intelbrew.isCoreFork(s.value) {
+            env[Intelbrew.coreRemoteKey] = s.value
+        }
+        return env
     }
 }
 
@@ -406,7 +444,9 @@ public enum BrewEnvironment {
     ///   none were passed. 0.8.4: also the proxy variables bin/brew keeps
     ///   (ProxySettings) and XDG_CONFIG_HOME / HOMEBREW_XDG_CONFIG_HOME, so
     ///   brew reads the user brew.env Tankard shows.
-    /// - In Intelbrew mode, the three Intelbrew variables (they win).
+    /// - In Intelbrew mode, the three Intelbrew variables (they win), from
+    ///   `sources` (IntelbrewDetector.environment), never from
+    ///   `intelbrew.env` (rework 1: masked in a report read back from disk).
     /// - Tankard's own (EnvironmentPolicy.tankardControlled, they win):
     ///   HOMEBREW_NO_ENV_HINTS=1, HOMEBREW_NO_COLOR=1, no HOMEBREW_COLOR,
     ///   VERBOSE, DEBUG or GREEDY, and for read-only queries
@@ -428,7 +468,7 @@ public enum BrewEnvironment {
         let binDir = (installation.brewPath as NSString).deletingLastPathComponent
         env["PATH"] = "\(binDir):\(installation.prefix)/sbin:/usr/bin:/bin"
         env.merge(EnvironmentPolicy.passThrough(sources)) { $1 }
-        for (k, v) in intelbrew.env {
+        for (k, v) in IntelbrewDetector.environment(detected: intelbrew.detected, sources: sources) {
             env[k] = v
         }
         EnvironmentPolicy.applyControlled(&env, readOnly: readOnly)

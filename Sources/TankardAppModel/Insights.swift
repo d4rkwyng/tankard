@@ -174,16 +174,25 @@ public struct InsightsCache: Sendable {
             self.vulnerabilityScan = vulnerabilityScan
             self.sizes = sizes
         }
+
+        /// 0.9.12 rework 1: the scan's brew text masked; sizes are numbers.
+        public func masked() -> Contents {
+            Contents(vulnerabilityScan: vulnerabilityScan?.masked(), sizes: sizes)
+        }
     }
 
+    /// 0.9.12: read back with no credential in the scan's brew text
+    /// (`VulnerabilityScan.masked`), in memory only. Rework 2: load never
+    /// writes; an older file gets clean bytes at the next `save`.
     public func load() -> Contents? {
-        guard let data = try? Data(contentsOf: url) else { return nil }
-        return try? StatusReport.jsonDecoder().decode(Contents.self, from: data)
+        guard let data = try? Data(contentsOf: url),
+              let c = try? StatusReport.jsonDecoder().decode(Contents.self, from: data) else { return nil }
+        return c.masked()
     }
 
     public func save(_ c: Contents) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try StatusReport.jsonEncoder().encode(c).write(to: url, options: .atomic)
+        try StatusReport.jsonEncoder().encode(c.masked()).write(to: url, options: .atomic)
     }
 }
 

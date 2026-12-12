@@ -106,7 +106,8 @@ public enum UnreadableKegs {
             if line.isEmpty || line.hasPrefix("Error:") || line.hasPrefix("Warning:") || line.hasPrefix("==>") { break }
             parts.append(line)
         }
-        return parts.joined(separator: " ")
+        // 0.9.12: kept in status.json; brew's error may quote a tap URL.
+        return CredentialMask.text(parts.joined(separator: " "))
     }
 }
 

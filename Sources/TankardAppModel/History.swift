@@ -139,6 +139,21 @@ public struct HistoryEntry: Codable, Equatable, Identifiable, Sendable {
     }
 
     public var category: HistoryCategory { HistoryCategory(arguments: arguments) }
+
+    /// 0.9.12 (tank-astra-09): this entry as it may be kept: no credential
+    /// in the command, its arguments or the output tail (a tap added from
+    /// `https://user:token@host/repo`). Masked arguments are never run
+    /// again (`canRetry`).
+    public func masked() -> HistoryEntry {
+        var e = self
+        e.command = CredentialMask.text(command)
+        e.arguments = CredentialMask.lines(arguments)
+        e.outputTail = CredentialMask.lines(outputTail)
+        return e
+    }
+
+    /// An argument the mask replaced: not the command that ran.
+    var hasMaskedArgument: Bool { arguments.contains { $0.contains(CredentialMask.marker) } }
     public var failureKind: BrewFailureKind? { failure.flatMap(BrewFailureKind.init(rawValue:)) }
     public var isFailure: Bool { quietReason == nil && (outcome == .failed || outcome == .notStarted) }
 
@@ -149,7 +164,7 @@ public struct HistoryEntry: Codable, Equatable, Identifiable, Sendable {
     /// re-run as is. Uninstall, clean up, autoremove, install and reinstall
     /// are never one click: they show `rerunHint` instead.
     public var canRetry: Bool {
-        guard isFailure, !arguments.isEmpty else { return false }
+        guard isFailure, !arguments.isEmpty, !hasMaskedArgument else { return false }
         switch category {
         case .upgrade, .pin, .services, .update: return true
         default: return false
@@ -312,10 +327,15 @@ public final class HistoryLog {
 
     public init(url: URL?) {
         self.url = url
-        entries = url.flatMap(Self.load) ?? []
+        let loaded = url.flatMap(Self.load) ?? []
+        // 0.9.12 (tank-astra-09): a file written before masking is masked
+        // in memory; the next save (any record, replace or clear) writes
+        // it without the credentials. Rework 2: never written at load.
+        entries = loaded.map { $0.masked() }
     }
 
     public func record(_ e: HistoryEntry) {
+        let e = e.masked()
         var list = entries.filter { $0.id != e.id }
         list.insert(e, at: 0)
         list.sort { $0.startedAt > $1.startedAt }
@@ -331,7 +351,7 @@ public final class HistoryLog {
     /// 0.8.5: `entry` in place of the entries `ids` (markQuiet).
     func replace(removing ids: [UUID], with entry: HistoryEntry) {
         var list = entries.filter { !ids.contains($0.id) }
-        list.append(entry)
+        list.append(entry.masked())
         list.sort { $0.startedAt > $1.startedAt }
         entries = Array(list.prefix(Self.maxEntries))
         save()
@@ -534,6 +554,7 @@ public final class HistoryRecorder: @unchecked Sendable {
                                  command: r.command.display, arguments: r.command.arguments, outcome: outcome,
                                  exitCode: code, failure: failed ? BrewFailure.classify(lines)?.rawValue : nil,
                                  outputTail: failed ? lines.suffix(Self.tailLines).map(ProxySettings.maskText) : [])
+            .masked()
         guard let sink = sinkLock.withLock({ $0 }) else { return }
         Task { @MainActor in sink(entry) }
     }

@@ -89,7 +89,7 @@ extension AppStore {
             return SelfUpdatingCasks.mark(report, greedy: g)
         case .failure(let error):
             var r = report
-            r.warnings.append(String(localized: "Self-updating apps not checked: \(String(describing: error))"))
+            r.warnings.append(CredentialMask.text(String(localized: "Self-updating apps not checked: \(String(describing: error))")))
             return r
         }
     }

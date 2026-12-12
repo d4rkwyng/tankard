@@ -665,6 +665,20 @@ public struct AutoUpdateRun: Codable, Equatable, Identifiable, Sendable {
         self.dryRun = dryRun
     }
 
+    /// 0.9.12 (tank-astra-81): the run as it may be kept: no credential in
+    /// its note or an item's detail (brew's last line).
+    public func masked() -> AutoUpdateRun {
+        func m(_ items: [Item]) -> [Item] {
+            items.map { var i = $0; i.detail = CredentialMask.text(i.detail); return i }
+        }
+        var r = self
+        r.note = note.map { CredentialMask.text($0) }
+        r.upgraded = m(upgraded)
+        r.skipped = m(skipped)
+        r.failed = m(failed)
+        return r
+    }
+
     /// 0.8.5: the casks skipped for the administrator password.
     public var passwordSkipped: [String] { skipped.filter { $0.needsPassword == true }.map(\.name) }
 
@@ -699,7 +713,8 @@ public struct AutoUpdateRun: Codable, Equatable, Identifiable, Sendable {
         }
         if !skipped.isEmpty { lines.append(String(localized: "\(skipped.count) skipped (see the Auto-update log)")) }
         if let note, n == 0, failed.isEmpty { lines.append(note) }
-        return UpgradeNotificationDiff.Message(title: title, body: lines.joined(separator: "\n"),
+        // 0.9.12 (tank-astra-81): never a credential in a notification.
+        return UpgradeNotificationDiff.Message(title: title, body: CredentialMask.text(lines.joined(separator: "\n")),
                                                newKeys: ["auto-update@\(id.uuidString)"], kind: .autoUpdate)
     }
 }
@@ -722,12 +737,17 @@ public final class AutoUpdateLog {
     /// `url` nil: memory only (tests, demo).
     public init(url: URL?) {
         self.url = url
-        runs = url.flatMap(Self.load) ?? []
+        let loaded = url.flatMap(Self.load) ?? []
+        // 0.9.12: a log written before masking is masked in memory; the
+        // next save (a record or clear) writes it without the credentials.
+        // Rework 2: never written at load.
+        runs = loaded.map { $0.masked() }
     }
 
     public var latest: AutoUpdateRun? { runs.first }
 
     public func record(_ run: AutoUpdateRun) {
+        let run = run.masked()
         var list = runs.filter { $0.id != run.id }
         list.insert(run, at: 0)
         runs = Array(list.prefix(Self.maxRuns))
