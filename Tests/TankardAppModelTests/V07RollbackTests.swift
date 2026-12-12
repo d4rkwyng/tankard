@@ -29,6 +29,8 @@ struct RestorePointStorageTests {
         for i in 0..<(RestorePointStore.maxPoints + 5) {
             store.save(RestorePoint.capture([at("xz", "5.8.\(i)")], at: t0.addingTimeInterval(Double(i)), reason: .upgrade))
         }
+        // tank-astra-43: the cap itself is pinned, not just derived from the constant.
+        #expect(RestorePointStore.maxPoints == 20)
         #expect(store.points.count == RestorePointStore.maxPoints)
         #expect(store.points.first?.createdAt == t0.addingTimeInterval(Double(RestorePointStore.maxPoints + 4)))
         let files = try FileManager.default.contentsOfDirectory(atPath: dir.path).filter { $0.hasSuffix(".json") }
@@ -39,6 +41,69 @@ struct RestorePointStorageTests {
         #expect(!again.points.contains { $0.packages.first?.version == "5.8.0" })
         again.delete(again.points[0].id)
         #expect(RestorePointStore(directory: dir, settings: RollbackSettings(defaults: freshDefaults())).points.count == RestorePointStore.maxPoints - 1)
+    }
+
+    /// tank-astra-41: deleting is checked by which point survives, in memory and on disk.
+    @Test func deleteRemovesTheChosenPointAndKeepsTheOthers() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = RestorePointStore(directory: dir, settings: RollbackSettings(defaults: freshDefaults()))
+        let saved = (0..<5).map { i in
+            store.save(RestorePoint.capture([at("xz", "5.8.\(i)")], at: t0.addingTimeInterval(Double(i)), reason: .upgrade))
+        }
+        let victim = saved[2]
+        store.delete(victim.id)
+        let expected = [saved[4], saved[3], saved[1], saved[0]].map(\.id)
+        #expect(store.points.map(\.id) == expected)
+        #expect(!FileManager.default.fileExists(atPath: RestorePointStore.fileURL(victim, in: dir).path))
+        for p in saved where p.id != victim.id {
+            #expect(FileManager.default.fileExists(atPath: RestorePointStore.fileURL(p, in: dir).path), "\(p.packages.first?.version ?? "?")")
+        }
+        let again = RestorePointStore(directory: dir, settings: RollbackSettings(defaults: freshDefaults()))
+        #expect(again.points.map(\.id) == expected)
+    }
+
+    /// tank-astra-18: a failed write must not delete the points it was making room for.
+    @Test func failedWriteKeepsTheEvictedPointOnDisk() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = RestorePointStore(directory: dir, settings: RollbackSettings(defaults: freshDefaults()))
+        let saved = (0..<RestorePointStore.maxPoints).map { i in
+            store.save(RestorePoint.capture([at("xz", "5.8.\(i)")], at: t0.addingTimeInterval(Double(i)), reason: .upgrade))
+        }
+        let oldest = saved[0]
+        // The next point's file name is taken by a directory, so its atomic write fails.
+        let newest = RestorePoint.capture([at("xz", "6.0")], at: t0.addingTimeInterval(1000), reason: .upgrade)
+        try FileManager.default.createDirectory(at: RestorePointStore.fileURL(newest, in: dir), withIntermediateDirectories: true)
+        store.save(newest)
+        #expect(FileManager.default.fileExists(atPath: RestorePointStore.fileURL(oldest, in: dir).path),
+                "the oldest point's file survives a failed write")
+        for p in saved {
+            #expect(FileManager.default.fileExists(atPath: RestorePointStore.fileURL(p, in: dir).path))
+        }
+        // A relaunch still loads every point that was saved before the failed write.
+        let again = RestorePointStore(directory: dir, settings: RollbackSettings(defaults: freshDefaults()))
+        #expect(again.points.map(\.id) == saved.reversed().map(\.id))
+    }
+
+    /// tank-astra-42: Save Now through the app store (the real path) leaves a point a relaunch finds.
+    @Test func saveNowSurvivesARelaunch() async throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        var deps = Demo.dependencies(.intelbrew, pace: 0)
+        deps.restorePointsURL = dir
+        let store = AppStore(deps: deps, settings: testSettings())
+        await store.start()
+        let saved = try #require(store.saveRestorePoint(.manual))
+        let relaunched = AppStore(deps: deps, settings: testSettings())
+        #expect(relaunched.restorePoints.points.map(\.id) == [saved.id])
+    }
+
+    /// tank-astra-42: the shipping dependencies keep restore points in a real directory.
+    @Test func liveDependenciesStoreRestorePointsOnDisk() {
+        let live = AppStore.Dependencies.live(environment: [:])
+        #expect(live.restorePointsURL == RestorePointStore.defaultDirectory)
+        #expect(live.restorePointsURL?.lastPathComponent == "restore-points")
     }
 
     @Test func captureRecordsVersionsTapsPinsAndBrewfile() {

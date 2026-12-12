@@ -568,10 +568,15 @@ public final class RestorePointStore {
         points = kept
         if let directory {
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            // tank-astra-18: the oldest points go only after the new one is on disk;
+            // a failed write (full disk, permissions) must not cost the older ones too.
+            var written = false
             if let data = try? StatusReport.jsonEncoder().encode(point) {
-                try? data.write(to: Self.fileURL(point, in: directory), options: .atomic)
+                written = (try? data.write(to: Self.fileURL(point, in: directory), options: .atomic)) != nil
             }
-            for d in dropped { try? FileManager.default.removeItem(at: Self.fileURL(d, in: directory)) }
+            if written {
+                for d in dropped { try? FileManager.default.removeItem(at: Self.fileURL(d, in: directory)) }
+            }
         }
         return point
     }
