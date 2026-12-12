@@ -551,7 +551,7 @@ public final class RestorePointStore {
     public init(directory: URL?, settings: RollbackSettings) {
         self.directory = directory
         self.directoryIsSymlink = directory.map(Self.isSymlink) ?? false
-        self.resolvedDirectory = directory?.resolvingSymlinksInPath()
+        self.resolvedDirectory = directory.map(Self.resolve)
         self.settings = settings
         points = resolvedDirectory.map(Self.load) ?? []
     }
@@ -635,6 +635,14 @@ public final class RestorePointStore {
     /// Newest first; equal times by id, so the order never depends on arrival or directory order.
     nonisolated static func ordered(_ list: [RestorePoint]) -> [RestorePoint] {
         list.sorted(by: isBefore)
+    }
+
+    /// `dir` with every symlink in its path resolved. A directory that does not exist yet
+    /// (the first save creates it) has its parent resolved and its own name kept, because
+    /// resolvingSymlinksInPath leaves the whole path alone when the last component is missing.
+    nonisolated static func resolve(_ dir: URL) -> URL {
+        if fileKind(dir) != nil { return dir.resolvingSymlinksInPath() }
+        return dir.deletingLastPathComponent().resolvingSymlinksInPath().appendingPathComponent(dir.lastPathComponent, isDirectory: true)
     }
 
     nonisolated static func fileKind(_ url: URL) -> mode_t? {

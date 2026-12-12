@@ -296,10 +296,10 @@ struct RestorePointStorageTests {
         let victim = dir.appendingPathComponent(fileName(a[0].id))
         let swap = dir.appendingPathComponent("swap.tmp")
         try Data("swapped".utf8).write(to: swap)
-        let prefix = dir.resolvingSymlinksInPath().path
+        let unique = dir.lastPathComponent
         RestorePointTestHook.beforeUnlink = { url in
             // Only this test's directory; other tests' removes pass through.
-            if url.path.hasPrefix(prefix), url.lastPathComponent == victim.lastPathComponent { _ = rename(swap.path, url.path) }
+            if url.path.contains(unique), url.lastPathComponent == victim.lastPathComponent { _ = rename(swap.path, url.path) }
         }
         let p = mk(300, 1000)
         store.save(p)
