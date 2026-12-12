@@ -672,7 +672,7 @@ final class RestorePointSkipLog: @unchecked Sendable {
     func note(_ url: URL, _ reason: String) {
         lock.lock()
         defer { lock.unlock() }
-        let key = url.path
+        let key = url.resolvingSymlinksInPath().path
         guard emitted[key] == nil else { return }
         emitted[key, default: 0] += 1
         log.error("restore points: skipping \(key, privacy: .public): \(reason, privacy: .public)")
@@ -682,7 +682,7 @@ final class RestorePointSkipLog: @unchecked Sendable {
     func emitCount(_ url: URL) -> Int {
         lock.lock()
         defer { lock.unlock() }
-        return emitted[url.path] ?? 0
+        return emitted[url.resolvingSymlinksInPath().path] ?? 0
     }
 }
 
