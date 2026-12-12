@@ -289,6 +289,7 @@ struct RestorePointStorageTests {
         #expect(try diskNames(real.appendingPathComponent("rp")) == names([a[1].id, a[2].id, p.id]))
     }
 
+    #if DEBUG
     @Test func aFileSwappedInBetweenScanAndUnlinkSurvives() throws {
         let dir = tempDir()
         defer { RestorePointTestHook.beforeUnlink = nil; try? FileManager.default.removeItem(at: dir) }
@@ -305,6 +306,25 @@ struct RestorePointStorageTests {
         store.save(p)
         #expect(try String(contentsOf: victim, encoding: .utf8) == "swapped", "the swapped-in file is not the one that was read")
         #expect(try diskNames(dir) == names([p.id] + a.map(\.id)))
+    }
+    #endif
+
+    @Test func aSymlinkCreatedAfterInitIsNotPrunedThrough() throws {
+        let real = tempDir(), parent = tempDir()
+        defer { try? FileManager.default.removeItem(at: real); try? FileManager.default.removeItem(at: parent) }
+        for u in [real, parent] { try FileManager.default.createDirectory(at: u, withIntermediateDirectories: true) }
+        let path = parent.appendingPathComponent("rp", isDirectory: true)
+        // Missing at init, so nothing was a symlink then.
+        let store = RestorePointStore(directory: path, settings: RollbackSettings(defaults: freshDefaults()))
+        // 22 canonical points sit in the target; the path then becomes a symlink to it.
+        for n in 100..<122 { try put(mk(n, Double(n)), as: fileName(fixedID(n)), in: real) }
+        try FileManager.default.createSymbolicLink(at: path, withDestinationURL: real)
+        let before = try diskNames(real)
+        store.save(mk(300, 5000))
+        #expect(try diskNames(real) == (before + [fileName(fixedID(300))]).sorted(), "nothing in the target was deleted")
+        // Listing through a symlink happens to return nothing here, so the disk check alone is not what
+        // separates old from new; the decision is: the path was refused for pruning and logged once.
+        #expect(RestorePointSkipLog.shared.emitCount(path) == 1, "the symlinked path was refused for pruning")
     }
 
     @Test func skippedFilesAreLoggedOncePerLaunchNotPerSave() throws {

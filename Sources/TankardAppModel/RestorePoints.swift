@@ -540,8 +540,6 @@ public final class RestorePointStore {
     /// Rework 3: `directory` with every symlink in its path resolved ONCE, at init. Every read,
     /// write and delete uses this, so a parent symlink retargeted later cannot move them.
     @ObservationIgnored let resolvedDirectory: URL?
-    /// Decided at init on the unresolved path: the restore-points directory is itself a symlink.
-    @ObservationIgnored let directoryIsSymlink: Bool
     @ObservationIgnored public let settings: RollbackSettings
 
     public nonisolated static var defaultDirectory: URL {
@@ -550,7 +548,6 @@ public final class RestorePointStore {
 
     public init(directory: URL?, settings: RollbackSettings) {
         self.directory = directory
-        self.directoryIsSymlink = directory.map(Self.isSymlink) ?? false
         self.resolvedDirectory = directory.map(Self.resolve)
         self.settings = settings
         points = resolvedDirectory.map(Self.load) ?? []
@@ -583,8 +580,10 @@ public final class RestorePointStore {
         // Rework 2: only regular files named for their own id count and can be evicted, and
         // eviction deletes exactly the file it read (Self.remove re-checks it first).
         let persisted = Self.scan(directory).sorted { Self.isBefore($0.point, $1.point) }
-        if directoryIsSymlink {
-            RestorePointSkipLog.shared.note(directory, "restore-points directory is a symlink, nothing is pruned")
+        // Rework 4: looked at on every save (not once at init), on the unresolved path, after the
+        // directory was created: only a real directory is pruned; a symlink, file or lstat error is not.
+        if let unresolved = self.directory, Self.fileKind(unresolved) != S_IFDIR {
+            RestorePointSkipLog.shared.note(unresolved, "restore-points path is not a real directory, nothing is pruned")
         } else {
             for f in persisted.dropFirst(Self.maxPoints) { Self.remove(f) }
         }
@@ -680,7 +679,9 @@ public final class RestorePointStore {
     /// before the unlink). `unlink` cannot recurse, so a directory or symlink that appeared
     /// since the scan is never removed, and neither is a different file swapped in.
     nonisolated static func remove(_ f: Found) {
+        #if DEBUG
         RestorePointTestHook.beforeUnlink?(f.url)
+        #endif
         var st = stat()
         guard lstat(f.url.path, &st) == 0, st.st_mode & S_IFMT == S_IFREG,
               st.st_dev == f.dev, st.st_ino == f.ino,
@@ -698,9 +699,11 @@ public final class RestorePointStore {
 
 /// Test-only seam (internal, reached through @testable import): runs between the scan and
 /// the final identity check in `RestorePointStore.remove`. nil in the app.
+#if DEBUG
 enum RestorePointTestHook {
     nonisolated(unsafe) static var beforeUnlink: ((URL) -> Void)?
 }
+#endif
 
 /// Files the store skipped, each logged once per launch (not once per save).
 final class RestorePointSkipLog: @unchecked Sendable {
