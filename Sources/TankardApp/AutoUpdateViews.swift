@@ -42,6 +42,17 @@ final class SystemConditions: AutoUpdateConditions {
     func runningApps() -> [RunningApp] {
         NSWorkspace.shared.runningApplications.map { RunningApp(path: $0.bundleURL?.path, bundleID: $0.bundleIdentifier) }
     }
+
+    /// 0.9.12: asks the app to quit, as the Quit menu item does; the app may
+    /// ask to save first, or decline. Never forced: the caller waits for it
+    /// to be gone and holds the upgrade when it isn't.
+    func requestQuit(_ app: RunningApp) {
+        for r in NSWorkspace.shared.runningApplications {
+            let samePath = app.path != nil && r.bundleURL?.path == app.path
+            let sameID = app.path == nil && app.bundleID != nil && r.bundleIdentifier == app.bundleID
+            if samePath || sameID { r.terminate() }
+        }
+    }
 }
 
 /// 0.8.5: tells the store's ScheduleConditions when the Mac sleeps and

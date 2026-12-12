@@ -1,0 +1,95 @@
+{
+  "formulae": [],
+  "casks": [
+    {
+      "token": "hammerspoon",
+      "full_token": "hammerspoon",
+      "old_tokens": [],
+      "tap": "homebrew/cask",
+      "name": [
+        "Hammerspoon"
+      ],
+      "desc": "Desktop automation application",
+      "homepage": "https://www.hammerspoon.org/",
+      "url": "https://github.com/Hammerspoon/hammerspoon/releases/download/1.1.1/Hammerspoon-1.1.1.zip",
+      "url_specs": {},
+      "version": "1.1.1",
+      "autobump": true,
+      "no_autobump_message": null,
+      "skip_livecheck": false,
+      "installed": null,
+      "installed_time": null,
+      "bundle_version": null,
+      "bundle_short_version": null,
+      "pinned": false,
+      "pinned_version": null,
+      "outdated": false,
+      "sha256": "11bb1c90faf5427f37c7bd4fe7eab9774ae43e1d5cb020c5b3088dac32849efa",
+      "artifacts": [
+        {
+          "uninstall": [
+            {
+              "quit": "org.hammerspoon.Hammerspoon"
+            }
+          ]
+        },
+        {
+          "app": [
+            "Hammerspoon.app"
+          ],
+          "target": "/Applications/Hammerspoon.app"
+        },
+        {
+          "binary": [
+            "/Applications/Hammerspoon.app/Contents/Frameworks/hs/hs"
+          ],
+          "target": "/opt/homebrew/bin/hs"
+        },
+        {
+          "zap": [
+            {
+              "trash": [
+                "~/.hammerspoon",
+                "~/Library/Application Support/com.crashlytics/org.hammerspoon.Hammerspoon",
+                "~/Library/Caches/org.hammerspoon.Hammerspoon",
+                "~/Library/Preferences/org.hammerspoon.Hammerspoon.plist",
+                "~/Library/Saved Application State/org.hammerspoon.Hammerspoon.savedState"
+              ]
+            }
+          ]
+        }
+      ],
+      "caveats": null,
+      "caveats_rosetta": null,
+      "depends_on": {
+        "macos": {
+          ">=": [
+            "13"
+          ]
+        }
+      },
+      "conflicts_with": null,
+      "container": null,
+      "rename": [],
+      "auto_updates": true,
+      "deprecated": false,
+      "deprecation_date": null,
+      "deprecation_reason": null,
+      "deprecation_replacement_formula": null,
+      "deprecation_replacement_cask": null,
+      "deprecate_args": null,
+      "disabled": false,
+      "disable_date": null,
+      "disable_reason": null,
+      "disable_replacement_formula": null,
+      "disable_replacement_cask": null,
+      "disable_args": null,
+      "tap_git_head": "6652e8db91d281a1c0e37612a295fd13aa7432e9",
+      "languages": [],
+      "ruby_source_path": "Casks/h/hammerspoon.rb",
+      "ruby_source_checksum": {
+        "sha256": "d247346016ab1e3fe014d5c285d4642a59050613479c31ba2d8d38f3dad2c973"
+      }
+    }
+  ]
+}

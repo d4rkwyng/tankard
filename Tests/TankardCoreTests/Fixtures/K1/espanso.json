@@ -1,0 +1,84 @@
+{
+  "formulae": [],
+  "casks": [
+    {
+      "token": "espanso",
+      "full_token": "espanso",
+      "old_tokens": [],
+      "tap": "homebrew/cask",
+      "name": [
+        "Espanso"
+      ],
+      "desc": "Cross-platform Text Expander written in Rust",
+      "homepage": "https://espanso.org/",
+      "url": "https://github.com/espanso/espanso/releases/download/v2.4.1/Espanso-Mac-Universal.dmg",
+      "url_specs": {},
+      "version": "2.4.1",
+      "autobump": true,
+      "no_autobump_message": null,
+      "skip_livecheck": false,
+      "installed": null,
+      "installed_time": null,
+      "bundle_version": null,
+      "bundle_short_version": null,
+      "pinned": false,
+      "pinned_version": null,
+      "outdated": false,
+      "sha256": "e6aee2d9446d7625e57dafc6613add21fc7c9f709ba42f08b5ada844c6f7110a",
+      "artifacts": [
+        {
+          "app": [
+            "Espanso.app"
+          ],
+          "target": "/Applications/Espanso.app"
+        },
+        {
+          "binary": [
+            "/Applications/Espanso.app/Contents/MacOS/espanso"
+          ],
+          "target": "/opt/homebrew/bin/espanso"
+        },
+        {
+          "zap": [
+            {
+              "trash": [
+                "~/Library/Application Support/espanso",
+                "~/Library/Caches/espanso",
+                "~/Library/LaunchAgents/com.federicoterzi.espanso.plist",
+                "~/Library/Preferences/com.federicoterzi.espanso.plist",
+                "~/Library/Preferences/espanso",
+                "~/Library/Preferences/espanso.plist",
+                "~/Library/Saved Application State/com.federicoterzi.espanso.savedState"
+              ]
+            }
+          ]
+        }
+      ],
+      "caveats": null,
+      "caveats_rosetta": null,
+      "depends_on": {},
+      "conflicts_with": null,
+      "container": null,
+      "rename": [],
+      "auto_updates": null,
+      "deprecated": false,
+      "deprecation_date": null,
+      "deprecation_reason": null,
+      "deprecation_replacement_formula": null,
+      "deprecation_replacement_cask": null,
+      "deprecate_args": null,
+      "disabled": false,
+      "disable_date": null,
+      "disable_reason": null,
+      "disable_replacement_formula": null,
+      "disable_replacement_cask": null,
+      "disable_args": null,
+      "tap_git_head": "6652e8db91d281a1c0e37612a295fd13aa7432e9",
+      "languages": [],
+      "ruby_source_path": "Casks/e/espanso.rb",
+      "ruby_source_checksum": {
+        "sha256": "8684e75bd3a4689a15d2a91f85a53207aa887be6a224935e22f2ec004a5f92be"
+      }
+    }
+  ]
+}

@@ -121,10 +121,15 @@ public struct RunningCaskApp: Hashable, Sendable {
     /// 0.9.4 (bug hunt R4): which running app this is (its path, else its
     /// bundle id): a cask with two apps has one of these for each open one.
     public var identity: String
-    public init(packageID: String, name: String, identity: String? = nil) {
+    /// 0.9.12: an input-hook app that "Don't quit running apps during
+    /// upgrades" holds (the run leaves it open), so the plan must not say
+    /// Tankard will quit it.
+    public var held: Bool
+    public init(packageID: String, name: String, identity: String? = nil, held: Bool = false) {
         self.packageID = packageID
         self.name = name
         self.identity = identity ?? name
+        self.held = held
     }
 }
 
@@ -225,7 +230,7 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     public var needingPassword: [Package] { rows.map(\.package).filter(AdminPassword.required) }
     /// Whether the plan page is shown before starting (else it starts at once).
     public var needsConfirmation: Bool {
-        hasCompiling || !needingPassword.isEmpty || !runningAppsToRun.isEmpty || selfUpgradeNote != nil
+        hasCompiling || !needingPassword.isEmpty || !runningAppsToRun.isEmpty || !inputHookCaskAppsToRun.isEmpty || selfUpgradeNote != nil
             || !remoteSafe.isEmpty || !remoteDeferred.isEmpty || !remoteLeftOut.isEmpty
     }
 
@@ -239,8 +244,25 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
 
     /// 0.9.4 (bug hunt R4): the same, each app with its identity.
     public var runningCaskAppsToRun: [RunningCaskApp] {
-        let run = Set(toRun.filter { !SelfInstall.isTankardCask($0) }.map(\.id))
+        let run = Set(toRun.filter { !SelfInstall.isTankardCask($0) && !AppStore.isInputHook($0) }.map(\.id))
         return runningApps.filter { run.contains($0.packageID) }
+    }
+
+    /// 0.9.12: the open apps of input-hook casks among what Start runs:
+    /// Tankard quits them itself first and doesn't reopen them.
+    public var inputHookCaskAppsToRun: [RunningCaskApp] {
+        let hooks = Set(toRun.filter(AppStore.isInputHook).map(\.id))
+        return runningApps.filter { hooks.contains($0.packageID) }
+    }
+
+    /// "Tankard will quit Wispr Flow first, …" nil when none is open.
+    public var inputHookNote: String? {
+        let names = inputHookCaskAppsToRun.filter { !$0.held }.map(\.name)
+        guard !names.isEmpty else { return nil }
+        let list = ListFormatter.localizedString(byJoining: names)
+        return names.count == 1
+            ? String(localized: "Tankard will quit \(list) before upgrading it, because it watches your keyboard, and won't reopen it. Save your work in it first. macOS may ask you to allow it again in Privacy & Security.")
+            : String(localized: "Tankard will quit \(list) before upgrading them, because they watch your keyboard, and won't reopen them. Save your work in them first. macOS may ask you to allow them again in Privacy & Security.")
     }
 
     /// 0.8.9: what happens to Tankard when the plan upgrades its own cask

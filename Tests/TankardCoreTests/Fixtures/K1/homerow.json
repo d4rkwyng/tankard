@@ -1,0 +1,83 @@
+{
+  "formulae": [],
+  "casks": [
+    {
+      "token": "homerow",
+      "full_token": "homerow",
+      "old_tokens": [],
+      "tap": "homebrew/cask",
+      "name": [
+        "Homerow"
+      ],
+      "desc": "Keyboard shortcuts for every button on your screen",
+      "homepage": "https://www.homerow.app/",
+      "url": "https://builds.homerow.app/v1.5.3/Homerow.zip",
+      "url_specs": {},
+      "version": "1.5.3",
+      "autobump": true,
+      "no_autobump_message": null,
+      "skip_livecheck": false,
+      "installed": null,
+      "installed_time": null,
+      "bundle_version": null,
+      "bundle_short_version": null,
+      "pinned": false,
+      "pinned_version": null,
+      "outdated": false,
+      "sha256": "39616e577d74459d2a095e2da571fce2e528d5375615abf102b8080c1f091c6b",
+      "artifacts": [
+        {
+          "app": [
+            "Homerow.app"
+          ],
+          "target": "/Applications/Homerow.app"
+        },
+        {
+          "zap": [
+            {
+              "trash": [
+                "~/Library/Application Scripts/com.superultra.HomerowLauncher",
+                "~/Library/Application Support/com.superultra.Homerow",
+                "~/Library/Caches/com.superultra.Homerow",
+                "~/Library/HTTPStorages/com.superultra.Homerow",
+                "~/Library/Preferences/com.superultra.Homerow.plist",
+                "~/Library/Saved Application State/com.superultra.Homerow.savedState"
+              ]
+            }
+          ]
+        }
+      ],
+      "caveats": null,
+      "caveats_rosetta": null,
+      "depends_on": {
+        "macos": {
+          ">=": [
+            "13"
+          ]
+        }
+      },
+      "conflicts_with": null,
+      "container": null,
+      "rename": [],
+      "auto_updates": true,
+      "deprecated": false,
+      "deprecation_date": null,
+      "deprecation_reason": null,
+      "deprecation_replacement_formula": null,
+      "deprecation_replacement_cask": null,
+      "deprecate_args": null,
+      "disabled": false,
+      "disable_date": null,
+      "disable_reason": null,
+      "disable_replacement_formula": null,
+      "disable_replacement_cask": null,
+      "disable_args": null,
+      "tap_git_head": "6652e8db91d281a1c0e37612a295fd13aa7432e9",
+      "languages": [],
+      "ruby_source_path": "Casks/h/homerow.rb",
+      "ruby_source_checksum": {
+        "sha256": "ce04912e80b26a5c0a40ae04e71c002a51732c196494894ad9e632ef313025bd"
+      }
+    }
+  ]
+}
