@@ -90,13 +90,15 @@ struct RestorePointStorageTests {
         UUID(uuidString: "00000000-0000-0000-0000-" + String(format: "%012d", n))!
     }
 
-    /// The points whose files decode in `dir` (a directory in the way is skipped), as ids.
-    private func diskIDs(_ dir: URL) throws -> Set<UUID> {
-        let decoder = StatusReport.jsonDecoder()
-        let files = try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
-        return Set(files.filter { $0.pathExtension == "json" }.compactMap {
-            (try? Data(contentsOf: $0)).flatMap { try? decoder.decode(RestorePoint.self, from: $0) }?.id
-        })
+    private func fileName(_ id: UUID) -> String { "restore-point-\(id.uuidString).json" }
+
+    /// Every entry in `dir` by name (a blocking directory or a stray file included), sorted.
+    private func diskNames(_ dir: URL) throws -> [String] {
+        try FileManager.default.contentsOfDirectory(atPath: dir.path).sorted()
+    }
+
+    private func names(_ ids: [UUID], extra: [String] = []) -> [String] {
+        (ids.map(fileName) + extra).sorted()
     }
 
     private func blockWrite(of p: RestorePoint, in dir: URL) throws {
@@ -121,7 +123,7 @@ struct RestorePointStorageTests {
         // A1 (the oldest on disk) goes; A2...A20 and C stay; B never reached disk.
         let expected = [c.id] + a.dropFirst().reversed().map(\.id)
         #expect(store.points.map(\.id) == expected)
-        #expect(try diskIDs(dir) == Set(expected))
+        #expect(try diskNames(dir) == names(expected, extra: [fileName(b.id)]))  // B's blocking directory stays
         #expect(RestorePointStore(directory: dir, settings: RollbackSettings(defaults: freshDefaults())).points.map(\.id) == expected)
     }
 
@@ -136,7 +138,7 @@ struct RestorePointStorageTests {
         }
         let expected = (1...RestorePointStore.maxPoints).map(fixedID)
         #expect(store.points.map(\.id) == expected)
-        #expect(try diskIDs(dir) == Set(expected))
+        #expect(try diskNames(dir) == names(expected))
         // Two loads agree (the enumeration order of the directory cannot be forced from a test).
         let l1 = RestorePointStore(directory: dir, settings: RollbackSettings(defaults: freshDefaults())).points.map(\.id)
         let l2 = RestorePointStore(directory: dir, settings: RollbackSettings(defaults: freshDefaults())).points.map(\.id)
@@ -155,6 +157,7 @@ struct RestorePointStorageTests {
         }
         var model: [RestorePoint] = []
         var everSaved: [RestorePoint] = []
+        var blocked: [String] = []
         var seed: UInt64 = 12345
         for step in 1...80 {
             seed = seed &* 6364136223846793005 &+ 1442695040888963407
@@ -162,19 +165,117 @@ struct RestorePointStorageTests {
             let p = RestorePoint(id: fixedID(step), createdAt: t0.addingTimeInterval(Double((seed >> 33) % 30)),
                                  reason: .upgrade, packages: [], taps: [])
             let fails = (seed >> 20) % 3 == 0
-            if fails { try blockWrite(of: p, in: dir) }
+            if fails { try blockWrite(of: p, in: dir); blocked.append(fileName(p.id)) }
             store.save(p)
             if !fails {
                 everSaved.append(p)
                 model = Array((model + [p]).sorted(by: before).prefix(RestorePointStore.maxPoints))
             }
             #expect(store.points.map(\.id) == model.map(\.id), "memory, step \(step)")
-            #expect(try diskIDs(dir) == Set(model.map(\.id)), "disk, step \(step)")
+            #expect(try diskNames(dir) == names(model.map(\.id), extra: blocked), "disk, step \(step)")
         }
         let oldest = try #require(model.last)
         for gone in everSaved where !model.contains(where: { $0.id == gone.id }) {
             #expect(before(oldest, gone), "a deleted point is older than every survivor")
         }
+    }
+
+    // Rework 2: eviction deletes exactly the regular, canonically named file it read.
+
+    private func mk(_ n: Int, _ t: Double) -> RestorePoint {
+        RestorePoint(id: fixedID(n), createdAt: t0.addingTimeInterval(t), reason: .upgrade, packages: [], taps: [])
+    }
+    private func put(_ p: RestorePoint, as name: String, in dir: URL) throws {
+        try StatusReport.jsonEncoder().encode(p).write(to: dir.appendingPathComponent(name))
+    }
+    private func filled(_ count: Int, in dir: URL) -> (RestorePointStore, [RestorePoint]) {
+        let store = RestorePointStore(directory: dir, settings: RollbackSettings(defaults: freshDefaults()))
+        return (store, (1...count).map { store.save(mk($0, Double($0))) })
+    }
+
+    @Test func aRenamedFileIsNeverTheEvictionTarget() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let (store, a) = filled(RestorePointStore.maxPoints, in: dir)
+        // The old point Z sits in x.json; a newer point N sits in Z's canonical file name.
+        let z = mk(200, 0.5), n = mk(201, 500)
+        try put(z, as: "x.json", in: dir)
+        try put(n, as: fileName(z.id), in: dir)
+        let p = mk(300, 1000)
+        store.save(p)
+        let expected = [p.id] + a.dropFirst().reversed().map(\.id)
+        #expect(try diskNames(dir) == names(expected, extra: ["x.json", fileName(z.id)]))
+        #expect(store.points.map(\.id) == expected)
+        let kept = try StatusReport.jsonDecoder().decode(RestorePoint.self, from: Data(contentsOf: dir.appendingPathComponent(fileName(z.id))))
+        #expect(kept.id == n.id, "Z's file name still holds the newer point")
+    }
+
+    @Test func aDuplicateIdKeepsTheCanonicalFile() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let (store, a) = filled(RestorePointStore.maxPoints - 1, in: dir)
+        let x = mk(200, 500)
+        store.save(x)
+        try put(mk(200, 0.5), as: "copy.json", in: dir)  // a stale copy of X's id, older
+        let p = mk(300, 1000)
+        store.save(p)
+        let expected = [p.id, x.id] + a.dropFirst().reversed().map(\.id)
+        #expect(try diskNames(dir) == names(expected, extra: ["copy.json"]))
+        #expect(store.points.map(\.id) == expected)
+        #expect(store.points.first { $0.id == x.id }?.createdAt == x.createdAt)
+    }
+
+    @Test func aDirectoryNamedLikeAPointSurvivesWithItsContents() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let (store, a) = filled(RestorePointStore.maxPoints, in: dir)
+        let z = mk(200, 0.5)
+        try put(z, as: "z.json", in: dir)
+        let trap = dir.appendingPathComponent(fileName(z.id), isDirectory: true)
+        try FileManager.default.createDirectory(at: trap, withIntermediateDirectories: true)
+        try Data("keep".utf8).write(to: trap.appendingPathComponent("inside.txt"))
+        let p = mk(300, 1000)
+        store.save(p)
+        #expect(try diskNames(dir) == names([p.id] + a.dropFirst().map(\.id), extra: ["z.json", fileName(z.id)]))
+        #expect(FileManager.default.fileExists(atPath: trap.appendingPathComponent("inside.txt").path))
+    }
+
+    @Test func aSymlinkEntryIsNeitherCountedNorRemoved() throws {
+        let dir = tempDir(), outside = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir); try? FileManager.default.removeItem(at: outside) }
+        try FileManager.default.createDirectory(at: outside, withIntermediateDirectories: true)
+        let (store, a) = filled(RestorePointStore.maxPoints - 1, in: dir)
+        let s = mk(200, 0.5)
+        let target = outside.appendingPathComponent("target.json")
+        try StatusReport.jsonEncoder().encode(s).write(to: target)
+        try FileManager.default.createSymbolicLink(at: dir.appendingPathComponent(fileName(s.id)), withDestinationURL: target)
+        let p = mk(300, 1000)
+        store.save(p)
+        // 19 + P = 20: nothing is evicted, the link stays, its target is untouched.
+        #expect(try diskNames(dir) == names([p.id] + a.reversed().map(\.id), extra: [fileName(s.id)]))
+        #expect(FileManager.default.fileExists(atPath: target.path))
+        #expect(store.points.map(\.id) == [p.id] + a.reversed().map(\.id))
+    }
+
+    @Test func aSymlinkedRestorePointsDirectoryIsNotPruned() throws {
+        let real = tempDir(), link = tempDir()
+        defer { try? FileManager.default.removeItem(at: real); try? FileManager.default.removeItem(at: link) }
+        let (_, a) = filled(RestorePointStore.maxPoints, in: real)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: real)
+        let store = RestorePointStore(directory: link, settings: RollbackSettings(defaults: freshDefaults()))
+        let p = mk(300, 1000)
+        store.save(p)
+        #expect(try diskNames(real) == names([p.id] + a.map(\.id)), "21 files stay: nothing was deleted")
+        #expect(store.points.map(\.id) == [p.id] + a.reversed().dropLast().map(\.id), "the store still sees its points through the link")
+    }
+
+    @Test func skippedFilesAreLoggedOncePerLaunchNotPerSave() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let (store, _) = filled(3, in: dir)
+        try put(mk(200, 0.5), as: "stray.json", in: dir)
+        for i in 0..<3 { store.save(mk(300 + i, Double(100 + i))) }
+        #expect(RestorePointSkipLog.shared.emitCount(dir.appendingPathComponent("stray.json")) == 1)
     }
 
     /// tank-astra-42: Save Now through the app store (the real path) leaves a point a relaunch finds.

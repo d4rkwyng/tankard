@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import TankardCore
+import os
 
 // v0.7: restore points ("undo that upgrade").
 //
@@ -572,9 +573,15 @@ public final class RestorePointStore {
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         guard let data = try? StatusReport.jsonEncoder().encode(point),
               (try? data.write(to: Self.fileURL(point, in: directory), options: .atomic)) != nil else { return point }
-        let persisted = Self.ordered(Self.loadAll(directory))
-        for d in persisted.dropFirst(Self.maxPoints) { try? FileManager.default.removeItem(at: Self.fileURL(d, in: directory)) }
-        points = Array(persisted.prefix(Self.maxPoints))
+        // Rework 2: only regular files named for their own id count and can be evicted, and
+        // eviction deletes exactly the file it read (Self.remove re-checks it first).
+        let persisted = Self.scan(directory).sorted { Self.isBefore($0.point, $1.point) }
+        if Self.isSymlink(directory) {
+            RestorePointSkipLog.shared.note(directory, "restore-points directory is a symlink, nothing is pruned")
+        } else {
+            for f in persisted.dropFirst(Self.maxPoints) { Self.remove(f) }
+        }
+        points = persisted.prefix(Self.maxPoints).map(\.point)
         return point
     }
 
@@ -587,7 +594,7 @@ public final class RestorePointStore {
         guard let p = points.first(where: { $0.id == id }) else { return }
         points.removeAll { $0.id == id }
         if selection == id { selection = nil }
-        if let directory { try? FileManager.default.removeItem(at: Self.fileURL(p, in: directory)) }
+        if let directory { Self.remove(Found(url: Self.fileURL(p, in: directory), point: p)) }
     }
 
     public var selected: RestorePoint? {
@@ -598,21 +605,84 @@ public final class RestorePointStore {
         dir.appendingPathComponent("restore-point-\(p.id.uuidString).json")
     }
 
-    /// Newest first; equal times by id, so the order never depends on arrival or directory order.
-    nonisolated static func ordered(_ list: [RestorePoint]) -> [RestorePoint] {
-        list.sorted { $0.createdAt != $1.createdAt ? $0.createdAt > $1.createdAt : $0.id.uuidString < $1.id.uuidString }
+    /// A restore point file that was read: where it was read from, and what it held.
+    struct Found { let url: URL; let point: RestorePoint }
+
+    nonisolated static func isBefore(_ x: RestorePoint, _ y: RestorePoint) -> Bool {
+        x.createdAt != y.createdAt ? x.createdAt > y.createdAt : x.id.uuidString < y.id.uuidString
     }
 
-    /// Every restore point file in `dir` that decodes, unordered.
-    nonisolated static func loadAll(_ dir: URL) -> [RestorePoint] {
-        let files = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+    /// Newest first; equal times by id, so the order never depends on arrival or directory order.
+    nonisolated static func ordered(_ list: [RestorePoint]) -> [RestorePoint] {
+        list.sorted(by: isBefore)
+    }
+
+    nonisolated static func fileKind(_ url: URL) -> mode_t? {
+        var st = stat()
+        return lstat(url.path, &st) == 0 ? st.st_mode & S_IFMT : nil
+    }
+    nonisolated static func isRegularFile(_ url: URL) -> Bool { fileKind(url) == S_IFREG }
+    nonisolated static func isSymlink(_ url: URL) -> Bool { fileKind(url) == S_IFLNK }
+
+    /// The restore point files in `dir`, unordered: regular files (not symlinks, not
+    /// directories) that decode and are named for the id they hold. Anything else is
+    /// left alone, does not count toward the cap, and is logged once per launch.
+    nonisolated static func scan(_ dir: URL) -> [Found] {
+        let files = (try? FileManager.default.contentsOfDirectory(at: dir.resolvingSymlinksInPath(), includingPropertiesForKeys: nil)) ?? []
         let decoder = StatusReport.jsonDecoder()
-        return files.filter { $0.pathExtension == "json" }
-            .compactMap { (try? Data(contentsOf: $0)).flatMap { try? decoder.decode(RestorePoint.self, from: $0) } }
+        var found: [Found] = []
+        for url in files where url.pathExtension == "json" {
+            guard isRegularFile(url) else {
+                RestorePointSkipLog.shared.note(url, "not a regular file")
+                continue
+            }
+            guard let point = (try? Data(contentsOf: url)).flatMap({ try? decoder.decode(RestorePoint.self, from: $0) }) else { continue }
+            guard url.lastPathComponent == fileURL(point, in: dir).lastPathComponent else {
+                RestorePointSkipLog.shared.note(url, "file name does not match the point it holds")
+                continue
+            }
+            found.append(Found(url: url, point: point))
+        }
+        return found
+    }
+
+    /// Deletes the file that was read, and only if it is still a regular file with
+    /// its own name (checked again here, right before the unlink). `unlink` cannot
+    /// recurse, so a directory or symlink that appeared since the scan is never removed.
+    nonisolated static func remove(_ f: Found) {
+        guard isRegularFile(f.url), f.url.lastPathComponent == fileURL(f.point, in: f.url.deletingLastPathComponent()).lastPathComponent else {
+            RestorePointSkipLog.shared.note(f.url, "no longer a regular file with its own name")
+            return
+        }
+        _ = unlink(f.url.path)
     }
 
     nonisolated static func load(_ dir: URL) -> [RestorePoint] {
-        Array(ordered(loadAll(dir)).prefix(maxPoints))
+        Array(ordered(scan(dir).map(\.point)).prefix(maxPoints))
+    }
+}
+
+/// Files the store skipped, each logged once per launch (not once per save).
+final class RestorePointSkipLog: @unchecked Sendable {
+    static let shared = RestorePointSkipLog()
+    private let lock = NSLock()
+    private var emitted: [String: Int] = [:]
+    private let log = Logger(subsystem: "net.mindtricks.tankard", category: "restore-points")
+
+    func note(_ url: URL, _ reason: String) {
+        lock.lock()
+        defer { lock.unlock() }
+        let key = url.path
+        guard emitted[key] == nil else { return }
+        emitted[key, default: 0] += 1
+        log.error("restore points: skipping \(key, privacy: .public): \(reason, privacy: .public)")
+    }
+
+    /// How many times `url` was logged (tests).
+    func emitCount(_ url: URL) -> Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return emitted[url.path] ?? 0
     }
 }
 
