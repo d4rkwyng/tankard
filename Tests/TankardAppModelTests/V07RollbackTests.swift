@@ -269,6 +269,44 @@ struct RestorePointStorageTests {
         #expect(store.points.map(\.id) == [p.id] + a.reversed().dropLast().map(\.id), "the store still sees its points through the link")
     }
 
+    @Test func aRetargetedParentSymlinkNeverMovesDeleteOrSave() throws {
+        let real = tempDir(), other = tempDir(), link = tempDir()
+        defer { for u in [real, other, link] { try? FileManager.default.removeItem(at: u) } }
+        for u in [real, other] { try FileManager.default.createDirectory(at: u, withIntermediateDirectories: true) }
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: real)
+        let store = RestorePointStore(directory: link.appendingPathComponent("rp"), settings: RollbackSettings(defaults: freshDefaults()))
+        let a = (1...3).map { store.save(mk($0, Double($0))) }
+        // The parent link now points elsewhere, where files with the same names wait.
+        let decoys = other.appendingPathComponent("rp")
+        try FileManager.default.createDirectory(at: decoys, withIntermediateDirectories: true)
+        for p in a { try Data("decoy".utf8).write(to: decoys.appendingPathComponent(fileName(p.id))) }
+        try FileManager.default.removeItem(at: link)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: other)
+        store.delete(a[0].id)
+        let p = mk(300, 1000)
+        store.save(p)
+        #expect(try diskNames(decoys) == names(a.map(\.id)), "the new target saw no delete and no save")
+        #expect(try diskNames(real.appendingPathComponent("rp")) == names([a[1].id, a[2].id, p.id]))
+    }
+
+    @Test func aFileSwappedInBetweenScanAndUnlinkSurvives() throws {
+        let dir = tempDir()
+        defer { RestorePointTestHook.beforeUnlink = nil; try? FileManager.default.removeItem(at: dir) }
+        let (store, a) = filled(RestorePointStore.maxPoints, in: dir)
+        let victim = dir.appendingPathComponent(fileName(a[0].id))
+        let swap = dir.appendingPathComponent("swap.tmp")
+        try Data("swapped".utf8).write(to: swap)
+        let prefix = dir.resolvingSymlinksInPath().path
+        RestorePointTestHook.beforeUnlink = { url in
+            // Only this test's directory; other tests' removes pass through.
+            if url.path.hasPrefix(prefix), url.lastPathComponent == victim.lastPathComponent { _ = rename(swap.path, url.path) }
+        }
+        let p = mk(300, 1000)
+        store.save(p)
+        #expect(try String(contentsOf: victim, encoding: .utf8) == "swapped", "the swapped-in file is not the one that was read")
+        #expect(try diskNames(dir) == names([p.id] + a.map(\.id)))
+    }
+
     @Test func skippedFilesAreLoggedOncePerLaunchNotPerSave() throws {
         let dir = tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }

@@ -537,6 +537,11 @@ public final class RestorePointStore {
     /// The confirmation for a restore, when open.
     public var pendingPlan: RestorePlan?
     @ObservationIgnored public let directory: URL?
+    /// Rework 3: `directory` with every symlink in its path resolved ONCE, at init. Every read,
+    /// write and delete uses this, so a parent symlink retargeted later cannot move them.
+    @ObservationIgnored let resolvedDirectory: URL?
+    /// Decided at init on the unresolved path: the restore-points directory is itself a symlink.
+    @ObservationIgnored let directoryIsSymlink: Bool
     @ObservationIgnored public let settings: RollbackSettings
 
     public nonisolated static var defaultDirectory: URL {
@@ -545,8 +550,10 @@ public final class RestorePointStore {
 
     public init(directory: URL?, settings: RollbackSettings) {
         self.directory = directory
+        self.directoryIsSymlink = directory.map(Self.isSymlink) ?? false
+        self.resolvedDirectory = directory?.resolvingSymlinksInPath()
         self.settings = settings
-        points = directory.map(Self.load) ?? []
+        points = resolvedDirectory.map(Self.load) ?? []
     }
 
     /// 0.8.5: the banner at the top of Restore Points: rolling back needs
@@ -566,7 +573,7 @@ public final class RestorePointStore {
     /// next save evicts the oldest point that is really there.
     @discardableResult
     public func save(_ point: RestorePoint) -> RestorePoint {
-        guard let directory else {
+        guard let directory = resolvedDirectory else {
             points = Array(Self.ordered(points.filter { $0.id != point.id } + [point]).prefix(Self.maxPoints))
             return point
         }
@@ -576,7 +583,7 @@ public final class RestorePointStore {
         // Rework 2: only regular files named for their own id count and can be evicted, and
         // eviction deletes exactly the file it read (Self.remove re-checks it first).
         let persisted = Self.scan(directory).sorted { Self.isBefore($0.point, $1.point) }
-        if Self.isSymlink(directory) {
+        if directoryIsSymlink {
             RestorePointSkipLog.shared.note(directory, "restore-points directory is a symlink, nothing is pruned")
         } else {
             for f in persisted.dropFirst(Self.maxPoints) { Self.remove(f) }
@@ -594,7 +601,7 @@ public final class RestorePointStore {
         guard let p = points.first(where: { $0.id == id }) else { return }
         points.removeAll { $0.id == id }
         if selection == id { selection = nil }
-        if let directory { Self.remove(Found(url: Self.fileURL(p, in: directory), point: p)) }
+        if let directory = resolvedDirectory, let f = Found.read(Self.fileURL(p, in: directory), point: p) { Self.remove(f) }
     }
 
     public var selected: RestorePoint? {
@@ -606,7 +613,20 @@ public final class RestorePointStore {
     }
 
     /// A restore point file that was read: where it was read from, and what it held.
-    struct Found { let url: URL; let point: RestorePoint }
+    struct Found {
+        let url: URL
+        let point: RestorePoint
+        /// The file's identity when it was read (lstat), checked again before it is unlinked.
+        let dev: dev_t
+        let ino: ino_t
+
+        /// nil unless `url` is a regular file right now.
+        static func read(_ url: URL, point: RestorePoint) -> Found? {
+            var st = stat()
+            guard lstat(url.path, &st) == 0, st.st_mode & S_IFMT == S_IFREG else { return nil }
+            return Found(url: url, point: point, dev: st.st_dev, ino: st.st_ino)
+        }
+    }
 
     nonisolated static func isBefore(_ x: RestorePoint, _ y: RestorePoint) -> Bool {
         x.createdAt != y.createdAt ? x.createdAt > y.createdAt : x.id.uuidString < y.id.uuidString
@@ -628,11 +648,12 @@ public final class RestorePointStore {
     /// directories) that decode and are named for the id they hold. Anything else is
     /// left alone, does not count toward the cap, and is logged once per launch.
     nonisolated static func scan(_ dir: URL) -> [Found] {
-        let files = (try? FileManager.default.contentsOfDirectory(at: dir.resolvingSymlinksInPath(), includingPropertiesForKeys: nil)) ?? []
+        let files = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
         let decoder = StatusReport.jsonDecoder()
         var found: [Found] = []
         for url in files where url.pathExtension == "json" {
-            guard isRegularFile(url) else {
+            var st = stat()
+            guard lstat(url.path, &st) == 0, st.st_mode & S_IFMT == S_IFREG else {
                 RestorePointSkipLog.shared.note(url, "not a regular file")
                 continue
             }
@@ -641,17 +662,22 @@ public final class RestorePointStore {
                 RestorePointSkipLog.shared.note(url, "file name does not match the point it holds")
                 continue
             }
-            found.append(Found(url: url, point: point))
+            found.append(Found(url: url, point: point, dev: st.st_dev, ino: st.st_ino))
         }
         return found
     }
 
-    /// Deletes the file that was read, and only if it is still a regular file with
-    /// its own name (checked again here, right before the unlink). `unlink` cannot
-    /// recurse, so a directory or symlink that appeared since the scan is never removed.
+    /// Deletes the file that was read, and only if it is still that same file: a regular
+    /// file with its own name and the same device and inode (all checked again here, right
+    /// before the unlink). `unlink` cannot recurse, so a directory or symlink that appeared
+    /// since the scan is never removed, and neither is a different file swapped in.
     nonisolated static func remove(_ f: Found) {
-        guard isRegularFile(f.url), f.url.lastPathComponent == fileURL(f.point, in: f.url.deletingLastPathComponent()).lastPathComponent else {
-            RestorePointSkipLog.shared.note(f.url, "no longer a regular file with its own name")
+        RestorePointTestHook.beforeUnlink?(f.url)
+        var st = stat()
+        guard lstat(f.url.path, &st) == 0, st.st_mode & S_IFMT == S_IFREG,
+              st.st_dev == f.dev, st.st_ino == f.ino,
+              f.url.lastPathComponent == fileURL(f.point, in: f.url.deletingLastPathComponent()).lastPathComponent else {
+            RestorePointSkipLog.shared.note(f.url, "no longer the file that was read")
             return
         }
         _ = unlink(f.url.path)
@@ -660,6 +686,12 @@ public final class RestorePointStore {
     nonisolated static func load(_ dir: URL) -> [RestorePoint] {
         Array(ordered(scan(dir).map(\.point)).prefix(maxPoints))
     }
+}
+
+/// Test-only seam (internal, reached through @testable import): runs between the scan and
+/// the final identity check in `RestorePointStore.remove`. nil in the app.
+enum RestorePointTestHook {
+    nonisolated(unsafe) static var beforeUnlink: ((URL) -> Void)?
 }
 
 /// Files the store skipped, each logged once per launch (not once per save).
