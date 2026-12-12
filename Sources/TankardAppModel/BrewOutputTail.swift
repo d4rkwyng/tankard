@@ -1,4 +1,5 @@
 import Foundation
+import TankardCore
 
 /// 0.8.8: the lines of brew's output worth quoting under an error. A failed
 /// `brew update` offline ends with brew's analytics notice and its call for
@@ -28,9 +29,11 @@ public enum BrewOutputTail {
     }
 
     /// The last `limit` lines of `lines` that say something: cleaned, with
-    /// brew's notices and blank lines left out.
+    /// brew's notices and blank lines left out. 0.9.12 (tank-astra-81/88):
+    /// and masked (`CredentialMask`): these lines go into the saved refresh
+    /// failure, the Auto-update log and notifications.
     public static func lines(_ lines: [String], limit: Int) -> [String] {
-        let kept = lines.map(clean).filter { line in
+        let kept = lines.map { CredentialMask.text(clean($0)) }.filter { line in
             let t = line.trimmingCharacters(in: .whitespaces)
             return !t.isEmpty && !noticePrefixes.contains { t.hasPrefix($0) }
         }

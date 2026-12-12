@@ -205,7 +205,9 @@ public struct VulnerabilityScan: Codable, Sendable, Equatable {
         complete = json.complete
         checked = json.checked
         skipped = json.skippedFormulae
-        unscanned = json.unscannedFormulae
+        // 0.9.12 rework 1: kept in insights.json; brew's text may quote a
+        // tap's credential URL.
+        unscanned = json.unscannedFormulae.mapValues { CredentialMask.text($0) }
         outdatedWithoutSBOM = json.outdatedWithoutSBOM
         var findings: [String: [PackageVulnerability]] = [:]
         var versions: [String: String] = [:]
@@ -218,8 +220,8 @@ public struct VulnerabilityScan: Codable, Sendable, Equatable {
         self.findings = findings
         self.versions = versions
         patchedCount = json.findings.reduce(0) { $0 + $1.patched.count }
-        warnings = stderr.split(separator: "\n").map(String.init)
-            .filter { $0.hasPrefix("Warning:") || $0.hasPrefix("Error:") }
+        warnings = CredentialMask.lines(stderr.split(separator: "\n").map(String.init)
+            .filter { $0.hasPrefix("Warning:") || $0.hasPrefix("Error:") })
     }
 
     /// Formulae with at least one open vulnerability.

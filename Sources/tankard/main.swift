@@ -79,5 +79,6 @@ do {
         print(TextReport.render(report, filter: filter, showTimings: timings))
     }
 } catch {
-    fail("tankard: \(error)", code: 1)
+    // 0.9.12: brew's error text may quote a credential URL.
+    fail(CredentialMask.text("tankard: \(error)"), code: 1)
 }
