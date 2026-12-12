@@ -86,6 +86,97 @@ struct RestorePointStorageTests {
         #expect(again.points.map(\.id) == saved.reversed().map(\.id))
     }
 
+    private func fixedID(_ n: Int) -> UUID {
+        UUID(uuidString: "00000000-0000-0000-0000-" + String(format: "%012d", n))!
+    }
+
+    /// The points whose files decode in `dir` (a directory in the way is skipped), as ids.
+    private func diskIDs(_ dir: URL) throws -> Set<UUID> {
+        let decoder = StatusReport.jsonDecoder()
+        let files = try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
+        return Set(files.filter { $0.pathExtension == "json" }.compactMap {
+            (try? Data(contentsOf: $0)).flatMap { try? decoder.decode(RestorePoint.self, from: $0) }?.id
+        })
+    }
+
+    private func blockWrite(of p: RestorePoint, in dir: URL) throws {
+        try FileManager.default.createDirectory(at: RestorePointStore.fileURL(p, in: dir), withIntermediateDirectories: true)
+    }
+
+    /// Rework 1: a failed save leaves memory as it was, so the next save evicts the right file.
+    @Test func failedSaveThenSuccessfulSaveEvictsTheOldestPersistedPoint() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = RestorePointStore(directory: dir, settings: RollbackSettings(defaults: freshDefaults()))
+        let a = (1...RestorePointStore.maxPoints).map { i in
+            store.save(RestorePoint(id: fixedID(i), createdAt: t0.addingTimeInterval(Double(i)), reason: .upgrade,
+                                    packages: [], taps: []))
+        }
+        let b = RestorePoint(id: fixedID(100), createdAt: t0.addingTimeInterval(1000), reason: .upgrade, packages: [], taps: [])
+        try blockWrite(of: b, in: dir)
+        store.save(b)
+        #expect(store.points.map(\.id) == a.reversed().map(\.id), "a failed save leaves memory unchanged")
+        let c = RestorePoint(id: fixedID(101), createdAt: t0.addingTimeInterval(2000), reason: .upgrade, packages: [], taps: [])
+        store.save(c)
+        // A1 (the oldest on disk) goes; A2...A20 and C stay; B never reached disk.
+        let expected = [c.id] + a.dropFirst().reversed().map(\.id)
+        #expect(store.points.map(\.id) == expected)
+        #expect(try diskIDs(dir) == Set(expected))
+        #expect(RestorePointStore(directory: dir, settings: RollbackSettings(defaults: freshDefaults())).points.map(\.id) == expected)
+    }
+
+    /// Rework 1: equal timestamps order by id, so which point is evicted never depends on arrival or directory order.
+    @Test func equalTimestampsEvictByIdNotByArrival() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = RestorePointStore(directory: dir, settings: RollbackSettings(defaults: freshDefaults()))
+        // Arrive in descending id order; the 21st arrival has the smallest id.
+        for n in stride(from: RestorePointStore.maxPoints + 1, through: 1, by: -1) {
+            store.save(RestorePoint(id: fixedID(n), createdAt: t0, reason: .upgrade, packages: [], taps: []))
+        }
+        let expected = (1...RestorePointStore.maxPoints).map(fixedID)
+        #expect(store.points.map(\.id) == expected)
+        #expect(try diskIDs(dir) == Set(expected))
+        // Two loads agree (the enumeration order of the directory cannot be forced from a test).
+        let l1 = RestorePointStore(directory: dir, settings: RollbackSettings(defaults: freshDefaults())).points.map(\.id)
+        let l2 = RestorePointStore(directory: dir, settings: RollbackSettings(defaults: freshDefaults())).points.map(\.id)
+        #expect(l1 == expected)
+        #expect(l1 == l2)
+    }
+
+    /// Rework 1 GUARD: after any mix of good and failing saves the survivors are the newest N by
+    /// (createdAt desc, id), in memory and on disk, and nothing newer than the oldest survivor was ever deleted.
+    @Test func survivorsAreAlwaysTheNewestPersistedPoints() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = RestorePointStore(directory: dir, settings: RollbackSettings(defaults: freshDefaults()))
+        func before(_ x: RestorePoint, _ y: RestorePoint) -> Bool {
+            x.createdAt != y.createdAt ? x.createdAt > y.createdAt : x.id.uuidString < y.id.uuidString
+        }
+        var model: [RestorePoint] = []
+        var everSaved: [RestorePoint] = []
+        var seed: UInt64 = 12345
+        for step in 1...80 {
+            seed = seed &* 6364136223846793005 &+ 1442695040888963407
+            // Few distinct timestamps: ties and out-of-order arrivals both happen.
+            let p = RestorePoint(id: fixedID(step), createdAt: t0.addingTimeInterval(Double((seed >> 33) % 30)),
+                                 reason: .upgrade, packages: [], taps: [])
+            let fails = (seed >> 20) % 3 == 0
+            if fails { try blockWrite(of: p, in: dir) }
+            store.save(p)
+            if !fails {
+                everSaved.append(p)
+                model = Array((model + [p]).sorted(by: before).prefix(RestorePointStore.maxPoints))
+            }
+            #expect(store.points.map(\.id) == model.map(\.id), "memory, step \(step)")
+            #expect(try diskIDs(dir) == Set(model.map(\.id)), "disk, step \(step)")
+        }
+        let oldest = try #require(model.last)
+        for gone in everSaved where !model.contains(where: { $0.id == gone.id }) {
+            #expect(before(oldest, gone), "a deleted point is older than every survivor")
+        }
+    }
+
     /// tank-astra-42: Save Now through the app store (the real path) leaves a point a relaunch finds.
     @Test func saveNowSurvivesARelaunch() async throws {
         let dir = tempDir()

@@ -558,32 +558,29 @@ public final class RestorePointStore {
     }
 
     /// Saves `point` and drops the oldest past `maxPoints`.
+    ///
+    /// With a directory, what is kept is decided from the files on disk after
+    /// the write, never from `points`: a save that fails leaves `points` as it
+    /// was and deletes nothing, so memory and disk cannot drift apart and the
+    /// next save evicts the oldest point that is really there.
     @discardableResult
     public func save(_ point: RestorePoint) -> RestorePoint {
-        var list = points.filter { $0.id != point.id }
-        list.append(point)
-        list.sort { $0.createdAt > $1.createdAt }
-        let kept = Array(list.prefix(Self.maxPoints))
-        let dropped = list.dropFirst(Self.maxPoints)
-        points = kept
-        if let directory {
-            try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            // tank-astra-18: the oldest points go only after the new one is on disk;
-            // a failed write (full disk, permissions) must not cost the older ones too.
-            var written = false
-            if let data = try? StatusReport.jsonEncoder().encode(point) {
-                written = (try? data.write(to: Self.fileURL(point, in: directory), options: .atomic)) != nil
-            }
-            if written {
-                for d in dropped { try? FileManager.default.removeItem(at: Self.fileURL(d, in: directory)) }
-            }
+        guard let directory else {
+            points = Array(Self.ordered(points.filter { $0.id != point.id } + [point]).prefix(Self.maxPoints))
+            return point
         }
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        guard let data = try? StatusReport.jsonEncoder().encode(point),
+              (try? data.write(to: Self.fileURL(point, in: directory), options: .atomic)) != nil else { return point }
+        let persisted = Self.ordered(Self.loadAll(directory))
+        for d in persisted.dropFirst(Self.maxPoints) { try? FileManager.default.removeItem(at: Self.fileURL(d, in: directory)) }
+        points = Array(persisted.prefix(Self.maxPoints))
         return point
     }
 
     /// Demo: show these without saving.
     public func seed(_ list: [RestorePoint]) {
-        points = Array(list.sorted { $0.createdAt > $1.createdAt }.prefix(Self.maxPoints))
+        points = Array(Self.ordered(list).prefix(Self.maxPoints))
     }
 
     public func delete(_ id: RestorePoint.ID) {
@@ -601,12 +598,21 @@ public final class RestorePointStore {
         dir.appendingPathComponent("restore-point-\(p.id.uuidString).json")
     }
 
-    nonisolated static func load(_ dir: URL) -> [RestorePoint] {
+    /// Newest first; equal times by id, so the order never depends on arrival or directory order.
+    nonisolated static func ordered(_ list: [RestorePoint]) -> [RestorePoint] {
+        list.sorted { $0.createdAt != $1.createdAt ? $0.createdAt > $1.createdAt : $0.id.uuidString < $1.id.uuidString }
+    }
+
+    /// Every restore point file in `dir` that decodes, unordered.
+    nonisolated static func loadAll(_ dir: URL) -> [RestorePoint] {
         let files = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
         let decoder = StatusReport.jsonDecoder()
-        let all = files.filter { $0.pathExtension == "json" }
+        return files.filter { $0.pathExtension == "json" }
             .compactMap { (try? Data(contentsOf: $0)).flatMap { try? decoder.decode(RestorePoint.self, from: $0) } }
-        return Array(all.sorted { $0.createdAt > $1.createdAt }.prefix(maxPoints))
+    }
+
+    nonisolated static func load(_ dir: URL) -> [RestorePoint] {
+        Array(ordered(loadAll(dir)).prefix(maxPoints))
     }
 }
 
