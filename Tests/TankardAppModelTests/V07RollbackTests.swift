@@ -275,7 +275,7 @@ struct RestorePointStorageTests {
         let (store, _) = filled(3, in: dir)
         try put(mk(200, 0.5), as: "stray.json", in: dir)
         for i in 0..<3 { store.save(mk(300 + i, Double(100 + i))) }
-        #expect(RestorePointSkipLog.shared.emitCount(dir.appendingPathComponent("stray.json")) == 1)
+        #expect(RestorePointSkipLog.shared.emitCount(dir.resolvingSymlinksInPath().appendingPathComponent("stray.json")) == 1)
     }
 
     /// tank-astra-42: Save Now through the app store (the real path) leaves a point a relaunch finds.
