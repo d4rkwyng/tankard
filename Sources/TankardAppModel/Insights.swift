@@ -181,15 +181,13 @@ public struct InsightsCache: Sendable {
         }
     }
 
-    /// 0.9.12 rework 1: read back with no credential in the scan's brew
-    /// text (`VulnerabilityScan.masked`); a file an older Tankard wrote with
-    /// one is rewritten masked at once.
+    /// 0.9.12: read back with no credential in the scan's brew text
+    /// (`VulnerabilityScan.masked`), in memory only. Rework 2: load never
+    /// writes; an older file gets clean bytes at the next `save`.
     public func load() -> Contents? {
         guard let data = try? Data(contentsOf: url),
               let c = try? StatusReport.jsonDecoder().decode(Contents.self, from: data) else { return nil }
-        let masked = c.masked()
-        if masked != c { try? save(masked) }
-        return masked
+        return c.masked()
     }
 
     public func save(_ c: Contents) throws {

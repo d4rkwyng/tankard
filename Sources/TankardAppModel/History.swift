@@ -328,10 +328,10 @@ public final class HistoryLog {
     public init(url: URL?) {
         self.url = url
         let loaded = url.flatMap(Self.load) ?? []
-        // 0.9.12 (tank-astra-09): a file written before masking is
-        // rewritten once without the credentials it holds.
+        // 0.9.12 (tank-astra-09): a file written before masking is masked
+        // in memory; the next save (any record, replace or clear) writes
+        // it without the credentials. Rework 2: never written at load.
         entries = loaded.map { $0.masked() }
-        if entries != loaded { save() }
     }
 
     public func record(_ e: HistoryEntry) {

@@ -362,18 +362,21 @@ fragment parameters, credential headers (`Authorization`, `Proxy-Authorization`,
 `Private-Token`, `X-API-Key`, ...), curl's `-u user:pass`, bare GitHub/GitLab tokens, and
 `*_TOKEN=`/`*_PASSWORD=`/`*_SECRET=`-style assignments. It is applied where text is written,
 never to what runs: History masks an entry's command, arguments and output tail in
-`HistoryLog.record`/`replace` (and rewrites an older file at load; a masked argument
-turns Retry off); `forkStatus` masks the two git remotes after the fork checks and
+`HistoryLog.record`/`replace` (and masks an older file's entries at load; a masked
+argument turns Retry off); `forkStatus` masks the two git remotes after the fork checks and
 `ls-remote` used the real ones; `IntelbrewDetection` masks `found`, `reasons` and `env`
 when encoded (brew's Intelbrew variables never come from a report's `env`:
 `BrewEnvironment.build` and `EnvironmentPolicy.entries` take them from the live settings
 through `IntelbrewDetector.environment`, so a report read back from `status.json` can't
 pass a masked remote to brew); brew's reason for an unreadable package; `StatusCache`
 saves `StatusReport.masked()` and masks a `status.json` an older version wrote when it
-reads it back (rewriting the file at once); `InsightsCache` does the same for the
+reads it back; `InsightsCache` does the same for the
 vulnerability scan's brew warnings in `insights.json`; `BrewOutputTail.lines` (the saved refresh failure, the Auto-update
 note); the Auto-update log (`record`, and an older file at load) and its notification
-body; `UpdateFailureRecord` (and one saved earlier, at load); the CLI's error line. Quit
+body; `UpdateFailureRecord` (and one saved earlier, at load); the CLI's error line.
+Masking at load is in memory only: no store writes the file it reads while loading
+(a rewrite there could replace a newer file another process wrote in between, and a
+failed write went unseen), so an older file gets clean bytes at that store's next save. Quit
 Anyway's reader, which keeps writing `upgrade.log` after Tankard quits, is `/usr/bin/sed
 -l -E` with `CredentialMask.sedArguments` (the same rules, POSIX ERE that ICU reads the
 same way; a test runs both over the same lines; a token parameter's value ends at `&`,

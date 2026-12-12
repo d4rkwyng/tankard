@@ -70,7 +70,8 @@ struct V0912CredentialMaskRework1AppTests {
 
     /// Item 2: a status.json written before masking (fork remotes, the
     /// Intelbrew values, warnings, an unreadable row's reason) is scrubbed
-    /// when it is read back, and rewritten without them at once.
+    /// when it is read back, and the next save writes it without them
+    /// (rework 2: load itself leaves the file alone).
     @Test func oldStatusJSONIsScrubbedWhenLoadedAndOnDisk() async throws {
         let dir = try tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -103,15 +104,16 @@ struct V0912CredentialMaskRework1AppTests {
         #expect(loaded.intelbrew.reasons == ["homebrew/core origin is https://•••@github.com/me/brew-private.git"])
         #expect(loaded.warnings == ["git: fetch from https://•••@github.com/me/brew-private.git failed"])
         #expect(loaded.packages[0].unreadable == "fetch failed from https://•••@github.com/me/brew-private.git")
+        try cache.save(loaded)
         let disk = fileText(cache.url)
-        #expect(disk.contains("brew-private"), "rewritten, not emptied")
-        #expect(!disk.contains(Self.secret), "on disk at once")
-        #expect(cache.load() != nil, "the rewritten cache still loads")
+        #expect(disk.contains("brew-private"), "saved, not emptied")
+        #expect(!disk.contains(Self.secret), "on disk after the first save")
+        #expect(cache.load() != nil, "the saved cache still loads")
     }
 
     /// Item 2: insights.json (the vulnerability scan's warnings from brew's
     /// stderr) is written masked, and one written before masking is
-    /// scrubbed when read back, in memory and on disk.
+    /// scrubbed when read back, and on disk at the next save.
     @Test func oldInsightsJSONIsScrubbedWhenLoadedAndOnDisk() throws {
         let dir = try tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -128,7 +130,8 @@ struct V0912CredentialMaskRework1AppTests {
         let loaded = try #require(cache.load()?.vulnerabilityScan)
         #expect(loaded.warnings == ["Warning: can't fetch https://•••@github.com/me/brew-private.git",
                                     "Error: token ?access_token=••• refused"])
-        #expect(!fileText(cache.url).contains(Self.secret), "on disk at once")
-        #expect(fileText(cache.url).contains("brew-private"), "rewritten, not emptied")
+        try cache.save(InsightsCache.Contents(vulnerabilityScan: loaded))
+        #expect(!fileText(cache.url).contains(Self.secret), "on disk after the first save")
+        #expect(fileText(cache.url).contains("brew-private"), "saved, not emptied")
     }
 }

@@ -30,8 +30,11 @@ public struct StatusCache: Sendable {
     static let cacheFormatKey = "cacheFormat"
 
     ///
-    /// 0.9.12 rework 1: read back with no credential (`StatusReport.masked`);
-    /// a file an older Tankard wrote with one is rewritten masked at once.
+    /// 0.9.12: read back with no credential (`StatusReport.masked`), in
+    /// memory only. Rework 2: load never writes; a file an older Tankard
+    /// wrote with one gets clean bytes at the next `save` (a rewrite here
+    /// could replace a newer file another process wrote meanwhile, and its
+    /// failure went unseen).
     public func load() -> StatusReport? {
         guard let data = try? Data(contentsOf: url),
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -39,9 +42,7 @@ public struct StatusCache: Sendable {
               let report = try? StatusReport.jsonDecoder().decode(StatusReport.self, from: data),
               report.schemaVersion == StatusReport.currentSchemaVersion,
               report.packages.allSatisfy({ $0.dependencies != nil || $0.unreadable != nil }) else { return nil }
-        let masked = report.masked()
-        if masked.maskableValues != report.maskableValues { try? save(masked) }
-        return masked
+        return report.masked()
     }
 
     /// 0.9.12 rework 1: written masked (`StatusReport.masked`), whatever the

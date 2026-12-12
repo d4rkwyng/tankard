@@ -1318,7 +1318,8 @@ failed" text is masked. Masked: a URL's user name and password, token parameters
 `?access_token=` or `X-Amz-Signature=`, `Authorization:` and similar headers, `-u user:pass`,
 GitHub and GitLab tokens, and `*_TOKEN=`, `*_PASSWORD=`, `*_SECRET=` assignments. History,
 the Auto-update log, `status.json` and `insights.json` written by an earlier version are
-rewritten without them the first time this version reads them. An Intelbrew remote set with
+masked when this version reads them, and written without them the next time it saves each
+one. An Intelbrew remote set with
 a password (`HOMEBREW_BREW_GIT_REMOTE=ssh://user:password@github.com/d4rkwyng/brew.git`) is
 masked in `status.json` and `tankard status --json`, and brew still gets it as set.
 

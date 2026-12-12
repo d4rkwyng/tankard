@@ -98,8 +98,9 @@ extension StatusReport {
     /// reason (the fields the writers mask, BrewClient.forkStatus,
     /// IntelbrewDetection.encode, UnreadableKegs.reason). StatusCache
     /// applies it when it saves and when it reads back a status.json an
-    /// older Tankard wrote. Package metadata (names, versions, homepages,
-    /// bottle URLs) is brew's formula and cask data and is kept as it is.
+    /// older Tankard wrote (in memory; rework 2: load never writes).
+    /// Package metadata (names, versions, homepages, bottle URLs) is brew's
+    /// formula and cask data and is kept as it is.
     public func masked() -> StatusReport {
         var r = self
         r.intelbrew = intelbrew.masked()
@@ -113,17 +114,6 @@ extension StatusReport {
             return p
         }
         return r
-    }
-
-    /// The values `masked()` masks, in a fixed order: equal before and
-    /// after means there was nothing to mask.
-    public var maskableValues: [String] {
-        intelbrew.reasons
-            + intelbrew.found.keys.sorted().compactMap { intelbrew.found[$0]?.value }
-            + intelbrew.env.keys.sorted().compactMap { intelbrew.env[$0] }
-            + [fork.coreOrigin ?? "", fork.brewOrigin ?? ""]
-            + warnings
-            + packages.map { $0.unreadable ?? "" }
     }
 }
 

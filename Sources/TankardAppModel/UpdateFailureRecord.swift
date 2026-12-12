@@ -28,9 +28,10 @@ struct UpdateFailureRecord: Codable, Equatable, Sendable {
             settings.lastUpdateFailure = nil
             return nil
         }
-        // 0.9.12: one saved before masking is saved again without it.
-        let m = r.masked()
-        if m != r { settings.lastUpdateFailure = m.encoded() }
-        return m.error
+        // 0.9.12: one saved before masking is masked here; it is saved
+        // without the credential the next time AppStore.updateFailure is
+        // set (a new failure, Dismiss, a successful update). Rework 2: never
+        // written at load.
+        return r.masked().error
     }
 }

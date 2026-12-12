@@ -38,9 +38,10 @@ struct V0912CredentialMaskAppTests {
         #expect(!fileText(deps.logURL!).contains(Self.secret), "upgrade.log")
     }
 
-    /// tank-astra-09: a history.json written before masking is rewritten
-    /// without its credentials at launch, and a masked command is never
-    /// offered for Retry.
+    /// tank-astra-09: a history.json written before masking is masked when
+    /// read at launch and written without its credentials at the next save
+    /// (rework 2: not at load), and a masked command is never offered for
+    /// Retry.
     @Test func historyWrittenBeforeMaskingIsScrubbedAtLaunch() throws {
         let dir = try tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -55,7 +56,11 @@ struct V0912CredentialMaskAppTests {
         try StatusReport.jsonEncoder().encode(old).write(to: url)
         let log = HistoryLog(url: url)
         #expect(log.entries.count == 2)
-        #expect(!fileText(url).contains(Self.secret), "rewritten at launch")
+        #expect(!log.entries.map { $0.command + $0.arguments.joined() + $0.outputTail.joined() }.joined().contains(Self.secret),
+                "masked in memory at launch")
+        log.record(HistoryEntry(startedAt: Date().addingTimeInterval(60), duration: 1, command: "brew update",
+                                arguments: ["update"], outcome: .succeeded))
+        #expect(!fileText(url).contains(Self.secret), "on disk after the first save")
         #expect(fileText(url).contains("me/tools"))
         let upgrade = try #require(log.entries.first { $0.category == .upgrade })
         #expect(upgrade.isFailure && !upgrade.canRetry, "a masked command is not the one that ran")
@@ -98,7 +103,8 @@ struct V0912CredentialMaskAppTests {
 
     /// tank-astra-88: a failed Refresh is saved in the preferences
     /// (lastUpdateFailure) without the credential brew printed; one saved
-    /// before masking is saved again without it.
+    /// before masking is read back masked and saved without it the next
+    /// time it is saved (rework 2: not at load).
     @Test func savedRefreshFailureHoldsNoCredential() async throws {
         let client = makeClient(FakeInfoRunner(log: CallLog(), info: demoIntelInfo()))
         let settings = testSettings()
@@ -117,6 +123,7 @@ struct V0912CredentialMaskAppTests {
         settings.lastUpdateFailure = try JSONEncoder().encode(old)
         let loaded = try #require(UpdateFailureRecord.load(settings))
         #expect(!loaded.detail.contains(Self.secret))
+        store.updateFailure = loaded
         #expect(!String(decoding: settings.defaults.data(forKey: "lastUpdateFailure") ?? Data(), as: UTF8.self).contains(Self.secret),
                 "saved again, masked")
     }

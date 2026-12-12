@@ -738,10 +738,10 @@ public final class AutoUpdateLog {
     public init(url: URL?) {
         self.url = url
         let loaded = url.flatMap(Self.load) ?? []
-        // 0.9.12: a log written before masking is rewritten once without
-        // the credentials it holds.
+        // 0.9.12: a log written before masking is masked in memory; the
+        // next save (a record or clear) writes it without the credentials.
+        // Rework 2: never written at load.
         runs = loaded.map { $0.masked() }
-        if runs != loaded { save() }
     }
 
     public var latest: AutoUpdateRun? { runs.first }
