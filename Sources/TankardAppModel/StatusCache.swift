@@ -29,6 +29,9 @@ public struct StatusCache: Sendable {
     public static let cacheFormat = 2
     static let cacheFormatKey = "cacheFormat"
 
+    ///
+    /// 0.9.12 rework 1: read back with no credential (`StatusReport.masked`);
+    /// a file an older Tankard wrote with one is rewritten masked at once.
     public func load() -> StatusReport? {
         guard let data = try? Data(contentsOf: url),
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -36,12 +39,16 @@ public struct StatusCache: Sendable {
               let report = try? StatusReport.jsonDecoder().decode(StatusReport.self, from: data),
               report.schemaVersion == StatusReport.currentSchemaVersion,
               report.packages.allSatisfy({ $0.dependencies != nil || $0.unreadable != nil }) else { return nil }
-        return report
+        let masked = report.masked()
+        if masked.maskableValues != report.maskableValues { try? save(masked) }
+        return masked
     }
 
+    /// 0.9.12 rework 1: written masked (`StatusReport.masked`), whatever the
+    /// caller passes.
     public func save(_ report: StatusReport) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        let plain = try StatusReport.jsonEncoder().encode(report)
+        let plain = try StatusReport.jsonEncoder().encode(report.masked())
         guard var obj = try JSONSerialization.jsonObject(with: plain) as? [String: Any] else { throw CocoaError(.coderInvalidValue) }
         obj[Self.cacheFormatKey] = Self.cacheFormat
         let data = try JSONSerialization.data(withJSONObject: obj, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])

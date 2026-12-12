@@ -364,15 +364,20 @@ fragment parameters, credential headers (`Authorization`, `Proxy-Authorization`,
 never to what runs: History masks an entry's command, arguments and output tail in
 `HistoryLog.record`/`replace` (and rewrites an older file at load; a masked argument
 turns Retry off); `forkStatus` masks the two git remotes after the fork checks and
-`ls-remote` used the real ones; `IntelbrewDetection` masks `found` and `reasons` when
-encoded (`env` stays as is: a cached report's `env` is passed to brew again, and holds
-only the canonical remotes or a spelling of the fork remote); brew's reason for an
-unreadable package; `BrewOutputTail.lines` (the saved refresh failure, the Auto-update
+`ls-remote` used the real ones; `IntelbrewDetection` masks `found`, `reasons` and `env`
+when encoded (brew's Intelbrew variables never come from a report's `env`:
+`BrewEnvironment.build` and `EnvironmentPolicy.entries` take them from the live settings
+through `IntelbrewDetector.environment`, so a report read back from `status.json` can't
+pass a masked remote to brew); brew's reason for an unreadable package; `StatusCache`
+saves `StatusReport.masked()` and masks a `status.json` an older version wrote when it
+reads it back (rewriting the file at once); `InsightsCache` does the same for the
+vulnerability scan's brew warnings in `insights.json`; `BrewOutputTail.lines` (the saved refresh failure, the Auto-update
 note); the Auto-update log (`record`, and an older file at load) and its notification
 body; `UpdateFailureRecord` (and one saved earlier, at load); the CLI's error line. Quit
 Anyway's reader, which keeps writing `upgrade.log` after Tankard quits, is `/usr/bin/sed
 -l -E` with `CredentialMask.sedArguments` (the same rules, POSIX ERE that ICU reads the
-same way; a test runs both over the same lines) instead of `/bin/cat`; without a log it is
+same way; a test runs both over the same lines; a token parameter's value ends at `&`,
+`;`, `#` or a space) instead of `/bin/cat`; without a log it is
 still `/bin/cat` to /dev/null.
 
 Mitigations, checked in 7.0.14's source: none of these has a command-line flag that beats

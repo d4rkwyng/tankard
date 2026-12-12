@@ -246,6 +246,10 @@ public enum EnvironmentPolicy {
     /// pointing at it doesn't warn (0.8.4).
     public static func entries(sources: EnvironmentSources, intelbrew: IntelbrewDetection,
                                readOnly: Bool = false, ownAskpass: String? = nil) -> [Entry] {
+        // 0.9.12 rework 1: Intelbrew mode's values as brew gets them, from
+        // the settings now, never a cached report's (masked) `env`.
+        var intelbrew = intelbrew
+        intelbrew.env = IntelbrewDetector.environment(detected: intelbrew.detected, sources: sources)
         var keys = shellKeys(sources)
         for (_, vars) in sources.brewEnvFiles { keys.formUnion(vars.keys) }   // parseBrewEnv's names only
         keys.formUnion(tankardControlled.compactMap { $0.value.value == nil ? nil : $0.key })

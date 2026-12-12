@@ -17,7 +17,9 @@ import Foundation
 ///    (any scheme; a user name alone too, as 0.8.4's proxy masking did).
 /// 2. Token query or fragment parameters: `?access_token=…`, `&token=…`,
 ///    `sig`, `signature`, `X-Amz-Signature`, `X-Amz-Credential`, `api_key`,
-///    `key`, `secret`, `password`, … -> `?access_token=•••`.
+///    `key`, `secret`, `password`, … -> `?access_token=•••`. The value
+///    ends at `&`, `;`, `#` or a space (`;` starts a parameter, so it ends
+///    one too: `?token=abc;foo=1` -> `?token=•••;foo=1`).
 /// 3. Credential headers: `Authorization: Bearer …`, `Proxy-Authorization:`,
 ///    `Private-Token:`, `X-API-Key:` … -> `Authorization: Bearer •••`.
 /// 4. curl's `-u user:pass`, `--user`, `--proxy-user`, `-U` (with a colon)
@@ -46,7 +48,7 @@ public enum CredentialMask {
     public static let rules: [Rule] = [
         Rule(pattern: "([A-Za-z][A-Za-z0-9+.-]*://)[^/[:space:]@]*(@[^/[:space:]@]*)*@",
              template: "$1" + marker + "@", caseInsensitive: false),
-        Rule(pattern: "([?&;#](\(tokenParams))=)[^&#[:space:]]+",
+        Rule(pattern: "([?&;#](\(tokenParams))=)[^&;#[:space:]]+",
              template: "$1" + marker, caseInsensitive: true),
         Rule(pattern: "((\(headerNames))[[:space:]]*:[[:space:]]*((bearer|basic|token|digest)[[:space:]]+)?)[^[:space:],'\"]+",
              template: "$1" + marker, caseInsensitive: true),
@@ -86,5 +88,53 @@ public enum CredentialMask {
             let replacement = r.template.replacingOccurrences(of: #"\$([0-9])"#, with: #"\\$1"#, options: .regularExpression)
             return ["-e", "s" + d + r.pattern + d + replacement + d + "g" + (r.caseInsensitive ? "I" : "")]
         }
+    }
+}
+
+extension StatusReport {
+    /// 0.9.12 rework 1: the report with every value Tankard fills from the
+    /// user's settings, a git remote or brew's error text masked: the fork
+    /// remotes, the Intelbrew values, warnings and an unreadable row's
+    /// reason (the fields the writers mask, BrewClient.forkStatus,
+    /// IntelbrewDetection.encode, UnreadableKegs.reason). StatusCache
+    /// applies it when it saves and when it reads back a status.json an
+    /// older Tankard wrote. Package metadata (names, versions, homepages,
+    /// bottle URLs) is brew's formula and cask data and is kept as it is.
+    public func masked() -> StatusReport {
+        var r = self
+        r.intelbrew = intelbrew.masked()
+        r.fork.coreOrigin = fork.coreOrigin.map { CredentialMask.text($0) }
+        r.fork.brewOrigin = fork.brewOrigin.map { CredentialMask.text($0) }
+        r.warnings = CredentialMask.lines(warnings)
+        r.packages = packages.map { p in
+            guard let why = p.unreadable else { return p }
+            var p = p
+            p.unreadable = CredentialMask.text(why)
+            return p
+        }
+        return r
+    }
+
+    /// The values `masked()` masks, in a fixed order: equal before and
+    /// after means there was nothing to mask.
+    public var maskableValues: [String] {
+        intelbrew.reasons
+            + intelbrew.found.keys.sorted().compactMap { intelbrew.found[$0]?.value }
+            + intelbrew.env.keys.sorted().compactMap { intelbrew.env[$0] }
+            + [fork.coreOrigin ?? "", fork.brewOrigin ?? ""]
+            + warnings
+            + packages.map { $0.unreadable ?? "" }
+    }
+}
+
+extension VulnerabilityScan {
+    /// 0.9.12 rework 1: brew's stderr warnings and its per-formula reasons
+    /// with no credential (insights.json: when the scan is made, saved and
+    /// read back).
+    public func masked() -> VulnerabilityScan {
+        var s = self
+        s.warnings = CredentialMask.lines(warnings)
+        s.unscanned = unscanned.mapValues { CredentialMask.text($0) }
+        return s
     }
 }

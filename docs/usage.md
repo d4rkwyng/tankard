@@ -1316,9 +1316,11 @@ are masked; brew's output in `upgrade.log` (also what a held install prints afte
 Anyway), History, the Auto-update log, its notifications and the saved "Last refresh
 failed" text is masked. Masked: a URL's user name and password, token parameters such as
 `?access_token=` or `X-Amz-Signature=`, `Authorization:` and similar headers, `-u user:pass`,
-GitHub and GitLab tokens, and `*_TOKEN=`, `*_PASSWORD=`, `*_SECRET=` assignments. History and
-the Auto-update log written by an earlier version are rewritten without them at the first
-launch.
+GitHub and GitLab tokens, and `*_TOKEN=`, `*_PASSWORD=`, `*_SECRET=` assignments. History,
+the Auto-update log, `status.json` and `insights.json` written by an earlier version are
+rewritten without them the first time this version reads them. An Intelbrew remote set with
+a password (`HOMEBREW_BREW_GIT_REMOTE=ssh://user:password@github.com/d4rkwyng/brew.git`) is
+masked in `status.json` and `tankard status --json`, and brew still gets it as set.
 
 **Which brew.env.** brew reads `$XDG_CONFIG_HOME/homebrew/brew.env` when
 `XDG_CONFIG_HOME` is set, otherwise `~/.homebrew/brew.env`. Tankard reads

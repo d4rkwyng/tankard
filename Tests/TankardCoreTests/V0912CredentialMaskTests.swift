@@ -29,6 +29,8 @@ struct V0912CredentialMaskCoreTests {
         ("token ghp_\(String(repeating: "a", count: 36)) used", "token ••• used"),
         ("HOMEBREW_GITHUB_API_TOKEN=\(secret) brew update", "HOMEBREW_GITHUB_API_TOKEN=••• brew update"),
         ("export NPM_PASSWORD=\(secret)", "export NPM_PASSWORD=•••"),
+        // Rework 1: `;` ends a token parameter's value as well as starting one.
+        ("https://example.com/path?token=\(secret);foo=1", "https://example.com/path?token=•••;foo=1"),
     ]
 
     @Test func everyShapeIsMasked() {
@@ -119,9 +121,10 @@ struct V0912CredentialMaskCoreTests {
         #expect(!report.warnings.joined().contains(Self.secret))
     }
 
-    /// The Intelbrew values are masked when written, and `env` (passed to
-    /// brew again from a cached report) is kept as it is.
-    @Test func intelbrewValuesAreMaskedWhenWrittenEnvIsKept() throws {
+    /// The Intelbrew values are masked when written, `env` included (rework
+    /// 1: brew's environment is built from the live settings, never from a
+    /// written report; see V0912CredentialMaskRework1Tests).
+    @Test func intelbrewValuesAreMaskedWhenWritten() throws {
         let sshFork = "ssh://git@github.com/d4rkwyng/brew.git"
         let d = IntelbrewDetection(detected: true, reasons: ["\(Intelbrew.coreRemoteKey) set in ~/.zshenv"],
                                    env: [Intelbrew.brewRemoteKey: sshFork],
@@ -129,7 +132,7 @@ struct V0912CredentialMaskCoreTests {
         let data = try StatusReport.jsonEncoder().encode(d)
         #expect(!String(decoding: data, as: UTF8.self).contains(Self.secret))
         let back = try StatusReport.jsonDecoder().decode(IntelbrewDetection.self, from: data)
-        #expect(back.env == d.env)
+        #expect(back.env == [Intelbrew.brewRemoteKey: "ssh://•••@github.com/d4rkwyng/brew.git"])
         #expect(back.found[Intelbrew.coreRemoteKey]?.value == "https://•••@github.com/me/brew-private.git")
         #expect(back.reasons == d.reasons)
     }
