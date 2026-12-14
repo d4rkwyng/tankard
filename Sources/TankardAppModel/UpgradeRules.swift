@@ -293,7 +293,7 @@ public final class UpgradeRulesSettings {
             guard let p = byID[id] else {
                 // Missing from the read: gone, unless brew couldn't read a package of this
                 // kind (a renamed one has another id there).
-                return unreadableKinds.contains(id.prefix(while: { $0 != ":" }))
+                return unreadableKinds.contains(String(id.prefix(while: { $0 != ":" })))
             }
             if p.unreadable != nil { return true }
             if p.upgradeAvailable, let current = p.currentVersion { return current == v }
