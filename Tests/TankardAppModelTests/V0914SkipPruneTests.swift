@@ -17,10 +17,16 @@ final class V0914GreedyRunner: CommandRunning, @unchecked Sendable {
     private var _fail = false
     private var _empty = false
     private var _exitsNonZero = false
+    private var _failsWithOtherVersion = false
     init(_ inner: CommandRunning) { self.inner = inner }
     var fail: Bool {
         get { lock.withLock { _fail } }
         set { lock.withLock { _fail = newValue } }
+    }
+    /// Answers with its real list, every cask offered at another version, and a failing exit status.
+    var failsWithOtherVersion: Bool {
+        get { lock.withLock { _failsWithOtherVersion } }
+        set { lock.withLock { _failsWithOtherVersion = newValue } }
     }
     /// Answers with valid, empty JSON but a failing exit status.
     var exitsNonZero: Bool {
@@ -35,6 +41,15 @@ final class V0914GreedyRunner: CommandRunning, @unchecked Sendable {
     func run(_ executable: String, _ arguments: [String], environment: [String: String]) async throws -> ProcessResult {
         if fail, arguments == BrewClient.greedyOutdatedArguments {
             return ProcessResult(exitCode: 1, stdout: Data(), stderr: Data("Error: simulated greedy failure\n".utf8))
+        }
+        if failsWithOtherVersion, arguments == BrewClient.greedyOutdatedArguments {
+            let r = try await inner.run(executable, arguments, environment: environment)
+            var root = (try? JSONSerialization.jsonObject(with: r.stdout) as? [String: Any]) ?? [:]
+            var casks = root["casks"] as? [[String: Any]] ?? []
+            for i in casks.indices { casks[i]["current_version"] = "9.9.9" }
+            root["casks"] = casks
+            let data = (try? JSONSerialization.data(withJSONObject: root)) ?? r.stdout
+            return ProcessResult(exitCode: 1, stdout: data, stderr: Data("Error: partial\n".utf8))
         }
         if exitsNonZero, arguments == BrewClient.greedyOutdatedArguments {
             return ProcessResult(exitCode: 1, stdout: Data(#"{"formulae":[],"casks":[]}"#.utf8), stderr: Data("Error: partial\n".utf8))
@@ -219,6 +234,7 @@ struct V0914SkipPruneTests {
         await store.start()
         let p = try #require(store.upgradable.first)
         store.setVersionSkipped(p, true)
+        try #require(store.upgradeRules.skippedVersions[p.id] != nil, "the skip was stored")
         store.startUpgrade([p])
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished })
@@ -277,6 +293,50 @@ struct V0914SkipPruneTests {
         #expect(store.upgradeRules.skippedVersions == skips)
         greedy.exitsNonZero = false
         await store.refresh(manual: false)
+        #expect(store.upgradeRules.skippedVersions == skips)
+        expectLeftOut(ts, store)
+    }
+
+    // The failing `--greedy` answer lists the cask at another version: not a
+    // newer offer to trust, so the skip stays.
+    @Test func failingGreedyReadOfferingAnotherVersionKeepsTheSkip() async throws {
+        let (store, greedy, _) = try await rig()
+        let ts = try skipTailscale(store)
+        let skips = store.upgradeRules.skippedVersions
+        greedy.failsWithOtherVersion = true
+        await store.refresh(manual: false)
+        #expect(store.packages.first { $0.id == ts.id }?.currentVersion == "9.9.9", "its list is still used")
+        #expect(store.upgradeRules.skippedVersions == skips)
+        greedy.failsWithOtherVersion = false
+        await store.refresh(manual: false)
+        #expect(store.upgradeRules.skippedVersions == skips)
+        expectLeftOut(ts, store)
+    }
+
+    // Pin during a read that omits the skipped cask: the pin itself makes
+    // that read stale, so it prunes nothing (no hand-made invalidation).
+    @Test func aPinDuringAReadThatOmitsTheCaskKeepsTheSkip() async throws {
+        let (store, _, reads) = try await rig()
+        defer { reads.releaseAll() }
+        let ts = try skipTailscale(store)
+        let skips = store.upgradeRules.skippedVersions
+        let formula = try #require(store.packages.first { $0.kind == .formula && !$0.pinned })
+        reads.transform = { data in
+            guard var root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  var casks = root["casks"] as? [[String: Any]] else { return data }
+            casks.removeAll { $0["token"] as? String == "tailscale-app" }
+            root["casks"] = casks
+            return (try? JSONSerialization.data(withJSONObject: root)) ?? data
+        }
+        let hold = reads.arm()
+        let reading = Task { await store.refresh(manual: false) }
+        try #require(await waitUntil { hold.sampled.isOpen })
+        reads.transform = nil
+        store.setPinned(formula, true)
+        try #require(await waitUntil(timeout: .seconds(10)) { store.quickAction == nil && store.refreshWaiters >= 1 })
+        hold.gate.release()
+        await reading.value
+        #expect(await waitUntil(timeout: .seconds(10)) { !store.isRefreshing && !store.statusStale })
         #expect(store.upgradeRules.skippedVersions == skips)
         expectLeftOut(ts, store)
     }

@@ -278,22 +278,22 @@ public final class UpgradeRulesSettings {
     /// cache load, a setting change or a tap-trust change.
     ///
     /// A skip is kept (a stale one is harmless, a lost one is not) for a
-    /// package brew couldn't read (also when its row is named differently),
+    /// package brew couldn't read (also when its row has another id),
     /// and, unless `greedyComplete` (the setting is on and `brew outdated
     /// --greedy` answered and exited 0), for a self-updating or `latest` cask that isn't
     /// listed as outdated: its upgrade may be one only --greedy shows.
     public func prune(_ packages: [Package], greedyComplete: Bool = true, inventoryComplete: Bool = true, notify: Bool = true) {
-        guard !_skipped.isEmpty else { return }
+        // An inventory that may be partial proves nothing about any package.
+        guard !_skipped.isEmpty, inventoryComplete else { return }
         let byID = Dictionary(packages.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         // Rows brew couldn't read can carry another id than the readable one
-        // (no receipt, no tap): match them by name too.
-        let unreadableNames = Set(packages.filter { $0.unreadable != nil }.map { $0.name })
+        // (no receipt, no tap, a renamed formula): any of that kind may be it.
+        let unreadableKinds = Set(packages.filter { $0.unreadable != nil }.map { $0.kind.rawValue })
         let kept = _skipped.filter { id, v in
             guard let p = byID[id] else {
-                // Missing from the read: gone only when the scan saw everything.
-                if !inventoryComplete { return true }
-                let name = id.split(whereSeparator: { $0 == "/" || $0 == ":" }).last.map(String.init) ?? id
-                return unreadableNames.contains(name)
+                // Missing from the read: gone, unless brew couldn't read a package of this
+                // kind (a renamed one has another id there).
+                return unreadableKinds.contains(id.prefix(while: { $0 != ":" }))
             }
             if p.unreadable != nil { return true }
             if p.upgradeAvailable, let current = p.currentVersion { return current == v }

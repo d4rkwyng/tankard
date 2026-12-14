@@ -237,6 +237,7 @@ public extension AppStore {
                 return
             }
             if !taps.taps.isEmpty { await taps.load() }
+            markStatusStale()
             // 0.9.4 (bug hunt R3): a read begun after the trust change.
             await refreshAfterChange()
         }
@@ -261,6 +262,7 @@ public extension AppStore {
             // 0.9.4 (bug hunt R3): a read of its own, begun after the
             // change: joining one already running (begun before it) kept
             // the old readability.
+            markStatusStale()
             await refreshAfterChange()
         }
     }

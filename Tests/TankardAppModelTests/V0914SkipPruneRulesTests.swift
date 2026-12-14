@@ -70,13 +70,30 @@ struct V0914SkipPruneRulesTests {
         #expect(s.skippedVersions.isEmpty)
     }
 
-    @Test func anIncompleteInventoryKeepsASkipForAPackageMissingFromTheRead() {
+    @Test func anIncompleteInventoryPrunesNothing() {
         let s = UpgradeRulesSettings(defaults: freshDefaults())
-        let p = versioned("xz", "5.8.1", "5.8.2")
-        s.skip(p)
-        s.prune([], inventoryComplete: false)
-        #expect(s.skippedVersions[p.id] == "5.8.2")
-        s.prune([], inventoryComplete: true)
+        let gone = versioned("xz", "5.8.1", "5.8.2")
+        let moved = versioned("zstd", "1.5.0", "1.5.1")
+        s.skip(gone)
+        s.skip(moved)
+        // xz is missing; zstd is listed with another offer.
+        let other = versioned("zstd", "1.5.0", "1.5.2")
+        s.prune([other], inventoryComplete: false)
+        #expect(s.skippedVersions.count == 2)
+        s.prune([other], inventoryComplete: true)
         #expect(s.skippedVersions.isEmpty)
+    }
+
+    @Test func anUnreadableRowOfTheKindKeepsAMissingIdsSkip() {
+        let s = UpgradeRulesSettings(defaults: freshDefaults())
+        let renamed = versioned("notesmd-cli", "1.0", "2.0")
+        let cask = versioned("tool", "1.0", "2.0", kind: .cask)
+        s.skip(renamed)
+        s.skip(cask)
+        var row = pkg("obsidian-cli", outdated: false)   // the rack's old name
+        row.unreadable = "untrusted tap"
+        s.prune([row], inventoryComplete: true)
+        #expect(s.skippedVersions[renamed.id] == "2.0", "a formula row couldn't be read: it may be that one")
+        #expect(s.skippedVersions[cask.id] == nil, "no unreadable cask: gone")
     }
 }

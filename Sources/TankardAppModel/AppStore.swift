@@ -1094,9 +1094,11 @@ public final class AppStore {
             // against the list as the screen will show it (self-updating casks
             // the app bundle proves outdated are recovered first). Not when a
             // change since this read began already made it stale.
-            if readID > staleBeforeRead, readID > unsettledBeforeRead {
-                var greedyComplete = false
-                if insights.settings.includeSelfUpdatingApps, greedyRead?.exitedCleanly == true { greedyComplete = true }
+            // A --greedy read that was asked for and didn't exit 0 may list the
+            // wrong versions: no pruning from it at all.
+            let greedyTrusted = !wantsGreedy || greedyRead?.exitedCleanly == true
+            if readID > staleBeforeRead, readID > unsettledBeforeRead, greedyTrusted {
+                let greedyComplete = insights.settings.includeSelfUpdatingApps && greedyRead?.exitedCleanly == true
                 upgradeRules.prune(SelfUpdatingCasks.recoverFromInfoVersions(fresh).packages, greedyComplete: greedyComplete,
                                    inventoryComplete: fresh.inventoryComplete, notify: false)
             }
