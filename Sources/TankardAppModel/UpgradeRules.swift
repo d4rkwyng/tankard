@@ -280,9 +280,9 @@ public final class UpgradeRulesSettings {
     /// A skip is kept (a stale one is harmless, a lost one is not) for a
     /// package brew couldn't read (also when its row is named differently),
     /// and, unless `greedyComplete` (the setting is on and `brew outdated
-    /// --greedy` answered), for a self-updating or `latest` cask that isn't
+    /// --greedy` answered and exited 0), for a self-updating or `latest` cask that isn't
     /// listed as outdated: its upgrade may be one only --greedy shows.
-    public func prune(_ packages: [Package], greedyComplete: Bool = true, notify: Bool = true) {
+    public func prune(_ packages: [Package], greedyComplete: Bool = true, inventoryComplete: Bool = true, notify: Bool = true) {
         guard !_skipped.isEmpty else { return }
         let byID = Dictionary(packages.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         // Rows brew couldn't read can carry another id than the readable one
@@ -290,6 +290,8 @@ public final class UpgradeRulesSettings {
         let unreadableNames = Set(packages.filter { $0.unreadable != nil }.map { $0.name })
         let kept = _skipped.filter { id, v in
             guard let p = byID[id] else {
+                // Missing from the read: gone only when the scan saw everything.
+                if !inventoryComplete { return true }
                 let name = id.split(whereSeparator: { $0 == "/" || $0 == ":" }).last.map(String.init) ?? id
                 return unreadableNames.contains(name)
             }

@@ -200,13 +200,21 @@ public struct BrewClient: Sendable {
     // MARK: brew JSON
 
     func brewJSON<T: Decodable>(_ type: T.Type, _ args: [String], env: [String: String]) async throws -> (T, Double) {
+        let r = try await brewJSONChecked(type, args, env: env)
+        return (r.0, r.1)
+    }
+
+    /// `brewJSON` plus brew's exit status: a caller that must know the
+    /// answer was complete (skip pruning) can tell a clean exit from valid
+    /// JSON printed by a failing command.
+    func brewJSONChecked<T: Decodable>(_ type: T.Type, _ args: [String], env: [String: String]) async throws -> (T, Double, Int32) {
         let command = "brew " + args.joined(separator: " ")
         let result = try await runner.run(installation.brewPath, args, environment: env)
         // brew can exit non-zero yet still print valid JSON (e.g. one
         // unreadable formula); prefer the data when it decodes.
         do {
             let value = try JSONDecoder().decode(T.self, from: result.stdout)
-            return (value, result.seconds)
+            return (value, result.seconds, result.exitCode)
         } catch {
             if result.exitCode != 0 {
                 throw BrewClientError.commandFailed(command: command, exitCode: result.exitCode, stderr: result.stderrString)
@@ -263,12 +271,16 @@ public struct BrewClient: Sendable {
         // when the read ended. A change brew made after `brew info` captured
         // the list must still count as newer than the list.
         let inventoryReadAt = Date()
-        async let infoTask = timedThrowing { try await brewJSON(BrewInfoJSON.self, ["info", "--json=v2", "--installed"], env: env) }
+        async let infoTask = timedThrowing { try await brewJSONChecked(BrewInfoJSON.self, ["info", "--json=v2", "--installed"], env: env) }
         async let forkTask = timed { await forkStatus(checkRemote: checkRemote) }
 
         var warnings: [String] = []
         let (infoResult, infoTime) = await infoTask
-        let info = try infoResult.get().0
+        let infoRead = try infoResult.get()
+        let info = infoRead.0
+        let health = InventoryHealth()
+        // Valid JSON from a failing `brew info` may leave packages out.
+        if infoRead.2 != 0 { health.markIncomplete() }
         let (fork, gitTime) = await forkTask
 
         let classifier = StatusClassifier(platform: platform, intelbrewMode: detection.detected,
@@ -276,7 +288,8 @@ public struct BrewClient: Sendable {
         var packages = classifier.classify(info: info)
         // 0.8.6 (M1): what brew can't read, with brew's reason for the first few.
         if let scan = unreadableScan {
-            packages += await withUnreadableReasons(scan(info), env: env)
+            let rows = InventoryHealth.$current.withValue(health) { scan(info) }
+            packages += await withUnreadableReasons(rows, env: env, health: health)
         }
 
         if detection.detected && !fork.coreIsFork {
@@ -288,7 +301,7 @@ public struct BrewClient: Sendable {
         let host = HostInfo(brewPath: installation.brewPath, prefix: installation.prefix,
                             repository: installation.repository, platform: platform,
                             bottleTag: platform.bottleTag)
-        return StatusReport(
+        var report = StatusReport(
             generatedAt: inventoryReadAt, host: host, intelbrew: detection, fork: fork, packages: packages,
             timingsMs: [
                 "detect": ms(tDetect - t0),
@@ -298,13 +311,30 @@ public struct BrewClient: Sendable {
             ],
             warnings: warnings
         )
+        report.inventoryComplete = health.complete
+        return report
     }
+}
+
+/// Whether one status read saw every installed package: a failing `brew
+/// info`, a Cellar or Caskroom folder that couldn't be listed, or an
+/// unreadable keg whose probe didn't answer make it incomplete. Only
+/// "Skip this version" pruning looks at it. A scan (`unreadableScan`) that
+/// can't see everything calls `InventoryHealth.markIncomplete()`.
+public final class InventoryHealth: @unchecked Sendable {
+    @TaskLocal public static var current: InventoryHealth?
+    private let lock = NSLock()
+    private var _incomplete = false
+    public init() {}
+    public var complete: Bool { lock.withLock { !_incomplete } }
+    public func markIncomplete() { lock.withLock { _incomplete = true } }
+    public static func markIncomplete() { current?.markIncomplete() }
 }
 
 extension BrewClient {
     /// Asks brew why it can't read each package (`brew info --json=v2`
     /// on the full name, which fails with the reason), at most `limit` of them.
-    func withUnreadableReasons(_ rows: [Package], env: [String: String], limit: Int = 5) async -> [Package] {
+    func withUnreadableReasons(_ rows: [Package], env: [String: String], limit: Int = 5, health: InventoryHealth? = nil) async -> [Package] {
         guard !rows.isEmpty else { return rows }
         var out: [Package?] = rows
         await withTaskGroup(of: (Int, ProcessResult?).self) { group in
@@ -318,10 +348,12 @@ extension BrewClient {
                 }
             }
             for await (i, r) in group {
-                guard let r else { continue }
+                // No answer: the keg's state is unknown.
+                guard let r else { health?.markIncomplete(); continue }
                 // brew read it after all (a folder brew's JSON names some
-                // other way): not Tankard's to second-guess.
-                if r.exitCode == 0 { out[i] = nil; continue }
+                // other way): not Tankard's to second-guess. It is in no
+                // list, though: the inventory can't vouch for it.
+                if r.exitCode == 0 { out[i] = nil; health?.markIncomplete(); continue }
                 if let why = UnreadableKegs.reason(stderr: r.stderrString) { out[i]?.unreadable = why }
             }
         }

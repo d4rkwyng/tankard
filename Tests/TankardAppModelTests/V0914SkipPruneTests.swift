@@ -16,10 +16,16 @@ final class V0914GreedyRunner: CommandRunning, @unchecked Sendable {
     private let lock = NSLock()
     private var _fail = false
     private var _empty = false
+    private var _exitsNonZero = false
     init(_ inner: CommandRunning) { self.inner = inner }
     var fail: Bool {
         get { lock.withLock { _fail } }
         set { lock.withLock { _fail = newValue } }
+    }
+    /// Answers with valid, empty JSON but a failing exit status.
+    var exitsNonZero: Bool {
+        get { lock.withLock { _exitsNonZero } }
+        set { lock.withLock { _exitsNonZero = newValue } }
     }
     var empty: Bool {
         get { lock.withLock { _empty } }
@@ -29,6 +35,9 @@ final class V0914GreedyRunner: CommandRunning, @unchecked Sendable {
     func run(_ executable: String, _ arguments: [String], environment: [String: String]) async throws -> ProcessResult {
         if fail, arguments == BrewClient.greedyOutdatedArguments {
             return ProcessResult(exitCode: 1, stdout: Data(), stderr: Data("Error: simulated greedy failure\n".utf8))
+        }
+        if exitsNonZero, arguments == BrewClient.greedyOutdatedArguments {
+            return ProcessResult(exitCode: 1, stdout: Data(#"{"formulae":[],"casks":[]}"#.utf8), stderr: Data("Error: partial\n".utf8))
         }
         if empty, arguments == BrewClient.greedyOutdatedArguments {
             return ProcessResult(exitCode: 0, stdout: Data(#"{"formulae":[],"casks":[]}"#.utf8), stderr: Data())
@@ -255,6 +264,63 @@ struct V0914SkipPruneTests {
         #expect(await store.refreshAfterChange())
         #expect(store.upgradeRules.skippedVersions == skips)
         expectLeftOut(ts, store)
+    }
+
+    // `brew outdated --greedy` printed valid JSON but exited non-zero: its
+    // list is used as before, but it is no proof the cask is no longer outdated.
+    @Test func greedyReadThatExitsNonZeroKeepsTheSkip() async throws {
+        let (store, greedy, _) = try await rig()
+        let ts = try skipTailscale(store)
+        let skips = store.upgradeRules.skippedVersions
+        greedy.exitsNonZero = true
+        await store.refresh(manual: false)
+        #expect(store.upgradeRules.skippedVersions == skips)
+        greedy.exitsNonZero = false
+        await store.refresh(manual: false)
+        #expect(store.upgradeRules.skippedVersions == skips)
+        expectLeftOut(ts, store)
+    }
+
+    // The installed-package scan couldn't see everything (a folder that
+    // wouldn't list): a package missing from the read isn't known to be gone.
+    @Test func incompleteScanKeepsTheSkipOfAPackageMissingFromTheRead() async throws {
+        let flags = ScanFlags()
+        var deps = Demo.dependencies(.arm64, pace: 0)
+        let reads = try v094WrapStatus(&deps) { client in
+            client.unreadableScan = { _ in
+                if flags.scanFails { InventoryHealth.markIncomplete() }
+                return []
+            }
+        }
+        reads.transform = { data in
+            guard flags.omit, var root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  var casks = root["casks"] as? [[String: Any]] else { return data }
+            casks.removeAll { $0["token"] as? String == "tailscale-app" }
+            root["casks"] = casks
+            return (try? JSONSerialization.data(withJSONObject: root)) ?? data
+        }
+        let settings = testSettings()
+        InsightSettings(defaults: settings.defaults).includeSelfUpdatingApps = true
+        let store = AppStore(deps: deps, settings: settings)
+        await store.start()
+        let ts = try skipTailscale(store)
+        let skips = store.upgradeRules.skippedVersions
+        flags.omit = true
+        flags.scanFails = true
+        await store.refresh(manual: false)
+        #expect(store.packages.first { $0.id == ts.id } == nil, "missing from the read")
+        #expect(store.upgradeRules.skippedVersions == skips, "the scan failed: not known to be gone")
+        // The same read with a scan that saw everything: it is gone.
+        flags.scanFails = false
+        await store.refresh(manual: false)
+        #expect(store.upgradeRules.skippedVersions.isEmpty, "a complete scan clears it")
+    }
+
+    final class ScanFlags: @unchecked Sendable {
+        private let lock = NSLock()
+        private var _omit = false, _scanFails = false
+        var omit: Bool { get { lock.withLock { _omit } } set { lock.withLock { _omit = newValue } } }
+        var scanFails: Bool { get { lock.withLock { _scanFails } } set { lock.withLock { _scanFails = newValue } } }
     }
 
     // (e) Pin during a status read in flight: the final report has the pin.

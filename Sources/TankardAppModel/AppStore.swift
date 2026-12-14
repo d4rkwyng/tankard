@@ -1083,8 +1083,8 @@ public final class AppStore {
         async let greedy = wantsGreedy ? Self.readGreedy(client, env: env) : nil
         do {
             let status = try await client.status(detection: detection)
-            let greedyResult = await greedy
-            let fresh = Self.markSelfUpdating(status, greedy: greedyResult)
+            let greedyRead = await greedy
+            let fresh = Self.markSelfUpdating(status, greedy: greedyRead?.result)
             // 0.9.4 (bug hunt R3): a read begun after the change is current.
             if readID > staleBeforeRead { statusStale = false }
             if readID > unsettledBeforeRead { inventoryUnsettled = false }
@@ -1096,8 +1096,9 @@ public final class AppStore {
             // change since this read began already made it stale.
             if readID > staleBeforeRead, readID > unsettledBeforeRead {
                 var greedyComplete = false
-                if insights.settings.includeSelfUpdatingApps, case .success? = greedyResult { greedyComplete = true }
-                upgradeRules.prune(SelfUpdatingCasks.recoverFromInfoVersions(fresh).packages, greedyComplete: greedyComplete, notify: false)
+                if insights.settings.includeSelfUpdatingApps, greedyRead?.exitedCleanly == true { greedyComplete = true }
+                upgradeRules.prune(SelfUpdatingCasks.recoverFromInfoVersions(fresh).packages, greedyComplete: greedyComplete,
+                                   inventoryComplete: fresh.inventoryComplete, notify: false)
             }
             report = insights.decorate(fresh)
             reportFromCache = false

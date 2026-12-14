@@ -69,4 +69,14 @@ struct V0914SkipPruneRulesTests {
         s.prune([], greedyComplete: true)
         #expect(s.skippedVersions.isEmpty)
     }
+
+    @Test func anIncompleteInventoryKeepsASkipForAPackageMissingFromTheRead() {
+        let s = UpgradeRulesSettings(defaults: freshDefaults())
+        let p = versioned("xz", "5.8.1", "5.8.2")
+        s.skip(p)
+        s.prune([], inventoryComplete: false)
+        #expect(s.skippedVersions[p.id] == "5.8.2")
+        s.prune([], inventoryComplete: true)
+        #expect(s.skippedVersions.isEmpty)
+    }
 }
