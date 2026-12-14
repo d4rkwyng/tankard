@@ -93,11 +93,6 @@ extension ProcessTable {
     public func tree(below pid: pid_t) -> [ProcInfo] {
         descendants(of: pid).compactMap { info($0) }
     }
-
-    /// The same process as `start` says: still there, same start time.
-    public func isSame(_ pid: pid_t, start: ProcessStart) -> Bool {
-        info(pid)?.start == start
-    }
 }
 
 /// The real table: sysctl, libproc and kill(2), all unprivileged.

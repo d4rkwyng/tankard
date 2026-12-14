@@ -648,7 +648,6 @@ public final class RestorePointStore {
         var st = stat()
         return lstat(url.path, &st) == 0 ? st.st_mode & S_IFMT : nil
     }
-    nonisolated static func isRegularFile(_ url: URL) -> Bool { fileKind(url) == S_IFREG }
     nonisolated static func isSymlink(_ url: URL) -> Bool { fileKind(url) == S_IFLNK }
 
     /// The restore point files in `dir`, unordered: regular files (not symlinks, not

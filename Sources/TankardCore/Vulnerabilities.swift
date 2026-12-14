@@ -226,7 +226,6 @@ public struct VulnerabilityScan: Codable, Sendable, Equatable {
 
     /// Formulae with at least one open vulnerability.
     public var vulnerableCount: Int { findings.count }
-    public var vulnerabilityCount: Int { findings.values.reduce(0) { $0 + $1.count } }
 
     /// Open vulnerabilities for an installed package: formulae only (brew
     /// doesn't scan casks), and only while the installed version is the
