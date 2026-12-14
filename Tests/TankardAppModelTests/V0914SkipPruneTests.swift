@@ -341,6 +341,72 @@ struct V0914SkipPruneTests {
         expectLeftOut(ts, store)
     }
 
+    // `--greedy` answered `{}` with exit 0 although the plain read lists an
+    // outdated cask: --greedy is a superset of it, so the answer is cut short
+    // and proves nothing.
+    @Test func greedyListShorterThanThePlainReadKeepsTheSkip() async throws {
+        let (store, greedy, reads) = try await rig()
+        let ts = try skipTailscale(store)
+        let skips = store.upgradeRules.skippedVersions
+        // The plain read now offers tailscale-app (outdated) at another version.
+        reads.transform = { data in
+            guard var root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  var casks = root["casks"] as? [[String: Any]] else { return data }
+            for i in casks.indices where casks[i]["token"] as? String == "tailscale-app" {
+                casks[i]["outdated"] = true
+                casks[i]["version"] = "9.9.9"
+            }
+            root["casks"] = casks
+            return (try? JSONSerialization.data(withJSONObject: root)) ?? data
+        }
+        greedy.empty = true   // exit 0, no casks
+        await store.refresh(manual: false)
+        #expect(store.packages.first { $0.id == ts.id }?.currentVersion == "9.9.9", "the plain read's offer is on screen")
+        #expect(store.upgradeRules.skippedVersions == skips, "the short --greedy list proves nothing")
+    }
+
+    /// A held status read that omits the skipped cask, then a trust change:
+    /// the read finishes after the command, so it must count as stale.
+    func trustChangeDuringAReadKeepsTheSkip(_ change: (AppStore, TapInfo) -> Void) async throws {
+        let (store, _, reads) = try await rig()
+        defer { reads.releaseAll() }
+        let ts = try skipTailscale(store)
+        let skips = store.upgradeRules.skippedVersions
+        store.openTaps()
+        try #require(await waitUntil { store.taps.phase == .ready })
+        let tap = try #require(store.taps.taps.first { $0.name == V094TrustFreshReadTests.tap })
+        reads.transform = { data in
+            guard var root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  var casks = root["casks"] as? [[String: Any]] else { return data }
+            casks.removeAll { $0["token"] as? String == "tailscale-app" }
+            root["casks"] = casks
+            return (try? JSONSerialization.data(withJSONObject: root)) ?? data
+        }
+        let hold = reads.arm()
+        let reading = Task { await store.refresh(manual: false) }
+        try #require(await waitUntil { hold.sampled.isOpen })
+        reads.transform = nil
+        change(store, tap)
+        // The change ran and its re-read waits on the old read.
+        try #require(await waitUntil(timeout: .seconds(10)) { store.refreshWaiters >= 1 })
+        hold.gate.release()
+        await reading.value
+        #expect(await waitUntil(timeout: .seconds(10)) { !store.isRefreshing && !store.statusStale })
+        #expect(store.upgradeRules.skippedVersions == skips, "the read begun before the trust change pruned nothing")
+        expectLeftOut(ts, store)
+    }
+
+    @Test func confirmedTrustChangeDuringAReadKeepsTheSkip() async throws {
+        try await trustChangeDuringAReadKeepsTheSkip { store, tap in
+            store.taps.requestTrust(tap)
+            store.confirmTrustTap()
+        }
+    }
+
+    @Test func trustTapDuringAReadKeepsTheSkip() async throws {
+        try await trustChangeDuringAReadKeepsTheSkip { store, tap in store.trustTap(named: tap.name) }
+    }
+
     // The installed-package scan couldn't see everything (a folder that
     // wouldn't list): a package missing from the read isn't known to be gone.
     @Test func incompleteScanKeepsTheSkipOfAPackageMissingFromTheRead() async throws {

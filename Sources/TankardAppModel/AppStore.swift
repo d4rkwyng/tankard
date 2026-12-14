@@ -1096,7 +1096,12 @@ public final class AppStore {
             // change since this read began already made it stale.
             // A --greedy read that was asked for and didn't exit 0 may list the
             // wrong versions: no pruning from it at all.
-            let greedyTrusted = !wantsGreedy || greedyRead?.exitedCleanly == true
+            // Nor one that lists fewer outdated casks than the plain read of this
+            // same refresh: --greedy is a superset of it, so that answer is cut short.
+            let plainCasks = status.packages.filter { $0.kind == .cask && $0.upgradeAvailable }.count
+            let greedyCasks: Int
+            if case .success(let list)? = greedyRead?.result { greedyCasks = list.casks.count } else { greedyCasks = 0 }
+            let greedyTrusted = !wantsGreedy || (greedyRead?.exitedCleanly == true && greedyCasks >= plainCasks)
             if readID > staleBeforeRead, readID > unsettledBeforeRead, greedyTrusted {
                 let greedyComplete = insights.settings.includeSelfUpdatingApps && greedyRead?.exitedCleanly == true
                 upgradeRules.prune(SelfUpdatingCasks.recoverFromInfoVersions(fresh).packages, greedyComplete: greedyComplete,
