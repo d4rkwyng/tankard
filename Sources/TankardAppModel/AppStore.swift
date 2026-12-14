@@ -1082,12 +1082,18 @@ public final class AppStore {
         let wantsGreedy = wantsGreedyList
         async let greedy = wantsGreedy ? Self.readGreedy(client, env: env) : nil
         do {
-            let fresh = Self.markSelfUpdating(try await client.status(detection: detection), greedy: await greedy)
+            let status = try await client.status(detection: detection)
+            let greedyResult = await greedy
+            let fresh = Self.markSelfUpdating(status, greedy: greedyResult)
             // 0.9.4 (bug hunt R3): a read begun after the change is current.
             if readID > staleBeforeRead { statusStale = false }
             if readID > unsettledBeforeRead { inventoryUnsettled = false }
             lastSucceededRead = max(lastSucceededRead, readID)
             succeeded = true
+            // Skip this version: pruned only here, on a complete fresh read.
+            var greedyComplete = false
+            if insights.settings.includeSelfUpdatingApps, case .success? = greedyResult { greedyComplete = true }
+            upgradeRules.prune(fresh.packages, greedyComplete: greedyComplete, notify: false)
             report = insights.decorate(fresh)
             reportFromCache = false
             lastReadAskedGreedy = wantsGreedy

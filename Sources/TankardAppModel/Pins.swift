@@ -114,7 +114,7 @@ public extension AppStore {
             let r = await runQuick(args)
             guard let r else { return }
             // Re-read first: a successful refresh clears `error`.
-            await refresh(manual: false)
+            await refreshAfterChange()
             if r.failed {
                 error = Self.quickError(verb: pinned ? String(localized: "Pin") : String(localized: "Unpin"), name: p.name, args: args, result: r)
             }
@@ -131,7 +131,7 @@ public extension AppStore {
         let args = PinCommands.arguments(pin: false, for: p)
         Task {
             guard let r = await runQuick(args) else { return }
-            await refresh(manual: false)
+            await refreshAfterChange()
             if r.failed {
                 error = Self.quickError(verb: String(localized: "Unpin"), name: p.name, args: args, result: r)
                 return

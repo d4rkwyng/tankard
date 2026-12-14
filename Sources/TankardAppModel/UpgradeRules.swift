@@ -274,13 +274,21 @@ public final class UpgradeRulesSettings {
 
     /// Drops skips that no longer apply: a newer (or any other) version is
     /// on offer, or the package was upgraded or removed. Only called with a
-    /// fresh read of every installed package.
-    public func prune(_ packages: [Package], notify: Bool = true) {
+    /// fresh read of every installed package, never from a decoration, a
+    /// cache load, a setting change or a tap-trust change.
+    ///
+    /// A skip is kept (a stale one is harmless, a lost one is not) for a
+    /// package brew couldn't read, and, unless `greedyComplete` (the setting
+    /// is on and `brew outdated --greedy` answered), for a cask that isn't
+    /// listed as outdated: its upgrade may be one only --greedy shows.
+    public func prune(_ packages: [Package], greedyComplete: Bool = true, notify: Bool = true) {
         guard !_skipped.isEmpty else { return }
         let byID = Dictionary(packages.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let kept = _skipped.filter { id, v in
-            guard let p = byID[id], p.upgradeAvailable, let current = p.currentVersion else { return false }
-            return current == v
+            guard let p = byID[id] else { return false }
+            if p.unreadable != nil { return true }
+            if p.upgradeAvailable, let current = p.currentVersion { return current == v }
+            return !greedyComplete && p.kind == .cask
         }
         guard kept != _skipped else { return }
         let hook = onSkipsChange
