@@ -1090,10 +1090,15 @@ public final class AppStore {
             if readID > unsettledBeforeRead { inventoryUnsettled = false }
             lastSucceededRead = max(lastSucceededRead, readID)
             succeeded = true
-            // Skip this version: pruned only here, on a complete fresh read.
-            var greedyComplete = false
-            if insights.settings.includeSelfUpdatingApps, case .success? = greedyResult { greedyComplete = true }
-            upgradeRules.prune(fresh.packages, greedyComplete: greedyComplete, notify: false)
+            // Skip this version: pruned only here, on a complete fresh read, and
+            // against the list as the screen will show it (self-updating casks
+            // the app bundle proves outdated are recovered first). Not when a
+            // change since this read began already made it stale.
+            if readID > staleBeforeRead, readID > unsettledBeforeRead {
+                var greedyComplete = false
+                if insights.settings.includeSelfUpdatingApps, case .success? = greedyResult { greedyComplete = true }
+                upgradeRules.prune(SelfUpdatingCasks.recoverFromInfoVersions(fresh).packages, greedyComplete: greedyComplete, notify: false)
+            }
             report = insights.decorate(fresh)
             reportFromCache = false
             lastReadAskedGreedy = wantsGreedy

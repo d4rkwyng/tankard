@@ -278,17 +278,28 @@ public final class UpgradeRulesSettings {
     /// cache load, a setting change or a tap-trust change.
     ///
     /// A skip is kept (a stale one is harmless, a lost one is not) for a
-    /// package brew couldn't read, and, unless `greedyComplete` (the setting
-    /// is on and `brew outdated --greedy` answered), for a cask that isn't
+    /// package brew couldn't read (also when its row is named differently),
+    /// and, unless `greedyComplete` (the setting is on and `brew outdated
+    /// --greedy` answered), for a self-updating or `latest` cask that isn't
     /// listed as outdated: its upgrade may be one only --greedy shows.
     public func prune(_ packages: [Package], greedyComplete: Bool = true, notify: Bool = true) {
         guard !_skipped.isEmpty else { return }
         let byID = Dictionary(packages.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        // Rows brew couldn't read can carry another id than the readable one
+        // (no receipt, no tap): match them by name too.
+        let unreadableNames = Set(packages.filter { $0.unreadable != nil }.map { $0.name })
         let kept = _skipped.filter { id, v in
-            guard let p = byID[id] else { return false }
+            guard let p = byID[id] else {
+                let name = id.split(whereSeparator: { $0 == "/" || $0 == ":" }).last.map(String.init) ?? id
+                return unreadableNames.contains(name)
+            }
             if p.unreadable != nil { return true }
             if p.upgradeAvailable, let current = p.currentVersion { return current == v }
-            return !greedyComplete && p.kind == .cask
+            // Not outdated: upgraded by hand (its installed version is the skipped one) ...
+            if v != "latest", p.installedVersions.contains(v) || p.installedVersion == v { return false }
+            // ... or, for a cask --greedy may have listed, unknown without that answer.
+            let greedyOnly = p.kind == .cask && (p.autoUpdates == true || p.currentVersion == "latest" || p.installedVersion == "latest")
+            return !greedyComplete && greedyOnly
         }
         guard kept != _skipped else { return }
         let hook = onSkipsChange

@@ -9,20 +9,29 @@ import Testing
 // change used to erase the skips of casks it couldn't see as outdated, and
 // Pin / Unpin joined a running read that held the pre-pin state.
 
-/// Fails `brew outdated --greedy` while `fail` is set.
+/// Fails `brew outdated --greedy` while `fail` is set, or answers it with
+/// no casks (a complete answer that lists nothing) while `empty` is set.
 final class V0914GreedyRunner: CommandRunning, @unchecked Sendable {
-    let inner: CommandRunning
+    var inner: CommandRunning
     private let lock = NSLock()
     private var _fail = false
+    private var _empty = false
     init(_ inner: CommandRunning) { self.inner = inner }
     var fail: Bool {
         get { lock.withLock { _fail } }
         set { lock.withLock { _fail = newValue } }
     }
+    var empty: Bool {
+        get { lock.withLock { _empty } }
+        set { lock.withLock { _empty = newValue } }
+    }
 
     func run(_ executable: String, _ arguments: [String], environment: [String: String]) async throws -> ProcessResult {
         if fail, arguments == BrewClient.greedyOutdatedArguments {
             return ProcessResult(exitCode: 1, stdout: Data(), stderr: Data("Error: simulated greedy failure\n".utf8))
+        }
+        if empty, arguments == BrewClient.greedyOutdatedArguments {
+            return ProcessResult(exitCode: 0, stdout: Data(#"{"formulae":[],"casks":[]}"#.utf8), stderr: Data())
         }
         return try await inner.run(executable, arguments, environment: environment)
     }
@@ -30,21 +39,36 @@ final class V0914GreedyRunner: CommandRunning, @unchecked Sendable {
 
 @MainActor
 struct V0914SkipPruneTests {
-    /// The arm64 demo with "Include self-updating apps" on: tailscale-app is
-    /// an upgrade only `brew outdated --greedy` lists.
-    func rig(greedyOn: Bool = true) async throws -> (AppStore, V0914GreedyRunner) {
+    /// The arm64 demo with "Include self-updating apps" on. With `greedyOnly`
+    /// the app bundle's version is dropped from brew's answer, so tailscale-app
+    /// is an upgrade only `brew outdated --greedy` lists (with it, Tankard
+    /// also recovers it from the bundle version, with no --greedy answer).
+    func rig(greedyOn: Bool = true, greedyOnly: Bool = true) async throws -> (AppStore, V0914GreedyRunner, V094StatusRunner) {
         let settings = testSettings()
         settings.appManagementExplained = true
         InsightSettings(defaults: settings.defaults).includeSelfUpdatingApps = greedyOn
         var deps = Demo.dependencies(.arm64, pace: 0)
-        var client = try deps.makeClient()
-        let greedy = V0914GreedyRunner(client.runner)
-        client.runner = greedy
-        let fixed = client
-        deps.makeClient = { fixed }
+        var greedy: V0914GreedyRunner?
+        let reads = try v094WrapStatus(&deps) { client in
+            let g = V0914GreedyRunner(client.runner)
+            greedy = g
+            client.runner = g
+        }
+        if greedyOnly {
+            reads.transform = { data in
+                guard var root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                      var casks = root["casks"] as? [[String: Any]] else { return data }
+                for i in casks.indices where casks[i]["token"] as? String == "tailscale-app" {
+                    casks[i].removeValue(forKey: "bundle_short_version")
+                    casks[i].removeValue(forKey: "bundle_version")
+                }
+                root["casks"] = casks
+                return (try? JSONSerialization.data(withJSONObject: root)) ?? data
+            }
+        }
         let store = AppStore(deps: deps, settings: settings)
         await store.start()
-        return (store, greedy)
+        return (store, try #require(greedy), reads)
     }
 
     func skipTailscale(_ store: AppStore) throws -> Package {
@@ -66,7 +90,7 @@ struct V0914SkipPruneTests {
 
     // (a) The setting off, then on again.
     @Test func settingOffThenOnKeepsTheSkip() async throws {
-        let (store, _) = try await rig()
+        let (store, _, _) = try await rig()
         let ts = try skipTailscale(store)
         let skips = store.upgradeRules.skippedVersions
         store.insights.settings.includeSelfUpdatingApps = false
@@ -79,7 +103,7 @@ struct V0914SkipPruneTests {
 
     // (a2) A complete read with the setting off (the cask is left to its app).
     @Test func aReadWithTheSettingOffKeepsTheSkip() async throws {
-        let (store, _) = try await rig()
+        let (store, _, _) = try await rig()
         let ts = try skipTailscale(store)
         let skips = store.upgradeRules.skippedVersions
         store.insights.settings.includeSelfUpdatingApps = false
@@ -92,7 +116,7 @@ struct V0914SkipPruneTests {
 
     // (b) A failed `brew outdated --greedy`.
     @Test func failedGreedyReadKeepsTheSkip() async throws {
-        let (store, greedy) = try await rig()
+        let (store, greedy, _) = try await rig()
         let ts = try skipTailscale(store)
         let skips = store.upgradeRules.skippedVersions
         greedy.fail = true
@@ -167,12 +191,14 @@ struct V0914SkipPruneTests {
         return (try? JSONSerialization.data(withJSONObject: root)) ?? base
     }
 
-    // GUARD: a newer version on offer clears the skip on a complete read.
+    // A skip for another version than the one on offer clears on a complete
+    // read, and only then (the write itself, which redecorates, leaves it).
     @Test func aNewerOfferedVersionClearsTheSkipOnACompleteRead() async throws {
-        let (store, _) = try await rig()
+        let (store, _, _) = try await rig()
         let ts = try skipTailscale(store)
         // A different version than the skipped one is now on offer.
         store.upgradeRules.skippedVersions[ts.id] = "0.0.1-older"
+        #expect(store.upgradeRules.skippedVersions[ts.id] == "0.0.1-older", "a decoration doesn't prune")
         await store.refresh(manual: false)
         #expect(store.upgradeRules.skippedVersions[ts.id] == nil, "a complete read clears a skip for another version")
         #expect(store.packages.first { $0.id == ts.id }?.versionSkipped != true)
@@ -188,6 +214,47 @@ struct V0914SkipPruneTests {
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished })
         #expect(await waitUntil { !store.isRefreshing && store.upgradeRules.skippedVersions.isEmpty })
+    }
+
+    // GUARD: a complete --greedy answer that lists nothing, for a cask the app
+    // bundle proves outdated: Tankard recovers it, so its skip must stay.
+    @Test func aRecoveredCaskKeepsItsSkipOnACompleteRead() async throws {
+        let (store, greedy, _) = try await rig(greedyOnly: false)
+        let ts = try skipTailscale(store)
+        let skips = store.upgradeRules.skippedVersions
+        greedy.empty = true
+        await store.refresh(manual: false)
+        #expect(store.packages.first { $0.id == ts.id }?.upgradeAvailable == true, "recovered from the bundle version")
+        #expect(store.upgradeRules.skippedVersions == skips)
+        expectLeftOut(ts, store)
+    }
+
+    // A read that began before a change (a stale one) prunes nothing: its
+    // answer may omit what the change has since brought back.
+    @Test func aStaleReadDoesNotPrune() async throws {
+        let (store, _, reads) = try await rig()
+        defer { reads.releaseAll() }
+        let ts = try skipTailscale(store)
+        let skips = store.upgradeRules.skippedVersions
+        // The held read's answer has no tailscale-app at all.
+        reads.transform = { data in
+            guard var root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  var casks = root["casks"] as? [[String: Any]] else { return data }
+            casks.removeAll { $0["token"] as? String == "tailscale-app" }
+            root["casks"] = casks
+            return (try? JSONSerialization.data(withJSONObject: root)) ?? data
+        }
+        let hold = reads.arm()
+        let reading = Task { await store.refresh(manual: false) }
+        try #require(await waitUntil { hold.sampled.isOpen })
+        reads.transform = nil
+        store.markStatusStale()   // a change after the read began
+        hold.gate.release()
+        await reading.value
+        #expect(store.upgradeRules.skippedVersions == skips, "the stale read kept the skip")
+        #expect(await store.refreshAfterChange())
+        #expect(store.upgradeRules.skippedVersions == skips)
+        expectLeftOut(ts, store)
     }
 
     // (e) Pin during a status read in flight: the final report has the pin.
