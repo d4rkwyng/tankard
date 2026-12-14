@@ -72,12 +72,20 @@ extension AppStore {
 
     /// With "Include self-updating apps" on: `brew outdated --greedy`, run
     /// beside the status read (0.8; it was run after it).
-    nonisolated static func readGreedy(_ client: BrewClient, env: [String: String]) async -> Result<BrewOutdatedJSON, Error> {
+    nonisolated static func readGreedy(_ client: BrewClient, env: [String: String]) async -> GreedyRead {
         do {
-            return .success(try await client.greedyOutdatedCasks(env: env))
+            let (list, code) = try await client.greedyOutdatedCasksChecked(env: env)
+            return GreedyRead(result: .success(list), exitedCleanly: code == 0)
         } catch {
-            return .failure(error)
+            return GreedyRead(result: .failure(error), exitedCleanly: false)
         }
+    }
+
+    /// One `brew outdated --greedy` answer. Its list is used even when brew
+    /// exited non-zero (as before); only skip pruning needs `exitedCleanly`.
+    struct GreedyRead: Sendable {
+        var result: Result<BrewOutdatedJSON, Error>
+        var exitedCleanly: Bool
     }
 
     /// The casks `brew outdated --greedy` adds (nil: the setting is off).

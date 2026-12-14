@@ -1082,12 +1082,31 @@ public final class AppStore {
         let wantsGreedy = wantsGreedyList
         async let greedy = wantsGreedy ? Self.readGreedy(client, env: env) : nil
         do {
-            let fresh = Self.markSelfUpdating(try await client.status(detection: detection), greedy: await greedy)
+            let status = try await client.status(detection: detection)
+            let greedyRead = await greedy
+            let fresh = Self.markSelfUpdating(status, greedy: greedyRead?.result)
             // 0.9.4 (bug hunt R3): a read begun after the change is current.
             if readID > staleBeforeRead { statusStale = false }
             if readID > unsettledBeforeRead { inventoryUnsettled = false }
             lastSucceededRead = max(lastSucceededRead, readID)
             succeeded = true
+            // Skip this version: pruned only here, on a complete fresh read, and
+            // against the list as the screen will show it (self-updating casks
+            // the app bundle proves outdated are recovered first). Not when a
+            // change since this read began already made it stale.
+            // A --greedy read that was asked for and didn't exit 0 may list the
+            // wrong versions: no pruning from it at all.
+            // Nor one that lists fewer outdated casks than the plain read of this
+            // same refresh: --greedy is a superset of it, so that answer is cut short.
+            let plainCasks = status.packages.filter { $0.kind == .cask && $0.upgradeAvailable }.count
+            let greedyCasks: Int
+            if case .success(let list)? = greedyRead?.result { greedyCasks = list.casks.count } else { greedyCasks = 0 }
+            let greedyTrusted = !wantsGreedy || (greedyRead?.exitedCleanly == true && greedyCasks >= plainCasks)
+            if readID > staleBeforeRead, readID > unsettledBeforeRead, greedyTrusted {
+                let greedyComplete = insights.settings.includeSelfUpdatingApps && greedyRead?.exitedCleanly == true
+                upgradeRules.prune(SelfUpdatingCasks.recoverFromInfoVersions(fresh).packages, greedyComplete: greedyComplete,
+                                   inventoryComplete: fresh.inventoryComplete, notify: false)
+            }
             report = insights.decorate(fresh)
             reportFromCache = false
             lastReadAskedGreedy = wantsGreedy

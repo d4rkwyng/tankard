@@ -22,13 +22,23 @@ public enum UnreadableKegs {
     /// Folder names with at least one non-hidden folder inside (a version).
     static func racks(_ dir: String) -> [(name: String, versions: [String])] {
         let fm = FileManager.default
-        guard let names = try? fm.contentsOfDirectory(atPath: dir) else { return [] }
-        return names.sorted().compactMap { name in
+        let listed: [String]
+        do { listed = try fm.contentsOfDirectory(atPath: dir) } catch {
+            // A missing folder is an empty one (no casks yet); any other
+            // failure means the inventory is incomplete.
+            if !((error as NSError).domain == NSCocoaErrorDomain && (error as NSError).code == NSFileReadNoSuchFileError) {
+                InventoryHealth.markIncomplete()
+            }
+            return []
+        }
+        return listed.sorted().compactMap { name in
             guard !name.hasPrefix(".") else { return nil }
             let path = dir + "/" + name
             var isDir: ObjCBool = false
             guard fm.fileExists(atPath: path, isDirectory: &isDir), isDir.boolValue else { return nil }
-            let versions = ((try? fm.contentsOfDirectory(atPath: path)) ?? []).filter { v in
+            let inside: [String]
+            do { inside = try fm.contentsOfDirectory(atPath: path) } catch { InventoryHealth.markIncomplete(); inside = [] }
+            let versions = inside.filter { v in
                 var d: ObjCBool = false
                 return !v.hasPrefix(".") && fm.fileExists(atPath: path + "/" + v, isDirectory: &d) && d.boolValue
             }

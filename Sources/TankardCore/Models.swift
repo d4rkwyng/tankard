@@ -340,6 +340,13 @@ public struct StatusReport: Codable, Sendable {
     public var timingsMs: [String: Int]
     /// Non-fatal problems (a brew call that failed, unreadable git checkout, ...).
     public var warnings: [String]
+    /// Not stored: whether this read saw every installed package (see
+    /// `InventoryHealth`). A report loaded from the cache never claims it.
+    public var inventoryComplete = false
+
+    private enum CodingKeys: String, CodingKey {
+        case schemaVersion, generatedAt, host, intelbrew, fork, summary, packages, timingsMs, warnings
+    }
 
     public init(generatedAt: Date, host: HostInfo, intelbrew: IntelbrewDetection, fork: ForkStatus,
                 packages: [Package], timingsMs: [String: Int] = [:], warnings: [String] = []) {
