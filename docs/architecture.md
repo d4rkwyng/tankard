@@ -1560,10 +1560,14 @@ lock on a throwaway outdated formula while Tankard upgrades it), and
 `~/.zshrc` with `HOMEBREW_NO_ANALYTICS` in a throwaway HOME reaches the real brew;
 read-only).
 
-**CI.** `.github/workflows/tests.yml` (0.8.3) runs `swift test` on `macos-15` for pushes
-to main and `release-*` branches, pull requests and manual runs, with a read-only token
-and no secrets. Changes to Markdown, `docs/` and LICENSE alone don't trigger it. The
-release workflow runs the tests again.
+**CI.** `.github/workflows/tests.yml` (0.8.3) runs on `macos-15` for pushes to main and
+`release-*` / `release/*` branches, pull requests and manual runs, with a read-only token
+and no secrets. Changes to Markdown, `docs/` and LICENSE alone don't trigger it. It has two
+jobs: `test` runs `swift test`; `release-config` runs `Scripts/prepush-hook-check.sh` and
+`Scripts/gate-tests.sh`, builds the unsigned universal app as `release.sh` does, ad-hoc
+signs it and runs `Scripts/launch-check.sh dist/Tankard.app --runs 5 --seconds 10`. (It does
+not run `Scripts/l10n.py check`; `Scripts/verify.sh` does.) The release workflow runs the
+tests again.
 
 ## Signing a release
 

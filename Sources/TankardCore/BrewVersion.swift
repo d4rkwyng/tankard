@@ -37,12 +37,6 @@ public struct BrewVersion: Comparable, Sendable, CustomStringConvertible {
         static let null = Token(kind: .null, value: "")
 
         var isNumeric: Bool { kind == .numeric }
-        var isComposite: Bool {
-            switch kind {
-            case .alpha, .beta, .pre, .rc, .patch, .post: return true
-            default: return false
-            }
-        }
 
         /// Numeric value with leading zeros stripped, as a digit string, so
         /// arbitrarily long digit runs (build numbers, dates) compare correctly.
