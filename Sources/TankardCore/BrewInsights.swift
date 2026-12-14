@@ -58,6 +58,13 @@ extension BrewClient {
     public func greedyOutdatedCasks(env: [String: String]) async throws -> BrewOutdatedJSON {
         try await brewJSON(BrewOutdatedJSON.self, Self.greedyOutdatedArguments, env: env).0
     }
+
+    /// As `greedyOutdatedCasks`, with brew's exit status (valid JSON from a
+    /// failing command still decodes).
+    public func greedyOutdatedCasksChecked(env: [String: String]) async throws -> (BrewOutdatedJSON, exitCode: Int32) {
+        let r = try await brewJSONChecked(BrewOutdatedJSON.self, Self.greedyOutdatedArguments, env: env)
+        return (r.0, r.2)
+    }
 }
 
 /// "Include self-updating apps": casks only `--greedy` calls outdated.

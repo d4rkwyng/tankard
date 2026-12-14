@@ -12,9 +12,9 @@ extension AppStore {
         let rules = autoUpdate.rules
         insights.extraDecoration = { [weak rules, weak self] r in
             guard let rules else { return r }
-            // A newer version (or an upgrade) clears a skip. Silent: this
-            // runs inside a decoration, which is already re-laying the report.
-            rules.prune(r.packages, notify: false)
+            // Skips are pruned only on a complete, fresh read (performRefresh),
+            // never here: a decoration also runs on an unmarked report (setting
+            // off, failed --greedy read, cache load) and would erase them.
             // 0.8.6 (M5): "Include self-updating apps" off leaves them all to the app.
             return rules.decorate(r, includeSelfUpdating: self?.insights.settings.includeSelfUpdatingApps ?? true)
         }
