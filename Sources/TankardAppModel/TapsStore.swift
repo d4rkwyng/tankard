@@ -236,8 +236,9 @@ public extension AppStore {
                 error = Self.quickError(verb: String(localized: "Trust"), name: tap, args: args, result: r)
                 return
             }
-            if !taps.taps.isEmpty { await taps.load() }
+            // Before any suspension: a read already running prunes nothing.
             markStatusStale()
+            if !taps.taps.isEmpty { await taps.load() }
             // 0.9.4 (bug hunt R3): a read begun after the trust change.
             await refreshAfterChange()
         }
@@ -250,6 +251,7 @@ public extension AppStore {
         let args = TapCommands.trust(tap.name, trusted)
         Task {
             guard let r = await runQuick(args) else { return }
+            if !r.failed { markStatusStale() }   // before any suspension
             await taps.load()
             if r.failed {
                 error = Self.quickError(verb: trusted ? String(localized: "Trust") : String(localized: "Untrust"), name: tap.name, args: args, result: r)
@@ -262,7 +264,6 @@ public extension AppStore {
             // 0.9.4 (bug hunt R3): a read of its own, begun after the
             // change: joining one already running (begun before it) kept
             // the old readability.
-            markStatusStale()
             await refreshAfterChange()
         }
     }
