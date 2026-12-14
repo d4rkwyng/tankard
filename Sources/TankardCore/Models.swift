@@ -187,11 +187,6 @@ public struct Package: Codable, Sendable, Identifiable, Equatable {
     public var bundleShortVersion: String? = nil
     public var bundleVersion: String? = nil
 
-    public var isDependency: Bool { !requested }
-
-    /// 0.8.3: a `command(_:)` row, not a package.
-    public var isCommandRow: Bool { id.hasPrefix("command:") }
-
     /// A placeholder row for a sheet run that isn't about one package
     /// (`brew cleanup`). Not a real package: its id starts with "command:".
     public static func command(_ title: String) -> Package {

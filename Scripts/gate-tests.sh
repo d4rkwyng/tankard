@@ -13,7 +13,7 @@ set -u
 here="${GATE_TESTS_DIR:-$(cd "$(dirname "$0")" && pwd)}"   # GATE_TESTS_DIR: only for gate-tests-check.sh
 # REQUIRED tests are listed explicitly: a missing or renamed one fails (bash cannot open it) instead of
 # silently dropping out of CI. The glob below only ADDS new ones.
-tests=" snapshot-gates-check launch-check-stub-check e2e-exit-check verify-stamp-check prepush-hook-check gate-tests-check "
+tests=" snapshot-gates-check launch-check-stub-check e2e-exit-check verify-stamp-check prepush-hook-check gate-tests-check e2e-selfupdate-checks "
 for f in "$here"/*-hook-check.sh "$here"/verify-*-check.sh; do
     [ -f "$f" ] || continue
     n="$(basename "$f" .sh)"
@@ -22,7 +22,8 @@ done
 bad=0
 for t in $tests; do
     echo "=== $t"
-    if bash "$here/$t.sh"; then echo "=== $t: PASS"; else echo "=== $t: FAIL"; bad=$((bad + 1)); fi
+    arg=""; [ "$t" = e2e-selfupdate-checks ] && arg="--self-test"   # sourced by e2e-selfupdate.sh; it needs the flag to run
+    if bash "$here/$t.sh" $arg; then echo "=== $t: PASS"; else echo "=== $t: FAIL"; bad=$((bad + 1)); fi
 done
 [ "$bad" = 0 ] && echo "gate-tests: all passed" || echo "gate-tests: $bad FAILED" >&2
 exit "$bad"
