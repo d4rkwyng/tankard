@@ -47,6 +47,33 @@ START=${START:-20}
 
 if [ -n "${WORK:-}" ]; then mkdir -p "$WORK"; KEEP=1; else WORK=$(mktemp -d); fi
 OUT="$WORK/out"
+# tank-astra-60: the next line removes $OUT and $WORK/Tankard.app. Never when
+# the app we were given is one of them or sits inside one (WORK = the folder
+# that holds it), and never when WORK is inside the app. Same-file tests
+# (-ef) see through links and a case-insensitive disk. Nothing is deleted
+# before this passes.
+unsafe_work() {
+    local p q
+    p=$(cd "$(dirname "$APP")" && pwd -P)/$(basename "$APP")
+    while :; do
+        for q in "$OUT" "$WORK/Tankard.app"; do
+            if [ -e "$q" ] && [ "$p" -ef "$q" ]; then return 0; fi
+        done
+        [ "$p" = / ] && break
+        p=$(dirname "$p")
+    done
+    p=$(cd "$WORK" && pwd -P)
+    while :; do
+        if [ "$p" -ef "$APP" ]; then return 0; fi
+        [ "$p" = / ] && break
+        p=$(dirname "$p")
+    done
+    return 1
+}
+if unsafe_work; then
+    echo "WORK=$WORK would delete the app it was given ($APP): $OUT and $WORK/Tankard.app are removed first. Pick another WORK." >&2
+    exit 1
+fi
 rm -rf "$OUT" "$WORK/Tankard.app"
 mkdir -p "$OUT"
 
