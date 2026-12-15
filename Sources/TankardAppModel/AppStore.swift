@@ -1573,21 +1573,19 @@ public final class AppStore {
     /// versions and bottles. Returns whether what it runs changed (the plan
     /// then says so, and Upgrade shows it before running).
     /// tank-astra-04: an Upgrade All plan also drops a package that became
-    /// skipped, or was left to its own updater, since the plan was made.
+    /// skipped, or was left to its own updater, since the plan opened.
+    /// The baseline is `skippedWhenOpened` and `heldWhenOpened`, not the
+    /// copy in the row: revalidation replaces that copy. A hand-picked plan
+    /// (`isUpgradeAll` false) keeps a package that gains either flag.
     @discardableResult
     func revalidateUpgradePlan() -> Bool {
         guard let plan = upgradePlan else { return false }
         let now = Dictionary(packages.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        // A hand-picked list keeps a skipped version and a cask left to its
-        // own updater: both still upgrade by hand. Upgrade All drops one
-        // that gained either flag since the plan was made. One that already
-        // carried it stays, because some hand-picked plans leave
-        // remoteExplicit false (appManagementUpgradeStillHolds).
         func stillPlanned(_ captured: Package) -> Package? {
             guard let current = now[captured.id], current.isManualUpgradeTarget else { return nil }
-            guard !plan.remoteExplicit else { return current }
-            if current.versionSkipped == true, captured.versionSkipped != true { return nil }
-            if current.selfUpdateHeld == true, captured.selfUpdateHeld != true { return nil }
+            guard plan.isUpgradeAll else { return current }
+            if current.versionSkipped == true, !plan.skippedWhenOpened.contains(captured.id) { return nil }
+            if current.selfUpdateHeld == true, !plan.heldWhenOpened.contains(captured.id) { return nil }
             return current
         }
         let kept = plan.rows.compactMap { stillPlanned($0.package) }
@@ -1603,6 +1601,9 @@ public final class AppStore {
         let leftIDs = Set(fresh.remoteLeftOut.map(\.id))
         fresh.remoteLeftOutRunnable = plan.remoteLeftOutRunnable.filter { leftIDs.contains($0.id) }
         fresh.remoteExplicit = plan.remoteExplicit
+        fresh.isUpgradeAll = plan.isUpgradeAll
+        fresh.skippedWhenOpened = plan.skippedWhenOpened
+        fresh.heldWhenOpened = plan.heldWhenOpened
         fresh.skipCompiling = plan.skipCompiling
         fresh.hiddenIDs = plan.hiddenIDs
         fresh.runningApps = plan.runningApps.filter { a in kept.contains { $0.id == a.packageID } }
@@ -1686,6 +1687,8 @@ public final class AppStore {
         let asked = UpgradePlan(packages: run.filter(\.isManualUpgradeTarget), classifier: deps.classifier)
         let now = Dictionary(packages.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let kept = run.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget)
+        // Hand-picked, not Upgrade All: isUpgradeAll stays false, so a later
+        // skip does not drop a row. remoteExplicit is false here too.
         var fresh = UpgradePlan(packages: kept, classifier: deps.classifier)
         fresh.runningApps = runningCaskApps(kept)
         let targetsChanged = !fresh.sameTargets(as: asked)
@@ -2108,6 +2111,7 @@ public final class AppStore {
         case .upgrade:
             let asked = UpgradePlan(packages: r.packages.filter(\.isManualUpgradeTarget), classifier: deps.classifier)
             let kept = r.packages.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget)
+            // Hand-picked, not Upgrade All: isUpgradeAll stays false.
             var fresh = UpgradePlan(packages: kept, classifier: deps.classifier)
             guard fresh.sameTargets(as: asked) else {
                 // What changed shows first, with the apps open now; its

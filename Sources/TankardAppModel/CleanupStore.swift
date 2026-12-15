@@ -210,6 +210,18 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     /// 0.9.11: whether the plan was built for an explicit selection (else
     /// Upgrade All), so Confirm can split it again the same way.
     public var remoteExplicit = false
+    /// tank-astra-04: true only for Upgrade All (`makeUpgradePlan` with
+    /// `explicit == false`). A hand-picked plan stays false, including one
+    /// App Management rebuilds, which also leaves `remoteExplicit` false.
+    /// Only an Upgrade All plan drops a package that gained a skip or a
+    /// self-update hold after it opened.
+    public var isUpgradeAll = false
+    /// tank-astra-04: ids already version-skipped when the plan opened.
+    /// Kept across revalidation and a remote resplit. Those replace the
+    /// row's package, so the flag on that copy is not the baseline.
+    public var skippedWhenOpened: Set<Package.ID> = []
+    /// tank-astra-04: ids already left to their own updater when the plan opened.
+    public var heldWhenOpened: Set<Package.ID> = []
     /// 0.9.10: nothing here can run now: the only thing on offer is
     /// "Upgrade when at this Mac".
     public var waitsForThisMac: Bool { rows.isEmpty && !remoteDeferred.isEmpty }
