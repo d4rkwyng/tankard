@@ -62622,7 +62622,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alcuni pacchetti sono stati saltati o lasciati al loro aggiornatore mentre questo era aperto. Il piano ora mostra ciò che è ancora da aggiornare."
+            "value": "Alcuni pacchetti sono stati saltati o lasciati al loro sistema di aggiornamento mentre questo era aperto. Il piano ora mostra ciò che è ancora da aggiornare."
           }
         },
         "ko": {
