@@ -81,11 +81,11 @@ struct TankAstra04GuardTests {
         let after = try #require(s.upgradePlan)
         #expect(!after.rows.map(\.package.id).contains(victim.id))
         #expect(after.rows.map(\.package.id) == rest)
-        #expect(!after.remoteSafe.contains { $0.id == victim.id })
-        #expect(!after.remoteDeferred.contains { $0.id == victim.id })
-        #expect(!after.remoteLeftOut.contains { $0.id == victim.id })
-        #expect(!after.remoteLeftOutRunnable.contains { $0.id == victim.id })
-        #expect(!after.runningApps.contains { $0.packageID == victim.id })
+        // No open app and no remote session here, so absence checks on
+        // runningApps and the remote lists passed even with the filters
+        // removed. Those lists are checked in TankAstra04Round2Tests, where
+        // the app and the session are real first. Upgrade All also leaves
+        // remoteSafe and remoteDeferred empty, so this row was never in them.
     }
 
     // An explicit selection keeps a version skipped while its plan is open.
@@ -147,7 +147,8 @@ struct TankAstra04GuardTests {
         let after = try #require(s.upgradePlan)
         #expect(!after.rows.map(\.package.id).contains(ts.id))
         #expect(after.rows.map(\.package.id) == rest)
-        #expect(!after.runningApps.contains { $0.packageID == ts.id })
+        // Tailscale is not running in this demo. The open-app check is
+        // astra04r2RunningAppListedBeforeHoldLeavesUpgradeAll.
     }
 
     // A version skipped while an Upgrade All plan is open leaves the remote
@@ -177,6 +178,8 @@ struct TankAstra04GuardTests {
         #expect(after.rows.map(\.package.id) == rowIDs)
         #expect(after.remoteLeftOut.map(\.id) == restLeft)
         #expect(after.remoteLeftOutRunnable.map(\.id) == restRunnable)
-        #expect(!after.remoteSafe.contains { $0.id == ts.id })
+        // remoteSafe stays empty on Upgrade All: this cask is remoteLeftOut,
+        // which the requires above already list before the skip. An absence
+        // check on remoteSafe passed even with that filter removed.
     }
 }
