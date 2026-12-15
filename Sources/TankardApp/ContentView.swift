@@ -210,6 +210,9 @@ struct ContentView: View {
         .sheet(item: $store.uninstallCandidate) { p in
             UninstallSheet(store: store, package: p).themed(theme)
         }
+        .sheet(item: $store.uninstallAutoremoveReview, onDismiss: { store.cancelUninstallAutoremoveReview() }) { r in
+            UninstallAutoremoveSheet(store: store, review: r).themed(theme)
+        }
         .sheet(isPresented: $store.showCleanupSheet) {
             if let c = store.cleanup { CleanupSheet(store: store, cleanup: c).themed(theme) }
         }

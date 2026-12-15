@@ -125,8 +125,8 @@ extension AppStore {
                                let env = Self.restoreCommand(s, brew: brew, base: stepBase, askpass: askpass, foreign: foreign).environment
                                return {
                                    if let refusal = base?() { return refusal }
-                                   return Self.uninstallAutoremoveRefusal(what: "The rollback's uninstall", environment: env,
-                                                                          installation: installation, resolve: resolve, read: read)
+                                   return Self.rollbackAutoremoveRefusal(environment: env, installation: installation,
+                                                                         resolve: resolve, read: read)
                                }
                            })
         upgrade?.foreignAskpass = foreign
