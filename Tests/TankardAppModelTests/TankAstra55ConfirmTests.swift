@@ -25,16 +25,16 @@ final class UninstallDryRunStub: CommandRunning, @unchecked Sendable {
         self.inner = inner
         self.answers = answers
     }
-    var dryRuns: [[String]] { lock.lock(); defer { lock.unlock() }; return seen }
+    var dryRuns: [[String]] { lock.withLock { seen } }
 
     func run(_ executable: String, _ arguments: [String], environment: [String: String]) async throws -> ProcessResult {
         guard arguments.first == "uninstall", arguments.contains("--dry-run") else {
             return try await inner.run(executable, arguments, environment: environment)
         }
-        lock.lock()
-        seen.append(arguments)
-        let answer = answers.count > 1 ? answers.removeFirst() : answers[0]
-        lock.unlock()
+        let answer = lock.withLock { () -> Answer in
+            seen.append(arguments)
+            return answers.count > 1 ? answers.removeFirst() : answers[0]
+        }
         let names = arguments.dropFirst().filter { !$0.hasPrefix("-") }.map { ($0 as NSString).lastPathComponent }
         func list(_ extras: [String]) -> String {
             extras.isEmpty ? "" : "==> Would autoremove \(extras.count) unneeded formulae:\n" + extras.joined(separator: "\n") + "\n"
