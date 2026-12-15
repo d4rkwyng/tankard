@@ -1,0 +1,225 @@
+#!/bin/bash
+# Scripts/gates-fail-closed-check.sh: the gate scripts must FAIL CLOSED. Each case breaks one
+# input of a gate script (a failing or empty mktemp, a failing git status, a hook with its
+# guard removed, a hook that lost its executable bit) and requires the gate to refuse, with
+# a control run beside it that shows the same setup passes when nothing is broken.
+# Every case is labelled [tank-astra-NN] after the queue row it pins.
+#
+# The scripts under test run from throwaway DECOY checkouts (copies in a temp git repo), so
+# even a gate that fails open here can only touch the decoy, never the developer's checkout.
+#
+# TANKARD_SCRIPTS_ROOT=<dir> points the check at another tree (e.g. a `git archive` of the
+# base commit) to show the cases failing against the unfixed scripts.
+set -u
+# A GIT_* variable exported by the caller would aim every git below at the caller's real repo
+# (git init/config/add/commit would rewrite it). Clear them all before any git runs.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR GIT_CEILING_DIRECTORIES
+here="$(cd "$(dirname "$0")" && pwd)"
+ROOT="${TANKARD_SCRIPTS_ROOT:-$(cd "$here/.." && pwd)}"
+tmp="$(mktemp -d)" || { echo "FAIL gates-fail-closed-check: mktemp -d failed" >&2; exit 1; }
+[ -n "$tmp" ] && [ -d "$tmp" ] || { echo "FAIL gates-fail-closed-check: mktemp -d gave no directory" >&2; exit 1; }
+trap 'rm -rf "$tmp"' EXIT
+REALGIT="$(command -v git)" || { echo "FAIL no git" >&2; exit 1; }
+fails=0
+ok() { echo "ok   $1"; }
+bad() { echo "FAIL $1"; fails=$((fails+1)); }
+# check_eq GOT WANT LABEL
+check_eq() { if [ "$1" = "$2" ]; then ok "$3"; else bad "$3 (got $1, want $2)"; fi; }
+# check_nz GOT LABEL: a non-zero exit is wanted
+check_nz() { if [ "$1" != 0 ]; then ok "$2 (exit $1)"; else bad "$2 (exit 0, wanted a refusal)"; fi; }
+
+# Stubs, put first on PATH for the script under test only.
+mkdir -p "$tmp/stub-mktemp-fail" "$tmp/stub-mktemp-empty"
+printf '#!/bin/sh\necho "stub mktemp: failing" >&2\nexit 1\n' > "$tmp/stub-mktemp-fail/mktemp"
+printf '#!/bin/sh\nexit 0\n' > "$tmp/stub-mktemp-empty/mktemp"
+# A mktemp that works but logs what it returned ($MKTEMP_LOG), to prove WHICH dir a script used.
+mkdir -p "$tmp/stub-mktemp-log"
+printf '#!/bin/sh\nd=$(/usr/bin/mktemp "$@") || exit 1\necho "$d" >> "$MKTEMP_LOG"\necho "$d"\n' > "$tmp/stub-mktemp-log/mktemp"
+chmod +x "$tmp"/stub-mktemp-*/mktemp
+
+n=0
+# mkdecoy [hookmode]: a throwaway git repo that holds copies of the scripts under test (and the
+# hook), committed with a clean tree. Sets DECOY to its path (no subshell: n must count up).
+mkdecoy() {
+    n=$((n+1)); local d="$tmp/decoy$n" f
+    mkdir -p "$d/Scripts" "$d/.githooks" || return 1
+    for f in verify.sh verify-stamp.sh verify-stamp-check.sh prepush-hook-check.sh gate-tests.sh gate-tests-check.sh; do
+        [ -f "$ROOT/Scripts/$f" ] && cp "$ROOT/Scripts/$f" "$d/Scripts/$f"
+    done
+    cp "$ROOT/.githooks/pre-push" "$d/.githooks/pre-push"
+    printf '#!/bin/bash\nexit 0\n' > "$d/Scripts/test.sh"
+    chmod +x "$d/Scripts/"*.sh "$d/.githooks/pre-push"
+    ( cd "$d" && "$REALGIT" init -q && "$REALGIT" config user.email t@t && "$REALGIT" config user.name t \
+        && "$REALGIT" add -A && "$REALGIT" commit -q -m base ) >/dev/null 2>&1 || return 1
+    DECOY=$d
+}
+# decoy_untouched DIR LABEL: still one commit, clean tree, no stamps written
+decoy_untouched() {
+    local d=$1 label=$2 commits dirty stamps=none
+    commits=$(cd "$d" && "$REALGIT" rev-list --count HEAD 2>/dev/null)
+    dirty=$(cd "$d" && "$REALGIT" --no-optional-locks status --porcelain 2>&1) || dirty="git status failed (rc $?): $dirty"
+    [ -e "$d/.git/verify-stamps" ] && stamps=present
+    if [ "$commits" = 1 ] && [ -z "$dirty" ] && [ "$stamps" = none ]; then ok "$label: the checkout was left untouched"
+    else bad "$label: the checkout was touched (commits=$commits dirty='$dirty' stamps=$stamps)"; fi
+}
+
+# ---- Grok review of #86 (Low): decoy_untouched must not read a failing git status as clean ----------------
+mkdecoy && d=$DECOY && { printf 'garbage' > "$d/.git/index"
+    out=$(decoy_untouched "$d" "corrupt-index probe"); case $out in FAIL*) r=0 ;; *) r=1 ;; esac
+    check_eq "$r" 0 "[grok-L] decoy_untouched reports a decoy whose git status fails (corrupt index) as touched"; }
+
+# ---- tank-astra-75: a failed or empty mktemp must abort before any git command ----------
+for script in verify-stamp-check prepush-hook-check; do
+    for stub in mktemp-fail mktemp-empty; do
+        mkdecoy && d=$DECOY || { bad "[tank-astra-75] decoy setup"; continue; }
+        ( cd "$d" && PATH="$tmp/stub-$stub:$PATH" bash "Scripts/$script.sh" ) >/dev/null 2>&1; rc=$?
+        check_nz "$rc" "[tank-astra-75] $script with $stub: refuses"
+        decoy_untouched "$d" "[tank-astra-75] $script with $stub"
+    done
+done
+
+# ---- Grok review of #86 (Medium): the "temp dir is the checkout" guard must compare physical paths --------
+# The checkout is reached through a symlink (so the script's logical root differs from its physical path)
+# and mktemp "returns" the checkout's physical path: the guard has to see they are the same directory.
+for script in verify-stamp-check prepush-hook-check; do
+    mkdecoy && d=$DECOY || { bad "[grok-M-pwd] decoy setup"; continue; }
+    phys=$(cd "$d" && pwd -P); ln -s "$d" "$d.link"
+    mkdir -p "$d.stub"; printf '#!/bin/sh\necho "%s"\n' "$phys" > "$d.stub/mktemp"; chmod +x "$d.stub/mktemp"
+    ( cd "$d.link" && PATH="$d.stub:$PATH" bash "Scripts/$script.sh" ) >/dev/null 2>&1; rc=$?
+    check_nz "$rc" "[grok-M-pwd] $script, checkout reached through a symlink and returned by mktemp: refuses"
+    [ -d "$phys/.git" ] && decoy_untouched "$phys" "[grok-M-pwd] $script" || bad "[grok-M-pwd] $script: the decoy checkout is gone"
+done
+
+# ---- tank-astra-109: gate-tests-check and gate-tests must not fall back to the real dir --
+# A decoy scripts dir whose gate-tests.sh only records that it ran (and with what dir).
+mk_gtc_decoy() {
+    n=$((n+1)); local d="$tmp/gtc$n"
+    mkdir -p "$d" && cp "$ROOT/Scripts/gate-tests-check.sh" "$d/" \
+        && printf '#!/bin/bash\necho "ran dir=${GATE_TESTS_DIR-<unset>}" >> "$MARK"\nexit 0\n' > "$d/gate-tests.sh" || return 1
+    DECOY=$d
+}
+for stub in mktemp-fail mktemp-empty; do
+    mk_gtc_decoy && d=$DECOY || { bad "[tank-astra-109] decoy setup"; continue; }
+    mark="$d/mark"
+    ( cd "$d" && MARK="$mark" PATH="$tmp/stub-$stub:$PATH" bash gate-tests-check.sh ) >/dev/null 2>&1; rc=$?
+    check_nz "$rc" "[tank-astra-109] gate-tests-check with $stub: refuses"
+    [ ! -e "$mark" ]; check_eq $? 0 "[tank-astra-109] gate-tests-check with $stub: gate-tests.sh never ran"
+done
+mk_gtc_decoy && d=$DECOY && {
+    ( cd "$d" && MARK="$d/mark" MKTEMP_LOG="$d/mktemp.log" PATH="$tmp/stub-mktemp-log:$PATH" bash gate-tests-check.sh ) >/dev/null 2>&1
+    # every dir gate-tests.sh ran against must be one mktemp handed out (not the real scripts dir), and there must be some
+    ran=$(sed -n 's/^ran dir=//p' "$d/mark" 2>/dev/null | sort -u); given=$(sort -u "$d/mktemp.log" 2>/dev/null)
+    [ -n "$ran" ] && [ -z "$(comm -23 <(echo "$ran") <(echo "$given"))" ]
+    check_eq $? 0 "[tank-astra-109] control: with a working mktemp, gate-tests.sh runs only against dirs mktemp returned"; }
+
+# gate-tests.sh itself: an empty GATE_TESTS_DIR must be refused, not read as "unset".
+req="snapshot-gates-check launch-check-stub-check e2e-exit-check verify-stamp-check prepush-hook-check gate-tests-check e2e-selfupdate-checks gates-fail-closed-check"
+n=$((n+1)); d="$tmp/gt$n"; mkdir -p "$d"; cp "$ROOT/Scripts/gate-tests.sh" "$d/"
+for t in $req; do printf '#!/bin/bash\necho ran >> "$MARK"\nexit 0\n' > "$d/$t.sh"; done
+( cd "$d" && MARK="$d/mark-unset" bash gate-tests.sh ) >/dev/null 2>&1; rc=$?
+check_eq "$rc" 0 "[tank-astra-109] control: gate-tests.sh with GATE_TESTS_DIR unset passes"
+[ -s "$d/mark-unset" ] && [ "$(wc -l < "$d/mark-unset" | tr -d ' ')" = "$(echo $req | wc -w | tr -d ' ')" ]
+check_eq $? 0 "[tank-astra-109] control: gate-tests.sh with GATE_TESTS_DIR unset really ran every stub test in its own dir"
+( cd "$d" && MARK="$d/mark-empty" GATE_TESTS_DIR= bash gate-tests.sh ) >/dev/null 2>&1; rc=$?
+check_nz "$rc" "[tank-astra-109] gate-tests.sh with an empty GATE_TESTS_DIR: refuses"
+[ ! -e "$d/mark-empty" ]; check_eq $? 0 "[tank-astra-109] gate-tests.sh with an empty GATE_TESTS_DIR: no test ran against the fallback dir"
+
+# ---- tank-astra-91: a failed `git status` (rc 128, no output) must not read as a clean tree --
+# A fake git that fails `status` the way a corrupt index does, and passes everything else through.
+mkdir -p "$tmp/stub-git-status-fails"
+printf '#!/bin/sh\n[ "${1:-}" = status ] && { echo "fatal: index file smaller than expected" >&2; exit 128; }\nexec %s "$@"\n' "$REALGIT" > "$tmp/stub-git-status-fails/git"
+chmod +x "$tmp/stub-git-status-fails/git"
+zeros=0000000000000000000000000000000000000000
+mkdecoy && d=$DECOY || bad "[tank-astra-91] decoy setup"
+sha=$(cd "$d" && "$REALGIT" rev-parse HEAD); tree=$(cd "$d" && "$REALGIT" rev-parse "$sha^{tree}")
+# verify-stamp.sh
+( cd "$d" && PATH="$tmp/stub-git-status-fails:$PATH" bash Scripts/verify-stamp.sh "$sha" "$tree" ) >/dev/null 2>&1; rc=$?
+check_nz "$rc" "[tank-astra-91] verify-stamp.sh with a failing git status: refuses"
+[ ! -e "$d/.git/verify-stamps/$sha" ]; check_eq $? 0 "[tank-astra-91] verify-stamp.sh with a failing git status: no stamp written"
+( cd "$d" && bash Scripts/verify-stamp.sh "$sha" "$tree" ) >/dev/null 2>&1; rc=$?
+check_eq "$rc" 0 "[tank-astra-91] control: verify-stamp.sh with a working git status stamps"
+# pre-push (the stamp from the control run is valid, so only git status can make it refuse)
+push() { printf 'refs/heads/main %s refs/heads/main %s\n' "$sha" "$zeros" | ( cd "$d" && "$@" bash .githooks/pre-push origin x ) >/dev/null 2>&1; }
+push env PATH="$tmp/stub-git-status-fails:$PATH"; rc=$?
+check_nz "$rc" "[tank-astra-91] pre-push with a failing git status: refuses"
+push env; rc=$?
+check_eq "$rc" 0 "[tank-astra-91] control: pre-push with a working git status accepts a stamped HEAD"
+# verify.sh: must stop before it builds (the decoy's Scripts/test.sh records that it ran)
+printf '#!/bin/bash\ntouch "$MARK"\nexit 0\n' > "$d/Scripts/test.sh"
+( cd "$d" && "$REALGIT" add -A && "$REALGIT" commit -q -m stub-test ) >/dev/null 2>&1
+( cd "$d" && MARK="$tmp/mark-91-stub" PATH="$tmp/stub-git-status-fails:$PATH" bash Scripts/verify.sh ) >/dev/null 2>&1; rc=$?
+check_nz "$rc" "[tank-astra-91] verify.sh with a failing git status: refuses"
+[ ! -e "$tmp/mark-91-stub" ]; check_eq $? 0 "[tank-astra-91] verify.sh with a failing git status: never reached the build"
+( cd "$d" && MARK="$tmp/mark-91-ok" bash Scripts/verify.sh ) >/dev/null 2>&1
+[ -e "$tmp/mark-91-ok" ]; check_eq $? 0 "[tank-astra-91] control: verify.sh with a working git status reaches the build"
+
+# ---- tank-astra-52: the other-commit tag case must be refused by the HEAD guard itself --------
+# Remove the HEAD-versus-pushed-commit guard from a copy of the hook: prepush-hook-check.sh must
+# then FAIL (the case that used to pass for the wrong reason, a missing stamp).
+mkdecoy && d=$DECOY || bad "[tank-astra-52] decoy setup"
+( cd "$d" && bash Scripts/prepush-hook-check.sh ) >/dev/null 2>&1; rc=$?
+check_eq "$rc" 0 "[tank-astra-52] control: prepush-hook-check.sh passes with the real hook"
+awk '/^    if \[ "\$head" != "\$local_sha" \]; then/ { skip = 1 } !skip { print } skip && /^    fi$/ { skip = 0 }' "$d/.githooks/pre-push" > "$d/.githooks/pre-push.noguard"
+if grep -q 'is not the tip being pushed' "$d/.githooks/pre-push.noguard" || ! [ -s "$d/.githooks/pre-push.noguard" ]; then bad "[tank-astra-52] could not cut the HEAD guard out of the hook copy"
+else
+    mv "$d/.githooks/pre-push.noguard" "$d/.githooks/pre-push"; chmod +x "$d/.githooks/pre-push"
+    ( cd "$d" && "$REALGIT" add -A && "$REALGIT" commit -q -m noguard ) >/dev/null 2>&1
+    ( cd "$d" && bash Scripts/prepush-hook-check.sh ) >/dev/null 2>&1; rc=$?
+    check_nz "$rc" "[tank-astra-52] prepush-hook-check.sh with the HEAD guard removed: fails"
+fi
+
+# ---- tank-astra-77: CI must notice a pre-push hook that lost its executable bit ---------------
+mkdecoy && d=$DECOY || bad "[tank-astra-77] decoy setup"
+( cd "$d" && bash Scripts/prepush-hook-check.sh ) >/dev/null 2>&1; rc=$?
+check_eq "$rc" 0 "[tank-astra-77] control: mode 100755 in the index passes"
+( cd "$d" && "$REALGIT" update-index --chmod=-x .githooks/pre-push && "$REALGIT" commit -q -m nox ) >/dev/null 2>&1
+mode=$(cd "$d" && "$REALGIT" ls-files -s .githooks/pre-push | cut -d' ' -f1)
+check_eq "$mode" 100644 "[tank-astra-77] decoy hook is now mode 100644 in the index"
+( cd "$d" && bash Scripts/prepush-hook-check.sh ) >/dev/null 2>&1; rc=$?
+check_nz "$rc" "[tank-astra-77] prepush-hook-check.sh with a non-executable hook in the index: fails"
+
+# ---- Grok review of #86 (High): an exported GIT_* variable must not aim the temp-dir git at a real repo --
+# Each variable is exported in turn, pointed at a VICTIM repo standing in for the developer's real one; the
+# self-tests must pass and leave the victim byte-unchanged (HEAD, index mtime and hash, config, status + rc).
+if [ -z "${GFC_NESTED:-}" ]; then
+mkvictim() {
+    n=$((n+1)); VICTIM="$tmp/victim$n"; mkdir -p "$VICTIM" \
+        && ( cd "$VICTIM" && "$REALGIT" init -q && echo v > v && "$REALGIT" add v && "$REALGIT" -c user.email=v@v -c user.name=v commit -q -m victim ) >/dev/null 2>&1
+}
+victim_state() {
+    ( cd "$1" || exit 1
+      printf 'head=%s count=%s idx-mtime=%s idx-sha=%s email=%s\n' "$("$REALGIT" rev-parse HEAD 2>&1)" "$("$REALGIT" rev-list --count HEAD 2>&1)" \
+          "$(stat -f %Fm .git/index 2>&1)" "$(shasum .git/index 2>&1 | cut -d' ' -f1)" "$("$REALGIT" config --local --get user.email 2>&1)"
+      st=$("$REALGIT" --no-optional-locks status --porcelain 2>&1); echo "status-rc=$? [$st]"
+      ls .git/verify-stamps 2>&1 )
+}
+for var in GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR GIT_CEILING_DIRECTORIES; do
+    for script in verify-stamp-check prepush-hook-check; do
+        mkvictim || { bad "[grok-H] victim setup"; continue; }
+        v=$VICTIM
+        case $var in
+            GIT_DIR|GIT_COMMON_DIR) val="$v/.git" ;;
+            GIT_WORK_TREE|GIT_CEILING_DIRECTORIES) val="$v" ;;
+            GIT_INDEX_FILE) val="$v/.git/index" ;;
+            GIT_OBJECT_DIRECTORY) val="$v/.git/objects" ;;
+        esac
+        mkdecoy && d=$DECOY || { bad "[grok-H] decoy setup"; continue; }
+                before=$(victim_state "$v")
+        ( cd "$d" && env "$var=$val" bash "Scripts/$script.sh" ) >/dev/null 2>&1; rc=$?
+        after=$(victim_state "$v")
+        [ "$before" = "$after" ]; check_eq $? 0 "[grok-H] $script with $var exported at a real repo: that repo is byte-unchanged"
+        check_eq "$rc" 0 "[grok-H] $script with $var exported: still passes"
+    done
+done
+# The meta-test's own decoy setup must not be steerable either (nested run; GFC_NESTED skips this block).
+for var in GIT_DIR GIT_INDEX_FILE; do
+    mkvictim; v=$VICTIM; case $var in GIT_DIR) val="$v/.git" ;; *) val="$v/.git/index" ;; esac
+    before=$(victim_state "$v")
+    env GFC_NESTED=1 "$var=$val" bash "$0" >/dev/null 2>&1
+    after=$(victim_state "$v")
+    [ "$before" = "$after" ]; check_eq $? 0 "[grok-H] gates-fail-closed-check itself with $var exported: that repo is byte-unchanged"
+done
+fi
+
+[ "$fails" = 0 ] && echo "=== gates-fail-closed-check: PASS" || echo "=== gates-fail-closed-check: $fails FAILED"
+exit "$fails"
