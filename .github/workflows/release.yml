@@ -23,7 +23,7 @@ name: Release
 # It builds, signs, notarizes and staples Tankard.zip from that commit with
 # the same steps as the tag job below (the same Scripts/release.sh, the same
 # secrets, the same Swift/macos-15), and uploads it as the workflow artifact
-# candidate-<version> (kept 14 days) with candidate-manifest.txt (commit, run
+# candidate-<version>-<sha> (kept 7 days) with candidate-manifest.txt (commit, run
 # id, sha256). It makes no tag, no GitHub release and no cask. Gate that zip,
 # and only after it passes tag the SAME commit (vX.Y.Z); the tag job then
 # rebuilds from that commit with the same steps. The candidate job refuses
@@ -301,7 +301,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
-          name: notary-candidate-${{ env.CANDIDATE_VERSION }}
+          name: notary-candidate-${{ env.CANDIDATE_VERSION }}-${{ env.CANDIDATE_SHA }}
           path: |
             dist/notary-result.json
             dist/notary-log.json
@@ -324,7 +324,7 @@ jobs:
           {
             echo "### Tankard ${CANDIDATE_VERSION} candidate at ${CANDIDATE_SHA}"
             echo
-            echo "Run id \`$GITHUB_RUN_ID\`, artifact \`candidate-${CANDIDATE_VERSION}\` (kept 14 days). Signed, notarized and stapled; no tag, release or cask was made."
+            echo "Run id \`$GITHUB_RUN_ID\`, artifact \`candidate-${CANDIDATE_VERSION}-${CANDIDATE_SHA}\` (kept 7 days). Signed, notarized and stapled; no tag, release or cask was made."
             echo
             echo "- \`Tankard.zip\` sha256 \`$ZSHA\`, $(stat -f '%z' candidate/Tankard.zip) bytes"
             echo
@@ -334,7 +334,7 @@ jobs:
       - name: Upload the candidate
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
-          name: candidate-${{ env.CANDIDATE_VERSION }}
+          name: candidate-${{ env.CANDIDATE_VERSION }}-${{ env.CANDIDATE_SHA }}
           path: candidate/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7  # short: an old candidate must not pass for the current one
