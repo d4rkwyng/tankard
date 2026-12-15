@@ -576,6 +576,8 @@
 "Homebrew is still working on %@ (%lld of %lld)." = "O Homebrew ainda está trabalhando em %@ (%lld de %lld).";
 "Homebrew is still working on %@." = "O Homebrew ainda está trabalhando em %@.";
 "Homebrew is the package manager for macOS: it installs command-line tools and apps and keeps them up to date. Tankard is a window onto it, so it needs Homebrew first." = "O Homebrew é o gerenciador de pacotes do macOS: instala ferramentas de linha de comando e apps e os mantém atualizados. O Tankard é uma janela para ele, então precisa do Homebrew primeiro.";
+"Homebrew is too old" = "O Homebrew está muito antigo";
+"Homebrew is too old to preview what an uninstall removes. Update Homebrew first." = "O Homebrew está muito antigo para mostrar o que uma desinstalação remove. Atualize o Homebrew primeiro.";
 "Homebrew isn't installed" = "O Homebrew não está instalado";
 "Homebrew isn't ready yet." = "O Homebrew ainda não está pronto.";
 "Homebrew isn't working" = "O Homebrew não está funcionando";
@@ -1353,7 +1355,6 @@
 "Uninstall and remove these" = "Desinstalar e remover estes";
 "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "A desinstalação não começou. O Tankard não consegue saber o que o Homebrew também removeria com %@: %@ pode ativar o autoremove e a prévia não funcionou. Defina HOMEBREW_NO_AUTOREMOVE=1 em brew.env (uma variável definida no Terminal não ajuda: brew.env tem prioridade) ou execute brew uninstall --dry-run %@ no Terminal para ver o que mais seria removido.";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go." = "A desinstalação não começou. O Tankard não conseguiu perguntar ao Homebrew o que mais %@ removeria, então não sabe dizer se o autoremove do Homebrew desinstalaria outros pacotes. Execute brew uninstall --dry-run %@ no Terminal para ver o que mais seria removido.";
-"Uninstall did not start. This Homebrew is too old: brew uninstall --dry-run needs Homebrew 7.0.13 or later, and without it Tankard can't tell what %@ would also remove. Run brew update, then try again." = "A desinstalação não começou. Esta versão do Homebrew é antiga demais: brew uninstall --dry-run exige o Homebrew 7.0.13 ou mais recente, e sem isso o Tankard não sabe dizer o que mais %@ removeria. Execute brew update e tente de novo.";
 "Uninstall incomplete" = "Desinstalação incompleta";
 "Uninstalling" = "Desinstalando";
 "Uninstall…" = "Desinstalar…";
@@ -1368,6 +1369,7 @@
 "Untrust" = "Deixar de Confiar";
 "Up to date" = "Atualizado";
 "Update" = "Atualizar";
+"Update Homebrew" = "Atualizar o Homebrew";
 "Update needs Linux" = "A atualização requer Linux";
 "Updated %@" = "Atualizado %@";
 "Updates" = "Atualizações";

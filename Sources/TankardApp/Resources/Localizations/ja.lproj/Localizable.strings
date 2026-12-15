@@ -576,6 +576,8 @@
 "Homebrew is still working on %@ (%lld of %lld)." = "Homebrew はまだ %@ を処理中です(%lld/%lld)。";
 "Homebrew is still working on %@." = "Homebrew はまだ %@ を処理中です。";
 "Homebrew is the package manager for macOS: it installs command-line tools and apps and keeps them up to date. Tankard is a window onto it, so it needs Homebrew first." = "HomebrewはmacOS用のパッケージマネージャです。コマンドラインツールやアプリをインストールし、最新に保ちます。Tankardはそのウインドウなので、先にHomebrewが必要です。";
+"Homebrew is too old" = "Homebrew が古すぎます";
+"Homebrew is too old to preview what an uninstall removes. Update Homebrew first." = "Homebrew が古いため、アンインストールで何が削除されるかをプレビューできません。先に Homebrew をアップデートしてください。";
 "Homebrew isn't installed" = "Homebrewがインストールされていません";
 "Homebrew isn't ready yet." = "Homebrewの準備ができていません。";
 "Homebrew isn't working" = "Homebrewが動作していません";
@@ -1353,7 +1355,6 @@
 "Uninstall and remove these" = "アンインストールしてこれらも削除";
 "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "アンインストールは開始されませんでした。Tankard は %@ で Homebrew が他に何を削除するか判断できません。%@ が autoremove をオンにしている可能性があり、プレビューも機能しませんでした。brew.env に HOMEBREW_NO_AUTOREMOVE=1 を設定するか(ターミナルで設定した変数は brew.env に上書きされるため効きません)、ターミナルで brew uninstall --dry-run %@ を実行して、他に何が削除されるか確認してください。";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go." = "アンインストールは開始されませんでした。Tankard は %@ で他に何が削除されるかを Homebrew に問い合わせられなかったため、Homebrew の autoremove が他のパッケージをアンインストールするかどうか判断できません。ターミナルで brew uninstall --dry-run %@ を実行して、他に何が削除されるか確認してください。";
-"Uninstall did not start. This Homebrew is too old: brew uninstall --dry-run needs Homebrew 7.0.13 or later, and without it Tankard can't tell what %@ would also remove. Run brew update, then try again." = "アンインストールは開始されませんでした。この Homebrew は古すぎます。brew uninstall --dry-run には Homebrew 7.0.13 以降が必要で、これがないと Tankard は %@ で他に何が削除されるか判断できません。brew update を実行してから、もう一度お試しください。";
 "Uninstall incomplete" = "アンインストールが完了していません";
 "Uninstalling" = "アンインストール中";
 "Uninstall…" = "アンインストール…";
@@ -1368,6 +1369,7 @@
 "Untrust" = "信頼を解除";
 "Up to date" = "最新です";
 "Update" = "アップデート";
+"Update Homebrew" = "Homebrew をアップデート";
 "Update needs Linux" = "アップデートにはLinuxが必要です";
 "Updated %@" = "更新: %@";
 "Updates" = "アップデート";

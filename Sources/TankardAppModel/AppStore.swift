@@ -519,7 +519,7 @@ public final class AppStore {
             let extras: [String]
             switch answer {
             case .tooOld:
-                self.showBusyNotice(Self.uninstallTooOldText(name: first.name), seconds: 20)
+                self.brewTooOldForUninstall = true
                 return
             case .unreadable:
                 self.showBusyNotice(Self.uninstallRefusalText(name: first.name), seconds: 20)
@@ -667,11 +667,6 @@ public final class AppStore {
         String(localized: "Uninstall did not start. Tankard couldn't ask Homebrew what \(name) would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run \(name) in Terminal to see what else would go.")
     }
 
-    /// brew before 7.0.13 has no `uninstall --dry-run`.
-    nonisolated static func uninstallTooOldText(name: String) -> String {
-        String(localized: "Uninstall did not start. This Homebrew is too old: brew uninstall --dry-run needs Homebrew 7.0.13 or later, and without it Tankard can't tell what \(name) would also remove. Run brew update, then try again.")
-    }
-
     /// The old detector's refusal (kept for the queue precondition an unvetted uninstall carried).
     nonisolated static func uninstallDoubtRefusalText(subject: String, name: String) -> String {
         String(localized: "Uninstall did not start. Tankard can't tell what Homebrew would also remove with \(name): \(subject) may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run \(name) in Terminal to see what else would go.")
@@ -705,6 +700,18 @@ public final class AppStore {
     /// seconds. See `runQuick`.
     public internal(set) var busyNotice: String?
     @ObservationIgnored var busyNoticeToken = 0
+    /// 0.9.15: an uninstall was asked on a brew before 7.0.13 (no `uninstall --dry-run`):
+    /// the window offers Update Homebrew (the refresh button's `brew update`).
+    public var brewTooOldForUninstall = false
+    /// What that offer says.
+    public static var brewTooOldForUninstallText: String {
+        String(localized: "Homebrew is too old to preview what an uninstall removes. Update Homebrew first.")
+    }
+    /// The offer's button: Tankard's existing manual refresh, which runs `brew update` first.
+    public func updateHomebrewForUninstall() async {
+        brewTooOldForUninstall = false
+        await refresh(manual: true)
+    }
     /// 0.8.10: a safety copy an earlier Replace left behind (Application
     /// Support, or an older copy still under Caches). One notice, with
     /// Show in Finder. Nothing is moved. Nil when there is none.

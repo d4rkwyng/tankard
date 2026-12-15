@@ -210,6 +210,12 @@ struct ContentView: View {
         .sheet(item: $store.uninstallCandidate) { p in
             UninstallSheet(store: store, package: p).themed(theme)
         }
+        .alert(String(localized: "Homebrew is too old"), isPresented: $store.brewTooOldForUninstall) {
+            Button(String(localized: "Update Homebrew")) { Task { await store.updateHomebrewForUninstall() } }
+            Button(String(localized: "Cancel"), role: .cancel) {}
+        } message: {
+            Text(AppStore.brewTooOldForUninstallText)
+        }
         .sheet(item: $store.uninstallAutoremoveReview, onDismiss: { store.cancelUninstallAutoremoveReview() }) { r in
             UninstallAutoremoveSheet(store: store, review: r).themed(theme)
         }

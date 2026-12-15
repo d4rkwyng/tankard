@@ -44,6 +44,8 @@ Or download `Tankard.zip` from [Releases](https://github.com/d4rkwyng/tankard/re
 unzip it and move Tankard.app to Applications. Releases are signed and notarized. No
 Homebrew yet? Tankard's welcome screen shows how to install it.
 
+**Requires Homebrew 7.0.13 or newer.** Uninstall asks `brew uninstall --dry-run` first (it shows what else Homebrew would remove), and that option arrived in 7.0.13. On an older Homebrew, Uninstall does not start and the window offers **Update Homebrew**.
+
 ## What Tankard changes, and privacy
 
 - On its own, Tankard only reads (`brew info`, `outdated`, and `vulns` if you opt in to scans on refresh) and runs `brew update`. Packages change only when you click, or with automatic updates on. Every button shows the brew command it runs.

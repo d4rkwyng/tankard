@@ -576,6 +576,8 @@
 "Homebrew is still working on %@ (%lld of %lld)." = "Homebrew 仍在处理 %@(第 %lld 个,共 %lld 个)。";
 "Homebrew is still working on %@." = "Homebrew 仍在处理 %@。";
 "Homebrew is the package manager for macOS: it installs command-line tools and apps and keeps them up to date. Tankard is a window onto it, so it needs Homebrew first." = "Homebrew 是 macOS 的软件包管理器：它安装命令行工具和 App，并使其保持最新。Tankard 是它的图形窗口，因此需要先安装 Homebrew。";
+"Homebrew is too old" = "Homebrew 版本过旧";
+"Homebrew is too old to preview what an uninstall removes. Update Homebrew first." = "Homebrew 版本过旧，无法预览卸载会移除哪些内容。请先更新 Homebrew。";
 "Homebrew isn't installed" = "未安装 Homebrew";
 "Homebrew isn't ready yet." = "Homebrew 尚未就绪。";
 "Homebrew isn't working" = "Homebrew 无法正常工作";
@@ -1353,7 +1355,6 @@
 "Uninstall and remove these" = "卸载并移除这些";
 "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "卸载没有开始。Tankard 无法确定 Homebrew 在卸载 %@ 时还会移除什么：%@ 可能开启了 autoremove，而且预览没有成功。请在 brew.env 中设置 HOMEBREW_NO_AUTOREMOVE=1（在终端中设置的变量无效，因为 brew.env 优先），或在终端运行 brew uninstall --dry-run %@ 查看还会移除什么。";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go." = "卸载未开始。Tankard 无法向 Homebrew 询问卸载 %@ 还会移除什么,因此无法判断 Homebrew 的 autoremove 是否会卸载其他软件包。请在终端运行 brew uninstall --dry-run %@,查看还会移除哪些内容。";
-"Uninstall did not start. This Homebrew is too old: brew uninstall --dry-run needs Homebrew 7.0.13 or later, and without it Tankard can't tell what %@ would also remove. Run brew update, then try again." = "卸载未开始。这个 Homebrew 版本太旧:brew uninstall --dry-run 需要 Homebrew 7.0.13 或更高版本,没有它 Tankard 无法判断卸载 %@ 还会移除什么。请运行 brew update,然后重试。";
 "Uninstall incomplete" = "卸载未完成";
 "Uninstalling" = "正在卸载";
 "Uninstall…" = "卸载…";
@@ -1368,6 +1369,7 @@
 "Untrust" = "取消信任";
 "Up to date" = "已是最新";
 "Update" = "更新";
+"Update Homebrew" = "更新 Homebrew";
 "Update needs Linux" = "更新需要 Linux";
 "Updated %@" = "已更新 %@";
 "Updates" = "更新";

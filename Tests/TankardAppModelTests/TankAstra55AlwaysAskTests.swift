@@ -54,15 +54,21 @@ struct TankAstra55AlwaysAskTests {
         #expect(stub.dryRunEnvironments.first?["HOMEBREW_NO_AUTO_UPDATE"] == "1")
     }
 
-    @Test func aBrewWithoutDryRunIsRefusedAndSaysItIsTooOld() async throws {
+    /// HK-47 (tank-astra-124): no fallback on brew < 7.0.13. The uninstall does not start; the
+    /// window says Homebrew is too old and offers Update Homebrew, which is the refresh button's
+    /// `brew update`.
+    @Test func aBrewWithoutDryRunLeadsToTheUpdateOfferAndTheUpdateAction() async throws {
         let (store, log, _, p) = try await confirm.rig([.tooOld], brewEnv: nil)
         store.startSession(.uninstall, packages: [p])
-        #expect(await waitUntil { store.busyNotice != nil || store.uninstallAutoremoveReview != nil })
+        #expect(await waitUntil { store.brewTooOldForUninstall })
         #expect(store.uninstallAutoremoveReview == nil)
-        let notice = try #require(store.busyNotice)
-        #expect(notice.contains("7.0.13"), "the refusal does not name the version: \(notice)")
-        #expect(notice.lowercased().contains("too old") || notice.lowercased().contains("older"), "\(notice)")
         #expect(store.upgrade == nil)
         #expect(log.count("uninstall") == 0)
+        #expect(AppStore.brewTooOldForUninstallText
+            == "Homebrew is too old to preview what an uninstall removes. Update Homebrew first.")
+        // The button: the existing manual refresh, `brew update` first; it clears the offer.
+        await store.updateHomebrewForUninstall()
+        #expect(log.count("update") == 1, "Update Homebrew did not run brew update")
+        #expect(!store.brewTooOldForUninstall)
     }
 }
