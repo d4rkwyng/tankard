@@ -1119,6 +1119,7 @@
 "Some packages are installed but not linked" = "部分软件包已安装但未链接";
 "Some packages are missing dependencies" = "部分软件包缺少依赖项";
 "Some packages couldn't be checked: %@." = "部分软件包无法检查：%@。";
+"Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated." = "此窗口打开期间，部分软件包被跳过或交由其自身的更新程序处理。计划现在显示仍然过时的项目。";
 "Some taps aren't trusted" = "部分 tap 不受信任";
 "Source" = "来源";
 "Space used by Homebrew's downloaded files" = "Homebrew 下载的文件所占用的空间";

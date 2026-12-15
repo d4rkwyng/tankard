@@ -1119,6 +1119,7 @@
 "Some packages are installed but not linked" = "Some packages are installed but not linked";
 "Some packages are missing dependencies" = "Some packages are missing dependencies";
 "Some packages couldn't be checked: %@." = "Some packages couldn't be checked: %@.";
+"Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated." = "Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated.";
 "Some taps aren't trusted" = "Some taps aren't trusted";
 "Source" = "Source";
 "Space used by Homebrew's downloaded files" = "Space used by Homebrew's downloaded files";
