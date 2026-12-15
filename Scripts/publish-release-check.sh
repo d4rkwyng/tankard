@@ -356,6 +356,28 @@ if ! printf '%s\n' "$m3_raw" | grep -q "## \[0.9.14\] - $tomorrow"; then
 fi
 run "M3 (no replace objects): tag changelog is tomorrow, replace points at today: refused, gh never called" 1 "" "$rrep" -- 0.9.14
 
+# --- SIGPIPE: a large tagged changelog dated today must still publish ---
+rbig="$d/rbig"
+mkdir -p "$rbig/Scripts" || die "SIGPIPE setup: mkdir"
+cp "$pr" "$rbig/Scripts/publish-release.sh" || die "SIGPIPE setup: copy wrapper"
+cp "$here/changelog-section.sh" "$rbig/Scripts/changelog-section.sh" || die "SIGPIPE setup: copy section"
+cp "$here/changelog-date-lib.sh" "$rbig/Scripts/changelog-date-lib.sh" || die "SIGPIPE setup: copy lib"
+sig_filler=$(awk 'BEGIN { for (i = 0; i < 8192; i++) print "filler-line-0123456789-0123456789-0123456789" }')
+if [ "${#sig_filler}" -lt 262144 ]; then
+    die "SIGPIPE setup: filler is ${#sig_filler} bytes, want at least 262144"
+fi
+printf '# Changelog\n\n## [0.9.14] - %s\n\n- a fix\n%s\n' "$today" "$sig_filler" > "$rbig/CHANGELOG.md" || die "SIGPIPE setup: changelog"
+(
+    cd "$rbig" || exit 1
+    git init -q . || exit 1
+    git config user.email rel@example.invalid || exit 1
+    git config user.name "Rel Tester" || exit 1
+    git add -A || exit 1
+    git commit -q -m base || exit 1
+    git tag v0.9.14 || exit 1
+) || die "SIGPIPE setup: git"
+run "SIGPIPE: tagged CHANGELOG dated today plus at least 256 KiB filler publishes" 0 "$GHA" "$rbig" -- 0.9.14
+
 # --- T5 wrapper: hostile GIT_CONFIG* must not block a today publish or change the files ---
 t5w_cfg="$d/t5w-git-config"
 t5w_glob="$d/t5w-git-config-global"
@@ -455,6 +477,80 @@ EOF
         echo "ok   T11 (mkrepo failure): harness exited $rc with a FAIL line and did not touch the filesystem root"
     else
         echo "FAIL T11 (mkrepo failure): exit $rc touched=$touched output: $(grep -E 'FAIL mkrepo|release-overrides|/Scripts/|/CHANGELOG' "$d/t11.out" | head -n 20)"; bad=$((bad + 1))
+    fi
+
+    # GREP_OPTIONS=-n numbers grep hits, so "grep '^GIT_'" does not yield names unset can use.
+    # (a) the wrapper copy against a normal matching-date tag. (b) this script as a child (T5 pattern).
+    gdecoy="$d/grep-decoy"
+    mkdir -p "$gdecoy" || die "GREP_OPTIONS setup: mkdir"
+    git init -q "$gdecoy" || die "GREP_OPTIONS setup: git init"
+    git -C "$gdecoy" config user.email decoy@example.invalid || die "GREP_OPTIONS setup: email"
+    git -C "$gdecoy" config user.name Decoy || die "GREP_OPTIONS setup: name"
+    echo decoy > "$gdecoy/file" || die "GREP_OPTIONS setup: file"
+    git -C "$gdecoy" add -A || die "GREP_OPTIONS setup: add"
+    git -C "$gdecoy" commit -q -m one || die "GREP_OPTIONS setup: commit"
+    gsent="$d/grep-sentinel-index"
+    rm -f "$gsent"
+    rgrep=$(mkrepo rgrep "$today") || exit 1
+    : > "$d/gh.log" || die "publish-release-check: gh log"
+    gout=$(env PATH="$SAFE_PATH" GH_LOG="$d/gh.log" \
+        GREP_OPTIONS=-n \
+        GIT_INDEX_FILE="$gsent" \
+        GIT_DIR="$gdecoy/.git" \
+        GIT_WORK_TREE="$gdecoy" \
+        bash "$rgrep/Scripts/publish-release.sh" 0.9.14 2>&1); grc=$?
+    glog=$(cat "$d/gh.log" 2>/dev/null || true)
+    env GREP_OPTIONS=-n \
+        GIT_INDEX_FILE="$gsent" \
+        GIT_DIR="$gdecoy/.git" \
+        GIT_WORK_TREE="$gdecoy" \
+        GATE_CHECK_CHILD=1 \
+        bash "$here/publish-release-check.sh" >"$d/grep-child.out" 2>&1
+    grc_child=$?
+    gn=$(git -C "$gdecoy" rev-list --count HEAD 2>/dev/null || echo missing)
+    gtags=$(git -C "$gdecoy" tag 2>/dev/null || true)
+    if [ "$grc" = 0 ] && [ "$glog" = "$GHA" ] && [ "$gn" = 1 ] && [ -z "$gtags" ] && [ ! -e "$gsent" ] && [ "$grc_child" = 0 ] && grep -q 'publish-release-check: all passed' "$d/grep-child.out"; then
+        echo "ok   GREP_OPTIONS: wrapper published, child passed, decoy still 1 commit and no tags, sentinel index was not created"
+    else
+        echo "FAIL GREP_OPTIONS: wrapper exit $grc gh=[$glog] want [$GHA] commits=$gn tags=[$gtags] sentinel_exists=$([ -e "$gsent" ] && echo yes || echo no) child exit $grc_child: $(tail -3 "$d/grep-child.out" | tr '\n' ' ') wrapper: $gout"; bad=$((bad + 1))
+    fi
+
+    # An inherited gate_tmp_unguarded must not be deleted.
+    inh="$d/inherited-unguarded"
+    mkdir -p "$inh" || die "guard inherited setup: mkdir"
+    printf 'keep\n' > "$inh/file" || die "guard inherited setup: file"
+    inh_before=$(cksum "$inh/file") || die "guard inherited setup: cksum"
+    env gate_tmp_unguarded="$inh" GATE_CHECK_CHILD=1 \
+        bash "$here/publish-release-check.sh" >"$d/inh-child.out" 2>&1
+    inh_rc=$?
+    inh_after=$(cksum "$inh/file" 2>/dev/null || echo missing)
+    if [ "$inh_rc" = 0 ] && [ -d "$inh" ] && [ "$inh_before" = "$inh_after" ] && grep -q 'publish-release-check: all passed' "$d/inh-child.out"; then
+        echo "ok   guard: inherited gate_tmp_unguarded sentinel is untouched and the child passed"
+    else
+        echo "FAIL guard: inherited gate_tmp_unguarded (child exit $inh_rc cksum_before=[$inh_before] cksum_after=[$inh_after] dir=$([ -d "$inh" ] && echo yes || echo no)): $(tail -3 "$d/inh-child.out" | tr '\n' ' ')"; bad=$((bad + 1))
+    fi
+
+    # The harness's own mktemp returns a non-empty directory. The guard must fail closed.
+    stubbin="$d/bin-mktemp-guard"
+    badtmp="$d/mktemp-nonempty"
+    mkdir -p "$stubbin" "$badtmp" || die "guard mktemp setup: mkdir"
+    printf 'keep\n' > "$badtmp/file" || die "guard mktemp setup: file"
+    bad_before=$(cksum "$badtmp/file") || die "guard mktemp setup: cksum"
+    bad_list=$(ls -A "$badtmp") || die "guard mktemp setup: ls"
+    cat > "$stubbin/mktemp" <<EOF
+#!/bin/bash
+printf '%s\n' "$badtmp"
+EOF
+    chmod +x "$stubbin/mktemp" || die "guard mktemp setup: chmod"
+    env PATH="$stubbin:$PATH" GATE_CHECK_CHILD=1 \
+        bash "$here/publish-release-check.sh" >"$d/mktemp-child.out" 2>&1
+    bad_rc=$?
+    bad_after=$(cksum "$badtmp/file" 2>/dev/null || echo missing)
+    bad_list_after=$(ls -A "$badtmp" 2>/dev/null || echo missing)
+    if [ "$bad_rc" != 0 ] && grep -q '^FAIL ' "$d/mktemp-child.out" && [ "$bad_before" = "$bad_after" ] && [ "$bad_list" = "$bad_list_after" ]; then
+        echo "ok   guard: stub mktemp non-empty dir exits non-zero with a FAIL line and leaves the dir untouched"
+    else
+        echo "FAIL guard: stub mktemp (exit $bad_rc want non-zero; cksum_same=$([ "$bad_before" = "$bad_after" ] && echo yes || echo no) list_before=[$bad_list] list_after=[$bad_list_after]): $(tail -5 "$d/mktemp-child.out" | tr '\n' ' ')"; bad=$((bad + 1))
     fi
 fi
 

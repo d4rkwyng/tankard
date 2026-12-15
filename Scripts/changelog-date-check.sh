@@ -16,7 +16,8 @@ done < <(compgen -e | grep '^GIT_' || true)
 export GIT_CONFIG_NOSYSTEM=1
 export GIT_CONFIG_GLOBAL=/dev/null
 # Test-control variables are assigned only by the case that needs them.
-# GATE_CHECK_CHILD is not used here. After the clock moved to /bin/date, this
+# GATE_CHECK_CHILD is set on a child run of this script so it does not spawn
+# another child. After the clock moved to /bin/date, this
 # harness no longer reads DATE_CALLS, DATE_FIXED, DATE_FAIL_F, or DATE_EMPTY_F;
 # they are cleared so an inherited value cannot leak into a child.
 unset GH_LOG GH_RC GH_LOG_PWD DATE_CALLS DATE_FIXED DATE_U_FAIL DATE_FAIL_F DATE_EMPTY_F CHANGELOG_TODAY PUBLISH_RELEASE_TEST
@@ -261,6 +262,107 @@ else
         echo "ok   function: stdin mismatch is exit 3 with the machine line"
     else
         echo "FAIL function: stdin mismatch (exit $rc stdout=[$out] stderr=[$(cat "$d/err" 2>/dev/null)])"; bad=$((bad + 1))
+    fi
+    # Heading, then at least 256 KiB of filler. The pipe form is what other callers use.
+    # pipefail is on only inside the substitution, so a writer SIGPIPE is this pipeline's status.
+    sig_filler=$(awk 'BEGIN { for (i = 0; i < 8192; i++) print "filler-line-0123456789-0123456789-0123456789" }')
+    if [ "${#sig_filler}" -lt 262144 ]; then
+        echo "FAIL SIGPIPE setup: filler is ${#sig_filler} bytes, want at least 262144" >&2
+        exit 1
+    fi
+    big_ok=$(printf '## [0.9.14] - 2026-12-15\n%s\n' "$sig_filler")
+    big_tmr=$(printf '## [0.9.14] - 2026-12-16\n%s\n' "$sig_filler")
+    big_bad=$(printf '## [0.9.14] - 2026-02-30\n%s\n' "$sig_filler")
+    out=$(set -o pipefail; printf '%s\n' "$big_ok" | changelog_date_gate - 0.9.14 2026-12-15 2>"$d/err"); rc=$?
+    if [ "$rc" = 0 ]; then
+        echo "ok   SIGPIPE: pipe form, matching heading plus 256 KiB filler exits 0"
+    else
+        echo "FAIL SIGPIPE: pipe form, matching heading plus 256 KiB filler (exit $rc, want 0)"; bad=$((bad + 1))
+    fi
+    out=$(changelog_date_gate - 0.9.14 2026-12-15 <<<"$big_ok" 2>"$d/err"); rc=$?
+    if [ "$rc" = 0 ]; then
+        echo "ok   SIGPIPE: here-string form, matching heading plus 256 KiB filler exits 0"
+    else
+        echo "FAIL SIGPIPE: here-string form, matching heading plus 256 KiB filler (exit $rc, want 0)"; bad=$((bad + 1))
+    fi
+    out=$(set -o pipefail; printf '%s\n' "$big_tmr" | changelog_date_gate - 0.9.14 2026-12-15 2>"$d/err"); rc=$?
+    if [ "$rc" = 3 ]; then
+        echo "ok   SIGPIPE: pipe form, tomorrow heading (2026-12-16) plus 256 KiB filler exits 3"
+    else
+        echo "FAIL SIGPIPE: pipe form, tomorrow heading plus 256 KiB filler (exit $rc, want 3; stdout: [$out])"; bad=$((bad + 1))
+    fi
+    out=$(set -o pipefail; printf '%s\n' "$big_bad" | changelog_date_gate - 0.9.14 2026-12-15 2>"$d/err"); rc=$?
+    if [ "$rc" = 1 ]; then
+        echo "ok   SIGPIPE: pipe form, invalid-date heading plus 256 KiB filler exits 1"
+    else
+        echo "FAIL SIGPIPE: pipe form, invalid-date heading plus 256 KiB filler (exit $rc, want 1; stdout: [$out])"; bad=$((bad + 1))
+    fi
+fi
+
+# Child runs. A child must not spawn these again.
+if [ "${GATE_CHECK_CHILD:-}" != 1 ]; then
+    # GREP_OPTIONS=-n numbers grep hits, so "grep '^GIT_'" does not yield names unset can use.
+    gdecoy="$d/grep-decoy"
+    mkdir -p "$gdecoy" || { echo "FAIL GREP_OPTIONS setup: mkdir" >&2; exit 1; }
+    git init -q "$gdecoy" || { echo "FAIL GREP_OPTIONS setup: git init" >&2; exit 1; }
+    git -C "$gdecoy" config user.email decoy@example.invalid || { echo "FAIL GREP_OPTIONS setup: email" >&2; exit 1; }
+    git -C "$gdecoy" config user.name Decoy || { echo "FAIL GREP_OPTIONS setup: name" >&2; exit 1; }
+    echo decoy > "$gdecoy/file" || { echo "FAIL GREP_OPTIONS setup: file" >&2; exit 1; }
+    git -C "$gdecoy" add -A || { echo "FAIL GREP_OPTIONS setup: add" >&2; exit 1; }
+    git -C "$gdecoy" commit -q -m one || { echo "FAIL GREP_OPTIONS setup: commit" >&2; exit 1; }
+    gsent="$d/grep-sentinel-index"
+    rm -f "$gsent"
+    env GREP_OPTIONS=-n \
+        GIT_INDEX_FILE="$gsent" \
+        GIT_DIR="$gdecoy/.git" \
+        GIT_WORK_TREE="$gdecoy" \
+        GATE_CHECK_CHILD=1 \
+        bash "$here/changelog-date-check.sh" >"$d/grep-child.out" 2>&1
+    grc=$?
+    gn=$(git -C "$gdecoy" rev-list --count HEAD 2>/dev/null || echo missing)
+    gtags=$(git -C "$gdecoy" tag 2>/dev/null || true)
+    if [ "$grc" = 0 ] && [ "$gn" = 1 ] && [ -z "$gtags" ] && [ ! -e "$gsent" ] && grep -q 'changelog-date-check: all passed' "$d/grep-child.out"; then
+        echo "ok   GREP_OPTIONS: child passed, decoy still 1 commit and no tags, sentinel index was not created"
+    else
+        echo "FAIL GREP_OPTIONS: commits=$gn tags=[$gtags] sentinel_exists=$([ -e "$gsent" ] && echo yes || echo no) child exit $grc: $(tail -3 "$d/grep-child.out" | tr '\n' ' ')"; bad=$((bad + 1))
+    fi
+
+    # An inherited gate_tmp_unguarded must not be deleted.
+    inh="$d/inherited-unguarded"
+    mkdir -p "$inh" || { echo "FAIL guard inherited setup: mkdir" >&2; exit 1; }
+    printf 'keep\n' > "$inh/file" || { echo "FAIL guard inherited setup: file" >&2; exit 1; }
+    inh_before=$(cksum "$inh/file") || { echo "FAIL guard inherited setup: cksum" >&2; exit 1; }
+    env gate_tmp_unguarded="$inh" GATE_CHECK_CHILD=1 \
+        bash "$here/changelog-date-check.sh" >"$d/inh-child.out" 2>&1
+    inh_rc=$?
+    inh_after=$(cksum "$inh/file" 2>/dev/null || echo missing)
+    if [ "$inh_rc" = 0 ] && [ -d "$inh" ] && [ "$inh_before" = "$inh_after" ] && grep -q 'changelog-date-check: all passed' "$d/inh-child.out"; then
+        echo "ok   guard: inherited gate_tmp_unguarded sentinel is untouched and the child passed"
+    else
+        echo "FAIL guard: inherited gate_tmp_unguarded (child exit $inh_rc cksum_before=[$inh_before] cksum_after=[$inh_after] dir=$([ -d "$inh" ] && echo yes || echo no)): $(tail -3 "$d/inh-child.out" | tr '\n' ' ')"; bad=$((bad + 1))
+    fi
+
+    # The harness's own mktemp returns a non-empty directory. The guard must fail closed.
+    stubbin="$d/bin-mktemp-guard"
+    badtmp="$d/mktemp-nonempty"
+    mkdir -p "$stubbin" "$badtmp" || { echo "FAIL guard mktemp setup: mkdir" >&2; exit 1; }
+    printf 'keep\n' > "$badtmp/file" || { echo "FAIL guard mktemp setup: file" >&2; exit 1; }
+    bad_before=$(cksum "$badtmp/file") || { echo "FAIL guard mktemp setup: cksum" >&2; exit 1; }
+    bad_list=$(ls -A "$badtmp") || { echo "FAIL guard mktemp setup: ls" >&2; exit 1; }
+    cat > "$stubbin/mktemp" <<EOF
+#!/bin/bash
+printf '%s\n' "$badtmp"
+EOF
+    chmod +x "$stubbin/mktemp" || { echo "FAIL guard mktemp setup: chmod" >&2; exit 1; }
+    env PATH="$stubbin:$PATH" GATE_CHECK_CHILD=1 \
+        bash "$here/changelog-date-check.sh" >"$d/mktemp-child.out" 2>&1
+    bad_rc=$?
+    bad_after=$(cksum "$badtmp/file" 2>/dev/null || echo missing)
+    bad_list_after=$(ls -A "$badtmp" 2>/dev/null || echo missing)
+    if [ "$bad_rc" != 0 ] && grep -q '^FAIL ' "$d/mktemp-child.out" && [ "$bad_before" = "$bad_after" ] && [ "$bad_list" = "$bad_list_after" ]; then
+        echo "ok   guard: stub mktemp non-empty dir exits non-zero with a FAIL line and leaves the dir untouched"
+    else
+        echo "FAIL guard: stub mktemp (exit $bad_rc want non-zero; cksum_same=$([ "$bad_before" = "$bad_after" ] && echo yes || echo no) list_before=[$bad_list] list_after=[$bad_list_after]): $(tail -5 "$d/mktemp-child.out" | tr '\n' ' ')"; bad=$((bad + 1))
     fi
 fi
 
