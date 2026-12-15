@@ -29,10 +29,7 @@
 set -euo pipefail
 
 # Inherited git locations and gh host/repo must not redirect the publish.
-while IFS= read -r git_var; do
-    [ -n "$git_var" ] || continue
-    unset "$git_var"
-done < <(compgen -e | grep '^GIT_' || true)
+for v in $(compgen -e); do case $v in GIT_*) unset "$v";; esac; done
 unset GH_REPO GH_HOST
 
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -77,7 +74,7 @@ changelog=$(git -C "$root" --no-replace-objects show "$sha:CHANGELOG.md") || { e
 today=$(TZ=America/Boise /bin/date +%F) || today=
 [ -n "${today:-}" ] || { echo "publish-release: NOT published: could not read today's date in America/Boise" >&2; exit 1; }
 rc=0
-out=$(printf '%s\n' "$changelog" | changelog_date_gate - "$ver_base" "$today") || rc=$?
+out=$(changelog_date_gate - "$ver_base" "$today" <<<"$changelog") || rc=$?
 printf '%s\n' "$out" | grep -v '^date-mismatch ' || true
 if [ "$rc" = 3 ] && [ "$override" = 1 ]; then
     tagdate=$(printf '%s\n' "$out" | sed -n 's/^date-mismatch tag-date=\([0-9-]*\) today=.*/\1/p')

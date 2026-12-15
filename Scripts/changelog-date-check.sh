@@ -9,10 +9,7 @@
 set -u
 # Drop inherited GIT_* so this harness's own git (none today; the contract is the same
 # as publish-release-check.sh) cannot be redirected. Then pin the config files it would use.
-while IFS= read -r git_var; do
-    [ -n "$git_var" ] || continue
-    unset "$git_var"
-done < <(compgen -e | grep '^GIT_' || true)
+for v in $(compgen -e); do case $v in GIT_*) unset "$v";; esac; done
 export GIT_CONFIG_NOSYSTEM=1
 export GIT_CONFIG_GLOBAL=/dev/null
 # Test-control variables are assigned only by the case that needs them.
@@ -21,6 +18,9 @@ export GIT_CONFIG_GLOBAL=/dev/null
 # harness no longer reads DATE_CALLS, DATE_FIXED, DATE_FAIL_F, or DATE_EMPTY_F;
 # they are cleared so an inherited value cannot leak into a child.
 unset GH_LOG GH_RC GH_LOG_PWD DATE_CALLS DATE_FIXED DATE_U_FAIL DATE_FAIL_F DATE_EMPTY_F CHANGELOG_TODAY PUBLISH_RELEASE_TEST
+# An inherited name must not select a directory for cleanup.
+unset gate_tmp_unguarded
+d=
 bad=0
 
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -38,8 +38,7 @@ if declare -F check_tmp_guard >/dev/null 2>&1 && check_tmp_guard "$d"; then
     trap 'rm -rf "$d"' EXIT
 else
     echo "FAIL changelog-date-check: tmp guard did not pass for '$d' (no EXIT trap installed)" >&2
-    bad=$((bad + 1))
-    gate_tmp_unguarded=$d
+    exit 1
 fi
 
 # --- S7: check_tmp_guard. RED until Scripts/check-tmp-lib.sh exists. ---
@@ -366,8 +365,5 @@ EOF
     fi
 fi
 
-if [ -n "${gate_tmp_unguarded:-}" ]; then
-    rm -rf "$gate_tmp_unguarded"
-fi
 [ "$bad" = 0 ] && echo "changelog-date-check: all passed" || echo "changelog-date-check: $bad FAILED" >&2
 exit "$bad"

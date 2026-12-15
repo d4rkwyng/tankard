@@ -39,7 +39,8 @@ changelog_date_gate() {
         return 1
     fi
     # Anchored: index == 1, so prose or an earlier line that merely contains the heading does not count.
-    heading=$(awk -v want="## [$version]" 'index($0, want) == 1 { sub(/\r$/, ""); print; exit }' "$file")
+    # Read to EOF. An early exit closes a pipe and the writer dies with SIGPIPE.
+    heading=$(awk -v want="## [$version]" 'index($0, want) == 1 && !found { sub(/\r$/, ""); print; found = 1 }' "$file")
     [ -n "$heading" ] || { echo "changelog-section: no '## [$version]' heading in $file" >&2; return 1; }
     dated=$(printf '%s\n' "$heading" | sed -n 's/^## \[[^]]*\] - \([0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\)$/\1/p')
     if [ -z "$dated" ]; then
