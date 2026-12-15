@@ -32,6 +32,8 @@ struct TankAstra80OldATests {
         try fm.createDirectory(at: oldA, withIntermediateDirectories: true)
         let real = oldA.appendingPathComponent("new.zip")
         try Data("a zip the user keeps".utf8).write(to: real)
+        // out is left by an earlier run of the script (it marks the folders it owns).
+        try Data().write(to: out.appendingPathComponent(".rc-selfupdate-signed"))
         let given = zipPath(root, oldA)
         if makeLink { try fm.createSymbolicLink(at: root.appendingPathComponent("link"), withDestinationURL: oldA) }
         // A real (made-up) zip for --old-zip, outside out, so no step reaches for the network.

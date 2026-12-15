@@ -39,6 +39,8 @@ struct TankAstra80RCZipUnderOutTests {
         let newZip = out.appendingPathComponent("new/zip/Tankard.zip")
         try fm.createDirectory(at: newZip.deletingLastPathComponent(), withIntermediateDirectories: true)
         try Data("not really a zip".utf8).write(to: newZip)
+        // out is left by an earlier run of the script (it marks the folders it owns).
+        try Data().write(to: out.appendingPathComponent(".rc-selfupdate-signed"))
 
         _ = try run("/bin/bash", [packageRoot.appendingPathComponent("Scripts/rc-selfupdate-signed.sh").path,
                                   "v0.9.99-rc1", "--prev", "v0.9.98", "--old-zip", oldZip.path, "--new-zip", newZip.path,

@@ -92,14 +92,37 @@ fi
 
 [ -n "$OUT" ] || OUT=$(mktemp -d "${TMPDIR:-/tmp}/tankard-rc-selfupdate.$RC.XXXXXX")
 mkdir -p "$OUT" || fail "can't create $OUT"
-OUT=$(cd "$OUT" && pwd)
+# A folder that can't be entered used to leave OUT empty, and "$OUT/old" was /old.
+OUT=$(cd -P "$OUT" 2>/dev/null && pwd -P) && [ -n "$OUT" ] || fail "can't enter the --out folder"
+# tank-astra-80: this script clears $OUT/old, $OUT/new, $OUT/old-a, $OUT/e2e*
+# and writes $OUT/verify.txt. --out must be new, empty, or one an earlier run
+# of this script marked, never a folder of the user's own.
+OUT_MARK="$OUT/.rc-selfupdate-signed"
+if { [ ! -f "$OUT_MARK" ] || [ -L "$OUT_MARK" ]; } && [ -n "$(ls -A "$OUT")" ]; then
+    echo "rc-selfupdate-signed.sh: the --out folder $OUT is not empty and was not made by this script (no $OUT_MARK); it would clear old/, new/ and more there. Pass a new or empty folder." >&2
+    exit 2
+fi
+# physical FILE: FILE's path with every link (the file itself too) and `..`
+# resolved on the disk, as the kernel and rm see it; fails if it can't be.
+physical() {
+    local p=$1 t d n=0
+    while [ -L "$p" ] && [ "$n" -lt 40 ]; do
+        t=$(readlink "$p") || return 1
+        case $t in /*) p=$t ;; *) p=$(dirname "$p")/$t ;; esac
+        n=$((n + 1))
+    done
+    d=$(cd -P "$(dirname "$p")" 2>/dev/null && pwd -P) || return 1
+    printf '%s/%s\n' "$d" "$(basename "$p")"
+}
 # under FILE DIR: FILE is DIR or sits inside it (physical paths and -ef, so
-# links and a case-insensitive disk don't hide it).
+# links, `..` and a case-insensitive disk don't hide it). A DIR that is itself
+# a link is skipped: rm -rf removes the link, not what it points at. A FILE
+# that can't be resolved counts as inside (refuse).
 under() {
     local p
+    [ -L "$2" ] && return 1
     [ -e "$2" ] || return 1
-    p=$(cd "$(dirname "$1")" 2>/dev/null && pwd -P) || return 1
-    p=$p/$(basename "$1")
+    p=$(physical "$1") || return 0
     while :; do
         if [ -e "$p" ] && [ "$p" -ef "$2" ]; then return 0; fi
         [ "$p" = / ] && return 1
@@ -121,6 +144,8 @@ echo "rc $RC, previous release $PREV, output $OUT"
 # tank-astra-80: phase A (further down) clears $OUT/old-a the same way; a zip
 # in it is refused now, before the long download and verify, not after.
 zips_clear_of "$OUT/old-a" || exit 2
+[ ! -L "$OUT_MARK" ] || fail "$OUT_MARK is a link"
+: > "$OUT_MARK" || fail "can't write $OUT_MARK"
 
 # MARK: 1. download and unzip
 # get NAME TAG LOCALZIP: $OUT/NAME/Tankard.app
@@ -256,6 +281,7 @@ if [ $OLD_RELAUNCH = yes ]; then
 else
     Scripts/e2e-selfupdate.sh --old "$OLDAPP" --new "$NEWAPP" --out "$OUT/e2e-BC" --phases BC ${APPDIR_ARGS[@]+"${APPDIR_ARGS[@]}"} || RESULT=1
     # OLD for A: the rc's tree at its tag, one pre-release lower.
+    zips_clear_of "$OUT/old-a" || fail "a zip moved into $OUT/old-a while the checks ran; nothing removed"
     SRC="$OUT/old-a/src"; rm -rf "$OUT/old-a"; mkdir -p "$SRC"
     git -C "$REPO_DIR" rev-parse -q --verify "refs/tags/$RC" >/dev/null \
         || git -C "$REPO_DIR" fetch -q origin "refs/tags/$RC:refs/tags/$RC" \
