@@ -17,6 +17,7 @@
 # after the VM checks), not at the version freeze or the tag: a section dated
 # for a day other than the day it ships (0.9.14 said 2026-12-16 and went live
 # 2026-12-15) refuses to publish. Fix the heading date, then publish.
+# Exit 3 means only the dates differ (the one refusal --date-mismatch-ok may override); 1 is any other refusal.
 # CHANGELOG_TODAY (YYYY-MM-DD) replaces today's date; only the tests set it.
 set -euo pipefail
 
@@ -84,7 +85,8 @@ if [ "${1:-}" = "--check-date" ]; then
     fi
     if [ "$dated" != "$today" ]; then
         echo "changelog-section: refusing to publish $version: CHANGELOG.md dates it $dated but today is $today (America/Boise). Set the heading to '## [$version] - $today' and publish again." >&2
-        exit 1
+        echo "date-mismatch tag-date=$dated today=$today"   # stdout, for publish-release.sh's --date-mismatch-ok
+        exit 3   # 1 = any other refusal (missing file or heading, no date, bad today); 3 = only the dates differ
     fi
     echo "changelog-section: $version is dated $dated, today in America/Boise: ok"
     exit 0

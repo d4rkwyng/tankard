@@ -1608,9 +1608,15 @@ stapled app, after `stapler validate` and `spctl` (0.9.4; before, the check ran 
 notarizing), or the signed one with `--skip-notarize`. `--skip-launch-check` is for a
 Mac with no GUI session, and for a Mac that is neither GitHub Actions nor a VM
 (launch-check refuses to run there; 0.9.7); then run the check on the downloaded zip in a VM before publishing the
-draft. Publish the draft with `Scripts/publish-release.sh X.Y.Z` (0.9.15): it first runs
-`changelog-section.sh --check-date`, which refuses unless the version's CHANGELOG heading is dated
-today in America/Boise, and only then runs `gh release edit vX.Y.Z --draft=false`. On the GitHub runner the check reads that runner's own Homebrew, read-only
+draft. Publish the draft with `Scripts/publish-release.sh X.Y.Z` (0.9.15). It reads `CHANGELOG.md` from the tag
+(`git show vX.Y.Z:CHANGELOG.md`, what shipped; no tag means refuse), runs `changelog-section.sh --check-date`,
+which refuses unless the version's heading is dated today in America/Boise, and only then runs
+`gh release edit vX.Y.Z --draft=false`. A date mismatch is never a reason to re-tag, rebuild or re-notarize:
+fix the date on main (a CHANGELOG-only commit), edit the draft's notes to match, then publish with
+`--date-mismatch-ok "<reason, quoting HK-47's OK>"`. That still prints the mismatch, appends one line to
+`release-overrides.log` at the repo root (ISO time, version, tag date, today, reason, `git config user.name`),
+and publishes; commit the log with the next CHANGELOG commit. It overrides only a date mismatch (a missing
+tag or heading still refuses) and needs a non-empty reason. On the GitHub runner the check reads that runner's own Homebrew, read-only
 (`HOMEBREW_NO_AUTO_UPDATE=1`), never a user's, and runs the app in a throwaway check
 home, so the workflow's later smoke step (`Scripts/smoke-launch.sh`, Homebrew
 sandboxed off) does not show a status cache from it. The unit tests never run it on
