@@ -9,7 +9,7 @@ set -u
 # A GIT_* variable exported by the caller would aim every git below at the caller's real repo
 # (git init/config/add/commit would rewrite it). Clear them all before any git runs.
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR GIT_CEILING_DIRECTORIES
-root="$(cd "$(dirname "$0")/.." && pwd)"
+root="$(cd "$(dirname "$0")/.." && pwd -P)"   # physical, to compare with pwd -P below
 hook="$root/.githooks/pre-push"
 fails=0
 check() { if [ "$1" = "$2" ]; then echo "ok   $3"; else echo "FAIL $3 (exit $1, want $2)"; fails=$((fails+1)); fi; }
@@ -22,9 +22,10 @@ mode="$(git -C "$root" ls-files -s -- .githooks/pre-push 2>/dev/null | cut -d' '
 tmp="$(mktemp -d)" || { echo "prepush-hook-check: mktemp -d failed; refusing to run" >&2; exit 1; }
 [ -n "$tmp" ] && [ -d "$tmp" ] || { echo "prepush-hook-check: mktemp -d gave no directory ('$tmp'); refusing to run" >&2; exit 1; }
 errf="$tmp.err"   # beside the repo, not in it: a file in the work tree would make it dirty
-trap 'rm -rf "$tmp" "$errf"' EXIT
 cd "$tmp" || exit 1
+# Refuse BEFORE the cleanup trap exists: if the "temp dir" is the checkout, the trap would delete it.
 [ "$(pwd -P)" != "$root" ] || { echo "prepush-hook-check: temp dir is the checkout; refusing to run" >&2; exit 1; }
+trap 'rm -rf "$tmp" "$errf"' EXIT
 git init -q && git config user.email t@t && git config user.name t || exit 1
 git commit -q --allow-empty -m one && first=$(git rev-parse HEAD) || exit 1
 git commit -q --allow-empty -m two && head=$(git rev-parse HEAD) || exit 1

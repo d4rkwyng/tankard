@@ -70,6 +70,18 @@ for script in verify-stamp-check prepush-hook-check; do
     done
 done
 
+# ---- Grok review of #86 (Medium): the "temp dir is the checkout" guard must compare physical paths --------
+# The checkout is reached through a symlink (so the script's logical root differs from its physical path)
+# and mktemp "returns" the checkout's physical path: the guard has to see they are the same directory.
+for script in verify-stamp-check prepush-hook-check; do
+    mkdecoy && d=$DECOY || { bad "[grok-M-pwd] decoy setup"; continue; }
+    phys=$(cd "$d" && pwd -P); ln -s "$d" "$d.link"
+    mkdir -p "$d.stub"; printf '#!/bin/sh\necho "%s"\n' "$phys" > "$d.stub/mktemp"; chmod +x "$d.stub/mktemp"
+    ( cd "$d.link" && PATH="$d.stub:$PATH" bash "Scripts/$script.sh" ) >/dev/null 2>&1; rc=$?
+    check_nz "$rc" "[grok-M-pwd] $script, checkout reached through a symlink and returned by mktemp: refuses"
+    [ -d "$phys/.git" ] && decoy_untouched "$phys" "[grok-M-pwd] $script" || bad "[grok-M-pwd] $script: the decoy checkout is gone"
+done
+
 # ---- tank-astra-109: gate-tests-check and gate-tests must not fall back to the real dir --
 # A decoy scripts dir whose gate-tests.sh only records that it ran (and with what dir).
 mk_gtc_decoy() {

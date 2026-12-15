@@ -9,16 +9,17 @@ set -u
 # A GIT_* variable exported by the caller would aim every git below at the caller's real repo
 # (git init/config/add/commit would rewrite it). Clear them all before any git runs.
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR GIT_CEILING_DIRECTORIES
-root="$(cd "$(dirname "$0")/.." && pwd)"
+root="$(cd "$(dirname "$0")/.." && pwd -P)"   # physical, to compare with pwd -P below
 stamp_script="${STAMP_SCRIPT:-$root/Scripts/verify-stamp.sh}"
 hook="${HOOK:-$root/.githooks/pre-push}"
 # Fail closed: a failed or empty mktemp must stop here, before any git command, so
 # nothing below can ever run in the developer's real checkout (tank-astra-75).
 tmp="$(mktemp -d)" || { echo "verify-stamp-check: mktemp -d failed; refusing to run" >&2; exit 1; }
 [ -n "$tmp" ] && [ -d "$tmp" ] || { echo "verify-stamp-check: mktemp -d gave no directory ('$tmp'); refusing to run" >&2; exit 1; }
-trap 'rm -rf "$tmp"' EXIT
 cd "$tmp" || exit 1
+# Refuse BEFORE the cleanup trap exists: if the "temp dir" is the checkout, the trap would delete it.
 [ "$(pwd -P)" != "$root" ] || { echo "verify-stamp-check: temp dir is the checkout; refusing to run" >&2; exit 1; }
+trap 'rm -rf "$tmp"' EXIT
 git init -q && git config user.email t@t && git config user.name t || exit 1
 echo a > f && git add f && git commit -q -m one || exit 1
 common="$(git rev-parse --path-format=absolute --git-common-dir)"
