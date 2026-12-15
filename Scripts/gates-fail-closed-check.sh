@@ -32,6 +32,9 @@ check_nz() { if [ "$1" != 0 ]; then ok "$2 (exit $1)"; else bad "$2 (exit 0, wan
 mkdir -p "$tmp/stub-mktemp-fail" "$tmp/stub-mktemp-empty"
 printf '#!/bin/sh\necho "stub mktemp: failing" >&2\nexit 1\n' > "$tmp/stub-mktemp-fail/mktemp"
 printf '#!/bin/sh\nexit 0\n' > "$tmp/stub-mktemp-empty/mktemp"
+# A mktemp that works but logs what it returned ($MKTEMP_LOG), to prove WHICH dir a script used.
+mkdir -p "$tmp/stub-mktemp-log"
+printf '#!/bin/sh\nd=$(/usr/bin/mktemp "$@") || exit 1\necho "$d" >> "$MKTEMP_LOG"\necho "$d"\n' > "$tmp/stub-mktemp-log/mktemp"
 chmod +x "$tmp"/stub-mktemp-*/mktemp
 
 n=0
@@ -102,8 +105,12 @@ for stub in mktemp-fail mktemp-empty; do
     check_nz "$rc" "[tank-astra-109] gate-tests-check with $stub: refuses"
     [ ! -e "$mark" ]; check_eq $? 0 "[tank-astra-109] gate-tests-check with $stub: gate-tests.sh never ran"
 done
-mk_gtc_decoy && d=$DECOY && { ( cd "$d" && MARK="$d/mark" bash gate-tests-check.sh ) >/dev/null 2>&1
-    grep -q 'ran dir=/' "$d/mark" 2>/dev/null; check_eq $? 0 "[tank-astra-109] control: with a working mktemp, gate-tests.sh runs against a real temp dir"; }
+mk_gtc_decoy && d=$DECOY && {
+    ( cd "$d" && MARK="$d/mark" MKTEMP_LOG="$d/mktemp.log" PATH="$tmp/stub-mktemp-log:$PATH" bash gate-tests-check.sh ) >/dev/null 2>&1
+    # every dir gate-tests.sh ran against must be one mktemp handed out (not the real scripts dir), and there must be some
+    ran=$(sed -n 's/^ran dir=//p' "$d/mark" 2>/dev/null | sort -u); given=$(sort -u "$d/mktemp.log" 2>/dev/null)
+    [ -n "$ran" ] && [ -z "$(comm -23 <(echo "$ran") <(echo "$given"))" ]
+    check_eq $? 0 "[tank-astra-109] control: with a working mktemp, gate-tests.sh runs only against dirs mktemp returned"; }
 
 # gate-tests.sh itself: an empty GATE_TESTS_DIR must be refused, not read as "unset".
 req="snapshot-gates-check launch-check-stub-check e2e-exit-check verify-stamp-check prepush-hook-check gate-tests-check e2e-selfupdate-checks gates-fail-closed-check"
