@@ -24,8 +24,9 @@ struct TankAstra135Tests {
         return (s, formulas[0], formulas[1])
     }
 
-    func journal(_ s: AppStore, _ targets: [Package]) {
-        let j = RunJournal(targets: targets.map(\.fullName), finished: nil, savedAt: Date())
+    /// Pass true for a hand-picked run, false for Upgrade All, or omit for an older journal.
+    func journal(_ s: AppStore, _ targets: [Package], handPicked: Bool? = nil) {
+        let j = RunJournal(targets: targets.map(\.fullName), finished: nil, savedAt: Date(), handPicked: handPicked)
         s.settings.defaults.set(j.encoded(), forKey: RunJournal.key)
     }
 
@@ -45,17 +46,21 @@ struct TankAstra135Tests {
         if held { s.setSelfUpdatePolicy(chosen, .app) } else { s.setVersionSkipped(chosen, true) }
         let now = try #require(s.packages.first { $0.id == chosen.id })
         try #require(held ? now.selfUpdateHeld == true : now.versionSkipped == true)
-        journal(s, [other, now])
+        journal(s, [other, now], handPicked: true)
         let offered = s.offerInterruptedRun()
         try #require(offered, "the other package is still offered")
         let ids = Set(try #require(s.interruptedRun).packages.map(\.id))
         #expect(ids.contains(other.id), "the unflagged package is offered")
-        // Row (i), Medium, NOT fixed here: the offer is built from `upgradable`,
-        // which leaves a skipped or held package out. Known issue until then;
-        // when (i) is fixed this starts failing and the wrapper comes off.
-        withKnownIssue("tank-astra-135 (i): a hand-chosen skipped or held package is not offered again") {
-            #expect(ids.contains(chosen.id), "the package the user chose by hand comes back in the offer")
-        }
+        #expect(ids.contains(chosen.id), "the package the user chose by hand comes back in the offer")
+    }
+
+    @Test func astra135UpgradeAllOmitsPackageSkippedBeforeRelaunch_GUARD() async throws {
+        let (s, keep, skipped) = try await store()
+        journal(s, [keep, skipped], handPicked: false)
+        s.setVersionSkipped(skipped, true)
+        try #require(s.offerInterruptedRun())
+        let offer = try #require(s.interruptedRun)
+        #expect(offer.packages.map(\.id) == [keep.id])
     }
 
     // (ii) A package skipped while the offer is open must not be upgraded by
@@ -105,10 +110,8 @@ struct TankAstra135Tests {
     }
 
     // PIN: a package that was already skipped AND hand-picked when the offer
-    // opened still runs on confirm (isManualUpgradeTarget allows it on
-    // purpose). Today such a package is not in the offer at all (row (i), a
-    // separate Medium), so the offer is built by hand with the snapshot the
-    // fixed offer will carry; this pins the compare, not the journal.
+    // opened still runs on confirm. Build the offer by hand to isolate the
+    // comparison against the opening snapshot.
     @Test func astra135AlreadySkippedAndPickedStillRunsOnConfirm_PIN() async throws {
         let (s, keep, picked) = try await store()
         s.setVersionSkipped(picked, true)

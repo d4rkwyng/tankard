@@ -39,6 +39,8 @@ public struct RunJournal: Codable, Equatable, Sendable {
     /// How many of them had finished when Tankard quit (nil: unknown, a crash).
     public var finished: Int?
     public var savedAt: Date
+    /// Older journals omit this flag and follow Upgrade All's rules.
+    public var handPicked: Bool? = nil
 
     static let key = "interruptedRunJournal"
 
@@ -227,9 +229,10 @@ extension AppStore {
 
     // MARK: the journal
 
-    func saveRunJournal(_ targets: [Package]) {
+    func saveRunJournal(_ targets: [Package], origin: PlanOrigin) {
         quittingMidRun = false
-        let j = RunJournal(targets: targets.map(\.fullName), finished: nil, savedAt: deps.now())
+        let j = RunJournal(targets: targets.map(\.fullName), finished: nil, savedAt: deps.now(),
+                           handPicked: !origin.isUpgradeAll)
         settings.defaults.set(j.encoded(), forKey: RunJournal.key)
     }
 
@@ -249,7 +252,8 @@ extension AppStore {
             settings.defaults.removeObject(forKey: RunJournal.key)
             return
         }
-        let j = RunJournal(targets: left.map(\.fullName), finished: session.succeededCount, savedAt: deps.now())
+        let j = RunJournal(targets: left.map(\.fullName), finished: session.succeededCount, savedAt: deps.now(),
+                           handPicked: !session.origin.isUpgradeAll)
         settings.defaults.set(j.encoded(), forKey: RunJournal.key)
     }
 
@@ -263,7 +267,7 @@ extension AppStore {
         settings.defaults.removeObject(forKey: RunJournal.key)
         guard upgradePlan == nil, appManagementPrompt == nil, appManagementResume == nil,
               let j = RunJournal.decode(data) else { return false }
-        let left = j.remaining(in: upgradable.filter(\.isManualUpgradeTarget))
+        let left = j.remaining(in: j.handPicked == true ? packages.filter(\.isManualUpgradeTarget) : upgradable)
         guard !left.isEmpty else { return false }
         interruptedRun = InterruptedRunOffer(
             packages: left, total: j.targets.count + (j.finished ?? 0),
