@@ -96,10 +96,12 @@ struct BrewfileStoreTests {
             if args.contains("--cask") { return Self.ok("firefox\niterm2\nzoom\n") }
             return Self.ok("")
         }
+        // The file steps are tested in V0914BrewfileExportTests; here only the commands.
+        store.files = BrewfileExportFiles(resolve: { $0 }, tempPath: { $0 + ".tmp" }, commit: { _, _, _ in nil }, discard: { _ in })
         store.export(to: "/x/Brewfile", force: true)
         await store.waitForIdle()
         #expect(store.page == .exported(BrewfileSummary(path: "/x/Brewfile", taps: 1, formulae: 2, casks: 3)))
-        #expect(rec.all.first == ["bundle", "dump", "--file=/x/Brewfile", "--no-vscode", "--no-mas", "--force"])
+        #expect(rec.all.first == ["bundle", "dump", "--file=/x/Brewfile.tmp", "--no-vscode", "--no-mas"])
         #expect(rec.all.count == 4)
         store.dismiss()
         #expect(store.page == .idle)
