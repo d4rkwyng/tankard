@@ -221,17 +221,25 @@ public final class BrewfileStore {
             defer { files.discard(temp) }
             let dump = try await withBrewfileTimeout(timeout) { try await run(BrewfileCommands.dump(path: temp, force: false)) }
             guard dump.exitCode == 0 else { throw BrewfileError.failed(String(localized: "brew bundle dump failed:\n") + Self.tail(dump)) }
-            do { _ = try files.commit(temp, target, force) } catch { throw BrewfileError.failed(String(describing: error)) }
-            let copy = try BrewfilePrivateCopy.make(try readBytes(target))
-            defer { copy.remove() }
-            let summary = try await withBrewfileTimeout(timeout) {
-                async let t = run(BrewfileCommands.list(path: copy.path, kind: .tap))
-                async let f = run(BrewfileCommands.list(path: copy.path, kind: .formula))
-                async let c = run(BrewfileCommands.list(path: copy.path, kind: .cask))
-                return BrewfileSummary(path: path, tapList: try await t.stdoutString, formulaList: try await f.stdoutString,
-                                       caskList: try await c.stdoutString)
+            let backup: String?
+            do { backup = try files.commit(temp, target, force) } catch { throw BrewfileError.failed(String(describing: error)) }
+            // The Brewfile is replaced from here on: a failure below must still say where the old one is.
+            do {
+                let copy = try BrewfilePrivateCopy.make(try readBytes(target))
+                defer { copy.remove() }
+                let summary = try await withBrewfileTimeout(timeout) {
+                    async let t = run(BrewfileCommands.list(path: copy.path, kind: .tap))
+                    async let f = run(BrewfileCommands.list(path: copy.path, kind: .formula))
+                    async let c = run(BrewfileCommands.list(path: copy.path, kind: .cask))
+                    return BrewfileSummary(path: path, tapList: try await t.stdoutString, formulaList: try await f.stdoutString,
+                                           caskList: try await c.stdoutString)
+                }
+                return .exported(summary)
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                throw BrewfileError.failed(String(describing: error) + (backup.map { "\n" + String(localized: "Your previous Brewfile is saved as \($0).") } ?? ""))
             }
-            return .exported(summary)
         }
     }
 

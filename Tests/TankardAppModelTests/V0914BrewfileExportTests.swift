@@ -265,4 +265,52 @@ final class DumpLog: @unchecked Sendable {
         guard case .failed = s.page else { Issue.record("not failed: \(s.page)"); return }
         #expect(try Self.names(dir) == ["Brewfile"])
     }
+
+    /// A cancel that arrives just as the dump exits 0 must not run the replace.
+    @Test func aCancelRightAfterTheDumpFinishesReplacesNothing() async throws {
+        let (dir, file) = try Self.setUp()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let s = BrewfileStore()
+        s.run = { args in
+            if args.starts(with: ["bundle", "dump"]), let p = Self.fileArg(args) {
+                try Data("brew \"new\"\n".utf8).write(to: URL(fileURLWithPath: p))
+                await MainActor.run { s.dismiss() }   // the user cancels; brew had already finished
+            }
+            return Self.ok()
+        }
+        s.export(to: file.path, force: true)
+        try await Task.sleep(for: .milliseconds(600))   // dismiss() drops the task handle: nothing to await
+        #expect(try String(contentsOf: file, encoding: .utf8) == Self.original)
+        #expect(try Self.names(dir) == ["Brewfile"])
+    }
+
+    /// A failure after the Brewfile was replaced still says where the old one went.
+    @Test func aFailureAfterTheReplaceNamesTheBackup() async throws {
+        let (dir, file) = try Self.setUp()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        struct Unreadable: Error {}
+        let s = Self.store()
+        s.readBytes = { _ in throw Unreadable() }
+        s.export(to: file.path, force: true)
+        await s.waitForIdle()
+        guard case .failed(let m) = s.page else { Issue.record("not failed: \(s.page)"); return }
+        let backup = try #require(try Self.backups(in: dir).first)
+        #expect(m.contains(backup.lastPathComponent), "\(m)")
+        #expect(try String(contentsOf: file, encoding: .utf8) == "brew \"new\"\n")
+    }
+
+    /// Guard: the identity check that refuses a replace after an edit sees a size change.
+    @Test func theIdentityCheckSeesAChange() throws {
+        let (dir, file) = try Self.setUp()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        var before = stat()
+        #expect(stat(file.path, &before) == 0)
+        let copied = BrewfileExport.Copied(path: "", inode: UInt64(before.st_ino), size: Int64(before.st_size), mtime: before.st_mtimespec)
+        #expect(BrewfileExport.sameFile(before, copied))
+        let h = try FileHandle(forWritingTo: file)
+        try h.seekToEnd(); try h.write(contentsOf: Data("x".utf8)); try h.close()
+        var after = stat()
+        #expect(stat(file.path, &after) == 0)
+        #expect(!BrewfileExport.sameFile(after, copied))
+    }
 }
