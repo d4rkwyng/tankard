@@ -35,4 +35,24 @@ struct TankAstra55Grok3Tests {
         let skip = try #require(check, "no dry run is asked for a rollback uninstall without a keg")
         #expect(await skip()?.contains("lib-a") == true)
     }
+
+    /// brew.env can force color (HOMEBREW_COLOR); the headline then starts with an ANSI sequence,
+    /// not `==>`. A list that is there must still be read: never "nothing else".
+    @Test func aColouredAutoremoveHeadlineIsStillAList() async throws {
+        let esc = "\u{1B}"
+        let stub = UninstallDryRunStub(inner: NoRunner(), answers: [
+            .raw("Would uninstall wget 1.0\n\(esc)[34m==>\(esc)[0m \(esc)[1mWould autoremove 1 unneeded formula:\(esc)[0m\nextra-a\n")])
+        let wget = Package.placeholder(kind: .formula, name: "wget")
+        let extras = await AppStore.uninstallAutoremoveExtras([wget], brew: "/opt/homebrew/bin/brew", runner: stub, env: [:])
+        #expect(extras == ["extra-a"], "a coloured list was read as \(String(describing: extras))")
+    }
+
+    /// Guard: the plain headline is read as before.
+    @Test func guardThePlainHeadlineIsAList() async throws {
+        let stub = UninstallDryRunStub(inner: NoRunner(), answers: [
+            .raw("Would uninstall wget 1.0\n==> Would autoremove 1 unneeded formula:\nextra-a\n")])
+        let wget = Package.placeholder(kind: .formula, name: "wget")
+        let extras = await AppStore.uninstallAutoremoveExtras([wget], brew: "/opt/homebrew/bin/brew", runner: stub, env: [:])
+        #expect(extras == ["extra-a"])
+    }
 }

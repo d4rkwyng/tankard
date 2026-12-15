@@ -572,7 +572,8 @@ public final class AppStore {
             return .tooOld
         }
         guard result.exitCode == 0 else { return .unreadable }
-        let out = result.stdoutString
+        // HOMEBREW_COLOR in brew.env can force color: read the text without the escape codes.
+        let out = Self.withoutColor(result.stdoutString)
         let lines = out.split(separator: "\n", omittingEmptySubsequences: true).map { $0.trimmingCharacters(in: .whitespaces) }
         guard witness(lines) else { return .unreadable }
         // Only what sits under "Would autoremove": a formula with a package's name
@@ -581,7 +582,7 @@ public final class AppStore {
         // The list is trusted only when it is as long as its header says (on either
         // stream): a header with fewer names under it, or none, is a list that was
         // cut or not understood, never "nothing else".
-        let announced = announcedAutoremoveCount(out + "\n" + result.stderrString)
+        let announced = announcedAutoremoveCount(out + "\n" + Self.withoutColor(result.stderrString))
         guard announced == 0 || announced == names.count else { return .unreadable }
         return .extras(names)
     }
@@ -632,6 +633,11 @@ public final class AppStore {
     nonisolated static func uninstallVettedSet(confirmed: Set<String>, targets: [Package]) -> Set<String> {
         // A selected cask is not a formula: a formula sharing its token is still a surprise.
         confirmed.union(targets.filter { $0.kind != .cask }.flatMap { [$0.name, $0.qualifiedName] })
+    }
+
+    /// `text` without ANSI color sequences (`ESC [ ... m`).
+    nonisolated static func withoutColor(_ text: String) -> String {
+        text.replacingOccurrences(of: "\u{1B}\\[[0-9;]*m", with: "", options: .regularExpression)
     }
 
     /// The N of every "Would autoremove N unneeded formula(e)" header in brew's output, added up.
