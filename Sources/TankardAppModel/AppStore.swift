@@ -225,7 +225,7 @@ public final class AppStore {
         public var bundleFacts: @Sendable (Package) -> [InstalledBundleFacts] = { _ in [] }
         /// 0.9.16: `systemextensionsctl list`. Default is unknown so tests
         /// and demo never run the tool or treat this Mac's extensions as stale.
-        public var systemExtensionList: @Sendable () async -> SystemExtensionList.Parsed = { .unknown }
+        public var systemExtensionList: @Sendable () async -> SystemExtensionList.Parsed = { .entries([]) }
         /// 0.9.16: the CFBundleVersion a running process loaded, by pid.
         /// Default nil (tests, demo): unknown, never "current".
         public var loadedVersion: @Sendable (Int32) -> String? = { _ in nil }
@@ -395,6 +395,8 @@ public final class AppStore {
     /// What the reopen safety net found for each app, by package id (tests read it).
     @ObservationIgnored var reopenOutcomes: [String: ReopenWatch.Outcome] = [:]
     @ObservationIgnored var remoteReading: (Date, RemoteSession)?
+    /// 0.9.16: the full reading a Restart acts on (SSH included), same TTL.
+    @ObservationIgnored var restartRemoteReading: (Date, RemoteSession)?
     /// 0.9.10: when the app last came forward and looked at the deferred casks.
     @ObservationIgnored var lastActivationOffer: Date?
     /// The activity (plan, session, App Management pages) is showing:

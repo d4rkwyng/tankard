@@ -89,6 +89,9 @@ public enum SystemExtensionVerdict: Equatable, Sendable {
     /// Activated on an older version, or only waiting for the user on an
     /// older version, or left terminated with nothing newer enabled.
     case stale
+    /// The list was read and has no extension of this app: nothing to check.
+    case absent
+    /// The list couldn't be read, or the bundle's versions are missing.
     case unknown
 }
 
@@ -102,12 +105,19 @@ public enum SystemExtensionCheck {
         guard case .entries(let all) = parsed, !appBundleID.isEmpty else { return .unknown }
         let prefix = appBundleID + "."
         let family = all.filter { $0.bundleID == appBundleID || $0.bundleID.hasPrefix(prefix) }
-        guard !family.isEmpty else { return .unknown }
+        guard !family.isEmpty else { return .absent }
         let disk = [shortVersion, buildVersion].compactMap { $0 }.filter { !$0.isEmpty }
         guard !disk.isEmpty else { return .unknown }
 
         func matches(_ entry: SystemExtensionEntry) -> Bool {
-            disk.contains(entry.shortVersion) || disk.contains(entry.buildVersion) || disk.contains(entry.version)
+            // Both of the bundle's versions and both of the extension's are
+            // known: both must match, so a build-only (or short-only) match
+            // can't hide an old extension.
+            if let short = shortVersion, let build = buildVersion, !short.isEmpty, !build.isEmpty,
+               !entry.shortVersion.isEmpty, !entry.buildVersion.isEmpty {
+                return entry.shortVersion == short && entry.buildVersion == build
+            }
+            return disk.contains(entry.shortVersion) || disk.contains(entry.buildVersion) || disk.contains(entry.version)
         }
         func enabled(_ entry: SystemExtensionEntry) -> Bool { entry.state.contains("[activated enabled]") }
         func waiting(_ entry: SystemExtensionEntry) -> Bool { entry.state.contains("[activated waiting for user]") }

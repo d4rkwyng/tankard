@@ -39,6 +39,22 @@ extension AppStore {
                             guiSession: deps.guiSession())
     }
 
+    /// 0.9.16: the policy a Restart acts on. The FULL reading (an SSH peer
+    /// counts, unlike the console-filtered plan policy), and a reading that
+    /// can't be taken counts as remote for connection-critical casks.
+    func restartPolicyNow() -> RemotePolicy {
+        let now = deps.now()
+        let remote: RemoteSession
+        if let (at, seen) = restartRemoteReading, now.timeIntervalSince(at) < deps.remoteProbeTTL {
+            remote = seen
+        } else {
+            remote = RemoteSessionProbe.restartGuard(deps.autoRemoteProbe())
+            restartRemoteReading = (now, remote)
+        }
+        return RemotePolicy(remote: remote, userTokens: insights.settings.connectionCriticalTokens,
+                            guiSession: deps.guiSession())
+    }
+
     /// The plan page's rows and remote lists for `targets`.
     func makeUpgradePlan(_ targets: [Package], explicit: Bool) -> UpgradePlan {
         let policy = remotePolicyNow()
@@ -215,7 +231,7 @@ extension AppStore {
         var extra: [String] = []
         let read = deps.loadedVersion
         for i in running.indices where StaleRunningApp.matches(running[i], paths: paths, quitBundleIDs: ids) {
-            if running[i].loadedVersion == nil, let pid = running[i].pid {
+            if running[i].loadedVersion == nil, let pid = running[i].pid, pid > 0 {
                 running[i].loadedVersion = await Task.detached { read(pid) }.value
             }
             if let path = running[i].path, !paths.contains((path as NSString).standardizingPath) { extra.append(path) }
@@ -232,7 +248,7 @@ extension AppStore {
     public func restartOffer(for item: UpgradeSession.Item) -> RestartOffer {
         guard let session = upgrade else { return .none }
         let name = session.restartName(for: item.id) ?? StaleRunningApp.displayName(item.package)
-        return RestartOffer.offer(appName: name, package: item.package, policy: remotePolicyNow(),
+        return RestartOffer.offer(appName: name, package: item.package, policy: restartPolicyNow(),
                                   needsRestart: session.needsRestart.contains(item.id))
     }
 
@@ -247,7 +263,8 @@ extension AppStore {
         let package = item.package
         // Click time, not the reading the sheet was built with.
         remoteReading = nil
-        let offer = RestartOffer.offer(appName: name, package: package, policy: remotePolicyNow(), needsRestart: true)
+        restartRemoteReading = nil
+        let offer = RestartOffer.offer(appName: name, package: package, policy: restartPolicyNow(), needsRestart: true)
         if case .remote(let text) = offer {
             session.addNote(text)
             return
@@ -270,9 +287,11 @@ extension AppStore {
                 guard let bundleID, !bundleID.isEmpty else { return false }
                 return await deps.reopenApp(bundleID)
             },
-            stillStale: { [weak self] in
-                guard let self else { return false }
-                return await self.staleUpgradeMark(package)?.stale == true
+            recheck: { [weak self] in
+                guard let self else { return .unverified }
+                guard let mark = await self.staleUpgradeMark(package) else { return .current }
+                if mark.stale { return .stale }
+                return mark.unverified ? .unverified : .current
             },
             sleep: { try? await Task.sleep(for: $0) },
             timeout: deps.restartTimeout,
@@ -287,6 +306,8 @@ extension AppStore {
             session.addNote(RemoteUpgrade.reopenFailedNote(name))
         case .stillStale:
             session.addNote(RestartCopy.stillRunning(name))
+        case .unverified:
+            session.addNote(RestartCopy.cantCheck(name))
         }
     }
 }

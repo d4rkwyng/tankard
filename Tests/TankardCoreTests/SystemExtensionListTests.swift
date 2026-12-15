@@ -94,13 +94,13 @@ struct SystemExtensionListTests {
         #expect(v == .stale)
     }
 
-    @Test func noneAndADifferentAppAreUnknown() {
+    @Test func noneAndADifferentAppHaveNothingToCheckButAnUnreadListIsUnknown() {
         let none = SystemExtensionCheck.verdict(parsed: SystemExtensionList.parse(Self.none),
                                                 appBundleID: Self.tailscale, shortVersion: "1.106.6", buildVersion: "101.106.6")
-        #expect(none == .unknown)
+        #expect(none == .absent)
         let other = SystemExtensionCheck.verdict(parsed: SystemExtensionList.parse(Self.mini),
                                                  appBundleID: "com.google.Chrome", shortVersion: "1.106.5", buildVersion: "101.106.5")
-        #expect(other == .unknown)
+        #expect(other == .absent)
         let unread = SystemExtensionCheck.verdict(parsed: .unknown, appBundleID: Self.tailscale,
                                                   shortVersion: "1.106.6", buildVersion: "101.106.6")
         #expect(unread == .unknown)
@@ -108,5 +108,32 @@ struct SystemExtensionListTests {
         let unknownBundle = SystemExtensionCheck.verdict(parsed: SystemExtensionList.parse(Self.vmStale),
                                                          appBundleID: Self.tailscale, shortVersion: nil, buildVersion: nil)
         #expect(unknownBundle == .unknown)
+    }
+
+    static func enabled(_ versions: String) -> String {
+        """
+        1 extension(s)
+        ---\tcom.apple.system_extension.network_extension
+        *\t*\tW5364U7YZB\tio.tailscale.ipn.macsys.network-extension (\(versions))\tTailscale Network Extension\t[activated enabled]
+        """
+    }
+
+    func check(_ versions: String, short: String? = "1.106.6", build: String? = "101.106.6") -> SystemExtensionVerdict {
+        SystemExtensionCheck.verdict(parsed: SystemExtensionList.parse(Self.enabled(versions)),
+                                     appBundleID: Self.tailscale, shortVersion: short, buildVersion: build)
+    }
+
+    @Test func aBuildOnlyOrShortOnlyMatchDoesNotHideAStaleExtension() {
+        #expect(check("1.106.6/101.106.6") == .current(rebootNote: nil))
+        // The short version matches the app's, the build is still the old one.
+        #expect(check("1.106.6/101.106.3") == .stale)
+        // The build matches the app's, the short version is still the old one.
+        #expect(check("1.106.3/101.106.6") == .stale)
+    }
+
+    @Test func withOnlyOneOnDiskVersionEitherOfTheExtensionsMayMatch() {
+        #expect(check("1.106.6/101.106.3", build: nil) == .current(rebootNote: nil))
+        #expect(check("1.106.3/101.106.6", short: nil) == .current(rebootNote: nil))
+        #expect(check("1.106.3/101.106.3", build: nil) == .stale)
     }
 }

@@ -40,6 +40,17 @@ struct LaunchServicesVersionTests {
         #expect(calls == [["find", "pid=3399"], ["info", "-only", "version", "-app", "ASN:0x0-0x25025"]])
     }
 
+    @Test func aPidThatIsNotPositiveIsNeverQueried() {
+        var called = false
+        for pid: Int32 in [0, -1, Int32.min] {
+            #expect(LaunchServicesVersion.read(pid: pid, timeout: 1) { _, _, _ in
+                called = true
+                return Self.findMaccy
+            } == nil)
+        }
+        #expect(!called)
+    }
+
     @Test func aMissingToolATimeoutOrOddOutputIsUnknown() {
         #expect(LaunchServicesVersion.read(pid: 1, timeout: 1) { _, _, _ in nil } == nil)
         #expect(LaunchServicesVersion.read(pid: 1, timeout: 1) { _, args, _ in args.first == "find" ? Self.findMaccy : nil } == nil)
@@ -97,11 +108,24 @@ struct LoadedVersionVerdictTests {
         #expect(mark?.note == "Couldn't check whether Tailscale restarted after the update.")
     }
 
-    @Test func aCurrentOrNotRunningAppHasNothingToSay() {
+    // Was `extensions: .unknown`, which pinned the wrong behaviour: an extension
+    // list that couldn't be read is not "nothing to say" (see the next test).
+    @Test func aCurrentOrNotRunningAppWithAReadableExtensionListHasNothingToSay() {
         let bundles = [facts(Self.tsPath, "io.tailscale.ipn.macsys", version: "101.106.6")]
         let current = [RunningApp(path: Self.tsPath, bundleID: "io.tailscale.ipn.macsys", loadedVersion: "101.106.6", pid: 1)]
-        #expect(StaleUpgrade.mark(package: tailscale(), running: current, bundles: bundles, extensions: .unknown) == nil)
-        #expect(StaleUpgrade.mark(package: tailscale(), running: [], bundles: bundles, extensions: .unknown) == nil)
+        #expect(StaleUpgrade.mark(package: tailscale(), running: current, bundles: bundles, extensions: .entries([])) == nil)
+        #expect(StaleUpgrade.mark(package: tailscale(), running: [], bundles: bundles, extensions: .entries([])) == nil)
+    }
+
+    @Test func anExtensionListThatCouldNotBeReadIsNeverACleanUpgrade() {
+        let bundles = [facts(Self.tsPath, "io.tailscale.ipn.macsys", version: "101.106.6")]
+        let current = [RunningApp(path: Self.tsPath, bundleID: "io.tailscale.ipn.macsys", loadedVersion: "101.106.6", pid: 1)]
+        for running in [current, []] {
+            let mark = StaleUpgrade.mark(package: tailscale(), running: running, bundles: bundles, extensions: .unknown)
+            #expect(mark?.unverified == true)
+            #expect(mark?.stale == false)
+            #expect(mark?.note == "Couldn't check whether Tailscale restarted after the update.")
+        }
     }
 }
 

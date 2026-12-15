@@ -253,7 +253,7 @@ struct AppRestartTests {
                 spy.apps = [RunningApp(path: "/Applications/Maccy.app", bundleID: "org.p0deje.Maccy", loadedVersion: "63")]
                 return true
             },
-            stillStale: { false },
+            recheck: { .current },
             sleep: { _ in },
             timeout: .seconds(20),
             poll: .milliseconds(500))
@@ -263,6 +263,38 @@ struct AppRestartTests {
         #expect(reopened)
     }
 
+    @Test func anUnverifiedRecheckIsNotARestartedApp() async {
+        let spy = StaleQuitSpy(apps: [RunningApp(path: "/Applications/Maccy.app", bundleID: "org.p0deje.Maccy", loadedVersion: "62")])
+        let outcome = await AppRestart.run(
+            requestQuit: { spy.apps.forEach { spy.requestQuit($0) } },
+            isRunning: { !spy.apps.isEmpty },
+            reopen: {
+                spy.apps = [RunningApp(path: "/Applications/Maccy.app", bundleID: "org.p0deje.Maccy")]
+                return true
+            },
+            recheck: { .unverified },
+            sleep: { _ in },
+            timeout: .seconds(20),
+            poll: .milliseconds(500))
+        #expect(outcome == .unverified)
+    }
+
+    @Test func aStaleRecheckIsStillStale() async {
+        let spy = StaleQuitSpy(apps: [RunningApp(path: "/Applications/Maccy.app", bundleID: "org.p0deje.Maccy", loadedVersion: "62")])
+        let outcome = await AppRestart.run(
+            requestQuit: { spy.apps.forEach { spy.requestQuit($0) } },
+            isRunning: { !spy.apps.isEmpty },
+            reopen: {
+                spy.apps = [RunningApp(path: "/Applications/Maccy.app", bundleID: "org.p0deje.Maccy")]
+                return true
+            },
+            recheck: { .stale },
+            sleep: { _ in },
+            timeout: .seconds(20),
+            poll: .milliseconds(500))
+        #expect(outcome == .stillStale)
+    }
+
     @Test func aRefusalReportsDidntQuitWithoutReopening() async {
         let spy = StaleQuitSpy(apps: [RunningApp(path: "/Applications/Maccy.app", bundleID: "org.p0deje.Maccy")], dropOnQuit: false)
         var reopened = false
@@ -270,7 +302,7 @@ struct AppRestartTests {
             requestQuit: { spy.apps.forEach { spy.requestQuit($0) } },
             isRunning: { !spy.apps.isEmpty },
             reopen: { reopened = true; return true },
-            stillStale: { false },
+            recheck: { .current },
             sleep: { _ in },
             timeout: .zero,
             poll: .milliseconds(1))
@@ -324,18 +356,19 @@ struct StaleRestartAndPlanTests {
     }
 
     func store(apps: StaleQuitSpy, remote: @escaping @Sendable () -> RemoteSession = { .none },
-               facts: @escaping @Sendable (Package) -> [InstalledBundleFacts] = { _ in [] }) async -> AppStore {
+               facts: @escaping @Sendable (Package) -> [InstalledBundleFacts] = { _ in [] },
+               relaunchedVersion: String? = "63") async -> AppStore {
         var deps = Demo.dependencies(.arm64, pace: 0)
         deps.appManagementGate = false
         deps.remoteProbe = remote
         deps.remoteProbeTTL = 0
         deps.guiSession = { true }
         deps.bundleFacts = facts
-        deps.systemExtensionList = { .unknown }
+        deps.systemExtensionList = { .entries([]) }
         deps.restartTimeout = .milliseconds(30)
         deps.restartPoll = .milliseconds(5)
         deps.reopenApp = { id in
-            apps.apps.append(RunningApp(path: "/Applications/Google Chrome.app", bundleID: id, loadedVersion: "63"))
+            apps.apps.append(RunningApp(path: "/Applications/Google Chrome.app", bundleID: id, loadedVersion: relaunchedVersion))
             return true
         }
         let settings = testSettings()
@@ -382,6 +415,27 @@ struct StaleRestartAndPlanTests {
         #expect(entry.outcome == .succeeded)
     }
 
+    @Test func aRestartWhoseRecheckCantReadTheVersionKeepsTheMarker() async throws {
+        let spy = StaleQuitSpy(apps: [RunningApp(path: "/Applications/Google Chrome.app", bundleID: "com.google.Chrome", loadedVersion: "62")])
+        let disk = chromeFacts()
+        // The relaunched app's loaded version can't be read (nil, and no pid to ask lsappinfo about).
+        let store = await store(apps: spy, facts: { p in p.name == "google-chrome" ? disk : [] }, relaunchedVersion: nil)
+        store.insights.settings.dontQuitAppsDuringUpgrade = true
+        let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
+        store.requestUpgrade([chrome])
+        store.confirmUpgradePlan()
+        let session = try #require(store.upgrade)
+        #expect(await waitUntil { session.isFinished && session.needsRestart.count == 1 })
+        let item = try #require(session.items.first { $0.package.name == "google-chrome" })
+        await store.restartStaleApp(item.id)
+        #expect(spy.quit.count == 1)
+        #expect(spy.forced.isEmpty)
+        #expect(session.needsRestart.contains(item.id), "only a positively current re-check clears the marker")
+        let notes = session.sessionNotes.map(\.text)
+        #expect(notes.contains("Couldn't check whether Google Chrome restarted after the update."))
+        #expect(!notes.contains("Google Chrome restarted."))
+    }
+
     @Test func aQuitTheAppRefusesKeepsTheMarkerAndTheExactWords() async throws {
         let spy = StaleQuitSpy(apps: [RunningApp(path: "/Applications/Google Chrome.app", bundleID: "com.google.Chrome", loadedVersion: "62")],
                                dropOnQuit: false)
@@ -409,10 +463,11 @@ struct StaleRestartAndPlanTests {
         var deps = Demo.dependencies(.arm64, pace: 0)
         deps.appManagementGate = false
         deps.remoteProbe = { remote.withLock { $0 } ? Self.ssh : .none }
+        deps.autoRemoteProbe = { remote.withLock { $0 } ? Self.ssh : .none }
         deps.remoteProbeTTL = 0
         deps.guiSession = { true }
         deps.bundleFacts = { p in p.name == "tailscale-app" ? facts : [] }
-        deps.systemExtensionList = { .unknown }
+        deps.systemExtensionList = { .entries([]) }
         deps.reopenApp = { _ in false }
         let settings = testSettings()
         settings.appManagementExplained = true
@@ -434,6 +489,93 @@ struct StaleRestartAndPlanTests {
         #expect(spy.forced.isEmpty)
         #expect(session.needsRestart.contains(item.id))
         #expect(session.sessionNotes.map(\.text).contains("Restart Tailscale when you're at this Mac."))
+    }
+
+    /// A real `netstat`-shaped program the real probe (`RemoteSessionProbe.run`)
+    /// executes and parses. `nil` content: a path that does not exist (unreadable).
+    static func fakeNetstat(_ output: String?) throws -> String {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("stale-netstat-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let path = dir.appendingPathComponent("netstat").path
+        guard let output else { return path }
+        try "#!/bin/sh\ncat <<'END'\n\(output)\nEND\n".write(toFile: path, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: path)
+        return path
+    }
+
+    /// A finished Tailscale upgrade (stale app) on a console-driven GUI session,
+    /// with the live wiring around one fake `netstat`: `remoteProbe` is what
+    /// live uses, `RemoteSessionProbe.runForConsole` (plain SSH dropped by
+    /// `consoleDriven`; unreadable is nil, which the store reads as nobody);
+    /// `autoRemoteProbe` is the full reading `RemoteSessionProbe.run`.
+    func staleTailscale(netstat: String, spy: StaleQuitSpy) async throws
+        -> (AppStore, UpgradeSession, UpgradeSession.Item) {
+        let console = GUISession.Facts(uid: 501, euid: 501, consoleUID: 501, hasGraphicAccess: true)
+        let facts = [InstalledBundleFacts(path: "/Applications/Tailscale.app", bundleID: "io.tailscale.ipn.macsys",
+                                          cfBundleVersion: "101.106.6", shortVersion: "1.106.6", changedAt: nil)]
+        var deps = Demo.dependencies(.arm64, pace: 0)
+        deps.appManagementGate = false
+        deps.remoteProbe = { RemoteSessionProbe.run(netstat: netstat).map { RemoteSessionProbe.consoleDriven($0, gui: console) } }
+        deps.autoRemoteProbe = { RemoteSessionProbe.run(netstat: netstat) }
+        deps.remoteProbeTTL = 0
+        deps.guiSession = { true }
+        deps.bundleFacts = { p in p.name == "tailscale-app" ? facts : [] }
+        deps.systemExtensionList = { .entries([]) }
+        deps.reopenApp = { _ in false }
+        let settings = testSettings()
+        settings.appManagementExplained = true
+        InsightSettings(defaults: settings.defaults).includeSelfUpdatingApps = true
+        let store = AppStore(deps: deps, settings: settings)
+        store.autoUpdate.conditions = spy
+        await store.start()
+        let tailscale = try #require(store.packages.first { $0.name == "tailscale-app" })
+        store.requestUpgrade([tailscale])
+        if store.upgradePlan != nil { store.confirmUpgradePlan() }
+        let session = try #require(store.upgrade)
+        #expect(await waitUntil { session.isFinished && !session.needsRestart.isEmpty })
+        let item = try #require(session.items.first { $0.package.name == "tailscale-app" })
+        return (store, session, item)
+    }
+
+    static func tailscaleSpy() -> StaleQuitSpy {
+        StaleQuitSpy(apps: [RunningApp(path: "/Applications/Tailscale.app", bundleID: "io.tailscale.ipn.macsys", loadedVersion: "101.106.3")])
+    }
+
+    @Test func anSSHSessionBlocksATailscaleRestartThroughTheRealProbe() async throws {
+        let netstat = try Self.fakeNetstat("tcp4       0      0  192.168.64.4.22        192.168.64.1.50122     ESTABLISHED")
+        let spy = Self.tailscaleSpy()
+        let (store, session, item) = try await staleTailscale(netstat: netstat, spy: spy)
+        // The old wiring (plans, and the Restart offer before 0.9.16) read nobody here.
+        #expect(!store.remotePolicyNow().isRemote)
+        #expect(store.restartOffer(for: item) == .remote("Restart Tailscale when you're at this Mac."))
+        await store.restartStaleApp(item.id)
+        #expect(spy.quit.isEmpty)
+        #expect(spy.forced.isEmpty)
+        #expect(session.needsRestart.contains(item.id))
+        #expect(session.sessionNotes.map(\.text).contains("Restart Tailscale when you're at this Mac."))
+    }
+
+    @Test func anUnreadableProbeBlocksATailscaleRestart() async throws {
+        let netstat = try Self.fakeNetstat(nil)
+        let spy = Self.tailscaleSpy()
+        let (store, session, item) = try await staleTailscale(netstat: netstat, spy: spy)
+        // The old wiring (plans, and the Restart offer before 0.9.16) read nobody here.
+        #expect(!store.remotePolicyNow().isRemote)
+        #expect(store.restartOffer(for: item) == .remote("Restart Tailscale when you're at this Mac."))
+        await store.restartStaleApp(item.id)
+        #expect(spy.quit.isEmpty)
+        #expect(session.needsRestart.contains(item.id))
+    }
+
+    @Test func aQuietMacStillOffersTheTailscaleRestartAndAnUnreadableProbeLeavesOtherCasksAlone() async throws {
+        let quiet = try Self.fakeNetstat("tcp4       0      0  192.168.64.4.50301     17.253.144.10.443      ESTABLISHED")
+        let (store, _, item) = try await staleTailscale(netstat: quiet, spy: Self.tailscaleSpy())
+        #expect(store.restartOffer(for: item) == .button("Restart Tailscale"))
+        // Not a connection-critical cask: an unreadable probe does not take its button away.
+        let chrome = cask("google-chrome", display: "Google Chrome")
+        #expect(RestartOffer.offer(appName: "Google Chrome", package: chrome,
+                                   policy: RemotePolicy(remote: RemoteSessionProbe.restartGuard(nil), userTokens: [], guiSession: true),
+                                   needsRestart: true) == .button("Restart Google Chrome"))
     }
 
     @Test func thePlanWarnsWhenDontQuitLeavesARunningApp() async throws {

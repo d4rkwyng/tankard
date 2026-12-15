@@ -175,7 +175,11 @@ public enum StaleUpgrade {
         if case .current(let note) = ext { reboot = note } else { reboot = nil }
         let appStale = app == .stale
         let extStale = ext == .stale
-        if app == .unknown && !appStale && !extStale {
+        // Unknown is never clean: a running app whose loaded version couldn't be
+        // read, or an extension list that couldn't be read (or whose versions
+        // can't be compared). A readable list with no extension of this app
+        // (`.absent`) has nothing to check.
+        if (app == .unknown || ext == .unknown) && !appStale && !extStale {
             return StaleUpgradeMark(appName: name, bundleID: bundleID, stale: false, note: RestartCopy.cantCheck(name),
                                     restartLine: RestartCopy.restartLine(name), extensionNote: reboot, unverified: true)
         }
@@ -227,12 +231,18 @@ public enum RestartOffer: Equatable, Sendable {
     }
 }
 
+/// The re-check after a Restart. Only a positively current app clears the marker.
+public enum RestartRecheck: Equatable, Sendable {
+    case current, stale, unverified
+}
+
 public enum AppRestart {
     public enum Outcome: Equatable, Sendable {
         case restarted
         case didntQuit
         case reopenFailed
         case stillStale
+        case unverified
     }
 
     /// Asks the app to quit once, the way Quit does, then waits. Never a
@@ -242,7 +252,7 @@ public enum AppRestart {
     public static func run(requestQuit: () -> Void,
                            isRunning: () -> Bool,
                            reopen: () async -> Bool,
-                           stillStale: () async -> Bool,
+                           recheck: () async -> RestartRecheck,
                            sleep: (Duration) async -> Void,
                            timeout: Duration = .seconds(20),
                            poll: Duration = .milliseconds(500)) async -> Outcome {
@@ -260,7 +270,11 @@ public enum AppRestart {
             await sleep(poll)
             waited += poll
         }
-        return await stillStale() ? .stillStale : .restarted
+        switch await recheck() {
+        case .stale: return .stillStale
+        case .current: return .restarted
+        case .unverified: return .unverified
+        }
     }
 }
 
@@ -343,6 +357,7 @@ public enum LaunchServicesVersion {
 
     /// Reads the loaded version for `pid`, or nil. Runs two short processes; call off the main actor.
     public static func read(pid: Int32, timeout: TimeInterval = 3, run: (String, [String], TimeInterval) -> String? = Self.runTool) -> String? {
+        guard pid > 0 else { return nil }
         guard let found = run("/usr/bin/lsappinfo", ["find", "pid=\(pid)"], timeout),
               let asn = parseASN(find: found),
               let info = run("/usr/bin/lsappinfo", ["info", "-only", "version", "-app", asn], timeout) else { return nil }

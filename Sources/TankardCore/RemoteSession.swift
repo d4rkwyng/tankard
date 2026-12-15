@@ -147,6 +147,13 @@ public enum RemoteSessionProbe {
         return consoleDriven(parse(netstat: text), gui: gui(), loopbackViewer: hasLoopbackViewer(netstat: text))
     }
 
+    /// 0.9.16: what a Restart of a connection-critical cask acts on: the FULL
+    /// reading (SSH peers included, never `consoleDriven`), and an unreadable
+    /// reading counts as remote (a peer of unknown address), never as nobody.
+    public static func restartGuard(_ reading: RemoteSession?) -> RemoteSession {
+        reading ?? RemoteSession(peers: [.init(service: .ssh, address: "unreadable", viaTailscale: false)])
+    }
+
     /// Runs netstat (no privileges needed). nil when it can't be read: the
     /// caller treats that as not remote.
     public static func run(netstat path: String = "/usr/sbin/netstat") -> RemoteSession? {
