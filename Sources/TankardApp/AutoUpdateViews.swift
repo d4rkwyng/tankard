@@ -40,7 +40,15 @@ final class SystemConditions: AutoUpdateConditions {
     }
 
     func runningApps() -> [RunningApp] {
-        NSWorkspace.shared.runningApplications.map { RunningApp(path: $0.bundleURL?.path, bundleID: $0.bundleIdentifier) }
+        // launchDate is the process's. loadedVersion stays nil: no public
+        // API reports the CFBundleVersion the process loaded.
+        // NSRunningApplication has bundleURL and launchDate only, and
+        // reading the bundle's Info.plist after an upgrade returns the new
+        // on-disk version. Launch Services' LSCopyApplicationInformation is
+        // not in the public SDK.
+        NSWorkspace.shared.runningApplications.map {
+            RunningApp(path: $0.bundleURL?.path, bundleID: $0.bundleIdentifier, launchDate: $0.launchDate, loadedVersion: nil)
+        }
     }
 
     /// 0.9.12: asks the app to quit, as the Quit menu item does; the app may

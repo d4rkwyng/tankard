@@ -95,6 +95,7 @@ extension AppStore {
         fresh.skippedWhenOpened = plan.skippedWhenOpened
         fresh.heldWhenOpened = plan.heldWhenOpened
         fresh.runningApps = runningCaskApps(fresh.rows.map(\.package))
+        noteAppsThatStayOpen(&fresh)
         return fresh
     }
 
@@ -198,6 +199,80 @@ extension AppStore {
                     self.showBusyNotice(text, seconds: 60)
                 }
             }
+        }
+    }
+
+    // MARK: stale running app (0.9.16)
+
+    /// Whether this cask's app or system extension is still the old one.
+    /// nil: nothing to say (not running, current, or unknown).
+    func staleUpgradeMark(_ package: Package) async -> StaleUpgradeMark? {
+        let running = autoUpdate.conditions.runningApps()
+        let bundles = deps.bundleFacts(package)
+        let extensions = await deps.systemExtensionList()
+        return StaleUpgrade.mark(package: package, running: running, bundles: bundles, extensions: extensions)
+    }
+
+    /// What the finished sheet offers for this step. Reads the remote
+    /// session the way a plan does (the click itself reads it again).
+    public func restartOffer(for item: UpgradeSession.Item) -> RestartOffer {
+        guard let session = upgrade else { return .none }
+        let name = session.restartName(for: item.id) ?? StaleRunningApp.displayName(item.package)
+        return RestartOffer.offer(appName: name, package: item.package, policy: remotePolicyNow(),
+                                  needsRestart: session.needsRestart.contains(item.id))
+    }
+
+    /// Quit the old process the way Quit does, then open it again.
+    /// A remote session at click time refuses a connection-critical cask
+    /// and leaves it running. A quit that does not happen within
+    /// `restartTimeout` leaves the app running and keeps the marker.
+    public func restartStaleApp(_ id: UUID) async {
+        guard let session = upgrade, session.needsRestart.contains(id),
+              let item = session.items.first(where: { $0.id == id }) else { return }
+        let name = session.restartName(for: id) ?? StaleRunningApp.displayName(item.package)
+        let package = item.package
+        // Click time, not the reading the sheet was built with.
+        remoteReading = nil
+        let offer = RestartOffer.offer(appName: name, package: package, policy: remotePolicyNow(), needsRestart: true)
+        if case .remote(let text) = offer {
+            session.addNote(text)
+            return
+        }
+        guard case .button = offer else { return }
+        let bundleID = session.restartBundleID(for: id)
+        let outcome = await AppRestart.run(
+            requestQuit: { [weak self] in
+                guard let self else { return }
+                let running = self.autoUpdate.conditions.runningApps()
+                for app in AutoUpdateSafeMode.matchingRunningApps(package, running: running) {
+                    self.autoUpdate.conditions.requestQuit(app)
+                }
+            },
+            isRunning: { [weak self] in
+                guard let self else { return false }
+                return !AutoUpdateSafeMode.matchingRunningApps(package, running: self.autoUpdate.conditions.runningApps()).isEmpty
+            },
+            reopen: { [deps] in
+                guard let bundleID, !bundleID.isEmpty else { return false }
+                return await deps.reopenApp(bundleID)
+            },
+            stillStale: { [weak self] in
+                guard let self else { return false }
+                return await self.staleUpgradeMark(package)?.stale == true
+            },
+            sleep: { try? await Task.sleep(for: $0) },
+            timeout: deps.restartTimeout,
+            poll: deps.restartPoll)
+        switch outcome {
+        case .restarted:
+            session.clearNeedsRestart(id)
+            session.addNote(RestartCopy.restarted(name))
+        case .didntQuit:
+            session.addNote(RestartCopy.didntQuit(name))
+        case .reopenFailed:
+            session.addNote(RemoteUpgrade.reopenFailedNote(name))
+        case .stillStale:
+            session.addNote(RestartCopy.stillRunning(name))
         }
     }
 }

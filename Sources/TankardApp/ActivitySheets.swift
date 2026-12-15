@@ -126,6 +126,27 @@ struct UpgradePlanView: View {
                 .font(.system(size: 12))
                 .padding(.top, 12)
             }
+            // 0.9.16: "Don't quit running apps" leaves the old process running.
+            if let note = plan.keepsRunningNote {
+                Label {
+                    Text(note).fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "arrow.clockwise").foregroundStyle(.orange)
+                }
+                .font(.system(size: 12))
+                .padding(.top, 12)
+                .accessibilityIdentifier("plan.keepsRunning")
+            }
+            if let note = plan.classARestartNote {
+                Label {
+                    Text(note).fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "arrow.clockwise").foregroundStyle(.orange)
+                }
+                .font(.system(size: 12))
+                .padding(.top, 12)
+                .accessibilityIdentifier("plan.classARestart")
+            }
             // 0.9.12: an input-hook app that is open: quit first, never reopened.
             if let note = plan.inputHookNote {
                 Label {

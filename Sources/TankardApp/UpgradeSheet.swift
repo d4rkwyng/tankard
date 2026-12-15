@@ -223,6 +223,44 @@ struct UpgradeSheet: View {
                 .padding(.bottom, 8)
             }
 
+            // 0.9.16: brew exited 0 and the app is still the old one.
+            // Restart quits it normally. A remote connection-critical cask
+            // gets the sentence and no button.
+            if session.isFinished {
+                let restarts = session.items.filter { session.restartLine($0) != nil }
+                if !restarts.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(restarts) { item in
+                            let offer = store.restartOffer(for: item)
+                            HStack(alignment: .center, spacing: 8) {
+                                Image(systemName: "arrow.clockwise").foregroundStyle(.orange)
+                                    .accessibilityHidden(true)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    if let line = session.restartLine(item) {
+                                        Text(line).font(.system(size: 12)).fixedSize(horizontal: false, vertical: true)
+                                    }
+                                    if case .remote(let text) = offer {
+                                        Text(text).font(.system(size: 12)).foregroundStyle(.secondary)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                }
+                                Spacer(minLength: 8)
+                                if case .button(let title) = offer {
+                                    Button(title) { Task { await store.restartStaleApp(item.id) } }
+                                        .controlSize(.small)
+                                        .accessibilityIdentifier("session.restart")
+                                }
+                            }
+                        }
+                    }
+                    .padding(8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 8).fill(Color.orange.opacity(0.08)))
+                    .padding(.bottom, 8)
+                    .accessibilityIdentifier("session.restarts")
+                }
+            }
+
             // 0.9.12: input-hook apps Tankard closed for their upgrade (never
             // reopened), or held because one wouldn't quit.
             if !session.appNotices.isEmpty {

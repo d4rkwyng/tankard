@@ -219,6 +219,16 @@ public final class AppStore {
         public var reopenGrace: Duration = .seconds(15)
         public var reopenPoll: Duration = .seconds(1)
         public var reopenVerify: Duration = .seconds(5)
+        /// 0.9.16: the bundle on disk for a cask (versions and modification
+        /// time). Default reads nothing (tests, demo). `live()` reads the
+        /// app's Info.plist and executable.
+        public var bundleFacts: @Sendable (Package) -> [InstalledBundleFacts] = { _ in [] }
+        /// 0.9.16: `systemextensionsctl list`. Default is unknown so tests
+        /// and demo never run the tool or treat this Mac's extensions as stale.
+        public var systemExtensionList: @Sendable () async -> SystemExtensionList.Parsed = { .unknown }
+        /// 0.9.16: how long Restart waits for a normal quit, and how often it looks.
+        public var restartTimeout: Duration = .seconds(20)
+        public var restartPoll: Duration = .milliseconds(500)
         /// A Brewfile's bytes (demo: a fixed one). 0.9.0 (F4): read once,
         /// regular files only, capped (BrewfileSnapshot.read); brew runs a
         /// private copy of these bytes, never the user's path.
@@ -312,6 +322,8 @@ public final class AppStore {
             d.autoRemoteProbe = { RemoteSessionProbe.run() }
             d.guiSession = { GUISession.allowsNoQuit(GUISession.current()) }
             d.reopenApp = { await RemoteSafeLive.open(bundleID: $0) }
+            d.bundleFacts = { package in (package.appPaths ?? []).map(InstalledBundleFacts.read) }
+            d.systemExtensionList = { await SystemExtensionCtl.list() }
             d.homebrewChangedAt = { HomebrewChanges.latest(client: $0) }
             d.accountRunability = .live
             let times = BuildTimeSource.live()
@@ -1864,6 +1876,7 @@ public final class AppStore {
         plan.confirmedLeftOut = confirmedLeftOut
         // 0.8.5: and when brew would close an app that is open now.
         plan.runningApps = runningCaskApps(plan.rows.map(\.package))
+        noteAppsThatStayOpen(&plan)
         // 0.9.4 (QA hold, R3): the plan names the selected targets the
         // filter or the search hides (a label only: whether the plan shows
         // and what it runs are as before). Not for Upgrade All.
@@ -1900,6 +1913,44 @@ public final class AppStore {
             AutoUpdateSafeMode.runningApps(p, running: running, resolved: Self.isInputHook(p) ? resolvedBundleIDs(p) : []).map {
                 RunningCaskApp(packageID: p.id, name: $0.name.hasSuffix(".app") ? String($0.name.dropLast(4)) : p.name,
                                identity: $0.identity, held: dontQuit)
+            }
+        }
+    }
+
+    /// 0.9.16: casks whose app stays open because "Don't quit running apps"
+    /// is on. Class A while remote is named by `classARestartNote` instead
+    /// (that upgrade already passes `--no-quit`). Input-hook casks and
+    /// Tankard itself are named by their own notes.
+    func keepsRunningCaskApps(_ targets: [Package]) -> [RunningCaskApp] {
+        guard insights.settings.dontQuitAppsDuringUpgrade else { return [] }
+        let policy = remotePolicyNow()
+        let casks = targets.filter { p in
+            p.kind == .cask && !Self.isInputHook(p) && !SelfInstall.isTankardCask(p)
+                && RemoteUpgrade.environment(.upgrade, p, policy: policy).isEmpty
+        }
+        return openCaskApps(casks, held: true)
+    }
+
+    /// 0.9.16: class A casks in a remote plan whose app is open now. The
+    /// upgrade does not quit them, so the old process may still be running
+    /// when brew exits.
+    func classARunningNames(_ safe: [Package]) -> [String] {
+        openCaskApps(safe, held: false).map(\.name)
+    }
+
+    func noteAppsThatStayOpen(_ plan: inout UpgradePlan) {
+        plan.keepsRunningApps = keepsRunningCaskApps(plan.rows.map(\.package))
+        plan.classARunningNames = classARunningNames(plan.remoteSafe)
+    }
+
+    private func openCaskApps(_ casks: [Package], held: Bool) -> [RunningCaskApp] {
+        guard !casks.isEmpty else { return [] }
+        let running = autoUpdate.conditions.runningApps()
+        guard !running.isEmpty else { return [] }
+        return casks.flatMap { p in
+            AutoUpdateSafeMode.runningApps(p, running: running).map {
+                RunningCaskApp(packageID: p.id, name: $0.name.hasSuffix(".app") ? String($0.name.dropLast(4)) : p.name,
+                               identity: $0.identity, held: held)
             }
         }
     }
@@ -1965,6 +2016,7 @@ public final class AppStore {
         // the plan names, opened since, is named too.
         let known = Set(fresh.runningApps)
         fresh.runningApps += runningCaskApps(kept).filter { !known.contains($0) }
+        noteAppsThatStayOpen(&fresh)
         fresh.changedNote = plan.changedNote
         let targetsChanged = !fresh.sameTargets(as: plan)
         let newlyOpen = !Set(fresh.runningCaskAppsToRun + fresh.inputHookCaskAppsToRun)
@@ -2074,6 +2126,7 @@ public final class AppStore {
         fresh.skippedWhenOpened = origin.skippedWhenOpened
         fresh.heldWhenOpened = origin.heldWhenOpened
         fresh.runningApps = runningCaskApps(kept)
+        noteAppsThatStayOpen(&fresh)
         let targetsChanged = !fresh.sameTargets(as: asked)
         // 0.9.4 (bug hunt R4): each open app by identity: a second app of
         // a cask whose first app was acknowledged isn't covered by it.
@@ -2904,6 +2957,13 @@ public final class AppStore {
         }
         upgrade?.foreignAskpass = foreign
         upgrade?.appNoticeAfter = { [weak self] p, succeeded in self?.inputHookNotice(p, succeeded: succeeded) }
+        // 0.9.16: a cask brew exited 0 for may still be the old process.
+        if action == .upgrade {
+            upgrade?.staleAfterStep = { [weak self] package in
+                guard let self else { return nil }
+                return await self.staleUpgradeMark(package)
+            }
+        }
         upgrade?.selfReplacedCheck = deps.selfBundleReplaced
         // 0.8.5: time so far and an estimate for builds from source.
         if let u = upgrade {

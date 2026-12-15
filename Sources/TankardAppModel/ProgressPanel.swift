@@ -88,6 +88,11 @@ public extension AppStore {
         if appManagementPrompt != nil || appManagementResume != nil || interruptedRun != nil { return app }
         if let u = upgrade {
             guard u.action == .upgrade, u.isFinished, !u.stopRequested else { return u.title }
+            // 0.9.16: brew exited 0 and the app is still the old one. Not a
+            // failure, and not a clean "Upgrade finished".
+            if !u.needsRestart.isEmpty && !u.hasProblems {
+                return String(localized: "Upgrade finished; restart needed")
+            }
             return u.hasProblems || !u.finishedCleanly
                 ? String(localized: "Upgrade finished with problems") : String(localized: "Upgrade finished")
         }
@@ -239,7 +244,7 @@ public extension UpgradeSession {
     /// 0.8.5: every step done, nothing failed, stopped, skipped or left
     /// for Terminal.
     var finishedCleanly: Bool {
-        isFinished && !hasProblems && sudoCommand == nil && !items.isEmpty && items.allSatisfy { $0.state == .done }
+        isFinished && !hasProblems && needsRestart.isEmpty && sudoCommand == nil && !items.isEmpty && items.allSatisfy { $0.state == .done }
     }
 
     /// 0.8.5: what a progress panel that closed itself posts: "Tankard
@@ -261,9 +266,14 @@ public extension UpgradeSession {
     /// A click shows the results (`NotificationRoute.showUpgradeResults`).
     var resultsNotification: UpgradeNotificationDiff.Message? {
         guard isFinished else { return nil }
-        let title = hasProblems || !finishedCleanly
-            ? String(localized: "The upgrade finished with problems")
-            : String(localized: "The upgrade finished")
+        // 0.9.16: a restart is not a problem. finishedCleanly is false so the
+        // panel doesn't claim a clean upgrade; the words stay specific.
+        let needsRestartOnly = !needsRestart.isEmpty && !hasProblems
+        let title = needsRestartOnly
+            ? String(localized: "Upgrade finished; restart needed")
+            : (hasProblems || !finishedCleanly
+                ? String(localized: "The upgrade finished with problems")
+                : String(localized: "The upgrade finished"))
         let body = hasProblems || !finishedCleanly
             ? String(localized: "Click to see what happened.")
             : String(localized: "Click to read the notes Homebrew printed.")
