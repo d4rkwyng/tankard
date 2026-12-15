@@ -93,10 +93,6 @@ fi
 [ -n "$OUT" ] || OUT=$(mktemp -d "${TMPDIR:-/tmp}/tankard-rc-selfupdate.$RC.XXXXXX")
 mkdir -p "$OUT" || fail "can't create $OUT"
 OUT=$(cd "$OUT" && pwd)
-echo "rc $RC, previous release $PREV, output $OUT"
-
-# MARK: 1. download and unzip
-# get NAME TAG LOCALZIP: $OUT/NAME/Tankard.app
 # under FILE DIR: FILE is DIR or sits inside it (physical paths and -ef, so
 # links and a case-insensitive disk don't hide it).
 under() {
@@ -110,17 +106,30 @@ under() {
         p=$(dirname "$p")
     done
 }
-get() {
-    local name=$1 tag=$2 zip=$3 d="$OUT/$1" z
-    # tank-astra-80: `rm -rf "$d"` below clears this half's folder, and a
-    # zip the user passed that lives in it (either of the two) is gone
-    # before it is copied. Refuse, with nothing removed.
+# zips_clear_of DIR: succeeds when neither --old-zip nor --new-zip is DIR or
+# inside it; otherwise says so and fails. Call it before removing DIR.
+zips_clear_of() {
+    local z
     for z in "$NEW_ZIP" "$OLD_ZIP"; do
-        if [ -n "$z" ] && under "$z" "$d"; then
-            echo "rc-selfupdate-signed.sh: $z is inside $d, which this script clears before it unzips; pass a zip from outside --out" >&2
+        if [ -n "$z" ] && under "$z" "$1"; then
+            echo "rc-selfupdate-signed.sh: $z is inside $1, which this script clears before it uses it; pass a zip from outside --out" >&2
             return 1
         fi
     done
+}
+echo "rc $RC, previous release $PREV, output $OUT"
+# tank-astra-80: phase A (further down) clears $OUT/old-a the same way; a zip
+# in it is refused now, before the long download and verify, not after.
+zips_clear_of "$OUT/old-a" || exit 2
+
+# MARK: 1. download and unzip
+# get NAME TAG LOCALZIP: $OUT/NAME/Tankard.app
+get() {
+    local name=$1 tag=$2 zip=$3 d="$OUT/$1"
+    # tank-astra-80: `rm -rf "$d"` below clears this half's folder, and a
+    # zip the user passed that lives in it (either of the two) is gone
+    # before it is copied. Refuse, with nothing removed.
+    zips_clear_of "$d" || return 1
     rm -rf "$d"; mkdir -p "$d/zip" "$d/app"
     if [ -n "$zip" ]; then
         echo "+ cp $zip $d/zip/Tankard.zip"
