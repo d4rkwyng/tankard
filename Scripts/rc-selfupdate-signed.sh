@@ -97,8 +97,30 @@ echo "rc $RC, previous release $PREV, output $OUT"
 
 # MARK: 1. download and unzip
 # get NAME TAG LOCALZIP: $OUT/NAME/Tankard.app
+# under FILE DIR: FILE is DIR or sits inside it (physical paths and -ef, so
+# links and a case-insensitive disk don't hide it).
+under() {
+    local p
+    [ -e "$2" ] || return 1
+    p=$(cd "$(dirname "$1")" 2>/dev/null && pwd -P) || return 1
+    p=$p/$(basename "$1")
+    while :; do
+        if [ -e "$p" ] && [ "$p" -ef "$2" ]; then return 0; fi
+        [ "$p" = / ] && return 1
+        p=$(dirname "$p")
+    done
+}
 get() {
-    local name=$1 tag=$2 zip=$3 d="$OUT/$1"
+    local name=$1 tag=$2 zip=$3 d="$OUT/$1" z
+    # tank-astra-80: `rm -rf "$d"` below clears this half's folder, and a
+    # zip the user passed that lives in it (either of the two) is gone
+    # before it is copied. Refuse, with nothing removed.
+    for z in "$NEW_ZIP" "$OLD_ZIP"; do
+        if [ -n "$z" ] && under "$z" "$d"; then
+            echo "rc-selfupdate-signed.sh: $z is inside $d, which this script clears before it unzips; pass a zip from outside --out" >&2
+            return 1
+        fi
+    done
     rm -rf "$d"; mkdir -p "$d/zip" "$d/app"
     if [ -n "$zip" ]; then
         echo "+ cp $zip $d/zip/Tankard.zip"
