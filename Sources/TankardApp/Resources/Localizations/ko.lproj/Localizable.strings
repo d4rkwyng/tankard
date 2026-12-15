@@ -189,6 +189,7 @@
 "365 days" = "365일";
 "90 days" = "90일";
 "A Brewfile is a Ruby program. Checking or installing it with brew bundle runs the code in it, with your permissions, before Tankard shows anything." = "Brewfile은 Ruby 프로그램입니다. brew bundle로 확인하거나 설치하면 Tankard가 무언가를 보여 주기 전에 그 안의 코드가 사용자 권한으로 실행됩니다.";
+"A Brewfile is already there, so Tankard didn't replace it. Nothing was changed." = "이미 그 위치에 Brewfile이 있어 Tankard가 교체하지 않았습니다. 변경된 내용은 없습니다.";
 "A Homebrew command is still running" = "Homebrew 명령이 아직 실행 중입니다";
 "A Terminal command you can copy to install everything in this Brewfile. Tankard doesn't run it." = "이 Brewfile의 모든 항목을 설치하기 위해 복사할 수 있는 터미널 명령입니다. Tankard는 실행하지 않습니다.";
 "A bottle is available for %@" = "%@에 사용할 수 있는 bottle이 있습니다";
@@ -420,7 +421,7 @@
 "Default (Homebrew updates it)" = "기본값 (Homebrew가 업데이트)";
 "Default (app updates itself)" = "기본값 (앱이 업데이트)";
 "Default uses Settings ▸ Upgrades ▸ Include self-updating apps." = "‘기본값’은 설정 ▸ 업그레이드 ▸ 자체 업데이트 앱 포함을 따릅니다.";
-"Deletes %@ from Applications. Your settings and data for it stay on this Mac." = "응용 프로그램에서 %@을(를) 삭제합니다. 이 앱의 설정과 데이터는 이 Mac에 남습니다.";
+"Deletes %@ from Applications. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some." = "응용 프로그램에서 %@을(를) 삭제합니다. 이 앱의 설정과 데이터는 보통 이 Mac에 남지만, 앱 자체의 제거 단계에서 일부가 삭제될 수 있습니다.";
 "Demo mode: Terminal not opened." = "데모 모드: 터미널을 열지 않았습니다.";
 "Demo mode: no log file written" = "데모 모드: 로그 파일을 쓰지 않았습니다";
 "Demo · %@ casks" = "데모 · cask %@개";
@@ -952,7 +953,7 @@
 "Removed (%lld)" = "제거됨 (%lld)";
 "Removes %@ %@." = "%@ %@을(를) 제거합니다.";
 "Removes %@ %@. Its dependencies stay installed." = "%@ %@을(를) 제거합니다. 의존성은 그대로 설치되어 있습니다.";
-"Removes %@ %@. Your settings and data for it stay on this Mac." = "%@ %@을(를) 제거합니다. 이 앱의 설정과 데이터는 이 Mac에 남습니다.";
+"Removes %@ %@. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some." = "%1$@ %2$@을(를) 제거합니다. 이 앱의 설정과 데이터는 보통 이 Mac에 남지만, 앱 자체의 제거 단계에서 일부가 삭제될 수 있습니다.";
 "Removes Homebrew and every package installed with it: %lld formulae and %lld casks. This can't be undone." = "Homebrew와 함께 설치된 모든 패키지(formula %lld개, cask %lld개)를 제거합니다. 되돌릴 수 없습니다.";
 "Removes all installed versions of %@ (%@)." = "%1$@의 설치된 모든 버전(%2$@)을 제거합니다.";
 "Removes all installed versions of %@ (%@). Its dependencies stay installed." = "%1$@의 설치된 모든 버전(%2$@)을 제거합니다. 의존성은 설치된 채로 남습니다.";
@@ -1163,9 +1164,11 @@
 "Tankard Help" = "Tankard 도움말";
 "Tankard Updates" = "Tankard 업데이트";
 "Tankard asks for the password in a dialog and passes it only to sudo; it never stores it. If you cancel, the sheet shows the command for Terminal." = "Tankard는 대화상자에서 암호를 묻고 sudo에만 전달하며, 절대 저장하지 않습니다. 취소하면 시트에 터미널용 명령이 표시됩니다.";
+"Tankard can only replace a regular Brewfile that you own. Nothing was changed." = "Tankard는 본인이 소유한 일반 Brewfile만 교체할 수 있습니다. 변경된 내용은 없습니다.";
 "Tankard can't ask for it here, so the sheet will show the command for Terminal." = "여기서는 암호를 물을 수 없으므로 시트에 터미널용 명령이 표시됩니다.";
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard는 여기서 암호를 물을 수 없습니다. 대신 할 일은 세부사항을 참고하세요.";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard는 각 앱의 버전을 Homebrew의 버전과 비교합니다. 일치하면 앱을 옮기지 않고 Homebrew가 업데이트를 맡습니다.";
+"Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed." = "Tankard가 기존 Brewfile을 백업하지 못해 교체하지 않았습니다. 변경된 내용은 없습니다.";
 "Tankard couldn't check %@ after the stop. Run it again if it misbehaves." = "중지 후 Tankard가 %@을(를) 확인할 수 없었습니다. 문제가 있으면 다시 실행하세요.";
 "Tankard couldn't check its own app on disk, so this step didn't run. Try the upgrade again, or run this in Terminal:" = "Tankard가 디스크에 있는 자체 앱을 확인할 수 없어 이 단계를 실행하지 않았습니다. 업그레이드를 다시 시도하거나 터미널에서 다음을 실행하세요:";
 "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it." = "Tankard가 %@의 안전 사본을 확인할 수 없어(파일이 너무 많음) 교체하지 않았습니다.";
@@ -1182,6 +1185,7 @@
 "Tankard couldn't read this Brewfile: %@." = "Tankard가 이 Brewfile을 읽지 못했습니다: %@.";
 "Tankard couldn't read this file as a Brewfile." = "Tankard가 이 파일을 Brewfile로 읽을 수 없습니다.";
 "Tankard couldn't read where this tap comes from in the Brewfile. Use the Terminal command below." = "Tankard가 Brewfile에서 이 tap의 출처를 읽지 못했습니다. 아래의 터미널 명령을 사용하세요.";
+"Tankard couldn't replace the Brewfile. The old one is unchanged." = "Tankard가 Brewfile을 교체하지 못했습니다. 기존 파일은 그대로입니다.";
 "Tankard does these one at a time. Each is recorded in History." = "Tankard는 이 작업을 하나씩 수행합니다. 각 작업은 기록에 남습니다.";
 "Tankard hasn't read this Mac's Homebrew prefix yet. Refresh first." = "Tankard가 아직 이 Mac의 Homebrew 접두사를 읽지 않았습니다. 먼저 새로 고치세요.";
 "Tankard is upgrading %@ automatically (%lld of %lld)." = "Tankard가 %@을(를) 자동으로 업그레이드하고 있습니다(%lld/%lld).";
@@ -1225,6 +1229,7 @@
 "Taps…" = "Tap…";
 "Terminal only" = "터미널 전용";
 "That's the latest version." = "최신 버전입니다.";
+"The Brewfile changed while Tankard was exporting, so Tankard didn't replace it." = "내보내는 동안 Brewfile이 변경되어 Tankard가 교체하지 않았습니다.";
 "The Brewfile isn't there any more." = "Brewfile이 더 이상 없습니다.";
 "The Command Line Tools are out of date" = "Command Line Tools가 오래되었습니다";
 "The Homebrew folders aren't writable by this user. `brew doctor` (Homebrew ▸ Health) usually says which, and the command to fix it." = "이 사용자는 Homebrew 폴더에 쓸 수 없습니다. 보통 `brew doctor`(Homebrew ▸ 상태)가 어느 폴더인지와 해결 명령을 알려 줍니다.";
@@ -1252,6 +1257,7 @@
 "The last %lld automatic runs. brew's full output is in %@." = "최근 자동 실행 %lld건. brew의 전체 출력은 %@에 있습니다.";
 "The last scan (%@) found none." = "마지막 검사(%@)에서 발견되지 않았습니다.";
 "The last upgrade didn't finish" = "지난 업그레이드가 끝나지 않았습니다";
+"The list changed while this sheet was open, so nothing was removed. Check the new list, then click Remove again." = "이 시트를 열어 둔 동안 목록이 바뀌어 아무것도 제거하지 않았습니다. 새 목록을 확인한 다음 제거를 다시 클릭하세요.";
 "The log below shows what brew printed" = "brew가 출력한 내용은 아래 로그에 있습니다";
 "The log file is no longer there" = "로그 파일이 더 이상 없습니다";
 "The log shows where the build stopped. A later version may build; Skip Version keeps it out of Upgrade All until then." = "로그에 빌드가 멈춘 위치가 표시됩니다. 이후 버전은 빌드될 수 있으며, 그때까지 ‘버전 건너뛰기’로 ‘모두 업그레이드’에서 뺄 수 있습니다.";
@@ -1284,6 +1290,7 @@
 "These need your administrator password: %@" = "관리자 암호가 필요한 항목: %@";
 "Third-party" = "서드파티";
 "This Brewfile changed after Tankard showed it, so brew didn't run it. Check it again to see what it holds now." = "Tankard가 보여 준 뒤에 이 Brewfile이 변경되어 brew가 실행하지 않았습니다. 지금 어떤 내용인지 보려면 다시 확인하십시오.";
+"This Brewfile is a link to a file that doesn't exist, so Tankard didn't export to it." = "이 Brewfile은 존재하지 않는 파일에 대한 링크여서 Tankard가 내보내지 않았습니다.";
 "This Brewfile is a symbolic link. Choose the file it points to instead." = "이 Brewfile은 심볼릭 링크입니다. 가리키는 파일을 대신 선택하세요.";
 "This Brewfile loads other files. Tankard runs a private copy, so files it loads by a path relative to the Brewfile won't be found." = "이 Brewfile은 다른 파일을 불러옵니다. Tankard는 비공개 사본을 실행하므로, Brewfile 기준의 상대 경로로 불러오는 파일은 찾지 못합니다.";
 "This Brewfile was downloaded from the internet. A downloaded Brewfile can run any program on this Mac as soon as brew reads it." = "이 Brewfile은 인터넷에서 다운로드되었습니다. 다운로드한 Brewfile은 brew가 읽는 즉시 이 Mac에서 어떤 프로그램이든 실행할 수 있습니다.";
@@ -1458,6 +1465,7 @@
 "Your Homebrew settings (brew.env) decide which old versions Clean Up keeps." = "정리할 때 남길 이전 버전은 Homebrew 설정(brew.env)에서 정합니다.";
 "Your Homebrew settings use a different password program, so Tankard can't ask for your password here. Run this step in Terminal:" = "Homebrew 설정에서 다른 암호 프로그램을 사용하므로, Tankard가 여기서 암호를 요청할 수 없습니다. 이 단계를 터미널에서 실행하세요:";
 "Your PATH finds other tools before Homebrew's" = "PATH에서 Homebrew의 도구보다 다른 도구가 먼저 발견됩니다";
+"Your previous Brewfile is saved as %@." = "이전 Brewfile은 %@(으)로 저장되었습니다.";
 "Your settings and data in ~/Library are not touched." = "~/Library에 있는 설정과 데이터는 건드리지 않습니다.";
 "a few seconds left" = "몇 초 남음";
 "a remote session is connected" = "원격 세션이 연결되어 있습니다";

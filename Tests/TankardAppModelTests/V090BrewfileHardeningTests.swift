@@ -146,17 +146,25 @@ struct V090BrewfileHardeningTests {
         s.check(path: file.path)
         await s.waitForIdle()
         guard case .failed = s.page else { Issue.record("not failed: \(s.page)"); return }
-        s.run = { args in paths.record(args); return Self.ok }
+        s.run = { args in   // a dump writes its --file= (the temp beside the Brewfile)
+            paths.record(args)
+            if args.starts(with: ["bundle", "dump"]), let a = args.first(where: { $0.hasPrefix("--file=") }) {
+                try Data("brew \"jq\"\n".utf8).write(to: URL(fileURLWithPath: String(a.dropFirst("--file=".count))))
+            }
+            return Self.ok
+        }
         s.export(to: file.path, force: true)
         await s.waitForIdle()
         guard case .exported = s.page else { Issue.record("not exported: \(s.page)"); return }
         let used = paths.files
-        #expect(used.count == 6) // check, check, dump (the user's path), 3 lists
-        #expect(used[2] == file.path)
-        for p in used where p != file.path {
+        #expect(used.count == 6) // check, check, dump (a temp beside the user's file), 3 lists
+        #expect(used[2] != file.path)
+        #expect((used[2] as NSString).deletingLastPathComponent == (file.path as NSString).deletingLastPathComponent)
+        for p in used where p != file.path && p != used[2] {
             #expect(!FileManager.default.fileExists(atPath: p))
             #expect(!FileManager.default.fileExists(atPath: (p as NSString).deletingLastPathComponent))
         }
+        #expect(!FileManager.default.fileExists(atPath: used[2]))   // the temp was renamed over the file
         #expect(FileManager.default.fileExists(atPath: file.path))
     }
 

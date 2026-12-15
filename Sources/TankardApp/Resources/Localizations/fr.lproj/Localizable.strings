@@ -189,6 +189,7 @@
 "365 days" = "365 jours";
 "90 days" = "90 jours";
 "A Brewfile is a Ruby program. Checking or installing it with brew bundle runs the code in it, with your permissions, before Tankard shows anything." = "Un Brewfile est un programme Ruby. Le vérifier ou l’installer avec brew bundle exécute son code, avec vos droits, avant que Tankard n’affiche quoi que ce soit.";
+"A Brewfile is already there, so Tankard didn't replace it. Nothing was changed." = "Un Brewfile s'y trouve déjà ; Tankard ne l'a donc pas remplacé. Rien n'a été modifié.";
 "A Homebrew command is still running" = "Une commande Homebrew est toujours en cours";
 "A Terminal command you can copy to install everything in this Brewfile. Tankard doesn't run it." = "Une commande Terminal à copier pour installer tout le contenu de ce Brewfile. Tankard ne l’exécute pas.";
 "A bottle is available for %@" = "Une bottle est disponible pour %@";
@@ -420,7 +421,7 @@
 "Default (Homebrew updates it)" = "Par défaut (Homebrew)";
 "Default (app updates itself)" = "Par défaut (l'app)";
 "Default uses Settings ▸ Upgrades ▸ Include self-updating apps." = "« Par défaut » suit Réglages ▸ Mises à niveau ▸ Inclure les apps à mise à jour automatique.";
-"Deletes %@ from Applications. Your settings and data for it stay on this Mac." = "Supprime %@ du dossier Applications. Vos réglages et données associés restent sur ce Mac.";
+"Deletes %@ from Applications. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some." = "Supprime %@ du dossier Applications. Vos réglages et données associés restent en général sur ce Mac, mais l'étape de désinstallation propre à l'app peut en supprimer une partie.";
 "Demo mode: Terminal not opened." = "Mode démo : Terminal non ouvert.";
 "Demo mode: no log file written" = "Mode démo : aucun fichier journal écrit";
 "Demo · %@ casks" = "Démo · %@ casks";
@@ -952,7 +953,7 @@
 "Removed (%lld)" = "Supprimés (%lld)";
 "Removes %@ %@." = "Supprime %@ %@.";
 "Removes %@ %@. Its dependencies stay installed." = "Supprime %@ %@. Ses dépendances restent installées.";
-"Removes %@ %@. Your settings and data for it stay on this Mac." = "Supprime %1$@ %2$@. Vos réglages et données associés restent sur ce Mac.";
+"Removes %@ %@. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some." = "Supprime %1$@ %2$@. Vos réglages et données associés restent en général sur ce Mac, mais l'étape de désinstallation propre à l'app peut en supprimer une partie.";
 "Removes Homebrew and every package installed with it: %lld formulae and %lld casks. This can't be undone." = "Supprime Homebrew et tous les paquets installés avec lui : %lld formulae et %lld casks. Cette action est irréversible.";
 "Removes all installed versions of %@ (%@)." = "Supprime toutes les versions installées de %1$@ (%2$@).";
 "Removes all installed versions of %@ (%@). Its dependencies stay installed." = "Supprime toutes les versions installées de %1$@ (%2$@). Ses dépendances restent installées.";
@@ -1163,9 +1164,11 @@
 "Tankard Help" = "Aide Tankard";
 "Tankard Updates" = "Mises à jour de Tankard";
 "Tankard asks for the password in a dialog and passes it only to sudo; it never stores it. If you cancel, the sheet shows the command for Terminal." = "Tankard le demande dans une fenêtre et le transmet uniquement à sudo ; il ne le conserve jamais. Si vous annulez, la feuille affiche la commande pour Terminal.";
+"Tankard can only replace a regular Brewfile that you own. Nothing was changed." = "Tankard ne peut remplacer qu'un Brewfile ordinaire dont vous êtes propriétaire. Rien n'a été modifié.";
 "Tankard can't ask for it here, so the sheet will show the command for Terminal." = "Tankard ne peut pas le demander ici ; la feuille affichera donc la commande pour Terminal.";
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard ne peut pas le demander ici. « Détails » indique quoi faire à la place.";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard compare la version de chaque app à celle de Homebrew. Si elles correspondent, Homebrew prend en charge les mises à jour sans déplacer l’app.";
+"Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed." = "Tankard n'a pas pu sauvegarder le Brewfile existant et ne l'a donc pas remplacé. Rien n'a été modifié.";
 "Tankard couldn't check %@ after the stop. Run it again if it misbehaves." = "Tankard n’a pas pu vérifier %@ après l’arrêt. Relancez-le s’il pose problème.";
 "Tankard couldn't check its own app on disk, so this step didn't run. Try the upgrade again, or run this in Terminal:" = "Tankard n’a pas pu vérifier sa propre app sur le disque, cette étape n’a donc pas été exécutée. Relancez la mise à jour, ou exécutez ceci dans Terminal :";
 "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it." = "Tankard n'a pas pu vérifier la copie de sécurité de l'app %@ (trop de fichiers) ; elle n'a donc pas été remplacée.";
@@ -1182,6 +1185,7 @@
 "Tankard couldn't read this Brewfile: %@." = "Tankard n’a pas pu lire ce Brewfile : %@.";
 "Tankard couldn't read this file as a Brewfile." = "Tankard n’a pas pu lire ce fichier comme un Brewfile.";
 "Tankard couldn't read where this tap comes from in the Brewfile. Use the Terminal command below." = "Tankard n’a pas pu lire dans le Brewfile d’où vient ce tap. Utilisez la commande Terminal ci-dessous.";
+"Tankard couldn't replace the Brewfile. The old one is unchanged." = "Tankard n'a pas pu remplacer le Brewfile. L'ancien est inchangé.";
 "Tankard does these one at a time. Each is recorded in History." = "Tankard les traite une à la fois. Chacune est enregistrée dans l’Historique.";
 "Tankard hasn't read this Mac's Homebrew prefix yet. Refresh first." = "Tankard n’a pas encore lu le préfixe Homebrew de ce Mac. Actualisez d’abord.";
 "Tankard is upgrading %@ automatically (%lld of %lld)." = "Tankard met à jour %@ automatiquement (%lld sur %lld).";
@@ -1225,6 +1229,7 @@
 "Taps…" = "Taps…";
 "Terminal only" = "Terminal uniquement";
 "That's the latest version." = "C’est la dernière version.";
+"The Brewfile changed while Tankard was exporting, so Tankard didn't replace it." = "Le Brewfile a changé pendant l'exportation ; Tankard ne l'a donc pas remplacé.";
 "The Brewfile isn't there any more." = "Le Brewfile n’est plus là.";
 "The Command Line Tools are out of date" = "Les outils en ligne de commande sont obsolètes";
 "The Homebrew folders aren't writable by this user. `brew doctor` (Homebrew ▸ Health) usually says which, and the command to fix it." = "Les dossiers de Homebrew ne sont pas accessibles en écriture pour cet utilisateur. `brew doctor` (Homebrew ▸ Santé) indique généralement lesquels, ainsi que la commande de correction.";
@@ -1252,6 +1257,7 @@
 "The last %lld automatic runs. brew's full output is in %@." = "Les %lld dernières exécutions automatiques. La sortie complète de brew se trouve dans %@.";
 "The last scan (%@) found none." = "La dernière analyse (%@) n’en a trouvé aucune.";
 "The last upgrade didn't finish" = "La dernière mise à jour ne s'est pas terminée";
+"The list changed while this sheet was open, so nothing was removed. Check the new list, then click Remove again." = "La liste a changé pendant que cette fenêtre était ouverte, donc rien n'a été supprimé. Vérifiez la nouvelle liste, puis cliquez de nouveau sur Supprimer.";
 "The log below shows what brew printed" = "Le journal ci-dessous montre ce que brew a affiché";
 "The log file is no longer there" = "Le fichier journal n’existe plus";
 "The log shows where the build stopped. A later version may build; Skip Version keeps it out of Upgrade All until then." = "Le journal montre où la compilation s’est arrêtée. Une version ultérieure compilera peut-être ; « Ignorer la version » l’exclut de « Tout mettre à jour » d’ici là.";
@@ -1284,6 +1290,7 @@
 "These need your administrator password: %@" = "Ceux-ci nécessitent votre mot de passe administrateur : %@";
 "Third-party" = "Tiers";
 "This Brewfile changed after Tankard showed it, so brew didn't run it. Check it again to see what it holds now." = "Ce Brewfile a changé depuis que Tankard l’a affiché, donc brew ne l’a pas exécuté. Vérifiez-le de nouveau pour voir ce qu’il contient maintenant.";
+"This Brewfile is a link to a file that doesn't exist, so Tankard didn't export to it." = "Ce Brewfile est un lien vers un fichier qui n'existe pas ; Tankard n'y a donc pas exporté.";
 "This Brewfile is a symbolic link. Choose the file it points to instead." = "Ce Brewfile est un lien symbolique. Choisissez plutôt le fichier vers lequel il pointe.";
 "This Brewfile loads other files. Tankard runs a private copy, so files it loads by a path relative to the Brewfile won't be found." = "Ce Brewfile charge d’autres fichiers. Tankard exécute une copie privée, donc les fichiers chargés par un chemin relatif au Brewfile ne seront pas trouvés.";
 "This Brewfile was downloaded from the internet. A downloaded Brewfile can run any program on this Mac as soon as brew reads it." = "Ce Brewfile a été téléchargé depuis Internet. Un Brewfile téléchargé peut exécuter n’importe quel programme sur ce Mac dès que brew le lit.";
@@ -1458,6 +1465,7 @@
 "Your Homebrew settings (brew.env) decide which old versions Clean Up keeps." = "Vos réglages Homebrew (brew.env) décident des anciennes versions que le nettoyage conserve.";
 "Your Homebrew settings use a different password program, so Tankard can't ask for your password here. Run this step in Terminal:" = "Vos réglages Homebrew utilisent un autre programme de mot de passe, Tankard ne peut donc pas vous demander votre mot de passe ici. Exécutez cette étape dans Terminal :";
 "Your PATH finds other tools before Homebrew's" = "Votre PATH trouve d’autres outils avant ceux de Homebrew";
+"Your previous Brewfile is saved as %@." = "Votre ancien Brewfile est enregistré sous %@.";
 "Your settings and data in ~/Library are not touched." = "Vos réglages et données dans ~/Library ne sont pas modifiés.";
 "a few seconds left" = "quelques secondes restantes";
 "a remote session is connected" = "une session à distance est connectée";

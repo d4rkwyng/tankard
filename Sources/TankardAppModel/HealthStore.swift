@@ -119,6 +119,9 @@ public final class AutoremoveStore {
     public private(set) var phase: Phase = .idle
     public private(set) var plan: AutoremovePlan?
     public private(set) var raw = ""
+    /// 0.9.14 (tank-astra-56): set when the list changed between the
+    /// preview the user confirmed and the check made right before running.
+    public private(set) var changedNote: String?
     /// 0.8.5 (newbie review H3): the formulae the user unticked. Removing
     /// the rest first marks these as installed by you (`brew tab`), so this
     /// and every later autoremove leaves them.
@@ -144,6 +147,28 @@ public final class AutoremoveStore {
     public var command: String { BrewCommands.display(AutoremovePlan.runArguments) }
 
     public func load() async {
+        guard phase != .running else { return }
+        changedNote = nil
+        await reload()
+    }
+
+    /// 0.9.14 (tank-astra-56): the dry run again, right before Remove runs
+    /// `brew autoremove` (which removes whatever is unused at that moment,
+    /// not the list the user saw). True only when it lists exactly what the
+    /// user confirmed. Otherwise nothing runs: the new list replaces the
+    /// preview, with a note, and Remove needs a new click.
+    public func confirmedListIsUnchanged() async -> Bool {
+        guard phase == .ready, let confirmed = plan?.formulae else { return false }
+        await reload()
+        guard phase == .ready else { return false }   // the dry run failed: the sheet says so
+        guard Set(plan?.formulae ?? []) == Set(confirmed) else {
+            changedNote = String(localized: "The list changed while this sheet was open, so nothing was removed. Check the new list, then click Remove again.")
+            return false
+        }
+        return true
+    }
+
+    private func reload() async {
         guard phase != .running else { return }
         phase = .running
         do {
@@ -273,8 +298,13 @@ public extension AppStore {
     }
 
     /// The confirmed `brew autoremove`, through the queue and the live log.
-    func startAutoremove() {
+    func startAutoremove() async {
         guard let a = autoremove, !a.toRemove.isEmpty else { return }
+        // 0.9.14 (tank-astra-56): brew autoremove removes what is unused when
+        // it runs. Look again now; a changed list is shown, not removed.
+        guard await a.confirmedListIsUnchanged() else { return }
+        // The wait may have let something else start or close the sheet.
+        guard autoremove === a, toolSheet == .autoremove, !a.toRemove.isEmpty else { return }
         toolSheet = nil
         // 0.8.5: the unticked ones are marked as installed by you first.
         let keep = a.toKeep

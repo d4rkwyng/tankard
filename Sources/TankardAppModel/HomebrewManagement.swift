@@ -276,12 +276,25 @@ public struct RevertPlan: Equatable, Sendable {
         return String(cString: r)
     }
 
+    /// tank-astra-58: copies `target` to `<target>.<backupSuffix>`, or to
+    /// `<target>.<backupSuffix>-2`, `-3`, ... when that name is taken, so a
+    /// second run (a retry after an interruption) never replaces the backup
+    /// of the original with an already-edited profile. `cp -n` is the second
+    /// guard: it refuses to overwrite and fails, and the script (set -e)
+    /// stops before the profile is edited.
+    func backupCommand(target: String) -> String {
+        let q = BrewCommands.shellQuoted
+        let name = q(target + "." + backupSuffix)
+        return "tankard_backup=\(name); tankard_n=1; while [ -e \"$tankard_backup\" ] || [ -L \"$tankard_backup\" ]; "
+            + "do tankard_n=$((tankard_n + 1)); tankard_backup=\(name)-$tankard_n; done; cp -p -n \(q(target)) \"$tankard_backup\""
+    }
+
     /// Every command the script runs, in order, as shown in the sheet.
     public var commands: [String] {
         let q = BrewCommands.shellQuoted
         var out: [String] = []
         for e in edits where e.isAutomatic {
-            out.append("cp -p \(q(e.target)) \(q(e.target + "." + backupSuffix))")
+            out.append(backupCommand(target: e.target))
             out.append("/usr/bin/sed -i '' -E \(q("/" + Self.sedPattern + "/d")) \(q(e.target))")
         }
         out.append("unset " + Self.keys.joined(separator: " "))

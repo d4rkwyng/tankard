@@ -443,7 +443,7 @@ struct V094CleanupAutoremoveProofTests {
         store.openAutoremove()
         let a = try #require(store.autoremove)
         #expect(await waitUntil { a.phase == .ready })
-        store.startAutoremove()
+        await store.startAutoremove()
         let session = try #require(store.upgrade)
         #expect(session.action == .autoremove)
         for item in session.items {
