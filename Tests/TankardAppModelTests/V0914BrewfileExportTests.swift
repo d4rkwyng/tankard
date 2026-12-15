@@ -271,15 +271,20 @@ final class DumpLog: @unchecked Sendable {
         let (dir, file) = try Self.setUp()
         defer { try? FileManager.default.removeItem(at: dir) }
         let s = BrewfileStore()
+        let dismissed = DumpLog()
         s.run = { args in
             if args.starts(with: ["bundle", "dump"]), let p = Self.fileArg(args) {
                 try Data("brew \"new\"\n".utf8).write(to: URL(fileURLWithPath: p))
                 await MainActor.run { s.dismiss() }   // the user cancels; brew had already finished
+                dismissed.add(["dismissed"])
             }
             return Self.ok()
         }
         s.export(to: file.path, force: true)
-        // dismiss() drops the task handle, so there is nothing to await: wait for the temp to go (up to 10 s, loaded CI).
+        // dismiss() drops the task handle, so there is nothing to await: wait until the
+        // cancel happened, then for the temp to go (up to 10 s each, loaded CI).
+        for _ in 0..<400 where dismissed.all.isEmpty { try await Task.sleep(for: .milliseconds(25)) }
+        #expect(!dismissed.all.isEmpty)
         for _ in 0..<400 {
             if try Self.names(dir) == ["Brewfile"] { break }
             try await Task.sleep(for: .milliseconds(25))
