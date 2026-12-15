@@ -152,6 +152,10 @@ public final class BrewfileStore {
     /// the copy brew runs (BrewfilePrivateCopy) and the taps' URLs all come
     /// from such a read, never from brew opening the user's path.
     @ObservationIgnored public var readBytes: @Sendable (String) throws -> Data = { try BrewfileSnapshot.read($0) }
+    /// Copies an existing file at the export path aside before `--force`
+    /// lets brew truncate it (tank-astra-92). Returns the backup's path, or
+    /// nil when there was no file. A throw refuses the export.
+    @ObservationIgnored public var backUpExisting: @Sendable (String) throws -> String? = { try BrewfileBackup.backUp($0) }
     /// 0.8.8: whether macOS marked the file as downloaded.
     @ObservationIgnored public var quarantined: @Sendable (String) -> Bool = { BrewfileStaticReader.isQuarantined($0) }
     @ObservationIgnored public var timeout: Duration = .seconds(60)
@@ -203,9 +207,25 @@ public final class BrewfileStore {
     public func export(to path: String, force: Bool) {
         let timeout = self.timeout
         let readBytes = self.readBytes
+        let backUp = self.backUpExisting
         start(String(localized: "Writing Brewfile…")) { run in
+            // brew's dump opens the file for writing (truncating it) once it has
+            // built the new text, seconds later: keep the user's own copy first,
+            // and refuse the export when that copy can't be made. Whenever a file
+            // is there, not only with --force: one created after the save panel
+            // looked, but before brew's own check, is truncated just the same.
+            var backup: String?
+            do { backup = try backUp(path) } catch {
+                throw BrewfileError.failed(String(localized: "Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed.") + "\n" + String(describing: error))
+            }
             let dump = try await withBrewfileTimeout(timeout) { try await run(BrewfileCommands.dump(path: path, force: force)) }
-            guard dump.exitCode == 0 else { throw BrewfileError.failed(String(localized: "brew bundle dump failed:\n") + Self.tail(dump)) }
+            guard dump.exitCode == 0 else {
+                var message = String(localized: "brew bundle dump failed:\n") + Self.tail(dump)
+                if let backup {
+                    message += "\n" + String(localized: "Your previous Brewfile is saved as \(backup).")
+                }
+                throw BrewfileError.failed(message)
+            }
             let copy = try BrewfilePrivateCopy.make(try readBytes(path))
             defer { copy.remove() }
             let summary = try await withBrewfileTimeout(timeout) {
@@ -382,5 +402,65 @@ public final class BrewfileStore {
     /// Waits for a running step (demo and tests).
     public func waitForIdle() async {
         await task?.value
+    }
+}
+
+/// tank-astra-92: a timestamped copy of a Brewfile next to it, made before an
+/// export replaces it. Never overwrites a file: the name gets `-2`, `-3`, ...
+/// when taken, and the copy is created exclusively (O_EXCL).
+public enum BrewfileBackup {
+    struct Failure: Error, CustomStringConvertible {
+        var description: String
+    }
+
+    /// Returns the backup's path, or nil when nothing exists at `path`.
+    public static func backUp(_ path: String, date: Date = Date()) throws -> String? {
+        var st = stat()
+        if lstat(path, &st) != 0 {
+            if errno == ENOENT { return nil }
+            throw Failure(description: "\(path): \(String(cString: strerror(errno)))")
+        }
+        // Follows a symlink (the copy holds the file's content). O_NONBLOCK: a FIFO
+        // at the path must not hang the open; it is refused below.
+        let src = open(path, O_RDONLY | O_NONBLOCK | O_NOCTTY | O_CLOEXEC)
+        guard src >= 0 else { throw Failure(description: "\(path): \(String(cString: strerror(errno)))") }
+        defer { close(src) }
+        var info = stat()
+        guard fstat(src, &info) == 0, (info.st_mode & S_IFMT) == S_IFREG else {
+            throw Failure(description: "\(path) is not a regular file")
+        }
+        let base = path + "." + HomebrewManagement.backupSuffix(date)
+        var n = 1
+        while n < 1000 {
+            let candidate = n == 1 ? base : base + "-\(n)"
+            n += 1
+            let dst = open(candidate, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, mode_t(info.st_mode & 0o777))
+            if dst < 0 {
+                if errno == EEXIST { continue }
+                throw Failure(description: "\(candidate): \(String(cString: strerror(errno)))")
+            }
+            var ok = true
+            var buf = [UInt8](repeating: 0, count: 64 * 1024)
+            copy: while true {
+                let got = read(src, &buf, buf.count)
+                if got < 0 { ok = false; break }
+                if got == 0 { break }
+                var off = 0
+                while off < got {
+                    let w = buf.withUnsafeBytes { write(dst, $0.baseAddress! + off, got - off) }
+                    if w <= 0 { ok = false; break copy }
+                    off += w
+                }
+            }
+            if ok, fsync(dst) != 0 { ok = false }
+            let err = errno
+            close(dst)
+            if !ok {
+                unlink(candidate)   // our own partial file, just created
+                throw Failure(description: "\(candidate): \(String(cString: strerror(err)))")
+            }
+            return candidate
+        }
+        throw Failure(description: "no free backup name next to \(path)")
     }
 }
