@@ -1709,7 +1709,18 @@ public final class AppStore {
         // that wasn't outdated then and isn't now changes nothing).
         let asked = UpgradePlan(packages: run.filter(\.isManualUpgradeTarget), classifier: deps.classifier)
         let now = Dictionary(packages.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        let kept = run.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget)
+        // tank-astra-128: the user's latest intent wins. Upgrade All lets a
+        // skipped version in (select-all) and the prompt copy was taken at
+        // Confirm, so a skip or hold gained while the prompt (or the grant
+        // check) was up is checked here, as revalidateUpgradePlan does.
+        // The baselines say what was already skipped or held when it opened.
+        var droppedForNewFlag = false
+        let kept = run.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget).filter { p in
+            guard origin.isUpgradeAll else { return true }
+            if p.versionSkipped == true, !origin.skippedWhenOpened.contains(p.id) { droppedForNewFlag = true; return false }
+            if p.selfUpdateHeld == true, !origin.heldWhenOpened.contains(p.id) { droppedForNewFlag = true; return false }
+            return true
+        }
         // The origin is the plan Confirm started. Upgrade All keeps its
         // baselines, so a later skip still leaves. A hand-picked request
         // passes the default, so isUpgradeAll stays false. remoteExplicit
@@ -1725,7 +1736,9 @@ public final class AppStore {
         let newlyOpen = !Set(fresh.runningApps).isSubset(of: acknowledgedApps)
         guard targetsChanged || newlyOpen else { return true }
         if targetsChanged {
-            fresh.changedNote = kept.isEmpty
+            fresh.changedNote = droppedForNewFlag
+                ? String(localized: "Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated.")
+                : kept.isEmpty
                 ? String(localized: "Everything in this plan was upgraded or removed meanwhile. Nothing is left to upgrade.")
                 : String(localized: "Homebrew's list changed while this was open. The plan now shows what is still outdated.")
         }
