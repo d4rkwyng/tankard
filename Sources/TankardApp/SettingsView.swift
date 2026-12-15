@@ -225,7 +225,6 @@ struct GeneralSettings: View {
     private let notificationNote = State<String?>(initialValue: nil)
     private let notificationsDenied = State<Bool>(initialValue: false)
     private let loginOn = State<Bool?>(initialValue: nil)
-    private let loginNote = State<String?>(initialValue: nil)
 
     /// Two columns: menu bar / Dock and Startup on the left, updates and
     /// notifications on the right. Same controls and popovers as before;
@@ -256,10 +255,11 @@ struct GeneralSettings: View {
                         set: { on in
                             do { try loginItem.setEnabled(on) } catch {}
                             loginOn.wrappedValue = loginItem.isEnabled
-                            loginNote.wrappedValue = loginItem.statusNote
                         }))
                 }
-                if let note = loginNote.wrappedValue ?? loginItem.statusNote {
+                // tank-astra-68: the live status, always. A note saved at the
+                // click kept "Waiting for approval" up after the approval.
+                if let note = loginItem.statusNote {
                     SettingsNote(note)
                 }
             }
