@@ -117,7 +117,9 @@ req="snapshot-gates-check launch-check-stub-check e2e-exit-check verify-stamp-ch
 n=$((n+1)); d="$tmp/gt$n"; mkdir -p "$d"; cp "$ROOT/Scripts/gate-tests.sh" "$d/"
 for t in $req; do printf '#!/bin/bash\necho ran >> "$MARK"\nexit 0\n' > "$d/$t.sh"; done
 ( cd "$d" && MARK="$d/mark-unset" bash gate-tests.sh ) >/dev/null 2>&1; rc=$?
-check_eq "$rc" 0 "[tank-astra-109] control: gate-tests.sh with GATE_TESTS_DIR unset runs its own dir"
+check_eq "$rc" 0 "[tank-astra-109] control: gate-tests.sh with GATE_TESTS_DIR unset passes"
+[ -s "$d/mark-unset" ] && [ "$(wc -l < "$d/mark-unset" | tr -d ' ')" = "$(echo $req | wc -w | tr -d ' ')" ]
+check_eq $? 0 "[tank-astra-109] control: gate-tests.sh with GATE_TESTS_DIR unset really ran every stub test in its own dir"
 ( cd "$d" && MARK="$d/mark-empty" GATE_TESTS_DIR= bash gate-tests.sh ) >/dev/null 2>&1; rc=$?
 check_nz "$rc" "[tank-astra-109] gate-tests.sh with an empty GATE_TESTS_DIR: refuses"
 [ ! -e "$d/mark-empty" ]; check_eq $? 0 "[tank-astra-109] gate-tests.sh with an empty GATE_TESTS_DIR: no test ran against the fallback dir"
