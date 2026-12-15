@@ -54,11 +54,16 @@ mkdecoy() {
 decoy_untouched() {
     local d=$1 label=$2 commits dirty stamps=none
     commits=$(cd "$d" && "$REALGIT" rev-list --count HEAD 2>/dev/null)
-    dirty=$(cd "$d" && "$REALGIT" status --porcelain 2>/dev/null)
+    dirty=$(cd "$d" && "$REALGIT" --no-optional-locks status --porcelain 2>&1) || dirty="git status failed (rc $?): $dirty"
     [ -e "$d/.git/verify-stamps" ] && stamps=present
     if [ "$commits" = 1 ] && [ -z "$dirty" ] && [ "$stamps" = none ]; then ok "$label: the checkout was left untouched"
     else bad "$label: the checkout was touched (commits=$commits dirty='$dirty' stamps=$stamps)"; fi
 }
+
+# ---- Grok review of #86 (Low): decoy_untouched must not read a failing git status as clean ----------------
+mkdecoy && d=$DECOY && { printf 'garbage' > "$d/.git/index"
+    out=$(decoy_untouched "$d" "corrupt-index probe"); case $out in FAIL*) r=0 ;; *) r=1 ;; esac
+    check_eq "$r" 0 "[grok-L] decoy_untouched reports a decoy whose git status fails (corrupt index) as touched"; }
 
 # ---- tank-astra-75: a failed or empty mktemp must abort before any git command ----------
 for script in verify-stamp-check prepush-hook-check; do
