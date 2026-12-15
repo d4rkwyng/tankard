@@ -258,6 +258,23 @@ struct V0914SkipPruneTests {
         #expect(await waitUntil { !store.isRefreshing && store.upgradeRules.skippedVersions.isEmpty })
     }
 
+    // GUARD (tank-prune-11): the same, for a CASK, at the store level (the
+    // test above uses a formula, and the cask path was covered only by the
+    // pure prune unit test).
+    @Test func aCaskUpgradedByHandClearsItsSkip() async throws {
+        let store = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0), settings: testSettings())
+        await store.start()
+        let cask = try #require(store.upgradable.first { $0.kind == .cask && $0.name != "tankard" && !AdminPassword.required($0) },
+                                "an upgradable cask in the demo")
+        store.setVersionSkipped(cask, true)
+        try #require(store.upgradeRules.skippedVersions[cask.id] != nil, "the skip was stored")
+        store.startUpgrade([cask])
+        let session = try #require(store.upgrade)
+        #expect(await waitUntil { session.isFinished })
+        #expect(await waitUntil { !store.isRefreshing && store.upgradeRules.skippedVersions[cask.id] == nil },
+                "a complete read that no longer lists the cask clears its skip")
+    }
+
     // GUARD: a complete --greedy answer that lists nothing, for a cask the app
     // bundle proves outdated: Tankard recovers it, so its skip must stay.
     @Test func aRecoveredCaskKeepsItsSkipOnACompleteRead() async throws {
