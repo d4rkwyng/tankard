@@ -63,6 +63,11 @@ OUT="$WORK/out"
 # the link only. Same-file tests (-ef) see through a case-insensitive disk.
 unsafe_work() {
     local app base p q
+    # `..` after a folder that is not there yet: the kernel can't walk it, so
+    # none of the checks below see where it will land once mkdir -p makes it.
+    case "/$WORK/" in
+        */../*) [ -d "$WORK" ] || return 0 ;;
+    esac
     app=$(cd -P "$APP" 2>/dev/null && pwd -P) || return 0   # can't tell: refuse
     base=$WORK
     while [ ! -d "$base" ]; do base=$(dirname "$base"); done  # nearest folder that exists
@@ -93,15 +98,21 @@ if unsafe_work; then
     refuse "WORK=$WORK would delete or change the app it was given ($APP): $OUT and $WORK/Tankard.app are removed first. Pick another WORK."
 fi
 MARK="$WORK/.theme-geometry-check"
+# The marker is an ordinary file of ours: a link at that name proves nothing
+# and must not be written through.
+if [ -L "$MARK" ]; then
+    refuse "$MARK is a link; remove it or pick another WORK."
+fi
 for q in "$OUT" "$WORK/Tankard.app"; do
-    if { [ -e "$q" ] || [ -L "$q" ]; } && [ ! -e "$MARK" ]; then
+    if { [ -e "$q" ] || [ -L "$q" ]; } && [ ! -f "$MARK" ]; then
         refuse "$q is already there and was not made by this script (no $MARK). Move it, or pick another WORK."
     fi
 done
 mkdir -p "$WORK"
+# Marked before anything is made, so a run stopped half way still owns what it made.
+: > "$MARK"
 rm -rf "$OUT" "$WORK/Tankard.app"
 mkdir -p "$OUT"
-: > "$MARK"
 
 # Defaults: the copy's own domain, seeded from yours (read only), deleted
 # whatever happens.

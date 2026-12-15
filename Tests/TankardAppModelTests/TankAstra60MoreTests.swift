@@ -99,6 +99,37 @@ struct TankAstra60MoreTests {
         #expect(!fm.fileExists(atPath: app.appendingPathComponent("Contents/Resources").path), "the script made folders inside the app")
     }
 
+    @Test func dotDotThroughAFolderThatIsNotThereIsRefused() throws {
+        let r = try root()
+        defer { try? fm.removeItem(at: r) }
+        let given = r.appendingPathComponent("given")
+        let exe = try fakeApp(in: given)
+        let work = r.appendingPathComponent("work")
+        try fm.createDirectory(at: work, withIntermediateDirectories: true)
+        // work/no-such/../../given is r/given once no-such has been made: the app's own folder.
+        let status = try runScript(app: given.appendingPathComponent("Tankard.app").path,
+                                   work: work.path + "/no-such/../../given")
+        #expect(status != 0)
+        #expect(fm.fileExists(atPath: exe.path), "the script removed the app through WORK=.../no-such/../..")
+    }
+
+    @Test func aMarkerThatIsALinkProvesNothingAndIsNotWrittenThrough() throws {
+        let r = try root()
+        defer { try? fm.removeItem(at: r) }
+        let given = r.appendingPathComponent("given")
+        _ = try fakeApp(in: given)
+        let work = r.appendingPathComponent("work")
+        let theirs = work.appendingPathComponent("out/precious.txt")
+        try fm.createDirectory(at: theirs.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("mine".utf8).write(to: theirs)
+        let victim = r.appendingPathComponent("victim.txt")
+        try Data("keep me".utf8).write(to: victim)
+        try fm.createSymbolicLink(at: work.appendingPathComponent(".theme-geometry-check"), withDestinationURL: victim)
+        _ = try runScript(app: given.appendingPathComponent("Tankard.app").path, work: work.path)
+        #expect(fm.fileExists(atPath: theirs.path), "a linked marker was taken as proof that out/ was the script's")
+        #expect((try? String(contentsOf: victim, encoding: .utf8)) == "keep me", "the marker link was written through")
+    }
+
     /// Guard: an empty work folder is not refused (the script gets past the check and marks it).
     @Test func guardAnEmptyWorkFolderIsNotRefused() throws {
         let r = try root()
