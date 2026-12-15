@@ -446,7 +446,8 @@ STEPS
 #                        turns autoremove on over Tankard's HOMEBREW_NO_AUTOREMOVE=1)
 #   E2E_AUTOREVIEW_FILE  user (default, ~/.homebrew/brew.env) or prefix (<prefix>/etc/homebrew/brew.env)
 #   E2E_AUTOREVIEW_MODE  sheet (default: the list shows lua, Cancel/refusal/confirm) or
-#                        none (the lines leave autoremove off: no sheet, only luarocks goes)
+#                        none (the lines leave autoremove off: no sheet; the step is `deps off`, since Tankard's own
+#                        'Also remove these' dependency step would remove lua too; only luarocks goes)
 AR_FILE=""
 autoreview_unshim() {
     local bindir; bindir=$(dirname "$BREW")
@@ -485,7 +486,7 @@ scenario_autoreview() {
         else record "autoreview/none-dry-run: PASS (brew lists no autoremove set)"; fi
         run_phase autoreview 1-uninstall-no-sheet <<STEPS
 expect-ready
-uninstall formula $f
+uninstall formula $f deps off
 expect not-installed $f
 expect installed $d
 STEPS
