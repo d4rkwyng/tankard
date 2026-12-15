@@ -36,11 +36,11 @@ struct StaleRunningAppTests {
         #expect(verdict(running: [running(version: "62", launched: Self.after)], bundles: [facts()]) == .stale)
     }
 
-    @Test func launchedBeforeTheBundleChangedIsStale() {
-        // No loaded version: the live check's fallback (no public API reports
-        // the CFBundleVersion the process loaded).
-        #expect(verdict(running: [running(launched: Self.before)], bundles: [facts(version: nil, short: nil)]) == .stale)
-        #expect(verdict(running: [running(launched: Self.after)], bundles: [facts(version: nil, short: nil)]) == .current)
+    @Test func fileDatesNeverStandInForALoadedVersion() {
+        // A cask's files keep the vendor's build dates (measured in the VM),
+        // so a launch date older or newer than them proves nothing: unknown.
+        #expect(verdict(running: [running(launched: Self.before)], bundles: [facts(version: nil, short: nil)]) == .unknown)
+        #expect(verdict(running: [running(launched: Self.after)], bundles: [facts()]) == .unknown)
     }
 
     @Test func notRunningAndADifferentBundleAreNotThisApp() {

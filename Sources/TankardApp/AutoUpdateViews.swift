@@ -40,14 +40,12 @@ final class SystemConditions: AutoUpdateConditions {
     }
 
     func runningApps() -> [RunningApp] {
-        // launchDate is the process's. loadedVersion stays nil: no public
-        // API reports the CFBundleVersion the process loaded.
-        // NSRunningApplication has bundleURL and launchDate only, and
-        // reading the bundle's Info.plist after an upgrade returns the new
-        // on-disk version. Launch Services' LSCopyApplicationInformation is
-        // not in the public SDK.
+        // launchDate and pid are the process's. loadedVersion stays nil here:
+        // no public API reports the CFBundleVersion a process loaded, so the
+        // store reads it with LaunchServicesVersion for the matching apps only.
         NSWorkspace.shared.runningApplications.map {
-            RunningApp(path: $0.bundleURL?.path, bundleID: $0.bundleIdentifier, launchDate: $0.launchDate, loadedVersion: nil)
+            RunningApp(path: $0.bundleURL?.path, bundleID: $0.bundleIdentifier, launchDate: $0.launchDate,
+                       loadedVersion: nil, pid: $0.processIdentifier)
         }
     }
 

@@ -207,8 +207,22 @@ extension AppStore {
     /// Whether this cask's app or system extension is still the old one.
     /// nil: nothing to say (not running, current, or unknown).
     func staleUpgradeMark(_ package: Package) async -> StaleUpgradeMark? {
-        let running = autoUpdate.conditions.runningApps()
-        let bundles = deps.bundleFacts(package)
+        var running = autoUpdate.conditions.runningApps()
+        let paths = Set((package.appPaths ?? []).map { ($0 as NSString).standardizingPath })
+        let ids = package.quitBundleIDs ?? []
+        // Only this cask's processes, and only the pids we hold. A pkg cask
+        // (tailscale-app) has no appPaths: the running app's own path stands in.
+        var extra: [String] = []
+        let read = deps.loadedVersion
+        for i in running.indices where StaleRunningApp.matches(running[i], paths: paths, quitBundleIDs: ids) {
+            if running[i].loadedVersion == nil, let pid = running[i].pid {
+                running[i].loadedVersion = await Task.detached { read(pid) }.value
+            }
+            if let path = running[i].path, !paths.contains((path as NSString).standardizingPath) { extra.append(path) }
+        }
+        var withPaths = package
+        withPaths.appPaths = Array(Set((package.appPaths ?? []) + extra))
+        let bundles = deps.bundleFacts(withPaths)
         let extensions = await deps.systemExtensionList()
         return StaleUpgrade.mark(package: package, running: running, bundles: bundles, extensions: extensions)
     }

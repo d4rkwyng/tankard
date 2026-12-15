@@ -206,6 +206,8 @@ public final class UpgradeSession: Identifiable {
     /// Steps whose app or system extension is still the old one. The step
     /// stays `.done` and History stays succeeded.
     public private(set) var needsRestart: Set<UUID> = []
+    /// Steps whose running app could not be checked (never shown as clean).
+    public private(set) var restartUnverified: Set<UUID> = []
     @ObservationIgnored private var restartMarks: [UUID: StaleUpgradeMark] = [:]
     @ObservationIgnored private var staleChecked = false
     /// The stale read is running: the run isn't finished until it answers.
@@ -812,6 +814,7 @@ public final class UpgradeSession: Identifiable {
             }
             // 0.9.16: brew exited 0, but a cask's app is still the old one.
             if !needsRestart.isEmpty { return String(localized: "Upgrade finished; restart needed") }
+            if !restartUnverified.isEmpty { return String(localized: "Upgrade finished; couldn't check restart") }
             return String(localized: "\(verb) complete")
         }
         if action == .cleanup { return String(localized: "Cleaning up") }
@@ -977,6 +980,7 @@ public final class UpgradeSession: Identifiable {
                 let n = needsRestart.count
                 parts.append(n == 1 ? String(localized: "1 needs a restart") : String(localized: "\(n) need a restart"))
             }
+            if !restartUnverified.isEmpty { parts.append(String(localized: "\(restartUnverified.count) not checked for a restart")) }
             if !failedItems.isEmpty { parts.append(String(localized: "\(failedItems.count) failed")) }
             let skipped = items.filter { $0.state == .cancelled }.count
             if skipped > 0 { parts.append(String(localized: "\(skipped) stopped")) }
@@ -1357,6 +1361,10 @@ public final class UpgradeSession: Identifiable {
             guard let self else { return }
             for (id, package) in pairs {
                 guard let mark = await hook(package) else { continue }
+                if mark.unverified {
+                    self.restartUnverified.insert(id)
+                    self.addNote(mark.note)
+                }
                 if mark.stale {
                     self.needsRestart.insert(id)
                     self.restartMarks[id] = mark

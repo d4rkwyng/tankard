@@ -82,11 +82,15 @@ public struct RunningApp: Equatable, Sendable {
     /// CFBundleVersion the process loaded, when the caller knows it. The
     /// live app leaves this nil: no public API reports it.
     public var loadedVersion: String?
-    public init(path: String?, bundleID: String?, launchDate: Date? = nil, loadedVersion: String? = nil) {
+    /// The process id, so the loaded version can be read for exactly the
+    /// processes the check is about.
+    public var pid: Int32?
+    public init(path: String?, bundleID: String?, launchDate: Date? = nil, loadedVersion: String? = nil, pid: Int32? = nil) {
         self.path = path
         self.bundleID = bundleID
         self.launchDate = launchDate
         self.loadedVersion = loadedVersion
+        self.pid = pid
     }
 }
 

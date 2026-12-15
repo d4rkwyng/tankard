@@ -83,17 +83,16 @@ public enum StaleRunningApp {
         let matches = running.filter { matches($0, paths: paths, quitBundleIDs: quitBundleIDs) }
         guard !matches.isEmpty else { return .notRunning }
         var current = false
-        var unknown = false
         for app in matches {
             switch one(app, paths: paths, bundles: bundles) {
             case .stale: return .stale
             case .current: current = true
-            case .unknown: unknown = true
-            case .notRunning: break
+            case .unknown, .notRunning: break
             }
         }
-        if current { return .current }
-        return unknown ? .unknown : .unknown
+        // One process proved current while another of the same app couldn't be read: unknown.
+        if current && matches.allSatisfy({ one($0, paths: paths, bundles: bundles) == .current }) { return .current }
+        return .unknown
     }
 
     static func matches(_ app: RunningApp, paths: Set<String>, quitBundleIDs: [String]) -> Bool {
@@ -109,18 +108,14 @@ public enum StaleRunningApp {
         return false
     }
 
-    /// A loaded CFBundleVersion, when both sides have one, is the answer.
-    /// Otherwise a process that launched before the bundle changed is stale.
-    /// Neither fact: unknown (a missing plist must not count as stale).
+    /// A loaded CFBundleVersion and the on-disk one, both known: equal is
+    /// current, different is stale. Either side missing is unknown: file
+    /// dates can't stand in (a cask's files keep the vendor's build dates,
+    /// measured in the VM), and unknown is never reported as up to date.
     private static func one(_ app: RunningApp, paths: Set<String>, bundles: [InstalledBundleFacts]) -> StaleAppVerdict {
         guard let facts = facts(for: app, paths: paths, bundles: bundles) else { return .unknown }
-        if let loaded = app.loadedVersion, let disk = facts.cfBundleVersion, !loaded.isEmpty, !disk.isEmpty {
-            return loaded == disk ? .current : .stale
-        }
-        if let launched = app.launchDate, let changed = facts.changedAt {
-            return launched < changed ? .stale : .current
-        }
-        return .unknown
+        guard let loaded = app.loadedVersion, let disk = facts.cfBundleVersion, !loaded.isEmpty, !disk.isEmpty else { return .unknown }
+        return loaded == disk ? .current : .stale
     }
 
     private static func facts(for app: RunningApp, paths: Set<String>, bundles: [InstalledBundleFacts]) -> InstalledBundleFacts? {
@@ -144,8 +139,13 @@ public struct StaleUpgradeMark: Equatable, Sendable {
     public var restartLine: String
     /// An older extension waiting to be removed on reboot. Not a failure.
     public var extensionNote: String?
+    /// The app is running but the loaded version could not be read or
+    /// compared. Never shown as cleanly upgraded.
+    public var unverified: Bool
 
-    public init(appName: String, bundleID: String?, stale: Bool, note: String, restartLine: String, extensionNote: String?) {
+    public init(appName: String, bundleID: String?, stale: Bool, note: String, restartLine: String, extensionNote: String?,
+                unverified: Bool = false) {
+        self.unverified = unverified
         self.appName = appName
         self.bundleID = bundleID
         self.stale = stale
@@ -175,6 +175,10 @@ public enum StaleUpgrade {
         if case .current(let note) = ext { reboot = note } else { reboot = nil }
         let appStale = app == .stale
         let extStale = ext == .stale
+        if app == .unknown && !appStale && !extStale {
+            return StaleUpgradeMark(appName: name, bundleID: bundleID, stale: false, note: RestartCopy.cantCheck(name),
+                                    restartLine: RestartCopy.restartLine(name), extensionNote: reboot, unverified: true)
+        }
         guard appStale || extStale || reboot != nil else { return nil }
         let note = appStale ? RestartCopy.stillRunning(name) : (extStale ? RestartCopy.extensionStale(name) : "")
         return StaleUpgradeMark(appName: name, bundleID: bundleID, stale: appStale || extStale,
@@ -191,6 +195,9 @@ public enum RestartCopy {
     }
     public static func restartLine(_ app: String) -> String {
         String(localized: "Updated. Restart \(app) to finish updating.")
+    }
+    public static func cantCheck(_ app: String) -> String {
+        String(localized: "Couldn't check whether \(app) restarted after the update.")
     }
     public static func restarted(_ app: String) -> String {
         String(localized: "\(app) restarted.")
@@ -306,5 +313,54 @@ enum SystemExtensionCtl {
                   !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return .unknown }
             return SystemExtensionList.parse(text)
         }
+    }
+}
+
+/// The version a running process loaded, from `/usr/bin/lsappinfo`
+/// (Apple's CLI; its output format is not documented). Defensive on every
+/// side: absolute path, a timeout, only the pids the caller holds, and any
+/// failure is nil, which the check treats as unknown, never as current.
+public enum LaunchServicesVersion {
+    /// `ASN:0x0-0x25025-"Maccy":` -> `ASN:0x0-0x25025`. nil for an empty or odd line.
+    public static func parseASN(find output: String) -> String? {
+        guard let line = output.split(separator: "\n").first(where: { $0.hasPrefix("ASN:") }) else { return nil }
+        var body = String(line.dropFirst(4).prefix { $0.isHexDigit || $0 == "x" || $0 == "-" })
+        while body.hasSuffix("-") { body.removeLast() }
+        return body.isEmpty ? nil : "ASN:" + body
+    }
+
+    /// `"CFBundleVersion"="62"` -> `62`; `"CFBundleVersion"=[ NULL ]` or anything else -> nil.
+    public static func parseVersion(info output: String) -> String? {
+        for line in output.split(separator: "\n") {
+            let t = line.trimmingCharacters(in: .whitespaces)
+            let key = "\"CFBundleVersion\"=\""
+            guard t.hasPrefix(key), t.hasSuffix("\"") else { continue }
+            let v = String(t.dropFirst(key.count).dropLast())
+            return v.isEmpty ? nil : v
+        }
+        return nil
+    }
+
+    /// Reads the loaded version for `pid`, or nil. Runs two short processes; call off the main actor.
+    public static func read(pid: Int32, timeout: TimeInterval = 3, run: (String, [String], TimeInterval) -> String? = Self.runTool) -> String? {
+        guard let found = run("/usr/bin/lsappinfo", ["find", "pid=\(pid)"], timeout),
+              let asn = parseASN(find: found),
+              let info = run("/usr/bin/lsappinfo", ["info", "-only", "version", "-app", asn], timeout) else { return nil }
+        return parseVersion(info: info)
+    }
+
+    public static func runTool(_ path: String, _ args: [String], _ timeout: TimeInterval) -> String? {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: path)
+        p.arguments = args
+        let out = Pipe()
+        p.standardOutput = out
+        p.standardError = FileHandle.nullDevice
+        do { try p.run() } catch { return nil }
+        let deadline = Date().addingTimeInterval(timeout)
+        while p.isRunning && Date() < deadline { Thread.sleep(forTimeInterval: 0.02) }
+        if p.isRunning { p.terminate(); return nil }
+        guard p.terminationStatus == 0 else { return nil }
+        return String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8)
     }
 }

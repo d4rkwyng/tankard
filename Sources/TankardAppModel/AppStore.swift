@@ -226,6 +226,9 @@ public final class AppStore {
         /// 0.9.16: `systemextensionsctl list`. Default is unknown so tests
         /// and demo never run the tool or treat this Mac's extensions as stale.
         public var systemExtensionList: @Sendable () async -> SystemExtensionList.Parsed = { .unknown }
+        /// 0.9.16: the CFBundleVersion a running process loaded, by pid.
+        /// Default nil (tests, demo): unknown, never "current".
+        public var loadedVersion: @Sendable (Int32) -> String? = { _ in nil }
         /// 0.9.16: how long Restart waits for a normal quit, and how often it looks.
         public var restartTimeout: Duration = .seconds(20)
         public var restartPoll: Duration = .milliseconds(500)
@@ -324,6 +327,7 @@ public final class AppStore {
             d.reopenApp = { await RemoteSafeLive.open(bundleID: $0) }
             d.bundleFacts = { package in (package.appPaths ?? []).map(InstalledBundleFacts.read) }
             d.systemExtensionList = { await SystemExtensionCtl.list() }
+            d.loadedVersion = { LaunchServicesVersion.read(pid: $0) }
             d.homebrewChangedAt = { HomebrewChanges.latest(client: $0) }
             d.accountRunability = .live
             let times = BuildTimeSource.live()
