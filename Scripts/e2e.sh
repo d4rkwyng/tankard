@@ -271,8 +271,15 @@ run_phase() {
     local code=$?
     local line
     line=$(grep -h "^e2e: script" "$dir/app.log" | tail -1 | sed 's/^e2e: script [^:]*: //')
-    if [ $code = 0 ]; then
+    # Fail closed (tank-astra-51): exit 0 alone is not a pass. The app prints its completion line
+    # ("e2e: script <name>: N passed, 0 failed, M skipped", ScriptRunner.swift) as the last thing
+    # the script does; an early normal exit or a run that never reached the steps has none.
+    local done_re='^[0-9]+ passed, 0 failed, [0-9]+ skipped$'
+    if [ $code = 0 ] && [[ $line =~ $done_re ]]; then
         record "$sc/$ph: PASS ($line)"
+    elif [ $code = 0 ]; then
+        record "$sc/$ph: FAIL (exit 0 but no completion line with '0 failed': ${line:-no summary}; see $dir/app.log)"
+        return 1
     else
         record "$sc/$ph: FAIL (exit $code; ${line:-no summary}; see $dir/app.log)"
         grep -h "FAIL" "$dir/app.log" | head -5 | sed 's/^/      /'

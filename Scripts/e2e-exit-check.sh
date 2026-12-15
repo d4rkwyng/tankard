@@ -24,4 +24,21 @@ verdict 'RESULTS=("a/b: FAIL (first)"); for i in $(seq 1 3000); do RESULTS+=("sc
 verdict 'RESULTS=("a/b: PASS" "c/d: FAIL (last)")'; want "a FAIL result -> exit 1" 1 $?
 verdict 'RESULTS=()'; rc=$?; [ "$rc" != 0 ] && rc=1; want "no results at all -> exit 1" 1 $rc
 verdict 'RESULTS=("a/b: PASS" "c/d: SKIP (other Tankard)")'; want "happy: PASS and SKIP only -> exit 0" 0 $?
+
+# ---- tank-astra-51: run_phase must not record PASS on exit code 0 alone -------------------
+# run_phase is taken out of e2e.sh as it stands and run against a fake app (BIN) that exits as told.
+awk '/^record\(\) \{/ { print } /^run_phase\(\) \{/ { f = 1 } f { print } f && /^}/ { f = 0 }' "$ROOT/Scripts/e2e.sh" > "$tmp/run_phase.sh"
+[ -s "$tmp/run_phase.sh" ] && grep -q '^run_phase()' "$tmp/run_phase.sh" || { echo "FAIL run_phase not found in e2e.sh"; fails=$((fails+1)); }
+phase_result() { # fake-app-body -> prints the RESULTS line run_phase recorded
+    local fake="$tmp/fakeapp" out="$tmp/phase-out"
+    printf '#!/bin/bash\n%s\n' "$1" > "$fake"; chmod +x "$fake"; rm -rf "$out"
+    { echo 'set -uo pipefail'; echo "BIN=$fake ORIG_BIN=/nonexistent/orig APP=fake OUT=$out SUITE=x PHASE_TIMEOUT=20 RESULTS=()"
+      cat "$tmp/run_phase.sh"; echo 'run_phase sc ph <<<step >/dev/null; printf "%s\n" "${RESULTS[@]}"'; } > "$tmp/phase.sh"
+    bash "$tmp/phase.sh" 2>/dev/null | grep '^sc/ph:'
+}
+good='echo "e2e: script steps.txt: 3 passed, 0 failed, 1 skipped" >&2'
+r=$(phase_result "$good; exit 0");                                    case $r in *"sc/ph: PASS"*) ok_=0;; *) ok_=1;; esac; want "[51] control: exit 0 with the completion line -> PASS" 0 $ok_
+r=$(phase_result 'exit 0');                                           case $r in *"sc/ph: FAIL"*) ok_=0;; *) ok_=1;; esac; want "[51] exit 0 and no completion line -> FAIL (got: $r)" 0 $ok_
+r=$(phase_result 'echo "e2e: script steps.txt: 2 passed, 1 failed, 0 skipped" >&2; exit 0'); case $r in *"sc/ph: FAIL"*) ok_=0;; *) ok_=1;; esac; want "[51] exit 0 with '1 failed' in the completion line -> FAIL" 0 $ok_
+r=$(phase_result "$good; exit 1");                                    case $r in *"sc/ph: FAIL"*) ok_=0;; *) ok_=1;; esac; want "[51] control: exit 1 -> FAIL" 0 $ok_
 exit $fails
