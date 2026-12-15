@@ -6,6 +6,9 @@
 # pre-push; a stamp with the correct tree= and the older field set still passes.
 # Override STAMP_SCRIPT / HOOK to point at other copies of the two files.
 set -u
+# A GIT_* variable exported by the caller would aim every git below at the caller's real repo
+# (git init/config/add/commit would rewrite it). Clear them all before any git runs.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR GIT_CEILING_DIRECTORIES
 root="$(cd "$(dirname "$0")/.." && pwd)"
 stamp_script="${STAMP_SCRIPT:-$root/Scripts/verify-stamp.sh}"
 hook="${HOOK:-$root/.githooks/pre-push}"

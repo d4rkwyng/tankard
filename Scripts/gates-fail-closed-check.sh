@@ -11,6 +11,9 @@
 # TANKARD_SCRIPTS_ROOT=<dir> points the check at another tree (e.g. a `git archive` of the
 # base commit) to show the cases failing against the unfixed scripts.
 set -u
+# A GIT_* variable exported by the caller would aim every git below at the caller's real repo
+# (git init/config/add/commit would rewrite it). Clear them all before any git runs.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR GIT_CEILING_DIRECTORIES
 here="$(cd "$(dirname "$0")" && pwd)"
 ROOT="${TANKARD_SCRIPTS_ROOT:-$(cd "$here/.." && pwd)}"
 tmp="$(mktemp -d)" || { echo "FAIL gates-fail-closed-check: mktemp -d failed" >&2; exit 1; }
@@ -148,6 +151,49 @@ mode=$(cd "$d" && "$REALGIT" ls-files -s .githooks/pre-push | cut -d' ' -f1)
 check_eq "$mode" 100644 "[tank-astra-77] decoy hook is now mode 100644 in the index"
 ( cd "$d" && bash Scripts/prepush-hook-check.sh ) >/dev/null 2>&1; rc=$?
 check_nz "$rc" "[tank-astra-77] prepush-hook-check.sh with a non-executable hook in the index: fails"
+
+# ---- Grok review of #86 (High): an exported GIT_* variable must not aim the temp-dir git at a real repo --
+# Each variable is exported in turn, pointed at a VICTIM repo standing in for the developer's real one; the
+# self-tests must pass and leave the victim byte-unchanged (HEAD, index mtime and hash, config, status + rc).
+if [ -z "${GFC_NESTED:-}" ]; then
+mkvictim() {
+    n=$((n+1)); VICTIM="$tmp/victim$n"; mkdir -p "$VICTIM" \
+        && ( cd "$VICTIM" && "$REALGIT" init -q && echo v > v && "$REALGIT" add v && "$REALGIT" -c user.email=v@v -c user.name=v commit -q -m victim ) >/dev/null 2>&1
+}
+victim_state() {
+    ( cd "$1" || exit 1
+      printf 'head=%s count=%s idx-mtime=%s idx-sha=%s email=%s\n' "$("$REALGIT" rev-parse HEAD 2>&1)" "$("$REALGIT" rev-list --count HEAD 2>&1)" \
+          "$(stat -f %Fm .git/index 2>&1)" "$(shasum .git/index 2>&1 | cut -d' ' -f1)" "$("$REALGIT" config --local --get user.email 2>&1)"
+      st=$("$REALGIT" --no-optional-locks status --porcelain 2>&1); echo "status-rc=$? [$st]"
+      ls .git/verify-stamps 2>&1 )
+}
+for var in GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR GIT_CEILING_DIRECTORIES; do
+    for script in verify-stamp-check prepush-hook-check; do
+        mkvictim || { bad "[grok-H] victim setup"; continue; }
+        v=$VICTIM
+        case $var in
+            GIT_DIR|GIT_COMMON_DIR) val="$v/.git" ;;
+            GIT_WORK_TREE|GIT_CEILING_DIRECTORIES) val="$v" ;;
+            GIT_INDEX_FILE) val="$v/.git/index" ;;
+            GIT_OBJECT_DIRECTORY) val="$v/.git/objects" ;;
+        esac
+        mkdecoy && d=$DECOY || { bad "[grok-H] decoy setup"; continue; }
+                before=$(victim_state "$v")
+        ( cd "$d" && env "$var=$val" bash "Scripts/$script.sh" ) >/dev/null 2>&1; rc=$?
+        after=$(victim_state "$v")
+        [ "$before" = "$after" ]; check_eq $? 0 "[grok-H] $script with $var exported at a real repo: that repo is byte-unchanged"
+        check_eq "$rc" 0 "[grok-H] $script with $var exported: still passes"
+    done
+done
+# The meta-test's own decoy setup must not be steerable either (nested run; GFC_NESTED skips this block).
+for var in GIT_DIR GIT_INDEX_FILE; do
+    mkvictim; v=$VICTIM; case $var in GIT_DIR) val="$v/.git" ;; *) val="$v/.git/index" ;; esac
+    before=$(victim_state "$v")
+    env GFC_NESTED=1 "$var=$val" bash "$0" >/dev/null 2>&1
+    after=$(victim_state "$v")
+    [ "$before" = "$after" ]; check_eq $? 0 "[grok-H] gates-fail-closed-check itself with $var exported: that repo is byte-unchanged"
+done
+fi
 
 [ "$fails" = 0 ] && echo "=== gates-fail-closed-check: PASS" || echo "=== gates-fail-closed-check: $fails FAILED"
 exit "$fails"

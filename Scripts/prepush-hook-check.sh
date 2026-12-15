@@ -6,6 +6,9 @@
 # and the case also requires the guard's message); a branch push of an unstamped
 # HEAD fails (and says there is no stamp).
 set -u
+# A GIT_* variable exported by the caller would aim every git below at the caller's real repo
+# (git init/config/add/commit would rewrite it). Clear them all before any git runs.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR GIT_CEILING_DIRECTORIES
 root="$(cd "$(dirname "$0")/.." && pwd)"
 hook="$root/.githooks/pre-push"
 fails=0
