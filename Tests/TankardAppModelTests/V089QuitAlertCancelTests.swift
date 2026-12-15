@@ -146,12 +146,23 @@ struct V089QuitAlertTests {
         let begin = try #require(src.range(of: "static func handleQuitEvent(reasonCode: UInt32?) {"))
         let end = try #require(src.range(of: "/// Closes every sheet", range: begin.upperBound..<src.endIndex))
         let body = String(src[begin.upperBound..<end.lowerBound])
-        let call = try #require(body.range(of: "RunLoopPerform.onMain {"), "the quit event uses the run-loop block")
-        let tail = String(body[call.upperBound...])
-        #expect(tail.contains("quit(.appleEvent(reason))"), "and the quit starts inside that block")
-        let code = body.split(separator: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }.joined(separator: "\n")
-        #expect(!code.contains("Task {") && !code.contains("Task { @MainActor") && !code.contains("DispatchQueue.main"),
-                "no Task or main-queue job around the alert")
+        let code = body.split(separator: "\n", omittingEmptySubsequences: false)
+            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }.joined(separator: "\n")
+        let call = try #require(code.range(of: "RunLoopPerform.onMain {"), "the quit event uses the run-loop block")
+        // The block's own braces: where it ends.
+        var depth = 1
+        var i = call.upperBound
+        while i < code.endIndex, depth > 0 {
+            if code[i] == "{" { depth += 1 } else if code[i] == "}" { depth -= 1 }
+            i = code.index(after: i)
+        }
+        try #require(depth == 0, "the block is closed")
+        let block = String(code[call.upperBound..<i])
+        let outside = String(code[code.startIndex..<call.lowerBound]) + String(code[i...])
+        #expect(block.contains("quit(.appleEvent(reason))"), "the quit starts inside the run-loop block")
+        #expect(!outside.contains("quit(.appleEvent"), "and nowhere outside it")
+        let scheduled = try Regex(#"\bTask\b|DispatchQueue|MainActor\.run|\.async\b|\.sync\b"#)
+        #expect(code.firstMatch(of: scheduled) == nil, "no Task or main-queue job around the alert")
     }
 
     /// The root cause, kept as a check: the same loop inside a main-actor

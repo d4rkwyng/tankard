@@ -20,6 +20,10 @@ struct V0916LoginNoteTests {
         #expect(block.contains("if let note = loginItem.statusNote {"), "the note is read from the login item each time")
         #expect(!block.contains("loginNote"), "no note saved at the click")
         #expect(!src.contains("loginNote"))
+        // Grok round 1: nothing observes the status, so the note is also read
+        // again when Tankard becomes active (the user returns from System Settings).
+        #expect(src.contains("NSApplication.didBecomeActiveNotification"))
+        #expect(src.contains("let _ = loginTick.wrappedValue") && src.contains("loginTick.wrappedValue += 1"), "the body reads the tick that the notification bumps")
         // The live source of the note: the status itself, nothing cached.
         let bar = try String(contentsOf: packageRoot.appendingPathComponent("Sources/TankardApp/MenuBarExtra.swift"), encoding: .utf8)
         #expect(bar.contains("switch SMAppService.mainApp.status {"))

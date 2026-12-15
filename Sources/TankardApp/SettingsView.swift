@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import TankardCore
 import TankardAppModel
@@ -225,6 +226,9 @@ struct GeneralSettings: View {
     private let notificationNote = State<String?>(initialValue: nil)
     private let notificationsDenied = State<Bool>(initialValue: false)
     private let loginOn = State<Bool?>(initialValue: nil)
+    /// tank-astra-68: bumped when Tankard becomes active again (the user comes
+    /// back from System Settings after approving), so the note is read again.
+    private let loginTick = State<Int>(initialValue: 0)
 
     /// Two columns: menu bar / Dock and Startup on the left, updates and
     /// notifications on the right. Same controls and popovers as before;
@@ -249,6 +253,7 @@ struct GeneralSettings: View {
 
                 SettingsSectionDivider()
                 SettingsSectionHeader("Startup")
+                let _ = loginTick.wrappedValue // read, so the body is evaluated again when it is bumped
                 ExplainedRow(help: SettingsHelp.openAtLogin) {
                     Toggle("Open Tankard at login", isOn: Binding(
                         get: { loginOn.wrappedValue ?? loginItem.isEnabled },
@@ -264,6 +269,12 @@ struct GeneralSettings: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
+            // The approval happens in System Settings; coming back makes
+            // Tankard active and the toggle and the note are read again.
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                loginOn.wrappedValue = nil
+                loginTick.wrappedValue += 1
+            }
             Divider()
             VStack(alignment: .leading, spacing: 8) {
                 SettingsSectionHeader("Updates and notifications")

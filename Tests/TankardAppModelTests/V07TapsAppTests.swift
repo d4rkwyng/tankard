@@ -103,7 +103,9 @@ struct V07TapsAppTests {
         store.report?.packages[i].tap = own.name
         #expect(TapRemoval.check(own, packages: store.packages) != .allowed, "the tap is in use now")
         store.confirmRemoveTap()
-        try await Task.sleep(for: .milliseconds(900)) // longer than the 450 ms the real start waits
+        // The real start waits 450 ms before it queues the untap; wait four
+        // times that, so a late start cannot slip past the check.
+        try await Task.sleep(for: .milliseconds(1800))
         #expect(store.upgrade == nil, "no untap queued for a tap that is in use")
         #expect(store.taps.pendingRemove == nil, "the request was consumed")
     }

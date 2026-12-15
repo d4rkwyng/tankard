@@ -237,23 +237,23 @@ struct V097QuitWhileHeldTests {
         #expect(!HomebrewProcesses.running(prefix: "/opt/homebrew", table: ListTable([other]), uid: 501, me: 1))
     }
 
-    func marker(_ p: Package) -> HeldInstallMarker {
+    func marker(_ p: Package, cask: Bool? = nil) -> HeldInstallMarker {
         HeldInstallMarker(brew: HeldBrew(pid: 4242, start: Self.brewStart),
-                          packages: [.init(id: p.id, name: p.name, isCask: p.kind == .cask, before: p.installedVersion,
+                          packages: [.init(id: p.id, name: p.name, isCask: cask ?? (p.kind == .cask), before: p.installedVersion,
                                            receiptIDs: [], startedAt: Date(timeIntervalSince1970: 1_790_000_000))],
                           savedAt: Date())
     }
 
     /// A launch with the marker: what it ran, and the store.
     func launch(table: ToggleTable, lockHeld: OSAllocatedUnfairLock<Bool>? = nil,
-                sudoReset: (@Sendable () async -> Bool)? = nil) async throws
+                sudoReset: (@Sendable () async -> Bool)? = nil, heldCask: Bool? = nil) async throws
         -> (AppStore, CallLog, Task<Void, Never>, Package) {
         // The package to name: one the demo lists as upgradable.
         let probe = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0), settings: testSettings())
         await probe.start()
         let p = try #require(probe.upgradable.first { $0.kind == .formula })
         let settings = testSettings()
-        settings.defaults.set(marker(p).encoded(), forKey: HeldInstallMarker.key)
+        settings.defaults.set(marker(p, cask: heldCask).encoded(), forKey: HeldInstallMarker.key)
         var deps = Demo.dependencies(.intelbrew, pace: 0)
         let log = CallLog()
         deps.streamRunner = FakeStreamRunner(log: log) { _, _ in 0 }
@@ -272,7 +272,7 @@ struct V097QuitWhileHeldTests {
         let resets = OSAllocatedUnfairLock(initialState: 0)
         let table = ToggleTable()
         table.set(ProcInfo(pid: 4242, ppid: 1, pgid: 4242, uid: 501, start: Self.brewStart, path: "/opt/homebrew/bin/brew"))
-        let (store, _, task, p) = try await launch(table: table, sudoReset: { resets.withLock { $0 += 1 }; return true })
+        let (store, _, task, p) = try await launch(table: table, sudoReset: { resets.withLock { $0 += 1 }; return true }, heldCask: true)
         #expect(await waitUntil { store.lastSessionInstall == .running([p.name]) })
         try await Task.sleep(for: .milliseconds(200))
         #expect(resets.withLock { $0 } == 0, "not while the install may still need its credentials")
@@ -283,10 +283,19 @@ struct V097QuitWhileHeldTests {
 
     @Test func aMarkerWhoseInstallAlreadyEndedStillEndsTheSudoAccess() async throws {
         let resets = OSAllocatedUnfairLock(initialState: 0)
-        let (store, _, task, _) = try await launch(table: ToggleTable(), sudoReset: { resets.withLock { $0 += 1 }; return true })
+        let (store, _, task, _) = try await launch(table: ToggleTable(), sudoReset: { resets.withLock { $0 += 1 }; return true }, heldCask: true)
         await task.value
         _ = store
         #expect(resets.withLock { $0 } == 1)
+    }
+
+    /// Astra-style review (Grok round 1): a held run of formulae never called
+    /// sudo; under a global sudoers `sudo -k` would end the Terminal's ticket.
+    @Test func aHeldRunOfFormulaeLeavesSudoAlone() async throws {
+        let resets = OSAllocatedUnfairLock(initialState: 0)
+        let (_, _, task, _) = try await launch(table: ToggleTable(), sudoReset: { resets.withLock { $0 += 1 }; return true }, heldCask: false)
+        await task.value
+        #expect(resets.withLock { $0 } == 0)
     }
 
     @Test func noMarkerMeansNoSudoReset() async throws {

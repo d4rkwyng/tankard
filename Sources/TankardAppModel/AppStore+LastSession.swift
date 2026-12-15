@@ -138,9 +138,13 @@ extension AppStore {
     /// that install is seen to be over (the next launch, or after waiting
     /// for it), the same `sudo -k` runs, so a `timestamp_type=global`
     /// sudoers does not keep the ticket for its timeout. Only after a
-    /// Quit Anyway (a marker); never while the install may still need it.
+    /// Quit Anyway whose held run had a cask (a marker with a cask); never
+    /// while the install may still need it.
     func endLastSessionSudo(_ marker: HeldInstallMarker?) async {
-        guard marker != nil, let reset = deps.sudoReset else { return }
+        // Only when a cask was in the held run: those are the steps that
+        // ask for a password (a formula's run never called sudo, and under
+        // a global sudoers a needless `-k` would end the Terminal's ticket).
+        guard let marker, marker.packages.contains(where: \.isCask), let reset = deps.sudoReset else { return }
         _ = await reset()
     }
 
