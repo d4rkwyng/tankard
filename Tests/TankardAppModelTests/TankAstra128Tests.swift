@@ -173,6 +173,67 @@ struct TankAstra128Tests {
         #expect(f.s.showUpgradeSheet)
     }
 
+    // A cask step macOS blocked in an Upgrade All run: the retry prompt keeps
+    // the Upgrade All origin, so a skip or hold gained while it is up counts.
+    @Test(arguments: [Flag.skip, .hold])
+    func astra128BlockedRetryPromptDropsWhatGainedAFlag_FIX(flag: Flag) async throws {
+        let settings = testSettings()
+        settings.appManagementExplained = true
+        var deps = Demo.dependencies(.arm64, pace: 0.01, failAppManagement: true)
+        deps.remoteProbeTTL = 0
+        InsightSettings(defaults: settings.defaults).includeSelfUpdatingApps = true
+        let s = AppStore(deps: deps, settings: settings)
+        s.autoUpdate.conditions = FixedConditions(ac: nil, idle: nil, apps: [])
+        await s.start()
+        let chrome = try #require(s.packages.first { $0.name == "google-chrome" && $0.isManualUpgradeTarget })
+        let formula = try #require(s.upgradable.first { $0.kind == .formula })
+        let reads = s.refreshesCompleted
+        s.upgradePlan = s.makeUpgradePlan([formula, chrome], explicit: false)
+        s.showUpgradeSheet = true
+        try #require(s.upgradePlan?.isUpgradeAll == true)
+        s.confirmUpgradePlan()
+        let first = try #require(s.upgrade, "Confirm started the run")
+        #expect(await waitUntil { first.isFinished })
+        #expect(await waitUntil { s.refreshesCompleted > reads && !s.isRefreshing })
+        let prompt = try #require(s.appManagementPrompt, "macOS blocked the cask step")
+        try #require(prompt.reason == .blocked)
+        try #require(prompt.packages.map(\.id) == [chrome.id])
+        #expect(prompt.origin.isUpgradeAll, "the retry prompt carries the Upgrade All origin")
+        let hit = try #require(s.packages.first { $0.id == chrome.id })
+        try apply(flag, to: hit, in: s)
+        s.appManagementContinue()
+        #expect(s.upgrade?.id == first.id, "no retry started")
+        #expect(s.upgrade?.isRetry != true)
+        let plan = try #require(s.upgradePlan, "the plan page shows what is left")
+        #expect(plan.rows.isEmpty)
+        #expect(plan.changedNote?.contains("skipped or left to their own updater") == true)
+    }
+
+    // Guard: a hand-picked upgrade's blocked retry still keeps a skipped package
+    // (a hand-picked request may upgrade a skipped version).
+    @Test func astra128HandPickedBlockedRetryKeepsASkip_GUARD() async throws {
+        let settings = testSettings()
+        settings.appManagementExplained = true
+        var deps = Demo.dependencies(.arm64, pace: 0.01, failAppManagement: true)
+        deps.remoteProbeTTL = 0
+        let s = AppStore(deps: deps, settings: settings)
+        s.autoUpdate.conditions = FixedConditions(ac: nil, idle: nil, apps: [])
+        await s.start()
+        let chrome = try #require(s.packages.first { $0.name == "google-chrome" && $0.isManualUpgradeTarget })
+        let reads = s.refreshesCompleted
+        s.startUpgrade([chrome])
+        let first = try #require(s.upgrade)
+        #expect(await waitUntil { first.isFinished })
+        #expect(await waitUntil { s.refreshesCompleted > reads && !s.isRefreshing })
+        let prompt = try #require(s.appManagementPrompt)
+        try #require(prompt.reason == .blocked)
+        #expect(!prompt.origin.isUpgradeAll)
+        s.setVersionSkipped(chrome, true)
+        s.appManagementContinue()
+        #expect(s.upgrade?.id != first.id, "the hand-picked retry runs")
+        #expect(s.upgrade?.isRetry == true)
+    }
+
     // Guard: nothing changed, so Continue still runs the whole Upgrade All.
     @Test func astra128ContinueWithNoChangeStillRuns_GUARD() async throws {
         let f = try await fixture()
@@ -181,13 +242,27 @@ struct TankAstra128Tests {
         #expect(f.s.upgrade != nil, "unchanged flags run as before")
     }
 
-    // Guard: a package already skipped when Upgrade All opened keeps its place.
+    // Guard: a package already skipped when Upgrade All opened keeps its place
+    // (the plan holds it by design); one skipped while the prompt is up goes.
+    // Asserts WHICH packages run, not only that something does.
     @Test func astra128AlreadySkippedWhenOpenedStillRuns_GUARD() async throws {
         let f = try await fixture()
-        f.s.setVersionSkipped(f.formula, true)
-        let skipped = try #require(f.s.packages.first { $0.id == f.formula.id })
-        _ = try confirmToPrompt(f, list: [skipped, f.chrome])
+        let formulas = f.s.upgradable.filter { $0.kind == .formula }
+        try #require(formulas.count >= 2)
+        let baseline = formulas[0]
+        let late = formulas[1]
+        f.s.setVersionSkipped(baseline, true)
+        let skipped = try #require(f.s.packages.first { $0.id == baseline.id })
+        _ = try confirmToPrompt(f, list: [skipped, late, f.chrome])
+        try apply(.skip, to: late, in: f.s)
         f.s.appManagementContinue()
-        #expect(f.s.upgrade != nil, "the baseline skip is not a new skip")
+        let shown = try #require(f.s.upgradePlan, "the dropped package shows the plan first")
+        #expect(f.s.upgrade == nil)
+        #expect(Set(shown.rows.map(\.package.id)) == [baseline.id, f.chrome.id])
+        f.s.confirmUpgradePlan()
+        if f.s.appManagementPrompt != nil { f.s.appManagementContinue() }
+        let run = try #require(f.s.upgrade, "the rest runs")
+        #expect(Set(run.items.map(\.package.id)) == [baseline.id, f.chrome.id],
+                "the baseline-skipped package runs; the one skipped while the prompt was up does not")
     }
 }

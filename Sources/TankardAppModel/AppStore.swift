@@ -2419,6 +2419,7 @@ public final class AppStore {
                 self?.sessionFinished(session)
             })
         upgrade?.isRetry = isRetry
+        upgrade?.origin = origin
         // 0.8.6 (HK-47 review): ⌘Q during "Checking what brew upgraded…"
         // quits without a prompt; the journal mustn't still list every target.
         upgrade?.onUpgradeCheckStarted = { [weak self] session in self?.runJournalSessionFinished(session) }
@@ -2619,6 +2620,7 @@ public final class AppStore {
         if !session.isRetry, !session.blockedPackages.isEmpty, !terminating {
             let retry = AppManagement.retryable(session.action) ? session.blockedPackages : []
             appManagementPrompt = AppManagementPrompt(reason: .blocked, action: session.action, packages: retry)
+            appManagementPrompt?.origin = session.origin
             showUpgradeSheet = true
         }
     }
