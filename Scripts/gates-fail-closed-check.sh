@@ -124,5 +124,30 @@ check_nz "$rc" "[tank-astra-91] verify.sh with a failing git status: refuses"
 ( cd "$d" && MARK="$tmp/mark-91-ok" bash Scripts/verify.sh ) >/dev/null 2>&1
 [ -e "$tmp/mark-91-ok" ]; check_eq $? 0 "[tank-astra-91] control: verify.sh with a working git status reaches the build"
 
+# ---- tank-astra-52: the other-commit tag case must be refused by the HEAD guard itself --------
+# Remove the HEAD-versus-pushed-commit guard from a copy of the hook: prepush-hook-check.sh must
+# then FAIL (the case that used to pass for the wrong reason, a missing stamp).
+mkdecoy && d=$DECOY || bad "[tank-astra-52] decoy setup"
+( cd "$d" && bash Scripts/prepush-hook-check.sh ) >/dev/null 2>&1; rc=$?
+check_eq "$rc" 0 "[tank-astra-52] control: prepush-hook-check.sh passes with the real hook"
+awk '/^    if \[ "\$head" != "\$local_sha" \]; then/ { skip = 1 } !skip { print } skip && /^    fi$/ { skip = 0 }' "$d/.githooks/pre-push" > "$d/.githooks/pre-push.noguard"
+if grep -q 'is not the tip being pushed' "$d/.githooks/pre-push.noguard" || ! [ -s "$d/.githooks/pre-push.noguard" ]; then bad "[tank-astra-52] could not cut the HEAD guard out of the hook copy"
+else
+    mv "$d/.githooks/pre-push.noguard" "$d/.githooks/pre-push"; chmod +x "$d/.githooks/pre-push"
+    ( cd "$d" && "$REALGIT" add -A && "$REALGIT" commit -q -m noguard ) >/dev/null 2>&1
+    ( cd "$d" && bash Scripts/prepush-hook-check.sh ) >/dev/null 2>&1; rc=$?
+    check_nz "$rc" "[tank-astra-52] prepush-hook-check.sh with the HEAD guard removed: fails"
+fi
+
+# ---- tank-astra-77: CI must notice a pre-push hook that lost its executable bit ---------------
+mkdecoy && d=$DECOY || bad "[tank-astra-77] decoy setup"
+( cd "$d" && bash Scripts/prepush-hook-check.sh ) >/dev/null 2>&1; rc=$?
+check_eq "$rc" 0 "[tank-astra-77] control: mode 100755 in the index passes"
+( cd "$d" && "$REALGIT" update-index --chmod=-x .githooks/pre-push && "$REALGIT" commit -q -m nox ) >/dev/null 2>&1
+mode=$(cd "$d" && "$REALGIT" ls-files -s .githooks/pre-push | cut -d' ' -f1)
+check_eq "$mode" 100644 "[tank-astra-77] decoy hook is now mode 100644 in the index"
+( cd "$d" && bash Scripts/prepush-hook-check.sh ) >/dev/null 2>&1; rc=$?
+check_nz "$rc" "[tank-astra-77] prepush-hook-check.sh with a non-executable hook in the index: fails"
+
 [ "$fails" = 0 ] && echo "=== gates-fail-closed-check: PASS" || echo "=== gates-fail-closed-check: $fails FAILED"
 exit "$fails"
