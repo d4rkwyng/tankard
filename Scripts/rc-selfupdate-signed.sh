@@ -98,7 +98,10 @@ OUT=$(cd -P "$OUT" 2>/dev/null && pwd -P) && [ -n "$OUT" ] || fail "can't enter 
 # and writes $OUT/verify.txt. --out must be new, empty, or one an earlier run
 # of this script marked, never a folder of the user's own.
 OUT_MARK="$OUT/.rc-selfupdate-signed"
-if { [ ! -f "$OUT_MARK" ] || [ -L "$OUT_MARK" ]; } && [ -n "$(ls -A "$OUT")" ]; then
+# A listing that fails is not an empty folder; Finder's .DS_Store is not content.
+OUT_LIST=$(ls -A "$OUT" 2>/dev/null) || fail "can't list the --out folder"
+OUT_LIST=$(printf '%s\n' "$OUT_LIST" | grep -v '^\.DS_Store$')
+if { [ ! -f "$OUT_MARK" ] || [ -L "$OUT_MARK" ]; } && [ -n "$OUT_LIST" ]; then
     echo "rc-selfupdate-signed.sh: the --out folder $OUT is not empty and was not made by this script (no $OUT_MARK); it would clear old/, new/ and more there. Pass a new or empty folder." >&2
     exit 2
 fi
@@ -144,8 +147,12 @@ echo "rc $RC, previous release $PREV, output $OUT"
 # tank-astra-80: phase A (further down) clears $OUT/old-a the same way; a zip
 # in it is refused now, before the long download and verify, not after.
 zips_clear_of "$OUT/old-a" || exit 2
+# The script's own files are not zips: the marker is only created (never
+# emptied), and tee would overwrite verify.txt.
+zips_clear_of "$OUT_MARK" || exit 2
+zips_clear_of "$OUT/verify.txt" || exit 2
 [ ! -L "$OUT_MARK" ] || fail "$OUT_MARK is a link"
-: > "$OUT_MARK" || fail "can't write $OUT_MARK"
+[ -f "$OUT_MARK" ] || : > "$OUT_MARK" || fail "can't write $OUT_MARK"
 
 # MARK: 1. download and unzip
 # get NAME TAG LOCALZIP: $OUT/NAME/Tankard.app
