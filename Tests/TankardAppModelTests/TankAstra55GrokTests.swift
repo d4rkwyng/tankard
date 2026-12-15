@@ -42,6 +42,51 @@ struct TankAstra55GrokTests {
         #expect(extras == ["some-lib"])
     }
 
+    // MARK: closing Grok round
+
+    @Test func aListHeaderWithNoNamesUnderItIsNotAnEmptyList() async throws {
+        let stub = UninstallDryRunStub(inner: NoRunner(), answers: [
+            .raw("Would uninstall foo 1.0\n==> Would autoremove 2 unneeded formulae:\n")])
+        let foo = Package.placeholder(kind: .formula, name: "foo")
+        let extras = await AppStore.uninstallAutoremoveExtras([foo], brew: "/opt/homebrew/bin/brew", runner: stub, env: [:])
+        #expect(extras == nil, "a header that says 2 formulae with none listed was read as nothing to remove: \(String(describing: extras))")
+    }
+
+    @Test func aListShorterThanItsHeaderIsNotTrusted() async throws {
+        let stub = UninstallDryRunStub(inner: NoRunner(), answers: [
+            .raw("Would uninstall foo 1.0\n==> Would autoremove 2 unneeded formulae:\nlib-a\n")])
+        let foo = Package.placeholder(kind: .formula, name: "foo")
+        let extras = await AppStore.uninstallAutoremoveExtras([foo], brew: "/opt/homebrew/bin/brew", runner: stub, env: [:])
+        #expect(extras == nil, "2 formulae announced, 1 listed, and the list was trusted: \(String(describing: extras))")
+    }
+
+    /// Guard: a warning about the variable (brew.env sets HOMEBREW_AUTOREMOVE) is no list header.
+    @Test func guardAWarningNamingTheVariableDoesNotRefuse() async throws {
+        let stub = UninstallDryRunStub(inner: NoRunner(), answers: [
+            .raw("Warning: HOMEBREW_AUTOREMOVE is now a no-op as it is the default behaviour.\nWould uninstall foo 1.0\n==> Would autoremove 1 unneeded formula:\nlib-a\n")])
+        let foo = Package.placeholder(kind: .formula, name: "foo")
+        let extras = await AppStore.uninstallAutoremoveExtras([foo], brew: "/opt/homebrew/bin/brew", runner: stub, env: [:])
+        #expect(extras == ["lib-a"])
+    }
+
+    /// Two packages selected together, one needed by the other: brew's list for the
+    /// first alone names the second, which the user is uninstalling anyway.
+    @Test func aPackageTheUserSelectedIsNotASurpriseInAnotherStepsList() async throws {
+        let (store, log, _, first) = try await confirm.rig([.ok(extras: []), .ok(extras: []), .ok(extras: [])])
+        let second = try #require(store.packages.first {
+            $0.kind == .formula && !$0.pinned && Set($0.installedVersions).count <= 1 && $0.qualifiedName != first.qualifiedName
+        })
+        // The list for the first step alone names the second package.
+        let (store2, log2, _, first2) = try await confirm.rig([.ok(extras: []), .ok(extras: [second.name]), .ok(extras: [])])
+        _ = (store, log)
+        let second2 = try #require(store2.packages.first { $0.name == second.name })
+        store2.startSession(.uninstall, packages: [first2, second2])
+        #expect(await waitUntil { store2.upgrade?.isFinished == true || store2.uninstallAutoremoveReview != nil })
+        #expect(store2.uninstallAutoremoveReview == nil)
+        #expect(await waitUntil { store2.upgrade?.isFinished == true })
+        #expect(log2.count("uninstall") == 2, "the first step was skipped over a package the user had selected: \(log2.count("uninstall")) uninstalls")
+    }
+
     @Test func everyStepAsksAgainNotOnlyTheFirst() async throws {
         // review: both packages; step 1: nothing new; step 2: brew would now also remove "surprise".
         let (store, log, stub, first) = try await confirm.rig(

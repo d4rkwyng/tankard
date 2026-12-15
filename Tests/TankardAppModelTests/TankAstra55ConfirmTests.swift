@@ -64,10 +64,21 @@ final class UninstallDryRunStub: CommandRunning, @unchecked Sendable {
 // these" or Cancel. A list it cannot trust is the refusal.
 @MainActor
 struct TankAstra55ConfirmTests {
-    func rig(_ answers: [UninstallDryRunStub.Answer], pick: @escaping (Package) -> Bool = { $0.kind == .formula && !$0.pinned && Set($0.installedVersions).count <= 1 }) async throws -> (AppStore, CallLog, UninstallDryRunStub, Package) {
+    func rig(_ answers: [UninstallDryRunStub.Answer], pick: @escaping (Package) -> Bool = { $0.kind == .formula && !$0.pinned && Set($0.installedVersions).count <= 1 },
+             lockedFirstUninstall: Bool = false) async throws -> (AppStore, CallLog, UninstallDryRunStub, Package) {
         var deps = Demo.dependencies(.intelbrew, pace: 0)
         let log = CallLog()
-        deps.streamRunner = FakeStreamRunner(log: log) { _, _ in 0 }
+        if lockedFirstUninstall {
+            // brew's lock held at the first start: a step with a lock wait would run again.
+            deps.lockWait = BrewLockWait(interval: .milliseconds(10), limit: .seconds(60), maxAttempts: 5, holders: { _ in [] })
+        }
+        deps.streamRunner = FakeStreamRunner(log: log) { args, out in
+            if lockedFirstUninstall, args.first == "uninstall", log.count("uninstall") == 1 {
+                out(Data("Error: A `brew uninstall` process has already locked /opt/homebrew/var/homebrew/locks/foo.\n".utf8))
+                return 1
+            }
+            return 0
+        }
         let disk = V094BrewEnvDisk(["/Users/demo/.homebrew/brew.env": .text("HOMEBREW_NO_AUTOREMOVE=0\n")])
         deps.readBrewEnvFile = { disk.read($0) }
         var client = try deps.makeClient()
@@ -115,6 +126,18 @@ struct TankAstra55ConfirmTests {
         #expect(log.count("uninstall") == 1)
         #expect(store.uninstallAutoremoveReview == nil)
         #expect(stub.dryRuns.count == 2, "the list is asked for again right before the uninstall: \(stub.dryRuns.count)")
+    }
+
+    /// A confirmed list is for one start of brew: if brew's lock is held, the step
+    /// ends as failed; it does not wait and start again (with whatever the cellar
+    /// holds by then) on a list nobody looked at.
+    @Test func aConfirmedUninstallIsNotStartedAgainAfterALockWait() async throws {
+        let (store, log, _, p) = try await rig([.ok(extras: ["extra-a"])], lockedFirstUninstall: true)
+        store.startSession(.uninstall, packages: [p])
+        #expect(await waitUntil { store.uninstallAutoremoveReview != nil })
+        store.confirmUninstallAutoremoveReview()
+        #expect(await waitUntil { store.upgrade?.isFinished == true })
+        #expect(log.count("uninstall") == 1, "the confirmed uninstall was started again after waiting for the lock: \(log.count("uninstall")) starts")
     }
 
     @Test func aListThatChangedAfterTheConfirmationStopsTheUninstall() async throws {

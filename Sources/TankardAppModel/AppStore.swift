@@ -565,7 +565,25 @@ public final class AppStore {
         }
         // Only what sits under "Would autoremove": a formula with a package's name
         // is still a formula brew removes (a cask and a formula can share a token).
-        return Array(Set(AutoremovePlan.parse(out).formulae)).sorted()
+        let names = Array(Set(AutoremovePlan.parse(out).formulae)).sorted()
+        // The list is trusted only when it is as long as its header says (on either
+        // stream): a header with fewer names under it, or none, is a list that was
+        // cut or not understood, never "nothing else".
+        let announced = announcedAutoremoveCount(out + "\n" + result.stderrString)
+        guard announced == 0 || announced == names.count else { return nil }
+        return names
+    }
+
+    /// The N of every "Would autoremove N unneeded formula(e)" header in brew's output, added up.
+    nonisolated static func announcedAutoremoveCount(_ text: String) -> Int {
+        var total = 0
+        for raw in text.split(separator: "\n", omittingEmptySubsequences: true) {
+            let line = raw.trimmingCharacters(in: .whitespaces).lowercased()
+            guard line.hasPrefix("==>"), let r = line.range(of: "would autoremove ") else { continue }
+            let digits = line[r.upperBound...].prefix { $0.isNumber }
+            total += Int(digits) ?? 1
+        }
+        return total
     }
 
     /// Right before the confirmed uninstall: the list is asked for again, and
@@ -2499,7 +2517,9 @@ public final class AppStore {
         // Every step asks for itself right before it runs (the list after the
         // earlier ones are gone), not only the first.
         var vettedSkipCheck: ((Package) -> CommandQueue.SkipCheck?)? = skipCheck
-        if action == .uninstall, let vetted = autoremoveVetted {
+        if action == .uninstall, let confirmed = autoremoveVetted {
+            // A package the user selected is no surprise in another step's list.
+            let vetted = confirmed.union(targets.flatMap { [$0.name, $0.qualifiedName] })
             let stepEnv = env.merging(Self.uninstallEnvironment(action)) { $1 }
             let runner = client.runner
             vettedSkipCheck = { p in
@@ -2562,7 +2582,9 @@ public final class AppStore {
                 QueuedCommand(executable: brew, arguments: args, environment: env.merging(concurrency) { $1 },
                               display: BrewCommands.display(args, environment: concurrency))
             },
-            lockWait: deps.lockWait,
+            // 0.9.15: a confirmed uninstall is for one start of brew: when brew's lock is
+            // held it fails, it does not wait and start again on a list nobody looked at.
+            lockWait: action == .uninstall && autoremoveVetted != nil ? nil : deps.lockWait,
             // 0.9.7: also for installs: after a Stop Now, every stopped step is read again.
             upgradeCheck: readsAfterStop ? upgradedVersionsCheck(client, env: env, intelbrewMode: detection.detected) : nil,
             receiptCheck: readsAfterStop ? receiptCheck : nil,
