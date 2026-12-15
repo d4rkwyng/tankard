@@ -163,7 +163,7 @@ struct V06AHealthTests {
         #expect(await waitUntil { a.phase == .ready })
         #expect(a.plan?.formulae == ["icu4c@78", "libyaml", "homebrew/core/m4"])
         #expect(store.history.entries.isEmpty) // the dry run is not queued
-        store.startAutoremove()
+        await store.startAutoremove()
         #expect(store.toolSheet == nil)
         #expect(store.upgrade?.action == .autoremove)
         #expect(store.upgrade?.items.first?.command.arguments == ["autoremove"])
