@@ -145,11 +145,19 @@ extension AppStore {
                            // remove (`--dry-run`, the step's own environment): the proof above reads
                            // files, this is brew's own answer.
                            skipCheck: { p in
-                               guard let s = byID[p.id], s.kind == .rollbackUninstall, let keg = s.keg else { return nil }
+                               guard let s = byID[p.id] else { return nil }
                                let env = Self.restoreCommand(s, brew: brew, base: stepBase, askpass: askpass, foreign: foreign).environment
-                               return Self.rollbackDryRunSkip(arguments: s.arguments, name: keg.name, brew: brew, runner: runner, env: env)
+                               return Self.rollbackStepSkipCheck(s, brew: brew, runner: runner, env: env)
                            })
         upgrade?.foreignAskpass = foreign
+    }
+
+    /// The skip check of one restore step: only a rollback's uninstall has one.
+    nonisolated static func rollbackStepSkipCheck(_ s: RestoreStep, brew: String, runner: CommandRunning,
+                                                  env: [String: String]) -> CommandQueue.SkipCheck? {
+        guard s.kind == .rollbackUninstall else { return nil }
+        // Without a recorded keg the step is still asked about (under the name in its arguments).
+        return rollbackDryRunSkip(arguments: s.arguments, name: s.keg?.name ?? (s.arguments.last.map { ($0 as NSString).lastPathComponent } ?? s.package), brew: brew, runner: runner, env: env)
     }
 
     /// A rollback's uninstall runs only when brew's own dry run lists nothing beyond
@@ -160,7 +168,7 @@ extension AppStore {
         {
             let dry = ["uninstall", "--dry-run"] + arguments.dropFirst()
             let answer = await uninstallDryRunAnswer(dry, witness: { lines in
-                lines.contains { $0.hasPrefix("Would uninstall \(name) ") }
+                Self.wouldUninstall(lines, name: name, cask: false) || Self.wouldUninstall(lines, name: name, cask: true)
             }, brew: brew, runner: runner, env: env)
             switch answer {
             case .extras(let extras) where extras.isEmpty:

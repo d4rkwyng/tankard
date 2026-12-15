@@ -599,10 +599,7 @@ public final class AppStore {
         for group in groups {
             guard let args = uninstallDryRunArguments(group) else { return .unreadable }
             let answer = await uninstallDryRunAnswer(args, witness: { lines in
-                group.allSatisfy { p in
-                    p.kind == .cask ? lines.contains("Would uninstall Cask \(p.name)")
-                        : lines.contains(where: { $0.hasPrefix("Would uninstall \(p.name) ") })
-                }
+                group.allSatisfy { p in Self.wouldUninstall(lines, name: p.name, cask: p.kind == .cask) }
             }, brew: brew, runner: runner, env: env)
             switch answer {
             case .extras(let names): all.formUnion(names)
@@ -617,6 +614,24 @@ public final class AppStore {
                                                       env: [String: String]) async -> [String]? {
         if case .extras(let names) = await uninstallAutoremoveAnswer(targets, brew: brew, runner: runner, env: env) { return names }
         return nil
+    }
+
+    /// brew's "Would uninstall" line for a package: `name version`, or `user/repo/name version`
+    /// for a tapped formula, or `Cask name`.
+    nonisolated static func wouldUninstall(_ lines: [String], name: String, cask: Bool) -> Bool {
+        if cask { return lines.contains("Would uninstall Cask \(name)") }
+        return lines.contains { l in
+            guard l.hasPrefix("Would uninstall ") else { return false }
+            let word = l.dropFirst("Would uninstall ".count).prefix { $0 != " " }
+            return word == name || word.hasSuffix("/" + name)
+        }
+    }
+
+    /// What a step may autoremove without being a surprise: the confirmed list and the
+    /// selected packages (each is uninstalled anyway).
+    nonisolated static func uninstallVettedSet(confirmed: Set<String>, targets: [Package]) -> Set<String> {
+        // A selected cask is not a formula: a formula sharing its token is still a surprise.
+        confirmed.union(targets.filter { $0.kind != .cask }.flatMap { [$0.name, $0.qualifiedName] })
     }
 
     /// The N of every "Would autoremove N unneeded formula(e)" header in brew's output, added up.
@@ -2574,7 +2589,7 @@ public final class AppStore {
         var vettedSkipCheck: ((Package) -> CommandQueue.SkipCheck?)? = skipCheck
         if action == .uninstall, let confirmed = autoremoveVetted {
             // A package the user selected is no surprise in another step's list.
-            let vetted = confirmed.union(targets.flatMap { [$0.name, $0.qualifiedName] })
+            let vetted = Self.uninstallVettedSet(confirmed: confirmed, targets: targets)
             let stepEnv = env.merging(Self.uninstallEnvironment(action)) { $1 }
             let runner = client.runner
             vettedSkipCheck = { p in
