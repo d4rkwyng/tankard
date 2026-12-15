@@ -420,6 +420,7 @@
 "Default (Homebrew updates it)" = "Par défaut (Homebrew)";
 "Default (app updates itself)" = "Par défaut (l'app)";
 "Default uses Settings ▸ Upgrades ▸ Include self-updating apps." = "« Par défaut » suit Réglages ▸ Mises à niveau ▸ Inclure les apps à mise à jour automatique.";
+"Deletes %@ from Applications. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some." = "Supprime %@ du dossier Applications. Vos réglages et données associés restent en général sur ce Mac, mais l'étape de désinstallation propre à l'app peut en supprimer une partie.";
 "Demo mode: Terminal not opened." = "Mode démo : Terminal non ouvert.";
 "Demo mode: no log file written" = "Mode démo : aucun fichier journal écrit";
 "Demo · %@ casks" = "Démo · %@ casks";
@@ -951,6 +952,7 @@
 "Removed (%lld)" = "Supprimés (%lld)";
 "Removes %@ %@." = "Supprime %@ %@.";
 "Removes %@ %@. Its dependencies stay installed." = "Supprime %@ %@. Ses dépendances restent installées.";
+"Removes %@ %@. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some." = "Supprime %1$@ %2$@. Vos réglages et données associés restent en général sur ce Mac, mais l'étape de désinstallation propre à l'app peut en supprimer une partie.";
 "Removes Homebrew and every package installed with it: %lld formulae and %lld casks. This can't be undone." = "Supprime Homebrew et tous les paquets installés avec lui : %lld formulae et %lld casks. Cette action est irréversible.";
 "Removes all installed versions of %@ (%@)." = "Supprime toutes les versions installées de %1$@ (%2$@).";
 "Removes all installed versions of %@ (%@). Its dependencies stay installed." = "Supprime toutes les versions installées de %1$@ (%2$@). Ses dépendances restent installées.";
@@ -1164,6 +1166,7 @@
 "Tankard can't ask for it here, so the sheet will show the command for Terminal." = "Tankard ne peut pas le demander ici ; la feuille affichera donc la commande pour Terminal.";
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard ne peut pas le demander ici. « Détails » indique quoi faire à la place.";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard compare la version de chaque app à celle de Homebrew. Si elles correspondent, Homebrew prend en charge les mises à jour sans déplacer l’app.";
+"Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed." = "Tankard n'a pas pu sauvegarder le Brewfile existant et ne l'a donc pas remplacé. Rien n'a été modifié.";
 "Tankard couldn't check %@ after the stop. Run it again if it misbehaves." = "Tankard n’a pas pu vérifier %@ après l’arrêt. Relancez-le s’il pose problème.";
 "Tankard couldn't check its own app on disk, so this step didn't run. Try the upgrade again, or run this in Terminal:" = "Tankard n’a pas pu vérifier sa propre app sur le disque, cette étape n’a donc pas été exécutée. Relancez la mise à jour, ou exécutez ceci dans Terminal :";
 "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it." = "Tankard n'a pas pu vérifier la copie de sécurité de l'app %@ (trop de fichiers) ; elle n'a donc pas été remplacée.";
@@ -1250,6 +1253,7 @@
 "The last %lld automatic runs. brew's full output is in %@." = "Les %lld dernières exécutions automatiques. La sortie complète de brew se trouve dans %@.";
 "The last scan (%@) found none." = "La dernière analyse (%@) n’en a trouvé aucune.";
 "The last upgrade didn't finish" = "La dernière mise à jour ne s'est pas terminée";
+"The list changed while this sheet was open, so nothing was removed. Check the new list, then click Remove again." = "La liste a changé pendant que cette fenêtre était ouverte, donc rien n'a été supprimé. Vérifiez la nouvelle liste, puis cliquez de nouveau sur Supprimer.";
 "The log below shows what brew printed" = "Le journal ci-dessous montre ce que brew a affiché";
 "The log file is no longer there" = "Le fichier journal n’existe plus";
 "The log shows where the build stopped. A later version may build; Skip Version keeps it out of Upgrade All until then." = "Le journal montre où la compilation s’est arrêtée. Une version ultérieure compilera peut-être ; « Ignorer la version » l’exclut de « Tout mettre à jour » d’ici là.";
@@ -1456,6 +1460,7 @@
 "Your Homebrew settings (brew.env) decide which old versions Clean Up keeps." = "Vos réglages Homebrew (brew.env) décident des anciennes versions que le nettoyage conserve.";
 "Your Homebrew settings use a different password program, so Tankard can't ask for your password here. Run this step in Terminal:" = "Vos réglages Homebrew utilisent un autre programme de mot de passe, Tankard ne peut donc pas vous demander votre mot de passe ici. Exécutez cette étape dans Terminal :";
 "Your PATH finds other tools before Homebrew's" = "Votre PATH trouve d’autres outils avant ceux de Homebrew";
+"Your previous Brewfile is saved as %@." = "Votre ancien Brewfile est enregistré sous %@.";
 "Your settings and data in ~/Library are not touched." = "Vos réglages et données dans ~/Library ne sont pas modifiés.";
 "a few seconds left" = "quelques secondes restantes";
 "a remote session is connected" = "une session à distance est connectée";

@@ -25601,60 +25601,58 @@
         }
       }
     },
-    "Deletes %@ from Applications. Your settings and data for it stay on this Mac.": {
+    "Deletes %@ from Applications. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Löscht %@ aus „Programme“. Deine Einstellungen und Daten dafür bleiben auf diesem Mac."
+            "value": "Löscht %@ aus „Programme“. Deine Einstellungen und Daten dafür bleiben in der Regel auf diesem Mac, aber der eigene Deinstallationsschritt der App kann einige entfernen."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprime %@ du dossier Applications. Vos réglages et données associés restent sur ce Mac."
+            "value": "Supprime %@ du dossier Applications. Vos réglages et données associés restent en général sur ce Mac, mais l'étape de désinstallation propre à l'app peut en supprimer une partie."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elimina %@ de Aplicaciones. Sus ajustes y datos se quedan en este Mac."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elimina %@ da Applicazioni. Le sue impostazioni e i suoi dati restano su questo Mac."
+            "value": "Elimina %@ de Aplicaciones. Sus ajustes y datos suelen quedarse en este Mac, pero el paso de desinstalación propio de la app puede eliminar algunos."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ をアプリケーションから削除します。そのアプリの設定とデータはこのMacに残ります。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "응용 프로그램에서 %@을(를) 삭제합니다. 이 앱의 설정과 데이터는 이 Mac에 남습니다."
+            "value": "%@ をアプリケーションから削除します。そのアプリの設定とデータは通常このMacに残りますが、アプリ自身のアンインストール手順で一部が削除されることがあります。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "从“应用程序”中删除 %@。它的设置和数据会保留在这台 Mac 上。"
+            "value": "从“应用程序”中删除 %@。它的设置和数据通常会保留在这台 Mac 上，但该 App 自带的卸载步骤可能会删除其中一部分。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apaga %@ de Aplicativos. Os ajustes e dados dele continuam neste Mac."
+            "value": "Apaga %@ de Aplicativos. Os ajustes e dados dele normalmente continuam neste Mac, mas a etapa de desinstalação do próprio app pode remover alguns."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina %@ da Applicazioni. Le sue impostazioni e i suoi dati di solito restano su questo Mac, ma il passaggio di disinstallazione dell'app può rimuoverne alcuni."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "응용 프로그램에서 %@을(를) 삭제합니다. 이 앱의 설정과 데이터는 보통 이 Mac에 남지만, 앱 자체의 제거 단계에서 일부가 삭제될 수 있습니다."
           }
         }
-      },
-      "extractionState": "stale"
+      }
     },
-    "Deletes %@ from Applications. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some.": {},
     "Demo mode: Terminal not opened.": {
       "localizations": {
         "de": {
@@ -53609,60 +53607,58 @@
         }
       }
     },
-    "Removes %@ %@. Your settings and data for it stay on this Mac.": {
+    "Removes %@ %@. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entfernt %1$@ %2$@. Deine Einstellungen und Daten dafür bleiben auf diesem Mac."
+            "value": "Entfernt %1$@ %2$@. Deine Einstellungen und Daten dafür bleiben in der Regel auf diesem Mac, aber der eigene Deinstallationsschritt der App kann einige entfernen."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprime %1$@ %2$@. Vos réglages et données associés restent sur ce Mac."
+            "value": "Supprime %1$@ %2$@. Vos réglages et données associés restent en général sur ce Mac, mais l'étape de désinstallation propre à l'app peut en supprimer une partie."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quita %@ %@. Sus ajustes y datos se quedan en este Mac."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rimuove %@ %@. Le sue impostazioni e i suoi dati restano su questo Mac."
+            "value": "Quita %1$@ %2$@. Sus ajustes y datos suelen quedarse en este Mac, pero el paso de desinstalación propio de la app puede eliminar algunos."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ %@ を削除します。そのアプリの設定とデータはこのMacに残ります。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ %@을(를) 제거합니다. 이 앱의 설정과 데이터는 이 Mac에 남습니다."
+            "value": "%1$@ %2$@ を削除します。そのアプリの設定とデータは通常このMacに残りますが、アプリ自身のアンインストール手順で一部が削除されることがあります。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "移除 %@ %@。它的设置和数据会保留在这台 Mac 上。"
+            "value": "移除 %1$@ %2$@。它的设置和数据通常会保留在这台 Mac 上，但该 App 自带的卸载步骤可能会删除其中一部分。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove %@ %@. Os ajustes e dados dele continuam neste Mac."
+            "value": "Remove %1$@ %2$@. Os ajustes e dados dele normalmente continuam neste Mac, mas a etapa de desinstalação do próprio app pode remover alguns."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuove %1$@ %2$@. Le sue impostazioni e i suoi dati di solito restano su questo Mac, ma il passaggio di disinstallazione dell'app può rimuoverne alcuni."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@을(를) 제거합니다. 이 앱의 설정과 데이터는 보통 이 Mac에 남지만, 앱 자체의 제거 단계에서 일부가 삭제될 수 있습니다."
           }
         }
-      },
-      "extractionState": "stale"
+      }
     },
-    "Removes %@ %@. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some.": {},
     "Removes Homebrew and every package installed with it: %lld formulae and %lld casks. This can't be undone.": {
       "localizations": {
         "de": {
@@ -65081,7 +65077,58 @@
         }
       }
     },
-    "Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed.": {},
+    "Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard konnte die vorhandene Brewfile nicht sichern und hat sie deshalb nicht ersetzt. Nichts wurde geändert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard n'a pas pu sauvegarder le Brewfile existant et ne l'a donc pas remplacé. Rien n'a été modifié."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard no pudo hacer una copia del Brewfile existente, así que no lo reemplazó. No se cambió nada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard は既存の Brewfile をバックアップできなかったため、置き換えませんでした。何も変更されていません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 无法备份现有的 Brewfile，因此没有替换它。未做任何更改。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard não conseguiu fazer backup do Brewfile existente, então não o substituiu. Nada foi alterado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard non è riuscito a fare una copia del Brewfile esistente, quindi non l'ha sostituito. Non è stato modificato nulla."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 기존 Brewfile을 백업하지 못해 교체하지 않았습니다. 변경된 내용은 없습니다."
+          }
+        }
+      }
+    },
     "Tankard couldn't check %@ after the stop. Run it again if it misbehaves.": {
       "localizations": {
         "de": {
@@ -69668,7 +69715,58 @@
         }
       }
     },
-    "The list changed while this sheet was open, so nothing was removed. Check the new list, then click Remove again.": {},
+    "The list changed while this sheet was open, so nothing was removed. Check the new list, then click Remove again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Liste hat sich geändert, während dieses Fenster offen war, deshalb wurde nichts entfernt. Sieh dir die neue Liste an und klicke dann erneut auf Entfernen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La liste a changé pendant que cette fenêtre était ouverte, donc rien n'a été supprimé. Vérifiez la nouvelle liste, puis cliquez de nouveau sur Supprimer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La lista cambió mientras esta hoja estaba abierta, así que no se quitó nada. Revisa la nueva lista y vuelve a hacer clic en Quitar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このシートを開いている間にリストが変わったため、何も削除されませんでした。新しいリストを確認してから、もう一度「削除」をクリックしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此窗口打开期间列表发生了变化，因此没有移除任何内容。请查看新列表，然后再次点按“移除”。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A lista mudou enquanto esta janela estava aberta, então nada foi removido. Confira a nova lista e clique em Remover novamente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'elenco è cambiato mentre questa finestra era aperta, quindi non è stato rimosso nulla. Controlla il nuovo elenco, poi fai di nuovo clic su Rimuovi."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 시트를 열어 둔 동안 목록이 바뀌어 아무것도 제거하지 않았습니다. 새 목록을 확인한 다음 제거를 다시 클릭하세요."
+          }
+        }
+      }
+    },
     "The log below shows what brew printed": {
       "localizations": {
         "de": {
@@ -80951,7 +81049,58 @@
         }
       }
     },
-    "Your previous Brewfile is saved as %@.": {},
+    "Your previous Brewfile is saved as %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine bisherige Brewfile ist gesichert als %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre ancien Brewfile est enregistré sous %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu Brewfile anterior se guardó como %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以前の Brewfile は %@ として保存されています。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "之前的 Brewfile 已保存为 %@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu Brewfile anterior foi salvo como %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo Brewfile precedente è stato salvato come %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전 Brewfile은 %@(으)로 저장되었습니다."
+          }
+        }
+      }
+    },
     "Your settings and data in ~/Library are not touched.": {
       "localizations": {
         "de": {

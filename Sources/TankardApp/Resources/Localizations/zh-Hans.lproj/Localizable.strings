@@ -420,6 +420,7 @@
 "Default (Homebrew updates it)" = "默认（由 Homebrew 更新）";
 "Default (app updates itself)" = "默认（App 自行更新）";
 "Default uses Settings ▸ Upgrades ▸ Include self-updating apps." = "“默认”遵循 设置 ▸ 升级 ▸ 包含自行更新的 App。";
+"Deletes %@ from Applications. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some." = "从“应用程序”中删除 %@。它的设置和数据通常会保留在这台 Mac 上，但该 App 自带的卸载步骤可能会删除其中一部分。";
 "Demo mode: Terminal not opened." = "演示模式：未打开“终端”。";
 "Demo mode: no log file written" = "演示模式：未写入日志文件";
 "Demo · %@ casks" = "演示 · %@ 个 cask";
@@ -951,6 +952,7 @@
 "Removed (%lld)" = "已移除 (%lld)";
 "Removes %@ %@." = "移除 %@ %@。";
 "Removes %@ %@. Its dependencies stay installed." = "移除 %@ %@。其依赖项仍保持安装。";
+"Removes %@ %@. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some." = "移除 %1$@ %2$@。它的设置和数据通常会保留在这台 Mac 上，但该 App 自带的卸载步骤可能会删除其中一部分。";
 "Removes Homebrew and every package installed with it: %lld formulae and %lld casks. This can't be undone." = "移除 Homebrew 及用它安装的所有软件包：%lld 个 formula 和 %lld 个 cask。此操作无法撤销。";
 "Removes all installed versions of %@ (%@)." = "移除 %1$@ 的所有已安装版本（%2$@）。";
 "Removes all installed versions of %@ (%@). Its dependencies stay installed." = "移除 %1$@ 的所有已安装版本（%2$@）。其依赖项保持安装。";
@@ -1164,6 +1166,7 @@
 "Tankard can't ask for it here, so the sheet will show the command for Terminal." = "Tankard 无法在这里询问密码，因此表单会显示用于“终端”的命令。";
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard 无法在这里询问密码。请在“详细信息”中查看替代做法。";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard 会将每个 App 的版本与 Homebrew 的版本对比。版本一致时，Homebrew 会接管更新，而不移动该 App。";
+"Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed." = "Tankard 无法备份现有的 Brewfile，因此没有替换它。未做任何更改。";
 "Tankard couldn't check %@ after the stop. Run it again if it misbehaves." = "停止后 Tankard 无法检查 %@。如有异常请再运行一次。";
 "Tankard couldn't check its own app on disk, so this step didn't run. Try the upgrade again, or run this in Terminal:" = "Tankard 无法检查磁盘上它自己的 App，因此这一步未执行。请再次尝试升级，或在“终端”中运行：";
 "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it." = "Tankard 无法检查 %@ 的安全副本（文件太多），因此没有替换它。";
@@ -1250,6 +1253,7 @@
 "The last %lld automatic runs. brew's full output is in %@." = "最近 %lld 次自动运行。brew 的完整输出位于 %@。";
 "The last scan (%@) found none." = "上次扫描（%@）未发现任何漏洞。";
 "The last upgrade didn't finish" = "上次升级未完成";
+"The list changed while this sheet was open, so nothing was removed. Check the new list, then click Remove again." = "此窗口打开期间列表发生了变化，因此没有移除任何内容。请查看新列表，然后再次点按“移除”。";
 "The log below shows what brew printed" = "下方日志显示了 brew 的输出";
 "The log file is no longer there" = "日志文件已不存在";
 "The log shows where the build stopped. A later version may build; Skip Version keeps it out of Upgrade All until then." = "日志显示了构建停止的位置。后续版本或许能构建成功；在此之前，“跳过此版本”可让它不进入“全部升级”。";
@@ -1456,6 +1460,7 @@
 "Your Homebrew settings (brew.env) decide which old versions Clean Up keeps." = "清理时保留哪些旧版本，由你的 Homebrew 设置（brew.env）决定。";
 "Your Homebrew settings use a different password program, so Tankard can't ask for your password here. Run this step in Terminal:" = "你的 Homebrew 设置使用了其他密码程序，因此 Tankard 无法在这里询问你的密码。请在“终端”中运行此步骤：";
 "Your PATH finds other tools before Homebrew's" = "你的 PATH 会先找到其他工具，而不是 Homebrew 的";
+"Your previous Brewfile is saved as %@." = "之前的 Brewfile 已保存为 %@。";
 "Your settings and data in ~/Library are not touched." = "你在 ~/Library 中的设置和数据不会被改动。";
 "a few seconds left" = "还剩几秒";
 "a remote session is connected" = "有远程会话已连接";
