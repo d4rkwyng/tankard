@@ -25651,8 +25651,10 @@
             "value": "Apaga %@ de Aplicativos. Os ajustes e dados dele continuam neste Mac."
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
+    "Deletes %@ from Applications. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some.": {},
     "Demo mode: Terminal not opened.": {
       "localizations": {
         "de": {
@@ -53657,8 +53659,10 @@
             "value": "Remove %@ %@. Os ajustes e dados dele continuam neste Mac."
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
+    "Removes %@ %@. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some.": {},
     "Removes Homebrew and every package installed with it: %lld formulae and %lld casks. This can't be undone.": {
       "localizations": {
         "de": {
@@ -65077,6 +65081,7 @@
         }
       }
     },
+    "Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed.": {},
     "Tankard couldn't check %@ after the stop. Run it again if it misbehaves.": {
       "localizations": {
         "de": {
@@ -69663,6 +69668,7 @@
         }
       }
     },
+    "The list changed while this sheet was open, so nothing was removed. Check the new list, then click Remove again.": {},
     "The log below shows what brew printed": {
       "localizations": {
         "de": {
@@ -80945,6 +80951,7 @@
         }
       }
     },
+    "Your previous Brewfile is saved as %@.": {},
     "Your settings and data in ~/Library are not touched.": {
       "localizations": {
         "de": {

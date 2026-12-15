@@ -420,7 +420,6 @@
 "Default (Homebrew updates it)" = "デフォルト（Homebrew が更新）";
 "Default (app updates itself)" = "デフォルト（アプリが更新）";
 "Default uses Settings ▸ Upgrades ▸ Include self-updating apps." = "「デフォルト」は 設定 ▸ アップグレード ▸ 自己更新するアプリを含める に従います。";
-"Deletes %@ from Applications. Your settings and data for it stay on this Mac." = "%@ をアプリケーションから削除します。そのアプリの設定とデータはこのMacに残ります。";
 "Demo mode: Terminal not opened." = "デモモード: ターミナルは開きませんでした。";
 "Demo mode: no log file written" = "デモモード: ログファイルは書き込まれていません";
 "Demo · %@ casks" = "デモ · %@ 個の cask";
@@ -952,7 +951,6 @@
 "Removed (%lld)" = "削除済み (%lld)";
 "Removes %@ %@." = "%@ %@を削除します。";
 "Removes %@ %@. Its dependencies stay installed." = "%@ %@を削除します。その依存関係はインストールされたままです。";
-"Removes %@ %@. Your settings and data for it stay on this Mac." = "%@ %@ を削除します。そのアプリの設定とデータはこのMacに残ります。";
 "Removes Homebrew and every package installed with it: %lld formulae and %lld casks. This can't be undone." = "Homebrewと、それでインストールしたすべてのパッケージ（%lld個のformulaと%lld個のcask）を削除します。この操作は取り消せません。";
 "Removes all installed versions of %@ (%@)." = "%1$@ のインストール済みの全バージョン（%2$@）を削除します。";
 "Removes all installed versions of %@ (%@). Its dependencies stay installed." = "%1$@ のインストール済みの全バージョン（%2$@）を削除します。依存関係はそのまま残ります。";

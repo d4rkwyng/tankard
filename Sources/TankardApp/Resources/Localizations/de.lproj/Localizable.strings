@@ -420,7 +420,6 @@
 "Default (Homebrew updates it)" = "Standard (Homebrew)";
 "Default (app updates itself)" = "Standard (App)";
 "Default uses Settings ▸ Upgrades ▸ Include self-updating apps." = "„Standard“ folgt Einstellungen ▸ Upgrades ▸ Selbstaktualisierende Apps einbeziehen.";
-"Deletes %@ from Applications. Your settings and data for it stay on this Mac." = "Löscht %@ aus „Programme“. Deine Einstellungen und Daten dafür bleiben auf diesem Mac.";
 "Demo mode: Terminal not opened." = "Demomodus: Terminal nicht geöffnet.";
 "Demo mode: no log file written" = "Demomodus: keine Protokolldatei geschrieben";
 "Demo · %@ casks" = "Demo · %@ Casks";
@@ -952,7 +951,6 @@
 "Removed (%lld)" = "Entfernt (%lld)";
 "Removes %@ %@." = "Entfernt %@ %@.";
 "Removes %@ %@. Its dependencies stay installed." = "Entfernt %@ %@. Die Abhängigkeiten bleiben installiert.";
-"Removes %@ %@. Your settings and data for it stay on this Mac." = "Entfernt %1$@ %2$@. Deine Einstellungen und Daten dafür bleiben auf diesem Mac.";
 "Removes Homebrew and every package installed with it: %lld formulae and %lld casks. This can't be undone." = "Entfernt Homebrew und alle damit installierten Pakete: %lld Formulae und %lld Casks. Das lässt sich nicht rückgängig machen.";
 "Removes all installed versions of %@ (%@)." = "Entfernt alle Versionen von %1$@ (%2$@).";
 "Removes all installed versions of %@ (%@). Its dependencies stay installed." = "Entfernt alle Versionen von %1$@ (%2$@). Abhängigkeiten bleiben.";

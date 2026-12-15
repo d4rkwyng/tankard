@@ -420,7 +420,6 @@
 "Default (Homebrew updates it)" = "默认（由 Homebrew 更新）";
 "Default (app updates itself)" = "默认（App 自行更新）";
 "Default uses Settings ▸ Upgrades ▸ Include self-updating apps." = "“默认”遵循 设置 ▸ 升级 ▸ 包含自行更新的 App。";
-"Deletes %@ from Applications. Your settings and data for it stay on this Mac." = "从“应用程序”中删除 %@。它的设置和数据会保留在这台 Mac 上。";
 "Demo mode: Terminal not opened." = "演示模式：未打开“终端”。";
 "Demo mode: no log file written" = "演示模式：未写入日志文件";
 "Demo · %@ casks" = "演示 · %@ 个 cask";
@@ -952,7 +951,6 @@
 "Removed (%lld)" = "已移除 (%lld)";
 "Removes %@ %@." = "移除 %@ %@。";
 "Removes %@ %@. Its dependencies stay installed." = "移除 %@ %@。其依赖项仍保持安装。";
-"Removes %@ %@. Your settings and data for it stay on this Mac." = "移除 %@ %@。它的设置和数据会保留在这台 Mac 上。";
 "Removes Homebrew and every package installed with it: %lld formulae and %lld casks. This can't be undone." = "移除 Homebrew 及用它安装的所有软件包：%lld 个 formula 和 %lld 个 cask。此操作无法撤销。";
 "Removes all installed versions of %@ (%@)." = "移除 %1$@ 的所有已安装版本（%2$@）。";
 "Removes all installed versions of %@ (%@). Its dependencies stay installed." = "移除 %1$@ 的所有已安装版本（%2$@）。其依赖项保持安装。";
