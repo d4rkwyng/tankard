@@ -396,6 +396,13 @@ public enum Demo {
                 if arguments == ["--cache"] {
                     return ProcessResult(exitCode: 0, stdout: Data((Demo.cachePath(variant) + "\n").utf8), stderr: Data())
                 }
+                if arguments.first == "uninstall", arguments.contains("--dry-run") {
+                    // brew 7.0.13+: what the uninstall would do; the demo has no autoremove list.
+                    let cask = arguments.contains("--cask")
+                    let names = arguments.dropFirst().filter { !$0.hasPrefix("-") }.map { ($0 as NSString).lastPathComponent }
+                    let text = names.map { cask ? "Would uninstall Cask \($0)\n" : "Would uninstall \($0) 1.0\n" }.joined()
+                    return ProcessResult(exitCode: 0, stdout: Data(text.utf8), stderr: Data())
+                }
                 if arguments == ["cleanup", "-n"] {
                     try await Task.sleep(for: .milliseconds(500))
                     return ProcessResult(exitCode: 0, stdout: Data(Demo.cleanupText(variant).utf8), stderr: Data())

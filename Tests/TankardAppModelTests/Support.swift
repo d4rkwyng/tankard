@@ -49,6 +49,14 @@ final class FakeInfoRunner: CommandRunning, @unchecked Sendable {
             insightLog.add(arguments)
             return r
         }
+        if executable.hasSuffix("brew"), arguments.first == "uninstall", arguments.contains("--dry-run") {
+            // brew 7.0.13+: what the uninstall would do (no autoremove list); not a status read.
+            insightLog.add(arguments)
+            let cask = arguments.contains("--cask")
+            let text = arguments.dropFirst().filter { !$0.hasPrefix("-") }.map { ($0 as NSString).lastPathComponent }
+                .map { cask ? "Would uninstall Cask \($0)\n" : "Would uninstall \($0) 1.0\n" }.joined()
+            return ProcessResult(exitCode: 0, stdout: Data(text.utf8), stderr: Data())
+        }
         if executable.hasSuffix("brew") {
             log.add(arguments)
             if failInfo { return ProcessResult(exitCode: 1, stdout: Data(), stderr: Data("Error: boom".utf8)) }

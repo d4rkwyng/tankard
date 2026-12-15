@@ -46,6 +46,7 @@ struct AppManagementArtifactTests {
         font.installsPkg = false
         let reads = store.refreshesCompleted
         store.startUninstall(font)
+        #expect(await waitUntil { store.upgrade != nil })
         #expect(store.appManagementPrompt == nil)
         #expect(store.upgrade != nil)
         #expect(!settings.appManagementExplained) // still shown before the first app cask
@@ -59,6 +60,7 @@ struct AppManagementArtifactTests {
         withApp.suitePaths = []
         withApp.installsPkg = false
         store.startUninstall(withApp)
+        #expect(await waitUntil { store.appManagementPrompt != nil })
         #expect(store.appManagementPrompt?.reason == .firstUse)
     }
 }

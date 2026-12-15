@@ -454,6 +454,7 @@ struct InstallUninstallTests {
         #expect(!store.uninstallOrphans(of: vim).isEmpty)
         store.uninstallRemovesOrphans = false
         store.startUninstall(vim)
+        #expect(await waitUntil { store.upgrade != nil })
         let session = try #require(store.upgrade)
         #expect(session.title == "Uninstalling vim")
         #expect(await waitUntil { session.isFinished && !session.checkingInstalled })

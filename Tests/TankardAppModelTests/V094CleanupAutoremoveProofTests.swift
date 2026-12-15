@@ -428,6 +428,7 @@ struct V094CleanupAutoremoveProofTests {
         let (store, log, _) = await rig(Scenario(name: "uninstall", files: [Self.user: Self.text("\(Self.key)=1")]))
         let p = try #require(store.packages.first { $0.kind == .formula && !$0.pinned })
         store.startSession(.uninstall, packages: [p], skipGate: true)
+        #expect(await waitUntil { store.upgrade != nil })
         let session = try #require(store.upgrade)
         let cmd = try #require(session.items.first?.command)
         #expect(cmd.environment[Self.key] == "1")

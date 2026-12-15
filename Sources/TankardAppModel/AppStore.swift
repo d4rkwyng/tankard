@@ -500,7 +500,7 @@ public final class AppStore {
     /// are gone, cmd/uninstall.rb) and shows it. A list it can't get or
     /// trust is a refusal that says how to uninstall from Terminal.
     func reviewUninstallAutoremove(_ targets: [Package], isRetry: Bool, skipGate: Bool, fromActivity: Bool,
-                                   skipCheck: ((Package) -> CommandQueue.SkipCheck?)?, doubtSubject: String) {
+                                   skipCheck: ((Package) -> CommandQueue.SkipCheck?)?) {
         guard let client = try? resolvedClient(), let detection = report?.intelbrew, let first = targets.first else { return }
         var env = client.environment(for: detection, readOnly: false)
         env["HOMEBREW_NO_AUTO_UPDATE"] = "1"
@@ -514,11 +514,18 @@ public final class AppStore {
         uninstallAutoremoveReview = nil
         pendingUninstallReview = nil
         uninstallReviewTask = Task { [weak self] in
-            let extras = await Self.uninstallAutoremoveExtras(targets, brew: brew, runner: runner, env: env)
+            let answer = await Self.uninstallAutoremoveAnswer(targets, brew: brew, runner: runner, env: env)
             guard let self, !Task.isCancelled else { return }
-            guard let extras else {
-                self.showBusyNotice(Self.uninstallRefusalText(subject: doubtSubject, name: first.name), seconds: 20)
+            let extras: [String]
+            switch answer {
+            case .tooOld:
+                self.showBusyNotice(Self.uninstallTooOldText(name: first.name), seconds: 20)
                 return
+            case .unreadable:
+                self.showBusyNotice(Self.uninstallRefusalText(name: first.name), seconds: 20)
+                return
+            case .extras(let names):
+                extras = names
             }
             if extras.isEmpty {
                 // Nothing beyond what was named: no confirmation to ask for.
@@ -534,35 +541,40 @@ public final class AppStore {
     }
 
     /// `brew uninstall --dry-run --formula|--cask <names>`; nil when the
-    /// answer can't be trusted: mixed kinds, one package listed twice (a
-    /// formula with several versions is uninstalled one keg at a time), or
-    /// nothing to ask about.
+    /// answer can't be trusted: mixed kinds or nothing to ask about.
     nonisolated static func uninstallDryRunArguments(_ targets: [Package]) -> [String]? {
         guard let kind = targets.first?.kind, targets.allSatisfy({ $0.kind == kind }) else { return nil }
-        let names = targets.map(\.qualifiedName)
-        guard Set(names).count == names.count else { return nil }
+        // A formula with several kegs is several steps with one name: asked once.
+        var names: [String] = []
+        for n in targets.map(\.qualifiedName) where !names.contains(n) { names.append(n) }
         return ["uninstall", "--dry-run", kind == .cask ? "--cask" : "--formula"] + BrewOperand.list(names)
     }
 
-    /// What brew would also uninstall (its autoremove) with these packages
-    /// gone, sorted, minus the packages themselves; nil when the dry run
-    /// can't be trusted: it failed, or its output has no "Would uninstall"
-    /// line for one of the packages (a cask: no mention of it).
-    nonisolated static func uninstallAutoremoveExtras(_ targets: [Package], brew: String, runner: CommandRunning,
-                                                      env: [String: String]) async -> [String]? {
-        guard let args = uninstallDryRunArguments(targets),
-              let result = try? await runner.run(brew, args, environment: env), result.exitCode == 0 else { return nil }
+    /// What brew said to `uninstall --dry-run`.
+    enum UninstallDryRunAnswer: Equatable {
+        /// What brew would also uninstall (its autoremove), sorted; [] when nothing.
+        case extras([String])
+        /// brew before 7.0.13: uninstall has no --dry-run.
+        case tooOld
+        /// It failed, or its output is not a list Tankard understands.
+        case unreadable
+    }
+
+    /// Runs one `brew uninstall --dry-run ...` with the environment the real
+    /// run gets and reads its answer: exit 0, a "Would uninstall" line the
+    /// caller recognizes (`witness`, on the trimmed stdout lines) for every
+    /// target, and the autoremove list as long as its header says.
+    nonisolated static func uninstallDryRunAnswer(_ args: [String], witness: ([String]) -> Bool, brew: String,
+                                                  runner: CommandRunning, env: [String: String]) async -> UninstallDryRunAnswer {
+        guard let result = try? await runner.run(brew, args, environment: env) else { return .unreadable }
+        // brew 7.0.12 and older: "Error: invalid option: --dry-run" (the option arrived in 7.0.13).
+        if result.exitCode != 0, result.stderrString.contains("invalid option"), result.stderrString.contains("--dry-run") {
+            return .tooOld
+        }
+        guard result.exitCode == 0 else { return .unreadable }
         let out = result.stdoutString
         let lines = out.split(separator: "\n", omittingEmptySubsequences: true).map { $0.trimmingCharacters(in: .whitespaces) }
-        // brew prints "Would uninstall <formula> <version>" per keg and "Would
-        // uninstall Cask <token>" per cask (uninstall.rb, cask/installer.rb).
-        for p in targets {
-            if p.kind == .cask {
-                guard lines.contains("Would uninstall Cask \(p.name)") else { return nil }
-            } else {
-                guard lines.contains(where: { $0.hasPrefix("Would uninstall \(p.name) ") }) else { return nil }
-            }
-        }
+        guard witness(lines) else { return .unreadable }
         // Only what sits under "Would autoremove": a formula with a package's name
         // is still a formula brew removes (a cask and a formula can share a token).
         let names = Array(Set(AutoremovePlan.parse(out).formulae)).sorted()
@@ -570,8 +582,41 @@ public final class AppStore {
         // stream): a header with fewer names under it, or none, is a list that was
         // cut or not understood, never "nothing else".
         let announced = announcedAutoremoveCount(out + "\n" + result.stderrString)
-        guard announced == 0 || announced == names.count else { return nil }
-        return names
+        guard announced == 0 || announced == names.count else { return .unreadable }
+        return .extras(names)
+    }
+
+    /// The answer for these packages: brew prints "Would uninstall <formula>
+    /// <version>" per keg and "Would uninstall Cask <token>" per cask
+    /// (uninstall.rb, cask/installer.rb); a package with no such line is not
+    /// trusted (a cask: no mention of it).
+    nonisolated static func uninstallAutoremoveAnswer(_ targets: [Package], brew: String, runner: CommandRunning,
+                                                      env: [String: String]) async -> UninstallDryRunAnswer {
+        // Formulae and casks are asked apart (one `--formula` or `--cask` each) and the lists joined.
+        let groups = [targets.filter { $0.kind != .cask }, targets.filter { $0.kind == .cask }].filter { !$0.isEmpty }
+        guard !groups.isEmpty else { return .unreadable }
+        var all = Set<String>()
+        for group in groups {
+            guard let args = uninstallDryRunArguments(group) else { return .unreadable }
+            let answer = await uninstallDryRunAnswer(args, witness: { lines in
+                group.allSatisfy { p in
+                    p.kind == .cask ? lines.contains("Would uninstall Cask \(p.name)")
+                        : lines.contains(where: { $0.hasPrefix("Would uninstall \(p.name) ") })
+                }
+            }, brew: brew, runner: runner, env: env)
+            switch answer {
+            case .extras(let names): all.formUnion(names)
+            case .tooOld, .unreadable: return answer
+            }
+        }
+        return .extras(all.sorted())
+    }
+
+    /// The extras, or nil when the dry run can't be trusted (or brew is too old).
+    nonisolated static func uninstallAutoremoveExtras(_ targets: [Package], brew: String, runner: CommandRunning,
+                                                      env: [String: String]) async -> [String]? {
+        if case .extras(let names) = await uninstallAutoremoveAnswer(targets, brew: brew, runner: runner, env: env) { return names }
+        return nil
     }
 
     /// The N of every "Would autoremove N unneeded formula(e)" header in brew's output, added up.
@@ -602,8 +647,18 @@ public final class AppStore {
         }
     }
 
-    /// The refusal for an Uninstall whose autoremove list can't be had.
-    nonisolated static func uninstallRefusalText(subject: String, name: String) -> String {
+    /// The refusal for an Uninstall whose dry run can't be read.
+    nonisolated static func uninstallRefusalText(name: String) -> String {
+        String(localized: "Uninstall did not start. Tankard couldn't ask Homebrew what \(name) would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run \(name) in Terminal to see what else would go.")
+    }
+
+    /// brew before 7.0.13 has no `uninstall --dry-run`.
+    nonisolated static func uninstallTooOldText(name: String) -> String {
+        String(localized: "Uninstall did not start. This Homebrew is too old: brew uninstall --dry-run needs Homebrew 7.0.13 or later, and without it Tankard can't tell what \(name) would also remove. Run brew update, then try again.")
+    }
+
+    /// The old detector's refusal (kept for the queue precondition an unvetted uninstall carried).
+    nonisolated static func uninstallDoubtRefusalText(subject: String, name: String) -> String {
         String(localized: "Uninstall did not start. Tankard can't tell what Homebrew would also remove with \(name): \(subject) may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run \(name) in Terminal to see what else would go.")
     }
 
@@ -2000,7 +2055,7 @@ public final class AppStore {
                 let name = p.name
                 return {
                     uninstallAutoremoveDoubt(environment: checked, installation: installation, resolve: resolve, read: read)
-                        .map { uninstallRefusalText(subject: $0.subject, name: name) }
+                        .map { uninstallDoubtRefusalText(subject: $0.subject, name: name) }
                 }
             }
         }
@@ -2452,16 +2507,16 @@ public final class AppStore {
         } else {
             cleanupKeepList = [:]
         }
-        // 0.9.15 (tank-astra-55): and an Uninstall only when brew's autoremove
-        // is sure to stay off. When it can't be proven, brew is asked what the
-        // uninstall would also remove and the user confirms that list
+        // 0.9.15 (tank-astra-55): and an Uninstall only after brew was asked what
+        // it would also remove (`brew uninstall --dry-run`, with the environment
+        // the real run gets), always: no reading of brew.env decides whether to
+        // ask. brew autoremoves unless HOMEBREW_NO_AUTOREMOVE is on by the time
+        // it reads its settings (env_config.rb, bin/brew:128-181), and only its
+        // own answer is exact. The user confirms a list beyond the selection
         // (`autoremoveVetted`: the confirmed extras; [] when there are none).
-        if action == .uninstall, autoremoveVetted == nil,
-           let doubt = Self.uninstallAutoremoveDoubt(
-            environment: client.environment(for: detection, readOnly: false), installation: client.installation,
-            resolve: deps.resolveBrewDirectory, read: deps.readBrewEnvFile) {
+        if action == .uninstall, autoremoveVetted == nil {
             reviewUninstallAutoremove(targets, isRetry: isRetry, skipGate: skipGate, fromActivity: fromActivity,
-                                      skipCheck: skipCheck, doubtSubject: doubt.subject)
+                                      skipCheck: skipCheck)
             return
         }
         // 0.9.4 (bug hunt R4): every upgrade, planned or not (a selected
@@ -2704,11 +2759,13 @@ public final class AppStore {
     /// 0.7: a sheet run whose commands come from the caller (a restore).
     func startCustomSession(_ action: SessionAction, packages rows: [Package], intelbrewMode: Bool,
                             makeCommand: (Package) -> QueuedCommand, chainKey: ((Package) -> String?)?,
-                            precondition: ((Package) -> (@Sendable () -> String?)?)? = nil) {
+                            precondition: ((Package) -> (@Sendable () -> String?)?)? = nil,
+                            skipCheck: ((Package) -> CommandQueue.SkipCheck?)? = nil) {
         guard !isUpgrading, !autoUpdate.isRunning, !rows.isEmpty, !progressPanelBlocksNewRun() else { return }
         upgrade = UpgradeSession(packages: rows, intelbrewMode: intelbrewMode, action: action, queue: queue,
                                  makeCommand: makeCommand, logURL: deps.logURL, chainKey: chainKey,
                                  precondition: precondition,
+                                 skipCheck: skipCheck,
                                  downloads: downloadMonitorForCustomSession(),
                                  lockWait: deps.lockWait,
                                  passwordFocus: deps.askpassFocus,

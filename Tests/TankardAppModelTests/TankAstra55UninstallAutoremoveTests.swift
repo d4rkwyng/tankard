@@ -11,16 +11,10 @@ import TankardCore
 @MainActor
 struct TankAstra55UninstallAutoremoveTests {
     @Test func uninstallDoesNotStartWhenBrewEnvTurnsAutoremoveOn() async throws {
-        var deps = Demo.dependencies(.intelbrew, pace: 0)
-        let log = CallLog()
-        deps.streamRunner = FakeStreamRunner(log: log) { _, _ in 0 }
-        // The demo's Intel brew: the user's brew.env sits in /Users/demo/.homebrew.
-        let disk = V094BrewEnvDisk(["/Users/demo/.homebrew/brew.env": .text("HOMEBREW_NO_AUTOREMOVE=0\n")])
-        deps.readBrewEnvFile = { disk.read($0) }
-        let store = AppStore(deps: deps, settings: testSettings())
-        await store.start()
-        let p = try #require(store.packages.first { $0.kind == .formula && !$0.pinned })
+        // brew.env turns autoremove on, so brew's dry run lists extra-a: nothing starts until it is confirmed.
+        let (store, log, _, p) = try await TankAstra55ConfirmTests().rig([.ok(extras: ["extra-a"])])
         store.startSession(.uninstall, packages: [p])
+        #expect(await waitUntil { store.uninstallAutoremoveReview != nil || store.upgrade != nil })
         #expect(store.upgrade == nil, "uninstall of \(p.name) started although brew.env turns autoremove on")
         #expect(log.count("uninstall") == 0)
     }
@@ -36,6 +30,7 @@ struct TankAstra55UninstallAutoremoveTests {
         await store.start()
         let p = try #require(store.packages.first { $0.kind == .formula && !$0.pinned })
         store.startSession(.uninstall, packages: [p])
+        #expect(await waitUntil { store.upgrade != nil })
         #expect(store.upgrade != nil)
     }
 }

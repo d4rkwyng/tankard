@@ -45,7 +45,7 @@ extension ScriptRunner {
             guard c.store.uninstallAutoremoveReview != nil else { throw ScriptFailure("no confirmation is up") }
             try await c.runSession("confirmed uninstall") { c.store.confirmUninstallAutoremoveReview() }
         },
-        "uninstall-review-refused": ScriptStepDef("uninstall-review-refused formula|cask <name>  (Uninstall…, then Uninstall: brew's list can't be read, so the uninstall is refused with a notice naming brew.env; nothing starts)") { c in
+        "uninstall-review-refused": ScriptStepDef("uninstall-review-refused formula|cask <name>  (Uninstall…, then Uninstall: brew's list can't be read, so the uninstall is refused with a notice; nothing starts)") { c in
             let kind = try c.kind(0)
             let name = try c.arg(1, "name")
             let p = try c.requirePackage(name, kind: kind)
@@ -63,7 +63,7 @@ extension ScriptRunner {
             try notice.appending("\n").write(to: c.runner.outputDirectory.appendingPathComponent("uninstall-refusal.txt"), atomically: true, encoding: .utf8)
             c.check("no confirmation", c.store.uninstallAutoremoveReview == nil)
             c.check("no uninstall started", c.store.upgrade == nil)
-            c.check("the notice names brew.env and brew uninstall --dry-run", notice.contains("brew.env") && notice.contains("brew uninstall --dry-run"), notice)
+            c.check("the notice says what to run: brew uninstall --dry-run", notice.contains("brew uninstall --dry-run"), notice)
         },
     ] }
 }

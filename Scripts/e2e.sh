@@ -20,9 +20,10 @@
 #              uninstall with "Also remove these" on: both gone; again
 #              with it off: lua stays, and `brew autoremove --dry-run` lists
 #              exactly what the sheet listed; then uninstall lua
-#   autoreview (not in `all`; E2E_AUTOREVIEW_OK=1, for a VM) brew.env turns autoremove on: Uninstall
-#              lists what brew would also remove; Cancel removes nothing; an unreadable
-#              list refuses; confirming removes exactly the list
+#   autoreview (not in `all`; E2E_AUTOREVIEW_OK=1, for a VM) Uninstall asks brew uninstall
+#              --dry-run: lists what brew would also remove; Cancel removes nothing; an
+#              unreadable list refuses; confirming removes exactly the list (see the
+#              scenario for E2E_AUTOREVIEW_ENV/FILE/MODE)
 #   cask       install the font cask `font-press-start-2p` from Discover
 #              (no app in /Applications), uninstall (App Management explainer)
 #   security   Scan for Vulnerabilities (real brew vulns), then no leftover
@@ -436,36 +437,69 @@ STEPS
     done
 }
 
-# 0.9.15 (tank-astra-55): the Uninstall confirmation. NOT in `all`: it writes
-# the user's ~/.homebrew/brew.env (backed up and put back) and, for the refusal,
-# swaps a wrapper in for brew in the prefix's bin; so it runs only when
-# E2E_AUTOREVIEW_OK=1 is set, meant for a throwaway VM.
+# 0.9.15 (tank-astra-55): the Uninstall confirmation. NOT in `all`: it writes a
+# brew.env (backed up and put back) and, for the refusal, swaps a wrapper in for
+# brew in the prefix's bin; so it runs only when E2E_AUTOREVIEW_OK=1 is set, meant
+# for a throwaway VM. Every Uninstall asks `brew uninstall --dry-run` (Tankard's
+# env) and shows the sheet when brew lists anything beyond the selection.
+#   E2E_AUTOREVIEW_ENV   the brew.env lines (default HOMEBREW_NO_AUTOREMOVE=0, which
+#                        turns autoremove on over Tankard's HOMEBREW_NO_AUTOREMOVE=1)
+#   E2E_AUTOREVIEW_FILE  user (default, ~/.homebrew/brew.env) or prefix (<prefix>/etc/homebrew/brew.env)
+#   E2E_AUTOREVIEW_MODE  sheet (default: the list shows lua, Cancel/refusal/confirm) or
+#                        none (the lines leave autoremove off: no sheet, only luarocks goes)
+AR_FILE=""
 autoreview_unshim() {
     local bindir; bindir=$(dirname "$BREW")
     if [ -e "$bindir/brew.real" ]; then rm -f "$bindir/brew"; mv "$bindir/brew.real" "$bindir/brew"; fi
 }
 autoreview_restore() {
     autoreview_unshim
-    if [ -e "$HOME/.homebrew/brew.env.e2e-backup" ]; then mv "$HOME/.homebrew/brew.env.e2e-backup" "$HOME/.homebrew/brew.env"
-    else rm -f "$HOME/.homebrew/brew.env"; fi
+    [ -n "$AR_FILE" ] || return 0
+    if [ -e "$AR_FILE.e2e-backup" ]; then mv "$AR_FILE.e2e-backup" "$AR_FILE"; else rm -f "$AR_FILE"; fi
 }
 scenario_autoreview() {
     local f=luarocks d=lua dir="$OUT/autoreview"
-    [ "${E2E_AUTOREVIEW_OK:-0}" = 1 ] || { record "autoreview: SKIP (E2E_AUTOREVIEW_OK=1 not set: it rewrites ~/.homebrew/brew.env and wraps brew; use a VM)"; return; }
+    [ "${E2E_AUTOREVIEW_OK:-0}" = 1 ] || { record "autoreview: SKIP (E2E_AUTOREVIEW_OK=1 not set: it rewrites a brew.env and wraps brew; use a VM)"; return; }
     need_absent formula $f || { record "autoreview: SKIP ($f already installed)"; return; }
     need_absent formula $d || { record "autoreview: SKIP ($d already installed)"; return; }
     autoremove_clean || { record "autoreview: SKIP (autoremove would remove something)"; return; }
     fresh_state autoreview || return
     local cellar; cellar="$(qbrew --prefix)/Cellar"
+    local mode=${E2E_AUTOREVIEW_MODE:-sheet} lines=${E2E_AUTOREVIEW_ENV:-HOMEBREW_NO_AUTOREMOVE=0}
+    case "${E2E_AUTOREVIEW_FILE:-user}" in
+        prefix) AR_FILE="$(qbrew --prefix)/etc/homebrew/brew.env" ;;
+        *) AR_FILE="$HOME/.homebrew/brew.env" ;;
+    esac
     qbrew install $f > "$dir/install.log" 2>&1 || { record "autoreview: FAIL (brew install $f; see $dir/install.log)"; return; }
     ls "$cellar" > "$dir/cellar-before.txt"
-    # brew.env turns autoremove on (and wins over the variable Tankard sets).
-    mkdir -p "$HOME/.homebrew"
-    [ -e "$HOME/.homebrew/brew.env" ] && cp "$HOME/.homebrew/brew.env" "$HOME/.homebrew/brew.env.e2e-backup"
-    printf 'HOMEBREW_AUTOREMOVE=1\nHOMEBREW_NO_AUTOREMOVE=0\n' > "$HOME/.homebrew/brew.env"
-    # What brew itself says the uninstall would also remove.
+    mkdir -p "$(dirname "$AR_FILE")"
+    [ -e "$AR_FILE" ] && cp "$AR_FILE" "$AR_FILE.e2e-backup"
+    printf '%b\n' "$lines" > "$AR_FILE"
+    { echo "file: $AR_FILE   mode: $mode"; cat "$AR_FILE"; } > "$dir/brew-env-used.txt"
+    # What brew itself says the uninstall would also remove (Tankard's env: HOMEBREW_NO_AUTOREMOVE=1 first).
     qbrew uninstall --dry-run --formula $f > "$dir/brew-dry-run.txt" 2>&1
+    echo "    brew.env ($AR_FILE, mode $mode):"; sed 's/^/      /' "$AR_FILE"
     echo "    brew's own dry run:"; sed 's/^/      /' "$dir/brew-dry-run.txt"
+    if [ "$mode" = none ]; then
+        if grep -q "Would autoremove" "$dir/brew-dry-run.txt"; then record "autoreview/none-dry-run: FAIL (brew lists an autoremove set although this brew.env leaves it off; see $dir/brew-dry-run.txt)"
+        else record "autoreview/none-dry-run: PASS (brew lists no autoremove set)"; fi
+        run_phase autoreview 1-uninstall-no-sheet <<STEPS
+expect-ready
+uninstall formula $f
+expect not-installed $f
+expect installed $d
+STEPS
+        ls "$cellar" > "$dir/cellar-after-confirm.txt"
+        echo $f > "$dir/expected-removed.txt"
+        comm -23 "$dir/cellar-before.txt" "$dir/cellar-after-confirm.txt" | sort > "$dir/actually-removed.txt"
+        if cmp -s "$dir/expected-removed.txt" "$dir/actually-removed.txt"; then record "autoreview/none-cellar: PASS (removed exactly: $(tr '\n' ' ' < "$dir/actually-removed.txt"))"
+        else record "autoreview/none-cellar: FAIL (expected: $f; removed: $(tr '\n' ' ' < "$dir/actually-removed.txt"))"; fi
+        autoreview_restore
+        for x in $f $d; do
+            qbrew list --formula $x >/dev/null 2>&1 && { echo "    cleanup: $x still installed, removing" >&2; qbrew uninstall --formula $x; }
+        done
+        return
+    fi
     # (a) the list in the sheet, (b) Cancel removes nothing
     run_phase autoreview 1-list-and-cancel <<STEPS
 expect-ready
@@ -496,7 +530,6 @@ STEPS
     if diff "$dir/cellar-before.txt" "$dir/cellar-after-refusal.txt" > "$dir/cellar-refusal.diff"; then record "autoreview/refusal-cellar: PASS (Cellar unchanged)"
     else record "autoreview/refusal-cellar: FAIL (Cellar changed; see $dir/cellar-refusal.diff)"; fi
     # (c) confirming removes exactly the listed set (plus the package itself)
-    printf 'HOMEBREW_AUTOREMOVE=1\nHOMEBREW_NO_AUTOREMOVE=0\n' > "$HOME/.homebrew/brew.env"
     run_phase autoreview 3-confirm <<STEPS
 expect-ready cached
 refresh

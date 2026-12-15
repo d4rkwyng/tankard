@@ -134,6 +134,7 @@ struct V084MultiKegUninstallTests {
         #expect(p.installedVersions.count == 2)
         store.requestUninstall(p)
         store.startUninstall(p)
+        #expect(await waitUntil { store.upgrade != nil })
         let s = try #require(store.upgrade)
         #expect(s.items.count == 2)
         #expect(s.packages.map(\.name) == [name])
@@ -166,6 +167,7 @@ struct V084MultiKegUninstallTests {
         }
         let p = try #require(store.packages.first { $0.name == name })
         store.startUninstall(p)
+        #expect(await waitUntil { store.upgrade != nil })
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished && !s.checkingInstalled })
         #expect(log.count("uninstall") == 2)
@@ -191,6 +193,7 @@ struct V084MultiKegUninstallTests {
         }
         let p = try #require(store.packages.first { $0.name == name })
         store.startUninstall(p)
+        #expect(await waitUntil { store.upgrade != nil })
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished && !s.checkingInstalled })
         #expect(s.stillInstalled == [name: ["1.0"]])
@@ -206,6 +209,7 @@ struct V084MultiKegUninstallTests {
         }
         let p = try #require(store.packages.first { $0.name == name })
         store.startUninstall(p)
+        #expect(await waitUntil { store.upgrade != nil })
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished && !s.checkingInstalled })
         #expect(s.items.count == 1)
@@ -283,6 +287,7 @@ struct V084MultiKegUninstallTests {
         }
         let p = try #require(store.packages.first { $0.name == name })
         store.startUninstall(p)
+        #expect(await waitUntil { store.upgrade != nil })
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished && !s.checkingInstalled })
         #expect(log.count("uninstall") == 1)

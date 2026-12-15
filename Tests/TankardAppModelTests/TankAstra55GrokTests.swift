@@ -124,6 +124,7 @@ struct TankAstra55GrokTests {
         let xz = try #require(store.packages.first { $0.kind == .formula && $0.name == "xz" })
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
         store.startSession(.uninstall, packages: [xz, chrome])
+        #expect(await waitUntil { store.upgrade != nil })
         let session = try #require(store.upgrade, "the uninstall did not start: \(store.busyNotice ?? "no notice")")
         box.files = [("~/.homebrew/brew.env", ["SUDO_ASKPASS": helper])]
         hold.release()

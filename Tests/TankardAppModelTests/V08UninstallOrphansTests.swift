@@ -27,6 +27,7 @@ struct UninstallOrphansTests {
         #expect(store.uninstallRemovesOrphans) // every sheet starts on
         let reads = store.refreshesCompleted
         store.startUninstall(p)
+        #expect(await waitUntil { store.upgrade != nil })
         let s = try #require(store.upgrade)
         #expect(s.items.map(\.package.name) == [p.name] + orphans.map(\.name))
         #expect(s.subtitle == "With the dependencies nothing else needs")
@@ -44,6 +45,7 @@ struct UninstallOrphansTests {
         store.uninstallRemovesOrphans = false
         let reads = store.refreshesCompleted
         store.startUninstall(p)
+        #expect(await waitUntil { store.upgrade != nil })
         let s = try #require(store.upgrade)
         #expect(s.items.map(\.package.name) == [p.name])
         #expect(s.subtitle.hasPrefix("Its dependencies stay installed"))
@@ -67,6 +69,7 @@ struct UninstallOrphansTests {
         })
         store.requestUninstall(p)
         store.startUninstall(p)
+        #expect(await waitUntil { store.upgrade != nil })
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished })
         #expect(log.count("uninstall") == 1)   // only the package's own
@@ -142,6 +145,7 @@ struct UninstallOrphansTests {
         pending.set(try Self.info(infoRunner.info, remove: p.name, onRequest: kept.name))
         store.requestUninstall(p)
         store.startUninstall(p)
+        #expect(await waitUntil { store.upgrade != nil })
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished })
         #expect(s.failedItems.isEmpty)

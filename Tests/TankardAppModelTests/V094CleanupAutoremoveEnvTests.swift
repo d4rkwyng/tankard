@@ -178,6 +178,7 @@ struct V094CleanupAutoremoveEnvTests {
         await store.start()
         let p = try #require(store.packages.first { $0.kind == .formula && !$0.pinned })
         store.startSession(.uninstall, packages: [p], skipGate: true)
+        #expect(await waitUntil { store.upgrade != nil })
         let session = try #require(store.upgrade)
         let cmd = try #require(session.items.first?.command)
         #expect(cmd.environment[Self.key] == "1")

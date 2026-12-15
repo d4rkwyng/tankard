@@ -17,6 +17,8 @@ final class UninstallDryRunStub: CommandRunning, @unchecked Sendable {
         case noUninstallLines(extras: [String])
         /// Exit 0 and exactly this on stdout.
         case raw(String)
+        /// brew before 7.0.13: `uninstall` has no --dry-run.
+        case tooOld
     }
 
     let inner: CommandRunning
@@ -28,6 +30,9 @@ final class UninstallDryRunStub: CommandRunning, @unchecked Sendable {
         self.answers = answers
     }
     var dryRuns: [[String]] { lock.withLock { seen } }
+    private var envs: [[String: String]] = []
+    /// The environment each dry run was started with.
+    var dryRunEnvironments: [[String: String]] { lock.withLock { envs } }
 
     func run(_ executable: String, _ arguments: [String], environment: [String: String]) async throws -> ProcessResult {
         guard arguments.first == "uninstall", arguments.contains("--dry-run") else {
@@ -35,6 +40,7 @@ final class UninstallDryRunStub: CommandRunning, @unchecked Sendable {
         }
         let answer = lock.withLock { () -> Answer in
             seen.append(arguments)
+            envs.append(environment)
             return answers.count > 1 ? answers.removeFirst() : answers[0]
         }
         let names = arguments.dropFirst().filter { !$0.hasPrefix("-") }.map { ($0 as NSString).lastPathComponent }
@@ -53,6 +59,8 @@ final class UninstallDryRunStub: CommandRunning, @unchecked Sendable {
             return ProcessResult(exitCode: 0, stdout: Data(list(extras).utf8), stderr: Data())
         case .raw(let text):
             return ProcessResult(exitCode: 0, stdout: Data(text.utf8), stderr: Data())
+        case .tooOld:
+            return ProcessResult(exitCode: 1, stdout: Data(), stderr: Data("Usage: brew uninstall [options]\nError: invalid option: --dry-run\n".utf8))
         }
     }
 }
@@ -65,7 +73,7 @@ final class UninstallDryRunStub: CommandRunning, @unchecked Sendable {
 @MainActor
 struct TankAstra55ConfirmTests {
     func rig(_ answers: [UninstallDryRunStub.Answer], pick: @escaping (Package) -> Bool = { $0.kind == .formula && !$0.pinned && Set($0.installedVersions).count <= 1 },
-             lockedFirstUninstall: Bool = false) async throws -> (AppStore, CallLog, UninstallDryRunStub, Package) {
+             lockedFirstUninstall: Bool = false, brewEnv: String? = "HOMEBREW_NO_AUTOREMOVE=0\n") async throws -> (AppStore, CallLog, UninstallDryRunStub, Package) {
         var deps = Demo.dependencies(.intelbrew, pace: 0)
         let log = CallLog()
         if lockedFirstUninstall {
@@ -79,7 +87,7 @@ struct TankAstra55ConfirmTests {
             }
             return 0
         }
-        let disk = V094BrewEnvDisk(["/Users/demo/.homebrew/brew.env": .text("HOMEBREW_NO_AUTOREMOVE=0\n")])
+        let disk = V094BrewEnvDisk(brewEnv.map { ["/Users/demo/.homebrew/brew.env": .text($0)] } ?? [:])
         deps.readBrewEnvFile = { disk.read($0) }
         var client = try deps.makeClient()
         let stub = UninstallDryRunStub(inner: client.runner, answers: answers)
@@ -155,7 +163,7 @@ struct TankAstra55ConfirmTests {
             store.startSession(.uninstall, packages: [p])
             #expect(await waitUntil { store.uninstallAutoremoveReview != nil || store.busyNotice != nil })
             #expect(store.uninstallAutoremoveReview == nil)
-            #expect(store.busyNotice?.contains("brew.env") == true, "\(answer): \(store.busyNotice ?? "no notice")")
+            #expect(store.busyNotice?.contains("Uninstall did not start") == true, "\(answer): \(store.busyNotice ?? "no notice")")
             #expect(store.busyNotice?.contains("brew uninstall --dry-run") == true, "the refusal says how to see what would go: \(store.busyNotice ?? "no notice")")
             #expect(store.upgrade == nil)
             #expect(log.count("uninstall") == 0)

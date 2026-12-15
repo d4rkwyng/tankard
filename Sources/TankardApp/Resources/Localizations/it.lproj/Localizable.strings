@@ -1106,8 +1106,11 @@
 "Skip Apps, Upgrade 1 Other" = "Salta le app, aggiorna l’altro";
 "Skip Version %@" = "Salta la versione %@";
 "Skip packages that would compile (%@)" = "Salta i pacchetti che verrebbero compilati (%@)";
+"Skipped: Homebrew would also remove %@, which the restore does not list, so the rollback's uninstall did not run and the package stays as it is." = "Saltato: Homebrew rimuoverebbe anche %@, che il ripristino non elenca. La disinstallazione del ripristino non è stata eseguita e il pacchetto resta com'è.";
 "Skipped: Homebrew would now also remove %@, which you did not confirm, so nothing was uninstalled. Start the uninstall again to review it." = "Saltato: Homebrew ora rimuoverebbe anche %@, che non hai confermato. Non è stato disinstallato nulla. Avvia di nuovo la disinstallazione per rivedere l'elenco.";
 "Skipped: Tankard could not ask Homebrew again what this uninstall would also remove, so nothing was uninstalled." = "Saltato: Tankard non ha potuto chiedere di nuovo a Homebrew cos'altro rimuoverebbe questa disinstallazione. Non è stato disinstallato nulla.";
+"Skipped: Tankard could not ask Homebrew what the rollback's uninstall would also remove, so it did not run." = "Saltato: Tankard non ha potuto chiedere a Homebrew cos'altro rimuoverebbe la disinstallazione del ripristino e non l'ha eseguita.";
+"Skipped: this Homebrew is too old (brew uninstall --dry-run needs Homebrew 7.0.13 or later), so Tankard can't tell what the rollback's uninstall would also remove, and it did not run." = "Saltato: questa versione di Homebrew è troppo vecchia (brew uninstall --dry-run richiede Homebrew 7.0.13 o successivo), quindi Tankard non può sapere cos'altro rimuoverebbe la disinstallazione del ripristino e non l'ha eseguita.";
 "Skipped: would compile" = "Saltato: verrebbe compilato";
 "Skipping %@" = "Salto di %@";
 "Snooze" = "Posticipa";
@@ -1349,6 +1352,8 @@
 "Uninstall again from the package's details; it asks first." = "Disinstalla di nuovo dai dettagli del pacchetto; prima chiede conferma.";
 "Uninstall and remove these" = "Disinstalla e rimuovi questi";
 "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "La disinstallazione non è partita. Tankard non può sapere cos'altro rimuoverebbe Homebrew con %@: %@ potrebbe attivare l'autoremove e l'anteprima non ha funzionato. Imposta HOMEBREW_NO_AUTOREMOVE=1 in brew.env (una variabile impostata nel Terminale non basta: brew.env ha la precedenza) oppure esegui brew uninstall --dry-run %@ nel Terminale per vedere cos'altro verrebbe rimosso.";
+"Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go." = "La disinstallazione non è partita. Tankard non ha potuto chiedere a Homebrew cos'altro rimuoverebbe %@, quindi non può sapere se l'autoremove di Homebrew disinstallerebbe altri pacchetti. Esegui brew uninstall --dry-run %@ nel Terminale per vedere cos'altro verrebbe rimosso.";
+"Uninstall did not start. This Homebrew is too old: brew uninstall --dry-run needs Homebrew 7.0.13 or later, and without it Tankard can't tell what %@ would also remove. Run brew update, then try again." = "La disinstallazione non è partita. Questa versione di Homebrew è troppo vecchia: brew uninstall --dry-run richiede Homebrew 7.0.13 o successivo, e senza di essa Tankard non può sapere cos'altro rimuoverebbe %@. Esegui brew update e riprova.";
 "Uninstall incomplete" = "Disinstallazione incompleta";
 "Uninstalling" = "Disinstallazione in corso";
 "Uninstall…" = "Disinstalla…";

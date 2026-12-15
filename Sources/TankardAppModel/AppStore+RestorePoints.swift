@@ -89,6 +89,7 @@ extension AppStore {
         guard !isUpgrading, !autoUpdate.isRunning, let client = try? resolvedClient(),
               let detection = report?.intelbrew else { return }
         let brew = client.installation.brewPath
+        let runner = client.runner
         let base = client.environment(for: detection, readOnly: false)
         let askpass = deps.askpassHelper
         let foreign = foreignAskpass(client)
@@ -139,8 +140,40 @@ extension AppStore {
                                    return Self.rollbackAutoremoveRefusal(environment: env, installation: installation,
                                                                          resolve: resolve, read: read)
                                }
+                           },
+                           // 0.9.15: and brew is asked, right before the uninstall, what it would also
+                           // remove (`--dry-run`, the step's own environment): the proof above reads
+                           // files, this is brew's own answer.
+                           skipCheck: { p in
+                               guard let s = byID[p.id], s.kind == .rollbackUninstall, let keg = s.keg else { return nil }
+                               let env = Self.restoreCommand(s, brew: brew, base: stepBase, askpass: askpass, foreign: foreign).environment
+                               return Self.rollbackDryRunSkip(arguments: s.arguments, name: keg.name, brew: brew, runner: runner, env: env)
                            })
         upgrade?.foreignAskpass = foreign
+    }
+
+    /// A rollback's uninstall runs only when brew's own dry run lists nothing beyond
+    /// the package: the restore sheet did not show anything else going. A skip
+    /// (nothing uninstalled) says why.
+    nonisolated static func rollbackDryRunSkip(arguments: [String], name: String, brew: String, runner: CommandRunning,
+                                               env: [String: String]) -> CommandQueue.SkipCheck {
+        {
+            let dry = ["uninstall", "--dry-run"] + arguments.dropFirst()
+            let answer = await uninstallDryRunAnswer(dry, witness: { lines in
+                lines.contains { $0.hasPrefix("Would uninstall \(name) ") }
+            }, brew: brew, runner: runner, env: env)
+            switch answer {
+            case .extras(let extras) where extras.isEmpty:
+                return nil
+            case .extras(let extras):
+                let list = extras.joined(separator: ", ")
+                return String(localized: "Skipped: Homebrew would also remove \(list), which the restore does not list, so the rollback's uninstall did not run and the package stays as it is.")
+            case .tooOld:
+                return String(localized: "Skipped: this Homebrew is too old (brew uninstall --dry-run needs Homebrew 7.0.13 or later), so Tankard can't tell what the rollback's uninstall would also remove, and it did not run.")
+            case .unreadable:
+                return String(localized: "Skipped: Tankard could not ask Homebrew what the rollback's uninstall would also remove, so it did not run.")
+            }
+        }
     }
 
     /// A restore step's precondition: its keg check (a rollback's
