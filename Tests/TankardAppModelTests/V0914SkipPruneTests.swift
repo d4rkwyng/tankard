@@ -262,7 +262,9 @@ struct V0914SkipPruneTests {
     // test above uses a formula, and the cask path was covered only by the
     // pure prune unit test).
     @Test func aCaskUpgradedByHandClearsItsSkip() async throws {
-        let store = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0), settings: testSettings())
+        let settings = testSettings()
+        settings.appManagementExplained = true
+        let store = AppStore(deps: Demo.dependencies(.arm64, pace: 0), settings: settings)
         await store.start()
         let cask = try #require(store.upgradable.first { $0.kind == .cask && $0.name != "tankard" && !AdminPassword.required($0) },
                                 "an upgradable cask in the demo")
