@@ -52,11 +52,14 @@ struct TankAstra04Round2Tests {
     // Why: revalidation replaces the row's package with the current copy, so
     // un-skip then skip again looked like a new skip. The flags at open are
     // the baseline. Resplit rebuilds through makeUpgradePlan and must keep
-    // that baseline rather than read the flags now.
+    // that baseline rather than read the flags now. The plan stays Upgrade
+    // All through those steps: another package skipped after the resplit
+    // still leaves. Losing isUpgradeAll would skip that filter and keep it.
     @Test func astra04r2UnskipThenReskipKeepsAlreadySkippedPackage_FIX() async throws {
         let remote = OSAllocatedUnfairLock(initialState: RemoteSession.none)
         let s = await arm64Store(remote: remote)
         let formula = try #require(s.upgradable.first { $0.kind == .formula })
+        let other = try #require(s.upgradable.first { $0.kind == .formula && $0.id != formula.id })
         let tailscale = try #require(s.packages.first { $0.name == "tailscale-app" && $0.isUpgradeTarget })
         s.setVersionSkipped(formula, true)
         let skipped = try #require(s.packages.first { $0.id == formula.id })
@@ -65,12 +68,14 @@ struct TankAstra04Round2Tests {
         // version out. Upgrade All here is makeUpgradePlan(explicit: false)
         // with that package passed in, so the plan holds one that was already
         // skipped when it opened.
-        let plan = s.makeUpgradePlan([skipped, tailscale], explicit: false)
+        let plan = s.makeUpgradePlan([skipped, other, tailscale], explicit: false)
         s.upgradePlan = plan
         s.showUpgradeSheet = true
         let before = try #require(s.upgradePlan)
         try #require(!before.remoteExplicit)
+        try #require(before.isUpgradeAll)
         try #require(before.rows.contains { $0.package.id == skipped.id })
+        try #require(before.rows.contains { $0.package.id == other.id })
         try #require(before.rows.contains { $0.package.id == tailscale.id })
         try #require(before.rows.first { $0.package.id == skipped.id }?.package.versionSkipped == true)
         s.setVersionSkipped(skipped, false)
@@ -79,12 +84,15 @@ struct TankAstra04Round2Tests {
         s.revalidateUpgradePlan()
         let midway = try #require(s.upgradePlan)
         try #require(midway.rows.map(\.package.id).contains(skipped.id), "un-skip keeps the package")
+        #expect(midway.isUpgradeAll)
         let ssh = Self.ssh
         remote.withLock { $0 = ssh }
         let resplit = try #require(s.resplitPlanForRemote(midway), "a new remote session resplits the plan")
         try #require(resplit.rows.map(\.package.id).contains(skipped.id))
+        try #require(resplit.rows.map(\.package.id).contains(other.id))
         try #require(!resplit.rows.map(\.package.id).contains(tailscale.id))
         try #require(resplit.remoteLeftOut.contains { $0.id == tailscale.id })
+        #expect(resplit.isUpgradeAll)
         s.upgradePlan = resplit
         s.setVersionSkipped(cleared, true)
         let skippedAgain = try #require(s.packages.first { $0.id == skipped.id })
@@ -92,6 +100,20 @@ struct TankAstra04Round2Tests {
         s.revalidateUpgradePlan()
         let after = try #require(s.upgradePlan)
         #expect(after.rows.map(\.package.id).contains(skipped.id), "a version skipped when the plan opened stays after un-skip and skip again")
+        #expect(after.isUpgradeAll)
+        // A different package, skipped only after the resplit, leaves. If the
+        // plan lost isUpgradeAll, skip filtering is bypassed and this stays.
+        let otherNow = try #require(s.packages.first { $0.id == other.id })
+        try #require(otherNow.versionSkipped != true)
+        try #require(after.rows.map(\.package.id).contains(other.id), "the other package is in the plan before its skip")
+        s.setVersionSkipped(otherNow, true)
+        let otherSkipped = try #require(s.packages.first { $0.id == other.id })
+        try #require(otherSkipped.versionSkipped == true)
+        s.revalidateUpgradePlan()
+        let dropped = try #require(s.upgradePlan)
+        #expect(dropped.isUpgradeAll)
+        #expect(dropped.rows.map(\.package.id).contains(skipped.id))
+        #expect(!dropped.rows.map(\.package.id).contains(other.id), "a package skipped after the resplit leaves an Upgrade All plan")
     }
 
     // Why: the old check that a skipped row's app was gone passed with no
