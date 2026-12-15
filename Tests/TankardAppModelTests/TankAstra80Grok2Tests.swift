@@ -111,3 +111,37 @@ struct TankAstra80Grok2Tests {
         #expect(fm.fileExists(atPath: out.appendingPathComponent("old/app/Tankard.app").path), "the run did not start")
     }
 }
+
+// tank-astra-80, closing Grok round: verify.txt as a link, and a failed rm.
+extension TankAstra80Grok2Tests {
+    @Test func aVerifyLogThatIsALinkIsReplacedNotWrittenThrough() throws {
+        let r = try root()
+        defer { try? fm.removeItem(at: r) }
+        let old = try realZip(in: r)
+        let out = try markedOut(r)
+        let victim = r.appendingPathComponent("only-copy.txt")
+        try Data("the only copy".utf8).write(to: victim)
+        try fm.createSymbolicLink(at: out.appendingPathComponent("verify.txt"), withDestinationURL: victim)
+        _ = try run(args(old, old.path, out))
+        #expect((try? String(contentsOf: victim, encoding: .utf8)) == "the only copy", "tee wrote through the verify.txt link")
+    }
+
+    @Test func aFolderThatCannotBeClearedStopsTheRun() throws {
+        let r = try root()
+        defer {
+            _ = try? Process.run(URL(fileURLWithPath: "/usr/bin/chflags"), arguments: ["-R", "nouchg", r.path]).waitUntilExit()
+            try? fm.removeItem(at: r)
+        }
+        let old = try realZip(in: r)
+        let out = try markedOut(r)
+        let locked = out.appendingPathComponent("old/locked.txt")
+        try fm.createDirectory(at: locked.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("busy".utf8).write(to: locked)
+        let chflags = try Process.run(URL(fileURLWithPath: "/usr/bin/chflags"), arguments: ["uchg", locked.path])
+        chflags.waitUntilExit()
+        let result = try run(args(old, old.path, out))
+        #expect(!fm.fileExists(atPath: out.appendingPathComponent("old/app/Tankard.app").path),
+                "the run went on and wrote into a folder it could not clear: \(result.1)")
+        #expect(result.0 != 0)
+    }
+}

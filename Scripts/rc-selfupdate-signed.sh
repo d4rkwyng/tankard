@@ -162,7 +162,9 @@ get() {
     # zip the user passed that lives in it (either of the two) is gone
     # before it is copied. Refuse, with nothing removed.
     zips_clear_of "$d" || return 1
-    rm -rf "$d"; mkdir -p "$d/zip" "$d/app"
+    # A folder that can't be cleared (a locked file) stops the run: nothing is written into it.
+    rm -rf "$d" || { echo "rc-selfupdate-signed.sh: couldn't clear $d" >&2; return 1; }
+    mkdir -p "$d/zip" "$d/app"
     if [ -n "$zip" ]; then
         echo "+ cp $zip $d/zip/Tankard.zip"
         cp "$zip" "$d/zip/Tankard.zip" || return 1
@@ -251,6 +253,8 @@ OLD_RELAUNCH=no; has_marker "$OLDAPP" && OLD_RELAUNCH=yes
 NEW_RELAUNCH=no; has_marker "$NEWAPP" && NEW_RELAUNCH=yes
 echo "==> 0.8.4 relaunch identity: old $OLD_RELAUNCH, new $NEW_RELAUNCH"
 
+# A link at verify.txt is replaced, never written through (tee would truncate its target).
+rm -f "$OUT/verify.txt"
 {
     echo "rc $RC ($VNEW, team $TNEW), previous $PREV ($VOLD, team $TOLD)"
     echo "old relaunch identity: $OLD_RELAUNCH"
@@ -289,7 +293,7 @@ else
     Scripts/e2e-selfupdate.sh --old "$OLDAPP" --new "$NEWAPP" --out "$OUT/e2e-BC" --phases BC ${APPDIR_ARGS[@]+"${APPDIR_ARGS[@]}"} || RESULT=1
     # OLD for A: the rc's tree at its tag, one pre-release lower.
     zips_clear_of "$OUT/old-a" || fail "a zip moved into $OUT/old-a while the checks ran; nothing removed"
-    SRC="$OUT/old-a/src"; rm -rf "$OUT/old-a"; mkdir -p "$SRC"
+    SRC="$OUT/old-a/src"; rm -rf "$OUT/old-a" || fail "couldn't clear $OUT/old-a"; mkdir -p "$SRC"
     git -C "$REPO_DIR" rev-parse -q --verify "refs/tags/$RC" >/dev/null \
         || git -C "$REPO_DIR" fetch -q origin "refs/tags/$RC:refs/tags/$RC" \
         || fail "tag $RC isn't here and couldn't be fetched"
