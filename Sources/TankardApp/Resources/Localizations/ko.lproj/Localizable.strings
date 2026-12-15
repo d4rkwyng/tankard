@@ -1119,6 +1119,7 @@
 "Some packages are installed but not linked" = "일부 패키지가 설치되었지만 링크되지 않음";
 "Some packages are missing dependencies" = "일부 패키지에 의존성이 없음";
 "Some packages couldn't be checked: %@." = "일부 패키지를 확인할 수 없었습니다: %@.";
+"Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated." = "이 창이 열려 있는 동안 일부 패키지가 건너뛰어졌거나 자체 업데이터에 맡겨졌습니다. 이제 계획에는 아직 오래된 항목이 표시됩니다.";
 "Some taps aren't trusted" = "일부 tap을 신뢰하지 않음";
 "Source" = "소스";
 "Space used by Homebrew's downloaded files" = "Homebrew가 다운로드한 파일이 차지하는 공간";

@@ -294,6 +294,10 @@ public final class UpgradeSession: Identifiable {
     public private(set) var untrustedTap: UntrustedTapRefusal?
     /// 0.3: this run is the one retry after the App Management sheet.
     public var isRetry = false
+    /// tank-astra-128: the plan this run came from. The blocked-retry prompt
+    /// carries it, so a skip or hold gained while that prompt is up still
+    /// applies to an Upgrade All run. Hand-picked runs keep `handPicked`.
+    var origin: PlanOrigin = .handPicked
     public private(set) var stopRequested = false
     /// 0.8.3: Stop Now was clicked: brew is being interrupted (it can take
     /// a few seconds to undo its unfinished step).

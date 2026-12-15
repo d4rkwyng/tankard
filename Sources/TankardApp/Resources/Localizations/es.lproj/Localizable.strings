@@ -1119,6 +1119,7 @@
 "Some packages are installed but not linked" = "Algunos paquetes están instalados pero no enlazados";
 "Some packages are missing dependencies" = "Faltan dependencias en algunos paquetes";
 "Some packages couldn't be checked: %@." = "Algunos paquetes no se pudieron comprobar: %@.";
+"Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated." = "Algunos paquetes se omitieron o se dejaron a su propio actualizador mientras esto estaba abierto. El plan muestra ahora lo que sigue desactualizado.";
 "Some taps aren't trusted" = "Algunos taps no son de confianza";
 "Source" = "Origen";
 "Space used by Homebrew's downloaded files" = "Espacio ocupado por los archivos descargados de Homebrew";
