@@ -13361,6 +13361,58 @@
         }
       }
     },
+    "A Brewfile is already there, so Tankard didn't replace it. Nothing was changed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dort liegt bereits eine Brewfile, deshalb hat Tankard sie nicht ersetzt. Nichts wurde geändert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un Brewfile s'y trouve déjà ; Tankard ne l'a donc pas remplacé. Rien n'a été modifié."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya hay un Brewfile ahí, así que Tankard no lo reemplazó. No se cambió nada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そこにはすでに Brewfile があるため、Tankard は置き換えませんでした。何も変更されていません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "那里已经有一个 Brewfile，因此 Tankard 没有替换它。未做任何更改。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Já existe um Brewfile ali, então o Tankard não o substituiu. Nada foi alterado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'è già un Brewfile lì, quindi Tankard non l'ha sostituito. Non è stato modificato nulla."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미 그 위치에 Brewfile이 있어 Tankard가 교체하지 않았습니다. 변경된 내용은 없습니다."
+          }
+        }
+      }
+    },
     "A Homebrew command is still running": {
       "localizations": {
         "de": {
@@ -64921,6 +64973,58 @@
         }
       }
     },
+    "Tankard can only replace a regular Brewfile that you own. Nothing was changed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard kann nur eine normale Brewfile ersetzen, die dir gehört. Nichts wurde geändert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard ne peut remplacer qu'un Brewfile ordinaire dont vous êtes propriétaire. Rien n'a été modifié."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard solo puede reemplazar un Brewfile normal que sea tuyo. No se cambió nada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard が置き換えられるのは、自分が所有する通常の Brewfile のみです。何も変更されていません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 只能替换你拥有的普通 Brewfile。未做任何更改。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard só pode substituir um Brewfile comum que pertença a você. Nada foi alterado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard può sostituire solo un Brewfile normale di cui sei il proprietario. Non è stato modificato nulla."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard는 본인이 소유한 일반 Brewfile만 교체할 수 있습니다. 변경된 내용은 없습니다."
+          }
+        }
+      }
+    },
     "Tankard can't ask for it here, so the sheet will show the command for Terminal.": {
       "localizations": {
         "de": {
@@ -65957,6 +66061,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tankard가 Brewfile에서 이 tap의 출처를 읽지 못했습니다. 아래의 터미널 명령을 사용하세요."
+          }
+        }
+      }
+    },
+    "Tankard couldn't replace the Brewfile. The old one is unchanged.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard konnte die Brewfile nicht ersetzen. Die alte ist unverändert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard n'a pas pu remplacer le Brewfile. L'ancien est inchangé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard no pudo reemplazar el Brewfile. El anterior sigue igual."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard は Brewfile を置き換えられませんでした。元のファイルは変更されていません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 无法替换 Brewfile。旧文件保持不变。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard não conseguiu substituir o Brewfile. O antigo continua igual."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard non è riuscito a sostituire il Brewfile. Quello vecchio è invariato."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 Brewfile을 교체하지 못했습니다. 기존 파일은 그대로입니다."
           }
         }
       }
@@ -68307,6 +68463,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "최신 버전입니다."
+          }
+        }
+      }
+    },
+    "The Brewfile changed while Tankard was exporting, so Tankard didn't replace it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Brewfile hat sich während des Exports geändert, deshalb hat Tankard sie nicht ersetzt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le Brewfile a changé pendant l'exportation ; Tankard ne l'a donc pas remplacé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Brewfile cambió durante la exportación, así que Tankard no lo reemplazó."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "書き出し中に Brewfile が変更されたため、Tankard は置き換えませんでした。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出期间 Brewfile 发生了变化，因此 Tankard 没有替换它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Brewfile mudou durante a exportação, então o Tankard não o substituiu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il Brewfile è cambiato durante l'esportazione, quindi Tankard non l'ha sostituito."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내보내는 동안 Brewfile이 변경되어 Tankard가 교체하지 않았습니다."
           }
         }
       }
@@ -71427,6 +71635,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tankard가 보여 준 뒤에 이 Brewfile이 변경되어 brew가 실행하지 않았습니다. 지금 어떤 내용인지 보려면 다시 확인하십시오."
+          }
+        }
+      }
+    },
+    "This Brewfile is a link to a file that doesn't exist, so Tankard didn't export to it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Brewfile ist ein Link auf eine Datei, die nicht existiert, deshalb hat Tankard nicht dorthin exportiert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce Brewfile est un lien vers un fichier qui n'existe pas ; Tankard n'y a donc pas exporté."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Brewfile es un enlace a un archivo que no existe, así que Tankard no exportó a él."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Brewfile は存在しないファイルへのリンクのため、Tankard は書き出しませんでした。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个 Brewfile 是指向不存在文件的链接，因此 Tankard 没有导出到它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Brewfile é um link para um arquivo que não existe, então o Tankard não exportou para ele."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo Brewfile è un collegamento a un file che non esiste, quindi Tankard non ha esportato lì."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Brewfile은 존재하지 않는 파일에 대한 링크여서 Tankard가 내보내지 않았습니다."
           }
         }
       }

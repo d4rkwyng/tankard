@@ -189,6 +189,7 @@
 "365 days" = "365 days";
 "90 days" = "90 days";
 "A Brewfile is a Ruby program. Checking or installing it with brew bundle runs the code in it, with your permissions, before Tankard shows anything." = "A Brewfile is a Ruby program. Checking or installing it with brew bundle runs the code in it, with your permissions, before Tankard shows anything.";
+"A Brewfile is already there, so Tankard didn't replace it. Nothing was changed." = "A Brewfile is already there, so Tankard didn't replace it. Nothing was changed.";
 "A Homebrew command is still running" = "A Homebrew command is still running";
 "A Terminal command you can copy to install everything in this Brewfile. Tankard doesn't run it." = "A Terminal command you can copy to install everything in this Brewfile. Tankard doesn't run it.";
 "A bottle is available for %@" = "A bottle is available for %@";
@@ -1163,6 +1164,7 @@
 "Tankard Help" = "Tankard Help";
 "Tankard Updates" = "Tankard Updates";
 "Tankard asks for the password in a dialog and passes it only to sudo; it never stores it. If you cancel, the sheet shows the command for Terminal." = "Tankard asks for the password in a dialog and passes it only to sudo; it never stores it. If you cancel, the sheet shows the command for Terminal.";
+"Tankard can only replace a regular Brewfile that you own. Nothing was changed." = "Tankard can only replace a regular Brewfile that you own. Nothing was changed.";
 "Tankard can't ask for it here, so the sheet will show the command for Terminal." = "Tankard can't ask for it here, so the sheet will show the command for Terminal.";
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard can't ask for it here. Details says what to do instead.";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app.";
@@ -1183,6 +1185,7 @@
 "Tankard couldn't read this Brewfile: %@." = "Tankard couldn't read this Brewfile: %@.";
 "Tankard couldn't read this file as a Brewfile." = "Tankard couldn't read this file as a Brewfile.";
 "Tankard couldn't read where this tap comes from in the Brewfile. Use the Terminal command below." = "Tankard couldn't read where this tap comes from in the Brewfile. Use the Terminal command below.";
+"Tankard couldn't replace the Brewfile. The old one is unchanged." = "Tankard couldn't replace the Brewfile. The old one is unchanged.";
 "Tankard does these one at a time. Each is recorded in History." = "Tankard does these one at a time. Each is recorded in History.";
 "Tankard hasn't read this Mac's Homebrew prefix yet. Refresh first." = "Tankard hasn't read this Mac's Homebrew prefix yet. Refresh first.";
 "Tankard is upgrading %@ automatically (%lld of %lld)." = "Tankard is upgrading %@ automatically (%lld of %lld).";
@@ -1226,6 +1229,7 @@
 "Taps…" = "Taps…";
 "Terminal only" = "Terminal only";
 "That's the latest version." = "That's the latest version.";
+"The Brewfile changed while Tankard was exporting, so Tankard didn't replace it." = "The Brewfile changed while Tankard was exporting, so Tankard didn't replace it.";
 "The Brewfile isn't there any more." = "The Brewfile isn't there any more.";
 "The Command Line Tools are out of date" = "The Command Line Tools are out of date";
 "The Homebrew folders aren't writable by this user. `brew doctor` (Homebrew ▸ Health) usually says which, and the command to fix it." = "The Homebrew folders aren't writable by this user. `brew doctor` (Homebrew ▸ Health) usually says which, and the command to fix it.";
@@ -1286,6 +1290,7 @@
 "These need your administrator password: %@" = "These need your administrator password: %@";
 "Third-party" = "Third-party";
 "This Brewfile changed after Tankard showed it, so brew didn't run it. Check it again to see what it holds now." = "This Brewfile changed after Tankard showed it, so brew didn't run it. Check it again to see what it holds now.";
+"This Brewfile is a link to a file that doesn't exist, so Tankard didn't export to it." = "This Brewfile is a link to a file that doesn't exist, so Tankard didn't export to it.";
 "This Brewfile is a symbolic link. Choose the file it points to instead." = "This Brewfile is a symbolic link. Choose the file it points to instead.";
 "This Brewfile loads other files. Tankard runs a private copy, so files it loads by a path relative to the Brewfile won't be found." = "This Brewfile loads other files. Tankard runs a private copy, so files it loads by a path relative to the Brewfile won't be found.";
 "This Brewfile was downloaded from the internet. A downloaded Brewfile can run any program on this Mac as soon as brew reads it." = "This Brewfile was downloaded from the internet. A downloaded Brewfile can run any program on this Mac as soon as brew reads it.";

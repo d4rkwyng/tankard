@@ -189,6 +189,7 @@
 "365 days" = "365日";
 "90 days" = "90日";
 "A Brewfile is a Ruby program. Checking or installing it with brew bundle runs the code in it, with your permissions, before Tankard shows anything." = "BrewfileはRubyのプログラムです。brew bundleで確認やインストールをすると、Tankardが何かを表示する前に、その中のコードがあなたの権限で実行されます。";
+"A Brewfile is already there, so Tankard didn't replace it. Nothing was changed." = "そこにはすでに Brewfile があるため、Tankard は置き換えませんでした。何も変更されていません。";
 "A Homebrew command is still running" = "Homebrew のコマンドがまだ実行中です";
 "A Terminal command you can copy to install everything in this Brewfile. Tankard doesn't run it." = "このBrewfileの内容をすべてインストールするために、コピーして使えるターミナルコマンドです。Tankardは実行しません。";
 "A bottle is available for %@" = "%@ のbottleが利用できます";
@@ -1163,6 +1164,7 @@
 "Tankard Help" = "Tankardヘルプ";
 "Tankard Updates" = "Tankardのアップデート";
 "Tankard asks for the password in a dialog and passes it only to sudo; it never stores it. If you cancel, the sheet shows the command for Terminal." = "Tankardはダイアログでパスワードを尋ね、sudoにのみ渡します。保存することはありません。キャンセルすると、シートにターミナル用のコマンドが表示されます。";
+"Tankard can only replace a regular Brewfile that you own. Nothing was changed." = "Tankard が置き換えられるのは、自分が所有する通常の Brewfile のみです。何も変更されていません。";
 "Tankard can't ask for it here, so the sheet will show the command for Terminal." = "ここではパスワードを尋ねられないため、シートにターミナル用のコマンドが表示されます。";
 "Tankard can't ask for it here. Details says what to do instead." = "Tankardはここではパスワードを尋ねられません。代わりの方法は「詳細」を参照してください。";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankardは各アプリのバージョンをHomebrewのものと照合します。一致すれば、アプリを移動せずにHomebrewがアップデートを引き継ぎます。";
@@ -1183,6 +1185,7 @@
 "Tankard couldn't read this Brewfile: %@." = "TankardはこのBrewfileを読み取れませんでした: %@。";
 "Tankard couldn't read this file as a Brewfile." = "TankardはこのファイルをBrewfileとして読み取れませんでした。";
 "Tankard couldn't read where this tap comes from in the Brewfile. Use the Terminal command below." = "TankardはBrewfileからこのtapの取得元を読み取れませんでした。下のターミナルコマンドを使ってください。";
+"Tankard couldn't replace the Brewfile. The old one is unchanged." = "Tankard は Brewfile を置き換えられませんでした。元のファイルは変更されていません。";
 "Tankard does these one at a time. Each is recorded in History." = "Tankardはこれらを1つずつ行います。それぞれ履歴に記録されます。";
 "Tankard hasn't read this Mac's Homebrew prefix yet. Refresh first." = "Tankardはこの MacのHomebrewのprefixをまだ読み込んでいません。先に更新してください。";
 "Tankard is upgrading %@ automatically (%lld of %lld)." = "Tankard は %@ を自動でアップグレード中です(%lld/%lld)。";
@@ -1226,6 +1229,7 @@
 "Taps…" = "Tap…";
 "Terminal only" = "ターミナルのみ";
 "That's the latest version." = "これが最新バージョンです。";
+"The Brewfile changed while Tankard was exporting, so Tankard didn't replace it." = "書き出し中に Brewfile が変更されたため、Tankard は置き換えませんでした。";
 "The Brewfile isn't there any more." = "Brewfileはもうありません。";
 "The Command Line Tools are out of date" = "コマンドラインツールが古くなっています";
 "The Homebrew folders aren't writable by this user. `brew doctor` (Homebrew ▸ Health) usually says which, and the command to fix it." = "このユーザーはHomebrewのフォルダに書き込めません。通常は `brew doctor`（Homebrew ▸ ヘルス）で原因と修正コマンドが分かります。";
@@ -1286,6 +1290,7 @@
 "These need your administrator password: %@" = "管理者パスワードが必要です: %@";
 "Third-party" = "サードパーティ";
 "This Brewfile changed after Tankard showed it, so brew didn't run it. Check it again to see what it holds now." = "Tankardが表示した後にこのBrewfileが変更されたため、brewは実行しませんでした。もう一度確認して、現在の内容を見てください。";
+"This Brewfile is a link to a file that doesn't exist, so Tankard didn't export to it." = "この Brewfile は存在しないファイルへのリンクのため、Tankard は書き出しませんでした。";
 "This Brewfile is a symbolic link. Choose the file it points to instead." = "このBrewfileはシンボリックリンクです。指しているファイルを選んでください。";
 "This Brewfile loads other files. Tankard runs a private copy, so files it loads by a path relative to the Brewfile won't be found." = "このBrewfileは他のファイルを読み込みます。Tankardは非公開のコピーを実行するため、Brewfileからの相対パスで読み込まれるファイルは見つかりません。";
 "This Brewfile was downloaded from the internet. A downloaded Brewfile can run any program on this Mac as soon as brew reads it." = "このBrewfileはインターネットからダウンロードされました。ダウンロードしたBrewfileは、brewが読み込んだ時点でこのMac上の任意のプログラムを実行できます。";
