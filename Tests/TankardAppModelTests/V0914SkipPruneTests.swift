@@ -266,11 +266,12 @@ struct V0914SkipPruneTests {
         settings.appManagementExplained = true
         let store = AppStore(deps: Demo.dependencies(.arm64, pace: 0), settings: settings)
         await store.start()
-        let cask = try #require(store.upgradable.first { $0.kind == .cask && $0.name != "tankard" && !AdminPassword.required($0) },
-                                "an upgradable cask in the demo")
+        let cask = try #require(store.packages.first { $0.kind == .cask && $0.upgradeAvailable && $0.name != "tankard" },
+                                "an outdated cask in the demo")
         store.setVersionSkipped(cask, true)
         try #require(store.upgradeRules.skippedVersions[cask.id] != nil, "the skip was stored")
-        store.startUpgrade([cask])
+        // Upgraded "by hand": the run goes through the queue as the sheet's does.
+        store.startSession(.upgrade, packages: [cask])
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished })
         #expect(await waitUntil { !store.isRefreshing && store.upgradeRules.skippedVersions[cask.id] == nil },
