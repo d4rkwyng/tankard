@@ -798,9 +798,14 @@ public final class AutoUpdateLog {
     }
 
     /// `url` nil: memory only (tests, demo).
+    /// 0.9.15 (tank-astra-84): the file was there and unreadable at launch.
+    @ObservationIgnored private var readFailed = false
+
     public init(url: URL?) {
         self.url = url
-        let loaded = url.flatMap(Self.load) ?? []
+        let r: (runs: [AutoUpdateRun], readFailed: Bool) = url.map(Self.load) ?? ([], false)
+        let loaded = r.runs
+        readFailed = r.readFailed
         // 0.9.12: a log written before masking is masked in memory; the
         // next save (a record or clear) writes it without the credentials.
         // Rework 2: never written at load.
@@ -828,13 +833,23 @@ public final class AutoUpdateLog {
         save()
     }
 
-    nonisolated static func load(_ url: URL) -> [AutoUpdateRun]? {
-        // 0.8.5 (M2): run by run; a file it can't read is set aside first.
-        SafeJSONList.load(AutoUpdateRun.self, from: url).map { Array($0.prefix(maxRuns)) }
+    nonisolated static func load(_ url: URL) -> (runs: [AutoUpdateRun], readFailed: Bool) {
+        // 0.8.5 (M2): run by run; a file it can't decode is set aside first.
+        // 0.9.15 (tank-astra-84): a file it can't read at all is flagged.
+        let r = SafeJSONList.load(AutoUpdateRun.self, from: url)
+        return (Array(r.items.prefix(maxRuns)), r.readFailed)
     }
 
     private func save() {
         guard let url else { return }
+        // 0.9.15 (tank-astra-84): as HistoryLog.save, for a log that could not be read at launch.
+        if readFailed {
+            guard let disk = SafeJSONList.recover(AutoUpdateRun.self, from: url) else { return }
+            readFailed = false
+            let known = Set(runs.map(\.id))
+            let merged = runs + disk.filter { !known.contains($0.id) }.map { $0.masked() }
+            runs = Array(merged.sorted { $0.startedAt > $1.startedAt }.prefix(Self.maxRuns))
+        }
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? StatusReport.jsonEncoder().encode(runs).write(to: url, options: .atomic)
     }
