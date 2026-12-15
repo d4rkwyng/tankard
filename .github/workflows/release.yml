@@ -13,6 +13,32 @@ name: Release
 #
 # The signing and notarizing steps are Scripts/release.sh, the same script
 # the owner can run locally.
+#
+# Release candidate (2026-12-14; Derek's 12-06 rule: a failed gate costs a
+# candidate, never a version number). Dispatch the "candidate" job BEFORE any
+# public v* tag:
+#
+#   gh workflow run release.yml -f candidate_sha=<full sha on main> -f version=0.9.14
+#
+# It builds, signs, notarizes and staples Tankard.zip from that commit with
+# the same steps as the tag job below (the same Scripts/release.sh, the same
+# secrets, the same Swift/macos-15), and uploads it as the workflow artifact
+# candidate-<version>-<sha> (kept 7 days) with candidate-manifest.txt (commit, run
+# id, sha256). It makes no tag, no GitHub release and no cask. Gate that zip,
+# and only after it passes tag the SAME commit (vX.Y.Z); the tag job then
+# rebuilds from that commit with the same steps. The candidate job refuses
+# unless: the workflow runs from main, candidate_sha is a full SHA that is on
+# origin/main, version is X.Y.Z or X.Y.Z-rcN, Version.swift at that SHA says
+# X.Y.Z, CHANGELOG.md has a "## [X.Y.Z]" section, and no tag vVERSION exists
+# at another commit. A workflow_dispatch input only exists once this file is on
+# the default branch. Tankard has no VERIFY_TAG verify-stamp mechanism
+# (Scripts/verify-stamp.sh records no verify_kind), so there is no
+# verify_stamp input.
+#
+# The candidate job repeats the tag job's checkout, tests, signing and smoke
+# steps instead of sharing a composite action: the tag job stays byte-for-byte
+# what it was, and both run Scripts/release.sh and Scripts/smoke-launch.sh from
+# the checked-out commit, so the bytes come from the same code.
 
 on:
   push:
@@ -20,13 +46,42 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing tag to build and attach to (e.g. v0.2.0)"
-        required: true
+        description: "Existing tag to build and attach to (e.g. v0.2.0); leave empty for a candidate"
+        required: false
+      candidate_sha:
+        description: "Candidate: full 40-character commit SHA (on origin/main) to build; no tag, no release"
+        required: false
+      version:
+        description: "Candidate: the version, e.g. 0.9.14 or 0.9.14-rc1 (no v)"
+        required: false
 
 permissions: {}
 
 jobs:
+  # A dispatch must name exactly one of tag (attach to a release) or
+  # candidate_sha (candidate build); otherwise every job would be skipped and
+  # the run would look green.
+  dispatch-check:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Exactly one of tag or candidate_sha
+        env:
+          IN_TAG: ${{ inputs.tag }}
+          IN_SHA: ${{ inputs.candidate_sha }}
+        run: |
+          if [ -n "$IN_TAG" ] && [ -n "$IN_SHA" ]; then
+            echo "::error::give tag OR candidate_sha, not both."
+            exit 1
+          fi
+          if [ -z "$IN_TAG" ] && [ -z "$IN_SHA" ]; then
+            echo "::error::give tag (attach to a release) or candidate_sha (candidate build)."
+            exit 1
+          fi
+
   release:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.tag != '' && inputs.candidate_sha == '')
     runs-on: macos-15
     permissions:
       contents: write  # create the release and upload Tankard.zip
@@ -136,3 +191,152 @@ jobs:
           # (v0.3.1-rc1) is also a prerelease. Notarization is unchanged.
           draft: true
           prerelease: ${{ contains(env.TAG, '-') }}
+
+  # Candidate: the tag job's build with no tag and no release. See the header.
+  candidate:
+    if: github.event_name == 'workflow_dispatch' && inputs.candidate_sha != '' && inputs.tag == ''
+    runs-on: macos-15
+    timeout-minutes: 90
+    permissions:
+      contents: read  # checkout only; nothing is released
+    env:
+      TAG: v${{ inputs.version }}
+      CANDIDATE_VERSION: ${{ inputs.version }}
+      CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+    steps:
+      # The inputs reach the shell as environment variables, never pasted
+      # into a script, and are matched whole. The workflow itself must come
+      # from main: a candidate is never judged by an unmerged workflow file.
+      # This runs BEFORE any step that has a secret in its env, so a dispatch
+      # from another ref fails without the secrets being loaded.
+      - name: Check the candidate inputs
+        env:
+          WORKFLOW_REF: ${{ github.ref }}
+        run: |
+          for v in "$CANDIDATE_VERSION" "$CANDIDATE_SHA"; do
+            if [[ $v == *$'\n'* || $v == *$'\r'* ]]; then
+              echo "::error::an input contains a line break."
+              exit 1
+            fi
+          done
+          if [ "$WORKFLOW_REF" != "refs/heads/main" ]; then
+            echo "::error::dispatch this workflow from main (--ref main), not $WORKFLOW_REF."
+            exit 1
+          fi
+          if ! [[ $CANDIDATE_VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::'$CANDIDATE_VERSION' is not a version (X.Y.Z or X.Y.Z-rc1, no v)."
+            exit 1
+          fi
+          if ! [[ $CANDIDATE_SHA =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::candidate_sha must be the full 40-character lowercase commit SHA."
+            exit 1
+          fi
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
+        with:
+          ref: ${{ inputs.candidate_sha }}
+          fetch-depth: 0  # origin/main and the tags must be there; CFBundleVersion = the same string (bundle-app.sh)
+
+      # On origin/main, the version matches the source, the changelog has
+      # notes, and the tag (if it exists) is this commit.
+      - name: Check the candidate is on main and matches its version
+        run: |
+          set -euo pipefail
+          [ "$(git rev-parse HEAD)" = "$CANDIDATE_SHA" ] || { echo "::error::the checkout is $(git rev-parse HEAD), not $CANDIDATE_SHA"; exit 1; }
+          git rev-parse -q --verify refs/remotes/origin/main >/dev/null || { echo "::error::no origin/main in this checkout"; exit 1; }
+          git merge-base --is-ancestor "$CANDIDATE_SHA" refs/remotes/origin/main || { echo "::error::$CANDIDATE_SHA is not on origin/main"; exit 1; }
+          BASE="${CANDIDATE_VERSION%%-*}"
+          SRC=$(sed -n 's/.*static let source = "\([^"]*\)".*/\1/p' Sources/TankardCore/Version.swift | head -1)
+          if [ "$SRC" != "$BASE" ]; then
+            echo "::error::version $CANDIDATE_VERSION needs Version.swift source \"$BASE\", but it is \"$SRC\" at $CANDIDATE_SHA."
+            exit 1
+          fi
+          Scripts/changelog-section.sh --self-test
+          Scripts/changelog-section.sh "$BASE" >/dev/null || { echo "::error::CHANGELOG.md has no '## [$BASE]' section with notes at $CANDIDATE_SHA (rename [Unreleased] in the version-bump commit first)."; exit 1; }
+          if EXISTING=$(git rev-parse -q --verify "refs/tags/$TAG^{commit}"); then
+            [ "$EXISTING" = "$CANDIDATE_SHA" ] || { echo "::error::$TAG already exists at $EXISTING, not $CANDIDATE_SHA."; exit 1; }
+            echo "tag $TAG already at $CANDIDATE_SHA"
+          else
+            echo "no tag $TAG yet"
+          fi
+
+      - name: Check secrets
+        env:
+          CERT_P12_BASE64: ${{ secrets.CERT_P12_BASE64 }}
+          CERT_P12_PASSWORD: ${{ secrets.CERT_P12_PASSWORD }}
+          NOTARY_APPLE_ID: ${{ secrets.NOTARY_APPLE_ID }}
+          NOTARY_TEAM_ID: ${{ secrets.NOTARY_TEAM_ID }}
+          NOTARY_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
+        run: |
+          missing=""
+          for s in CERT_P12_BASE64 CERT_P12_PASSWORD NOTARY_APPLE_ID NOTARY_TEAM_ID NOTARY_PASSWORD; do
+            [ -n "${!s}" ] || missing="$missing $s"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing. Add them under Settings → Secrets and variables → Actions (see docs/architecture.md, 'Signing a release')."
+            exit 1
+          fi
+
+      - name: Import signing certificate
+        uses: apple-actions/import-codesign-certs@288b8ec97b82c66b6f2a6baaf7acc8dfbcbe331c  # v7
+        with:
+          p12-file-base64: ${{ secrets.CERT_P12_BASE64 }}
+          p12-password: ${{ secrets.CERT_P12_PASSWORD }}
+
+      - name: Tests
+        run: swift test
+
+      - name: Build, sign, notarize, staple
+        env:
+          NOTARY_APPLE_ID: ${{ secrets.NOTARY_APPLE_ID }}
+          NOTARY_TEAM_ID: ${{ secrets.NOTARY_TEAM_ID }}
+          NOTARY_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
+        run: |
+          V="${TAG#v}"; export TANKARD_VERSION="${V%%-*}"
+          ./Scripts/release.sh
+
+      # The same clean-machine launch of the exact zip as the tag job's.
+      - name: Launch smoke test
+        run: ./Scripts/smoke-launch.sh --seconds 10 dist/Tankard.zip
+
+      - name: Keep the notarization log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: notary-candidate-${{ env.CANDIDATE_VERSION }}-${{ env.CANDIDATE_SHA }}
+          path: |
+            dist/notary-result.json
+            dist/notary-log.json
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Stage the candidate (zip, manifest, sha256)
+        run: |
+          set -euo pipefail
+          [ -f dist/Tankard.zip ] || { echo "::error::dist/Tankard.zip is missing; the build step did not finish."; ls -la dist || true; exit 1; }
+          rm -rf candidate; mkdir candidate
+          cp dist/Tankard.zip candidate/Tankard.zip
+          ZSHA=$(shasum -a 256 candidate/Tankard.zip | cut -d' ' -f1)
+          {
+            echo "version=$CANDIDATE_VERSION"
+            echo "commit=$CANDIDATE_SHA"
+            echo "run_id=$GITHUB_RUN_ID"
+            echo "sha256 $ZSHA  Tankard.zip"
+          } > candidate/candidate-manifest.txt
+          {
+            echo "### Tankard ${CANDIDATE_VERSION} candidate at ${CANDIDATE_SHA}"
+            echo
+            echo "Run id \`$GITHUB_RUN_ID\`, artifact \`candidate-${CANDIDATE_VERSION}-${CANDIDATE_SHA}\` (kept 7 days). Signed, notarized and stapled; no tag, release or cask was made."
+            echo
+            echo "- \`Tankard.zip\` sha256 \`$ZSHA\`, $(stat -f '%z' candidate/Tankard.zip) bytes"
+            echo
+            echo "After the gate passes, tag the SAME commit: \`git tag -a ${TAG} ${CANDIDATE_SHA}\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the candidate
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: candidate-${{ env.CANDIDATE_VERSION }}-${{ env.CANDIDATE_SHA }}
+          path: candidate/
+          if-no-files-found: error
+          retention-days: 7  # short: an old candidate must not pass for the current one

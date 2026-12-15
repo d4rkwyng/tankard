@@ -10,10 +10,16 @@
 # ones are named so that deleting or renaming one fails CI);
 # the *-check.sh scripts that launch the app are not script tests.
 set -u
-here="${GATE_TESTS_DIR:-$(cd "$(dirname "$0")" && pwd)}"   # GATE_TESTS_DIR: only for gate-tests-check.sh
+# GATE_TESTS_DIR: only for gate-tests-check.sh. Set but empty is refused (tank-astra-109): `:-` would
+# treat it as unset and silently run the real scripts dir.
+if [ "${GATE_TESTS_DIR+set}" = set ] && [ -z "$GATE_TESTS_DIR" ]; then
+    echo "gate-tests: GATE_TESTS_DIR is set but empty; refusing to fall back to the real scripts dir" >&2
+    exit 1
+fi
+here="${GATE_TESTS_DIR:-$(cd "$(dirname "$0")" && pwd)}"
 # REQUIRED tests are listed explicitly: a missing or renamed one fails (bash cannot open it) instead of
 # silently dropping out of CI. The glob below only ADDS new ones.
-tests=" snapshot-gates-check launch-check-stub-check e2e-exit-check verify-stamp-check prepush-hook-check gate-tests-check e2e-selfupdate-checks "
+tests=" snapshot-gates-check launch-check-stub-check e2e-exit-check verify-stamp-check prepush-hook-check gate-tests-check e2e-selfupdate-checks gates-fail-closed-check "
 for f in "$here"/*-hook-check.sh "$here"/verify-*-check.sh; do
     [ -f "$f" ] || continue
     n="$(basename "$f" .sh)"
