@@ -43,6 +43,7 @@ struct TankAstra80RCZipUnderOutTests {
         _ = try run("/bin/bash", [packageRoot.appendingPathComponent("Scripts/rc-selfupdate-signed.sh").path,
                                   "v0.9.99-rc1", "--prev", "v0.9.98", "--old-zip", oldZip.path, "--new-zip", newZip.path,
                                   "--out", out.path, "--verify-only"])
+        #expect(fm.fileExists(atPath: out.appendingPathComponent("old/app/Tankard.app").path), "guard: the old half of the script ran")
         #expect(fm.fileExists(atPath: newZip.path), "the script deleted the --new-zip it was given")
     }
 }
