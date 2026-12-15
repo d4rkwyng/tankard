@@ -34,6 +34,17 @@ expect "no date in the heading: refused" 1 "has no ' - YYYY-MM-DD' date" 2026-12
 expect "missing version: refused" 1 "no '## \[9.9.9\]' heading" 2026-12-15 "$d/today.md" 9.9.9
 expect "0.9.1 does not match the 0.9.14 heading" 1 "no '## \[0.9.1\]' heading" 2026-12-15 "$d/today.md" 0.9.1
 expect "a malformed CHANGELOG_TODAY is refused" 1 "is not YYYY-MM-DD" "tomorrow" "$d/today.md" 0.9.14
+# Heading lookup (Codex review 2026-12-15): only a line that STARTS with the version's heading counts.
+printf '# Changelog\n\n- See ## [0.9.14] below.\n## [Notes for ## [0.9.14] - 2026-12-15\n## [0.9.14] - 2026-12-16\n' > "$d/decoy.md"
+expect "prose or a bracket-prefixed line before the real heading is not the heading" 1 "dates it 2026-12-16 but today is 2026-12-15" 2026-12-15 "$d/decoy.md" 0.9.14
+printf '# Changelog\n\n- See ## [0.9.14] below.\n\n## [0.9.14] - 2026-12-15\n\n- x\n' > "$d/prose.md"
+expect "prose mentioning the heading before the real, correctly dated heading: passes" 0 "" 2026-12-15 "$d/prose.md" 0.9.14
+printf '# Changelog\r\n\r\n## [0.9.14] - 2026-12-15\r\n\r\n- x\r\n' > "$d/crlf.md"
+expect "a CRLF file's correctly dated heading passes" 0 "" 2026-12-15 "$d/crlf.md" 0.9.14
+# The zone: a stub date on PATH logs the TZ it was called with (a UTC or host-local implementation would not say America/Boise).
+mkdir -p "$d/bin"; printf '#!/bin/bash\nprintf "%%s\\n" "${TZ-unset}" > "$DATE_LOG"\necho 2026-12-15\n' > "$d/bin/date"; chmod +x "$d/bin/date"
+env -u CHANGELOG_TODAY PATH="$d/bin:$PATH" DATE_LOG="$d/date.log" bash "$cs" --check-date 0.9.14 "$d/today.md" >/dev/null 2>&1; rc=$?
+if [ "$rc" = 0 ] && [ "$(cat "$d/date.log" 2>/dev/null)" = "America/Boise" ]; then echo "ok   the real date is read with TZ=America/Boise"; else echo "FAIL the real date was not read with TZ=America/Boise (exit $rc, TZ seen: $(cat "$d/date.log" 2>/dev/null))"; bad=$((bad + 1)); fi
 # Without the injected date the gate uses the real Boise date: today's heading passes, yesterday's is refused.
 real=$(TZ=America/Boise date +%F)
 mk "$d/real.md" "$real"

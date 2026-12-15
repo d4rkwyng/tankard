@@ -73,7 +73,9 @@ if [ "${1:-}" = "--check-date" ]; then
     [ -f "$file" ] || { echo "changelog-section: no such file $file" >&2; exit 1; }
     today=${CHANGELOG_TODAY:-$(TZ=America/Boise date +%F)}
     case "$today" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) echo "changelog-section: today's date '$today' is not YYYY-MM-DD" >&2; exit 1 ;; esac
-    heading=$(grep -F -m1 "## [$version]" "$file" || true)
+    # The version's own heading: a line that STARTS with "## [X.Y.Z]" (as extract does), never prose or an
+    # earlier line that merely contains it; a CRLF file's carriage return is dropped.
+    heading=$(awk -v want="## [$version]" 'index($0, want) == 1 { sub(/\r$/, ""); print; exit }' "$file")
     [ -n "$heading" ] || { echo "changelog-section: no '## [$version]' heading in $file" >&2; exit 1; }
     dated=$(printf '%s\n' "$heading" | sed -n 's/^## \[[^]]*\] - \([0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\)$/\1/p')
     if [ -z "$dated" ]; then
