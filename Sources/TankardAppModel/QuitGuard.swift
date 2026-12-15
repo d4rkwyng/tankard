@@ -41,6 +41,8 @@ public struct RunJournal: Codable, Equatable, Sendable {
     public var savedAt: Date
     /// Older journals omit this flag and follow Upgrade All's rules.
     public var handPicked: Bool? = nil
+    /// Hand-picked packages can share a short name with a skipped or held package in another tap or kind.
+    public var targetIDs: [Package.ID]? = nil
 
     static let key = "interruptedRunJournal"
 
@@ -49,6 +51,10 @@ public struct RunJournal: Codable, Equatable, Sendable {
 
     /// The journal's packages that `upgradable` still lists, in its order.
     func remaining(in upgradable: [Package]) -> [Package] {
+        if handPicked == true, let targetIDs {
+            let ids = Set(targetIDs)
+            return upgradable.filter { ids.contains($0.id) }
+        }
         let names = Set(targets)
         return upgradable.filter { names.contains($0.fullName) || names.contains($0.name) }
     }
@@ -231,8 +237,12 @@ extension AppStore {
 
     func saveRunJournal(_ targets: [Package], origin: PlanOrigin) {
         quittingMidRun = false
-        let j = RunJournal(targets: targets.map(\.fullName), finished: nil, savedAt: deps.now(),
-                           handPicked: !origin.isUpgradeAll)
+        writeRunJournal(targets, finished: nil, origin: origin)
+    }
+
+    private func writeRunJournal(_ targets: [Package], finished: Int?, origin: PlanOrigin) {
+        let j = RunJournal(targets: targets.map(\.fullName), finished: finished, savedAt: deps.now(),
+                           handPicked: !origin.isUpgradeAll, targetIDs: origin.isUpgradeAll ? nil : targets.map(\.id))
         settings.defaults.set(j.encoded(), forKey: RunJournal.key)
     }
 
@@ -252,9 +262,7 @@ extension AppStore {
             settings.defaults.removeObject(forKey: RunJournal.key)
             return
         }
-        let j = RunJournal(targets: left.map(\.fullName), finished: session.succeededCount, savedAt: deps.now(),
-                           handPicked: !session.origin.isUpgradeAll)
-        settings.defaults.set(j.encoded(), forKey: RunJournal.key)
+        writeRunJournal(left, finished: session.succeededCount, origin: session.origin)
     }
 
     /// After the first fresh read at launch: offer the interrupted run's

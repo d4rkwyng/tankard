@@ -37,6 +37,53 @@ struct TankAstra135Tests {
         return []
     }
 
+    @Test func astra135HandPickedStartSavesTargetIDs() async throws {
+        let (s, chosen, _) = try await store()
+        s.startUpgrade([chosen])
+        let j = try #require(s.settings.defaults.data(forKey: RunJournal.key).flatMap(RunJournal.decode))
+        #expect(j.handPicked == true)
+        #expect(j.targetIDs == [chosen.id])
+    }
+
+    @Test func astra135UpgradeAllStartSavesOrigin() async throws {
+        let (s, first, second) = try await store()
+        s.report?.packages = [first, second] // No cask App Management prompt before the write.
+        s.startUpgrade(nil)
+        let j = try #require(s.settings.defaults.data(forKey: RunJournal.key).flatMap(RunJournal.decode))
+        #expect(j.handPicked == false)
+        #expect(j.targetIDs == nil)
+    }
+
+    @Test(arguments: [false, true])
+    func astra135OnlyLegacyHandPickedJournalMatchesByShortName(legacy: Bool) async throws {
+        let (s, chosen, _) = try await store()
+        try #require(chosen.fullName == chosen.name)
+        var skipped = chosen
+        skipped.tap = "other/tools"
+        skipped.fullName = "other/tools/\(chosen.name)"
+        skipped.id = "formula:\(skipped.fullName)"
+        skipped.versionSkipped = true
+        s.report?.packages = [chosen, skipped]
+
+        if legacy {
+            journal(s, [chosen], handPicked: true)
+        } else {
+            s.saveRunJournal([chosen], origin: .handPicked)
+        }
+        try #require(s.offerInterruptedRun())
+        let offer = try #require(s.interruptedRun)
+        #expect(offer.packages.map(\.id) == (legacy ? [chosen.id, skipped.id] : [chosen.id]))
+    }
+
+    @Test func astra135TruncatedJournalDoesNotOfferAnUpgrade() async throws {
+        let (s, chosen, _) = try await store()
+        s.saveRunJournal([chosen], origin: .handPicked)
+        let data = try #require(s.settings.defaults.data(forKey: RunJournal.key))
+        s.settings.defaults.set(Data(data.dropLast()), forKey: RunJournal.key)
+        #expect(!s.offerInterruptedRun())
+        #expect(s.interruptedRun == nil)
+    }
+
     // (i) The user picked `chosen` (skipped version, allowed by hand) and
     // `other`; the run was interrupted. The offer should bring `chosen` back.
     @Test(arguments: [false, true])
