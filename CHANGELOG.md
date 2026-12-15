@@ -6,10 +6,19 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+## [0.9.14] - 2026-12-14
+
+### Highlights
+- Skipped versions stay skipped. Skip Version on a self-updating app is no longer forgotten when "Include self-updating apps" is off, or a check of those apps fails.
+- Unpin and Pin work in one click. The screen no longer shows the old state.
+- A failed save can't cost you a restore point. Old restore points are deleted only after the new one is safely saved, and only Tankard's own restore-point files are touched.
+- Passwords and tokens in URLs stay out of Tankard's files. History keeps https://•••@host/… and the same masking covers status.json, upgrade.log, the Auto-update log and its notifications. Files saved by an earlier version are cleaned the next time Tankard writes them.
+
 ### Fixed
 - **Unpin (and Pin) now shows the new state after one click.** A status read already running no longer brings back the old pin.
 - **A failed save can no longer cost you a restore point.** Before, if writing a new restore point failed, Tankard could still delete your oldest saved one. Now it deletes old restore points only after the new one is safely on disk, picks them from the files actually saved (newest 20 kept, ties broken the same way every time), and deletes only its own restore-point files: never a folder, a link, a renamed or copied file, or anything outside the restore-points folder.
 - **Passwords and tokens in URLs no longer end up in Tankard's files.** Adding a tap from a URL with a user name and token kept the URL as typed in History; now History keeps `https://•••@host/…` (brew still gets the real URL, and Retry isn't offered for it). The same masking now covers the Homebrew git remotes in `status.json` and `tankard status`, `upgrade.log` (including what an install prints after Quit Anyway), the Auto-update log and its notifications, and the saved "Last refresh failed" message, and it also hides token parameters such as `?access_token=`, `Authorization:` headers, `-u user:password` and GitHub tokens. History, the Auto-update log, the status cache and the insights cache saved by an earlier version are masked when this version reads them and cleaned on disk the next time each is saved.
+- Skip Version is kept when Include self-updating apps is turned off or Homebrew's check of those apps fails. It is cleared only by a newer version or an upgrade.
 
 ## [0.9.13] - 2026-12-10
 
@@ -691,7 +700,8 @@ First release.
 - Opens instantly from a cache; no telemetry; runs brew with a clean environment.
 - `tankard status` command-line tool (table or JSON).
 
-[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.13...HEAD
+[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.14...HEAD
+[0.9.14]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.14
 [0.9.13]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.13
 [0.9.12]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.12
 [0.9.11]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.11
