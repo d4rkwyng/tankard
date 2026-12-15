@@ -1572,18 +1572,34 @@ public final class AppStore {
     /// uninstalled meanwhile leaves it, and the rest carry brew's current
     /// versions and bottles. Returns whether what it runs changed (the plan
     /// then says so, and Upgrade shows it before running).
+    /// tank-astra-04: an Upgrade All plan also drops a package that became
+    /// skipped, or was left to its own updater, since the plan was made.
     @discardableResult
     func revalidateUpgradePlan() -> Bool {
         guard let plan = upgradePlan else { return false }
         let now = Dictionary(packages.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        let kept = plan.rows.compactMap { now[$0.package.id] }.filter(\.isManualUpgradeTarget)
+        // A hand-picked list keeps a skipped version and a cask left to its
+        // own updater: both still upgrade by hand. Upgrade All drops one
+        // that gained either flag since the plan was made. One that already
+        // carried it stays, because some hand-picked plans leave
+        // remoteExplicit false (appManagementUpgradeStillHolds).
+        func stillPlanned(_ captured: Package) -> Package? {
+            guard let current = now[captured.id], current.isManualUpgradeTarget else { return nil }
+            guard !plan.remoteExplicit else { return current }
+            if current.versionSkipped == true, captured.versionSkipped != true { return nil }
+            if current.selfUpdateHeld == true, captured.selfUpdateHeld != true { return nil }
+            return current
+        }
+        let kept = plan.rows.compactMap { stillPlanned($0.package) }
         var fresh = UpgradePlan(packages: kept, classifier: deps.classifier)
         fresh.id = plan.id
-        // 0.9.10: the remote lists follow the same read.
+        // 0.9.10: the remote lists follow the same read. remoteSafe and
+        // remoteLeftOutRunnable are taken from what the rows and the
+        // left-out list kept, so a dropped package does not linger there.
         let keptIDs = Set(kept.map(\.id))
         fresh.remoteSafe = plan.remoteSafe.filter { keptIDs.contains($0.id) }
-        fresh.remoteDeferred = plan.remoteDeferred.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget)
-        fresh.remoteLeftOut = plan.remoteLeftOut.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget)
+        fresh.remoteDeferred = plan.remoteDeferred.compactMap(stillPlanned)
+        fresh.remoteLeftOut = plan.remoteLeftOut.compactMap(stillPlanned)
         let leftIDs = Set(fresh.remoteLeftOut.map(\.id))
         fresh.remoteLeftOutRunnable = plan.remoteLeftOutRunnable.filter { leftIDs.contains($0.id) }
         fresh.remoteExplicit = plan.remoteExplicit
