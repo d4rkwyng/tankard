@@ -62581,6 +62581,58 @@
         }
       }
     },
+    "Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einige Pakete wurden übersprungen oder ihrem eigenen Updater überlassen, während dies geöffnet war. Der Plan zeigt jetzt, was noch veraltet ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains paquets ont été ignorés ou laissés à leur propre outil de mise à jour pendant que ceci était ouvert. Le plan montre maintenant ce qui est encore obsolète."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunos paquetes se omitieron o se dejaron a su propio actualizador mientras esto estaba abierto. El plan muestra ahora lo que sigue desactualizado."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これを開いている間に、一部のパッケージがスキップされたか、独自のアップデータに任されました。プランには、まだ古いものが表示されています。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此窗口打开期间，部分软件包被跳过或交由其自身的更新程序处理。计划现在显示仍然过时的项目。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alguns pacotes foram ignorados ou deixados para o próprio atualizador enquanto isto estava aberto. O plano agora mostra o que ainda está desatualizado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcuni pacchetti sono stati saltati o lasciati al loro aggiornatore mentre questo era aperto. Il piano ora mostra ciò che è ancora da aggiornare."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 창이 열려 있는 동안 일부 패키지가 건너뛰어졌거나 자체 업데이터에 맡겨졌습니다. 이제 계획에는 아직 오래된 항목이 표시됩니다."
+          }
+        }
+      }
+    },
     "Some taps aren't trusted": {
       "localizations": {
         "de": {

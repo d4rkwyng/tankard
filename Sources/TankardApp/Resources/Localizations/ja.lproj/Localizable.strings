@@ -1118,6 +1118,7 @@
 "Some packages are installed but not linked" = "一部のパッケージはインストールされていますがリンクされていません";
 "Some packages are missing dependencies" = "一部のパッケージに依存関係が不足しています";
 "Some packages couldn't be checked: %@." = "確認できなかったパッケージがあります: %@。";
+"Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated." = "これを開いている間に、一部のパッケージがスキップされたか、独自のアップデータに任されました。プランには、まだ古いものが表示されています。";
 "Some taps aren't trusted" = "一部のtapは信頼されていません";
 "Source" = "ソース";
 "Space used by Homebrew's downloaded files" = "Homebrewがダウンロードしたファイルの使用容量";
