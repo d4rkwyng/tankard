@@ -119,10 +119,9 @@
 "%lld errors" = "오류 %lld개";
 "%lld failed" = "실패 %lld개";
 "%lld formulae" = "formula %lld개";
-"%lld formulae you built from source now have a bottle" = "소스에서 빌드한 formula %lld개에 이제 bottle이 있습니다";
+"%lld formulae installed without a bottle now have one" = "bottle 없이 설치된 formula %lld개에 이제 bottle이 있습니다";
 "%lld from Apple" = "%lld개는 Apple 앱";
 "%lld from an untrusted tap" = "신뢰할 수 없는 tap에서 설치 %lld개";
-"%lld from source" = "소스에서 설치 %lld개";
 "%lld from the App Store" = "%lld개는 App Store에서 설치됨";
 "%lld h" = "%lld시간";
 "%lld h %lld min" = "%lld시간 %lld분";
@@ -164,6 +163,7 @@
 "%lld skipped (see the Auto-update log)" = "건너뜀 %lld개(자동 업데이트 로그 참조)";
 "%lld stopped" = "중지됨 %lld개";
 "%lld taps" = "tap %lld개";
+"%lld unbottled" = "bottle 없이 설치 %lld개";
 "%lld uninstalled (%lld version)" = "%lld개 제거됨 (%lld개 버전)";
 "%lld uninstalled (%lld versions)" = "%lld개 제거됨 (%lld개 버전)";
 "%lld upgraded" = "업그레이드됨 %lld개";
@@ -303,10 +303,6 @@
 "Brewfile saved" = "Brewfile 저장됨";
 "Building from source… %@ so far" = "소스에서 빌드하는 중… 지금까지 %@";
 "Building from source… %@ so far (last time on this Mac: about %@)" = "소스에서 빌드하는 중… 지금까지 %@(이 Mac에서 지난번: 약 %@)";
-"Built from source" = "소스에서 빌드됨";
-"Built from source, but %@ has a bottle for this Mac (%@). Replacing it pours the bottle instead; the version stays the same." = "소스에서 빌드되었지만 %@에는 이 Mac용 bottle(%@)이 있습니다. 교체하면 대신 bottle을 사용하며 버전은 그대로입니다.";
-"Built from source, but %@ has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same." = "소스에서 빌드되었지만 %@에는 이 Mac용 bottle이 있습니다. 교체하면 대신 bottle을 사용하며 버전은 그대로입니다.";
-"Built from source; a bottle exists for the current version" = "소스에서 빌드됨; 현재 버전의 bottle이 있음";
 "Built from the latest source" = "최신 소스에서 빌드됨";
 "Built into Homebrew" = "Homebrew에 기본 포함";
 "Can roll back" = "되돌릴 수 있음";
@@ -525,7 +521,6 @@
 "From formulae.brew.sh, cached for an hour in ~/Library/Caches/net.mindtricks.tankard/api" = "formulae.brew.sh에서 가져와 ~/Library/Caches/net.mindtricks.tankard/api에 1시간 동안 캐시됨";
 "From its receipt: everything installed it was linked against (brew deps --installed can list fewer)" = "영수증 기준: 설치된 모든 항목이 링크된 대상(brew deps --installed는 더 적게 나열할 수 있음)";
 "From now on Homebrew manages this app: brew upgrade updates it, and uninstalling the cask deletes it." = "이제부터 이 앱은 Homebrew가 관리합니다. brew upgrade로 업데이트되며, cask를 제거하면 앱이 삭제됩니다.";
-"From source" = "소스에서";
 "From the Homebrew/install README (\"Uninstall Homebrew\"), with its --path option so it removes only the Homebrew Tankard is showing. It runs in Terminal and asks once more before removing anything." = "Homebrew/install README(\"Uninstall Homebrew\")의 방법이며, --path 옵션으로 Tankard가 표시 중인 Homebrew만 제거합니다. 터미널에서 실행되며 제거 전에 한 번 더 확인합니다.";
 "From then on Homebrew owns these apps: brew upgrade replaces them with the cask's version, and uninstalling the cask (in Tankard or with brew uninstall) deletes the app." = "이후 이 앱들은 Homebrew가 관리합니다. brew upgrade는 앱을 cask 버전으로 교체하며, cask를 제거하면(Tankard에서든 brew uninstall로든) 앱이 삭제됩니다.";
 "Full Release Notes" = "전체 릴리스 노트";
@@ -636,9 +631,14 @@
 "Installed as a dependency" = "종속 항목으로 설치됨";
 "Installed by you" = "직접 설치함";
 "Installed from %@." = "%@에서 설치됨.";
+"Installed from HEAD" = "HEAD에서 설치됨";
 "Installed on" = "설치 날짜";
 "Installed packages, everything Homebrew has, or your services (⌘1, ⌘2, ⌘3)" = "설치된 패키지, Homebrew의 모든 항목 또는 서비스(⌘1, ⌘2, ⌘3)";
 "Installed version is newer than the tap's %@. brew won't downgrade it." = "설치된 버전이 tap의 %@보다 최신입니다. brew는 다운그레이드하지 않습니다.";
+"Installed without a bottle" = "bottle 없이 설치됨";
+"Installed without a bottle, but %@ has a bottle for this Mac (%@). Replacing it pours the bottle instead; the version stays the same." = "bottle 없이 설치되었지만 %@에는 이 Mac용 bottle(%@)이 있습니다. 교체하면 대신 bottle을 사용하며 버전은 그대로입니다.";
+"Installed without a bottle, but %@ has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same." = "bottle 없이 설치되었지만 %@에는 이 Mac용 bottle이 있습니다. 교체하면 대신 bottle을 사용하며 버전은 그대로입니다.";
+"Installed without a bottle; a bottle exists for the current version" = "bottle 없이 설치됨; 현재 버전의 bottle이 있음";
 "Installing" = "설치 중";
 "Installing compiles from source, which can take a long time on older Macs." = "설치하면 소스에서 컴파일되며 오래된 Mac에서는 오래 걸릴 수 있습니다.";
 "Installing runs code from the tap %@ and trusts it for this cask." = "설치하면 탭 %@의 코드가 실행되고, 이 cask에 대해 그 탭을 신뢰하게 됩니다.";
@@ -860,7 +860,7 @@
 "Open System Settings" = "시스템 설정 열기";
 "Open Tankard" = "Tankard 열기";
 "Open Tankard at login" = "로그인 시 Tankard 열기";
-"Open Tankard to replace the source build. Nothing changes until you do." = "Tankard를 열어 소스 빌드를 교체하세요. 그 전에는 아무것도 바뀌지 않습니다.";
+"Open Tankard to swap in the bottle. Nothing changes until you do." = "Tankard를 열어 bottle로 바꾸세요. 직접 하기 전에는 아무것도 바뀌지 않습니다.";
 "Open Terminal" = "터미널 열기";
 "Open in Terminal" = "터미널에서 열기";
 "Open the Tankard window with this run in it" = "이 작업을 Tankard 윈도우에서 엽니다";
@@ -1151,9 +1151,9 @@
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and the group's other apps don't get the password. Tankard then checks each app." = "지금 중지하면 암호 대화상자가 닫히므로 Homebrew가 자체 롤백으로 %@ 작업을 중단하고, 그룹의 다른 앱은 암호를 받지 않습니다. 그런 다음 Tankard가 각 앱을 확인합니다.";
 "Stops by itself after 60 seconds." = "60초 후 자동으로 중지됩니다.";
 "Sunday" = "일요일";
-"Swaps source build for bottle" = "소스 빌드를 bottle로 바꿉니다";
-"Swaps source builds for Intelbrew bottles" = "소스 빌드를 Intelbrew bottle로 바꿉니다";
-"Swaps source builds for bottles" = "소스 빌드를 bottle로 바꿉니다";
+"Swaps an install without a bottle for a bottle" = "bottle 없는 설치를 bottle로 바꿉니다";
+"Swaps installs without a bottle for Intelbrew bottles" = "bottle 없는 설치를 Intelbrew bottle로 바꿉니다";
+"Swaps installs without a bottle for bottles" = "bottle 없는 설치를 bottle로 바꿉니다";
 "Switching back would change which version other programs see, so Tankard leaves it to you." = "되돌리면 다른 프로그램이 보는 버전이 바뀌므로, Tankard는 이 작업을 사용자에게 맡깁니다.";
 "System" = "시스템";
 "Takes this Mac off Intelbrew: brew goes back to Homebrew's own repository and its API. Your installed packages stay as they are." = "이 Mac에서 Intelbrew를 해제합니다. brew가 Homebrew 자체 저장소와 API로 돌아갑니다. 설치된 패키지는 그대로 유지됩니다.";
@@ -1345,6 +1345,7 @@
 "Type: %@" = "유형: %@";
 "URL (optional)" = "URL (선택 사항)";
 "Unavailable outside Tankard.app" = "Tankard.app 밖에서는 사용할 수 없음";
+"Unbottled" = "bottle 없이 설치";
 "Uninstall" = "제거";
 "Uninstall %@?" = "%@ 제거할까요?";
 "Uninstall %@…" = "%@ 제거…";
@@ -1601,7 +1602,6 @@
 "replaced" = "교체됨";
 "result unknown" = "결과 알 수 없음";
 "set to update itself" = "자체 업데이트로 설정됨";
-"source" = "소스";
 "still outdated after brew upgrade" = "brew upgrade 후에도 여전히 오래됨";
 "stopped" = "중지됨";
 "succeeded" = "성공";
@@ -1612,6 +1612,7 @@
 "today %@" = "오늘 %@";
 "tomorrow %@" = "내일 %@";
 "took too long and was stopped; the next automatic run tries again" = "너무 오래 걸려 중지됨. 다음 자동 실행에서 다시 시도합니다";
+"unbottled" = "bottle 없이 설치";
 "under a minute" = "1분 미만";
 "uninstalled" = "제거됨";
 "untapped" = "탭 해제됨";

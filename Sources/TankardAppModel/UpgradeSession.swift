@@ -781,8 +781,8 @@ public final class UpgradeSession: Identifiable {
         if action == .replaceBottle {
             let ib = items.filter { BottleReplacement.origin($0.package) == .intelbrew }.count
             let n = items.count
-            return intelbrewMode && ib == n ? String(localized: "Swaps source builds for Intelbrew bottles")
-                : (n == 1 ? String(localized: "Swaps source build for bottle") : String(localized: "Swaps source builds for bottles"))
+            return intelbrewMode && ib == n ? String(localized: "Swaps installs without a bottle for Intelbrew bottles")
+                : (n == 1 ? String(localized: "Swaps an install without a bottle for a bottle") : String(localized: "Swaps installs without a bottle for bottles"))
         }
         // 0.8.5 (HK-47 review): Remove Unused whose keep step failed
         // removed nothing (the autoremove was skipped).

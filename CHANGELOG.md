@@ -6,6 +6,9 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+### Fixed
+- A formula installed without a bottle is no longer labeled "Built from source". Homebrew only records that it was not poured from a bottle, which is also true of a formula that downloads a prebuilt binary (such as mlx-serve). It now says "Installed without a bottle", the filter and counts say "Unbottled", and a HEAD install says "Installed from HEAD". Nothing is labeled "Built from source" any more, because no receipt field says a compile happened. The menu-bar bottle notice, the command-line summary and the guide use the same neutral wording.
+
 ## [0.9.14] - 2026-12-16
 
 ### Highlights

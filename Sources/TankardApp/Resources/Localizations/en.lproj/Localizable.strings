@@ -119,10 +119,9 @@
 "%lld errors" = "%lld errors";
 "%lld failed" = "%lld failed";
 "%lld formulae" = "%lld formulae";
-"%lld formulae you built from source now have a bottle" = "%lld formulae you built from source now have a bottle";
+"%lld formulae installed without a bottle now have one" = "%lld formulae installed without a bottle now have one";
 "%lld from Apple" = "%lld from Apple";
 "%lld from an untrusted tap" = "%lld from an untrusted tap";
-"%lld from source" = "%lld from source";
 "%lld from the App Store" = "%lld from the App Store";
 "%lld h" = "%lld h";
 "%lld h %lld min" = "%lld h %lld min";
@@ -164,6 +163,7 @@
 "%lld skipped (see the Auto-update log)" = "%lld skipped (see the Auto-update log)";
 "%lld stopped" = "%lld stopped";
 "%lld taps" = "%lld taps";
+"%lld unbottled" = "%lld unbottled";
 "%lld uninstalled (%lld version)" = "%lld uninstalled (%lld version)";
 "%lld uninstalled (%lld versions)" = "%lld uninstalled (%lld versions)";
 "%lld upgraded" = "%lld upgraded";
@@ -303,10 +303,6 @@
 "Brewfile saved" = "Brewfile saved";
 "Building from source… %@ so far" = "Building from source… %@ so far";
 "Building from source… %@ so far (last time on this Mac: about %@)" = "Building from source… %@ so far (last time on this Mac: about %@)";
-"Built from source" = "Built from source";
-"Built from source, but %@ has a bottle for this Mac (%@). Replacing it pours the bottle instead; the version stays the same." = "Built from source, but %@ has a bottle for this Mac (%@). Replacing it pours the bottle instead; the version stays the same.";
-"Built from source, but %@ has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same." = "Built from source, but %@ has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same.";
-"Built from source; a bottle exists for the current version" = "Built from source; a bottle exists for the current version";
 "Built from the latest source" = "Built from the latest source";
 "Built into Homebrew" = "Built into Homebrew";
 "Can roll back" = "Can roll back";
@@ -525,7 +521,6 @@
 "From formulae.brew.sh, cached for an hour in ~/Library/Caches/net.mindtricks.tankard/api" = "From formulae.brew.sh, cached for an hour in ~/Library/Caches/net.mindtricks.tankard/api";
 "From its receipt: everything installed it was linked against (brew deps --installed can list fewer)" = "From its receipt: everything installed it was linked against (brew deps --installed can list fewer)";
 "From now on Homebrew manages this app: brew upgrade updates it, and uninstalling the cask deletes it." = "From now on Homebrew manages this app: brew upgrade updates it, and uninstalling the cask deletes it.";
-"From source" = "From source";
 "From the Homebrew/install README (\"Uninstall Homebrew\"), with its --path option so it removes only the Homebrew Tankard is showing. It runs in Terminal and asks once more before removing anything." = "From the Homebrew/install README (\"Uninstall Homebrew\"), with its --path option so it removes only the Homebrew Tankard is showing. It runs in Terminal and asks once more before removing anything.";
 "From then on Homebrew owns these apps: brew upgrade replaces them with the cask's version, and uninstalling the cask (in Tankard or with brew uninstall) deletes the app." = "From then on Homebrew owns these apps: brew upgrade replaces them with the cask's version, and uninstalling the cask (in Tankard or with brew uninstall) deletes the app.";
 "Full Release Notes" = "Full Release Notes";
@@ -636,9 +631,14 @@
 "Installed as a dependency" = "Installed as a dependency";
 "Installed by you" = "Installed by you";
 "Installed from %@." = "Installed from %@.";
+"Installed from HEAD" = "Installed from HEAD";
 "Installed on" = "Installed on";
 "Installed packages, everything Homebrew has, or your services (⌘1, ⌘2, ⌘3)" = "Installed packages, everything Homebrew has, or your services (⌘1, ⌘2, ⌘3)";
 "Installed version is newer than the tap's %@. brew won't downgrade it." = "Installed version is newer than the tap's %@. brew won't downgrade it.";
+"Installed without a bottle" = "Installed without a bottle";
+"Installed without a bottle, but %@ has a bottle for this Mac (%@). Replacing it pours the bottle instead; the version stays the same." = "Installed without a bottle, but %@ has a bottle for this Mac (%@). Replacing it pours the bottle instead; the version stays the same.";
+"Installed without a bottle, but %@ has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same." = "Installed without a bottle, but %@ has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same.";
+"Installed without a bottle; a bottle exists for the current version" = "Installed without a bottle; a bottle exists for the current version";
 "Installing" = "Installing";
 "Installing compiles from source, which can take a long time on older Macs." = "Installing compiles from source, which can take a long time on older Macs.";
 "Installing runs code from the tap %@ and trusts it for this cask." = "Installing runs code from the tap %@ and trusts it for this cask.";
@@ -860,7 +860,7 @@
 "Open System Settings" = "Open System Settings";
 "Open Tankard" = "Open Tankard";
 "Open Tankard at login" = "Open Tankard at login";
-"Open Tankard to replace the source build. Nothing changes until you do." = "Open Tankard to replace the source build. Nothing changes until you do.";
+"Open Tankard to swap in the bottle. Nothing changes until you do." = "Open Tankard to swap in the bottle. Nothing changes until you do.";
 "Open Terminal" = "Open Terminal";
 "Open in Terminal" = "Open in Terminal";
 "Open the Tankard window with this run in it" = "Open the Tankard window with this run in it";
@@ -1151,9 +1151,9 @@
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and the group's other apps don't get the password. Tankard then checks each app." = "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and the group's other apps don't get the password. Tankard then checks each app.";
 "Stops by itself after 60 seconds." = "Stops by itself after 60 seconds.";
 "Sunday" = "Sunday";
-"Swaps source build for bottle" = "Swaps source build for bottle";
-"Swaps source builds for Intelbrew bottles" = "Swaps source builds for Intelbrew bottles";
-"Swaps source builds for bottles" = "Swaps source builds for bottles";
+"Swaps an install without a bottle for a bottle" = "Swaps an install without a bottle for a bottle";
+"Swaps installs without a bottle for Intelbrew bottles" = "Swaps installs without a bottle for Intelbrew bottles";
+"Swaps installs without a bottle for bottles" = "Swaps installs without a bottle for bottles";
 "Switching back would change which version other programs see, so Tankard leaves it to you." = "Switching back would change which version other programs see, so Tankard leaves it to you.";
 "System" = "System";
 "Takes this Mac off Intelbrew: brew goes back to Homebrew's own repository and its API. Your installed packages stay as they are." = "Takes this Mac off Intelbrew: brew goes back to Homebrew's own repository and its API. Your installed packages stay as they are.";
@@ -1345,6 +1345,7 @@
 "Type: %@" = "Type: %@";
 "URL (optional)" = "URL (optional)";
 "Unavailable outside Tankard.app" = "Unavailable outside Tankard.app";
+"Unbottled" = "Unbottled";
 "Uninstall" = "Uninstall";
 "Uninstall %@?" = "Uninstall %@?";
 "Uninstall %@…" = "Uninstall %@…";
@@ -1601,7 +1602,6 @@
 "replaced" = "replaced";
 "result unknown" = "result unknown";
 "set to update itself" = "set to update itself";
-"source" = "source";
 "still outdated after brew upgrade" = "still outdated after brew upgrade";
 "stopped" = "stopped";
 "succeeded" = "succeeded";
@@ -1612,6 +1612,7 @@
 "today %@" = "today %@";
 "tomorrow %@" = "tomorrow %@";
 "took too long and was stopped; the next automatic run tries again" = "took too long and was stopped; the next automatic run tries again";
+"unbottled" = "unbottled";
 "under a minute" = "under a minute";
 "uninstalled" = "uninstalled";
 "untapped" = "untapped";
