@@ -1278,7 +1278,7 @@ user or from /Library/LaunchDaemons gets no buttons; brew's "Service `x` is star
 **Revert to Standard Homebrew.** Follows d4rkwyng/intelbrew's README ("How do I go back to
 upstream Homebrew?"). The script: for each zsh or bash startup file with an Intelbrew line
 (`~/.zshenv`, `$ZDOTDIR/.zshenv`, `.zprofile`, `.zshrc`, `.zlogin`, `~/.bash_profile`,
-`.bash_login`, `.profile`, `.bashrc`), `cp -p` to `<file>.tankard-backup-<date>`, then
+`.bash_login`, `.profile`, `.bashrc`), `cp -p -n` to `<file>.tankard-backup-<date>` (`-2`, `-3`, ... when that name is taken, so a rerun never replaces the first backup), then
 delete the lines that assign `HOMEBREW_NO_INSTALL_FROM_API`, `HOMEBREW_CORE_GIT_REMOTE` or
 `HOMEBREW_BREW_GIT_REMOTE` (BSD sed); unset those variables; `git -C <repository> remote
 set-url origin https://github.com/Homebrew/brew`; `brew update`. brew.env files are
