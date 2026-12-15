@@ -79,7 +79,8 @@ struct TankAstra04Round2Tests {
         s.revalidateUpgradePlan()
         let midway = try #require(s.upgradePlan)
         try #require(midway.rows.map(\.package.id).contains(skipped.id), "un-skip keeps the package")
-        remote.withLock { $0 = Self.ssh }
+        let ssh = Self.ssh
+        remote.withLock { $0 = ssh }
         let resplit = try #require(s.resplitPlanForRemote(midway), "a new remote session resplits the plan")
         try #require(resplit.rows.map(\.package.id).contains(skipped.id))
         try #require(!resplit.rows.map(\.package.id).contains(tailscale.id))
