@@ -279,7 +279,12 @@ final class DumpLog: @unchecked Sendable {
             return Self.ok()
         }
         s.export(to: file.path, force: true)
-        try await Task.sleep(for: .milliseconds(600))   // dismiss() drops the task handle: nothing to await
+        // dismiss() drops the task handle, so there is nothing to await: wait for the temp to go (up to 10 s, loaded CI).
+        for _ in 0..<400 {
+            if try Self.names(dir) == ["Brewfile"] { break }
+            try await Task.sleep(for: .milliseconds(25))
+        }
+        try await Task.sleep(for: .milliseconds(300))   // and a moment for a wrongly run replace to show up
         #expect(try String(contentsOf: file, encoding: .utf8) == Self.original)
         #expect(try Self.names(dir) == ["Brewfile"])
     }
