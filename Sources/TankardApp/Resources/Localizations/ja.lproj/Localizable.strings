@@ -163,7 +163,7 @@
 "%lld skipped (see the Auto-update log)" = "%lld個をスキップ(自動アップデートのログを参照)";
 "%lld stopped" = "%lld個が停止中";
 "%lld taps" = "%lld個のtap";
-"%lld unbottled" = "bottleなし %lld";
+"%lld unbottled" = "bottleなしで導入 %lld個";
 "%lld uninstalled (%lld version)" = "%lld 個アンインストール済み (%lld バージョン)";
 "%lld uninstalled (%lld versions)" = "%lld 個アンインストール済み (%lld バージョン)";
 "%lld upgraded" = "%lld個をアップグレード済み";
@@ -303,7 +303,6 @@
 "Brewfile saved" = "Brewfileを保存しました";
 "Building from source… %@ so far" = "ソースからビルド中… これまで %@";
 "Building from source… %@ so far (last time on this Mac: about %@)" = "ソースからビルド中… これまで %@（このMacでの前回: 約 %@）";
-"Built from source" = "ソースからビルド";
 "Built from the latest source" = "最新のソースからビルド";
 "Built into Homebrew" = "Homebrew に内蔵";
 "Can roll back" = "ロールバック可能";
@@ -632,6 +631,7 @@
 "Installed as a dependency" = "依存関係としてインストール";
 "Installed by you" = "自分でインストール";
 "Installed from %@." = "%@ からインストールされました。";
+"Installed from HEAD" = "HEADからインストール";
 "Installed on" = "インストール日";
 "Installed packages, everything Homebrew has, or your services (⌘1, ⌘2, ⌘3)" = "インストール済みパッケージ、Homebrew のすべて、またはサービス（⌘1、⌘2、⌘3）";
 "Installed version is newer than the tap's %@. brew won't downgrade it." = "インストール済みのバージョンはtapの %@ より新しいです。brewはダウングレードしません。";
@@ -860,7 +860,7 @@
 "Open System Settings" = "システム設定を開く";
 "Open Tankard" = "Tankardを開く";
 "Open Tankard at login" = "ログイン時にTankardを開く";
-"Open Tankard to replace the source build. Nothing changes until you do." = "Tankardを開いてソースビルドを置き換えてください。それまで何も変更されません。";
+"Open Tankard to swap in the bottle. Nothing changes until you do." = "Tankardを開いてbottleに切り替えます。操作するまで何も変わりません。";
 "Open Terminal" = "ターミナルを開く";
 "Open in Terminal" = "ターミナルで開く";
 "Open the Tankard window with this run in it" = "この処理を Tankard のウインドウで開きます";
@@ -1344,7 +1344,7 @@
 "Type: %@" = "種類: %@";
 "URL (optional)" = "URL（任意）";
 "Unavailable outside Tankard.app" = "Tankard.app以外では利用できません";
-"Unbottled" = "bottleなし";
+"Unbottled" = "bottleなしで導入";
 "Uninstall" = "アンインストール";
 "Uninstall %@?" = "%@をアンインストールしますか？";
 "Uninstall %@…" = "%@をアンインストール…";
@@ -1611,7 +1611,7 @@
 "today %@" = "今日 %@";
 "tomorrow %@" = "明日 %@";
 "took too long and was stopped; the next automatic run tries again" = "時間がかかりすぎたため停止されました。次の自動実行で再試行します";
-"unbottled" = "bottleなし";
+"unbottled" = "bottleなしで導入";
 "under a minute" = "1分未満";
 "uninstalled" = "アンインストール済み";
 "untapped" = "タップ解除済み";

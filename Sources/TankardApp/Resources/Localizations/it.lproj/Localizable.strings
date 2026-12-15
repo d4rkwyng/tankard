@@ -163,7 +163,7 @@
 "%lld skipped (see the Auto-update log)" = "%lld saltati (vedi il registro dell'aggiornamento automatico)";
 "%lld stopped" = "%lld interrotti";
 "%lld taps" = "%lld tap";
-"%lld unbottled" = "%lld senza bottle";
+"%lld unbottled" = "%lld installati senza bottle";
 "%lld uninstalled (%lld version)" = "%lld disinstallati (%lld versione)";
 "%lld uninstalled (%lld versions)" = "%lld disinstallati (%lld versioni)";
 "%lld upgraded" = "%lld aggiornati";
@@ -303,7 +303,6 @@
 "Brewfile saved" = "Brewfile salvato";
 "Building from source… %@ so far" = "Compilazione dai sorgenti… finora %@";
 "Building from source… %@ so far (last time on this Mac: about %@)" = "Compilazione dai sorgenti… finora %@ (l’ultima volta su questo Mac: circa %@)";
-"Built from source" = "Compilato";
 "Built from the latest source" = "Compilato dai sorgenti più recenti";
 "Built into Homebrew" = "Incluso in Homebrew";
 "Can roll back" = "Può tornare indietro";
@@ -632,6 +631,7 @@
 "Installed as a dependency" = "Installato come dipendenza";
 "Installed by you" = "Installati da te";
 "Installed from %@." = "Installato da %@.";
+"Installed from HEAD" = "Installato da HEAD";
 "Installed on" = "Installato il";
 "Installed packages, everything Homebrew has, or your services (⌘1, ⌘2, ⌘3)" = "Pacchetti installati, tutto ciò che ha Homebrew o i tuoi servizi (⌘1, ⌘2, ⌘3)";
 "Installed version is newer than the tap's %@. brew won't downgrade it." = "La versione installata è più recente di quella del tap, %@. brew non la riporterà a una precedente.";
@@ -860,7 +860,7 @@
 "Open System Settings" = "Apri Impostazioni di Sistema";
 "Open Tankard" = "Apri Tankard";
 "Open Tankard at login" = "Apri Tankard al login";
-"Open Tankard to replace the source build. Nothing changes until you do." = "Apri Tankard per sostituire la versione compilata dai sorgenti. Nulla cambia finché non lo fai.";
+"Open Tankard to swap in the bottle. Nothing changes until you do." = "Apri Tankard per usare la bottle al suo posto. Non cambia nulla finché non lo fai.";
 "Open Terminal" = "Apri Terminale";
 "Open in Terminal" = "Apri nel Terminale";
 "Open the Tankard window with this run in it" = "Apri la finestra di Tankard con questa operazione";
@@ -1344,7 +1344,7 @@
 "Type: %@" = "Tipo: %@";
 "URL (optional)" = "URL (facoltativo)";
 "Unavailable outside Tankard.app" = "Non disponibile fuori da Tankard.app";
-"Unbottled" = "Senza bottle";
+"Unbottled" = "Installato senza bottle";
 "Uninstall" = "Disinstalla";
 "Uninstall %@?" = "Disinstallare %@?";
 "Uninstall %@…" = "Disinstalla %@…";
@@ -1611,7 +1611,7 @@
 "today %@" = "oggi %@";
 "tomorrow %@" = "domani %@";
 "took too long and was stopped; the next automatic run tries again" = "ha richiesto troppo tempo ed è stato interrotto; la prossima esecuzione automatica riproverà";
-"unbottled" = "senza bottle";
+"unbottled" = "installato senza bottle";
 "under a minute" = "meno di un minuto";
 "uninstalled" = "disinstallato";
 "untapped" = "rimosso come tap";

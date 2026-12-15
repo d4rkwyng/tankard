@@ -163,7 +163,7 @@
 "%lld skipped (see the Auto-update log)" = "건너뜀 %lld개(자동 업데이트 로그 참조)";
 "%lld stopped" = "중지됨 %lld개";
 "%lld taps" = "tap %lld개";
-"%lld unbottled" = "bottle 없음 %lld개";
+"%lld unbottled" = "bottle 없이 설치 %lld개";
 "%lld uninstalled (%lld version)" = "%lld개 제거됨 (%lld개 버전)";
 "%lld uninstalled (%lld versions)" = "%lld개 제거됨 (%lld개 버전)";
 "%lld upgraded" = "업그레이드됨 %lld개";
@@ -303,7 +303,6 @@
 "Brewfile saved" = "Brewfile 저장됨";
 "Building from source… %@ so far" = "소스에서 빌드하는 중… 지금까지 %@";
 "Building from source… %@ so far (last time on this Mac: about %@)" = "소스에서 빌드하는 중… 지금까지 %@(이 Mac에서 지난번: 약 %@)";
-"Built from source" = "소스에서 빌드됨";
 "Built from the latest source" = "최신 소스에서 빌드됨";
 "Built into Homebrew" = "Homebrew에 기본 포함";
 "Can roll back" = "되돌릴 수 있음";
@@ -632,6 +631,7 @@
 "Installed as a dependency" = "종속 항목으로 설치됨";
 "Installed by you" = "직접 설치함";
 "Installed from %@." = "%@에서 설치됨.";
+"Installed from HEAD" = "HEAD에서 설치됨";
 "Installed on" = "설치 날짜";
 "Installed packages, everything Homebrew has, or your services (⌘1, ⌘2, ⌘3)" = "설치된 패키지, Homebrew의 모든 항목 또는 서비스(⌘1, ⌘2, ⌘3)";
 "Installed version is newer than the tap's %@. brew won't downgrade it." = "설치된 버전이 tap의 %@보다 최신입니다. brew는 다운그레이드하지 않습니다.";
@@ -860,7 +860,7 @@
 "Open System Settings" = "시스템 설정 열기";
 "Open Tankard" = "Tankard 열기";
 "Open Tankard at login" = "로그인 시 Tankard 열기";
-"Open Tankard to replace the source build. Nothing changes until you do." = "Tankard를 열어 소스 빌드를 교체하세요. 그 전에는 아무것도 바뀌지 않습니다.";
+"Open Tankard to swap in the bottle. Nothing changes until you do." = "Tankard를 열어 bottle로 바꾸세요. 직접 하기 전에는 아무것도 바뀌지 않습니다.";
 "Open Terminal" = "터미널 열기";
 "Open in Terminal" = "터미널에서 열기";
 "Open the Tankard window with this run in it" = "이 작업을 Tankard 윈도우에서 엽니다";
@@ -1344,7 +1344,7 @@
 "Type: %@" = "유형: %@";
 "URL (optional)" = "URL (선택 사항)";
 "Unavailable outside Tankard.app" = "Tankard.app 밖에서는 사용할 수 없음";
-"Unbottled" = "bottle 없음";
+"Unbottled" = "bottle 없이 설치";
 "Uninstall" = "제거";
 "Uninstall %@?" = "%@ 제거할까요?";
 "Uninstall %@…" = "%@ 제거…";
@@ -1611,7 +1611,7 @@
 "today %@" = "오늘 %@";
 "tomorrow %@" = "내일 %@";
 "took too long and was stopped; the next automatic run tries again" = "너무 오래 걸려 중지됨. 다음 자동 실행에서 다시 시도합니다";
-"unbottled" = "bottle 없음";
+"unbottled" = "bottle 없이 설치";
 "under a minute" = "1분 미만";
 "uninstalled" = "제거됨";
 "untapped" = "탭 해제됨";

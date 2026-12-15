@@ -7500,7 +7500,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld Formulae ohne Bottle installiert haben jetzt eine"
+            "value": "Für %lld ohne Bottle installierte Formulae ist jetzt eine Bottle verfügbar"
           }
         },
         "fr": {
@@ -7512,7 +7512,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld formulae instaladas sin bottle ya tienen una"
+            "value": "%lld formulae instaladas sin bottle ya tienen bottle"
           }
         },
         "ja": {
@@ -11558,49 +11558,49 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld ohne Bottle"
+            "value": "%lld ohne Bottle installiert"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld sans bottle"
+            "value": "%lld installés sans bottle"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld sin bottle"
+            "value": "%lld instalados sin bottle"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "bottleなし %lld"
+            "value": "bottleなしで導入 %lld個"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld 个无 bottle 安装"
+            "value": "%lld 个未用 bottle 安装"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld sem bottle"
+            "value": "%lld instalados sem bottle"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld senza bottle"
+            "value": "%lld installati senza bottle"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "bottle 없음 %lld개"
+            "value": "bottle 없이 설치 %lld개"
           }
         }
       }
@@ -19399,58 +19399,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "소스에서 빌드하는 중… 지금까지 %@(이 Mac에서 지난번: 약 %@)"
-          }
-        }
-      }
-    },
-    "Built from source": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aus Quellcode"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compilé"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compilado"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ソースからビルド"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "从源码构建"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compilado"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compilato"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "소스에서 빌드됨"
           }
         }
       }
@@ -36853,6 +36801,58 @@
         }
       }
     },
+    "Installed from HEAD": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von HEAD installiert"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installé depuis HEAD"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalado desde HEAD"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HEADからインストール"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从 HEAD 安装"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalado do HEAD"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installato da HEAD"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HEAD에서 설치됨"
+          }
+        }
+      }
+    },
     "Installed on": {
       "localizations": {
         "de": {
@@ -48823,54 +48823,54 @@
         }
       }
     },
-    "Open Tankard to replace the source build. Nothing changes until you do.": {
+    "Open Tankard to swap in the bottle. Nothing changes until you do.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne Tankard, um den Quellcode-Build zu ersetzen. Bis dahin ändert sich nichts."
+            "value": "Öffne Tankard, um die Bottle einzuspielen. Bis dahin ändert sich nichts."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrez Tankard pour remplacer la version compilée. Rien ne change d’ici là."
+            "value": "Ouvrez Tankard pour installer la bottle à la place. Rien ne change tant que vous ne le faites pas."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre Tankard para reemplazar la compilación desde el código fuente. Nada cambia hasta que lo hagas."
+            "value": "Abre Tankard para usar el bottle en su lugar. No cambia nada hasta que lo hagas."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tankardを開いてソースビルドを置き換えてください。それまで何も変更されません。"
+            "value": "Tankardを開いてbottleに切り替えます。操作するまで何も変わりません。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "打开 Tankard 以替换源码构建的版本。在你操作之前不会有任何更改。"
+            "value": "打开 Tankard 改用 bottle 安装。在你操作之前不会有任何更改。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abra o Tankard para substituir a compilação do código-fonte. Nada muda até você fazer isso."
+            "value": "Abra o Tankard para usar o bottle no lugar. Nada muda até você fazer isso."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apri Tankard per sostituire la versione compilata dai sorgenti. Nulla cambia finché non lo fai."
+            "value": "Apri Tankard per usare la bottle al suo posto. Non cambia nulla finché non lo fai."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tankard를 열어 소스 빌드를 교체하세요. 그 전에는 아무것도 바뀌지 않습니다."
+            "value": "Tankard를 열어 bottle로 바꾸세요. 직접 하기 전에는 아무것도 바뀌지 않습니다."
           }
         }
       }
@@ -74452,49 +74452,49 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ohne Bottle"
+            "value": "Ohne Bottle installiert"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sans bottle"
+            "value": "Installé sans bottle"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin bottle"
+            "value": "Instalado sin bottle"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "bottleなし"
+            "value": "bottleなしで導入"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无 bottle 安装"
+            "value": "未用 bottle 安装"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sem bottle"
+            "value": "Instalado sem bottle"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Senza bottle"
+            "value": "Installato senza bottle"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "bottle 없음"
+            "value": "bottle 없이 설치"
           }
         }
       }
@@ -89932,49 +89932,49 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "ohne Bottle"
+            "value": "ohne Bottle installiert"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "sans bottle"
+            "value": "installé sans bottle"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "sin bottle"
+            "value": "instalado sin bottle"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "bottleなし"
+            "value": "bottleなしで導入"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无 bottle 安装"
+            "value": "未用 bottle 安装"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "sem bottle"
+            "value": "instalado sem bottle"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "senza bottle"
+            "value": "installato senza bottle"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "bottle 없음"
+            "value": "bottle 없이 설치"
           }
         }
       }

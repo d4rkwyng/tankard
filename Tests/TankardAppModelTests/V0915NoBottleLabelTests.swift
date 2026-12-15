@@ -32,10 +32,38 @@ struct V0915NoBottleLabelTests {
         }
     }
 
-    @Test func aHeadInstallStillSaysBuiltFromSource() async throws {
+    /// A HEAD install builds from the development source spec, but a HEAD
+    /// formula may only copy scripts (nvm, zsh-completions): nothing says it
+    /// compiled either.
+    @Test func aHeadInstallSaysInstalledFromHeadNotBuilt() async throws {
         var p = try await vim()
         p.installedVersion = "HEAD-1a2b3c4"
-        #expect(p.badgeLabel(intelbrewMode: false) == "Built from source")
-        #expect(p.sourceDetailText == "Built from source")
+        for hasBottle in [true, false] {
+            p.currentHasBottle = hasBottle
+            for intelbrew in [true, false] {
+                #expect(p.badgeLabel(intelbrewMode: intelbrew) == "Installed from HEAD")
+            }
+            #expect(p.sourceDetailText == "Installed from HEAD")
+        }
+    }
+
+    @Test func theBottleNoticeBodyDoesNotCallTheInstallASourceBuild() {
+        var vim = Package.command("vim")
+        vim.id = "formula:homebrew/core/vim"
+        vim.status = .source
+        vim.installedVersion = "9.2"
+        vim.installedVersions = ["9.2"]
+        vim.currentVersion = "9.2"
+        vim.pouredFromBottle = false
+        vim.currentHasBottle = true
+        let keys = BottleAvailableNotificationDiff.keys([vim])
+        let m = BottleAvailableNotificationDiff.decide(previous: [], current: keys, packages: [vim])
+        #expect(m?.body.localizedCaseInsensitiveContains("source") == false, "\(m?.body ?? "nil")")
+    }
+
+    @Test func theCommandLineSummaryUsesTheNeutralWord() async throws {
+        let r = try await makeClient(FakeInfoRunner(log: CallLog(), info: demoIntelInfo())).status()
+        #expect(r.summary.line.contains(" 1 unbottled · "), "\(r.summary.line)")
+        #expect(!r.summary.line.contains(" source "), "\(r.summary.line)")
     }
 }

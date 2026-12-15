@@ -222,7 +222,7 @@ public enum BottleAvailableNotificationDiff {
             let shown = names.prefix(4).joined(separator: ", ")
             body = names.count > 4 ? String(localized: "\(shown) and \(names.count - 4) more") : shown
         } else {
-            body = String(localized: "Open Tankard to replace the source build. Nothing changes until you do.")
+            body = String(localized: "Open Tankard to swap in the bottle. Nothing changes until you do.")
         }
         return UpgradeNotificationDiff.Message(title: phrase(names), body: body, newKeys: added, kind: .bottleAvailable)
     }

@@ -119,7 +119,7 @@
 "%lld errors" = "%lld Fehler";
 "%lld failed" = "%lld fehlgeschlagen";
 "%lld formulae" = "%lld Formulae";
-"%lld formulae installed without a bottle now have one" = "%lld Formulae ohne Bottle installiert haben jetzt eine";
+"%lld formulae installed without a bottle now have one" = "Für %lld ohne Bottle installierte Formulae ist jetzt eine Bottle verfügbar";
 "%lld from Apple" = "%lld von Apple";
 "%lld from an untrusted tap" = "%lld aus nicht vertrauenswürdigem Tap";
 "%lld from the App Store" = "%lld aus dem App Store";
@@ -163,7 +163,7 @@
 "%lld skipped (see the Auto-update log)" = "%lld übersprungen (siehe Auto-Update-Protokoll)";
 "%lld stopped" = "%lld angehalten";
 "%lld taps" = "%lld Taps";
-"%lld unbottled" = "%lld ohne Bottle";
+"%lld unbottled" = "%lld ohne Bottle installiert";
 "%lld uninstalled (%lld version)" = "%lld deinstalliert (%lld Version)";
 "%lld uninstalled (%lld versions)" = "%lld deinstalliert (%lld Versionen)";
 "%lld upgraded" = "%lld aktualisiert";
@@ -303,7 +303,6 @@
 "Brewfile saved" = "Brewfile gespeichert";
 "Building from source… %@ so far" = "Wird aus dem Quellcode gebaut… bisher %@";
 "Building from source… %@ so far (last time on this Mac: about %@)" = "Wird aus dem Quellcode gebaut… bisher %@ (letztes Mal auf diesem Mac: etwa %@)";
-"Built from source" = "Aus Quellcode";
 "Built from the latest source" = "Aus dem neuesten Quellcode gebaut";
 "Built into Homebrew" = "In Homebrew enthalten";
 "Can roll back" = "Rollback möglich";
@@ -632,6 +631,7 @@
 "Installed as a dependency" = "Als Abhängigkeit installiert";
 "Installed by you" = "Selbst installiert";
 "Installed from %@." = "Installiert aus %@.";
+"Installed from HEAD" = "Von HEAD installiert";
 "Installed on" = "Installiert am";
 "Installed packages, everything Homebrew has, or your services (⌘1, ⌘2, ⌘3)" = "Installierte Pakete, alles, was Homebrew hat, oder deine Dienste (⌘1, ⌘2, ⌘3)";
 "Installed version is newer than the tap's %@. brew won't downgrade it." = "Die installierte Version ist neuer als %@ im Tap. brew führt kein Downgrade durch.";
@@ -860,7 +860,7 @@
 "Open System Settings" = "Systemeinstellungen öffnen";
 "Open Tankard" = "Tankard öffnen";
 "Open Tankard at login" = "Tankard bei der Anmeldung öffnen";
-"Open Tankard to replace the source build. Nothing changes until you do." = "Öffne Tankard, um den Quellcode-Build zu ersetzen. Bis dahin ändert sich nichts.";
+"Open Tankard to swap in the bottle. Nothing changes until you do." = "Öffne Tankard, um die Bottle einzuspielen. Bis dahin ändert sich nichts.";
 "Open Terminal" = "Terminal öffnen";
 "Open in Terminal" = "Im Terminal öffnen";
 "Open the Tankard window with this run in it" = "Tankard-Fenster mit diesem Vorgang öffnen";
@@ -1344,7 +1344,7 @@
 "Type: %@" = "Typ: %@";
 "URL (optional)" = "URL (optional)";
 "Unavailable outside Tankard.app" = "Außerhalb von Tankard.app nicht verfügbar";
-"Unbottled" = "Ohne Bottle";
+"Unbottled" = "Ohne Bottle installiert";
 "Uninstall" = "Deinstallieren";
 "Uninstall %@?" = "%@ deinstallieren?";
 "Uninstall %@…" = "%@ deinstallieren…";
@@ -1611,7 +1611,7 @@
 "today %@" = "heute %@";
 "tomorrow %@" = "morgen %@";
 "took too long and was stopped; the next automatic run tries again" = "dauerte zu lange und wurde gestoppt; der nächste automatische Lauf versucht es erneut";
-"unbottled" = "ohne Bottle";
+"unbottled" = "ohne Bottle installiert";
 "under a minute" = "weniger als eine Minute";
 "uninstalled" = "deinstalliert";
 "untapped" = "Tap entfernt";

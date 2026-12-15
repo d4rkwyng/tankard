@@ -303,7 +303,6 @@
 "Brewfile saved" = "Brewfile saved";
 "Building from source… %@ so far" = "Building from source… %@ so far";
 "Building from source… %@ so far (last time on this Mac: about %@)" = "Building from source… %@ so far (last time on this Mac: about %@)";
-"Built from source" = "Built from source";
 "Built from the latest source" = "Built from the latest source";
 "Built into Homebrew" = "Built into Homebrew";
 "Can roll back" = "Can roll back";
@@ -632,6 +631,7 @@
 "Installed as a dependency" = "Installed as a dependency";
 "Installed by you" = "Installed by you";
 "Installed from %@." = "Installed from %@.";
+"Installed from HEAD" = "Installed from HEAD";
 "Installed on" = "Installed on";
 "Installed packages, everything Homebrew has, or your services (⌘1, ⌘2, ⌘3)" = "Installed packages, everything Homebrew has, or your services (⌘1, ⌘2, ⌘3)";
 "Installed version is newer than the tap's %@. brew won't downgrade it." = "Installed version is newer than the tap's %@. brew won't downgrade it.";
@@ -860,7 +860,7 @@
 "Open System Settings" = "Open System Settings";
 "Open Tankard" = "Open Tankard";
 "Open Tankard at login" = "Open Tankard at login";
-"Open Tankard to replace the source build. Nothing changes until you do." = "Open Tankard to replace the source build. Nothing changes until you do.";
+"Open Tankard to swap in the bottle. Nothing changes until you do." = "Open Tankard to swap in the bottle. Nothing changes until you do.";
 "Open Terminal" = "Open Terminal";
 "Open in Terminal" = "Open in Terminal";
 "Open the Tankard window with this run in it" = "Open the Tankard window with this run in it";

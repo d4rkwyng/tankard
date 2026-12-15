@@ -151,16 +151,16 @@ public extension Package {
         }
     }
 
-    /// 0.9.15: a compile is known only for a HEAD install (it can't be
-    /// poured). `poured_from_bottle: false` on anything else also covers a
-    /// formula that downloads a prebuilt binary, whose receipt is identical
-    /// to a compiled one (no field tells them apart), so it says only what
-    /// Homebrew recorded.
-    var knownBuiltFromSource: Bool { BrewVersion(installedVersion).isHead }
+    /// 0.9.15: no receipt field says a compile happened. A formula that
+    /// downloads a prebuilt binary has the same receipt as a compiled one,
+    /// and a HEAD formula may only copy scripts (nvm, zsh-completions). So
+    /// the label says only what Homebrew recorded: a HEAD install, or an
+    /// install that was not poured from a bottle.
+    var isHeadInstall: Bool { BrewVersion(installedVersion).isHead }
 
     /// The detail pane's line for a `.source` install (the one in `sourceLine`).
     var sourceDetailText: String {
-        if knownBuiltFromSource { return String(localized: "Built from source") }
+        if isHeadInstall { return String(localized: "Installed from HEAD") }
         return currentHasBottle == true
             ? String(localized: "Installed without a bottle; a bottle exists for the current version")
             : String(localized: "Installed without a bottle")
@@ -168,7 +168,7 @@ public extension Package {
 
     /// The badge for a `.source` install.
     var sourceBadgeText: String {
-        knownBuiltFromSource ? String(localized: "Built from source") : String(localized: "Installed without a bottle")
+        isHeadInstall ? String(localized: "Installed from HEAD") : String(localized: "Installed without a bottle")
     }
 
     /// 0.8.6 (walkthrough L8): from a tap outside Homebrew's own (and not
