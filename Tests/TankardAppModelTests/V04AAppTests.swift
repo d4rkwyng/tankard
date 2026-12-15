@@ -374,7 +374,8 @@ struct HomebrewManagementTests {
         #expect(p.backupSuffix.hasPrefix("tankard-backup-"))
         let c = p.commands
         #expect(c.count == 2 * 2 + 3)
-        #expect(c[0] == "cp -p /Users/test/.zshenv /Users/test/.zshenv.\(p.backupSuffix)")
+        #expect(c[0].contains("tankard_backup=/Users/test/.zshenv.\(p.backupSuffix);"))
+        #expect(c[0].hasSuffix("cp -p -n /Users/test/.zshenv \"$tankard_backup\""))
         #expect(c[1] == "/usr/bin/sed -i '' -E '/\(RevertPlan.sedPattern)/d' /Users/test/.zshenv")
         #expect(c[4] == "unset HOMEBREW_NO_INSTALL_FROM_API HOMEBREW_CORE_GIT_REMOTE HOMEBREW_BREW_GIT_REMOTE")
         // The README's two commands, with this brew's repository and path.
@@ -510,7 +511,8 @@ struct HomebrewManagementTests {
                                 resolve: { $0.hasPrefix(home + "/.bash") ? home + "/dotfiles/bash" : $0 })
         #expect(p.edits.map(\.label) == ["~/.bash_profile"])
         #expect(p.edits[0].targetLabel == "~/dotfiles/bash")
-        #expect(p.commands[0] == "cp -p /Users/test/dotfiles/bash /Users/test/dotfiles/bash.\(p.backupSuffix)")
+        #expect(p.commands[0].contains("tankard_backup=/Users/test/dotfiles/bash.\(p.backupSuffix);"))
+        #expect(p.commands[0].hasSuffix("cp -p -n /Users/test/dotfiles/bash \"$tankard_backup\""))
     }
 
     @Test func scriptsShowWaitAndUseTheOfficialCommand() {
