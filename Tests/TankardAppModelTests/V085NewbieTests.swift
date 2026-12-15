@@ -190,7 +190,7 @@ struct V085CaskUninstallWordsTests {
         await store.start()
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
         #expect(AppStore.uninstallSummary(chrome, dependenciesStay: true)
-                == "Deletes Google Chrome from Applications. Your settings and data for it stay on this Mac.")
+                == "Deletes Google Chrome from Applications. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some.")
         var bare = chrome
         bare.appPaths = nil
         #expect(!AppStore.uninstallSummary(bare, dependenciesStay: true).contains("dependencies"))

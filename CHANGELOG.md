@@ -7,6 +7,7 @@ are its section below (`Scripts/changelog-section.sh`).
 ## [Unreleased]
 
 ### Fixed
+- **The uninstall confirmation for an app no longer promises more than brew does.** It said your settings and data for the app stay on this Mac; a few apps' own uninstall steps delete some of their files (Microsoft Teams removes its preferences file, for example). It now says they usually stay.
 - **Reverting to standard Homebrew no longer overwrites an earlier shell-profile backup.** Running the Revert script a second time (for example after `brew update` failed the first time) copied the already-edited profile over the backup of your original. Each run now makes a new backup (`<profile>.tankard-backup-<date>`, with `-2`, `-3` added if the name is taken) and stops before editing the profile if a backup can't be made.
 - **Exporting a Brewfile over an existing one now keeps a copy of the old file first.** Before, "Replace" in the save panel let brew overwrite your Brewfile directly, so a write that failed halfway left you with neither the old nor the new file. Tankard now copies the existing file next to it (`Brewfile.tankard-backup-<date>`, with `-2`, `-3` added if that name exists; it never replaces an earlier backup) before brew writes, and says where the copy is if the export fails. If the copy can't be made, the export is refused and the file is left as it was.
 - **Unpin (and Pin) now shows the new state after one click.** A status read already running no longer brings back the old pin.
