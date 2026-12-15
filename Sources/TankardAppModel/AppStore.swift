@@ -554,15 +554,18 @@ public final class AppStore {
               let result = try? await runner.run(brew, args, environment: env), result.exitCode == 0 else { return nil }
         let out = result.stdoutString
         let lines = out.split(separator: "\n", omittingEmptySubsequences: true).map { $0.trimmingCharacters(in: .whitespaces) }
+        // brew prints "Would uninstall <formula> <version>" per keg and "Would
+        // uninstall Cask <token>" per cask (uninstall.rb, cask/installer.rb).
         for p in targets {
             if p.kind == .cask {
-                guard out.contains(p.name) else { return nil }
+                guard lines.contains("Would uninstall Cask \(p.name)") else { return nil }
             } else {
                 guard lines.contains(where: { $0.hasPrefix("Would uninstall \(p.name) ") }) else { return nil }
             }
         }
-        let named = Set(targets.flatMap { [$0.name, $0.qualifiedName] })
-        return Array(Set(AutoremovePlan.parse(out).formulae.filter { !named.contains($0) })).sorted()
+        // Only what sits under "Would autoremove": a formula with a package's name
+        // is still a formula brew removes (a cask and a formula can share a token).
+        return Array(Set(AutoremovePlan.parse(out).formulae)).sorted()
     }
 
     /// Right before the confirmed uninstall: the list is asked for again, and
@@ -2493,14 +2496,28 @@ public final class AppStore {
         let proofCheck: ((Package) -> (@Sendable () -> String?)?)? = action == .uninstall && autoremoveVetted != nil ? nil
             : Self.cleanupAutoremovePrecondition(action, environment: env, installation: client.installation,
                                                  resolve: deps.resolveBrewDirectory, read: deps.readBrewEnvFile)
+        // Every step asks for itself right before it runs (the list after the
+        // earlier ones are gone), not only the first.
         var vettedSkipCheck: ((Package) -> CommandQueue.SkipCheck?)? = skipCheck
-        if action == .uninstall, let vetted = autoremoveVetted, let first = targets.first {
-            let recheck = Self.uninstallAutoremoveRecheck(targets, vetted: vetted, brew: brew, runner: client.runner,
-                                                          env: env.merging(Self.uninstallEnvironment(action)) { $1 })
+        if action == .uninstall, let vetted = autoremoveVetted {
+            let stepEnv = env.merging(Self.uninstallEnvironment(action)) { $1 }
+            let runner = client.runner
             vettedSkipCheck = { p in
-                if p.id == first.id { return recheck }
-                return skipCheck?(p)
+                let recheck = Self.uninstallAutoremoveRecheck([p], vetted: vetted, brew: brew, runner: runner, env: stepEnv)
+                guard let other = skipCheck?(p) else { return recheck }
+                return {
+                    if let reason = await other() { return reason }
+                    return await recheck()
+                }
             }
+        }
+        // The proof (Clean Up, Uninstall) and the password helper's own last look both
+        // run before a step: one does not stand in for the other.
+        let askpassCheck = foreignAskpassPrecondition(client, action: action, foreignAtStart: foreign)
+        let startCheck: (Package) -> (@Sendable () -> String?)? = { p in
+            let proof = proofCheck?(p), askpass = askpassCheck(p)
+            guard proof != nil || askpass != nil else { return nil }
+            return { proof?() ?? askpass?() }
         }
         upgrade = UpgradeSession(
             packages: ordered, intelbrewMode: detection.detected, action: action, queue: queue,
@@ -2534,7 +2551,7 @@ public final class AppStore {
             chainKey: (action == .uninstall || action == .autoremove) && targets.count > 1 ? { _ in action.rawValue } : nil,
             // 0.9.4 (QA hold A1): Clean Up's own last look at brew.env (it
             // never runs sudo, so the password check has nothing for it).
-            precondition: proofCheck ?? foreignAskpassPrecondition(client, action: action, foreignAtStart: foreign),
+            precondition: startCheck,
             // 0.9.4 (QA hold A1, round 2): the same, right before every start of brew.
             launchCheck: proofCheck,
             // 0.9.12: an input-hook app that is open is quit before its step.

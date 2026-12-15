@@ -15,6 +15,8 @@ final class UninstallDryRunStub: CommandRunning, @unchecked Sendable {
         case blank
         /// An autoremove list with no "Would uninstall" line for the names.
         case noUninstallLines(extras: [String])
+        /// Exit 0 and exactly this on stdout.
+        case raw(String)
     }
 
     let inner: CommandRunning
@@ -49,6 +51,8 @@ final class UninstallDryRunStub: CommandRunning, @unchecked Sendable {
             return ProcessResult(exitCode: 0, stdout: Data(), stderr: Data())
         case .noUninstallLines(let extras):
             return ProcessResult(exitCode: 0, stdout: Data(list(extras).utf8), stderr: Data())
+        case .raw(let text):
+            return ProcessResult(exitCode: 0, stdout: Data(text.utf8), stderr: Data())
         }
     }
 }
@@ -60,7 +64,7 @@ final class UninstallDryRunStub: CommandRunning, @unchecked Sendable {
 // these" or Cancel. A list it cannot trust is the refusal.
 @MainActor
 struct TankAstra55ConfirmTests {
-    func rig(_ answers: [UninstallDryRunStub.Answer]) async throws -> (AppStore, CallLog, UninstallDryRunStub, Package) {
+    func rig(_ answers: [UninstallDryRunStub.Answer], pick: @escaping (Package) -> Bool = { $0.kind == .formula && !$0.pinned && Set($0.installedVersions).count <= 1 }) async throws -> (AppStore, CallLog, UninstallDryRunStub, Package) {
         var deps = Demo.dependencies(.intelbrew, pace: 0)
         let log = CallLog()
         deps.streamRunner = FakeStreamRunner(log: log) { _, _ in 0 }
@@ -73,7 +77,7 @@ struct TankAstra55ConfirmTests {
         deps.makeClient = { fixed }
         let store = AppStore(deps: deps, settings: testSettings())
         await store.start()
-        let p = try #require(store.packages.first { $0.kind == .formula && !$0.pinned && Set($0.installedVersions).count <= 1 })
+        let p = try #require(store.packages.first(where: pick))
         return (store, log, stub, p)
     }
 

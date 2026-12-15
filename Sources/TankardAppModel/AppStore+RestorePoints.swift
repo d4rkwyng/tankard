@@ -106,6 +106,17 @@ extension AppStore {
             byID[p.id] = s
             return p
         }
+        // 0.9.15 (tank-astra-97): the rollback's uninstall is checked before any step
+        // runs, so a refusal can't leave the reinstalls before it done and the rest
+        // not (the step's own check below is the last look).
+        if let uninstall = steps.first(where: { $0.kind == .rollbackUninstall }) {
+            let env = Self.restoreCommand(uninstall, brew: brew, base: stepBase, askpass: askpass, foreign: foreign).environment
+            if let refusal = Self.rollbackAutoremoveRefusal(environment: env, installation: installation,
+                                                            resolve: resolve, read: read) {
+                showBusyNotice(refusal, seconds: 20)
+                return
+            }
+        }
         startCustomSession(.restore, packages: rows, intelbrewMode: detection.detected,
                            makeCommand: { p in
                                guard let s = byID[p.id] else {
