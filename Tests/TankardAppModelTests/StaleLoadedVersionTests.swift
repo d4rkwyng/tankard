@@ -59,6 +59,15 @@ struct LaunchServicesVersionTests {
     }
 }
 
+struct SystemExtensionToolTests {
+    /// Measured on macOS 15 and 26: the tool is /usr/bin/systemextensionsctl and
+    /// /usr/sbin/systemextensionsctl does not exist. A wrong path made every
+    /// live read "unknown" (found in a VM run), so it must be a real, executable file.
+    @Test func theToolPathIsAnExecutableThatExists() {
+        #expect(FileManager.default.isExecutableFile(atPath: SystemExtensionCtl.executablePath))
+    }
+}
+
 @MainActor
 struct LoadedVersionVerdictTests {
     static let macPath = "/Applications/Maccy.app"

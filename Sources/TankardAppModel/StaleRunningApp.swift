@@ -281,6 +281,9 @@ public enum AppRestart {
 /// `systemextensionsctl list`, no privileges. A missing tool, a non-zero
 /// exit, an empty read, or a timeout is `.unknown` and never stale.
 enum SystemExtensionCtl {
+    /// Where macOS keeps the tool.
+    static let executablePath = "/usr/bin/systemextensionsctl"
+
     static func list(timeout: Duration = .seconds(3)) async -> SystemExtensionList.Parsed {
         let box = ProcessBox()
         return await withTaskGroup(of: SystemExtensionList.Parsed?.self) { group in
@@ -311,7 +314,7 @@ enum SystemExtensionCtl {
 
         func run() -> SystemExtensionList.Parsed {
             let p = Process()
-            p.executableURL = URL(fileURLWithPath: "/usr/sbin/systemextensionsctl")
+            p.executableURL = URL(fileURLWithPath: SystemExtensionCtl.executablePath)
             p.arguments = ["list"]
             let pipe = Pipe()
             p.standardOutput = pipe
