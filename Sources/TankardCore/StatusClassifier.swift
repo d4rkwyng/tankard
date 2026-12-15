@@ -207,7 +207,7 @@ public struct StatusClassifier: Sendable {
             case .homebrew: return String(localized: "Homebrew bottle")
             default: return String(localized: "bottle")
             }
-        case .source: return String(localized: "source")
+        case .source: return String(localized: "unbottled")
         case .newer: return String(localized: "newer")
         case .noBottle: return String(localized: "no bottle")
         case .cask: return String(localized: "cask")
