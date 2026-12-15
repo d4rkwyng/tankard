@@ -1470,10 +1470,17 @@ public final class AppStore {
     /// Queues `brew upgrade` for each package, in order, and opens the sheet.
     /// `fromActivity`: started from the activity itself (startSession).
     public func startUpgrade(_ packages: [Package]? = nil, fromActivity: Bool = false) {
+        startUpgrade(packages, fromActivity: fromActivity, origin: .handPicked)
+    }
+
+    /// `origin`: the plan the run came from. A plan that needed no
+    /// confirmation still hands its origin on, so an App Management prompt
+    /// that rebuilds the plan keeps Upgrade All's baselines.
+    func startUpgrade(_ packages: [Package]?, fromActivity: Bool, origin: PlanOrigin) {
         // 0.9.10: Upgrade All leaves connection-critical casks out while remote.
         let targets = packages?.filter(\.isManualUpgradeTarget)
             ?? RemoteUpgrade.filterUpgradeAll(upgradable, policy: remotePolicyNow()).kept
-        startSession(.upgrade, packages: targets, fromActivity: fromActivity)
+        startSession(.upgrade, packages: targets, fromActivity: fromActivity, origin: origin)
     }
 
     /// 0.9.4 (bug hunt R5): explicit upgrade targets as the list on screen
@@ -1532,7 +1539,7 @@ public final class AppStore {
             upgradePlan = plan
             showUpgradeSheet = true
         } else {
-            startUpgrade(targets, fromActivity: true)
+            startUpgrade(targets, fromActivity: true, origin: plan.origin)
         }
     }
 
