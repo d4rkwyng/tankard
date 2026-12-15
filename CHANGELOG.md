@@ -6,7 +6,7 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
-## [0.9.14] - 2026-12-16
+## [0.9.14] - 2026-12-15
 
 ### Highlights
 - Skipped versions stay skipped. Skip Version on a self-updating app is no longer forgotten when "Include self-updating apps" is off, or a check of those apps fails.
