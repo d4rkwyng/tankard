@@ -34,7 +34,9 @@ while read -r local_ref local_sha remote_ref remote_sha; do
         log_override "$VERIFY_PUSH_OVERRIDE" "$local_sha"
         continue
     fi
-    if [ -n "$(git status --porcelain --untracked-files=normal)" ]; then
+    # Fail closed (tank-astra-91): a failed git status (corrupt index: rc 128, empty stdout) is not a clean tree.
+    status_out="$(git status --porcelain --untracked-files=normal)" || fail "git status failed; cannot tell whether the working tree is clean."
+    if [ -n "$status_out" ]; then
         fail "working tree is not clean. Commit or stash, then run Scripts/verify.sh."
     fi
     # An annotated tag's sha is the tag object, not a commit: compare and
