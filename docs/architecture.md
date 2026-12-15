@@ -1608,15 +1608,22 @@ stapled app, after `stapler validate` and `spctl` (0.9.4; before, the check ran 
 notarizing), or the signed one with `--skip-notarize`. `--skip-launch-check` is for a
 Mac with no GUI session, and for a Mac that is neither GitHub Actions nor a VM
 (launch-check refuses to run there; 0.9.7); then run the check on the downloaded zip in a VM before publishing the
-draft. Publish the draft with `Scripts/publish-release.sh X.Y.Z` (0.9.15). It reads `CHANGELOG.md` from the tag
-(`git show vX.Y.Z:CHANGELOG.md`, what shipped; no tag means refuse), runs `changelog-section.sh --check-date`,
-which refuses unless the version's heading is dated today in America/Boise, and only then runs
-`gh release edit vX.Y.Z --draft=false`. A date mismatch is never a reason to re-tag, rebuild or re-notarize:
-fix the date on main (a CHANGELOG-only commit), edit the draft's notes to match, then publish with
-`--date-mismatch-ok "<reason, quoting HK-47's OK>"`. That still prints the mismatch, appends one line to
-`release-overrides.log` at the repo root (ISO time, version, tag date, today, reason, `git config user.name`),
-and publishes; commit the log with the next CHANGELOG commit. It overrides only a date mismatch (a missing
-tag or heading still refuses) and needs a non-empty reason. On the GitHub runner the check reads that runner's own Homebrew, read-only
+draft. Publish the draft with `Scripts/publish-release.sh X.Y.Z` (0.9.15). It resolves the tag once
+(`git rev-parse --verify refs/tags/vX.Y.Z^{commit}`; no such tag means refuse) and reads that commit's
+`CHANGELOG.md` (`git show <sha>:CHANGELOG.md`, what shipped). It reads today's date once with
+`TZ=America/Boise date +%F` and calls `changelog_date_gate` (the same check `changelog-section.sh --check-date`
+runs). Both the heading date and today must be real calendar dates; an invalid date is refused and cannot be
+overridden. The heading must be dated today in America/Boise. No environment variable can change that date, the
+clock, or which repository is published. Only then, from the repository root, it runs
+`gh release edit vX.Y.Z --repo d4rkwyng/tankard --draft=false`. A real date mismatch is never a reason to re-tag,
+rebuild or re-notarize: fix the date on main (a CHANGELOG-only commit), edit the draft's notes to match, then
+publish with `--date-mismatch-ok "<reason, quoting HK-47's OK>"`. That still prints the mismatch, appends one
+line to `release-overrides.log` at the repo root (ISO time, version, tag date, today, reason, `git config user.name`),
+and publishes; commit the log with the next CHANGELOG commit. The reason is one non-empty line, contains no
+control character, does not start with `-`, and is not a version; the flag is given at most once. It overrides
+only a real date mismatch (a missing tag, heading or date, an invalid date, or a bad version still refuses). A
+`user.name` that contains a control character, or a UTC timestamp that cannot be read, refuses before anything
+is logged and before `gh` runs. On the GitHub runner the check reads that runner's own Homebrew, read-only
 (`HOMEBREW_NO_AUTO_UPDATE=1`), never a user's, and runs the app in a throwaway check
 home, so the workflow's later smoke step (`Scripts/smoke-launch.sh`, Homebrew
 sandboxed off) does not show a status cache from it. The unit tests never run it on

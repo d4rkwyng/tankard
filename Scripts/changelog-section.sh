@@ -12,13 +12,15 @@
 #                                                 "## [0.3.0] - YYYY-MM-DD" date must be
 #                                                 today's date in America/Boise)
 #
-# --check-date: Scripts/publish-release.sh runs it right before it publishes the
-# draft release (a draft is built at the tag, and published by hand days later,
-# after the VM checks), not at the version freeze or the tag: a section dated
+# --check-date reads today's date once (TZ=America/Boise date +%F) and calls
+# changelog_date_gate in Scripts/changelog-date-lib.sh. publish-release.sh calls
+# that function itself, on the changelog from the tag's commit. A section dated
 # for a day other than the day it ships (0.9.14 said 2026-12-16 and went live
 # 2026-12-15) refuses to publish. Fix the heading date, then publish.
-# Exit 3 means only the dates differ (the one refusal --date-mismatch-ok may override); 1 is any other refusal.
-# CHANGELOG_TODAY (YYYY-MM-DD) replaces today's date; only the tests set it.
+# Exit 3 means both dates are real and they differ (the one refusal
+# --date-mismatch-ok may override). Exit 1 is any other refusal, including a
+# heading or a today that is not a real calendar date. No environment variable
+# changes the date.
 set -euo pipefail
 
 extract() { # version file
@@ -69,27 +71,15 @@ fi
 if [ "${1:-}" = "--check-date" ]; then
     shift
     version=${1:?usage: changelog-section.sh --check-date X.Y.Z [CHANGELOG.md]}
-    version=${version#v}
     file=${2:-$(cd "$(dirname "$0")/.." && pwd)/CHANGELOG.md}
-    [ -f "$file" ] || { echo "changelog-section: no such file $file" >&2; exit 1; }
-    today=${CHANGELOG_TODAY:-$(TZ=America/Boise date +%F)}
-    case "$today" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) echo "changelog-section: today's date '$today' is not YYYY-MM-DD" >&2; exit 1 ;; esac
-    # The version's own heading: a line that STARTS with "## [X.Y.Z]" (as extract does), never prose or an
-    # earlier line that merely contains it; a CRLF file's carriage return is dropped.
-    heading=$(awk -v want="## [$version]" 'index($0, want) == 1 { sub(/\r$/, ""); print; exit }' "$file")
-    [ -n "$heading" ] || { echo "changelog-section: no '## [$version]' heading in $file" >&2; exit 1; }
-    dated=$(printf '%s\n' "$heading" | sed -n 's/^## \[[^]]*\] - \([0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\)$/\1/p')
-    if [ -z "$dated" ]; then
-        echo "changelog-section: refusing to publish $version: its heading '$heading' has no ' - YYYY-MM-DD' date" >&2
-        exit 1
-    fi
-    if [ "$dated" != "$today" ]; then
-        echo "changelog-section: refusing to publish $version: CHANGELOG.md dates it $dated but today is $today (America/Boise). Set the heading to '## [$version] - $today' and publish again." >&2
-        echo "date-mismatch tag-date=$dated today=$today"   # stdout, for publish-release.sh's --date-mismatch-ok
-        exit 3   # 1 = any other refusal (missing file or heading, no date, bad today); 3 = only the dates differ
-    fi
-    echo "changelog-section: $version is dated $dated, today in America/Boise: ok"
-    exit 0
+    libdir="$(cd "$(dirname "$0")" && pwd)"
+    # shellcheck source=changelog-date-lib.sh
+    . "$libdir/changelog-date-lib.sh"
+    # One read. A failed or empty clock is a refusal; the lib checks that the value is a real date.
+    today=$(TZ=America/Boise date +%F) || today=
+    [ -n "${today:-}" ] || { echo "changelog-section: could not read today's date in America/Boise" >&2; exit 1; }
+    changelog_date_gate "$file" "$version" "$today"
+    exit $?
 fi
 
 version=${1:?usage: changelog-section.sh X.Y.Z [CHANGELOG.md]}
