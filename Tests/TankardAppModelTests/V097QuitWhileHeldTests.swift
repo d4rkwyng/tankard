@@ -73,6 +73,9 @@ struct V097QuitWhileHeldTests {
         #expect(m.packages.map(\.name) == [p.name])
         #expect(m.packages.first?.before == p.installedVersion)
         #expect(m.packages.first?.isCask == false)
+        // tank-astra-13: whether the step asked for the password is recorded for the next launch.
+        #expect(m.packages.first?.needsPassword == AdminPassword.required(p))
+        #expect(m.packages.first?.needsPassword == false)
     }
 
     /// Round 4: the handoff failed: Tankard doesn't quit while the stop
@@ -237,23 +240,24 @@ struct V097QuitWhileHeldTests {
         #expect(!HomebrewProcesses.running(prefix: "/opt/homebrew", table: ListTable([other]), uid: 501, me: 1))
     }
 
-    func marker(_ p: Package, cask: Bool? = nil) -> HeldInstallMarker {
+    func marker(_ p: Package, password: Bool? = nil, cask: Bool? = nil) -> HeldInstallMarker {
         HeldInstallMarker(brew: HeldBrew(pid: 4242, start: Self.brewStart),
                           packages: [.init(id: p.id, name: p.name, isCask: cask ?? (p.kind == .cask), before: p.installedVersion,
-                                           receiptIDs: [], startedAt: Date(timeIntervalSince1970: 1_790_000_000))],
+                                           receiptIDs: [], startedAt: Date(timeIntervalSince1970: 1_790_000_000),
+                                           needsPassword: password)],
                           savedAt: Date())
     }
 
     /// A launch with the marker: what it ran, and the store.
     func launch(table: ToggleTable, lockHeld: OSAllocatedUnfairLock<Bool>? = nil,
-                sudoReset: (@Sendable () async -> Bool)? = nil, heldCask: Bool? = nil) async throws
+                sudoReset: (@Sendable () async -> Bool)? = nil, heldPassword: Bool? = nil, heldCask: Bool? = nil) async throws
         -> (AppStore, CallLog, Task<Void, Never>, Package) {
         // The package to name: one the demo lists as upgradable.
         let probe = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0), settings: testSettings())
         await probe.start()
         let p = try #require(probe.upgradable.first { $0.kind == .formula })
         let settings = testSettings()
-        settings.defaults.set(marker(p, cask: heldCask).encoded(), forKey: HeldInstallMarker.key)
+        settings.defaults.set(marker(p, password: heldPassword, cask: heldCask).encoded(), forKey: HeldInstallMarker.key)
         var deps = Demo.dependencies(.intelbrew, pace: 0)
         let log = CallLog()
         deps.streamRunner = FakeStreamRunner(log: log) { _, _ in 0 }
@@ -272,7 +276,7 @@ struct V097QuitWhileHeldTests {
         let resets = OSAllocatedUnfairLock(initialState: 0)
         let table = ToggleTable()
         table.set(ProcInfo(pid: 4242, ppid: 1, pgid: 4242, uid: 501, start: Self.brewStart, path: "/opt/homebrew/bin/brew"))
-        let (store, _, task, p) = try await launch(table: table, sudoReset: { resets.withLock { $0 += 1 }; return true }, heldCask: true)
+        let (store, _, task, p) = try await launch(table: table, sudoReset: { resets.withLock { $0 += 1 }; return true }, heldPassword: true, heldCask: true)
         #expect(await waitUntil { store.lastSessionInstall == .running([p.name]) })
         try await Task.sleep(for: .milliseconds(200))
         #expect(resets.withLock { $0 } == 0, "not while the install may still need its credentials")
@@ -283,7 +287,7 @@ struct V097QuitWhileHeldTests {
 
     @Test func aMarkerWhoseInstallAlreadyEndedStillEndsTheSudoAccess() async throws {
         let resets = OSAllocatedUnfairLock(initialState: 0)
-        let (store, _, task, _) = try await launch(table: ToggleTable(), sudoReset: { resets.withLock { $0 += 1 }; return true }, heldCask: true)
+        let (store, _, task, _) = try await launch(table: ToggleTable(), sudoReset: { resets.withLock { $0 += 1 }; return true }, heldPassword: true, heldCask: true)
         await task.value
         _ = store
         #expect(resets.withLock { $0 } == 1)
@@ -293,7 +297,26 @@ struct V097QuitWhileHeldTests {
     /// sudo; under a global sudoers `sudo -k` would end the Terminal's ticket.
     @Test func aHeldRunOfFormulaeLeavesSudoAlone() async throws {
         let resets = OSAllocatedUnfairLock(initialState: 0)
-        let (_, _, task, _) = try await launch(table: ToggleTable(), sudoReset: { resets.withLock { $0 += 1 }; return true }, heldCask: false)
+        let (_, _, task, _) = try await launch(table: ToggleTable(), sudoReset: { resets.withLock { $0 += 1 }; return true }, heldPassword: false, heldCask: false)
+        await task.value
+        #expect(resets.withLock { $0 } == 0)
+    }
+
+    /// Grok round 2: a cask with no pkg, sudo installer or sudo uninstall
+    /// never asked for the password either.
+    @Test func aHeldCaskThatNeededNoPasswordLeavesSudoAlone() async throws {
+        let resets = OSAllocatedUnfairLock(initialState: 0)
+        let (_, _, task, _) = try await launch(table: ToggleTable(), sudoReset: { resets.withLock { $0 += 1 }; return true },
+                                               heldPassword: false, heldCask: true)
+        await task.value
+        #expect(resets.withLock { $0 } == 0)
+    }
+
+    /// A marker an older build wrote has no `needsPassword`: nothing is reset.
+    @Test func anOlderMarkerWithoutThePasswordFlagLeavesSudoAlone() async throws {
+        let resets = OSAllocatedUnfairLock(initialState: 0)
+        let (_, _, task, _) = try await launch(table: ToggleTable(), sudoReset: { resets.withLock { $0 += 1 }; return true },
+                                               heldPassword: nil, heldCask: true)
         await task.value
         #expect(resets.withLock { $0 } == 0)
     }

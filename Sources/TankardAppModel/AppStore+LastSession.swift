@@ -27,6 +27,10 @@ public struct HeldInstallMarker: Codable, Equatable, Sendable {
         public var receiptIDs: [String]
         /// When the step started (a receipt written after it is this run's).
         public var startedAt: Date
+        /// tank-astra-13: this step is one that asks for the admin password
+        /// (`AdminPassword.required`), so its `sudo` ticket must be ended
+        /// once it is over. nil in a marker an older build wrote.
+        public var needsPassword: Bool? = nil
     }
 
     public var brew: HeldBrew
@@ -86,7 +90,8 @@ extension AppStore {
             HeldInstallMarker.Entry(id: item.package.id, name: item.package.name, isCask: item.package.kind == .cask,
                                     before: item.package.installedVersion,
                                     receiptIDs: UpgradeSession.receiptIDs(item.package),
-                                    startedAt: upgrade?.itemStartedAt[item.id] ?? deps.now())
+                                    startedAt: upgrade?.itemStartedAt[item.id] ?? deps.now(),
+                                    needsPassword: AdminPassword.required(item.package))
         }
         let marker = HeldInstallMarker(brew: brew, packages: entries, savedAt: deps.now())
         settings.defaults.set(marker.encoded(), forKey: HeldInstallMarker.key)
@@ -138,13 +143,14 @@ extension AppStore {
     /// that install is seen to be over (the next launch, or after waiting
     /// for it), the same `sudo -k` runs, so a `timestamp_type=global`
     /// sudoers does not keep the ticket for its timeout. Only after a
-    /// Quit Anyway whose held run had a cask (a marker with a cask); never
+    /// Quit Anyway whose held run had a password step (`needsPassword`); never
     /// while the install may still need it.
     func endLastSessionSudo(_ marker: HeldInstallMarker?) async {
-        // Only when a cask was in the held run: those are the steps that
-        // ask for a password (a formula's run never called sudo, and under
-        // a global sudoers a needless `-k` would end the Terminal's ticket).
-        guard let marker, marker.packages.contains(where: \.isCask), let reset = deps.sudoReset else { return }
+        // Only when a step of the held run asked for the password (a
+        // formula's run never called sudo, nor does a cask with no pkg, sudo
+        // installer or sudo uninstall; under a global sudoers a needless
+        // `-k` would end the Terminal's ticket).
+        guard let marker, marker.packages.contains(where: { $0.needsPassword == true }), let reset = deps.sudoReset else { return }
         _ = await reset()
     }
 
