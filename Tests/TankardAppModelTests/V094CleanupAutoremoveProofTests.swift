@@ -421,8 +421,11 @@ struct V094CleanupAutoremoveProofTests {
 
     nonisolated static let off: [String: BrewEnvFileRead] = [system: text("\(key)=0"), prefixFile: .unreadable, user: text("\(key)=")]
 
-    @Test func uninstallStillRunsUnderAnOffBrewEnv() async throws {
-        let (store, log, _) = await rig(Scenario(name: "uninstall", files: Self.off))
+    // 0.9.15 (tank-astra-55): Uninstall used to run under an off brew.env too (Self.off); it now
+    // refuses there, like Clean Up (TankAstra55UninstallAutoremoveTests). This control is the
+    // case it must keep: a brew.env that leaves autoremove off.
+    @Test func uninstallStillRunsWhenBrewEnvKeepsAutoremoveOff() async throws {
+        let (store, log, _) = await rig(Scenario(name: "uninstall", files: [Self.user: Self.text("\(Self.key)=1")]))
         let p = try #require(store.packages.first { $0.kind == .formula && !$0.pinned })
         store.startSession(.uninstall, packages: [p], skipGate: true)
         let session = try #require(store.upgrade)
