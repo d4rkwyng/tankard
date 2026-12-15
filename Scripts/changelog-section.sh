@@ -7,6 +7,16 @@
 #   Scripts/changelog-section.sh 0.3.0 [CHANGELOG.md]
 #   Scripts/changelog-section.sh v0.3.0          (a leading "v" is dropped)
 #   Scripts/changelog-section.sh --self-test     (checks the extraction)
+#   Scripts/changelog-section.sh --check-date 0.3.0 [CHANGELOG.md]
+#                                                (publish-time gate: the section's
+#                                                 "## [0.3.0] - YYYY-MM-DD" date must be
+#                                                 today's date in America/Boise)
+#
+# --check-date: the release workflow runs it when it builds the release notes
+# (the tag job, the publish step), not at the version freeze: a section dated
+# for a day other than the day it ships (0.9.14 said 2026-12-16 and went live
+# 2026-12-15) refuses to publish. Fix the heading date, then publish.
+# CHANGELOG_TODAY (YYYY-MM-DD) replaces today's date; only the tests set it.
 set -euo pipefail
 
 extract() { # version file
@@ -52,6 +62,29 @@ EOF
     done
     [ $fail = 0 ] && echo "changelog-section: self-test passed"
     exit $fail
+fi
+
+if [ "${1:-}" = "--check-date" ]; then
+    shift
+    version=${1:?usage: changelog-section.sh --check-date X.Y.Z [CHANGELOG.md]}
+    version=${version#v}
+    file=${2:-$(cd "$(dirname "$0")/.." && pwd)/CHANGELOG.md}
+    [ -f "$file" ] || { echo "changelog-section: no such file $file" >&2; exit 1; }
+    today=${CHANGELOG_TODAY:-$(TZ=America/Boise date +%F)}
+    case "$today" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) echo "changelog-section: today's date '$today' is not YYYY-MM-DD" >&2; exit 1 ;; esac
+    heading=$(grep -F -m1 "## [$version]" "$file" || true)
+    [ -n "$heading" ] || { echo "changelog-section: no '## [$version]' heading in $file" >&2; exit 1; }
+    dated=$(printf '%s\n' "$heading" | sed -n 's/^## \[[^]]*\] - \([0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\)$/\1/p')
+    if [ -z "$dated" ]; then
+        echo "changelog-section: refusing to publish $version: its heading '$heading' has no ' - YYYY-MM-DD' date" >&2
+        exit 1
+    fi
+    if [ "$dated" != "$today" ]; then
+        echo "changelog-section: refusing to publish $version: CHANGELOG.md dates it $dated but today is $today (America/Boise). Set the heading to '## [$version] - $today' and publish again." >&2
+        exit 1
+    fi
+    echo "changelog-section: $version is dated $dated, today in America/Boise: ok"
+    exit 0
 fi
 
 version=${1:?usage: changelog-section.sh X.Y.Z [CHANGELOG.md]}
