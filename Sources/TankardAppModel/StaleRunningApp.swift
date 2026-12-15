@@ -20,7 +20,7 @@ public struct InstalledBundleFacts: Equatable, Sendable {
     /// CFBundleVersion of the bundle on disk.
     public var cfBundleVersion: String?
     public var shortVersion: String?
-    /// Later of Info.plist and the executable's modification time. nil when
+    /// Latest modification or creation date of the bundle, its Info.plist and its executable. nil when
     /// the bundle could not be read.
     public var changedAt: Date?
 
@@ -39,16 +39,25 @@ public struct InstalledBundleFacts: Equatable, Sendable {
         let infoURL = url.appendingPathComponent("Contents/Info.plist")
         let info = NSDictionary(contentsOf: infoURL) as? [String: Any]
         let fm = FileManager.default
-        let infoDate = (try? fm.attributesOfItem(atPath: infoURL.path)[.modificationDate]) as? Date
-        var execDate: Date?
+        // Modification dates are the vendor's build time (a cask's app keeps
+        // its build date; measured: Maccy's executable was dated months
+        // before the upgrade), so they don't show when brew put the files
+        // here. The creation date of the bundle, its Info.plist and its
+        // executable does: the new copy was created by this upgrade.
+        func dates(_ file: String) -> [Date] {
+            let a = (try? fm.attributesOfItem(atPath: file)) ?? [:]
+            return [a[.modificationDate] as? Date, a[.creationDate] as? Date].compactMap { $0 }
+        }
+        // The bundle folder's own modification date moves when anything is added to it; only its creation counts.
+        var all = dates(infoURL.path)
+        if let born = (try? fm.attributesOfItem(atPath: path))?[.creationDate] as? Date { all.append(born) }
         if let exec = info?["CFBundleExecutable"] as? String, !exec.isEmpty {
-            let execPath = url.appendingPathComponent("Contents/MacOS").appendingPathComponent(exec).path
-            execDate = (try? fm.attributesOfItem(atPath: execPath)[.modificationDate]) as? Date
+            all += dates(url.appendingPathComponent("Contents/MacOS").appendingPathComponent(exec).path)
         }
         return InstalledBundleFacts(path: path, bundleID: info?["CFBundleIdentifier"] as? String,
                                     cfBundleVersion: info?["CFBundleVersion"] as? String,
                                     shortVersion: info?["CFBundleShortVersionString"] as? String,
-                                    changedAt: [infoDate, execDate].compactMap { $0 }.max())
+                                    changedAt: all.max())
     }
 }
 
