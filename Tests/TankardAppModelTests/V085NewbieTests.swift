@@ -103,7 +103,7 @@ struct V085AutoremoveKeepTests {
         a.setKeep("libyaml", true)
         #expect(a.toRemove == ["icu4c@78", "homebrew/core/m4"])
         #expect(a.toKeep == ["libyaml"])
-        store.startAutoremove()
+        await store.startAutoremove()
         let items = try #require(store.upgrade?.items)
         #expect(items.map(\.command.arguments) == [
             ["tab", "--installed-on-request", "--formula", "libyaml"],
@@ -127,7 +127,7 @@ struct V085AutoremoveKeepTests {
         let a = try #require(store.autoremove)
         #expect(await waitUntil { a.phase == .ready })
         a.setKeep("libyaml", true)
-        store.startAutoremove()
+        await store.startAutoremove()
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished })
         #expect(log.count("tab") == 1)
@@ -144,7 +144,7 @@ struct V085AutoremoveKeepTests {
         #expect(await waitUntil { a.phase == .ready })
         for n in a.plan?.formulae ?? [] { a.setKeep(n, true) }
         #expect(a.toRemove.isEmpty)
-        store.startAutoremove()
+        await store.startAutoremove()
         #expect(store.upgrade == nil)
     }
 
@@ -190,7 +190,7 @@ struct V085CaskUninstallWordsTests {
         await store.start()
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
         #expect(AppStore.uninstallSummary(chrome, dependenciesStay: true)
-                == "Deletes Google Chrome from Applications. Your settings and data for it stay on this Mac.")
+                == "Deletes Google Chrome from Applications. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some.")
         var bare = chrome
         bare.appPaths = nil
         #expect(!AppStore.uninstallSummary(bare, dependenciesStay: true).contains("dependencies"))

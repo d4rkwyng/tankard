@@ -325,9 +325,14 @@ public final class HistoryLog {
         AutoUpdateLog.defaultURL.deletingLastPathComponent().appendingPathComponent("history.json")
     }
 
+    /// 0.9.15 (tank-astra-84): the file was there and unreadable at launch.
+    @ObservationIgnored private var readFailed = false
+
     public init(url: URL?) {
         self.url = url
-        let loaded = url.flatMap(Self.load) ?? []
+        let r: (entries: [HistoryEntry], readFailed: Bool) = url.map(Self.load) ?? ([], false)
+        let loaded = r.entries
+        readFailed = r.readFailed
         // 0.9.12 (tank-astra-09): a file written before masking is masked
         // in memory; the next save (any record, replace or clear) writes
         // it without the credentials. Rework 2: never written at load.
@@ -368,12 +373,24 @@ public final class HistoryLog {
         return entries.filter { f.includes($0) && (q.isEmpty || $0.command.lowercased().contains(q)) }
     }
 
-    nonisolated static func load(_ url: URL) -> [HistoryEntry]? {
-        SafeJSONList.load(HistoryEntry.self, from: url).map { Array($0.prefix(maxEntries)) }
+    nonisolated static func load(_ url: URL) -> (entries: [HistoryEntry], readFailed: Bool) {
+        let r = SafeJSONList.load(HistoryEntry.self, from: url)
+        return (Array(r.items.prefix(maxEntries)), r.readFailed)
     }
 
     private func save() {
         guard let url else { return }
+        // 0.9.15 (tank-astra-84): the file could not be read at launch. Its
+        // entries are merged in if it reads now; if not, nothing is written
+        // (the entries recorded meanwhile stay in memory), never a file that
+        // replaces the stored log.
+        if readFailed {
+            guard let disk = SafeJSONList.recover(HistoryEntry.self, from: url) else { return }
+            readFailed = false
+            let known = Set(entries.map(\.id))
+            let merged = entries + disk.filter { !known.contains($0.id) }.map { $0.masked() }
+            entries = Array(merged.sorted { $0.startedAt > $1.startedAt }.prefix(Self.maxEntries))
+        }
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? StatusReport.jsonEncoder().encode(entries).write(to: url, options: .atomic)
     }
@@ -412,15 +429,53 @@ enum SafeJSONList {
         }
     }
 
-    /// nil: no file. Otherwise the entries it could read.
-    static func load<T: Decodable>(_ type: T.Type, from url: URL, now: Date = Date()) -> [T]? {
-        guard let data = try? Data(contentsOf: url) else { return nil }
+    /// 0.9.15 (tank-astra-84): what reading the file's bytes found. A file
+    /// that is there and cannot be read now (a permission or I/O error, a
+    /// volume that is busy) is not the same as no file: the first is
+    /// somebody's log.
+    enum Bytes {
+        case absent
+        case failed
+        case data(Data)
+    }
+
+    static func readBytes(_ url: URL) -> Bytes {
+        if let data = try? Data(contentsOf: url) { return .data(data) }
+        var info = stat()
+        if lstat(url.path, &info) != 0 { return errno == ENOENT || errno == ENOTDIR ? .absent : .failed }
+        return .failed
+    }
+
+    /// The entries the bytes hold, set aside as `load` does.
+    private static func decode<T: Decodable>(_ type: T.Type, _ data: Data, url: URL, now: Date) -> [T] {
         guard let list = try? StatusReport.jsonDecoder().decode(Lossy<T>.self, from: data) else {
             setAside(url, now: now, move: true)
             return []
         }
         if list.dropped > 0 { setAside(url, now: now, move: false) }
         return list.items
+    }
+
+    /// `items` empty and no file: nothing to read. `readFailed`: the file is
+    /// there and could not be read, so the caller must not write over it
+    /// (`recover` tries again before its next write).
+    static func load<T: Decodable>(_ type: T.Type, from url: URL, now: Date = Date()) -> (items: [T], readFailed: Bool) {
+        switch readBytes(url) {
+        case .absent: return ([], false)
+        case .failed: return ([], true)
+        case .data(let data): return (decode(type, data, url: url, now: now), false)
+        }
+    }
+
+    /// Before a write that follows a failed read: the file's entries if it
+    /// reads now (or [] if it is gone), nil if it still cannot be read, in
+    /// which case nothing is written.
+    static func recover<T: Decodable>(_ type: T.Type, from url: URL, now: Date = Date()) -> [T]? {
+        switch readBytes(url) {
+        case .absent: return []
+        case .failed: return nil
+        case .data(let data): return decode(type, data, url: url, now: now)
+        }
     }
 
     /// `history.json.unreadable-20261118-142501`, beside the file.

@@ -24,9 +24,15 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     exit 2
 fi
 
-if [ -n "$(git status --porcelain --untracked-files=normal)" ]; then
+# Fail closed (tank-astra-91): capture git status's exit status apart from its output; a failed
+# status (a corrupt index: rc 128, empty stdout) must not read as a clean tree.
+status_out="$(git status --porcelain --untracked-files=normal)" || {
+    echo "verify.sh: git status failed (rc $?); cannot tell whether the tree is clean." >&2
+    exit 1
+}
+if [ -n "$status_out" ]; then
     echo "verify.sh: working tree is not clean. Commit or stash, then rerun." >&2
-    git status --porcelain >&2
+    echo "$status_out" >&2
     exit 1
 fi
 
