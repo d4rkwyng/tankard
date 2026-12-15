@@ -102,7 +102,10 @@ public enum SystemExtensionCheck {
     /// are missing the verdict is unknown: never stale.
     public static func verdict(parsed: SystemExtensionList.Parsed, appBundleID: String,
                                shortVersion: String?, buildVersion: String?) -> SystemExtensionVerdict {
-        guard case .entries(let all) = parsed, !appBundleID.isEmpty else { return .unknown }
+        // Only a list that couldn't be read is unknown here. No known app id
+        // (a cask nothing names a running app for) leaves nothing to check.
+        guard case .entries(let all) = parsed else { return .unknown }
+        guard !appBundleID.isEmpty else { return .absent }
         let prefix = appBundleID + "."
         let family = all.filter { $0.bundleID == appBundleID || $0.bundleID.hasPrefix(prefix) }
         guard !family.isEmpty else { return .absent }

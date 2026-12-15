@@ -223,8 +223,9 @@ public final class AppStore {
         /// time). Default reads nothing (tests, demo). `live()` reads the
         /// app's Info.plist and executable.
         public var bundleFacts: @Sendable (Package) -> [InstalledBundleFacts] = { _ in [] }
-        /// 0.9.16: `systemextensionsctl list`. Default is unknown so tests
-        /// and demo never run the tool or treat this Mac's extensions as stale.
+        /// 0.9.16: `systemextensionsctl list`. Default is a readable, empty list
+        /// (tests, demo): the tool never runs and nothing is stale or unverified.
+        /// An unreadable list (`.unknown`) is "couldn't check", never clean.
         public var systemExtensionList: @Sendable () async -> SystemExtensionList.Parsed = { .entries([]) }
         /// 0.9.16: the CFBundleVersion a running process loaded, by pid.
         /// Default nil (tests, demo): unknown, never "current".

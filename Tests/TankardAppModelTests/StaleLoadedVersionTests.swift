@@ -117,6 +117,16 @@ struct LoadedVersionVerdictTests {
         #expect(StaleUpgrade.mark(package: tailscale(), running: [], bundles: bundles, extensions: .entries([])) == nil)
     }
 
+    @Test func aCaskWithNoKnownBundleIDAndNoRunningAppIsNotMarkedWhenTheExtensionListWasRead() {
+        // No appPaths, no quit ids, not running, no bundle facts: nothing names an app
+        // whose extension could be checked, so a readable list leaves nothing to say.
+        var plain = pkg("some-cask", kind: .cask, apps: [], quit: [])
+        plain.appPaths = nil
+        #expect(StaleUpgrade.mark(package: plain, running: [], bundles: [], extensions: .entries([])) == nil)
+        // An unreadable list is still unverified.
+        #expect(StaleUpgrade.mark(package: plain, running: [], bundles: [], extensions: .unknown)?.unverified == true)
+    }
+
     @Test func anExtensionListThatCouldNotBeReadIsNeverACleanUpgrade() {
         let bundles = [facts(Self.tsPath, "io.tailscale.ipn.macsys", version: "101.106.6")]
         let current = [RunningApp(path: Self.tsPath, bundleID: "io.tailscale.ipn.macsys", loadedVersion: "101.106.6", pid: 1)]

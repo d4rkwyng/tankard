@@ -136,4 +136,13 @@ struct SystemExtensionListTests {
         #expect(check("1.106.3/101.106.6", short: nil) == .current(rebootNote: nil))
         #expect(check("1.106.3/101.106.3", build: nil) == .stale)
     }
+
+    @Test func anAppWithNoKnownBundleIDHasNothingToCheckButAnUnreadListIsStillUnknown() {
+        let read = SystemExtensionCheck.verdict(parsed: SystemExtensionList.parse(Self.vmStale),
+                                                appBundleID: "", shortVersion: "1.106.6", buildVersion: "101.106.6")
+        #expect(read == .absent)
+        let unread = SystemExtensionCheck.verdict(parsed: .unknown, appBundleID: "",
+                                                  shortVersion: "1.106.6", buildVersion: "101.106.6")
+        #expect(unread == .unknown)
+    }
 }
