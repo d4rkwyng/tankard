@@ -907,9 +907,10 @@ printf '  %s\n' "${RESULTS[@]}"
 # the output is large, and the `&& exit 1` was skipped: a failing run exited 0.
 [ "${#RESULTS[@]}" -gt 0 ] || { echo "e2e: no results recorded: nothing ran" >&2; exit 1; }
 # tank-astra-76: the isolation check at the end passes whenever nothing touched the real defaults,
-# including when the app never ran. At least one scenario result must be there besides it.
-scenario_results=0
-for r in "${RESULTS[@]}"; do case "$r" in isolation/*) ;; *) scenario_results=$((scenario_results + 1)) ;; esac; done
-[ "$scenario_results" -gt 0 ] || { echo "e2e: no scenario result recorded (only the isolation check): the app never ran" >&2; exit 1; }
+# including when the app never ran, and a scenario that only SKIPs never ran it either. At least one
+# scenario result must be a PASS besides the isolation check.
+scenario_passes=0
+for r in "${RESULTS[@]}"; do case "$r" in isolation/*) ;; *": PASS"*) scenario_passes=$((scenario_passes + 1)) ;; esac; done
+[ "$scenario_passes" -gt 0 ] || { echo "e2e: no scenario PASS recorded (only skips and the isolation check): the app never ran" >&2; exit 1; }
 if grep -q ": FAIL" <<<"$(printf '%s\n' "${RESULTS[@]}")"; then exit 1; fi
 exit 0

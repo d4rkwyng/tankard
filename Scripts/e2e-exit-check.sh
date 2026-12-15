@@ -26,6 +26,7 @@ verdict 'RESULTS=()'; rc=$?; [ "$rc" != 0 ] && rc=1; want "no results at all -> 
 verdict 'RESULTS=("a/b: PASS" "c/d: SKIP (other Tankard)")'; want "happy: PASS and SKIP only -> exit 0" 0 $?
 # tank-astra-76: the isolation check passes when nothing ran; that alone must not make a green run
 verdict 'RESULTS=("isolation/real-defaults: PASS (net.mindtricks.tankard unchanged, md5 absent)")'; want "[76] only the isolation check recorded (the app never ran) -> exit 1" 1 $?
+verdict 'RESULTS=("formula: SKIP (hello installed)" "restore: SKIP (tap exists)" "isolation/real-defaults: PASS (unchanged)")'; want "[76] only SKIP results plus the isolation check (the app never ran) -> exit 1" 1 $?
 verdict 'RESULTS=("settings/1-on: PASS (1 passed, 0 failed, 0 skipped)" "isolation/real-defaults: PASS (unchanged)")'; want "[76] control: a scenario PASS plus the isolation check -> exit 0" 0 $?
 
 # ---- tank-astra-51: run_phase must not record PASS on exit code 0 alone -------------------
