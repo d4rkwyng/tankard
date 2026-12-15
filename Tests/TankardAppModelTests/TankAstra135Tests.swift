@@ -54,8 +54,12 @@ struct TankAstra135Tests {
         #expect(j.targetIDs == nil)
     }
 
+    /// A hand-picked journal with no ids shares `chosen`'s short name with a
+    /// skipped package in another tap: neither is offered, and the name is
+    /// left out. The same journal written with package ids still offers only
+    /// the chosen id.
     @Test(arguments: [false, true])
-    func astra135OnlyLegacyHandPickedJournalMatchesByShortName(legacy: Bool) async throws {
+    func astra135SharedShortNameWithoutIdsIsLeftOutOfTheOffer(noIDs: Bool) async throws {
         let (s, chosen, _) = try await store()
         try #require(chosen.fullName == chosen.name)
         var skipped = chosen
@@ -65,14 +69,39 @@ struct TankAstra135Tests {
         skipped.versionSkipped = true
         s.report?.packages = [chosen, skipped]
 
-        if legacy {
+        if noIDs {
             journal(s, [chosen], handPicked: true)
+            #expect(!s.offerInterruptedRun())
+            let offer = try #require(s.interruptedRun)
+            #expect(offer.packages.isEmpty)
+            #expect(offer.leftOut == [chosen.name])
         } else {
             s.saveRunJournal([chosen], origin: .handPicked)
+            try #require(s.offerInterruptedRun())
+            let offer = try #require(s.interruptedRun)
+            #expect(offer.packages.map(\.id) == [chosen.id])
+            #expect(offer.leftOut.isEmpty)
         }
+    }
+
+    /// An older journal has no hand-picked flag. A shared short name whose
+    /// other package is skipped is not in `upgradable`, so the offer is only
+    /// the strict-list match and says nothing was left out.
+    @Test func astra135OldJournalSharedShortNameOffersOnlyTheStrictMatch() async throws {
+        let (s, chosen, _) = try await store()
+        try #require(chosen.fullName == chosen.name)
+        var skipped = chosen
+        skipped.tap = "other/tools"
+        skipped.fullName = "other/tools/\(chosen.name)"
+        skipped.id = "formula:\(skipped.fullName)"
+        skipped.versionSkipped = true
+        s.report?.packages = [chosen, skipped]
+        try #require(!s.upgradable.contains { $0.id == skipped.id })
+        journal(s, [chosen, skipped], handPicked: nil)
         try #require(s.offerInterruptedRun())
         let offer = try #require(s.interruptedRun)
-        #expect(offer.packages.map(\.id) == (legacy ? [chosen.id, skipped.id] : [chosen.id]))
+        #expect(offer.packages.map(\.id) == [chosen.id])
+        #expect(offer.leftOut.isEmpty)
     }
 
     @Test func astra135TruncatedJournalDoesNotOfferAnUpgrade() async throws {

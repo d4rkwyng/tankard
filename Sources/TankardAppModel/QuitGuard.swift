@@ -58,6 +58,23 @@ public struct RunJournal: Codable, Equatable, Sendable {
         let names = Set(targets)
         return upgradable.filter { names.contains($0.fullName) || names.contains($0.name) }
     }
+
+    /// Journal names that match more than one package. Only a hand-picked
+    /// journal with no ids (the short-name path over the wide pool). Ids,
+    /// Upgrade All, and older journals are not checked.
+    func ambiguousNames(in pool: [Package]) -> [String] {
+        guard handPicked == true, targetIDs == nil else { return [] }
+        var leftOut: [String] = []
+        var seen = Set<String>()
+        for name in targets where seen.insert(name).inserted {
+            var ids = Set<Package.ID>()
+            for package in pool where package.fullName == name || package.name == name {
+                ids.insert(package.id)
+            }
+            if ids.count > 1 { leftOut.append(name) }
+        }
+        return leftOut
+    }
 }
 
 /// "Upgrade the remaining N packages" after an interrupted run.
@@ -71,6 +88,9 @@ public struct InterruptedRunOffer: Equatable, Sendable {
     /// that was already skipped and picked by hand.
     var skippedWhenOpened: Set<Package.ID> = []
     var heldWhenOpened: Set<Package.ID> = []
+    /// Hand-picked journal names (no package ids) that matched more than one
+    /// package, so every package with that name was left out of `packages`.
+    public var leftOut: [String] = []
 }
 
 /// 0.9.8: whether a sheet may bring Tankard to the front. A sheet a
@@ -275,14 +295,23 @@ extension AppStore {
         settings.defaults.removeObject(forKey: RunJournal.key)
         guard upgradePlan == nil, appManagementPrompt == nil, appManagementResume == nil,
               let j = RunJournal.decode(data) else { return false }
-        let left = j.remaining(in: j.handPicked == true ? packages.filter(\.isManualUpgradeTarget) : upgradable)
-        guard !left.isEmpty else { return false }
+        let pool = j.handPicked == true ? packages.filter(\.isManualUpgradeTarget) : upgradable
+        let ambiguous = j.ambiguousNames(in: pool)
+        let ambiguousNames = Set(ambiguous)
+        let left = j.remaining(in: pool).filter {
+            ambiguousNames.isEmpty || (!ambiguousNames.contains($0.fullName) && !ambiguousNames.contains($0.name))
+        }
+        // Nothing matched, and no ambiguous name to explain: same as before.
+        // An ambiguous name with nothing else left is not an upgrade offer
+        // (false), and the names are still on the sheet.
+        guard !left.isEmpty || !ambiguous.isEmpty else { return false }
         interruptedRun = InterruptedRunOffer(
             packages: left, total: j.targets.count + (j.finished ?? 0),
             skippedWhenOpened: Set(left.filter { $0.versionSkipped == true }.map(\.id)),
-            heldWhenOpened: Set(left.filter { $0.selfUpdateHeld == true }.map(\.id)))
+            heldWhenOpened: Set(left.filter { $0.selfUpdateHeld == true }.map(\.id)),
+            leftOut: ambiguous)
         showUpgradeSheet = true
-        return true
+        return !left.isEmpty
     }
 
     /// 0.9.8: the sheet on screen was opened by a background refresh, not by

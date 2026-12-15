@@ -82,6 +82,7 @@
 "%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@" = "%@ 업그레이드를 보류했습니다. 앱이 실행 중입니다. 종료한 후 다음 명령을 실행하세요: brew upgrade --cask %@";
 "%@ upgraded" = "%@ 업그레이드됨";
 "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@이(가) 업그레이드를 위해 종료되었지만 업그레이드가 끝나지 않았고 여전히 닫혀 있습니다. 준비되면 다시 여세요.";
+"%@ was left out: more than one package has that name" = "%@은(는) 제외됨: 같은 이름의 패키지가 둘 이상 있습니다.";
 "%@ was not running after the upgrade, so Tankard opened it again." = "업그레이드 후 %@이(가) 실행 중이 아니어서 Tankard가 다시 열었습니다.";
 "%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again." = "%@이(가) 업데이트되었으며 닫혀 있습니다. 준비되면 다시 여세요. macOS가 손쉬운 사용 권한을 다시 요청할 수 있습니다.";
 "%@ was updated to %@, but Homebrew reported an error. Tankard kept a copy of the old version at %@." = "%1$@이(가) %2$@(으)로 업데이트되었지만 Homebrew가 오류를 보고했습니다. Tankard가 이전 버전의 사본을 %3$@에 보관했습니다.";

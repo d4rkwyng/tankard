@@ -290,25 +290,34 @@ struct InterruptedRunSheet: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("The last upgrade didn't finish")
                         .font(.system(size: 15, weight: .bold))
-                    Text(offer.total > n
-                         ? String(localized: "Tankard quit after \(offer.total - n) of \(offer.total). Still to upgrade: \(offer.packages.map(\.name).joined(separator: ", ")).")
-                         : String(localized: "Still to upgrade: \(offer.packages.map(\.name).joined(separator: ", "))."))
-                        .font(.system(size: 12)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if n > 0 {
+                        Text(offer.total > n
+                             ? String(localized: "Tankard quit after \(offer.total - n) of \(offer.total). Still to upgrade: \(offer.packages.map(\.name).joined(separator: ", ")).")
+                             : String(localized: "Still to upgrade: \(offer.packages.map(\.name).joined(separator: ", "))."))
+                            .font(.system(size: 12)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if !offer.leftOut.isEmpty {
+                        Text(String(localized: "\(offer.leftOut.joined(separator: ", ")) was left out: more than one package has that name"))
+                            .font(.system(size: 12)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
             HStack {
                 Button("Not Now") { store.interruptedRunDismiss() }
                     .keyboardShortcut(.cancelAction)
                 Spacer()
-                Button {
-                    store.interruptedRunConfirm()
-                } label: {
-                    Text(n == 1 ? String(localized: "Upgrade the Remaining Package") : String(localized: "Upgrade the Remaining \(n) Packages"))
-                        .fontWeight(.semibold).modifier(OnAccentLabel(theme: theme))
+                if n > 0 {
+                    Button {
+                        store.interruptedRunConfirm()
+                    } label: {
+                        Text(n == 1 ? String(localized: "Upgrade the Remaining Package") : String(localized: "Upgrade the Remaining \(n) Packages"))
+                            .fontWeight(.semibold).modifier(OnAccentLabel(theme: theme))
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
                 }
-                .buttonStyle(.borderedProminent)
-                .keyboardShortcut(.defaultAction)
             }
         }
         .padding(20)
