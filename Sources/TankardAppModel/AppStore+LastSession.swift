@@ -121,14 +121,27 @@ extension AppStore {
                                       processesBusy: deps.homebrewBusy, lockHeld: deps.brewLockHeld)
         guard await probe.check() else {
             if marker != nil { lastSessionInstall = .checking(names) }
+            await endLastSessionSudo(marker)
             return LaunchGate(marker: marker, mustReread: marker != nil || corrupt)
         }
         lastSessionInstall = .running(names)
         while await probe.check() { try? await Task.sleep(for: deps.lastSessionPoll) }
         lastSessionInstall = marker == nil ? nil : .checking(names)
+        await endLastSessionSudo(marker)
         // Round 4b: something ran while Tankard waited: the cached list is
         // not to be trusted, whatever its age.
         return LaunchGate(marker: marker, mustReread: true)
+    }
+
+    /// tank-astra-13: Quit Anyway leaves the install running and so never
+    /// reaches the `sudo -k` a finished password group gets (SudoReset). Once
+    /// that install is seen to be over (the next launch, or after waiting
+    /// for it), the same `sudo -k` runs, so a `timestamp_type=global`
+    /// sudoers does not keep the ticket for its timeout. Only after a
+    /// Quit Anyway (a marker); never while the install may still need it.
+    func endLastSessionSudo(_ marker: HeldInstallMarker?) async {
+        guard marker != nil, let reset = deps.sudoReset else { return }
+        _ = await reset()
     }
 
     /// What the launch gate found (round 4b).
