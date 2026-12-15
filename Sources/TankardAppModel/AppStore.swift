@@ -1298,10 +1298,10 @@ public final class AppStore {
         if p.kind == .cask {
             let apps = (p.appPaths ?? []).map { (($0 as NSString).lastPathComponent as NSString).deletingPathExtension }
             if apps.isEmpty {
-                return String(localized: "Removes \(p.name) \(p.installedVersion). Your settings and data for it stay on this Mac.")
+                return String(localized: "Removes \(p.name) \(p.installedVersion). Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some.")
             }
             let list = ListFormatter.localizedString(byJoining: apps)
-            return String(localized: "Deletes \(list) from Applications. Your settings and data for it stay on this Mac.")
+            return String(localized: "Deletes \(list) from Applications. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some.")
         }
         let versions = Set(p.installedVersions).sorted { PkgVersion(parsing: $0) < PkgVersion(parsing: $1) }
         if p.kind == .formula && versions.count > 1 {

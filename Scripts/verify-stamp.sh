@@ -14,9 +14,14 @@ if [ "$now" != "$sha" ]; then
     echo "verify-stamp.sh: HEAD moved during the run ($sha -> $now). No stamp written. Rerun Scripts/verify.sh and leave the work tree alone while it runs." >&2
     exit 1
 fi
-if [ -n "$(git status --porcelain --untracked-files=normal)" ]; then
+# Fail closed (tank-astra-91): a failed git status is not a clean tree.
+status_out="$(git status --porcelain --untracked-files=normal)" || {
+    echo "verify-stamp.sh: git status failed; cannot tell whether the work tree is clean. No stamp written." >&2
+    exit 1
+}
+if [ -n "$status_out" ]; then
     echo "verify-stamp.sh: work tree changed during the run. No stamp written. Rerun Scripts/verify.sh and leave the work tree alone while it runs." >&2
-    git status --porcelain >&2
+    echo "$status_out" >&2
     exit 1
 fi
 

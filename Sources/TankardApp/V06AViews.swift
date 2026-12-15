@@ -673,6 +673,10 @@ struct AutoremoveSheet: View {
                 Label(m, systemImage: "exclamationmark.triangle.fill").font(.system(size: 12)).foregroundStyle(.orange)
             case .ready:
                 let names = autoremove.plan?.formulae ?? []
+                if let note = autoremove.changedNote {
+                    Label(note, systemImage: "exclamationmark.triangle.fill").font(.system(size: 12)).foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Text(names.isEmpty ? String(localized: "Nothing to remove") : (String(localized: "Would remove \(names.count) formulae", bundle: L10n.bundle)))
                     .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(names.isEmpty ? Color.secondary : theme.accent)
@@ -700,7 +704,7 @@ struct AutoremoveSheet: View {
                     .keyboardShortcut(.cancelAction)
                 // 0.8.5 (newbie review H3): no default button. Return
                 // doesn't remove anything.
-                Button(removeTitle, role: .destructive) { store.startAutoremove() }
+                Button(removeTitle, role: .destructive) { Task { await store.startAutoremove() } }
                     .disabled(autoremove.phase != .ready || autoremove.toRemove.isEmpty || store.isBusy)
             }
         }
