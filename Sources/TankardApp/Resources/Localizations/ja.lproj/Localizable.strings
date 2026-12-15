@@ -1355,6 +1355,7 @@
 "Uninstall and remove these" = "アンインストールしてこれらも削除";
 "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "アンインストールは開始されませんでした。Tankard は %@ で Homebrew が他に何を削除するか判断できません。%@ が autoremove をオンにしている可能性があり、プレビューも機能しませんでした。brew.env に HOMEBREW_NO_AUTOREMOVE=1 を設定するか(ターミナルで設定した変数は brew.env に上書きされるため効きません)、ターミナルで brew uninstall --dry-run %@ を実行して、他に何が削除されるか確認してください。";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go." = "アンインストールは開始されませんでした。Tankard は %@ で他に何が削除されるかを Homebrew に問い合わせられなかったため、Homebrew の autoremove が他のパッケージをアンインストールするかどうか判断できません。ターミナルで brew uninstall --dry-run %@ を実行して、他に何が削除されるか確認してください。";
+"Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@" = "アンインストールは開始されませんでした。%@ で他に何が削除されるか、Tankard は Homebrew に問い合わせできませんでした。Homebrew のメッセージ: %@";
 "Uninstall incomplete" = "アンインストールが完了していません";
 "Uninstalling" = "アンインストール中";
 "Uninstall…" = "アンインストール…";

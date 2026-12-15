@@ -71,4 +71,40 @@ struct TankAstra55AlwaysAskTests {
         #expect(log.count("update") == 1, "Update Homebrew did not run brew update")
         #expect(!store.brewTooOldForUninstall)
     }
+
+    /// HK-47: only brew's own "invalid option: --dry-run" means too old. Any other failure
+    /// refuses the uninstall and shows brew's real error; nothing is removed.
+    @Test func aBusyBrewIsRefusedWithItsOwnErrorAndNotCalledTooOld() async throws {
+        let busy = "Error: Another active Homebrew process is already in progress.\nPlease wait for it to finish or terminate it to continue."
+        let (store, log, _, p) = try await confirm.rig([.failedWith(busy)], brewEnv: nil)
+        store.startSession(.uninstall, packages: [p])
+        #expect(await waitUntil { store.busyNotice != nil || store.brewTooOldForUninstall })
+        #expect(!store.brewTooOldForUninstall, "a busy brew was called too old")
+        let notice = try #require(store.busyNotice)
+        #expect(notice.contains("Another active Homebrew process is already in progress"), "brew's error is not shown: \(notice)")
+        #expect(!notice.lowercased().contains("too old"), "\(notice)")
+        #expect(store.uninstallAutoremoveReview == nil)
+        #expect(store.upgrade == nil)
+        #expect(log.count("uninstall") == 0, "something was uninstalled")
+    }
+
+    /// An error that only mentions another option, and --dry-run elsewhere, is not the too-old signal.
+    @Test func anOtherInvalidOptionErrorIsNotTooOld() async throws {
+        let text = "Error: invalid option: --force-hide-flag\nSee brew help uninstall; --dry-run is not the problem."
+        let (store, log, _, p) = try await confirm.rig([.failedWith(text)], brewEnv: nil)
+        store.startSession(.uninstall, packages: [p])
+        #expect(await waitUntil { store.busyNotice != nil || store.brewTooOldForUninstall })
+        #expect(!store.brewTooOldForUninstall, "another invalid option was called too old")
+        let notice = try #require(store.busyNotice)
+        #expect(notice.contains("invalid option: --force-hide-flag"), "brew's error is not shown: \(notice)")
+        #expect(log.count("uninstall") == 0)
+    }
+
+    /// Guard: brew's exact too-old error still leads to the update offer.
+    @Test func guardTheExactOldBrewErrorIsTooOld() async throws {
+        let (store, _, _, p) = try await confirm.rig([.failedWith("Error: invalid option: --dry-run\n")], brewEnv: nil)
+        store.startSession(.uninstall, packages: [p])
+        #expect(await waitUntil { store.brewTooOldForUninstall })
+        #expect(store.busyNotice == nil)
+    }
 }

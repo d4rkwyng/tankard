@@ -19,6 +19,8 @@ final class UninstallDryRunStub: CommandRunning, @unchecked Sendable {
         case raw(String)
         /// brew before 7.0.13: `uninstall` has no --dry-run.
         case tooOld
+        /// Exit 1 and exactly this on stderr (a lock, the network, an unknown formula ...).
+        case failedWith(String)
     }
 
     let inner: CommandRunning
@@ -59,6 +61,8 @@ final class UninstallDryRunStub: CommandRunning, @unchecked Sendable {
             return ProcessResult(exitCode: 0, stdout: Data(list(extras).utf8), stderr: Data())
         case .raw(let text):
             return ProcessResult(exitCode: 0, stdout: Data(text.utf8), stderr: Data())
+        case .failedWith(let text):
+            return ProcessResult(exitCode: 1, stdout: Data(), stderr: Data(text.utf8))
         case .tooOld:
             return ProcessResult(exitCode: 1, stdout: Data(), stderr: Data("Usage: brew uninstall [options]\nError: invalid option: --dry-run\n".utf8))
         }
@@ -164,7 +168,11 @@ struct TankAstra55ConfirmTests {
             #expect(await waitUntil { store.uninstallAutoremoveReview != nil || store.busyNotice != nil })
             #expect(store.uninstallAutoremoveReview == nil)
             #expect(store.busyNotice?.contains("Uninstall did not start") == true, "\(answer): \(store.busyNotice ?? "no notice")")
-            #expect(store.busyNotice?.contains("brew uninstall --dry-run") == true, "the refusal says how to see what would go: \(store.busyNotice ?? "no notice")")
+            if case .failed = answer {
+                #expect(store.busyNotice?.contains("Error: nope") == true, "the refusal shows brew's own error: \(store.busyNotice ?? "no notice")")
+            } else {
+                #expect(store.busyNotice?.contains("brew uninstall --dry-run") == true, "the refusal says how to see what would go: \(store.busyNotice ?? "no notice")")
+            }
             #expect(store.upgrade == nil)
             #expect(log.count("uninstall") == 0)
         }

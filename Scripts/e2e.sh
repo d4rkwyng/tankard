@@ -24,6 +24,8 @@
 #              --dry-run: lists what brew would also remove; Cancel removes nothing; an
 #              unreadable list refuses; confirming removes exactly the list (see the
 #              scenario for E2E_AUTOREVIEW_ENV/FILE/MODE)
+#   oldbrew    (not in `all`; E2E_OLDBREW_OK=1, brew < 7.0.13) Uninstall on an old brew: the
+#              "Homebrew is too old" alert; nothing is uninstalled, the Cellar is unchanged
 #   cask       install the font cask `font-press-start-2p` from Discover
 #              (no app in /Applications), uninstall (App Management explainer)
 #   security   Scan for Vulnerabilities (real brew vulns), then no leftover
@@ -115,7 +117,7 @@ while [ $# -gt 0 ]; do
         --real-id) REAL_ID=1 ;;
         --list) printf '%s\n' "${ALL[@]}"; exit 0 ;;
         --steps) STEPS_HELP=1 ;;
-        -h|--help) sed -n '2,94p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,100p' "$0"; exit 0 ;;
         all) SCENARIOS+=("${ALL[@]}") ;;
         -*) echo "e2e.sh: unknown option $1" >&2; exit 2 ;;
         *) SCENARIOS+=("$1") ;;
@@ -553,6 +555,33 @@ STEPS
     for x in $f $d; do
         qbrew list --formula $x >/dev/null 2>&1 && { echo "    cleanup: $x still installed, removing" >&2; qbrew uninstall --formula $x; }
     done
+}
+
+# 0.9.15 (tank-astra-124): the Uninstall alert on a Homebrew older than 7.0.13 (no
+# `uninstall --dry-run`). Not in `all`; E2E_OLDBREW_OK=1 and a brew < 7.0.13 (else SKIP).
+# It uninstalls nothing: the app asks `brew uninstall --dry-run`, brew answers "invalid option",
+# the alert offers Update Homebrew (not clicked), and the Cellar is the same before and after.
+# HOMEBREW_NO_AUTO_UPDATE=1 keeps brew from updating itself; the brew version is recorded twice.
+scenario_oldbrew() {
+    local f=${E2E_OLDBREW_FORMULA:-jq} dir="$OUT/oldbrew"
+    [ "${E2E_OLDBREW_OK:-0}" = 1 ] || { record "oldbrew: SKIP (E2E_OLDBREW_OK=1 not set)"; return; }
+    local v0; v0=$(HOMEBREW_NO_AUTO_UPDATE=1 "$BREW" --version | head -1); v0=${v0#Homebrew }; v0=${v0%%-*}
+    if [ "$(printf '%s\n7.0.13\n' "$v0" | sort -V | head -1)" != "$v0" ] || [ "$v0" = 7.0.13 ]; then
+        record "oldbrew: SKIP (brew $v0 is 7.0.13 or newer)"; return
+    fi
+    qbrew list --formula $f >/dev/null 2>&1 || { record "oldbrew: SKIP ($f is not installed)"; return; }
+    fresh_state oldbrew || return
+    local cellar; cellar="$(qbrew --prefix)/Cellar"
+    ls "$cellar" > "$dir/cellar-before.txt"
+    echo "brew $v0" > "$dir/brew-version-before.txt"
+    run_phase oldbrew 1-alert HOMEBREW_NO_AUTO_UPDATE=1 <<STEPS
+expect-ready
+uninstall-old-brew formula $f
+STEPS
+    ls "$cellar" > "$dir/cellar-after.txt"
+    local v1; v1=$(HOMEBREW_NO_AUTO_UPDATE=1 "$BREW" --version | head -1); echo "$v1" > "$dir/brew-version-after.txt"
+    if diff "$dir/cellar-before.txt" "$dir/cellar-after.txt" > "$dir/cellar.diff"; then record "oldbrew/cellar: PASS (Cellar unchanged, brew $v0 before, $v1 after)"
+    else record "oldbrew/cellar: FAIL (the Cellar changed; see $dir/cellar.diff)"; fi
 }
 
 scenario_cask() {

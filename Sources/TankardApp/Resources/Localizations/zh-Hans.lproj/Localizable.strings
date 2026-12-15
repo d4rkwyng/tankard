@@ -1355,6 +1355,7 @@
 "Uninstall and remove these" = "卸载并移除这些";
 "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "卸载没有开始。Tankard 无法确定 Homebrew 在卸载 %@ 时还会移除什么：%@ 可能开启了 autoremove，而且预览没有成功。请在 brew.env 中设置 HOMEBREW_NO_AUTOREMOVE=1（在终端中设置的变量无效，因为 brew.env 优先），或在终端运行 brew uninstall --dry-run %@ 查看还会移除什么。";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go." = "卸载未开始。Tankard 无法向 Homebrew 询问卸载 %@ 还会移除什么,因此无法判断 Homebrew 的 autoremove 是否会卸载其他软件包。请在终端运行 brew uninstall --dry-run %@,查看还会移除哪些内容。";
+"Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@" = "卸载未开始。Tankard 无法向 Homebrew 查询 %@ 还会一并移除什么。Homebrew 的回复：%@";
 "Uninstall incomplete" = "卸载未完成";
 "Uninstalling" = "正在卸载";
 "Uninstall…" = "卸载…";

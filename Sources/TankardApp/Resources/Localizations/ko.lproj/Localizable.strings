@@ -1355,6 +1355,7 @@
 "Uninstall and remove these" = "제거하고 이것들도 삭제";
 "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "제거가 시작되지 않았습니다. Tankard는 %@을(를) 제거할 때 Homebrew가 추가로 무엇을 제거하는지 알 수 없습니다. %@이(가) autoremove를 켜 두었을 수 있고 미리보기도 동작하지 않았습니다. brew.env에 HOMEBREW_NO_AUTOREMOVE=1을 설정하거나(터미널에서 설정한 변수는 brew.env가 우선하므로 소용없습니다) 터미널에서 brew uninstall --dry-run %@을(를) 실행해 추가로 제거될 항목을 확인하세요.";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go." = "제거가 시작되지 않았습니다. Tankard가 %@을(를) 제거할 때 Homebrew가 추가로 무엇을 제거하는지 물어볼 수 없어, Homebrew의 autoremove가 다른 패키지를 제거할지 알 수 없습니다. 터미널에서 brew uninstall --dry-run %@을(를) 실행해 추가로 제거될 항목을 확인하세요.";
+"Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@" = "제거가 시작되지 않았습니다. Tankard가 %@ 제거 시 함께 제거될 항목을 Homebrew에 물어볼 수 없었습니다. Homebrew의 응답: %@";
 "Uninstall incomplete" = "제거가 완료되지 않음";
 "Uninstalling" = "제거 중";
 "Uninstall…" = "제거…";

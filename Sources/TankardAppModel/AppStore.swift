@@ -521,8 +521,8 @@ public final class AppStore {
             case .tooOld:
                 self.brewTooOldForUninstall = true
                 return
-            case .unreadable:
-                self.showBusyNotice(Self.uninstallRefusalText(name: first.name), seconds: 20)
+            case .unreadable(let said):
+                self.showBusyNotice(Self.uninstallRefusalText(name: first.name, brewSaid: said), seconds: 20)
                 return
             case .extras(let names):
                 extras = names
@@ -556,8 +556,9 @@ public final class AppStore {
         case extras([String])
         /// brew before 7.0.13: uninstall has no --dry-run.
         case tooOld
-        /// It failed, or its output is not a list Tankard understands.
-        case unreadable
+        /// It failed, or its output is not a list Tankard understands. The string is what brew
+        /// said (its error lines), "" when it said nothing useful.
+        case unreadable(String)
     }
 
     /// Runs one `brew uninstall --dry-run ...` with the environment the real
@@ -566,16 +567,20 @@ public final class AppStore {
     /// target, and the autoremove list as long as its header says.
     nonisolated static func uninstallDryRunAnswer(_ args: [String], witness: ([String]) -> Bool, brew: String,
                                                   runner: CommandRunning, env: [String: String]) async -> UninstallDryRunAnswer {
-        guard let result = try? await runner.run(brew, args, environment: env) else { return .unreadable }
-        // brew 7.0.12 and older: "Error: invalid option: --dry-run" (the option arrived in 7.0.13).
-        if result.exitCode != 0, result.stderrString.contains("invalid option"), result.stderrString.contains("--dry-run") {
+        guard let result = try? await runner.run(brew, args, environment: env) else { return .unreadable("") }
+        // Too old is brew's own words and nothing else: brew 7.0.12 and older print
+        // "Error: invalid option: --dry-run" (the option arrived in 7.0.13). Any other failure
+        // (a lock, the network, an unknown formula) is refused with brew's error, never "too old".
+        if result.exitCode != 0, Self.withoutColor(result.stderrString).contains("invalid option: --dry-run") {
             return .tooOld
         }
-        guard result.exitCode == 0 else { return .unreadable }
+        guard result.exitCode == 0 else {
+            return .unreadable(Self.brewSaid(Self.withoutColor(result.stderrString), Self.withoutColor(result.stdoutString)))
+        }
         // HOMEBREW_COLOR in brew.env can force color: read the text without the escape codes.
         let out = Self.withoutColor(result.stdoutString)
         let lines = out.split(separator: "\n", omittingEmptySubsequences: true).map { $0.trimmingCharacters(in: .whitespaces) }
-        guard witness(lines) else { return .unreadable }
+        guard witness(lines) else { return .unreadable("") }
         // Only what sits under "Would autoremove": a formula with a package's name
         // is still a formula brew removes (a cask and a formula can share a token).
         let names = Array(Set(AutoremovePlan.parse(out).formulae)).sorted()
@@ -583,7 +588,7 @@ public final class AppStore {
         // stream): a header with fewer names under it, or none, is a list that was
         // cut or not understood, never "nothing else".
         let announced = announcedAutoremoveCount(out + "\n" + Self.withoutColor(result.stderrString))
-        guard announced == 0 || announced == names.count else { return .unreadable }
+        guard announced == 0 || announced == names.count else { return .unreadable("") }
         return .extras(names)
     }
 
@@ -595,10 +600,10 @@ public final class AppStore {
                                                       env: [String: String]) async -> UninstallDryRunAnswer {
         // Formulae and casks are asked apart (one `--formula` or `--cask` each) and the lists joined.
         let groups = [targets.filter { $0.kind != .cask }, targets.filter { $0.kind == .cask }].filter { !$0.isEmpty }
-        guard !groups.isEmpty else { return .unreadable }
+        guard !groups.isEmpty else { return .unreadable("") }
         var all = Set<String>()
         for group in groups {
-            guard let args = uninstallDryRunArguments(group) else { return .unreadable }
+            guard let args = uninstallDryRunArguments(group) else { return .unreadable("") }
             let answer = await uninstallDryRunAnswer(args, witness: { lines in
                 group.allSatisfy { p in Self.wouldUninstall(lines, name: p.name, cask: p.kind == .cask) }
             }, brew: brew, runner: runner, env: env)
@@ -635,6 +640,19 @@ public final class AppStore {
         confirmed.union(targets.filter { $0.kind != .cask }.flatMap { [$0.name, $0.qualifiedName] })
     }
 
+    /// What brew said, for a refusal: its "Error:" lines (else the first lines) of `first`, then
+    /// `second`, on one line, at most 300 characters. "" when both are empty.
+    nonisolated static func brewSaid(_ first: String, _ second: String) -> String {
+        func lines(_ t: String) -> [String] {
+            t.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        }
+        let all = lines(first) + lines(second)
+        let errors = all.filter { $0.hasPrefix("Error:") }
+        let picked = (errors.isEmpty ? Array(all.prefix(2)) : Array(errors.prefix(2)))
+        let text = picked.joined(separator: " ")
+        return text.count > 300 ? String(text.prefix(300)) + "..." : text
+    }
+
     /// `text` without ANSI color sequences (`ESC [ ... m`).
     nonisolated static func withoutColor(_ text: String) -> String {
         text.replacingOccurrences(of: "\u{1B}\\[[0-9;]*m", with: "", options: .regularExpression)
@@ -669,8 +687,11 @@ public final class AppStore {
     }
 
     /// The refusal for an Uninstall whose dry run can't be read.
-    nonisolated static func uninstallRefusalText(name: String) -> String {
-        String(localized: "Uninstall did not start. Tankard couldn't ask Homebrew what \(name) would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run \(name) in Terminal to see what else would go.")
+    nonisolated static func uninstallRefusalText(name: String, brewSaid: String = "") -> String {
+        if !brewSaid.isEmpty {
+            return String(localized: "Uninstall did not start. Tankard couldn't ask Homebrew what \(name) would also remove. Homebrew said: \(brewSaid)")
+        }
+        return String(localized: "Uninstall did not start. Tankard couldn't ask Homebrew what \(name) would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run \(name) in Terminal to see what else would go.")
     }
 
     /// The old detector's refusal (kept for the queue precondition an unvetted uninstall carried).

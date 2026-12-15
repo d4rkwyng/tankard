@@ -75019,6 +75019,58 @@
         }
       }
     },
+    "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Deinstallation wurde nicht gestartet. Tankard konnte Homebrew nicht fragen, was %@ zusätzlich entfernen würde. Homebrew meldet: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La désinstallation n'a pas démarré. Tankard n'a pas pu demander à Homebrew ce que %@ supprimerait en plus. Homebrew indique : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La desinstalación no se inició. Tankard no pudo preguntar a Homebrew qué más eliminaría %@. Homebrew dijo: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アンインストールは開始されませんでした。%@ で他に何が削除されるか、Tankard は Homebrew に問い合わせできませんでした。Homebrew のメッセージ: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卸载未开始。Tankard 无法向 Homebrew 查询 %@ 还会一并移除什么。Homebrew 的回复：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A desinstalação não começou. O Tankard não conseguiu perguntar ao Homebrew o que %@ também removeria. O Homebrew disse: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La disinstallazione non è iniziata. Tankard non ha potuto chiedere a Homebrew cos'altro rimuoverebbe %@. Homebrew ha detto: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거가 시작되지 않았습니다. Tankard가 %@ 제거 시 함께 제거될 항목을 Homebrew에 물어볼 수 없었습니다. Homebrew의 응답: %@"
+          }
+        }
+      }
+    },
     "Uninstall did not start. This Homebrew is too old: brew uninstall --dry-run needs Homebrew 7.0.13 or later, and without it Tankard can't tell what %@ would also remove. Run brew update, then try again.": {
       "localizations": {
         "de": {

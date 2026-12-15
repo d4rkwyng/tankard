@@ -45,6 +45,24 @@ extension ScriptRunner {
             guard c.store.uninstallAutoremoveReview != nil else { throw ScriptFailure("no confirmation is up") }
             try await c.runSession("confirmed uninstall") { c.store.confirmUninstallAutoremoveReview() }
         },
+        "uninstall-old-brew": ScriptStepDef("uninstall-old-brew formula|cask <name>  (Uninstall…, then Uninstall on a brew older than 7.0.13: the \"Homebrew is too old\" alert comes up, nothing starts; Update Homebrew is not clicked)") { c in
+            let kind = try c.kind(0)
+            let name = try c.arg(1, "name")
+            let p = try c.requirePackage(name, kind: kind)
+            c.store.tab = .installed
+            c.store.reveal(p.id)
+            c.store.requestUninstall(p)
+            c.store.uninstallRemovesOrphans = false
+            c.store.startUninstall(p)
+            try await c.waitUntil("the too-old alert or a notice", timeout: 120) {
+                c.store.brewTooOldForUninstall || c.store.uninstallAutoremoveReview != nil || c.store.busyNotice != nil || c.store.upgrade != nil
+            }
+            try await Task.sleep(for: .milliseconds(1500))
+            await c.snapshot("too-old-alert")
+            c.check("the too-old alert is up", c.store.brewTooOldForUninstall)
+            c.check("no confirmation", c.store.uninstallAutoremoveReview == nil)
+            c.check("no uninstall started", c.store.upgrade == nil)
+        },
         "uninstall-review-refused": ScriptStepDef("uninstall-review-refused formula|cask <name>  (Uninstall…, then Uninstall: brew's list can't be read, so the uninstall is refused with a notice; nothing starts)") { c in
             let kind = try c.kind(0)
             let name = try c.arg(1, "name")
