@@ -54,12 +54,11 @@ struct TankAstra135Tests {
         #expect(j.targetIDs == nil)
     }
 
-    /// A hand-picked journal with no ids shares `chosen`'s short name with a
-    /// skipped package in another tap: neither is offered, and the name is
-    /// left out. The same journal written with package ids still offers only
+    /// A hand-picked journal with no ids offers nothing, even when a skipped
+    /// package in another tap is the only short-name match (`chosen` itself
+    /// is gone). The same run written with package ids still offers only
     /// the chosen id.
-    @Test(arguments: [false, true])
-    func astra135SharedShortNameWithoutIdsIsLeftOutOfTheOffer(noIDs: Bool) async throws {
+    @Test func astra135HandPickedJournalWithoutIdsOffersNothing() async throws {
         let (s, chosen, _) = try await store()
         try #require(chosen.fullName == chosen.name)
         var skipped = chosen
@@ -67,21 +66,24 @@ struct TankAstra135Tests {
         skipped.fullName = "other/tools/\(chosen.name)"
         skipped.id = "formula:\(skipped.fullName)"
         skipped.versionSkipped = true
-        s.report?.packages = [chosen, skipped]
 
-        if noIDs {
-            journal(s, [chosen], handPicked: true)
-            #expect(!s.offerInterruptedRun())
-            let offer = try #require(s.interruptedRun)
-            #expect(offer.packages.isEmpty)
-            #expect(offer.leftOut == [chosen.name])
-        } else {
-            s.saveRunJournal([chosen], origin: .handPicked)
-            try #require(s.offerInterruptedRun())
-            let offer = try #require(s.interruptedRun)
-            #expect(offer.packages.map(\.id) == [chosen.id])
-            #expect(offer.leftOut.isEmpty)
-        }
+        s.report?.packages = [skipped]
+        try #require(skipped.name == chosen.name && skipped.fullName != chosen.fullName)
+        try #require(s.packages.filter(\.isManualUpgradeTarget).map(\.id) == [skipped.id])
+        try #require(!s.upgradable.contains { $0.id == skipped.id })
+        journal(s, [chosen], handPicked: true)
+        let saved = try #require(s.settings.defaults.data(forKey: RunJournal.key).flatMap(RunJournal.decode))
+        #expect(saved.handPicked == true && saved.targetIDs == nil)
+        #expect(!s.offerInterruptedRun())
+        #expect(s.interruptedRun == nil)
+        #expect(s.showUpgradeSheet == false)
+        #expect(s.settings.defaults.data(forKey: RunJournal.key) == nil)
+
+        s.report?.packages = [chosen, skipped]
+        s.saveRunJournal([chosen], origin: .handPicked)
+        try #require(s.offerInterruptedRun())
+        let offer = try #require(s.interruptedRun)
+        #expect(offer.packages.map(\.id) == [chosen.id])
     }
 
     /// An older journal has no hand-picked flag. A shared short name whose
@@ -101,7 +103,6 @@ struct TankAstra135Tests {
         try #require(s.offerInterruptedRun())
         let offer = try #require(s.interruptedRun)
         #expect(offer.packages.map(\.id) == [chosen.id])
-        #expect(offer.leftOut.isEmpty)
     }
 
     @Test func astra135TruncatedJournalDoesNotOfferAnUpgrade() async throws {
@@ -122,7 +123,9 @@ struct TankAstra135Tests {
         if held { s.setSelfUpdatePolicy(chosen, .app) } else { s.setVersionSkipped(chosen, true) }
         let now = try #require(s.packages.first { $0.id == chosen.id })
         try #require(held ? now.selfUpdateHeld == true : now.versionSkipped == true)
-        journal(s, [other, now], handPicked: true)
+        // Ids, as a hand-picked run actually saves them. A journal without
+        // ids offers nothing.
+        s.saveRunJournal([other, now], origin: .handPicked)
         let offered = s.offerInterruptedRun()
         try #require(offered, "the other package is still offered")
         let ids = Set(try #require(s.interruptedRun).packages.map(\.id))

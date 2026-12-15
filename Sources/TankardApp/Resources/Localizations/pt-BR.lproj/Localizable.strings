@@ -82,7 +82,6 @@
 "%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@" = "Atualização de %@ em espera: o app está em execução. Encerre-o e execute: brew upgrade --cask %@";
 "%@ upgraded" = "%@ atualizado";
 "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ foi fechado para a atualização, que não terminou, e continua fechado. Reabra quando quiser.";
-"%@ was left out: more than one package has that name" = "%@ foi deixado de fora: mais de um pacote tem esse nome.";
 "%@ was not running after the upgrade, so Tankard opened it again." = "%@ não estava em execução após a atualização, então o Tankard o abriu novamente.";
 "%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again." = "%@ foi atualizado e está fechado. Reabra quando quiser; o macOS pode pedir de novo a permissão de Acessibilidade.";
 "%@ was updated to %@, but Homebrew reported an error. Tankard kept a copy of the old version at %@." = "O app %1$@ foi atualizado para %2$@, mas o Homebrew relatou um erro. O Tankard guardou uma cópia da versão antiga em %3$@.";

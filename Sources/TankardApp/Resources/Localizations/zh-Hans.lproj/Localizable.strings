@@ -82,7 +82,6 @@
 "%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@" = "%@ 的升级已暂缓：它正在运行。请退出它，然后运行：brew upgrade --cask %@";
 "%@ upgraded" = "已升级 %@";
 "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ 已为升级而关闭，但升级未完成，它仍处于关闭状态。准备好后请重新打开。";
-"%@ was left out: more than one package has that name" = "%@ 已排除：不止一个软件包使用该名称。";
 "%@ was not running after the upgrade, so Tankard opened it again." = "升级后 %@ 没有在运行，因此 Tankard 已将其重新打开。";
 "%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again." = "%@ 已更新并保持关闭。准备好后请重新打开；macOS 可能会再次请求“辅助功能”权限。";
 "%@ was updated to %@, but Homebrew reported an error. Tankard kept a copy of the old version at %@." = "%1$@ 已更新到 %2$@，但 Homebrew 报告了错误。Tankard 在 %3$@ 保留了旧版本的副本。";

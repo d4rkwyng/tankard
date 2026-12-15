@@ -82,7 +82,6 @@
 "%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@" = "%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@";
 "%@ upgraded" = "%@ upgraded";
 "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready.";
-"%@ was left out: more than one package has that name" = "%@ was left out: more than one package has that name";
 "%@ was not running after the upgrade, so Tankard opened it again." = "%@ was not running after the upgrade, so Tankard opened it again.";
 "%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again." = "%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again.";
 "%@ was updated to %@, but Homebrew reported an error. Tankard kept a copy of the old version at %@." = "%@ was updated to %@, but Homebrew reported an error. Tankard kept a copy of the old version at %@.";

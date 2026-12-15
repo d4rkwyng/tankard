@@ -4317,58 +4317,6 @@
         }
       }
     },
-    "%@ was left out: more than one package has that name": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ wurde ausgelassen: mehr als ein Paket hat diesen Namen."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ a été exclu : plus d'un paquet porte ce nom."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ se omitió: más de un paquete tiene ese nombre."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@は除外しました。同じ名前のパッケージが2つ以上あります。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 已排除：不止一个软件包使用该名称。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ foi deixado de fora: mais de um pacote tem esse nome."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ è stato escluso: più di un pacchetto ha quel nome."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@은(는) 제외됨: 같은 이름의 패키지가 둘 이상 있습니다."
-          }
-        }
-      }
-    },
     "%@ was not running after the upgrade, so Tankard opened it again.": {
       "localizations": {
         "de": {
