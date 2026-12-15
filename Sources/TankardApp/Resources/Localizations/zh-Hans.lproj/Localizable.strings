@@ -119,10 +119,9 @@
 "%lld errors" = "%lld 个错误";
 "%lld failed" = "%lld 个失败";
 "%lld formulae" = "%lld 个 formula";
-"%lld formulae you built from source now have a bottle" = "你从源码构建的 %lld 个 formula 现在有 bottle 了";
+"%lld formulae installed without a bottle now have one" = "%lld 个未使用 bottle 安装的 formula 现在有 bottle 了";
 "%lld from Apple" = "%lld 个来自 Apple";
 "%lld from an untrusted tap" = "%lld 个来自不受信任的 tap";
-"%lld from source" = "%lld 个来自源码";
 "%lld from the App Store" = "%lld 个来自 App Store";
 "%lld h" = "%lld 小时";
 "%lld h %lld min" = "%lld 小时 %lld 分钟";
@@ -164,6 +163,7 @@
 "%lld skipped (see the Auto-update log)" = "%lld 个已跳过（见自动更新日志）";
 "%lld stopped" = "%lld 个已停止";
 "%lld taps" = "%lld 个 tap";
+"%lld unbottled" = "%lld 个无 bottle 安装";
 "%lld uninstalled (%lld version)" = "已卸载 %lld 个 (%lld 个版本)";
 "%lld uninstalled (%lld versions)" = "已卸载 %lld 个 (%lld 个版本)";
 "%lld upgraded" = "%lld 个已升级";
@@ -304,9 +304,6 @@
 "Building from source… %@ so far" = "正在从源代码构建… 已用 %@";
 "Building from source… %@ so far (last time on this Mac: about %@)" = "正在从源代码构建… 已用 %@（上次在这台 Mac 上：约 %@）";
 "Built from source" = "从源码构建";
-"Built from source, but %@ has a bottle for this Mac (%@). Replacing it pours the bottle instead; the version stays the same." = "从源码构建，但 %@ 有适用于这台 Mac 的 bottle（%@）。替换后将改用 bottle 安装；版本保持不变。";
-"Built from source, but %@ has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same." = "从源码构建，但 %@ 有适用于这台 Mac 的 bottle。替换后将改用 bottle 安装；版本保持不变。";
-"Built from source; a bottle exists for the current version" = "从源码构建；当前版本有可用的 bottle";
 "Built from the latest source" = "从最新源码构建";
 "Built into Homebrew" = "Homebrew 内置";
 "Can roll back" = "可回滚";
@@ -525,7 +522,6 @@
 "From formulae.brew.sh, cached for an hour in ~/Library/Caches/net.mindtricks.tankard/api" = "来自 formulae.brew.sh，缓存一小时，位于 ~/Library/Caches/net.mindtricks.tankard/api";
 "From its receipt: everything installed it was linked against (brew deps --installed can list fewer)" = "来自其收据：所有已安装且链接到它的内容（brew deps --installed 列出的可能更少）";
 "From now on Homebrew manages this app: brew upgrade updates it, and uninstalling the cask deletes it." = "此后由 Homebrew 管理这个 App：brew upgrade 会更新它，卸载 cask 会删除它。";
-"From source" = "从源码";
 "From the Homebrew/install README (\"Uninstall Homebrew\"), with its --path option so it removes only the Homebrew Tankard is showing. It runs in Terminal and asks once more before removing anything." = "来自 Homebrew/install README（“Uninstall Homebrew”），带 --path 选项，因此只会移除 Tankard 显示的那个 Homebrew。它在“终端”中运行，并在移除任何内容前再次询问。";
 "From then on Homebrew owns these apps: brew upgrade replaces them with the cask's version, and uninstalling the cask (in Tankard or with brew uninstall) deletes the app." = "此后这些 App 归 Homebrew 管理：brew upgrade 会将其替换为 cask 的版本，卸载 cask（在 Tankard 中或使用 brew uninstall）会删除该 App。";
 "Full Release Notes" = "完整发行说明";
@@ -639,6 +635,10 @@
 "Installed on" = "安装于";
 "Installed packages, everything Homebrew has, or your services (⌘1, ⌘2, ⌘3)" = "已安装的软件包、Homebrew 的全部内容或你的服务（⌘1、⌘2、⌘3）";
 "Installed version is newer than the tap's %@. brew won't downgrade it." = "已安装的版本比 tap 的 %@ 更新。brew 不会降级它。";
+"Installed without a bottle" = "未使用 bottle 安装";
+"Installed without a bottle, but %@ has a bottle for this Mac (%@). Replacing it pours the bottle instead; the version stays the same." = "未使用 bottle 安装，但 %@ 有适用于这台 Mac 的 bottle（%@）。替换后将改用 bottle 安装；版本保持不变。";
+"Installed without a bottle, but %@ has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same." = "未使用 bottle 安装，但 %@ 有适用于这台 Mac 的 bottle。替换后将改用 bottle 安装；版本保持不变。";
+"Installed without a bottle; a bottle exists for the current version" = "未使用 bottle 安装；当前版本有可用的 bottle";
 "Installing" = "正在安装";
 "Installing compiles from source, which can take a long time on older Macs." = "安装时会从源码编译，这在较旧的 Mac 上可能需要很长时间。";
 "Installing runs code from the tap %@ and trusts it for this cask." = "安装会运行来自 tap %@ 的代码，并为此 cask 信任该 tap。";
@@ -1150,9 +1150,9 @@
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and the group's other apps don't get the password. Tankard then checks each app." = "现在停止会关闭密码对话框，因此 Homebrew 会以自身的回滚停止 %@，该组的其他应用也不会获得密码。随后 Tankard 会逐个检查这些应用。";
 "Stops by itself after 60 seconds." = "60 秒后自动停止。";
 "Sunday" = "星期日";
-"Swaps source build for bottle" = "将源码构建替换为 bottle";
-"Swaps source builds for Intelbrew bottles" = "将源码构建替换为 Intelbrew bottle";
-"Swaps source builds for bottles" = "将源码构建替换为 bottle";
+"Swaps an install without a bottle for a bottle" = "将未使用 bottle 的安装替换为 bottle";
+"Swaps installs without a bottle for Intelbrew bottles" = "将未使用 bottle 的安装替换为 Intelbrew bottle";
+"Swaps installs without a bottle for bottles" = "将未使用 bottle 的安装替换为 bottle";
 "Switching back would change which version other programs see, so Tankard leaves it to you." = "切换回去会改变其他程序看到的版本，因此 Tankard 把这一步交给你。";
 "System" = "系统";
 "Takes this Mac off Intelbrew: brew goes back to Homebrew's own repository and its API. Your installed packages stay as they are." = "让这台 Mac 脱离 Intelbrew：brew 将回到 Homebrew 自己的仓库和 API。你已安装的软件包保持不变。";
@@ -1344,6 +1344,7 @@
 "Type: %@" = "类型：%@";
 "URL (optional)" = "URL（可选）";
 "Unavailable outside Tankard.app" = "在 Tankard.app 之外不可用";
+"Unbottled" = "无 bottle 安装";
 "Uninstall" = "卸载";
 "Uninstall %@?" = "卸载 %@？";
 "Uninstall %@…" = "卸载 %@…";
@@ -1600,7 +1601,6 @@
 "replaced" = "已替换";
 "result unknown" = "结果未知";
 "set to update itself" = "设为自行更新";
-"source" = "源码";
 "still outdated after brew upgrade" = "brew upgrade 后仍然过期";
 "stopped" = "已停止";
 "succeeded" = "成功";
@@ -1611,6 +1611,7 @@
 "today %@" = "今天 %@";
 "tomorrow %@" = "明天 %@";
 "took too long and was stopped; the next automatic run tries again" = "耗时过长，已停止；下次自动运行时会重试";
+"unbottled" = "无 bottle 安装";
 "under a minute" = "不到一分钟";
 "uninstalled" = "已卸载";
 "untapped" = "已取消 tap";

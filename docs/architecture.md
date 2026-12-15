@@ -693,7 +693,7 @@ in this list wins: newer, noBottle, source, bottle.
 | status | meaning |
 |---|---|
 | `bottle` | Poured from a bottle. In Intelbrew mode the label shows whose bottle it was: **Intelbrew bottle** (URL on `github.com/d4rkwyng/intelbrew-core`) or **Homebrew bottle** (`ghcr.io/v2/homebrew/core`, which the fork keeps for `all` bottles and the formulae it hasn't rebuilt). A package whose installed version is older than the tap's shows plain "Bottle". |
-| `source` | Built from source (`poured_from_bottle: false`), or a HEAD install. |
+| `source` | Not poured from a bottle (`poured_from_bottle: false`), or a HEAD install. Shown as "Installed without a bottle" (filter and counts: "Unbottled"); only a HEAD install is labeled "Built from source", because the receipt of a prebuilt-binary formula (`built_as_bottle: false`, `compiler: clang`, `source.spec: stable`) is identical to a compiled one. |
 | `newer` | The installed version is newer than the tap's current version, and brew doesn't call it outdated. This usually means it was installed from Homebrew's API before core was switched to the fork. brew never downgrades. |
 | `noBottle` | The current version has no bottle this Mac can pour, so a reinstall or upgrade would compile. This beats `source`: a source build whose formula has no bottle shows as `noBottle`. |
 | `cask` | A cask. Casks have no bottles. A cask can also be `newer`. |

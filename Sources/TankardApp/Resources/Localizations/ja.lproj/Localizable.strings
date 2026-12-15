@@ -119,10 +119,9 @@
 "%lld errors" = "%lld件のエラー";
 "%lld failed" = "%lld件が失敗";
 "%lld formulae" = "%lld個のformulae";
-"%lld formulae you built from source now have a bottle" = "ソースからビルドした%lld個のformulaeにbottleが利用できるようになりました";
+"%lld formulae installed without a bottle now have one" = "bottleなしでインストールされた%lld個のformulaeにbottleが利用できるようになりました";
 "%lld from Apple" = "%lld個は Apple 製";
 "%lld from an untrusted tap" = "%lld個が信頼されていないtapから";
-"%lld from source" = "%lld個がソースから";
 "%lld from the App Store" = "%lld個は App Store から";
 "%lld h" = "%lld時間";
 "%lld h %lld min" = "%lld時間%lld分";
@@ -164,6 +163,7 @@
 "%lld skipped (see the Auto-update log)" = "%lld個をスキップ(自動アップデートのログを参照)";
 "%lld stopped" = "%lld個が停止中";
 "%lld taps" = "%lld個のtap";
+"%lld unbottled" = "bottleなし %lld";
 "%lld uninstalled (%lld version)" = "%lld 個アンインストール済み (%lld バージョン)";
 "%lld uninstalled (%lld versions)" = "%lld 個アンインストール済み (%lld バージョン)";
 "%lld upgraded" = "%lld個をアップグレード済み";
@@ -304,9 +304,6 @@
 "Building from source… %@ so far" = "ソースからビルド中… これまで %@";
 "Building from source… %@ so far (last time on this Mac: about %@)" = "ソースからビルド中… これまで %@（このMacでの前回: 約 %@）";
 "Built from source" = "ソースからビルド";
-"Built from source, but %@ has a bottle for this Mac (%@). Replacing it pours the bottle instead; the version stays the same." = "ソースからビルドされていますが、%@ にはこのMac用のbottleがあります(%@)。置き換えるとbottleが展開されます。バージョンは変わりません。";
-"Built from source, but %@ has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same." = "ソースからビルドされていますが、%@ にはこのMac用のbottleがあります。置き換えるとbottleが展開されます。バージョンは変わりません。";
-"Built from source; a bottle exists for the current version" = "ソースからビルド。現在のバージョンのbottleがあります";
 "Built from the latest source" = "最新のソースからビルド";
 "Built into Homebrew" = "Homebrew に内蔵";
 "Can roll back" = "ロールバック可能";
@@ -525,7 +522,6 @@
 "From formulae.brew.sh, cached for an hour in ~/Library/Caches/net.mindtricks.tankard/api" = "formulae.brew.sh より。~/Library/Caches/net.mindtricks.tankard/api に1時間キャッシュされます";
 "From its receipt: everything installed it was linked against (brew deps --installed can list fewer)" = "レシートより: インストール時にリンクされたすべて(brew deps --installed では少なく表示されることがあります)";
 "From now on Homebrew manages this app: brew upgrade updates it, and uninstalling the cask deletes it." = "今後このアプリは Homebrew が管理します。brew upgrade で更新され、cask をアンインストールするとアプリは削除されます。";
-"From source" = "ソースから";
 "From the Homebrew/install README (\"Uninstall Homebrew\"), with its --path option so it removes only the Homebrew Tankard is showing. It runs in Terminal and asks once more before removing anything." = "Homebrew/install のREADME(「Uninstall Homebrew」)に基づき、--path オプションを付けて、Tankardが表示しているHomebrewだけを削除します。ターミナルで実行され、削除前にもう一度確認します。";
 "From then on Homebrew owns these apps: brew upgrade replaces them with the cask's version, and uninstalling the cask (in Tankard or with brew uninstall) deletes the app." = "以降、これらのアプリは Homebrew が管理します。brew upgrade で cask のバージョンに置き換えられ、cask をアンインストールすると（Tankard でも brew uninstall でも）アプリは削除されます。";
 "Full Release Notes" = "リリースノート全文";
@@ -639,6 +635,10 @@
 "Installed on" = "インストール日";
 "Installed packages, everything Homebrew has, or your services (⌘1, ⌘2, ⌘3)" = "インストール済みパッケージ、Homebrew のすべて、またはサービス（⌘1、⌘2、⌘3）";
 "Installed version is newer than the tap's %@. brew won't downgrade it." = "インストール済みのバージョンはtapの %@ より新しいです。brewはダウングレードしません。";
+"Installed without a bottle" = "bottleなしでインストール";
+"Installed without a bottle, but %@ has a bottle for this Mac (%@). Replacing it pours the bottle instead; the version stays the same." = "bottleなしでインストールされていますが、%@ にはこのMac用のbottleがあります(%@)。置き換えるとbottleが展開されます。バージョンは変わりません。";
+"Installed without a bottle, but %@ has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same." = "bottleなしでインストールされていますが、%@ にはこのMac用のbottleがあります。置き換えるとbottleが展開されます。バージョンは変わりません。";
+"Installed without a bottle; a bottle exists for the current version" = "bottleなしでインストール。現在のバージョンのbottleがあります";
 "Installing" = "インストール中";
 "Installing compiles from source, which can take a long time on older Macs." = "インストールはソースからコンパイルされるため、古いMacでは時間がかかる場合があります。";
 "Installing runs code from the tap %@ and trusts it for this cask." = "インストールすると tap %@ のコードが実行され、この cask についてその tap が信頼されます。";
@@ -1150,9 +1150,9 @@
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and the group's other apps don't get the password. Tankard then checks each app." = "今停止するとパスワードダイアログが閉じられ、Homebrew は独自のロールバックで %@ を中止し、グループのほかのアプリにはパスワードが渡されません。そのあと Tankard が各アプリを確認します。";
 "Stops by itself after 60 seconds." = "60秒後に自動的に停止します。";
 "Sunday" = "日曜日";
-"Swaps source build for bottle" = "ソースビルドをbottleに置き換えます";
-"Swaps source builds for Intelbrew bottles" = "ソースビルドをIntelbrewのbottleに置き換えます";
-"Swaps source builds for bottles" = "ソースビルドをbottleに置き換えます";
+"Swaps an install without a bottle for a bottle" = "bottleなしのインストールをbottleに置き換えます";
+"Swaps installs without a bottle for Intelbrew bottles" = "bottleなしのインストールをIntelbrewのbottleに置き換えます";
+"Swaps installs without a bottle for bottles" = "bottleなしのインストールをbottleに置き換えます";
 "Switching back would change which version other programs see, so Tankard leaves it to you." = "元に戻すと、ほかのプログラムが使うバージョンが変わるため、Tankardはこの操作をあなたに任せます。";
 "System" = "システム";
 "Takes this Mac off Intelbrew: brew goes back to Homebrew's own repository and its API. Your installed packages stay as they are." = "このMacでIntelbrewを使わないようにします。brewはHomebrew本来のリポジトリとAPIに戻ります。インストール済みのパッケージはそのままです。";
@@ -1344,6 +1344,7 @@
 "Type: %@" = "種類: %@";
 "URL (optional)" = "URL（任意）";
 "Unavailable outside Tankard.app" = "Tankard.app以外では利用できません";
+"Unbottled" = "bottleなし";
 "Uninstall" = "アンインストール";
 "Uninstall %@?" = "%@をアンインストールしますか？";
 "Uninstall %@…" = "%@をアンインストール…";
@@ -1600,7 +1601,6 @@
 "replaced" = "置き換え済み";
 "result unknown" = "結果不明";
 "set to update itself" = "自己更新に設定";
-"source" = "ソース";
 "still outdated after brew upgrade" = "brew upgrade後も古いままです";
 "stopped" = "停止済み";
 "succeeded" = "成功";
@@ -1611,6 +1611,7 @@
 "today %@" = "今日 %@";
 "tomorrow %@" = "明日 %@";
 "took too long and was stopped; the next automatic run tries again" = "時間がかかりすぎたため停止されました。次の自動実行で再試行します";
+"unbottled" = "bottleなし";
 "under a minute" = "1分未満";
 "uninstalled" = "アンインストール済み";
 "untapped" = "タップ解除済み";

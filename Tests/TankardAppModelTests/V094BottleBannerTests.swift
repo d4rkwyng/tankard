@@ -217,7 +217,7 @@ struct V094BottleBannerEscapeMonitorTests {
 struct V094BottleBannerAnnouncementTests {
     static let vim = BottleNoticeAnnouncer.Notice(text: "vim gains a bottle", ids: ["vim"])
     static let both = BottleNoticeAnnouncer.Notice(text: "vim and lua gain a bottle", ids: ["lua", "vim"])
-    static let four = BottleNoticeAnnouncer.Notice(text: "4 formulae you built from source now have a bottle", ids: ["a", "b", "c", "d"])
+    static let four = BottleNoticeAnnouncer.Notice(text: "4 formulae installed without a bottle now have one", ids: ["a", "b", "c", "d"])
     static let swapped = BottleNoticeAnnouncer.Notice(text: four.text, ids: ["a", "b", "c", "e"])
 
     @Test func announcesWhenTheBannerAppears() {

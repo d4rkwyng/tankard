@@ -370,7 +370,7 @@ you start still report every failure in full.
   Terminal too: Tankard compares the modification times of brew's Cellar, Caskroom and opt
   folders, at launch and whenever the window comes to the front).
 - **Filter bar:** the counts, and the filters **All** and **Upgrades**, then **Bottle
-  available**, **From source** and **Newer** when anything matches (the one you're on stays
+  available**, **Unbottled** and **Newer** when anything matches (the one you're on stays
   until you leave it). The **More** menu next to them has **Vulnerable**, **Pinned**,
   **Installed by you** (packages you installed yourself, not ones pulled in as
   dependencies), **Has notes** and **Deprecated**, each with its count; empty ones are
@@ -388,7 +388,7 @@ you start still report every failure in full.
 | badge | meaning |
 |---|---|
 | Bottle (green) | Installed from a prebuilt bottle. In Intelbrew mode it says whose: **Intelbrew bottle** or **Homebrew bottle**. |
-| Built from source (orange) | Built from source on this Mac. |
+| Installed without a bottle (orange) | Homebrew did not pour a bottle for it. It may have been compiled here or installed from a prebuilt download; Homebrew's record does not say which. A HEAD install says **Built from source**, since a HEAD install is always compiled. |
 | Newer than tap (blue) | Newer than the version the tap has now (**Newer than Intelbrew** in Intelbrew mode). brew never downgrades it. |
 | No bottle yet (gray) | There is no bottle for this Mac, so a reinstall or upgrade compiles. |
 | Cask (purple) | An app or other cask. |

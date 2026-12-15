@@ -202,7 +202,7 @@ public enum BottleAvailableNotificationDiff {
         case 0: return ""
         case 1: return String(localized: "A bottle is available for \(names[0])")
         case 2...3: return String(localized: "Bottles are available for \(names.joined(separator: ", "))")
-        default: return String(localized: "\(names.count) formulae you built from source now have a bottle")
+        default: return String(localized: "\(names.count) formulae installed without a bottle now have one")
         }
     }
 
