@@ -123,8 +123,9 @@ done
 BIN="$APP/Contents/MacOS/Tankard"
 [ -x "$BIN" ] || { echo "e2e.sh: no app at $APP" >&2; exit 1; }
 BIN=$(cd "$(dirname "$BIN")" && pwd)/Tankard
-mkdir -p "$OUT"
-OUT=$(cd "$OUT" && pwd)
+mkdir -p "$OUT" || { echo "e2e.sh: cannot create the output dir $OUT" >&2; exit 1; }
+OUT=$(cd "$OUT" && pwd) || { echo "e2e.sh: cannot enter the output dir $OUT" >&2; exit 1; }
+[ -d "$OUT" ] && [ -w "$OUT" ] || { echo "e2e.sh: the output dir $OUT is not writable" >&2; exit 1; }
 
 if [ "${STEPS_HELP:-0}" = 1 ]; then
     # The vocabulary, from the app itself (an unknown verb lists it).
@@ -238,7 +239,9 @@ record() { RESULTS+=("$1"); echo "==> $1"; }
 fresh_state() { # scenario
     delete_suite
     rm -rf "${OUT:?}/$1"
-    mkdir -p "$OUT/$1/state"
+    # Fail closed (tank-astra-76): without the state dir the app cannot run; say so, and let the
+    # scenario stop (callers: `fresh_state x || return`) instead of going on to record a pass.
+    mkdir -p "$OUT/$1/state" || { record "$1: FAIL (cannot create $OUT/$1/state; is the output dir writable?)"; return 1; }
 }
 
 # run_phase SCENARIO PHASE [VAR=value...] <<'STEPS'
@@ -246,8 +249,8 @@ run_phase() {
     local sc=$1 ph=$2
     shift 2
     local dir="$OUT/$sc/$ph"
-    mkdir -p "$dir"
-    cat > "$dir/steps.txt"
+    mkdir -p "$dir" || { record "$sc/$ph: FAIL (cannot create $dir)"; return 1; }
+    cat > "$dir/steps.txt" || { record "$sc/$ph: FAIL (cannot write $dir/steps.txt)"; return 1; }
     if pgrep -f "^$BIN" >/dev/null || pgrep -f "^$ORIG_BIN" >/dev/null; then
         record "$sc/$ph: FAIL (another $APP is running; quit it first)"
         return 1
@@ -332,7 +335,7 @@ still_running() { # file regex
 # MARK: scenarios
 
 scenario_welcome() {
-    fresh_state welcome
+    fresh_state welcome || return
     run_phase welcome 1-no-brew TANKARD_BREW=/nonexistent/tankard-e2e/bin/brew <<'STEPS'
 expect-welcome
 check-again
@@ -351,7 +354,7 @@ STEPS
 scenario_formula() {
     need_absent formula hello || { record "formula: SKIP (hello already installed)"; return; }
     autoremove_clean || { record "formula: SKIP (autoremove would remove something)"; return; }
-    fresh_state formula
+    fresh_state formula || return
     run_phase formula 1-hello <<'STEPS'
 expect-ready
 set keepPreviousVersion on
@@ -370,7 +373,7 @@ STEPS
 scenario_pinned() {
     need_absent formula hello || { record "pinned: SKIP (hello already installed)"; return; }
     autoremove_clean || { record "pinned: SKIP (autoremove would remove something)"; return; }
-    fresh_state pinned
+    fresh_state pinned || return
     run_phase pinned 1-hello <<'STEPS'
 expect-ready
 set keepPreviousVersion on
@@ -395,7 +398,7 @@ scenario_orphans() {
     need_absent formula $f || { record "orphans: SKIP ($f already installed)"; return; }
     need_absent formula $d || { record "orphans: SKIP ($d already installed: it wouldn't be an unneeded dependency)"; return; }
     autoremove_clean || { record "orphans: SKIP (autoremove would remove something)"; return; }
-    fresh_state orphans
+    fresh_state orphans || return
     run_phase orphans 1-remove-deps <<STEPS
 expect-ready
 set keepPreviousVersion on
@@ -434,7 +437,7 @@ scenario_cask() {
     local c=font-press-start-2p
     need_absent cask $c || { record "cask: SKIP ($c already installed)"; return; }
     autoremove_clean || { record "cask: SKIP (autoremove would remove something)"; return; }
-    fresh_state cask
+    fresh_state cask || return
     run_phase cask 1-font <<STEPS
 expect-ready
 set keepPreviousVersion on
@@ -457,7 +460,7 @@ scenario_progress() {
     case "$cached" in
         */downloads/*) rm -f "$cached" "$cached.incomplete" ;;
     esac
-    fresh_state progress
+    fresh_state progress || return
     run_phase progress 1-download <<STEPS
 expect-ready
 set keepPreviousVersion on
@@ -472,7 +475,7 @@ STEPS
 }
 
 scenario_security() {
-    fresh_state security
+    fresh_state security || return
     local before
     before=$(vulns_procs)
     [ -n "$before" ] && echo "    note: brew vulns already running before the test (not ours, not counted): $before" >&2
@@ -501,15 +504,17 @@ STEPS
 }
 
 scenario_settings() {
-    fresh_state settings
+    fresh_state settings || return
     local s names=(keepPreviousVersion scanVulnerabilitiesOnRefresh includeSelfUpdatingApps dontQuitAppsDuringUpgrade notifyNewVulnerabilities notifyNewUpgrades appManagementExplained)
     # Not `{ ...; } | run_phase`: a pipe would run it in a subshell and lose its result.
     local f="$OUT/settings/steps.tmp"
-    { echo "expect-fresh"; echo "expect-ready"; for s in "${names[@]}"; do echo "set $s on"; done; echo "set showMenuBarIcon off"; } > "$f"
+    { echo "expect-fresh"; echo "expect-ready"; for s in "${names[@]}"; do echo "set $s on"; done; echo "set showMenuBarIcon off"; } > "$f" \
+        || { record "settings: FAIL (cannot write $f)"; return; }
     run_phase settings 1-on < "$f"
     # The relaunch is inside the status cache's hour: it shows the cache.
     { echo "expect-ready cached"; for s in "${names[@]}"; do echo "expect setting $s on"; echo "set $s off"; done
-      echo "expect setting showMenuBarIcon off"; echo "set showMenuBarIcon on"; } > "$f"
+      echo "expect setting showMenuBarIcon off"; echo "set showMenuBarIcon on"; } > "$f" \
+        || { record "settings: FAIL (cannot write $f)"; return; }
     run_phase settings 2-relaunch < "$f"
     rm -f "$f"
 }
@@ -521,7 +526,7 @@ scenario_restore() {
     if [ -e "$taps_dir/tankard-e2e" ]; then record "restore: SKIP ($taps_dir/tankard-e2e exists)"; return; fi
     need_absent formula $f || { record "restore: SKIP ($f installed)"; return; }
     autoremove_clean || { record "restore: SKIP (autoremove would remove something)"; return; }
-    fresh_state restore
+    fresh_state restore || return
     local work="$OUT/restore/work"
     mkdir -p "$work/src" "$work/tap/Formula"
     # Two tarballs of a one-line script, and a tap (a local git repo) with
@@ -621,7 +626,7 @@ scenario_adopt() {
     need_absent cask $c || { record "adopt: SKIP ($c already installed)"; return; }
     if [ -e "$app" ]; then record "adopt: SKIP ($app exists and isn't ours)"; return; fi
     autoremove_clean || { record "adopt: SKIP (autoremove would remove something)"; return; }
-    fresh_state adopt
+    fresh_state adopt || return
     local work="$OUT/adopt/work" url sha
     mkdir -p "$work"
     read -r url sha < <(qbrew info --cask --json=v2 $c | python3 -c 'import json,sys; k=json.load(sys.stdin)["casks"][0]; print(k["url"], k["sha256"])')
@@ -660,7 +665,7 @@ scenario_prefetch() {
     for c in tankard-e2e-pfetch-a tankard-e2e-pfetch-b; do
         need_absent cask $c || { record "prefetch: SKIP ($c installed)"; return; }
     done
-    fresh_state prefetch
+    fresh_state prefetch || return
     local work="$OUT/prefetch/work" port pid
     mkdir -p "$work/www" "$work/tap/Casks" "$work/bin" "$work/installed"
     # A file server that sends ~3 MB/s per download (Content-Length, HEAD,
@@ -768,7 +773,7 @@ scenario_background() {
     repo=$(qbrew --repository); fh="$repo/.git/FETCH_HEAD"
     taps_dir="$repo/Library/Taps"
     fetched() { stat -f %m "$fh" 2>/dev/null || echo 0; }
-    fresh_state background
+    fresh_state background || return
     # 1: due (brew's last fetch is older than the interval): exactly one
     # real `brew update`, and FETCH_HEAD moves. If someone fetched in the
     # last 2 minutes, wait until that is older than the interval.
@@ -901,5 +906,10 @@ printf '  %s\n' "${RESULTS[@]}"
 # status 141 (SIGPIPE to printf) once grep -q exits on an early FAIL line and
 # the output is large, and the `&& exit 1` was skipped: a failing run exited 0.
 [ "${#RESULTS[@]}" -gt 0 ] || { echo "e2e: no results recorded: nothing ran" >&2; exit 1; }
+# tank-astra-76: the isolation check at the end passes whenever nothing touched the real defaults,
+# including when the app never ran. At least one scenario result must be there besides it.
+scenario_results=0
+for r in "${RESULTS[@]}"; do case "$r" in isolation/*) ;; *) scenario_results=$((scenario_results + 1)) ;; esac; done
+[ "$scenario_results" -gt 0 ] || { echo "e2e: no scenario result recorded (only the isolation check): the app never ran" >&2; exit 1; }
 if grep -q ": FAIL" <<<"$(printf '%s\n' "${RESULTS[@]}")"; then exit 1; fi
 exit 0
