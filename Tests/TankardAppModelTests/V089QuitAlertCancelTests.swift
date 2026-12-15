@@ -8,6 +8,9 @@ import TankardCore
 // alert open, cancelling hiddenbar's password dialog wasn't recorded (a
 // plain ✓), and the sheet froze at "5 of 17" until the alert closed.
 
+private let packageRoot = URL(fileURLWithPath: #filePath)
+    .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+
 /// Serialized: the nested loops would run inside each other, and the held
 /// main actor would starve the loop test's count.
 @MainActor
@@ -132,6 +135,23 @@ struct V089QuitAlertTests {
         await #expect(waitUntil { result.withLock { $0 } != nil })
         let n = try #require(result.withLock { $0 })
         #expect(n >= 5, "main-actor jobs during the nested loop: \(n)")
+    }
+
+    /// tank-astra-48: the test above calls `RunLoopPerform.onMain` itself, so
+    /// changing the quit event's call site back to a main-actor Task would
+    /// still pass it. This one pins the call site: the alert and its modal
+    /// loop start from inside the run-loop block, never from a Task.
+    @Test func theQuitEventStartsTheAlertFromARunLoopBlockNotATask() throws {
+        let src = try String(contentsOf: packageRoot.appendingPathComponent("Sources/TankardApp/QuitGuardViews.swift"), encoding: .utf8)
+        let begin = try #require(src.range(of: "static func handleQuitEvent(reasonCode: UInt32?) {"))
+        let end = try #require(src.range(of: "/// Closes every sheet", range: begin.upperBound..<src.endIndex))
+        let body = String(src[begin.upperBound..<end.lowerBound])
+        let call = try #require(body.range(of: "RunLoopPerform.onMain {"), "the quit event uses the run-loop block")
+        let tail = String(body[call.upperBound...])
+        #expect(tail.contains("quit(.appleEvent(reason))"), "and the quit starts inside that block")
+        let code = body.split(separator: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }.joined(separator: "\n")
+        #expect(!code.contains("Task {") && !code.contains("Task { @MainActor") && !code.contains("DispatchQueue.main"),
+                "no Task or main-queue job around the alert")
     }
 
     /// The root cause, kept as a check: the same loop inside a main-actor
