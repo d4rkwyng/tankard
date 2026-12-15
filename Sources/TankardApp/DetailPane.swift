@@ -258,7 +258,7 @@ struct PackageDetail: View {
                 }
             case .source:
                 Image(systemName: "hammer").foregroundStyle(theme.badge(.source).dot)
-                Text(p.currentHasBottle == true ? String(localized: "Built from source; a bottle exists for the current version") : String(localized: "Built from source"))
+                Text(p.sourceDetailText)
             case .newer:
                 Image(systemName: "arrow.up.forward.circle").foregroundStyle(theme.badge(.newer).dot)
                 Text("Installed version is newer than the tap's \(p.currentVersion ?? "?"). brew won't downgrade it.")
@@ -314,8 +314,8 @@ struct ReplaceWithBottleBox: View {
         let command = BrewCommands.display(BrewCommands.replaceWithBottleArguments(for: package))
         VStack(alignment: .leading, spacing: 7) {
             SourceBadge(kind: .bottle, label: label)
-            Text(package.bottleTag.map { String(localized: "Built from source, but \(package.installedVersion) has a bottle for this Mac (\($0)). Replacing it pours the bottle instead; the version stays the same.") }
-                 ?? String(localized: "Built from source, but \(package.installedVersion) has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same."))
+            Text(package.bottleTag.map { String(localized: "Installed without a bottle, but \(package.installedVersion) has a bottle for this Mac (\($0)). Replacing it pours the bottle instead; the version stays the same.") }
+                 ?? String(localized: "Installed without a bottle, but \(package.installedVersion) has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same."))
                 .font(.system(size: 11.5))
                 .fixedSize(horizontal: false, vertical: true)
             CommandBox(command: command)

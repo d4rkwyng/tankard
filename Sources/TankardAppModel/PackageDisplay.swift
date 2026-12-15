@@ -62,7 +62,7 @@ public enum PackageFilter: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .all: return String(localized: "All")
         case .upgrades: return String(localized: "Upgrades")
-        case .source: return String(localized: "From source")
+        case .source: return String(localized: "Unbottled")
         case .newer: return String(localized: "Newer")
         case .bottleAvailable: return String(localized: "Bottle available")
         case .pinned: return String(localized: "Pinned")
@@ -144,11 +144,31 @@ public extension Package {
             case (true, .homebrew): return String(localized: "Homebrew bottle")
             default: return String(localized: "Bottle")
             }
-        case .source: return String(localized: "Built from source")
+        case .source: return sourceBadgeText
         case .newer: return intelbrewMode ? String(localized: "Newer than Intelbrew") : String(localized: "Newer than tap")
         case .noBottle: return isThirdPartyTap ? String(localized: "No bottle") : String(localized: "No bottle yet")
         case .cask: return String(localized: "Cask")
         }
+    }
+
+    /// 0.9.15: no receipt field says a compile happened. A formula that
+    /// downloads a prebuilt binary has the same receipt as a compiled one,
+    /// and a HEAD formula may only copy scripts (nvm, zsh-completions). So
+    /// the label says only what Homebrew recorded: a HEAD install, or an
+    /// install that was not poured from a bottle.
+    var isHeadInstall: Bool { BrewVersion(installedVersion).isHead }
+
+    /// The detail pane's line for a `.source` install (the one in `sourceLine`).
+    var sourceDetailText: String {
+        if isHeadInstall { return String(localized: "Installed from HEAD") }
+        return currentHasBottle == true
+            ? String(localized: "Installed without a bottle; a bottle exists for the current version")
+            : String(localized: "Installed without a bottle")
+    }
+
+    /// The badge for a `.source` install.
+    var sourceBadgeText: String {
+        isHeadInstall ? String(localized: "Installed from HEAD") : String(localized: "Installed without a bottle")
     }
 
     /// 0.8.6 (walkthrough L8): from a tap outside Homebrew's own (and not
@@ -348,7 +368,7 @@ public enum SummaryText {
         } else {
             parts.append(String(localized: "\(s.bottled) bottles", bundle: L10n.bundle))
         }
-        parts.append(String(localized: "\(s.source) from source"))
+        parts.append(String(localized: "\(s.source) unbottled"))
         if s.newer > 0 || intelbrewMode { parts.append(String(localized: "\(s.newer) newer")) }
         if s.noBottle > 0 { parts.append(String(localized: "\(s.noBottle) no bottle")) }
         if s.casks > 0 { parts.append(String(localized: "\(s.casks) casks", bundle: L10n.bundle)) }
@@ -363,7 +383,7 @@ public enum SummaryText {
     public static func lines(_ s: StatusSummary, intelbrewMode: Bool) -> [String] {
         let installed = String(localized: "\(s.installed) installed")
         let bottles = String(localized: "\(s.bottled) bottles", bundle: L10n.bundle)
-        let source = String(localized: "\(s.source) from source")
+        let source = String(localized: "\(s.source) unbottled")
         let casks = s.casks > 0 ? (String(localized: "\(s.casks) casks", bundle: L10n.bundle)) : nil
         var parts = [installed]
         if intelbrewMode {

@@ -40,7 +40,7 @@ struct DisplayAndDemoTests {
         #expect(curl.bottleRepository == "d4rkwyng/intelbrew-core")
         #expect(try pkg("lua").badgeLabel(intelbrewMode: true) == "Homebrew bottle")
         #expect(try pkg("lua").releasePageURL == nil) // ghcr.io has no page
-        #expect(try pkg("vim").badgeLabel(intelbrewMode: true) == "Built from source")
+        #expect(try pkg("vim").badgeLabel(intelbrewMode: true) == "Installed without a bottle")
         #expect(try pkg("zstd").badgeLabel(intelbrewMode: true) == "Newer than Intelbrew")
         #expect(try pkg("ruby").badgeKind == .noBottle)
         #expect(try pkg("ruby").subtitle == "Upgrade builds from source")
@@ -77,7 +77,7 @@ struct DisplayAndDemoTests {
     @Test func summaryText() async throws {
         let r = try await intelReport()
         #expect(SummaryText.line(r.summary, intelbrewMode: true)
-                == "20 installed · 8 Intelbrew bottles · 9 Homebrew bottles · 1 from source · 1 newer · 1 no bottle")
+                == "20 installed · 8 Intelbrew bottles · 9 Homebrew bottles · 1 unbottled · 1 newer · 1 no bottle")
         let up = try #require(SummaryText.upgrades(r.summary))
         #expect(up.0 == "5 upgrades ready")
         #expect(up.1 == "(4 with bottles, 1 compiles)")
@@ -87,9 +87,9 @@ struct DisplayAndDemoTests {
         let r = try await intelReport()
         let lines = SummaryText.lines(r.summary, intelbrewMode: true)
         #expect(lines == [
-            "20 installed · 8 Intelbrew bottles · 9 Homebrew bottles · 1 from source · 1 newer · 1 no bottle",
-            "20 installed · 8 Intelbrew bottles · 9 Homebrew bottles · 1 from source",
-            "20 installed · 17 bottles · 1 from source",
+            "20 installed · 8 Intelbrew bottles · 9 Homebrew bottles · 1 unbottled · 1 newer · 1 no bottle",
+            "20 installed · 8 Intelbrew bottles · 9 Homebrew bottles · 1 unbottled",
+            "20 installed · 17 bottles · 1 unbottled",
             "20 installed · 17 bottles",
             "20 installed",
         ])

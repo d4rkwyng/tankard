@@ -84,7 +84,7 @@ struct BottleNoticeDiffTests {
         #expect(two.title == "Bottles are available for ruby, vim")
         let many = ["a", "b", "c", "d", "e"].map { source($0) }
         let five = try #require(BottleAvailableNotificationDiff.decide(previous: [], current: BottleAvailableNotificationDiff.keys(many), packages: many))
-        #expect(five.title == "5 formulae you built from source now have a bottle")
+        #expect(five.title == "5 formulae installed without a bottle now have one")
         #expect(five.body.contains("a, b, c, d and 1 more"))
     }
 
