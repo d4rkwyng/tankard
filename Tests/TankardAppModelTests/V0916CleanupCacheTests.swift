@@ -60,6 +60,21 @@ struct V0916CleanupCacheTests {
         #expect(log.count("cleanup") == 1)
     }
 
+    /// Astra's round-1 finding: the age a download must reach is as much a
+    /// part of the preview as the folder.
+    @Test func editingTheCleanupAgeWithTheSheetOpenMakesANewPreview() async throws {
+        let userFile = "/Users/demo/.homebrew/brew.env"
+        let box = V0916BrewEnvBox([(userFile, ["HOMEBREW_CLEANUP_MAX_AGE_DAYS": "120"])])
+        let (store, log) = await rig(box)
+        store.openCleanup()
+        let first = try #require(store.cleanup)
+        #expect(await waitUntil { first.phase == .ready && !first.measuringCache })
+        box.files = [(userFile, ["HOMEBREW_CLEANUP_MAX_AGE_DAYS": "1"])]
+        store.startCleanup()
+        #expect(store.upgrade == nil && log.count("cleanup") == 0, "a new preview first")
+        #expect(try #require(store.cleanup) !== first)
+    }
+
     @Test func anUnrelatedBrewEnvLineDoesNotMakeANewPreview() async throws {
         let userFile = "/Users/demo/.homebrew/brew.env"
         let box = V0916BrewEnvBox([(userFile, ["HOMEBREW_CACHE": "/Users/demo/cache-a"])])
