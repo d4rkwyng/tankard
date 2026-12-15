@@ -145,7 +145,7 @@ one under [Troubleshooting](#troubleshooting).
 - [Tankard says Homebrew isn't installed](#tankard-says-homebrew-isnt-installed)
 - [Why did it ask for my password?](#why-did-it-ask-for-my-password)
 - [Why does Homebrew ask me to trust a tap?](#why-does-homebrew-ask-me-to-trust-a-tap)
-- [Why is a package "built from source"?](#why-is-a-package-built-from-source)
+- [Why does a package say "Installed without a bottle"?](#why-does-a-package-say-installed-without-a-bottle)
 - [Upgrade All skipped a package](#upgrade-all-skipped-a-package)
 - [Tankard says "Another Homebrew command is running"](#tankard-says-another-homebrew-command-is-running)
 - [I'm offline, or behind a proxy](#im-offline-or-behind-a-proxy)
@@ -184,10 +184,12 @@ on your Mac. Such a package shows **can't be read** in Installed, and brew won't
 it. **Trust Tap…** in its details (or **Trust…** in **Homebrew ▸ Taps…**) runs
 `brew trust` after asking. Trust only taps whose author you trust. See [Taps](#taps).
 
-### Why is a package "built from source"?
+### Why does a package say "Installed without a bottle"?
 
-There was no bottle (ready-made download) of it for your Mac and macOS version when it was
-installed, so brew compiled it, which can take minutes to hours. An orange hammer marks an
+Homebrew did not pour a bottle (ready-made download) for it when it was installed, because
+there was no bottle for your Mac and macOS version, or you asked for a build. Homebrew does
+not record whether it then compiled the package (which can take minutes to hours) or
+downloaded a prebuilt program, so Tankard does not claim either. An orange hammer marks an
 upgrade that would compile; tick **Skip packages that would compile** to leave those out.
 When a bottle appears later, **Replace with Bottle** swaps it in. On an older Intel Mac,
 Intelbrew provides bottles that standard Homebrew no longer builds. See
@@ -370,7 +372,7 @@ you start still report every failure in full.
   Terminal too: Tankard compares the modification times of brew's Cellar, Caskroom and opt
   folders, at launch and whenever the window comes to the front).
 - **Filter bar:** the counts, and the filters **All** and **Upgrades**, then **Bottle
-  available**, **From source** and **Newer** when anything matches (the one you're on stays
+  available**, **Unbottled** and **Newer** when anything matches (the one you're on stays
   until you leave it). The **More** menu next to them has **Vulnerable**, **Pinned**,
   **Installed by you** (packages you installed yourself, not ones pulled in as
   dependencies), **Has notes** and **Deprecated**, each with its count; empty ones are
@@ -388,7 +390,7 @@ you start still report every failure in full.
 | badge | meaning |
 |---|---|
 | Bottle (green) | Installed from a prebuilt bottle. In Intelbrew mode it says whose: **Intelbrew bottle** or **Homebrew bottle**. |
-| Built from source (orange) | Built from source on this Mac. |
+| Installed without a bottle (orange) | Homebrew did not pour a bottle for it. It may have been compiled here or installed from a prebuilt download; Homebrew's record does not say which. A HEAD install says **Installed from HEAD**. |
 | Newer than tap (blue) | Newer than the version the tap has now (**Newer than Intelbrew** in Intelbrew mode). brew never downgrades it. |
 | No bottle yet (gray) | There is no bottle for this Mac, so a reinstall or upgrade compiles. |
 | Cask (purple) | An app or other cask. |
@@ -399,7 +401,7 @@ updates itself.
 
 Each package is one line. A note after the name says what matters about it now: an
 orange hammer when its upgrade compiles from source, a green box when a bottle could
-replace a source build, or a short note such as "Tap has 1.5.7". In a narrow column the
+replace an install without a bottle, or a short note such as "Tap has 1.5.7". In a narrow column the
 words are cut short; hover over them for all of it.
 
 **Mac Pro (Late 2013) on a newer macOS.** On a Mac Pro 6,1 running macOS 13 or later
@@ -474,7 +476,7 @@ doesn't say how long a build will take, so the estimate comes from this Mac: onc
 built the same formula from source before, the line adds "(last time on this Mac: about 15
 min)", the middle of the last three builds, rounded.
 
-**Replace a source build with a bottle.** A package you built from source whose version
+**Replace an install without a bottle with a bottle.** A package installed without a bottle whose version
 now has a bottle says **Bottle available** under its name and gets a **Replace with Bottle**
 button.
 The Bottle available filter has **Replace all**.
@@ -854,7 +856,7 @@ A mug in the menu bar with the number of upgrades ready. Click it for:
 
 - the upgrades (up to 8; "and N more…" opens the list);
 - the scan's progress or the last scan's result, a new-vulnerabilities notice, a notice when a
-  formula built from source now has a bottle (**Show** opens Installed ▸ Bottle available), the last
+  formula installed without a bottle now has a bottle (**Show** opens Installed ▸ Bottle available), the last
   automatic update, and **Snooze**, when they apply;
 - **Upgrade All** and **Check Now** (the same as Refresh), then **Open Tankard**, then
   **Quit Tankard**.

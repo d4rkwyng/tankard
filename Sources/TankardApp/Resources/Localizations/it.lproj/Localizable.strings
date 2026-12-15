@@ -119,10 +119,9 @@
 "%lld errors" = "%lld errori";
 "%lld failed" = "%lld non riusciti";
 "%lld formulae" = "%lld formulae";
-"%lld formulae you built from source now have a bottle" = "%lld formulae che hai compilato dai sorgenti ora hanno una bottle";
+"%lld formulae installed without a bottle now have one" = "%lld formulae installate senza bottle ora hanno una bottle";
 "%lld from Apple" = "%lld da Apple";
 "%lld from an untrusted tap" = "%lld da un tap non attendibile";
-"%lld from source" = "%lld dai sorgenti";
 "%lld from the App Store" = "%lld dall'App Store";
 "%lld h" = "%lld h";
 "%lld h %lld min" = "%lld h %lld min";
@@ -164,6 +163,7 @@
 "%lld skipped (see the Auto-update log)" = "%lld saltati (vedi il registro dell'aggiornamento automatico)";
 "%lld stopped" = "%lld interrotti";
 "%lld taps" = "%lld tap";
+"%lld unbottled" = "%lld installati senza bottle";
 "%lld uninstalled (%lld version)" = "%lld disinstallati (%lld versione)";
 "%lld uninstalled (%lld versions)" = "%lld disinstallati (%lld versioni)";
 "%lld upgraded" = "%lld aggiornati";
@@ -303,10 +303,6 @@
 "Brewfile saved" = "Brewfile salvato";
 "Building from source… %@ so far" = "Compilazione dai sorgenti… finora %@";
 "Building from source… %@ so far (last time on this Mac: about %@)" = "Compilazione dai sorgenti… finora %@ (l’ultima volta su questo Mac: circa %@)";
-"Built from source" = "Compilato";
-"Built from source, but %@ has a bottle for this Mac (%@). Replacing it pours the bottle instead; the version stays the same." = "Compilato dai sorgenti, ma %@ ha una bottle per questo Mac (%@). Sostituirlo installa la bottle; la versione resta la stessa.";
-"Built from source, but %@ has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same." = "Compilato dai sorgenti, ma %@ ha una bottle per questo Mac. Sostituirlo installa la bottle; la versione resta la stessa.";
-"Built from source; a bottle exists for the current version" = "Compilato dai sorgenti; esiste una bottle per la versione attuale";
 "Built from the latest source" = "Compilato dai sorgenti più recenti";
 "Built into Homebrew" = "Incluso in Homebrew";
 "Can roll back" = "Può tornare indietro";
@@ -525,7 +521,6 @@
 "From formulae.brew.sh, cached for an hour in ~/Library/Caches/net.mindtricks.tankard/api" = "Da formulae.brew.sh, in cache per un'ora in ~/Library/Caches/net.mindtricks.tankard/api";
 "From its receipt: everything installed it was linked against (brew deps --installed can list fewer)" = "Dalla sua ricevuta: tutto ciò che è stato installato con cui è stato collegato (brew deps --installed può elencarne meno)";
 "From now on Homebrew manages this app: brew upgrade updates it, and uninstalling the cask deletes it." = "Da ora Homebrew gestisce questa app: brew upgrade la aggiorna, e disinstallare il cask la elimina.";
-"From source" = "Dai sorgenti";
 "From the Homebrew/install README (\"Uninstall Homebrew\"), with its --path option so it removes only the Homebrew Tankard is showing. It runs in Terminal and asks once more before removing anything." = "Dal README di Homebrew/install (\"Uninstall Homebrew\"), con l'opzione --path così rimuove solo l'Homebrew mostrato da Tankard. Viene eseguito in Terminale e chiede ancora conferma prima di rimuovere qualcosa.";
 "From then on Homebrew owns these apps: brew upgrade replaces them with the cask's version, and uninstalling the cask (in Tankard or with brew uninstall) deletes the app." = "Da quel momento Homebrew gestisce queste app: brew upgrade le sostituisce con la versione del cask, e disinstallare il cask (in Tankard o con brew uninstall) elimina l'app.";
 "Full Release Notes" = "Note di rilascio complete";
@@ -636,9 +631,14 @@
 "Installed as a dependency" = "Installato come dipendenza";
 "Installed by you" = "Installati da te";
 "Installed from %@." = "Installato da %@.";
+"Installed from HEAD" = "Installato da HEAD";
 "Installed on" = "Installato il";
 "Installed packages, everything Homebrew has, or your services (⌘1, ⌘2, ⌘3)" = "Pacchetti installati, tutto ciò che ha Homebrew o i tuoi servizi (⌘1, ⌘2, ⌘3)";
 "Installed version is newer than the tap's %@. brew won't downgrade it." = "La versione installata è più recente di quella del tap, %@. brew non la riporterà a una precedente.";
+"Installed without a bottle" = "Installato senza bottle";
+"Installed without a bottle, but %@ has a bottle for this Mac (%@). Replacing it pours the bottle instead; the version stays the same." = "Installato senza bottle, ma %@ ha una bottle per questo Mac (%@). Sostituirlo installa la bottle; la versione resta la stessa.";
+"Installed without a bottle, but %@ has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same." = "Installato senza bottle, ma %@ ha una bottle per questo Mac. Sostituirlo installa la bottle; la versione resta la stessa.";
+"Installed without a bottle; a bottle exists for the current version" = "Installato senza bottle; esiste una bottle per la versione attuale";
 "Installing" = "Installazione";
 "Installing compiles from source, which can take a long time on older Macs." = "L'installazione compila dai sorgenti, il che può richiedere molto tempo sui Mac meno recenti.";
 "Installing runs code from the tap %@ and trusts it for this cask." = "L’installazione esegue codice dal tap %@ e lo considera attendibile per questo cask.";
@@ -860,7 +860,7 @@
 "Open System Settings" = "Apri Impostazioni di Sistema";
 "Open Tankard" = "Apri Tankard";
 "Open Tankard at login" = "Apri Tankard al login";
-"Open Tankard to replace the source build. Nothing changes until you do." = "Apri Tankard per sostituire la versione compilata dai sorgenti. Nulla cambia finché non lo fai.";
+"Open Tankard to swap in the bottle. Nothing changes until you do." = "Apri Tankard per usare la bottle al suo posto. Non cambia nulla finché non lo fai.";
 "Open Terminal" = "Apri Terminale";
 "Open in Terminal" = "Apri nel Terminale";
 "Open the Tankard window with this run in it" = "Apri la finestra di Tankard con questa operazione";
@@ -1119,6 +1119,7 @@
 "Some packages are installed but not linked" = "Alcuni pacchetti sono installati ma non collegati";
 "Some packages are missing dependencies" = "Ad alcuni pacchetti mancano delle dipendenze";
 "Some packages couldn't be checked: %@." = "Non è stato possibile controllare alcuni pacchetti: %@.";
+"Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated." = "Alcuni pacchetti sono stati saltati o lasciati al loro sistema di aggiornamento mentre questo era aperto. Il piano ora mostra ciò che è ancora da aggiornare.";
 "Some taps aren't trusted" = "Alcuni tap non sono attendibili";
 "Source" = "Origine";
 "Space used by Homebrew's downloaded files" = "Spazio occupato dai file scaricati da Homebrew";
@@ -1150,9 +1151,9 @@
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and the group's other apps don't get the password. Tankard then checks each app." = "Arrestare ora chiude la finestra della password, quindi Homebrew interrompe %@ con il proprio ripristino, e le altre app del gruppo non ricevono la password. Tankard controlla quindi ogni app.";
 "Stops by itself after 60 seconds." = "Si arresta da solo dopo 60 secondi.";
 "Sunday" = "Domenica";
-"Swaps source build for bottle" = "Sostituisce la compilazione da sorgente con la bottle";
-"Swaps source builds for Intelbrew bottles" = "Sostituisce le compilazioni da sorgente con le bottle di Intelbrew";
-"Swaps source builds for bottles" = "Sostituisce le compilazioni da sorgente con le bottle";
+"Swaps an install without a bottle for a bottle" = "Sostituisce un'installazione senza bottle con una bottle";
+"Swaps installs without a bottle for Intelbrew bottles" = "Sostituisce le installazioni senza bottle con le bottle di Intelbrew";
+"Swaps installs without a bottle for bottles" = "Sostituisce le installazioni senza bottle con le bottle";
 "Switching back would change which version other programs see, so Tankard leaves it to you." = "Tornare indietro cambierebbe la versione vista dagli altri programmi, quindi Tankard lascia decidere a te.";
 "System" = "Sistema";
 "Takes this Mac off Intelbrew: brew goes back to Homebrew's own repository and its API. Your installed packages stay as they are." = "Toglie questo Mac da Intelbrew: brew torna al repository e all'API di Homebrew. I pacchetti installati restano come sono.";
@@ -1344,6 +1345,7 @@
 "Type: %@" = "Tipo: %@";
 "URL (optional)" = "URL (facoltativo)";
 "Unavailable outside Tankard.app" = "Non disponibile fuori da Tankard.app";
+"Unbottled" = "Installato senza bottle";
 "Uninstall" = "Disinstalla";
 "Uninstall %@?" = "Disinstallare %@?";
 "Uninstall %@…" = "Disinstalla %@…";
@@ -1600,7 +1602,6 @@
 "replaced" = "sostituite";
 "result unknown" = "risultato sconosciuto";
 "set to update itself" = "impostata per aggiornarsi da sola";
-"source" = "sorgente";
 "still outdated after brew upgrade" = "ancora obsoleto dopo brew upgrade";
 "stopped" = "arrestato";
 "succeeded" = "riuscito";
@@ -1611,6 +1612,7 @@
 "today %@" = "oggi %@";
 "tomorrow %@" = "domani %@";
 "took too long and was stopped; the next automatic run tries again" = "ha richiesto troppo tempo ed è stato interrotto; la prossima esecuzione automatica riproverà";
+"unbottled" = "installato senza bottle";
 "under a minute" = "meno di un minuto";
 "uninstalled" = "disinstallato";
 "untapped" = "rimosso come tap";

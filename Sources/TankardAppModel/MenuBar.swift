@@ -202,7 +202,7 @@ public enum BottleAvailableNotificationDiff {
         case 0: return ""
         case 1: return String(localized: "A bottle is available for \(names[0])")
         case 2...3: return String(localized: "Bottles are available for \(names.joined(separator: ", "))")
-        default: return String(localized: "\(names.count) formulae you built from source now have a bottle")
+        default: return String(localized: "\(names.count) formulae installed without a bottle now have one")
         }
     }
 
@@ -222,7 +222,7 @@ public enum BottleAvailableNotificationDiff {
             let shown = names.prefix(4).joined(separator: ", ")
             body = names.count > 4 ? String(localized: "\(shown) and \(names.count - 4) more") : shown
         } else {
-            body = String(localized: "Open Tankard to replace the source build. Nothing changes until you do.")
+            body = String(localized: "Open Tankard to swap in the bottle. Nothing changes until you do.")
         }
         return UpgradeNotificationDiff.Message(title: phrase(names), body: body, newKeys: added, kind: .bottleAvailable)
     }

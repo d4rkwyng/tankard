@@ -406,7 +406,7 @@ struct ReplaceWithBottleTests {
         let session = try #require(store.upgrade)
         #expect(session.action == .replaceBottle)
         #expect(session.title == "Reinstalling vim from a bottle")
-        #expect(session.subtitle == "Swaps source builds for Intelbrew bottles")
+        #expect(session.subtitle == "Swaps installs without a bottle for Intelbrew bottles")
         #expect(session.items[0].command.display == "brew reinstall --force-bottle --formula homebrew/core/vim")
         #expect(session.items[0].command.environment["HOMEBREW_NO_AUTO_UPDATE"] == "1")
         #expect(await waitUntil { session.isFinished })
