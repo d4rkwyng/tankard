@@ -1828,9 +1828,36 @@ public final class AppStore {
                                                           resolve: @escaping @Sendable (String) -> String?,
                                                           read: @escaping @Sendable (String) -> BrewEnvFileRead)
         -> ((Package) -> (@Sendable () -> String?)?)? {
+        // 0.9.15 (tank-astra-55): Uninstall passes the same HOMEBREW_NO_AUTOREMOVE=1
+        // and brew.env beats it the same way, so it gets the same last look.
+        if action == .uninstall {
+            let checked = environment.merging(uninstallEnvironment(action)) { $1 }
+            return { _ in { uninstallAutoremoveRefusal(what: "Uninstall", environment: checked, installation: installation,
+                                                       resolve: resolve, read: read) } }
+        }
         guard action == .cleanup else { return nil }
         let checked = environment.merging(cleanupEnvironment(action)) { $1 }
         return { _ in { cleanupAutoremoveRefusal(environment: checked, installation: installation, resolve: resolve, read: read) } }
+    }
+
+    /// 0.9.15 (tank-astra-55, tank-astra-97): the Clean Up proof for a
+    /// `brew uninstall` Tankard starts with HOMEBREW_NO_AUTOREMOVE=1 (an
+    /// Uninstall, a rollback's uninstall). brew's uninstall runs
+    /// Cleanup.autoremove unless that variable is on (cmd/uninstall.rb), and
+    /// bin/brew exports the brew.env lines over Tankard's value (bin/brew
+    /// export_homebrew_env_file), with no command-line flag to undo it, so
+    /// the only safe answer to a doubt is not to start. `environment` is what
+    /// the process gets (the variable is added here); nil: proven.
+    /// (Plain English, like the Cellar check's message next to it.)
+    nonisolated static func uninstallAutoremoveRefusal(what: String, environment: [String: String],
+                                                       installation: BrewInstallation,
+                                                       resolve: (String) -> String?,
+                                                       read: (String) -> BrewEnvFileRead) -> String? {
+        let env = environment.merging([RestorePlan.noAutoremoveKey: "1"]) { $1 }
+        guard let doubt = CleanupAutoremoveProof.doubt(environment: env, brewPath: installation.brewPath,
+                                                       nominalPrefix: installation.prefix,
+                                                       resolveDirectory: resolve, read: read) else { return nil }
+        return "\(what) did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the confirmation didn't list. Check \(doubt.subject): it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path."
     }
 
     /// 0.9.4 (bug hunt R3): the open Clean Up preview was worked out from
@@ -2248,6 +2275,15 @@ public final class AppStore {
             cleanupKeepList = k
         } else {
             cleanupKeepList = [:]
+        }
+        // 0.9.15 (tank-astra-55): and an Uninstall only when brew's autoremove
+        // is sure to stay off (the sheet's unchecked "Also remove these").
+        if action == .uninstall,
+           let refusal = Self.uninstallAutoremoveRefusal(
+            what: "Uninstall", environment: client.environment(for: detection, readOnly: false),
+            installation: client.installation, resolve: deps.resolveBrewDirectory, read: deps.readBrewEnvFile) {
+            showBusyNotice(refusal, seconds: 12)
+            return
         }
         // 0.9.4 (bug hunt R4): every upgrade, planned or not (a selected
         // package's or the menu bar's Upgrade starts without a plan), waits

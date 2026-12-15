@@ -94,6 +94,10 @@ extension AppStore {
         let foreign = foreignAskpass(client)
         let files = deps.brewEnvFiles
         let replaced = deps.selfBundleReplaced
+        let installation = client.installation
+        let resolve = deps.resolveBrewDirectory
+        let read = deps.readBrewEnvFile
+        let stepBase = base
         // One sheet row per step; a rollback's steps chain (a failed
         // uninstall skips its link and pin).
         var byID: [String: RestoreStep] = [:]
@@ -112,8 +116,18 @@ extension AppStore {
                            chainKey: { p in byID[p.id].flatMap { $0.kind == .reinstall ? nil : $0.package } },
                            precondition: { p in
                                guard let s = byID[p.id] else { return nil }
-                               return Self.restorePrecondition(s, client: client, brew: brew, askpass: askpass,
-                                                               foreign: foreign, files: files, replaced: replaced)
+                               let base = Self.restorePrecondition(s, client: client, brew: brew, askpass: askpass,
+                                                                   foreign: foreign, files: files, replaced: replaced)
+                               // 0.9.15 (tank-astra-97): a rollback's `brew uninstall` is
+                               // started with HOMEBREW_NO_AUTOREMOVE=1, which a brew.env
+                               // line beats: it runs only when autoremove is sure to stay off.
+                               guard s.kind == .rollbackUninstall else { return base }
+                               let env = Self.restoreCommand(s, brew: brew, base: stepBase, askpass: askpass, foreign: foreign).environment
+                               return {
+                                   if let refusal = base?() { return refusal }
+                                   return Self.uninstallAutoremoveRefusal(what: "The rollback's uninstall", environment: env,
+                                                                          installation: installation, resolve: resolve, read: read)
+                               }
                            })
         upgrade?.foreignAskpass = foreign
     }
