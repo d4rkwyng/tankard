@@ -25,7 +25,10 @@
 # deleted at exit). Before 0.8.4 the check wrote net.mindtricks.tankard
 # itself and imported a backup at the end.
 #
-#   WORK=<dir>   working directory (default: a new mktemp -d); kept when set
+#   WORK=<dir>   working directory (default: a new mktemp -d); kept when set.
+#                Its out/ and Tankard.app are replaced only if an earlier run of
+#                this script made them (it leaves .theme-geometry-check); a
+#                WORK that holds the app, or anything else of yours there, is refused.
 #   KEEP=1       keep the default working directory too (dumps and PNGs)
 #   SNAP=1       also write a PNG of the window at every dump
 #   START=20     seconds after launch before the first dump
@@ -45,37 +48,60 @@ REAL_DOMAIN=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Conte
 DOMAIN=net.mindtricks.tankard.e2e.theme.$$
 START=${START:-20}
 
-if [ -n "${WORK:-}" ]; then mkdir -p "$WORK"; KEEP=1; else WORK=$(mktemp -d); fi
+MADE_WORK=0
+if [ -n "${WORK:-}" ]; then KEEP=1; else WORK=$(mktemp -d); MADE_WORK=1; fi
 OUT="$WORK/out"
-# tank-astra-60: the next line removes $OUT and $WORK/Tankard.app. Never when
-# the app we were given is one of them or sits inside one (WORK = the folder
-# that holds it), and never when WORK is inside the app. Same-file tests
-# (-ef) see through links and a case-insensitive disk. Nothing is deleted
-# before this passes.
+# tank-astra-60: this script removes $OUT and $WORK/Tankard.app before it
+# copies the app. Nothing is removed or created until all of this holds:
+#  - the app we were given (every link and `..` resolved on the disk, as the
+#    kernel does: cd -P) is neither $OUT nor $WORK/Tankard.app nor inside
+#    either, and WORK is not, and would not be created, inside the app;
+#  - an $OUT or $WORK/Tankard.app that is already there was made by an
+#    earlier run of this script (it leaves $WORK/.theme-geometry-check), so
+#    WORK = a folder with the user's own `out` or `Tankard.app` is refused.
+# A link at $OUT or $WORK/Tankard.app is skipped by the first test: rm removes
+# the link only. Same-file tests (-ef) see through a case-insensitive disk.
 unsafe_work() {
-    local p q
-    p=$(cd "$(dirname "$APP")" && pwd -P)/$(basename "$APP")
-    while :; do
-        for q in "$OUT" "$WORK/Tankard.app"; do
-            if [ -e "$q" ] && [ "$p" -ef "$q" ]; then return 0; fi
+    local app base p q
+    app=$(cd -P "$APP" 2>/dev/null && pwd -P) || return 0   # can't tell: refuse
+    base=$WORK
+    while [ ! -d "$base" ]; do base=$(dirname "$base"); done  # nearest folder that exists
+    base=$(cd -P "$base" 2>/dev/null && pwd -P) || return 0
+    for q in "$OUT" "$WORK/Tankard.app"; do
+        if [ -L "$q" ] || [ ! -e "$q" ]; then continue; fi
+        p=$app
+        while :; do
+            if [ "$p" -ef "$q" ]; then return 0; fi
+            [ "$p" = / ] && break
+            p=$(dirname "$p")
         done
-        [ "$p" = / ] && break
-        p=$(dirname "$p")
     done
-    p=$(cd "$WORK" && pwd -P)
+    p=$base
     while :; do
-        if [ "$p" -ef "$APP" ]; then return 0; fi
+        if [ "$p" -ef "$app" ]; then return 0; fi
         [ "$p" = / ] && break
         p=$(dirname "$p")
     done
     return 1
 }
-if unsafe_work; then
-    echo "WORK=$WORK would delete the app it was given ($APP): $OUT and $WORK/Tankard.app are removed first. Pick another WORK." >&2
+refuse() {
+    echo "$*" >&2
+    [ "$MADE_WORK" = 1 ] && rmdir "$WORK" 2>/dev/null
     exit 1
+}
+if unsafe_work; then
+    refuse "WORK=$WORK would delete or change the app it was given ($APP): $OUT and $WORK/Tankard.app are removed first. Pick another WORK."
 fi
+MARK="$WORK/.theme-geometry-check"
+for q in "$OUT" "$WORK/Tankard.app"; do
+    if { [ -e "$q" ] || [ -L "$q" ]; } && [ ! -e "$MARK" ]; then
+        refuse "$q is already there and was not made by this script (no $MARK). Move it, or pick another WORK."
+    fi
+done
+mkdir -p "$WORK"
 rm -rf "$OUT" "$WORK/Tankard.app"
 mkdir -p "$OUT"
+: > "$MARK"
 
 # Defaults: the copy's own domain, seeded from yours (read only), deleted
 # whatever happens.
