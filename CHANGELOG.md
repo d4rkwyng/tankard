@@ -20,6 +20,11 @@ are its section below (`Scripts/changelog-section.sh`).
 - **Passwords and tokens in URLs no longer end up in Tankard's files.** Adding a tap from a URL with a user name and token kept the URL as typed in History; now History keeps `https://•••@host/…` (brew still gets the real URL, and Retry isn't offered for it). The same masking now covers the Homebrew git remotes in `status.json` and `tankard status`, `upgrade.log` (including what an install prints after Quit Anyway), the Auto-update log and its notifications, and the saved "Last refresh failed" message, and it also hides token parameters such as `?access_token=`, `Authorization:` headers, `-u user:password` and GitHub tokens. History, the Auto-update log, the status cache and the insights cache saved by an earlier version are masked when this version reads them and cleaned on disk the next time each is saved.
 - Skip Version is kept when Include self-updating apps is turned off or Homebrew's check of those apps fails. It is cleared only by a newer version or an upgrade.
 
+### For contributors
+- Release scripts fail closed: a failed or empty temp dir, a failed git status, a phase without its completion line, or a pre-push hook that isn't executable now fail the gate (#86).
+- Fixed: a release self-test's cleanup could delete the developer's checkout when its own safety guard refused (guard now runs before the cleanup is armed) (#86).
+- Release workflow: candidate builds (signed, notarized, no tag) via workflow_dispatch (#87).
+
 ## [0.9.13] - 2026-12-10
 
 ### Fixed
