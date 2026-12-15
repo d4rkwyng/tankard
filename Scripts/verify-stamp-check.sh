@@ -9,9 +9,15 @@ set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 stamp_script="${STAMP_SCRIPT:-$root/Scripts/verify-stamp.sh}"
 hook="${HOOK:-$root/.githooks/pre-push}"
-tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
-cd "$tmp" && git init -q && git config user.email t@t && git config user.name t
-echo a > f && git add f && git commit -q -m one
+# Fail closed: a failed or empty mktemp must stop here, before any git command, so
+# nothing below can ever run in the developer's real checkout (tank-astra-75).
+tmp="$(mktemp -d)" || { echo "verify-stamp-check: mktemp -d failed; refusing to run" >&2; exit 1; }
+[ -n "$tmp" ] && [ -d "$tmp" ] || { echo "verify-stamp-check: mktemp -d gave no directory ('$tmp'); refusing to run" >&2; exit 1; }
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp" || exit 1
+[ "$(pwd -P)" != "$root" ] || { echo "verify-stamp-check: temp dir is the checkout; refusing to run" >&2; exit 1; }
+git init -q && git config user.email t@t && git config user.name t || exit 1
+echo a > f && git add f && git commit -q -m one || exit 1
 common="$(git rev-parse --path-format=absolute --git-common-dir)"
 zeros=0000000000000000000000000000000000000000
 fails=0

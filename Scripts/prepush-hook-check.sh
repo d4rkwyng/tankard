@@ -3,11 +3,18 @@
 # Cases: an annotated tag on the verified HEAD passes; an annotated tag on
 # another commit fails; a branch push of an unstamped HEAD fails.
 set -u
-hook="$(cd "$(dirname "$0")/.." && pwd)/.githooks/pre-push"
-tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
-cd "$tmp" && git init -q && git config user.email t@t && git config user.name t
-git commit -q --allow-empty -m one && first=$(git rev-parse HEAD)
-git commit -q --allow-empty -m two && head=$(git rev-parse HEAD)
+root="$(cd "$(dirname "$0")/.." && pwd)"
+hook="$root/.githooks/pre-push"
+# Fail closed: a failed or empty mktemp must stop here, before any git command, so
+# nothing below can ever commit into the developer's real checkout (tank-astra-75).
+tmp="$(mktemp -d)" || { echo "prepush-hook-check: mktemp -d failed; refusing to run" >&2; exit 1; }
+[ -n "$tmp" ] && [ -d "$tmp" ] || { echo "prepush-hook-check: mktemp -d gave no directory ('$tmp'); refusing to run" >&2; exit 1; }
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp" || exit 1
+[ "$(pwd -P)" != "$root" ] || { echo "prepush-hook-check: temp dir is the checkout; refusing to run" >&2; exit 1; }
+git init -q && git config user.email t@t && git config user.name t || exit 1
+git commit -q --allow-empty -m one && first=$(git rev-parse HEAD) || exit 1
+git commit -q --allow-empty -m two && head=$(git rev-parse HEAD) || exit 1
 common="$(git rev-parse --path-format=absolute --git-common-dir)"
 mkdir -p "$common/verify-stamps"
 printf 'sha=%s\nclean=1\ntree=%s\n' "$head" "$(git rev-parse "$head^{tree}")" > "$common/verify-stamps/$head"

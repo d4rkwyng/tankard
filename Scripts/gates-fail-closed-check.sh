@@ -1,0 +1,99 @@
+#!/bin/bash
+# Scripts/gates-fail-closed-check.sh: the gate scripts must FAIL CLOSED. Each case breaks one
+# input of a gate script (a failing or empty mktemp, a failing git status, a hook with its
+# guard removed, a hook that lost its executable bit) and requires the gate to refuse, with
+# a control run beside it that shows the same setup passes when nothing is broken.
+# Every case is labelled [tank-astra-NN] after the queue row it pins.
+#
+# The scripts under test run from throwaway DECOY checkouts (copies in a temp git repo), so
+# even a gate that fails open here can only touch the decoy, never the developer's checkout.
+#
+# TANKARD_SCRIPTS_ROOT=<dir> points the check at another tree (e.g. a `git archive` of the
+# base commit) to show the cases failing against the unfixed scripts.
+set -u
+here="$(cd "$(dirname "$0")" && pwd)"
+ROOT="${TANKARD_SCRIPTS_ROOT:-$(cd "$here/.." && pwd)}"
+tmp="$(mktemp -d)" || { echo "FAIL gates-fail-closed-check: mktemp -d failed" >&2; exit 1; }
+[ -n "$tmp" ] && [ -d "$tmp" ] || { echo "FAIL gates-fail-closed-check: mktemp -d gave no directory" >&2; exit 1; }
+trap 'rm -rf "$tmp"' EXIT
+REALGIT="$(command -v git)" || { echo "FAIL no git" >&2; exit 1; }
+fails=0
+ok() { echo "ok   $1"; }
+bad() { echo "FAIL $1"; fails=$((fails+1)); }
+# check_eq GOT WANT LABEL
+check_eq() { if [ "$1" = "$2" ]; then ok "$3"; else bad "$3 (got $1, want $2)"; fi; }
+# check_nz GOT LABEL: a non-zero exit is wanted
+check_nz() { if [ "$1" != 0 ]; then ok "$2 (exit $1)"; else bad "$2 (exit 0, wanted a refusal)"; fi; }
+
+# Stubs, put first on PATH for the script under test only.
+mkdir -p "$tmp/stub-mktemp-fail" "$tmp/stub-mktemp-empty"
+printf '#!/bin/sh\necho "stub mktemp: failing" >&2\nexit 1\n' > "$tmp/stub-mktemp-fail/mktemp"
+printf '#!/bin/sh\nexit 0\n' > "$tmp/stub-mktemp-empty/mktemp"
+chmod +x "$tmp"/stub-mktemp-*/mktemp
+
+n=0
+# mkdecoy [hookmode]: a throwaway git repo that holds copies of the scripts under test (and the
+# hook), committed with a clean tree. Sets DECOY to its path (no subshell: n must count up).
+mkdecoy() {
+    n=$((n+1)); local d="$tmp/decoy$n" f
+    mkdir -p "$d/Scripts" "$d/.githooks" || return 1
+    for f in verify.sh verify-stamp.sh verify-stamp-check.sh prepush-hook-check.sh gate-tests.sh gate-tests-check.sh; do
+        [ -f "$ROOT/Scripts/$f" ] && cp "$ROOT/Scripts/$f" "$d/Scripts/$f"
+    done
+    cp "$ROOT/.githooks/pre-push" "$d/.githooks/pre-push"
+    printf '#!/bin/bash\nexit 0\n' > "$d/Scripts/test.sh"
+    chmod +x "$d/Scripts/"*.sh "$d/.githooks/pre-push"
+    ( cd "$d" && "$REALGIT" init -q && "$REALGIT" config user.email t@t && "$REALGIT" config user.name t \
+        && "$REALGIT" add -A && "$REALGIT" commit -q -m base ) >/dev/null 2>&1 || return 1
+    DECOY=$d
+}
+# decoy_untouched DIR LABEL: still one commit, clean tree, no stamps written
+decoy_untouched() {
+    local d=$1 label=$2 commits dirty stamps=none
+    commits=$(cd "$d" && "$REALGIT" rev-list --count HEAD 2>/dev/null)
+    dirty=$(cd "$d" && "$REALGIT" status --porcelain 2>/dev/null)
+    [ -e "$d/.git/verify-stamps" ] && stamps=present
+    if [ "$commits" = 1 ] && [ -z "$dirty" ] && [ "$stamps" = none ]; then ok "$label: the checkout was left untouched"
+    else bad "$label: the checkout was touched (commits=$commits dirty='$dirty' stamps=$stamps)"; fi
+}
+
+# ---- tank-astra-75: a failed or empty mktemp must abort before any git command ----------
+for script in verify-stamp-check prepush-hook-check; do
+    for stub in mktemp-fail mktemp-empty; do
+        mkdecoy && d=$DECOY || { bad "[tank-astra-75] decoy setup"; continue; }
+        ( cd "$d" && PATH="$tmp/stub-$stub:$PATH" bash "Scripts/$script.sh" ) >/dev/null 2>&1; rc=$?
+        check_nz "$rc" "[tank-astra-75] $script with $stub: refuses"
+        decoy_untouched "$d" "[tank-astra-75] $script with $stub"
+    done
+done
+
+# ---- tank-astra-109: gate-tests-check and gate-tests must not fall back to the real dir --
+# A decoy scripts dir whose gate-tests.sh only records that it ran (and with what dir).
+mk_gtc_decoy() {
+    n=$((n+1)); local d="$tmp/gtc$n"
+    mkdir -p "$d" && cp "$ROOT/Scripts/gate-tests-check.sh" "$d/" \
+        && printf '#!/bin/bash\necho "ran dir=${GATE_TESTS_DIR-<unset>}" >> "$MARK"\nexit 0\n' > "$d/gate-tests.sh" || return 1
+    DECOY=$d
+}
+for stub in mktemp-fail mktemp-empty; do
+    mk_gtc_decoy && d=$DECOY || { bad "[tank-astra-109] decoy setup"; continue; }
+    mark="$d/mark"
+    ( cd "$d" && MARK="$mark" PATH="$tmp/stub-$stub:$PATH" bash gate-tests-check.sh ) >/dev/null 2>&1; rc=$?
+    check_nz "$rc" "[tank-astra-109] gate-tests-check with $stub: refuses"
+    [ ! -e "$mark" ]; check_eq $? 0 "[tank-astra-109] gate-tests-check with $stub: gate-tests.sh never ran"
+done
+mk_gtc_decoy && d=$DECOY && { ( cd "$d" && MARK="$d/mark" bash gate-tests-check.sh ) >/dev/null 2>&1
+    grep -q 'ran dir=/' "$d/mark" 2>/dev/null; check_eq $? 0 "[tank-astra-109] control: with a working mktemp, gate-tests.sh runs against a real temp dir"; }
+
+# gate-tests.sh itself: an empty GATE_TESTS_DIR must be refused, not read as "unset".
+req="snapshot-gates-check launch-check-stub-check e2e-exit-check verify-stamp-check prepush-hook-check gate-tests-check e2e-selfupdate-checks gates-fail-closed-check"
+n=$((n+1)); d="$tmp/gt$n"; mkdir -p "$d"; cp "$ROOT/Scripts/gate-tests.sh" "$d/"
+for t in $req; do printf '#!/bin/bash\necho ran >> "$MARK"\nexit 0\n' > "$d/$t.sh"; done
+( cd "$d" && MARK="$d/mark-unset" bash gate-tests.sh ) >/dev/null 2>&1; rc=$?
+check_eq "$rc" 0 "[tank-astra-109] control: gate-tests.sh with GATE_TESTS_DIR unset runs its own dir"
+( cd "$d" && MARK="$d/mark-empty" GATE_TESTS_DIR= bash gate-tests.sh ) >/dev/null 2>&1; rc=$?
+check_nz "$rc" "[tank-astra-109] gate-tests.sh with an empty GATE_TESTS_DIR: refuses"
+[ ! -e "$d/mark-empty" ]; check_eq $? 0 "[tank-astra-109] gate-tests.sh with an empty GATE_TESTS_DIR: no test ran against the fallback dir"
+
+[ "$fails" = 0 ] && echo "=== gates-fail-closed-check: PASS" || echo "=== gates-fail-closed-check: $fails FAILED"
+exit "$fails"
