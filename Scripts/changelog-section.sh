@@ -12,7 +12,7 @@
 #                                                 "## [0.3.0] - YYYY-MM-DD" date must be
 #                                                 today's date in America/Boise)
 #
-# --check-date reads today's date once (TZ=America/Boise date +%F) and calls
+# --check-date reads today's date once with /bin/date (TZ=America/Boise) and calls
 # changelog_date_gate in Scripts/changelog-date-lib.sh. publish-release.sh calls
 # that function itself, on the changelog from the tag's commit. A section dated
 # for a day other than the day it ships (0.9.14 said 2026-12-16 and went live
@@ -76,7 +76,7 @@ if [ "${1:-}" = "--check-date" ]; then
     # shellcheck source=changelog-date-lib.sh
     . "$libdir/changelog-date-lib.sh"
     # One read. A failed or empty clock is a refusal; the lib checks that the value is a real date.
-    today=$(TZ=America/Boise date +%F) || today=
+    today=$(TZ=America/Boise /bin/date +%F) || today=
     [ -n "${today:-}" ] || { echo "changelog-section: could not read today's date in America/Boise" >&2; exit 1; }
     changelog_date_gate "$file" "$version" "$today"
     exit $?

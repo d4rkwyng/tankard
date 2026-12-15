@@ -2,12 +2,15 @@
 # Date gate for one CHANGELOG heading. Sourced by changelog-section.sh and
 # publish-release.sh. Defining these functions has no side effect.
 #
-# changelog_date_gate <changelog-file> <version> <today>
+# changelog_date_gate <changelog-file|-> <version> <today>
 #   0  the heading is dated today, and both dates are real calendar dates
 #   3  both dates are real and they differ
 #      stdout: date-mismatch tag-date=YYYY-MM-DD today=YYYY-MM-DD
 #      stderr: a human message
 #   1  any other refusal (no file, no heading, no date, or a date that is not real)
+#
+# A file argument of "-" reads the changelog from stdin and skips the file test.
+# Any other argument is a path that must exist.
 #
 # The heading is the first line that STARTS with "## [X.Y.Z]" (a leading "v" on
 # the version is dropped). A carriage return at the end of that line is removed.
@@ -23,7 +26,10 @@ changelog_date_real() { # $1 candidate YYYY-MM-DD
 changelog_date_gate() {
     local file=$1 version=$2 today=$3 heading dated
     version=${version#v}
-    [ -f "$file" ] || { echo "changelog-section: no such file $file" >&2; return 1; }
+    if [ "$file" != "-" ] && [ ! -f "$file" ]; then
+        echo "changelog-section: no such file $file" >&2
+        return 1
+    fi
     case "$today" in
         [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;;
         *) echo "changelog-section: today's date '$today' is not YYYY-MM-DD" >&2; return 1 ;;

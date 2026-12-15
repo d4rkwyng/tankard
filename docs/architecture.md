@@ -1609,13 +1609,14 @@ notarizing), or the signed one with `--skip-notarize`. `--skip-launch-check` is 
 Mac with no GUI session, and for a Mac that is neither GitHub Actions nor a VM
 (launch-check refuses to run there; 0.9.7); then run the check on the downloaded zip in a VM before publishing the
 draft. Publish the draft with `Scripts/publish-release.sh X.Y.Z` (0.9.15). It resolves the tag once
-(`git rev-parse --verify refs/tags/vX.Y.Z^{commit}`; no such tag means refuse) and reads that commit's
-`CHANGELOG.md` (`git show <sha>:CHANGELOG.md`, what shipped). It reads today's date once with
-`TZ=America/Boise date +%F` and calls `changelog_date_gate` (the same check `changelog-section.sh --check-date`
-runs). Both the heading date and today must be real calendar dates; an invalid date is refused and cannot be
-overridden. The heading must be dated today in America/Boise. No environment variable can change that date, the
-clock, or which repository is published. Only then, from the repository root, it runs
-`gh release edit vX.Y.Z --repo d4rkwyng/tankard --draft=false`. A real date mismatch is never a reason to re-tag,
+(`git --no-replace-objects rev-parse --verify refs/tags/vX.Y.Z^{commit}`; no such tag means refuse) and reads that commit's
+`CHANGELOG.md` into a shell variable (`git --no-replace-objects show <sha>:CHANGELOG.md`, what shipped; no temp directory). It reads today's date once with
+`TZ=America/Boise /bin/date +%F` and passes that changelog to `changelog_date_gate` on stdin (the same check `changelog-section.sh --check-date`
+runs on a file). Both the heading date and today must be real calendar dates; an invalid date is refused and cannot be
+overridden. The heading must be dated today in America/Boise. No environment variable changes today's date, the
+repository, or the host gh uses. The clock is read with `/bin/date`. An operator who edits the script or the lib is out of scope.
+Only then, from the repository root, it runs
+`gh release edit vX.Y.Z --repo github.com/d4rkwyng/tankard --draft=false`. A real date mismatch is never a reason to re-tag,
 rebuild or re-notarize: fix the date on main (a CHANGELOG-only commit), edit the draft's notes to match, then
 publish with `--date-mismatch-ok "<reason, quoting HK-47's OK>"`. That still prints the mismatch, appends one
 line to `release-overrides.log` at the repo root (ISO time, version, tag date, today, reason, `git config user.name`),

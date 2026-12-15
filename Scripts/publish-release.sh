@@ -5,13 +5,16 @@
 #
 # release.yml makes a DRAFT at the tag; it is published by hand only after the notarized-zip
 # VM pass on macOS 15 and 26. This is that hand step. It resolves the tag to one commit
-# (`git rev-parse --verify refs/tags/vX.Y.Z^{commit}`), reads CHANGELOG.md from that commit
-# (`git show <sha>:CHANGELOG.md`: what shipped, not the working tree, and not some other ref
-# that happens to be named vX.Y.Z), and refuses when the tag does not exist. It reads today's
-# date once with `TZ=America/Boise date +%F` and calls changelog_date_gate. Nothing in the
-# environment can change that date, the clock, or which repository is published. Both dates
-# must be real calendar dates. Then, from the repository root, it runs
-# `gh release edit vX.Y.Z --repo d4rkwyng/tankard --draft=false`.
+# (`git --no-replace-objects rev-parse --verify refs/tags/vX.Y.Z^{commit}`), reads CHANGELOG.md
+# from that commit into a shell variable
+# (`git --no-replace-objects show <sha>:CHANGELOG.md`: what shipped, not the working tree, and not
+# some other ref that happens to be named vX.Y.Z), and refuses when the tag does not exist or has
+# no CHANGELOG.md. It reads today's calendar day once with /bin/date (TZ=America/Boise) and calls
+# changelog_date_gate on that text. No environment variable changes today's date, the repository,
+# or the host gh uses. The clock is read with /bin/date. An operator who edits this script or
+# changelog-date-lib.sh is out of scope. Both dates must be real calendar dates. Then, from the
+# repository root, it runs
+# `gh release edit vX.Y.Z --repo github.com/d4rkwyng/tankard --draft=false`.
 #
 # A date mismatch never means re-tagging, rebuilding or re-notarizing. The remedy: fix the date on main
 # (a CHANGELOG-only commit), edit the draft release's notes to match, then publish with
@@ -25,28 +28,15 @@
 # written and before gh runs. Commit release-overrides.log with the next CHANGELOG commit.
 set -euo pipefail
 
-# Inherited git locations must not redirect the tag read onto some other repo.
-unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR GIT_CEILING_DIRECTORIES
-unset GH_REPO
+# Inherited git locations and gh host/repo must not redirect the publish.
+while IFS= read -r git_var; do
+    [ -n "$git_var" ] || continue
+    unset "$git_var"
+done < <(compgen -e | grep '^GIT_' || true)
+unset GH_REPO GH_HOST
 
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/.." && pwd)"
-
-# A temp directory may be removed only after this passes: non-empty path, existing
-# empty directory, physical path strictly inside physical ${TMPDIR:-/tmp}.
-require_safe_tmpdir() {
-    local path=$1 phys base base_phys
-    [ -n "$path" ] && [ -d "$path" ] || return 1
-    [ -z "$(ls -A "$path")" ] || return 1
-    phys=$(cd "$path" && pwd -P) || return 1
-    base=${TMPDIR:-/tmp}
-    [ -n "$base" ] && [ -d "$base" ] || return 1
-    base_phys=$(cd "$base" && pwd -P) || return 1
-    case "$phys/" in
-        "$base_phys"/*) return 0 ;;
-        *) return 1 ;;
-    esac
-}
 
 usage() { echo "usage: publish-release.sh [--date-mismatch-ok \"<reason>\"] X.Y.Z" >&2; exit 2; }
 override=0 reason="" seen_override=0
@@ -79,33 +69,28 @@ fi
 tag="v$ver"
 ver_base=${ver%%-*}   # 0.3.1-rc1 -> 0.3.1, as release.yml does
 # refs/tags/ only. A plain ref named vX.Y.Z must not win the lookup.
-sha=$(git -C "$root" rev-parse --verify "refs/tags/$tag^{commit}") || { echo "publish-release: NOT published: no tag $tag in $root (fetch it; never publish a draft whose tag this clone cannot see)." >&2; exit 1; }
+sha=$(git -C "$root" --no-replace-objects rev-parse --verify "refs/tags/$tag^{commit}") || { echo "publish-release: NOT published: no tag $tag in $root (fetch it; never publish a draft whose tag this clone cannot see)." >&2; exit 1; }
 [ -n "$sha" ] || { echo "publish-release: NOT published: no tag $tag in $root (fetch it; never publish a draft whose tag this clone cannot see)." >&2; exit 1; }
-# A template under TMPDIR: bare `mktemp -d` on macOS follows the user temp dir and ignores TMPDIR.
-tmp_root=${TMPDIR:-/tmp}
-tmp=$(mktemp -d "$tmp_root/publish-release.XXXXXX") || { echo "publish-release: mktemp -d failed" >&2; exit 1; }
-if ! require_safe_tmpdir "$tmp"; then
-    echo "publish-release: mktemp -d did not return an empty directory inside TMPDIR" >&2
-    exit 1
-fi
-trap 'rm -rf "$tmp"' EXIT
-git -C "$root" show "$sha:CHANGELOG.md" > "$tmp/CHANGELOG.md" || { echo "publish-release: NOT published: $tag has no CHANGELOG.md" >&2; exit 1; }
+changelog=$(git -C "$root" --no-replace-objects show "$sha:CHANGELOG.md") || { echo "publish-release: NOT published: $tag has no CHANGELOG.md" >&2; exit 1; }
 # shellcheck source=changelog-date-lib.sh
 . "$here/changelog-date-lib.sh"
-today=$(TZ=America/Boise date +%F) || today=
+today=$(TZ=America/Boise /bin/date +%F) || today=
 [ -n "${today:-}" ] || { echo "publish-release: NOT published: could not read today's date in America/Boise" >&2; exit 1; }
 rc=0
-out=$(changelog_date_gate "$tmp/CHANGELOG.md" "$ver_base" "$today") || rc=$?
+out=$(printf '%s\n' "$changelog" | changelog_date_gate - "$ver_base" "$today") || rc=$?
 printf '%s\n' "$out" | grep -v '^date-mismatch ' || true
 if [ "$rc" = 3 ] && [ "$override" = 1 ]; then
     tagdate=$(printf '%s\n' "$out" | sed -n 's/^date-mismatch tag-date=\([0-9-]*\) today=.*/\1/p')
     today=$(printf '%s\n' "$out" | sed -n 's/^date-mismatch tag-date=[0-9-]* today=\([0-9-]*\)$/\1/p')
     [ -n "$tagdate" ] && [ -n "$today" ] || { echo "publish-release: NOT published: could not read the two dates from the check" >&2; exit 1; }
-    user=$(git -C "$root" config user.name 2>/dev/null || true); user=${user:-unknown}
+    # Command substitution drops trailing newlines, so a name that ends with one would slip through.
+    user=
+    IFS= read -r -d '' user < <(git -C "$root" config -z --get user.name 2>/dev/null) || true
+    [ -n "$user" ] || user=unknown
     user_plain=$(printf '%s' "$user" | tr -d '[:cntrl:]')
     [ "$user_plain" = "$user" ] || { echo "publish-release: NOT published: git user.name contains a control character" >&2; exit 1; }
-    ts=$(date -u +%Y-%m-%dT%H:%M:%SZ) || { echo "publish-release: NOT published: could not read the UTC timestamp" >&2; exit 1; }
-    [ -n "$ts" ] || { echo "publish-release: NOT published: could not read the UTC timestamp" >&2; exit 1; }
+    ts=$(/bin/date -u +%Y-%m-%dT%H:%M:%SZ) || ts=
+    [ -n "${ts:-}" ] || { echo "publish-release: NOT published: could not read the UTC timestamp" >&2; exit 1; }
     echo "publish-release: DATE MISMATCH OVERRIDDEN: $tag's CHANGELOG dates $ver_base $tagdate, today is $today (America/Boise). Reason: $reason" >&2
     printf '%s version=%s tag-date=%s today=%s reason="%s" user="%s"\n' "$ts" "$ver" "$tagdate" "$today" "${reason//\"/\'}" "${user//\"/\'}" >> "$root/release-overrides.log" \
         || { echo "publish-release: NOT published: could not write $root/release-overrides.log" >&2; exit 1; }
@@ -114,10 +99,5 @@ elif [ "$rc" != 0 ]; then
     [ "$rc" = 3 ] && echo "publish-release: remedy, never a re-tag: fix the date on main (CHANGELOG-only commit), edit the draft's notes to match, then publish with --date-mismatch-ok \"<reason quoting HK-47's OK>\"." >&2
     exit 1
 fi
-# Not exec: the EXIT trap has to remove the temp directory, then we exit with gh's status.
 cd "$root"
-set +e
-gh release edit "$tag" --repo d4rkwyng/tankard --draft=false
-gh_rc=$?
-set -e
-exit "$gh_rc"
+exec gh release edit "$tag" --repo github.com/d4rkwyng/tankard --draft=false
