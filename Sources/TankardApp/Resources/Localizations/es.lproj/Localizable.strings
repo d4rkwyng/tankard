@@ -591,6 +591,7 @@
 "Homebrew still has it, but will disable it later." = "Homebrew aún lo tiene, pero lo deshabilitará más adelante.";
 "Homebrew updates it" = "Homebrew";
 "Homebrew was busy" = "Homebrew estaba ocupado";
+"Homebrew will also remove other packages" = "Homebrew también eliminará otros paquetes";
 "Homebrew © Homebrew contributors, BSD-2-Clause." = "Homebrew © colaboradores de Homebrew, BSD-2-Clause.";
 "Homebrew ▸ Health shows which folder isn't writable and how to fix it." = "Homebrew ▸ Salud muestra qué carpeta no se puede escribir y cómo arreglarlo.";
 "Homebrew's API (formulae.brew.sh)" = "API de Homebrew (formulae.brew.sh)";
@@ -1105,6 +1106,8 @@
 "Skip Apps, Upgrade 1 Other" = "Omitir apps, actualizar el otro";
 "Skip Version %@" = "Omitir la versión %@";
 "Skip packages that would compile (%@)" = "Omitir paquetes que se compilarían (%@)";
+"Skipped: Homebrew would now also remove %@, which you did not confirm, so nothing was uninstalled. Start the uninstall again to review it." = "Omitido: Homebrew ahora también eliminaría %@, algo que no confirmaste. No se desinstaló nada. Inicia la desinstalación de nuevo para revisar la lista.";
+"Skipped: Tankard could not ask Homebrew again what this uninstall would also remove, so nothing was uninstalled." = "Omitido: Tankard no pudo volver a preguntar a Homebrew qué más eliminaría esta desinstalación. No se desinstaló nada.";
 "Skipped: would compile" = "Omitido: se compilaría";
 "Skipping %@" = "Omitiendo %@";
 "Snooze" = "Posponer";
@@ -1269,6 +1272,7 @@
 "The password dialog was cancelled, so this step didn't run. To run it yourself, use Terminal:" = "Se canceló el cuadro de la contraseña, así que este paso no se ejecutó. Para ejecutarlo tú, usa Terminal:";
 "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready." = "Se canceló la solicitud de contraseña porque la pantalla se bloqueó. No se cambió nada; vuelve a ejecutarlo cuando quieras.";
 "The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "Se canceló la solicitud de contraseña porque la pantalla se bloqueó. No se cambió nada; usa Reintentar.";
+"The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "La desinstalación de la reversión no se inició. Tankard no puede confirmar que el autoremove de Homebrew siga desactivado, así que brew también podría desinstalar fórmulas que la restauración no indica. Revisa %@: debe poder leerse, con HOMEBREW_NO_AUTOREMOVE=1 o sin esa línea, y cualquier línea HOMEBREW_XDG_CONFIG_HOME debe ser una ruta completa.";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "El servidor respondió 404 (no encontrado) a la descarga del paquete. Volver a intentar la misma dirección falla igual; brew update puede traer una nueva.";
 "The upgrade finished" = "La actualización terminó";
 "The upgrade finished with problems" = "La actualización terminó con problemas";
@@ -1343,6 +1347,8 @@
 "Uninstall Homebrew?" = "¿Desinstalar Homebrew?";
 "Uninstall Homebrew…" = "Desinstalar Homebrew…";
 "Uninstall again from the package's details; it asks first." = "Vuelve a desinstalar desde los detalles del paquete; antes pregunta.";
+"Uninstall and remove these" = "Desinstalar y eliminar estos";
+"Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "La desinstalación no se inició. Tankard no puede saber qué más eliminaría Homebrew con %@: %@ puede activar su autoremove y la vista previa no funcionó. Define HOMEBREW_NO_AUTOREMOVE=1 en brew.env (una variable definida en Terminal no sirve: brew.env tiene prioridad) o ejecuta brew uninstall --dry-run %@ en Terminal para ver qué más se eliminaría.";
 "Uninstall incomplete" = "Desinstalación incompleta";
 "Uninstalling" = "Desinstalando";
 "Uninstall…" = "Desinstalar…";
@@ -1456,6 +1462,7 @@
 "You may use this one directly in Terminal. Untick it to keep it." = "Puede que uses este directamente en Terminal. Desmárcalo para conservarlo.";
 "Your HOMEBREW_*, proxy and XDG_CONFIG_HOME settings and what Tankard does with each when it runs brew." = "Tus ajustes HOMEBREW_*, de proxy y XDG_CONFIG_HOME, y qué hace Tankard con cada uno al ejecutar brew.";
 "Your Homebrew settings (brew.env) decide which old versions Clean Up keeps." = "Tu configuración de Homebrew (brew.env) decide qué versiones anteriores conserva la limpieza.";
+"Your Homebrew settings (brew.env) turn on autoremove, so uninstalling %@ also removes these packages, which nothing else needs. Tankard asked Homebrew for this list just now." = "Tus ajustes de Homebrew (brew.env) activan autoremove, así que al desinstalar %@ también se eliminan estos paquetes, que nada más necesita. Tankard acaba de pedirle esta lista a Homebrew.";
 "Your Homebrew settings use a different password program, so Tankard can't ask for your password here. Run this step in Terminal:" = "Tus ajustes de Homebrew usan otro programa de contraseñas, así que Tankard no puede pedirte la contraseña aquí. Ejecuta este paso en Terminal:";
 "Your PATH finds other tools before Homebrew's" = "Tu PATH encuentra otras herramientas antes que las de Homebrew";
 "Your settings and data in ~/Library are not touched." = "Tus ajustes y datos en ~/Library no se tocan.";

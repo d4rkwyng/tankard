@@ -591,6 +591,7 @@
 "Homebrew still has it, but will disable it later." = "Homebrew에는 아직 있지만 나중에 비활성화할 예정입니다.";
 "Homebrew updates it" = "Homebrew가 업데이트";
 "Homebrew was busy" = "Homebrew가 사용 중이었습니다";
+"Homebrew will also remove other packages" = "Homebrew가 다른 패키지도 제거합니다";
 "Homebrew © Homebrew contributors, BSD-2-Clause." = "Homebrew © Homebrew contributors, BSD-2-Clause.";
 "Homebrew ▸ Health shows which folder isn't writable and how to fix it." = "Homebrew ▸ 상태에서 쓸 수 없는 폴더와 해결 방법을 볼 수 있습니다.";
 "Homebrew's API (formulae.brew.sh)" = "Homebrew API(formulae.brew.sh)";
@@ -1105,6 +1106,8 @@
 "Skip Apps, Upgrade 1 Other" = "앱은 건너뛰고 나머지 1개 업그레이드";
 "Skip Version %@" = "버전 %@ 건너뛰기";
 "Skip packages that would compile (%@)" = "컴파일이 필요한 패키지 건너뛰기 (%@)";
+"Skipped: Homebrew would now also remove %@, which you did not confirm, so nothing was uninstalled. Start the uninstall again to review it." = "건너뜀: Homebrew가 이제 %@도 제거하려 하며, 이는 확인되지 않았습니다. 아무것도 제거하지 않았습니다. 목록을 다시 확인하려면 제거를 다시 시작하세요.";
+"Skipped: Tankard could not ask Homebrew again what this uninstall would also remove, so nothing was uninstalled." = "건너뜀: 이 제거로 추가로 무엇이 제거되는지 Tankard가 Homebrew에 다시 물어볼 수 없었습니다. 아무것도 제거하지 않았습니다.";
 "Skipped: would compile" = "건너뜀: 컴파일 필요";
 "Skipping %@" = "%@ 건너뛰는 중";
 "Snooze" = "알림 일시 중지";
@@ -1269,6 +1272,7 @@
 "The password dialog was cancelled, so this step didn't run. To run it yourself, use Terminal:" = "암호 대화상자가 취소되어 이 단계가 실행되지 않았습니다. 직접 실행하려면 터미널을 사용하세요:";
 "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready." = "화면이 잠겨서 암호 요청이 취소되었습니다. 변경된 내용은 없습니다. 준비되면 다시 실행하세요.";
 "The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "화면이 잠겨서 암호 요청이 취소되었습니다. 변경된 내용은 없습니다. ‘다시 시도’를 사용하세요.";
+"The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "롤백의 제거가 시작되지 않았습니다. Tankard는 Homebrew의 autoremove가 꺼진 상태로 유지되는지 확인할 수 없어, brew가 복원 목록에 없는 formula도 제거할 수 있습니다. %@을(를) 확인하세요. 읽을 수 있어야 하고, HOMEBREW_NO_AUTOREMOVE=1이 있거나 해당 줄이 없어야 하며, HOMEBREW_XDG_CONFIG_HOME 줄은 전체 경로여야 합니다.";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "패키지 다운로드에 대해 서버가 404(찾을 수 없음)로 응답했습니다. 같은 주소로 다시 시도해도 똑같이 실패합니다. brew update로 새 주소를 받을 수 있습니다.";
 "The upgrade finished" = "업그레이드가 끝났습니다";
 "The upgrade finished with problems" = "업그레이드가 문제와 함께 끝났습니다";
@@ -1343,6 +1347,8 @@
 "Uninstall Homebrew?" = "Homebrew를 제거할까요?";
 "Uninstall Homebrew…" = "Homebrew 제거…";
 "Uninstall again from the package's details; it asks first." = "패키지 세부 정보에서 다시 제거하세요. 먼저 확인합니다.";
+"Uninstall and remove these" = "제거하고 이것들도 삭제";
+"Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "제거가 시작되지 않았습니다. Tankard는 %@을(를) 제거할 때 Homebrew가 추가로 무엇을 제거하는지 알 수 없습니다. %@이(가) autoremove를 켜 두었을 수 있고 미리보기도 동작하지 않았습니다. brew.env에 HOMEBREW_NO_AUTOREMOVE=1을 설정하거나(터미널에서 설정한 변수는 brew.env가 우선하므로 소용없습니다) 터미널에서 brew uninstall --dry-run %@을(를) 실행해 추가로 제거될 항목을 확인하세요.";
 "Uninstall incomplete" = "제거가 완료되지 않음";
 "Uninstalling" = "제거 중";
 "Uninstall…" = "제거…";
@@ -1456,6 +1462,7 @@
 "You may use this one directly in Terminal. Untick it to keep it." = "터미널에서 직접 사용할 수도 있습니다. 남기려면 체크를 해제하세요.";
 "Your HOMEBREW_*, proxy and XDG_CONFIG_HOME settings and what Tankard does with each when it runs brew." = "HOMEBREW_*, 프록시, XDG_CONFIG_HOME 설정과 Tankard가 brew를 실행할 때 각각을 어떻게 처리하는지.";
 "Your Homebrew settings (brew.env) decide which old versions Clean Up keeps." = "정리할 때 남길 이전 버전은 Homebrew 설정(brew.env)에서 정합니다.";
+"Your Homebrew settings (brew.env) turn on autoremove, so uninstalling %@ also removes these packages, which nothing else needs. Tankard asked Homebrew for this list just now." = "Homebrew 설정(brew.env)에서 autoremove가 켜져 있어 %@을(를) 제거하면 다른 곳에서 필요로 하지 않는 이 패키지들도 함께 제거됩니다. Tankard가 방금 Homebrew에 이 목록을 물어봤습니다.";
 "Your Homebrew settings use a different password program, so Tankard can't ask for your password here. Run this step in Terminal:" = "Homebrew 설정에서 다른 암호 프로그램을 사용하므로, Tankard가 여기서 암호를 요청할 수 없습니다. 이 단계를 터미널에서 실행하세요:";
 "Your PATH finds other tools before Homebrew's" = "PATH에서 Homebrew의 도구보다 다른 도구가 먼저 발견됩니다";
 "Your settings and data in ~/Library are not touched." = "~/Library에 있는 설정과 데이터는 건드리지 않습니다.";
