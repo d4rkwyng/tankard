@@ -1608,7 +1608,9 @@ stapled app, after `stapler validate` and `spctl` (0.9.4; before, the check ran 
 notarizing), or the signed one with `--skip-notarize`. `--skip-launch-check` is for a
 Mac with no GUI session, and for a Mac that is neither GitHub Actions nor a VM
 (launch-check refuses to run there; 0.9.7); then run the check on the downloaded zip in a VM before publishing the
-draft. On the GitHub runner the check reads that runner's own Homebrew, read-only
+draft. Publish the draft with `Scripts/publish-release.sh X.Y.Z` (0.9.15): it first runs
+`changelog-section.sh --check-date`, which refuses unless the version's CHANGELOG heading is dated
+today in America/Boise, and only then runs `gh release edit vX.Y.Z --draft=false`. On the GitHub runner the check reads that runner's own Homebrew, read-only
 (`HOMEBREW_NO_AUTO_UPDATE=1`), never a user's, and runs the app in a throwaway check
 home, so the workflow's later smoke step (`Scripts/smoke-launch.sh`, Homebrew
 sandboxed off) does not show a status cache from it. The unit tests never run it on

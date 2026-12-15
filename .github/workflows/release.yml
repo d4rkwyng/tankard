@@ -112,14 +112,6 @@ jobs:
 
       # Fails the release when CHANGELOG.md has no section for the tag, so a
       # release never ships without its list of changes.
-      # Publish-time date gate (not at the freeze): the section's date must be today's
-      # date in America/Boise, so a release never ships dated for another day
-      # (0.9.14 said 2026-12-16 and went live 2026-12-15).
-      - name: CHANGELOG section is dated today
-        run: |
-          BASE="${TAG#v}"; BASE="${BASE%%-*}"
-          Scripts/changelog-section.sh --check-date "$BASE"
-
       - name: Release notes from CHANGELOG.md
         run: |
           Scripts/changelog-section.sh --self-test

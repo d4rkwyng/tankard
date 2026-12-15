@@ -12,8 +12,9 @@
 #                                                 "## [0.3.0] - YYYY-MM-DD" date must be
 #                                                 today's date in America/Boise)
 #
-# --check-date: the release workflow runs it when it builds the release notes
-# (the tag job, the publish step), not at the version freeze: a section dated
+# --check-date: Scripts/publish-release.sh runs it right before it publishes the
+# draft release (a draft is built at the tag, and published by hand days later,
+# after the VM checks), not at the version freeze or the tag: a section dated
 # for a day other than the day it ships (0.9.14 said 2026-12-16 and went live
 # 2026-12-15) refuses to publish. Fix the heading date, then publish.
 # CHANGELOG_TODAY (YYYY-MM-DD) replaces today's date; only the tests set it.

@@ -113,7 +113,7 @@ mk_gtc_decoy && d=$DECOY && {
     check_eq $? 0 "[tank-astra-109] control: with a working mktemp, gate-tests.sh runs only against dirs mktemp returned"; }
 
 # gate-tests.sh itself: an empty GATE_TESTS_DIR must be refused, not read as "unset".
-req="snapshot-gates-check launch-check-stub-check e2e-exit-check verify-stamp-check prepush-hook-check gate-tests-check e2e-selfupdate-checks gates-fail-closed-check changelog-date-check"
+req="snapshot-gates-check launch-check-stub-check e2e-exit-check verify-stamp-check prepush-hook-check gate-tests-check e2e-selfupdate-checks gates-fail-closed-check changelog-date-check publish-release-check"
 n=$((n+1)); d="$tmp/gt$n"; mkdir -p "$d"; cp "$ROOT/Scripts/gate-tests.sh" "$d/"
 for t in $req; do printf '#!/bin/bash\necho ran >> "$MARK"\nexit 0\n' > "$d/$t.sh"; done
 ( cd "$d" && MARK="$d/mark-unset" bash gate-tests.sh ) >/dev/null 2>&1; rc=$?
