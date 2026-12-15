@@ -66,7 +66,7 @@ struct ClassificationTests {
         let s = StatusSummary(packages: pkgs)
         #expect(s.formulae == 9 && s.casks == 5)
         #expect(s.upgrades == 5 && s.upgradesWithBottle == 3 && s.caskUpgrades == 2 && s.upgradesFromSource == 0)
-        #expect(s.line == "14 installed · 7 bottled · 2 source · 0 newer · 5 casks · 5 upgrades (3 with bottles, 2 casks)")
+        #expect(s.line == "14 installed · 7 bottled · 2 unbottled · 0 newer · 5 casks · 5 upgrades (3 with bottles, 2 casks)")
     }
 
     // Synthetic values in the real JSON shape, for cases the two machines don't have.

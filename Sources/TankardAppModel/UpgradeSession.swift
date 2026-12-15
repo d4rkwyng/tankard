@@ -294,6 +294,10 @@ public final class UpgradeSession: Identifiable {
     public private(set) var untrustedTap: UntrustedTapRefusal?
     /// 0.3: this run is the one retry after the App Management sheet.
     public var isRetry = false
+    /// tank-astra-128: the plan this run came from. The blocked-retry prompt
+    /// carries it, so a skip or hold gained while that prompt is up still
+    /// applies to an Upgrade All run. Hand-picked runs keep `handPicked`.
+    var origin: PlanOrigin = .handPicked
     public private(set) var stopRequested = false
     /// 0.8.3: Stop Now was clicked: brew is being interrupted (it can take
     /// a few seconds to undo its unfinished step).
@@ -777,8 +781,8 @@ public final class UpgradeSession: Identifiable {
         if action == .replaceBottle {
             let ib = items.filter { BottleReplacement.origin($0.package) == .intelbrew }.count
             let n = items.count
-            return intelbrewMode && ib == n ? String(localized: "Swaps source builds for Intelbrew bottles")
-                : (n == 1 ? String(localized: "Swaps source build for bottle") : String(localized: "Swaps source builds for bottles"))
+            return intelbrewMode && ib == n ? String(localized: "Swaps installs without a bottle for Intelbrew bottles")
+                : (n == 1 ? String(localized: "Swaps an install without a bottle for a bottle") : String(localized: "Swaps installs without a bottle for bottles"))
         }
         // 0.8.5 (HK-47 review): Remove Unused whose keep step failed
         // removed nothing (the autoremove was skipped).

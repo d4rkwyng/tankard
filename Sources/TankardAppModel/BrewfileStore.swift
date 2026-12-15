@@ -157,6 +157,13 @@ public final class BrewfileStore {
     /// 0.8.8: whether macOS marked the file as downloaded.
     @ObservationIgnored public var quarantined: @Sendable (String) -> Bool = { BrewfileStaticReader.isQuarantined($0) }
     @ObservationIgnored public var timeout: Duration = .seconds(60)
+    #if DEBUG
+    /// Test hook, debug builds only: awaited after `brew bundle dump` exits 0
+    /// and before the cancellation check and the rename onto the Brewfile.
+    /// Never set by the app. A release build has neither the property nor the
+    /// await, so every use, in Sources and in Tests, must be under `#if DEBUG`.
+    @ObservationIgnored var beforeCommit: (@Sendable () async -> Void)?
+    #endif
     @ObservationIgnored private var task: Task<Void, Never>?
     /// 0.9.0 (F4): the text the last check ran, for the plan's tap URLs.
     @ObservationIgnored private var checkedText: (path: String, text: String)?
@@ -211,6 +218,9 @@ public final class BrewfileStore {
         let timeout = self.timeout
         let readBytes = self.readBytes
         let files = self.files
+        #if DEBUG
+        let beforeCommit = self.beforeCommit
+        #endif
         start(String(localized: "Writing Brewfile…")) { run in
             let target: String
             let temp: String
@@ -221,6 +231,15 @@ public final class BrewfileStore {
             defer { files.discard(temp) }
             let dump = try await withBrewfileTimeout(timeout) { try await run(BrewfileCommands.dump(path: temp, force: false)) }
             guard dump.exitCode == 0 else { throw BrewfileError.failed(String(localized: "brew bundle dump failed:\n") + Self.tail(dump)) }
+            #if DEBUG
+            await beforeCommit?()
+            #endif
+            // The dump's wait can return after a cancel. Commit does not look
+            // at cancellation, so a cancel that landed in that gap would still
+            // rename onto the Brewfile. Check here: start() swallows
+            // CancellationError and leaves the page as dismiss() set it, and
+            // the defer above still deletes the temp.
+            try Task.checkCancellation()
             let backup: String?
             do { backup = try files.commit(temp, target, force) } catch { throw BrewfileError.failed(String(describing: error)) }
             // The Brewfile is replaced from here on: a failure below must still say where the old one is.

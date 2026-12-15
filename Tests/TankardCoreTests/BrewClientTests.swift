@@ -93,7 +93,7 @@ struct BrewClientTests {
         c.sources = EnvironmentSources(process: ["HOME": "/Users/x", "HOMEBREW_CORE_GIT_REMOTE": Intelbrew.coreRemote])
         let report = try await c.status()
         let text = TextReport.render(report, filter: nil)
-        #expect(text.contains("20 installed · 19 bottled · 1 source · 0 newer · 0 upgrades (0 with bottles)"))
+        #expect(text.contains("20 installed · 19 bottled · 1 unbottled · 0 newer · 0 upgrades (0 with bottles)"))
         #expect(text.contains("brew: https://github.com/Homebrew/brew at 7.0.14 — NOT the d4rkwyng/brew fork"))
         let filtered = TextReport.render(report, filter: .source)
         #expect(filtered.contains("vim"))

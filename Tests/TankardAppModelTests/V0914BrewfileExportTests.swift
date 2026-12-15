@@ -294,6 +294,60 @@ final class DumpLog: @unchecked Sendable {
         #expect(try Self.names(dir) == ["Brewfile"])
     }
 
+    #if DEBUG
+    /// A cancel that lands after the dump has returned, while the export is
+    /// held on `beforeCommit` (debug builds only), must not replace the
+    /// Brewfile. The hold races a release against a 10 s sleep, so a missed
+    /// release cannot hang the run.
+    @Test func aCancelDuringThePauseBeforeCommitReplacesNothing() async throws {
+        let (dir, file) = try Self.setUp()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let s = BrewfileStore()
+        let paused = DumpLog()
+        let release = Latch()
+        s.beforeCommit = {
+            paused.add(["paused"])
+            // Detached so the export's own cancel does not cut the hold short.
+            await Task.detached {
+                await withTaskGroup(of: Void.self) { group in
+                    group.addTask {
+                        await withTaskCancellationHandler {
+                            await release.wait()
+                        } onCancel: {
+                            release.release()
+                        }
+                    }
+                    group.addTask { try? await Task.sleep(for: .seconds(10)) }
+                    _ = await group.next()
+                    group.cancelAll()
+                }
+            }.value
+        }
+        s.run = { args in
+            if args.starts(with: ["bundle", "dump"]), let path = Self.fileArg(args) {
+                try Data("brew \"new\"\n".utf8).write(to: URL(fileURLWithPath: path))
+            }
+            return Self.ok()
+        }
+        s.export(to: file.path, force: true)
+        for _ in 0..<400 where paused.all.isEmpty { try await Task.sleep(for: .milliseconds(25)) }
+        #expect(!paused.all.isEmpty)
+        s.dismiss() // the export is held here, before the rename
+        release.release()
+        // dismiss() drops the task handle. Poll until the temp is gone (up to
+        // 10 s): the defer after a cancel, or the rename if that cancel was ignored.
+        for _ in 0..<400 {
+            let names = try Self.names(dir)
+            if !names.contains(where: { $0.contains("tankard-tmp") }) { break }
+            try await Task.sleep(for: .milliseconds(25))
+        }
+        let text = try String(contentsOf: file, encoding: .utf8)
+        let names = try Self.names(dir)
+        #expect(text == Self.original)
+        #expect(names == ["Brewfile"])
+    }
+    #endif
+
     /// A failure after the Brewfile was replaced still says where the old one went.
     @Test func aFailureAfterTheReplaceNamesTheBackup() async throws {
         let (dir, file) = try Self.setUp()

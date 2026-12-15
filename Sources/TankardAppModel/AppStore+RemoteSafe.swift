@@ -58,6 +58,12 @@ extension AppStore {
         plan.remoteLeftOut = left
         plan.remoteLeftOutRunnable = leftRunnable
         plan.remoteExplicit = explicit
+        // Upgrade All is the only plan that later drops a newly skipped or
+        // self-update-held package. The baseline is every target at open,
+        // including ones this split left out or deferred.
+        plan.isUpgradeAll = explicit == false
+        plan.skippedWhenOpened = Set(targets.filter { $0.versionSkipped == true }.map(\.id))
+        plan.heldWhenOpened = Set(targets.filter { $0.selfUpdateHeld == true }.map(\.id))
         return plan
     }
 
@@ -81,6 +87,12 @@ extension AppStore {
         fresh.skipCompiling = plan.skipCompiling
         fresh.hiddenIDs = plan.hiddenIDs
         fresh.changedNote = plan.changedNote
+        // makeUpgradePlan just read the flags on these packages. A skip that
+        // was cleared since open is not a new baseline, and an App Management
+        // plan stays not-Upgrade-All even though remoteExplicit is false.
+        fresh.isUpgradeAll = plan.isUpgradeAll
+        fresh.skippedWhenOpened = plan.skippedWhenOpened
+        fresh.heldWhenOpened = plan.heldWhenOpened
         fresh.runningApps = runningCaskApps(fresh.rows.map(\.package))
         return fresh
     }
