@@ -1827,6 +1827,14 @@ public final class AppStore {
         /// 0.9.4 (R6): the config home brew gets (its brew.env is the one
         /// the dry run and the command read).
         var configHome: [String: String]
+        /// tank-astra-59: where `brew --cache` points is decided by
+        /// HOMEBREW_CACHE, as a brew.env file sets it (its line wins) or as
+        /// the environment Tankard gives brew has it. The preview resolved
+        /// the cache once; an edit of either while the sheet is open makes
+        /// a new preview, so Clean Up never cleans a cache the sheet did
+        /// not show. nil when unset.
+        var brewEnvCache: String?
+        var inheritedCache: String?
         /// 0.9.4 (QA hold A1): why Clean Up cannot run (a brew.env may turn
         /// brew's autoremove back on); nil when it can. Read from the disk
         /// each time, so an edit while the sheet is open makes a new preview.
@@ -1849,6 +1857,8 @@ public final class AppStore {
             brewEnvKeep: EnvironmentSources.brewEnvSetting(CleanupKeep.key, files: deps.brewEnvFiles(client))?.value,
             inheritedKeep: client.environment(for: detection)[CleanupKeep.key],
             configHome: client.sources.configHomeEnvironment(),
+            brewEnvCache: EnvironmentSources.brewEnvSetting("HOMEBREW_CACHE", files: deps.brewEnvFiles(client))?.value,
+            inheritedCache: client.environment(for: detection)["HOMEBREW_CACHE"],
             autoremoveRefusal: cleanupAutoremoveRefusal(client, detection))
     }
 
