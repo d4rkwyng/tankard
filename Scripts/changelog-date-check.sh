@@ -1,72 +1,106 @@
 #!/bin/bash
 # Scripts/changelog-date-check.sh: the publish-time date gate.
-# changelog_date_gate <file> <version> <today> is called with an explicit today
-# (no CHANGELOG_TODAY, no fake clock). --check-date is the thin caller: it reads
-# TZ=America/Boise date +%F exactly once and passes that string through.
+# changelog_date_gate <file|-> <version> <today> is called with an explicit today.
+# "-" reads the changelog from stdin. --check-date is the thin caller: it reads
+# TZ=America/Boise /bin/date +%F exactly once and passes that string through.
+# A PATH date stub or a date function must not change that read.
 #
 #   Scripts/changelog-date-check.sh
 set -u
-unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR GIT_CEILING_DIRECTORIES
-
-# An mktemp result may be removed only after this passes: non-empty path, existing
-# empty directory, physical path strictly inside physical ${TMPDIR:-/tmp}.
-require_safe_tmpdir() {
-    local path=$1 phys base base_phys
-    [ -n "$path" ] && [ -d "$path" ] || return 1
-    [ -z "$(ls -A "$path")" ] || return 1
-    phys=$(cd "$path" && pwd -P) || return 1
-    base=${TMPDIR:-/tmp}
-    [ -n "$base" ] && [ -d "$base" ] || return 1
-    base_phys=$(cd "$base" && pwd -P) || return 1
-    case "$phys/" in
-        "$base_phys"/*) return 0 ;;
-        *) return 1 ;;
-    esac
-}
+# Drop inherited GIT_* so this harness's own git (none today; the contract is the same
+# as publish-release-check.sh) cannot be redirected. Then pin the config files it would use.
+while IFS= read -r git_var; do
+    [ -n "$git_var" ] || continue
+    unset "$git_var"
+done < <(compgen -e | grep '^GIT_' || true)
+export GIT_CONFIG_NOSYSTEM=1
+export GIT_CONFIG_GLOBAL=/dev/null
+# Test-control variables are assigned only by the case that needs them.
+# GATE_CHECK_CHILD is not used here. After the clock moved to /bin/date, this
+# harness no longer reads DATE_CALLS, DATE_FIXED, DATE_FAIL_F, or DATE_EMPTY_F;
+# they are cleared so an inherited value cannot leak into a child.
+unset GH_LOG GH_RC GH_LOG_PWD DATE_CALLS DATE_FIXED DATE_U_FAIL DATE_FAIL_F DATE_EMPTY_F CHANGELOG_TODAY PUBLISH_RELEASE_TEST
+bad=0
 
 here="$(cd "$(dirname "$0")" && pwd)"
 lib="$here/changelog-date-lib.sh"
 cs="$here/changelog-section.sh"
-d=$(mktemp -d) || { echo "FAIL changelog-date-check: mktemp -d failed" >&2; exit 1; }
-require_safe_tmpdir "$d" || { echo "FAIL changelog-date-check: mktemp -d gave an unsafe directory ('$d')" >&2; exit 1; }
-trap 'rm -rf "$d"' EXIT
-bad=0
+if [ -f "$here/check-tmp-lib.sh" ]; then
+    # shellcheck source=check-tmp-lib.sh
+    . "$here/check-tmp-lib.sh"
+else
+    echo "FAIL check_tmp_guard: $here/check-tmp-lib.sh does not exist"
+    bad=$((bad + 1))
+fi
+d=$(mktemp -d "${TMPDIR:-/tmp}/changelog-date-check.XXXXXX") || { echo "FAIL changelog-date-check: mktemp -d failed" >&2; exit 1; }
+if declare -F check_tmp_guard >/dev/null 2>&1 && check_tmp_guard "$d"; then
+    trap 'rm -rf "$d"' EXIT
+else
+    echo "FAIL changelog-date-check: tmp guard did not pass for '$d' (no EXIT trap installed)" >&2
+    bad=$((bad + 1))
+    gate_tmp_unguarded=$d
+fi
+
+# --- S7: check_tmp_guard. RED until Scripts/check-tmp-lib.sh exists. ---
+if ! declare -F check_tmp_guard >/dev/null 2>&1; then
+    for s7_case in \
+        "equality: TMPDIR=/var/empty dir /var/empty" \
+        "non-empty dir inside TMPDIR" \
+        "sibling base2/x" \
+        "empty dir inside TMPDIR" \
+        "relative path"
+    do
+        echo "FAIL S7 check_tmp_guard ($s7_case): helper Scripts/check-tmp-lib.sh does not exist"
+        bad=$((bad + 1))
+    done
+else
+    if TMPDIR=/var/empty check_tmp_guard /var/empty; then
+        echo "FAIL S7 equality: TMPDIR=/var/empty dir /var/empty was accepted"; bad=$((bad + 1))
+    else
+        echo "ok   S7 equality: TMPDIR=/var/empty dir /var/empty refused"
+    fi
+    s7_full="$d/s7-nonempty"
+    mkdir -p "$s7_full" || { echo "FAIL S7 setup: mkdir nonempty" >&2; exit 1; }
+    echo x > "$s7_full/file" || { echo "FAIL S7 setup: nonempty file" >&2; exit 1; }
+    if TMPDIR="$d" check_tmp_guard "$s7_full"; then
+        echo "FAIL S7 non-empty dir inside TMPDIR was accepted"; bad=$((bad + 1))
+    else
+        echo "ok   S7 non-empty dir inside TMPDIR refused"
+    fi
+    s7_sib="${d}2/x"
+    mkdir -p "$s7_sib" || { echo "FAIL S7 setup: mkdir sibling" >&2; exit 1; }
+    if TMPDIR="$d" check_tmp_guard "$s7_sib"; then
+        echo "FAIL S7 sibling ${d}2/x was accepted"; bad=$((bad + 1))
+    else
+        echo "ok   S7 sibling base2/x refused"
+    fi
+    rm -rf "${d}2"
+    s7_empty="$d/s7-empty"
+    mkdir -p "$s7_empty" || { echo "FAIL S7 setup: mkdir empty" >&2; exit 1; }
+    if TMPDIR="$d" check_tmp_guard "$s7_empty"; then
+        echo "ok   S7 empty dir inside TMPDIR accepted"
+    else
+        echo "FAIL S7 empty dir inside TMPDIR was refused"; bad=$((bad + 1))
+    fi
+    if check_tmp_guard "relative/path"; then
+        echo "FAIL S7 relative path was accepted"; bad=$((bad + 1))
+    else
+        echo "ok   S7 relative path refused"
+    fi
+fi
+
+today=$(TZ=America/Boise /bin/date +%F) || { echo "FAIL changelog-date-check: could not read America/Boise date" >&2; exit 1; }
+tomorrow=$(TZ=America/Boise /bin/date -j -f %Y-%m-%d -v+1d "$today" +%Y-%m-%d) || { echo "FAIL changelog-date-check: could not compute tomorrow" >&2; exit 1; }
+yesterday=$(TZ=America/Boise /bin/date -j -f %Y-%m-%d -v-1d "$today" +%Y-%m-%d) || { echo "FAIL changelog-date-check: could not compute yesterday" >&2; exit 1; }
 
 mk() { # file heading-date
     printf '# Changelog\n\n## [Unreleased]\n\n## [0.9.14] - %s\n\n- a fix\n\n## [0.9.13] - 2026-12-10\n\n- older\n' "$2" > "$1"
 }
 
-mkdir -p "$d/bin" || exit 1
-cat > "$d/bin/date" <<'STUB'
-#!/bin/bash
-# +%F is the test clock. Everything else is the real /bin/date.
-if [ "${DATE_FAIL_F:-}" = 1 ]; then
-    for a in "$@"; do
-        [ "$a" = "+%F" ] && exit 1
-    done
-fi
-for a in "$@"; do
-    if [ "$a" = "+%F" ]; then
-        if [ -n "${DATE_CALLS:-}" ]; then
-            printf 'TZ=%s\n' "${TZ-unset}" >> "$DATE_CALLS"
-        fi
-        if [ "${DATE_EMPTY_F:-}" = 1 ]; then
-            exit 0
-        fi
-        printf '%s\n' "${DATE_FIXED:-2026-12-15}"
-        exit 0
-    fi
-done
-exec /bin/date "$@"
-STUB
-chmod +x "$d/bin/date" || { echo "FAIL changelog-date-check: could not make the date stub executable" >&2; exit 1; }
-DATE_PATH="$d/bin:/usr/bin:/bin"
-[ "$(PATH=$DATE_PATH command -v date)" = "$d/bin/date" ] || { echo "FAIL changelog-date-check: date does not resolve to the stub" >&2; exit 1; }
-
-# --- --check-date, against whatever changelog-section.sh is on disk (no env seam) ---
-check_cs() { # label want-rc fixed-today file version
-    local label=$1 want=$2 fixed=$3 file=$4 ver=$5 out rc
-    out=$(env PATH="$DATE_PATH" DATE_FIXED="$fixed" bash "$cs" --check-date "$ver" "$file" 2>&1); rc=$?
+# --- --check-date, real Boise clock (a PATH date stub cannot move it) ---
+check_cs() { # label want-rc file version
+    local label=$1 want=$2 file=$3 ver=$4 out rc
+    out=$(bash "$cs" --check-date "$ver" "$file" 2>&1); rc=$?
     if [ "$rc" = "$want" ]; then
         if [ "$want" = 1 ] && printf '%s\n' "$out" | grep -q '^date-mismatch '; then
             echo "FAIL $label (exit 1 but printed date-mismatch, so an override could fire: $out)"; bad=$((bad + 1)); return
@@ -80,66 +114,73 @@ check_cs() { # label want-rc fixed-today file version
     fi
 }
 
-mk "$d/future.md" 2026-12-16
-mk "$d/today.md" 2026-12-15
-mk "$d/past.md" 2026-12-14
-mk "$d/leap.md" 2028-02-29
-printf '## [0.9.14]\n\n- no date\n' > "$d/nodate.md"
+mk "$d/cs-future.md" "$tomorrow"
+mk "$d/cs-today.md" "$today"
+mk "$d/cs-past.md" "$yesterday"
+mk "$d/cs-leap.md" 2028-02-29
+printf '## [0.9.14]\n\n- no date\n' > "$d/cs-nodate.md"
 
-# Seam: a heading dated tomorrow must still refuse when CHANGELOG_TODAY names that day.
-out=$(env PATH="$DATE_PATH" DATE_FIXED=2026-12-15 CHANGELOG_TODAY=2026-12-16 PUBLISH_RELEASE_TEST=1 bash "$cs" --check-date 0.9.14 "$d/future.md" 2>&1); rc=$?
-if [ "$rc" = 3 ] && printf '%s\n' "$out" | grep -q 'date-mismatch tag-date=2026-12-16 today=2026-12-15'; then
+# Seam: naming tomorrow in CHANGELOG_TODAY must not publish a heading dated tomorrow.
+out=$(env CHANGELOG_TODAY="$tomorrow" PUBLISH_RELEASE_TEST=1 bash "$cs" --check-date 0.9.14 "$d/cs-future.md" 2>&1); rc=$?
+if [ "$rc" = 3 ] && printf '%s\n' "$out" | grep -q "date-mismatch tag-date=$tomorrow today=$today"; then
     echo "ok   seam: CHANGELOG_TODAY and PUBLISH_RELEASE_TEST do not change --check-date"
 else
     echo "FAIL seam: CHANGELOG_TODAY changed --check-date (exit $rc; output: $out)"; bad=$((bad + 1))
 fi
 
-check_cs "dated 2026-12-16, clock 2026-12-15: mismatch exit 3" 3 2026-12-15 "$d/future.md" 0.9.14
-check_cs "dated 2026-12-15, clock 2026-12-15: passes" 0 2026-12-15 "$d/today.md" 0.9.14
-check_cs "dated 2026-12-14, clock 2026-12-15: mismatch exit 3" 3 2026-12-15 "$d/past.md" 0.9.14
-check_cs "a leading v is dropped" 0 2026-12-15 "$d/today.md" v0.9.14
-check_cs "no date in the heading: exit 1" 1 2026-12-15 "$d/nodate.md" 0.9.14
-check_cs "missing version: exit 1" 1 2026-12-15 "$d/today.md" 9.9.9
-check_cs "0.9.1 does not match the 0.9.14 heading" 1 2026-12-15 "$d/today.md" 0.9.1
+check_cs "dated tomorrow, real Boise today: mismatch exit 3" 3 "$d/cs-future.md" 0.9.14
+check_cs "dated the real Boise today: passes" 0 "$d/cs-today.md" 0.9.14
+check_cs "dated yesterday, real Boise today: mismatch exit 3" 3 "$d/cs-past.md" 0.9.14
+check_cs "a leading v is dropped" 0 "$d/cs-today.md" v0.9.14
+check_cs "no date in the heading: exit 1" 1 "$d/cs-nodate.md" 0.9.14
+check_cs "missing version: exit 1" 1 "$d/cs-today.md" 9.9.9
+check_cs "0.9.1 does not match the 0.9.14 heading" 1 "$d/cs-today.md" 0.9.1
 
 # Calendar: impossible dates are exit 1, never a mismatch (exit 3).
 for sample in 2026-13-45 2026-02-30 2026-00-10 2026-04-31 2027-02-29 2026-02-29; do
-    mk "$d/bad.md" "$sample"
-    check_cs "heading $sample is not a real date: exit 1, not a mismatch" 1 2026-12-15 "$d/bad.md" 0.9.14
+    mk "$d/cs-bad.md" "$sample"
+    check_cs "heading $sample is not a real date: exit 1, not a mismatch" 1 "$d/cs-bad.md" 0.9.14
 done
-# A valid leap day is a real date: equal today passes, a different today is a mismatch.
-check_cs "2028-02-29 equals the clock: passes" 0 2028-02-29 "$d/leap.md" 0.9.14
-check_cs "2028-02-29 against 2026-12-15: mismatch exit 3" 3 2026-12-15 "$d/leap.md" 0.9.14
-# The clock value itself must be a real date. 2026-02-30 matching the heading is still a refusal.
-mk "$d/feb30.md" 2026-02-30
-check_cs "clock 2026-02-30 matching the heading: exit 1, not a pass and not a mismatch" 1 2026-02-30 "$d/feb30.md" 0.9.14
+# A valid leap day is a real date, so against the real today it is a mismatch (exit 3), not exit 1.
+# "leap day equals today" cannot be driven through --check-date; that case is a function test below.
+check_cs "2028-02-29 against the real Boise date: mismatch exit 3" 3 "$d/cs-leap.md" 0.9.14
 
-printf '# Changelog\n\n- See ## [0.9.14] below.\n## [Notes for ## [0.9.14] - 2026-12-15\n## [0.9.14] - 2026-12-16\n' > "$d/decoy.md"
-check_cs "prose or a bracket-prefixed line before the real heading is not the heading" 3 2026-12-15 "$d/decoy.md" 0.9.14
-printf '# Changelog\n\n- See ## [0.9.14] below.\n\n## [0.9.14] - 2026-12-15\n\n- x\n' > "$d/prose.md"
-check_cs "prose mentioning the heading before the real, correctly dated heading: passes" 0 2026-12-15 "$d/prose.md" 0.9.14
-printf '# Changelog\r\n\r\n## [0.9.14] - 2026-12-15\r\n\r\n- x\r\n' > "$d/crlf.md"
-check_cs "a CRLF file's correctly dated heading passes" 0 2026-12-15 "$d/crlf.md" 0.9.14
+printf '# Changelog\n\n- See ## [0.9.14] below.\n## [Notes for ## [0.9.14] - %s\n## [0.9.14] - %s\n' "$today" "$tomorrow" > "$d/cs-decoy.md"
+check_cs "prose or a bracket-prefixed line before the real heading is not the heading" 3 "$d/cs-decoy.md" 0.9.14
+printf '# Changelog\n\n- See ## [0.9.14] below.\n\n## [0.9.14] - %s\n\n- x\n' "$today" > "$d/cs-prose.md"
+check_cs "prose mentioning the heading before the real, correctly dated heading: passes" 0 "$d/cs-prose.md" 0.9.14
+printf '# Changelog\r\n\r\n## [0.9.14] - %s\r\n\r\n- x\r\n' "$today" > "$d/cs-crlf.md"
+check_cs "a CRLF file's correctly dated heading passes" 0 "$d/cs-crlf.md" 0.9.14
 
-# The thin caller reads the clock once, with TZ=America/Boise. Validation must not go through PATH date.
-: > "$d/calls"
-env PATH="$DATE_PATH" DATE_CALLS="$d/calls" DATE_FIXED=2026-12-15 bash "$cs" --check-date 0.9.14 "$d/today.md" >/dev/null 2>&1; rc=$?
-ncalls=$(grep -c . "$d/calls" 2>/dev/null || true)
-if [ "$rc" = 0 ] && [ "$ncalls" = 1 ] && [ "$(cat "$d/calls")" = "TZ=America/Boise" ]; then
-    echo "ok   --check-date reads the clock once with TZ=America/Boise"
+# A date function and a PATH stub must not move --check-date off the real Boise day.
+mkdir -p "$d/bin-datefn" || { echo "FAIL M1 setup: mkdir" >&2; exit 1; }
+cat > "$d/bin-datefn/date" <<EOF
+#!/bin/bash
+printf '%s\n' "$tomorrow"
+EOF
+chmod +x "$d/bin-datefn/date" || { echo "FAIL M1 setup: chmod" >&2; exit 1; }
+# Literal date: an exported function does not close over this shell's variables,
+# and --check-date runs under set -u.
+eval "date() { echo $tomorrow; }"
+export -f date
+out=$(env PATH="$d/bin-datefn:$PATH" bash "$cs" --check-date 0.9.14 "$d/cs-future.md" 2>&1); rc=$?
+unset -f date
+if [ "$rc" = 3 ] && printf '%s\n' "$out" | grep -q "date-mismatch tag-date=$tomorrow today=$today"; then
+    echo "ok   M1 (--check-date): a date function and a PATH date stub do not change today's date"
 else
-    echo "FAIL --check-date clock read (exit $rc, calls=$ncalls, log=$(cat "$d/calls" 2>/dev/null))"; bad=$((bad + 1))
+    echo "FAIL M1 (--check-date): date function/stub changed the clock (exit $rc, want 3; output: $out)"; bad=$((bad + 1))
 fi
-out=$(env PATH="$DATE_PATH" DATE_FAIL_F=1 bash "$cs" --check-date 0.9.14 "$d/today.md" 2>&1); rc=$?
-if [ "$rc" = 1 ]; then echo "ok   a failed clock read is exit 1"; else echo "FAIL a failed clock read (exit $rc; output: $out)"; bad=$((bad + 1)); fi
-out=$(env PATH="$DATE_PATH" DATE_EMPTY_F=1 bash "$cs" --check-date 0.9.14 "$d/today.md" 2>&1); rc=$?
-if [ "$rc" = 1 ]; then echo "ok   an empty clock read is exit 1"; else echo "FAIL an empty clock read (exit $rc; output: $out)"; bad=$((bad + 1)); fi
 
-# Without a stub, the thin caller uses the real Boise date.
-real=$(TZ=America/Boise date +%F)
-mk "$d/real.md" "$real"
-out=$(bash "$cs" --check-date 0.9.14 "$d/real.md" 2>&1); rc=$?
-if [ "$rc" = 0 ]; then echo "ok   real Boise date ($real) passes"; else echo "FAIL real Boise date: exit $rc: $out"; bad=$((bad + 1)); fi
+# The failed-clock and empty-clock cases can no longer be stubbed (/bin/date). Static stand-in:
+# exactly one absolute +%F read, no bare date command, and the refusal text is present.
+clocks=$(grep -cF '/bin/date +%F' "$cs" || true)
+bare=$(grep -nE '(^|[^/])date[[:space:]]+(-|\+)' "$cs" || true)
+if [ "$clocks" = 1 ] && [ -z "$bare" ] && grep -F -q "could not read today's date in America/Boise" "$cs"; then
+    echo "ok   --check-date clock: one /bin/date +%F read, no bare date command, failed or empty read refuses (PATH date cannot stub this)"
+else
+    echo "FAIL --check-date clock (count=$clocks bare=[$bare])"; bad=$((bad + 1))
+fi
+
 mk "$d/real-old.md" 2000-01-01
 out=$(bash "$cs" --check-date 0.9.14 "$d/real-old.md" 2>&1); rc=$?
 if [ "$rc" = 3 ] && printf '%s\n' "$out" | grep -q '^date-mismatch '; then
@@ -149,12 +190,23 @@ else
 fi
 
 # --- the function, called with an explicit today. A missing lib is a failure. ---
+# Dates here are arguments, not the clock. Cases that used to fake "today" through a
+# PATH date stub (leap day equals today, today 2026-02-30) live only in this section.
 if [ ! -f "$lib" ]; then
     echo "FAIL changelog-date-check: missing $lib (the date gate lives in this file; --check-date only calls it)"
     bad=$((bad + 1))
 else
     # shellcheck source=changelog-date-lib.sh
     . "$lib"
+    mk "$d/future.md" 2026-12-16
+    mk "$d/today.md" 2026-12-15
+    mk "$d/past.md" 2026-12-14
+    mk "$d/leap.md" 2028-02-29
+    printf '## [0.9.14]\n\n- no date\n' > "$d/nodate.md"
+    mk "$d/feb30.md" 2026-02-30
+    printf '# Changelog\n\n- See ## [0.9.14] below.\n## [Notes for ## [0.9.14] - 2026-12-15\n## [0.9.14] - 2026-12-16\n' > "$d/decoy.md"
+    printf '# Changelog\n\n- See ## [0.9.14] below.\n\n## [0.9.14] - 2026-12-15\n\n- x\n' > "$d/prose.md"
+    printf '# Changelog\r\n\r\n## [0.9.14] - 2026-12-15\r\n\r\n- x\r\n' > "$d/crlf.md"
     expect() { # label want-rc message-regex today file version
         local label=$1 want=$2 re=$3 today=$4 file=$5 ver=$6 out err rc
         out=$(changelog_date_gate "$file" "$ver" "$today" 2>"$d/err"); rc=$?
@@ -196,7 +248,24 @@ else
     # The today argument wins even if the deleted env seam is present in the environment.
     out=$(CHANGELOG_TODAY=1999-01-01 PUBLISH_RELEASE_TEST=1 changelog_date_gate "$d/today.md" 0.9.14 2026-12-15 2>"$d/err"); rc=$?
     if [ "$rc" = 0 ]; then echo "ok   function ignores CHANGELOG_TODAY and uses the today argument"; else echo "FAIL function honored CHANGELOG_TODAY (exit $rc; stderr: $(cat "$d/err"))"; bad=$((bad + 1)); fi
+    # "-" reads stdin. A file argument is what the cases above already call.
+    out=$(printf '# Changelog\n\n## [0.9.14] - 2026-12-15\n\n- x\n' | changelog_date_gate - 0.9.14 2026-12-15 2>"$d/err"); rc=$?
+    err=$(cat "$d/err" 2>/dev/null || true)
+    if [ "$rc" = 0 ]; then
+        echo "ok   function: '-' reads the changelog from stdin"
+    else
+        echo "FAIL function: '-' reads stdin (exit $rc stdout=[$out] stderr=[$err])"; bad=$((bad + 1))
+    fi
+    out=$(printf '# Changelog\n\n## [0.9.14] - 2026-12-16\n\n- x\n' | changelog_date_gate - 0.9.14 2026-12-15 2>"$d/err"); rc=$?
+    if [ "$rc" = 3 ] && printf '%s\n' "$out" | grep -qx 'date-mismatch tag-date=2026-12-16 today=2026-12-15'; then
+        echo "ok   function: stdin mismatch is exit 3 with the machine line"
+    else
+        echo "FAIL function: stdin mismatch (exit $rc stdout=[$out] stderr=[$(cat "$d/err" 2>/dev/null)])"; bad=$((bad + 1))
+    fi
 fi
 
+if [ -n "${gate_tmp_unguarded:-}" ]; then
+    rm -rf "$gate_tmp_unguarded"
+fi
 [ "$bad" = 0 ] && echo "changelog-date-check: all passed" || echo "changelog-date-check: $bad FAILED" >&2
 exit "$bad"
