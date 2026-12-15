@@ -229,9 +229,12 @@ struct TankAstra128Tests {
         try #require(prompt.reason == .blocked)
         #expect(!prompt.origin.isUpgradeAll)
         s.setVersionSkipped(chrome, true)
+        let skippedNow = try #require(s.packages.first { $0.id == chrome.id })
+        try #require(skippedNow.versionSkipped == true, "the live package is skipped")
         s.appManagementContinue()
         #expect(s.upgrade?.id != first.id, "the hand-picked retry runs")
         #expect(s.upgrade?.isRetry == true)
+        #expect(s.upgrade?.items.map(\.package.id) == [chrome.id], "the skipped package is the retry's exact target")
     }
 
     // Guard: nothing changed, so Continue still runs the whole Upgrade All.
@@ -264,5 +267,21 @@ struct TankAstra128Tests {
         let run = try #require(f.s.upgrade, "the rest runs")
         #expect(Set(run.items.map(\.package.id)) == [baseline.id, f.chrome.id],
                 "the baseline-skipped package runs; the one skipped while the prompt was up does not")
+    }
+
+    // Guard: a hand-picked first-use prompt keeps a package skipped while it is
+    // up (Continue, Continue Without It). Pins the hand-picked default.
+    @Test(arguments: [false, true])
+    func astra128HandPickedFirstUseKeepsASkip_GUARD(notNow: Bool) async throws {
+        let f = try await fixture()
+        f.s.startUpgrade([f.chrome])
+        let prompt = try #require(f.s.appManagementPrompt, "the first-use prompt")
+        try #require(prompt.reason == .firstUse)
+        #expect(!prompt.origin.isUpgradeAll)
+        f.s.setVersionSkipped(f.chrome, true)
+        let skippedNow = try #require(f.s.packages.first { $0.id == f.chrome.id })
+        try #require(skippedNow.versionSkipped == true)
+        if notNow { f.s.appManagementNotNow() } else { f.s.appManagementContinue() }
+        #expect(f.s.upgrade?.items.map(\.package.id) == [f.chrome.id], "a hand-picked request may upgrade a skipped version")
     }
 }
