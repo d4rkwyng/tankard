@@ -95,5 +95,34 @@ check_eq "$rc" 0 "[tank-astra-109] control: gate-tests.sh with GATE_TESTS_DIR un
 check_nz "$rc" "[tank-astra-109] gate-tests.sh with an empty GATE_TESTS_DIR: refuses"
 [ ! -e "$d/mark-empty" ]; check_eq $? 0 "[tank-astra-109] gate-tests.sh with an empty GATE_TESTS_DIR: no test ran against the fallback dir"
 
+# ---- tank-astra-91: a failed `git status` (rc 128, no output) must not read as a clean tree --
+# A fake git that fails `status` the way a corrupt index does, and passes everything else through.
+mkdir -p "$tmp/stub-git-status-fails"
+printf '#!/bin/sh\n[ "${1:-}" = status ] && { echo "fatal: index file smaller than expected" >&2; exit 128; }\nexec %s "$@"\n' "$REALGIT" > "$tmp/stub-git-status-fails/git"
+chmod +x "$tmp/stub-git-status-fails/git"
+zeros=0000000000000000000000000000000000000000
+mkdecoy && d=$DECOY || bad "[tank-astra-91] decoy setup"
+sha=$(cd "$d" && "$REALGIT" rev-parse HEAD); tree=$(cd "$d" && "$REALGIT" rev-parse "$sha^{tree}")
+# verify-stamp.sh
+( cd "$d" && PATH="$tmp/stub-git-status-fails:$PATH" bash Scripts/verify-stamp.sh "$sha" "$tree" ) >/dev/null 2>&1; rc=$?
+check_nz "$rc" "[tank-astra-91] verify-stamp.sh with a failing git status: refuses"
+[ ! -e "$d/.git/verify-stamps/$sha" ]; check_eq $? 0 "[tank-astra-91] verify-stamp.sh with a failing git status: no stamp written"
+( cd "$d" && bash Scripts/verify-stamp.sh "$sha" "$tree" ) >/dev/null 2>&1; rc=$?
+check_eq "$rc" 0 "[tank-astra-91] control: verify-stamp.sh with a working git status stamps"
+# pre-push (the stamp from the control run is valid, so only git status can make it refuse)
+push() { printf 'refs/heads/main %s refs/heads/main %s\n' "$sha" "$zeros" | ( cd "$d" && "$@" bash .githooks/pre-push origin x ) >/dev/null 2>&1; }
+push env PATH="$tmp/stub-git-status-fails:$PATH"; rc=$?
+check_nz "$rc" "[tank-astra-91] pre-push with a failing git status: refuses"
+push env; rc=$?
+check_eq "$rc" 0 "[tank-astra-91] control: pre-push with a working git status accepts a stamped HEAD"
+# verify.sh: must stop before it builds (the decoy's Scripts/test.sh records that it ran)
+printf '#!/bin/bash\ntouch "$MARK"\nexit 0\n' > "$d/Scripts/test.sh"
+( cd "$d" && "$REALGIT" add -A && "$REALGIT" commit -q -m stub-test ) >/dev/null 2>&1
+( cd "$d" && MARK="$tmp/mark-91-stub" PATH="$tmp/stub-git-status-fails:$PATH" bash Scripts/verify.sh ) >/dev/null 2>&1; rc=$?
+check_nz "$rc" "[tank-astra-91] verify.sh with a failing git status: refuses"
+[ ! -e "$tmp/mark-91-stub" ]; check_eq $? 0 "[tank-astra-91] verify.sh with a failing git status: never reached the build"
+( cd "$d" && MARK="$tmp/mark-91-ok" bash Scripts/verify.sh ) >/dev/null 2>&1
+[ -e "$tmp/mark-91-ok" ]; check_eq $? 0 "[tank-astra-91] control: verify.sh with a working git status reaches the build"
+
 [ "$fails" = 0 ] && echo "=== gates-fail-closed-check: PASS" || echo "=== gates-fail-closed-check: $fails FAILED"
 exit "$fails"
