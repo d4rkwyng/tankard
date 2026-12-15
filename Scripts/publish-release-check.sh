@@ -300,12 +300,14 @@ if [ "${GATE_CHECK_CHILD:-}" != 1 ]; then
     git -C "$decoy" add -A && git -C "$decoy" commit -q -m one || exit 1
     env GIT_DIR="$decoy/.git" GIT_WORK_TREE="$decoy" GIT_INDEX_FILE="$decoy/.git/index" GATE_CHECK_CHILD=1 \
         bash "$here/publish-release-check.sh" >"$d/t5.out" 2>&1
+    t5rc=$?
     n=$(git -C "$decoy" rev-list --count HEAD 2>/dev/null || echo missing)
     tags=$(git -C "$decoy" tag 2>/dev/null || true)
-    if [ "$n" = 1 ] && [ -z "$tags" ]; then
-        echo "ok   T5 (GIT_*): decoy still has 1 commit and no tags"
+    # The child must also pass: without the unset it cannot build its fixtures (mkrepo fails) even when the decoy survives.
+    if [ "$n" = 1 ] && [ -z "$tags" ] && [ "$t5rc" = 0 ] && grep -q 'publish-release-check: all passed' "$d/t5.out"; then
+        echo "ok   T5 (GIT_*): decoy still has 1 commit and no tags, and the child run passed"
     else
-        echo "FAIL T5 (GIT_*): commits=$n tags=[$tags]"; bad=$((bad + 1))
+        echo "FAIL T5 (GIT_*): commits=$n tags=[$tags] child exit $t5rc: $(tail -2 "$d/t5.out" | tr '\n' ' ')"; bad=$((bad + 1))
     fi
 
     # --- T11 (mkrepo failure): a git that cannot commit aborts; nothing at the filesystem root is touched ---
