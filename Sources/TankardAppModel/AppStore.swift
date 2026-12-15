@@ -443,6 +443,27 @@ public final class AppStore {
     public var uninstallCandidate: Package?
     /// 0.8: the uninstall sheet's "Also remove these" (its no-longer-needed dependencies).
     public var uninstallRemovesOrphans = true
+    /// 0.9.15 (tank-astra-55): what brew's autoremove would also remove with
+    /// this Uninstall (brew.env turns it on), for the user to confirm.
+    public var uninstallAutoremoveReview: UninstallAutoremoveReview?
+
+    /// 0.9.15 (tank-astra-55): the Uninstall confirmation that lists what
+    /// Homebrew would remove besides what the sheet named.
+    public struct UninstallAutoremoveReview: Identifiable, Equatable, Sendable {
+        public var id = UUID()
+        /// What the user asked to uninstall ("xz" or "xz, m4").
+        public var subject: String
+        /// What brew would also uninstall, as `brew uninstall --dry-run` lists it.
+        public var extras: [String]
+    }
+
+    /// "Uninstall and remove these".
+    public func confirmUninstallAutoremoveReview() {}
+
+    /// Cancel: nothing is uninstalled.
+    public func cancelUninstallAutoremoveReview() {
+        uninstallAutoremoveReview = nil
+    }
     /// Discover's store, made when Discover is first opened.
     public private(set) var discover: DiscoverStore?
     /// 0.3: the upgrade sheet's first page when something would compile.
