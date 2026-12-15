@@ -6,12 +6,15 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
-## [0.9.14] - 2026-12-14
+## [0.9.14] - 2026-12-16
 
 ### Highlights
 - Skipped versions stay skipped. Skip Version on a self-updating app is no longer forgotten when "Include self-updating apps" is off, or a check of those apps fails.
 - Unpin and Pin work in one click. The screen no longer shows the old state.
 - A failed save can't cost you a restore point. Old restore points are deleted only after the new one is safely saved, and only Tankard's own restore-point files are touched.
+- Exporting a Brewfile can't lose the one you already have. Tankard writes the new file first, keeps a backup of the old one, and only then swaps them.
+- Remove Unused Dependencies checks the list again right before it removes anything, so a package that became unused after you opened the sheet is never removed unseen.
+- Reverting to standard Homebrew no longer overwrites your first shell-profile backup.
 - Passwords and tokens in URLs stay out of Tankard's files. History keeps https://•••@host/… and the same masking covers status.json, upgrade.log, the Auto-update log and its notifications. Files saved by an earlier version are cleaned the next time Tankard writes them.
 
 ### Fixed
