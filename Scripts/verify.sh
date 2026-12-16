@@ -52,6 +52,9 @@ Scripts/test.sh --jobs "$JOBS"
 echo "==> string catalog covers every key in the source (Scripts/l10n.py check)"
 python3 Scripts/l10n.py check
 
+echo "==> l10n heavy-lock guard (Scripts/l10n-gate.sh: runs the check only when l10n.py or its check changed vs origin/main)"
+Scripts/l10n-gate.sh
+
 echo "==> [3/4] timing-test 5x loop"
 echo "verify.sh: SKIPPED timing-test 5x loop: this repo has no Scripts/ timing-stress script."
 
