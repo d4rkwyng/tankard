@@ -452,15 +452,36 @@ struct RecordingRunner: StreamingCommandRunning {
     }
 }
 
+/// tank-astra-85: records what goes through the BREW CLIENT's own runner
+/// (`brew info`, `brew --cache`, ...), which `RecordingRunner` (the stream
+/// runner only) never sees.
+struct ClientRecordingRunner: CommandRunning {
+    let inner: CommandRunning
+    let log: CallLog
+    func run(_ executable: String, _ arguments: [String], environment: [String: String]) async throws -> ProcessResult {
+        if executable.hasSuffix("/brew") { log.add(arguments) }
+        return try await inner.run(executable, arguments, environment: environment)
+    }
+}
+
 @MainActor
 struct AutoUpdateRunTests {
     /// The Intelbrew demo (the fake brew that really "upgrades" its
     /// fixture), recording every queued command.
     /// ruby (no bottle) depends on the fixture's other outdated formulae,
     /// so it is pinned by default: otherwise safe mode skips them all.
-    func rig(pinned: Set<String> = ["ruby"], fail: Set<String> = [], logURL: URL? = nil) async -> (AppStore, EnvLog, FakeNotifier) {
+    func rig(pinned: Set<String> = ["ruby"], fail: Set<String> = [], logURL: URL? = nil,
+             clientLog: CallLog? = nil) async -> (AppStore, EnvLog, FakeNotifier) {
         var deps = Demo.dependencies(.intelbrew, pace: 0, pinned: pinned)
         deps.logURL = logURL
+        if let clientLog {
+            let make = deps.makeClient
+            deps.makeClient = {
+                var c = try make()
+                c.runner = ClientRecordingRunner(inner: c.runner, log: clientLog)
+                return c
+            }
+        }
         let envs = EnvLog()
         let demoRunner = deps.streamRunner
         let failing = FakeStreamRunner(log: CallLog()) { args, out in
@@ -549,11 +570,21 @@ struct AutoUpdateRunTests {
     }
 
     @Test func dryRunRunsNoBrewCommand() async throws {
-        let (store, envs, notifier) = await rig()
+        let clientLog = CallLog()
+        let (store, envs, notifier) = await rig(clientLog: clientLog)
+        // The recorder works: the launch read went through the client's runner.
+        let atStart = clientLog.calls.count
+        #expect(clientLog.calls.contains { $0.first == "info" }, "the client's runner is recorded")
         store.autoUpdate.settings.enabled = true
         store.autoUpdate.settings.dryRun = true
         let run = try #require(await store.autoUpdate.run(store: store, notifier: notifier))
         #expect(envs.calls.isEmpty)
+        // tank-astra-85: nor through the client's own runner: nothing a dry
+        // run starts may change anything (no update, upgrade, install...).
+        let mutating: Set<String> = ["update", "upgrade", "install", "reinstall", "uninstall", "remove", "cleanup", "autoremove",
+                                     "tap", "untap", "pin", "unpin", "link", "unlink", "services", "trust", "untrust", "bundle", "fetch"]
+        let during = clientLog.calls.dropFirst(atStart)
+        #expect(!during.contains { mutating.contains($0.first ?? "") }, "client commands during the dry run: \(Array(during))")
         #expect(run.dryRun)
         #expect(run.upgraded.count == 4)
         #expect(run.summary == "Dry run: 4 would upgrade · 1 skipped")

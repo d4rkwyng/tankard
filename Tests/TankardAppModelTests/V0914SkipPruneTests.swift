@@ -38,7 +38,19 @@ final class V0914GreedyRunner: CommandRunning, @unchecked Sendable {
         set { lock.withLock { _empty = newValue } }
     }
 
+    private var _greedyReads = 0
+    /// tank-prune-09: how many `brew outdated --greedy` reads have been
+    /// ANSWERED (the result returned to the caller), so a test can await the
+    /// follow-up read itself instead of a state that may precede it.
+    var greedyReads: Int { lock.withLock { _greedyReads } }
+
     func run(_ executable: String, _ arguments: [String], environment: [String: String]) async throws -> ProcessResult {
+        let r = try await answer(executable, arguments, environment: environment)
+        if arguments == BrewClient.greedyOutdatedArguments { lock.withLock { _greedyReads += 1 } }
+        return r
+    }
+
+    private func answer(_ executable: String, _ arguments: [String], environment: [String: String]) async throws -> ProcessResult {
         if fail, arguments == BrewClient.greedyOutdatedArguments {
             return ProcessResult(exitCode: 1, stdout: Data(), stderr: Data("Error: simulated greedy failure\n".utf8))
         }
@@ -114,12 +126,15 @@ struct V0914SkipPruneTests {
 
     // (a) The setting off, then on again.
     @Test func settingOffThenOnKeepsTheSkip() async throws {
-        let (store, _, _) = try await rig()
+        let (store, greedy, _) = try await rig()
         let ts = try skipTailscale(store)
         let skips = store.upgradeRules.skippedVersions
         store.insights.settings.includeSelfUpdatingApps = false
         #expect(store.upgradeRules.skippedVersions == skips, "off: the skip stays")
+        let before = greedy.greedyReads
         store.insights.settings.includeSelfUpdatingApps = true
+        // tank-prune-09: the follow-up greedy read itself, answered.
+        #expect(await waitUntil { greedy.greedyReads > before }, "the greedy read after turning the setting on was answered")
         #expect(await waitUntil { store.packages.first { $0.id == ts.id }?.upgradeAvailable == true && !store.isRefreshing })
         #expect(store.upgradeRules.skippedVersions == skips, "on again: the skip stays")
         expectLeftOut(ts, store)
@@ -127,13 +142,15 @@ struct V0914SkipPruneTests {
 
     // (a2) A complete read with the setting off (the cask is left to its app).
     @Test func aReadWithTheSettingOffKeepsTheSkip() async throws {
-        let (store, _, _) = try await rig()
+        let (store, greedy, _) = try await rig()
         let ts = try skipTailscale(store)
         let skips = store.upgradeRules.skippedVersions
         store.insights.settings.includeSelfUpdatingApps = false
         await store.refresh(manual: false)
         #expect(store.upgradeRules.skippedVersions == skips)
+        let before = greedy.greedyReads
         store.insights.settings.includeSelfUpdatingApps = true
+        #expect(await waitUntil { greedy.greedyReads > before }, "the greedy read after turning the setting on was answered")
         #expect(await waitUntil { store.packages.first { $0.id == ts.id }?.upgradeAvailable == true && !store.isRefreshing })
         expectLeftOut(ts, store)
     }
@@ -239,6 +256,26 @@ struct V0914SkipPruneTests {
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished })
         #expect(await waitUntil { !store.isRefreshing && store.upgradeRules.skippedVersions.isEmpty })
+    }
+
+    // GUARD (tank-prune-11): the same, for a CASK, at the store level (the
+    // test above uses a formula, and the cask path was covered only by the
+    // pure prune unit test).
+    @Test func aCaskUpgradedByHandClearsItsSkip() async throws {
+        let settings = testSettings()
+        settings.appManagementExplained = true
+        let store = AppStore(deps: Demo.dependencies(.arm64, pace: 0), settings: settings)
+        await store.start()
+        let cask = try #require(store.packages.first { $0.kind == .cask && $0.upgradeAvailable && $0.name != "tankard" },
+                                "an outdated cask in the demo")
+        store.setVersionSkipped(cask, true)
+        try #require(store.upgradeRules.skippedVersions[cask.id] != nil, "the skip was stored")
+        // Upgraded "by hand": the run goes through the queue as the sheet's does.
+        store.startSession(.upgrade, packages: [cask])
+        let session = try #require(store.upgrade)
+        #expect(await waitUntil { session.isFinished })
+        #expect(await waitUntil { !store.isRefreshing && store.upgradeRules.skippedVersions[cask.id] == nil },
+                "a complete read that no longer lists the cask clears its skip")
     }
 
     // GUARD: a complete --greedy answer that lists nothing, for a cask the app

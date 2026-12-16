@@ -743,14 +743,14 @@ extension AppStore {
             if item.partial {
                 // What brew left behind, moved aside. Not a safety copy.
                 if let recorded = item.recordedPath {
-                    replaceLog.notice("Replace with Homebrew's Version: what Homebrew left of \(item.appName, privacy: .public) is at \(item.path, privacy: .public); recorded path \(recorded, privacy: .public) is display only; kept, not moved or deleted")
+                    replaceLog.notice("Replace with Homebrew's Version: what Homebrew left of \(item.appName, privacy: .private) is at \(item.path, privacy: .private); recorded path \(recorded, privacy: .private) is display only; kept, not moved or deleted")
                 } else {
-                    replaceLog.notice("Replace with Homebrew's Version: what Homebrew left of \(item.appName, privacy: .public) is at \(item.path, privacy: .public); kept, not moved or deleted")
+                    replaceLog.notice("Replace with Homebrew's Version: what Homebrew left of \(item.appName, privacy: .private) is at \(item.path, privacy: .private); kept, not moved or deleted")
                 }
             } else if let recorded = item.recordedPath {
-                replaceLog.notice("Replace with Homebrew's Version: an earlier run left a safety copy of \(item.appName, privacy: .public) at \(item.path, privacy: .public); recorded path \(recorded, privacy: .public) is display only; kept, not moved or deleted")
+                replaceLog.notice("Replace with Homebrew's Version: an earlier run left a safety copy of \(item.appName, privacy: .private) at \(item.path, privacy: .private); recorded path \(recorded, privacy: .private) is display only; kept, not moved or deleted")
             } else {
-                replaceLog.notice("Replace with Homebrew's Version: an earlier run left a safety copy of \(item.appName, privacy: .public) at \(item.path, privacy: .public); kept, not moved or deleted")
+                replaceLog.notice("Replace with Homebrew's Version: an earlier run left a safety copy of \(item.appName, privacy: .private) at \(item.path, privacy: .private); kept, not moved or deleted")
             }
         }
         // One notice. A safety copy and a .partial are named separately:

@@ -12,7 +12,7 @@ are its section below (`Scripts/changelog-section.sh`).
 - **Uninstall can no longer remove packages you didn't see.** Before an uninstall, Tankard asks Homebrew (`brew uninstall --dry-run`, with the same settings the real run gets) what would go with it. If Homebrew would also remove anything beyond what you selected, for example because `brew.env` turns autoremove on, a sheet lists those packages and Cancel is the default; "Uninstall and remove these" removes exactly that list. If the preview can't be read, the uninstall does not start. A restore point's rollback skips its uninstall step, and removes nothing, when Homebrew would also remove something not listed. On a Homebrew older than 7.0.13 the uninstall does not start: the window says "Homebrew is too old to preview what an uninstall removes. Update Homebrew first." and offers an Update Homebrew button (the same `brew update` as Refresh).
 - A formula installed without a bottle is no longer labeled "Built from source". Homebrew only records that it was not poured from a bottle, which is also true of a formula that downloads a prebuilt binary (such as mlx-serve). It now says "Installed without a bottle", the filter and counts say "Unbottled", and a HEAD install says "Installed from HEAD". Nothing is labeled "Built from source" any more, because no receipt field says a compile happened. The menu-bar bottle notice, the command-line summary and the guide use the same neutral wording.
 
-## [0.9.14] - 2026-12-16
+## [0.9.14] - 2026-12-15
 
 ### Highlights
 - Skipped versions stay skipped. Skip Version on a self-updating app is no longer forgotten when "Include self-updating apps" is off, or a check of those apps fails.

@@ -23,6 +23,15 @@ in Bundle.main).
                                      with plural variations)
   Scripts/l10n.py missing [LANG]     list keys without a translation
   Scripts/l10n.py prune              drop stale keys (marked by extract)
+
+extract and check run a full `swift build`, so on a machine with the fleet's
+heavy-lock script (~/Orchestrator/scratch/heavy-lock.sh) they refuse to run
+unless this process runs under the lock:
+
+  HEAVY_LANE=build2 ~/Orchestrator/t3-m4/scripts/with-heavy-lock.sh <name> -- Scripts/l10n.py extract
+
+Where that script does not exist (CI) the guard does nothing. There is no
+env-var escape: the lock is required wherever the script exists.
 """
 import glob
 import json
@@ -39,6 +48,56 @@ CATALOG = os.path.join(ROOT, "Resources", "Localizable.xcstrings")
 OUT = os.path.join(ROOT, "Sources", "TankardApp", "Resources", "Localizations")
 LANGS = ["de", "fr", "es", "ja", "zh-Hans", "pt-BR", "it", "ko"]
 SPEC = re.compile(r"%(?:\d+\$)?[-+ 0#]*\d*(?:\.\d+)?(?:ll|l|h|hh|z|t|j|L|q)?[@dDiuUxXoOfeEgGcCsSpaA]")
+
+
+LANES = ("build", "build2", "build3", "vm", "retro", "retro2")
+
+
+def _ancestors():
+    """Pids of this process and all its parents (ps, so it works on macOS and Linux)."""
+    pids, pid = set(), os.getpid()
+    while pid > 1 and pid not in pids:
+        pids.add(pid)
+        r = subprocess.run(["ps", "-o", "ppid=", "-p", str(pid)], capture_output=True, text=True)
+        try:
+            pid = int(r.stdout.strip())
+        except ValueError:
+            break
+    return pids
+
+
+def require_heavy_lock(name):
+    """Refuse to run a build-running mode outside the fleet heavy lock.
+
+    The lock script path is derived from HOME at call time (a test points HOME
+    at a temp dir to simulate a machine without it). Where the script does not
+    exist (CI) this is a no-op. Otherwise the lane in HEAVY_LANE (default
+    build) must be held (`heavy-lock.sh held`, the same check the other entry
+    points use) by a holder whose pid, which with-heavy-lock.sh records as its
+    own $$, is an ancestor of this process. Exporting an env var cannot fake that.
+    """
+    lock_sh = os.path.join(os.path.expanduser("~"), "Orchestrator", "scratch", "heavy-lock.sh")
+    if not os.path.exists(lock_sh):
+        return
+    lane = os.environ.get("HEAVY_LANE") or "build"
+    fix = (f"run it via HEAVY_LANE={lane if lane in LANES else 'build2'} "
+           f"~/Orchestrator/t3-m4/scripts/with-heavy-lock.sh l10n-{name} -- Scripts/l10n.py {name}")
+    if lane not in LANES:
+        sys.exit(f"l10n.py {name}: refused, unknown HEAVY_LANE '{lane}'; {fix}")
+    base = os.path.dirname(lock_sh)
+    root = os.environ.get("HEAVY_LOCK_ROOT") or (base if lane == "build" else os.path.join(base, lane + "-lane"))
+    env = dict(os.environ, HEAVY_LANE=lane)
+    held = subprocess.run(["zsh", lock_sh, "held"], env=env, capture_output=True).returncode == 0
+    try:
+        with open(os.path.join(root, "heavy.lock", "pid")) as f:
+            holder = int(f.read().strip())
+    except (OSError, ValueError):
+        holder = None
+    if held and holder in _ancestors():
+        return
+    why = "the lane is not held" if not held else "the holder is not an ancestor of this process"
+    sys.exit(f"l10n.py {name}: refused, it runs a swift build and nothing heavy runs outside the heavy lock "
+             f"({why}, lane {lane}); {fix}")
 
 
 def load():
@@ -263,8 +322,10 @@ def main():
         sys.exit(__doc__)
     cmd = args[0]
     if cmd == "extract":
+        require_heavy_lock(cmd)
         extract()
     elif cmd == "check":
+        require_heavy_lock(cmd)
         extract(check=True)
     elif cmd == "import":
         import_(args[1], args[2])

@@ -19,7 +19,7 @@ fi
 here="${GATE_TESTS_DIR:-$(cd "$(dirname "$0")" && pwd)}"
 # REQUIRED tests are listed explicitly: a missing or renamed one fails (bash cannot open it) instead of
 # silently dropping out of CI. The glob below only ADDS new ones.
-tests=" snapshot-gates-check launch-check-stub-check e2e-exit-check verify-stamp-check prepush-hook-check gate-tests-check e2e-selfupdate-checks gates-fail-closed-check "
+tests=" snapshot-gates-check launch-check-stub-check e2e-exit-check verify-stamp-check prepush-hook-check gate-tests-check e2e-selfupdate-checks gates-fail-closed-check changelog-date-check publish-release-check "
 for f in "$here"/*-hook-check.sh "$here"/verify-*-check.sh; do
     [ -f "$f" ] || continue
     n="$(basename "$f" .sh)"

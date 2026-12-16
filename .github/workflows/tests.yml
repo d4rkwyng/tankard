@@ -57,6 +57,13 @@ jobs:
       - name: Pre-push hook check
         run: Scripts/prepush-hook-check.sh
 
+      # l10n.py must refuse its swift build outside the fleet heavy lock. A runner has
+      # no lock script, so only the parse and "not refused here" cases run (--ci).
+      - name: l10n lock guard check
+        run: |
+          Scripts/l10n-lockguard-check.sh --ci
+          Scripts/l10n-gate-check.sh
+
       - name: Script tests (gate tests, verify stamp)
         run: Scripts/gate-tests.sh
 

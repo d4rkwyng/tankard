@@ -7,6 +7,20 @@
 #   Scripts/changelog-section.sh 0.3.0 [CHANGELOG.md]
 #   Scripts/changelog-section.sh v0.3.0          (a leading "v" is dropped)
 #   Scripts/changelog-section.sh --self-test     (checks the extraction)
+#   Scripts/changelog-section.sh --check-date 0.3.0 [CHANGELOG.md]
+#                                                (publish-time gate: the section's
+#                                                 "## [0.3.0] - YYYY-MM-DD" date must be
+#                                                 today's date in America/Boise)
+#
+# --check-date reads today's date once with /bin/date (TZ=America/Boise) and calls
+# changelog_date_gate in Scripts/changelog-date-lib.sh. publish-release.sh calls
+# that function itself, on the changelog from the tag's commit. A section dated
+# for a day other than the day it ships (0.9.14 said 2026-12-16 and went live
+# 2026-12-15) refuses to publish. Fix the heading date, then publish.
+# Exit 3 means both dates are real and they differ (the one refusal
+# --date-mismatch-ok may override). Exit 1 is any other refusal, including a
+# heading or a today that is not a real calendar date. No environment variable
+# changes the date.
 set -euo pipefail
 
 extract() { # version file
@@ -52,6 +66,20 @@ EOF
     done
     [ $fail = 0 ] && echo "changelog-section: self-test passed"
     exit $fail
+fi
+
+if [ "${1:-}" = "--check-date" ]; then
+    shift
+    version=${1:?usage: changelog-section.sh --check-date X.Y.Z [CHANGELOG.md]}
+    file=${2:-$(cd "$(dirname "$0")/.." && pwd)/CHANGELOG.md}
+    libdir="$(cd "$(dirname "$0")" && pwd)"
+    # shellcheck source=changelog-date-lib.sh
+    . "$libdir/changelog-date-lib.sh"
+    # One read. A failed or empty clock is a refusal; the lib checks that the value is a real date.
+    today=$(TZ=America/Boise /bin/date +%F) || today=
+    [ -n "${today:-}" ] || { echo "changelog-section: could not read today's date in America/Boise" >&2; exit 1; }
+    changelog_date_gate "$file" "$version" "$today"
+    exit $?
 fi
 
 version=${1:?usage: changelog-section.sh X.Y.Z [CHANGELOG.md]}
