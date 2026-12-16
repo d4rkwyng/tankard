@@ -266,7 +266,7 @@ extension AppStore {
         restartRemoteReading = nil
         let offer = RestartOffer.offer(appName: name, package: package, policy: restartPolicyNow(), needsRestart: true)
         if case .remote(let text) = offer {
-            session.addNote(text)
+            session.setRestartNote(text, for: id)
             return
         }
         guard case .button = offer else { return }
@@ -295,19 +295,20 @@ extension AppStore {
             },
             sleep: { try? await Task.sleep(for: $0) },
             timeout: deps.restartTimeout,
-            poll: deps.restartPoll)
+            poll: deps.restartPoll,
+            recheckWindow: deps.restartRecheckWindow)
         switch outcome {
         case .restarted:
             session.clearNeedsRestart(id)
-            session.addNote(RestartCopy.restarted(name))
+            session.setRestartNote(RestartCopy.restarted(name), for: id)
         case .didntQuit:
-            session.addNote(RestartCopy.didntQuit(name))
+            session.setRestartNote(RestartCopy.didntQuit(name), for: id)
         case .reopenFailed:
-            session.addNote(RemoteUpgrade.reopenFailedNote(name))
+            session.setRestartNote(RemoteUpgrade.reopenFailedNote(name), for: id)
         case .stillStale:
-            session.addNote(RestartCopy.stillRunning(name))
+            session.setRestartNote(RestartCopy.stillRunning(name), for: id)
         case .unverified:
-            session.addNote(RestartCopy.cantCheck(name))
+            session.setRestartNote(RestartCopy.cantCheck(name), for: id)
         }
     }
 }

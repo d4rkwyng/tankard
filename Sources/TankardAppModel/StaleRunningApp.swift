@@ -247,7 +247,8 @@ public enum AppRestart {
 
     /// Asks the app to quit once, the way Quit does, then waits. Never a
     /// force-quit: the caller does not get a force closure. When the process
-    /// is gone, opens it by bundle id and checks again.
+    /// is gone, opens it by bundle id and checks again, settling for up to
+    /// `recheckWindow` while the answer is still unverified or stale.
     @MainActor
     public static func run(requestQuit: () -> Void,
                            isRunning: () -> Bool,
@@ -255,7 +256,8 @@ public enum AppRestart {
                            recheck: () async -> RestartRecheck,
                            sleep: (Duration) async -> Void,
                            timeout: Duration = .seconds(20),
-                           poll: Duration = .milliseconds(500)) async -> Outcome {
+                           poll: Duration = .milliseconds(500),
+                           recheckWindow: Duration = .seconds(10)) async -> Outcome {
         requestQuit()
         var waited: Duration = .zero
         while isRunning() {
@@ -270,7 +272,18 @@ public enum AppRestart {
             await sleep(poll)
             waited += poll
         }
-        switch await recheck() {
+        // The process is up, but Launch Services may not report its loaded
+        // version yet, and a system extension activates a moment later. Ask
+        // again every `poll` until the first positively current answer, for
+        // at most `recheckWindow`; then the last answer stands.
+        waited = .zero
+        var last = await recheck()
+        while last != .current, waited < recheckWindow {
+            await sleep(poll)
+            waited += poll
+            last = await recheck()
+        }
+        switch last {
         case .stale: return .stillStale
         case .current: return .restarted
         case .unverified: return .unverified

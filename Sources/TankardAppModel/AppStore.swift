@@ -233,6 +233,8 @@ public final class AppStore {
         /// 0.9.16: how long Restart waits for a normal quit, and how often it looks.
         public var restartTimeout: Duration = .seconds(20)
         public var restartPoll: Duration = .milliseconds(500)
+        /// How long Restart keeps re-reading the loaded version while it is not yet readable or not yet new.
+        public var restartRecheckWindow: Duration = .seconds(10)
         /// A Brewfile's bytes (demo: a fixed one). 0.9.0 (F4): read once,
         /// regular files only, capped (BrewfileSnapshot.read); brew runs a
         /// private copy of these bytes, never the user's path.

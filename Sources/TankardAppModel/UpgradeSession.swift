@@ -215,6 +215,9 @@ public final class UpgradeSession: Identifiable {
     /// Result notes, in the order `addNote` recorded them. The sheet shows
     /// these in full under the result line. The log keeps the same words.
     public private(set) var sessionNotes: [SessionNote] = []
+    /// Ids are never reused: a replaced restart note leaves a gap.
+    @ObservationIgnored private var nextNoteID = 0
+    @ObservationIgnored private var restartNoteIDs: [UUID: Int] = [:]
     /// Set when a step failed because it needed sudo: the command to run in
     /// Terminal instead.
     public private(set) var sudoCommand: String?
@@ -1363,12 +1366,12 @@ public final class UpgradeSession: Identifiable {
                 guard let mark = await hook(package) else { continue }
                 if mark.unverified {
                     self.restartUnverified.insert(id)
-                    self.addNote(mark.note)
+                    self.setRestartNote(mark.note, for: id)
                 }
                 if mark.stale {
                     self.needsRestart.insert(id)
                     self.restartMarks[id] = mark
-                    if !mark.note.isEmpty { self.addNote(mark.note) }
+                    if !mark.note.isEmpty { self.setRestartNote(mark.note, for: id) }
                 }
                 if let ext = mark.extensionNote, !ext.isEmpty { self.addNote(ext) }
             }
@@ -1739,14 +1742,29 @@ public final class UpgradeSession: Identifiable {
     /// a backtick in an app name or a path is not a command.
     func addNote(_ s: String) {
         note(s)
-        sessionNotes.append(SessionNote(id: sessionNotes.count, literal: s))
+        sessionNotes.append(SessionNote(id: nextNoteID, literal: s))
+        nextNoteID += 1
+    }
+
+    /// The note about one item's restart state (still old, couldn't check,
+    /// didn't quit, restarted). The latest replaces that item's earlier one,
+    /// so the sheet never shows "still running the old version" above
+    /// "restarted." Notes for other items stay. The log keeps every line.
+    func setRestartNote(_ s: String, for id: UUID) {
+        if let old = restartNoteIDs[id] { sessionNotes.removeAll { $0.id == old } }
+        note(s)
+        let noteID = nextNoteID
+        nextNoteID += 1
+        sessionNotes.append(SessionNote(id: noteID, literal: s))
+        restartNoteIDs[id] = noteID
     }
 
     /// Same as `addNote(_:)`, and `command` is what Copy pastes. Copy does
     /// not scan `s`, so a backtick in the sentence cannot retarget it.
     func addNote(_ s: String, command: String) {
         note(s)
-        sessionNotes.append(SessionNote(id: sessionNotes.count, text: s, command: command))
+        sessionNotes.append(SessionNote(id: nextNoteID, text: s, command: command))
+        nextNoteID += 1
     }
 
     private func note(_ s: String) {

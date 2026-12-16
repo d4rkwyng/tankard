@@ -295,6 +295,65 @@ struct AppRestartTests {
         #expect(outcome == .stillStale)
     }
 
+    /// Runs a restart whose re-check answers from `answers` (the last one repeats) and counts the waits after the app is back.
+    private func settle(_ answers: [RestartRecheck], window: Duration = .seconds(10)) async -> (AppRestart.Outcome, rechecks: Int, waits: Int) {
+        let spy = StaleQuitSpy(apps: [RunningApp(path: "/Applications/Maccy.app", bundleID: "org.p0deje.Maccy", loadedVersion: "62")])
+        var rechecks = 0
+        var waits = 0
+        var back = false
+        let outcome = await AppRestart.run(
+            requestQuit: { spy.apps.forEach { spy.requestQuit($0) } },
+            isRunning: { !spy.apps.isEmpty },
+            reopen: {
+                spy.apps = [RunningApp(path: "/Applications/Maccy.app", bundleID: "org.p0deje.Maccy")]
+                back = true
+                return true
+            },
+            recheck: {
+                rechecks += 1
+                return answers[min(rechecks - 1, answers.count - 1)]
+            },
+            sleep: { _ in if back { waits += 1 } },
+            timeout: .seconds(20),
+            poll: .milliseconds(500),
+            recheckWindow: window)
+        return (outcome, rechecks, waits)
+    }
+
+    @Test func aRecheckThatIsUnverifiedTwiceThenCurrentIsRestarted() async {
+        let r = await settle([.unverified, .unverified, .current])
+        #expect(r.0 == .restarted)
+        #expect(r.rechecks == 3)
+        #expect(r.waits == 2)
+    }
+
+    @Test func aRecheckThatIsStaleThenCurrentIsRestarted() async {
+        let r = await settle([.stale, .current])
+        #expect(r.0 == .restarted)
+        #expect(r.rechecks == 2)
+    }
+
+    @Test func aRecheckThatStaysStaleIsStillStaleAfterTheWindow() async {
+        let r = await settle([.stale], window: .seconds(10))
+        #expect(r.0 == .stillStale)
+        #expect(r.waits == 20, "10 s at a 500 ms poll")
+        #expect(r.rechecks == 21)
+    }
+
+    @Test func aRecheckThatStaysUnverifiedIsUnverifiedAfterTheWindow() async {
+        let r = await settle([.unverified], window: .seconds(10))
+        #expect(r.0 == .unverified)
+        #expect(r.waits == 20)
+        #expect(r.rechecks == 21)
+    }
+
+    @Test func aRecheckThatIsCurrentAtOnceWaitsNoLonger() async {
+        let r = await settle([.current])
+        #expect(r.0 == .restarted)
+        #expect(r.rechecks == 1)
+        #expect(r.waits == 0)
+    }
+
     @Test func aRefusalReportsDidntQuitWithoutReopening() async {
         let spy = StaleQuitSpy(apps: [RunningApp(path: "/Applications/Maccy.app", bundleID: "org.p0deje.Maccy")], dropOnQuit: false)
         var reopened = false
@@ -311,6 +370,31 @@ struct AppRestartTests {
         #expect(spy.forced.isEmpty)
         #expect(!reopened)
         #expect(RestartCopy.didntQuit("Maccy") == "Maccy didn't quit; restart it yourself.")
+    }
+}
+
+@MainActor
+struct RestartNoteTests {
+    func session() -> UpgradeSession {
+        let runner = FakeStreamRunner(log: CallLog()) { _, _ in 0 }
+        return UpgradeSession(packages: [], intelbrewMode: false, action: .upgrade, queue: CommandQueue(runner: runner),
+                              makeCommand: { p in QueuedCommand(executable: "/x/brew", arguments: ["upgrade", p.name], environment: [:],
+                                                                display: "brew upgrade \(p.name)") },
+                              logURL: nil, onFinish: { _ in })
+    }
+
+    @Test func aNewRestartOutcomeReplacesThatItemsEarlierNoteAndLeavesOthers() {
+        let s = session()
+        let maccy = UUID(), tailscale = UUID()
+        s.addNote("Homebrew said something else.")
+        s.setRestartNote("Maccy is still running the old version.", for: maccy)
+        s.setRestartNote("Tailscale didn't quit; restart it yourself.", for: tailscale)
+        s.setRestartNote("Maccy didn't quit; restart it yourself.", for: maccy)
+        s.setRestartNote("Maccy restarted.", for: maccy)
+        #expect(s.sessionNotes.map(\.text) == ["Homebrew said something else.",
+                                              "Tailscale didn't quit; restart it yourself.",
+                                              "Maccy restarted."])
+        #expect(Set(s.sessionNotes.map(\.id)).count == s.sessionNotes.count, "note ids stay unique")
     }
 }
 
@@ -367,6 +451,7 @@ struct StaleRestartAndPlanTests {
         deps.systemExtensionList = { .entries([]) }
         deps.restartTimeout = .milliseconds(30)
         deps.restartPoll = .milliseconds(5)
+        deps.restartRecheckWindow = .milliseconds(30)
         deps.reopenApp = { id in
             apps.apps.append(RunningApp(path: "/Applications/Google Chrome.app", bundleID: id, loadedVersion: relaunchedVersion))
             return true
@@ -413,6 +498,28 @@ struct StaleRestartAndPlanTests {
         #expect(await waitUntil { store.history.entries.contains { $0.arguments.contains { $0.contains("google-chrome") } } })
         let entry = try #require(store.history.entries.first { $0.arguments.contains { $0.contains("google-chrome") } })
         #expect(entry.outcome == .succeeded)
+    }
+
+    @Test func aSuccessfulRestartReplacesTheEarlierDidntQuitNote() async throws {
+        let spy = StaleQuitSpy(apps: [RunningApp(path: "/Applications/Google Chrome.app", bundleID: "com.google.Chrome", loadedVersion: "62")],
+                               dropOnQuit: false)
+        let disk = chromeFacts()
+        let store = await store(apps: spy, facts: { p in p.name == "google-chrome" ? disk : [] })
+        store.insights.settings.dontQuitAppsDuringUpgrade = true
+        let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
+        store.requestUpgrade([chrome])
+        store.confirmUpgradePlan()
+        let session = try #require(store.upgrade)
+        #expect(await waitUntil { session.isFinished && session.needsRestart.count == 1 })
+        let item = try #require(session.items.first { $0.package.name == "google-chrome" })
+        // The upgrade-time "still running the old version" note, then a refused quit, then a good restart.
+        #expect(session.sessionNotes.map(\.text).contains("Google Chrome is still running the old version."))
+        await store.restartStaleApp(item.id)
+        #expect(session.sessionNotes.map(\.text) == ["Google Chrome didn't quit; restart it yourself."])
+        spy.dropOnQuit = true
+        await store.restartStaleApp(item.id)
+        #expect(session.needsRestart.isEmpty)
+        #expect(session.sessionNotes.map(\.text) == ["Google Chrome restarted."])
     }
 
     @Test func aRestartWhoseRecheckCantReadTheVersionKeepsTheMarker() async throws {
