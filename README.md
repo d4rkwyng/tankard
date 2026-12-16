@@ -16,7 +16,7 @@ ready to upgrade, with brew run for you when you click. On a Mac with
 [Intelbrew](https://github.com/d4rkwyng/intelbrew) (Homebrew with prebuilt Intel bottles),
 it shows whose bottle each package came from.
 
-<img src="docs/images/screenshot.png" alt="Tankard in its Tankard theme: the Installed list with bottle, built-from-source and cask badges, upgrades ready, a vulnerable openssl@3, self-updating apps marked with a circular arrow, the filter bar and the detail pane for google-chrome" width="1040">
+<img src="docs/images/screenshot.png" alt="Tankard in its Tankard theme: the Installed list with bottle, installed-without-a-bottle and cask badges, upgrades ready, a vulnerable openssl@3, self-updating apps marked with a circular arrow, the filter bar and the detail pane for google-chrome" width="1040">
 
 ## Features
 

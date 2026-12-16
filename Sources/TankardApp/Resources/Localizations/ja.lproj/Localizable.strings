@@ -119,10 +119,9 @@
 "%lld errors" = "%lld件のエラー";
 "%lld failed" = "%lld件が失敗";
 "%lld formulae" = "%lld個のformulae";
-"%lld formulae you built from source now have a bottle" = "ソースからビルドした%lld個のformulaeにbottleが利用できるようになりました";
+"%lld formulae installed without a bottle now have one" = "bottleなしでインストールされた%lld個のformulaeにbottleが利用できるようになりました";
 "%lld from Apple" = "%lld個は Apple 製";
 "%lld from an untrusted tap" = "%lld個が信頼されていないtapから";
-"%lld from source" = "%lld個がソースから";
 "%lld from the App Store" = "%lld個は App Store から";
 "%lld h" = "%lld時間";
 "%lld h %lld min" = "%lld時間%lld分";
@@ -164,6 +163,7 @@
 "%lld skipped (see the Auto-update log)" = "%lld個をスキップ(自動アップデートのログを参照)";
 "%lld stopped" = "%lld個が停止中";
 "%lld taps" = "%lld個のtap";
+"%lld unbottled" = "bottleなしで導入 %lld個";
 "%lld uninstalled (%lld version)" = "%lld 個アンインストール済み (%lld バージョン)";
 "%lld uninstalled (%lld versions)" = "%lld 個アンインストール済み (%lld バージョン)";
 "%lld upgraded" = "%lld個をアップグレード済み";
@@ -189,6 +189,7 @@
 "365 days" = "365日";
 "90 days" = "90日";
 "A Brewfile is a Ruby program. Checking or installing it with brew bundle runs the code in it, with your permissions, before Tankard shows anything." = "BrewfileはRubyのプログラムです。brew bundleで確認やインストールをすると、Tankardが何かを表示する前に、その中のコードがあなたの権限で実行されます。";
+"A Brewfile is already there, so Tankard didn't replace it. Nothing was changed." = "そこにはすでに Brewfile があるため、Tankard は置き換えませんでした。何も変更されていません。";
 "A Homebrew command is still running" = "Homebrew のコマンドがまだ実行中です";
 "A Terminal command you can copy to install everything in this Brewfile. Tankard doesn't run it." = "このBrewfileの内容をすべてインストールするために、コピーして使えるターミナルコマンドです。Tankardは実行しません。";
 "A bottle is available for %@" = "%@ のbottleが利用できます";
@@ -302,10 +303,6 @@
 "Brewfile saved" = "Brewfileを保存しました";
 "Building from source… %@ so far" = "ソースからビルド中… これまで %@";
 "Building from source… %@ so far (last time on this Mac: about %@)" = "ソースからビルド中… これまで %@（このMacでの前回: 約 %@）";
-"Built from source" = "ソースからビルド";
-"Built from source, but %@ has a bottle for this Mac (%@). Replacing it pours the bottle instead; the version stays the same." = "ソースからビルドされていますが、%@ にはこのMac用のbottleがあります(%@)。置き換えるとbottleが展開されます。バージョンは変わりません。";
-"Built from source, but %@ has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same." = "ソースからビルドされていますが、%@ にはこのMac用のbottleがあります。置き換えるとbottleが展開されます。バージョンは変わりません。";
-"Built from source; a bottle exists for the current version" = "ソースからビルド。現在のバージョンのbottleがあります";
 "Built from the latest source" = "最新のソースからビルド";
 "Built into Homebrew" = "Homebrew に内蔵";
 "Can roll back" = "ロールバック可能";
@@ -420,7 +417,7 @@
 "Default (Homebrew updates it)" = "デフォルト（Homebrew が更新）";
 "Default (app updates itself)" = "デフォルト（アプリが更新）";
 "Default uses Settings ▸ Upgrades ▸ Include self-updating apps." = "「デフォルト」は 設定 ▸ アップグレード ▸ 自己更新するアプリを含める に従います。";
-"Deletes %@ from Applications. Your settings and data for it stay on this Mac." = "%@ をアプリケーションから削除します。そのアプリの設定とデータはこのMacに残ります。";
+"Deletes %@ from Applications. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some." = "%@ をアプリケーションから削除します。そのアプリの設定とデータは通常このMacに残りますが、アプリ自身のアンインストール手順で一部が削除されることがあります。";
 "Demo mode: Terminal not opened." = "デモモード: ターミナルは開きませんでした。";
 "Demo mode: no log file written" = "デモモード: ログファイルは書き込まれていません";
 "Demo · %@ casks" = "デモ · %@ 個の cask";
@@ -524,7 +521,6 @@
 "From formulae.brew.sh, cached for an hour in ~/Library/Caches/net.mindtricks.tankard/api" = "formulae.brew.sh より。~/Library/Caches/net.mindtricks.tankard/api に1時間キャッシュされます";
 "From its receipt: everything installed it was linked against (brew deps --installed can list fewer)" = "レシートより: インストール時にリンクされたすべて(brew deps --installed では少なく表示されることがあります)";
 "From now on Homebrew manages this app: brew upgrade updates it, and uninstalling the cask deletes it." = "今後このアプリは Homebrew が管理します。brew upgrade で更新され、cask をアンインストールするとアプリは削除されます。";
-"From source" = "ソースから";
 "From the Homebrew/install README (\"Uninstall Homebrew\"), with its --path option so it removes only the Homebrew Tankard is showing. It runs in Terminal and asks once more before removing anything." = "Homebrew/install のREADME(「Uninstall Homebrew」)に基づき、--path オプションを付けて、Tankardが表示しているHomebrewだけを削除します。ターミナルで実行され、削除前にもう一度確認します。";
 "From then on Homebrew owns these apps: brew upgrade replaces them with the cask's version, and uninstalling the cask (in Tankard or with brew uninstall) deletes the app." = "以降、これらのアプリは Homebrew が管理します。brew upgrade で cask のバージョンに置き換えられ、cask をアンインストールすると（Tankard でも brew uninstall でも）アプリは削除されます。";
 "Full Release Notes" = "リリースノート全文";
@@ -638,9 +634,14 @@
 "Installed as a dependency" = "依存関係としてインストール";
 "Installed by you" = "自分でインストール";
 "Installed from %@." = "%@ からインストールされました。";
+"Installed from HEAD" = "HEADからインストール";
 "Installed on" = "インストール日";
 "Installed packages, everything Homebrew has, or your services (⌘1, ⌘2, ⌘3)" = "インストール済みパッケージ、Homebrew のすべて、またはサービス（⌘1、⌘2、⌘3）";
 "Installed version is newer than the tap's %@. brew won't downgrade it." = "インストール済みのバージョンはtapの %@ より新しいです。brewはダウングレードしません。";
+"Installed without a bottle" = "bottleなしでインストール";
+"Installed without a bottle, but %@ has a bottle for this Mac (%@). Replacing it pours the bottle instead; the version stays the same." = "bottleなしでインストールされていますが、%@ にはこのMac用のbottleがあります(%@)。置き換えるとbottleが展開されます。バージョンは変わりません。";
+"Installed without a bottle, but %@ has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same." = "bottleなしでインストールされていますが、%@ にはこのMac用のbottleがあります。置き換えるとbottleが展開されます。バージョンは変わりません。";
+"Installed without a bottle; a bottle exists for the current version" = "bottleなしでインストール。現在のバージョンのbottleがあります";
 "Installing" = "インストール中";
 "Installing compiles from source, which can take a long time on older Macs." = "インストールはソースからコンパイルされるため、古いMacでは時間がかかる場合があります。";
 "Installing runs code from the tap %@ and trusts it for this cask." = "インストールすると tap %@ のコードが実行され、この cask についてその tap が信頼されます。";
@@ -862,7 +863,7 @@
 "Open System Settings" = "システム設定を開く";
 "Open Tankard" = "Tankardを開く";
 "Open Tankard at login" = "ログイン時にTankardを開く";
-"Open Tankard to replace the source build. Nothing changes until you do." = "Tankardを開いてソースビルドを置き換えてください。それまで何も変更されません。";
+"Open Tankard to swap in the bottle. Nothing changes until you do." = "Tankardを開いてbottleに切り替えます。操作するまで何も変わりません。";
 "Open Terminal" = "ターミナルを開く";
 "Open in Terminal" = "ターミナルで開く";
 "Open the Tankard window with this run in it" = "この処理を Tankard のウインドウで開きます";
@@ -955,7 +956,7 @@
 "Removed (%lld)" = "削除済み (%lld)";
 "Removes %@ %@." = "%@ %@を削除します。";
 "Removes %@ %@. Its dependencies stay installed." = "%@ %@を削除します。その依存関係はインストールされたままです。";
-"Removes %@ %@. Your settings and data for it stay on this Mac." = "%@ %@ を削除します。そのアプリの設定とデータはこのMacに残ります。";
+"Removes %@ %@. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some." = "%1$@ %2$@ を削除します。そのアプリの設定とデータは通常このMacに残りますが、アプリ自身のアンインストール手順で一部が削除されることがあります。";
 "Removes Homebrew and every package installed with it: %lld formulae and %lld casks. This can't be undone." = "Homebrewと、それでインストールしたすべてのパッケージ（%lld個のformulaと%lld個のcask）を削除します。この操作は取り消せません。";
 "Removes all installed versions of %@ (%@)." = "%1$@ のインストール済みの全バージョン（%2$@）を削除します。";
 "Removes all installed versions of %@ (%@). Its dependencies stay installed." = "%1$@ のインストール済みの全バージョン（%2$@）を削除します。依存関係はそのまま残ります。";
@@ -1126,6 +1127,7 @@
 "Some packages are installed but not linked" = "一部のパッケージはインストールされていますがリンクされていません";
 "Some packages are missing dependencies" = "一部のパッケージに依存関係が不足しています";
 "Some packages couldn't be checked: %@." = "確認できなかったパッケージがあります: %@。";
+"Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated." = "これを開いている間に、一部のパッケージがスキップされたか、独自のアップデータに任されました。プランには、まだ古いものが表示されています。";
 "Some taps aren't trusted" = "一部のtapは信頼されていません";
 "Source" = "ソース";
 "Space used by Homebrew's downloaded files" = "Homebrewがダウンロードしたファイルの使用容量";
@@ -1157,9 +1159,9 @@
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and the group's other apps don't get the password. Tankard then checks each app." = "今停止するとパスワードダイアログが閉じられ、Homebrew は独自のロールバックで %@ を中止し、グループのほかのアプリにはパスワードが渡されません。そのあと Tankard が各アプリを確認します。";
 "Stops by itself after 60 seconds." = "60秒後に自動的に停止します。";
 "Sunday" = "日曜日";
-"Swaps source build for bottle" = "ソースビルドをbottleに置き換えます";
-"Swaps source builds for Intelbrew bottles" = "ソースビルドをIntelbrewのbottleに置き換えます";
-"Swaps source builds for bottles" = "ソースビルドをbottleに置き換えます";
+"Swaps an install without a bottle for a bottle" = "bottleなしのインストールをbottleに置き換えます";
+"Swaps installs without a bottle for Intelbrew bottles" = "bottleなしのインストールをIntelbrewのbottleに置き換えます";
+"Swaps installs without a bottle for bottles" = "bottleなしのインストールをbottleに置き換えます";
 "Switching back would change which version other programs see, so Tankard leaves it to you." = "元に戻すと、ほかのプログラムが使うバージョンが変わるため、Tankardはこの操作をあなたに任せます。";
 "System" = "システム";
 "Takes this Mac off Intelbrew: brew goes back to Homebrew's own repository and its API. Your installed packages stay as they are." = "このMacでIntelbrewを使わないようにします。brewはHomebrew本来のリポジトリとAPIに戻ります。インストール済みのパッケージはそのままです。";
@@ -1171,9 +1173,11 @@
 "Tankard Help" = "Tankardヘルプ";
 "Tankard Updates" = "Tankardのアップデート";
 "Tankard asks for the password in a dialog and passes it only to sudo; it never stores it. If you cancel, the sheet shows the command for Terminal." = "Tankardはダイアログでパスワードを尋ね、sudoにのみ渡します。保存することはありません。キャンセルすると、シートにターミナル用のコマンドが表示されます。";
+"Tankard can only replace a regular Brewfile that you own. Nothing was changed." = "Tankard が置き換えられるのは、自分が所有する通常の Brewfile のみです。何も変更されていません。";
 "Tankard can't ask for it here, so the sheet will show the command for Terminal." = "ここではパスワードを尋ねられないため、シートにターミナル用のコマンドが表示されます。";
 "Tankard can't ask for it here. Details says what to do instead." = "Tankardはここではパスワードを尋ねられません。代わりの方法は「詳細」を参照してください。";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankardは各アプリのバージョンをHomebrewのものと照合します。一致すれば、アプリを移動せずにHomebrewがアップデートを引き継ぎます。";
+"Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed." = "Tankard は既存の Brewfile をバックアップできなかったため、置き換えませんでした。何も変更されていません。";
 "Tankard couldn't check %@ after the stop. Run it again if it misbehaves." = "停止後に %@ を確認できませんでした。問題がある場合はもう一度実行してください。";
 "Tankard couldn't check its own app on disk, so this step didn't run. Try the upgrade again, or run this in Terminal:" = "Tankardがディスク上の自身のアプリを確認できなかったため、このステップは実行されませんでした。もう一度アップグレードするか、ターミナルで次を実行してください:";
 "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it." = "Tankardは %@ の安全コピーを確認できませんでした（ファイルが多すぎます）。そのため置き換えませんでした。";
@@ -1190,6 +1194,7 @@
 "Tankard couldn't read this Brewfile: %@." = "TankardはこのBrewfileを読み取れませんでした: %@。";
 "Tankard couldn't read this file as a Brewfile." = "TankardはこのファイルをBrewfileとして読み取れませんでした。";
 "Tankard couldn't read where this tap comes from in the Brewfile. Use the Terminal command below." = "TankardはBrewfileからこのtapの取得元を読み取れませんでした。下のターミナルコマンドを使ってください。";
+"Tankard couldn't replace the Brewfile. The old one is unchanged." = "Tankard は Brewfile を置き換えられませんでした。元のファイルは変更されていません。";
 "Tankard does these one at a time. Each is recorded in History." = "Tankardはこれらを1つずつ行います。それぞれ履歴に記録されます。";
 "Tankard hasn't read this Mac's Homebrew prefix yet. Refresh first." = "Tankardはこの MacのHomebrewのprefixをまだ読み込んでいません。先に更新してください。";
 "Tankard is upgrading %@ automatically (%lld of %lld)." = "Tankard は %@ を自動でアップグレード中です(%lld/%lld)。";
@@ -1233,6 +1238,7 @@
 "Taps…" = "Tap…";
 "Terminal only" = "ターミナルのみ";
 "That's the latest version." = "これが最新バージョンです。";
+"The Brewfile changed while Tankard was exporting, so Tankard didn't replace it." = "書き出し中に Brewfile が変更されたため、Tankard は置き換えませんでした。";
 "The Brewfile isn't there any more." = "Brewfileはもうありません。";
 "The Command Line Tools are out of date" = "コマンドラインツールが古くなっています";
 "The Homebrew folders aren't writable by this user. `brew doctor` (Homebrew ▸ Health) usually says which, and the command to fix it." = "このユーザーはHomebrewのフォルダに書き込めません。通常は `brew doctor`（Homebrew ▸ ヘルス）で原因と修正コマンドが分かります。";
@@ -1260,6 +1266,7 @@
 "The last %lld automatic runs. brew's full output is in %@." = "直近%lld回の自動実行。brewの完全な出力は%@にあります。";
 "The last scan (%@) found none." = "前回のスキャン（%@）では見つかりませんでした。";
 "The last upgrade didn't finish" = "前回のアップグレードは完了していません";
+"The list changed while this sheet was open, so nothing was removed. Check the new list, then click Remove again." = "このシートを開いている間にリストが変わったため、何も削除されませんでした。新しいリストを確認してから、もう一度「削除」をクリックしてください。";
 "The log below shows what brew printed" = "brewの出力は下のログにあります";
 "The log file is no longer there" = "ログファイルはもう存在しません";
 "The log shows where the build stopped. A later version may build; Skip Version keeps it out of Upgrade All until then." = "ログにビルドが止まった箇所が表示されます。後のバージョンならビルドできるかもしれません。それまでは「バージョンをスキップ」で「すべてアップグレード」から外せます。";
@@ -1293,6 +1300,7 @@
 "These need your administrator password: %@" = "管理者パスワードが必要です: %@";
 "Third-party" = "サードパーティ";
 "This Brewfile changed after Tankard showed it, so brew didn't run it. Check it again to see what it holds now." = "Tankardが表示した後にこのBrewfileが変更されたため、brewは実行しませんでした。もう一度確認して、現在の内容を見てください。";
+"This Brewfile is a link to a file that doesn't exist, so Tankard didn't export to it." = "この Brewfile は存在しないファイルへのリンクのため、Tankard は書き出しませんでした。";
 "This Brewfile is a symbolic link. Choose the file it points to instead." = "このBrewfileはシンボリックリンクです。指しているファイルを選んでください。";
 "This Brewfile loads other files. Tankard runs a private copy, so files it loads by a path relative to the Brewfile won't be found." = "このBrewfileは他のファイルを読み込みます。Tankardは非公開のコピーを実行するため、Brewfileからの相対パスで読み込まれるファイルは見つかりません。";
 "This Brewfile was downloaded from the internet. A downloaded Brewfile can run any program on this Mac as soon as brew reads it." = "このBrewfileはインターネットからダウンロードされました。ダウンロードしたBrewfileは、brewが読み込んだ時点でこのMac上の任意のプログラムを実行できます。";
@@ -1346,6 +1354,7 @@
 "Type: %@" = "種類: %@";
 "URL (optional)" = "URL（任意）";
 "Unavailable outside Tankard.app" = "Tankard.app以外では利用できません";
+"Unbottled" = "bottleなしで導入";
 "Uninstall" = "アンインストール";
 "Uninstall %@?" = "%@をアンインストールしますか？";
 "Uninstall %@…" = "%@をアンインストール…";
@@ -1473,6 +1482,7 @@
 "Your Homebrew settings (brew.env) turn on autoremove, so uninstalling %@ also removes these packages, which nothing else needs. Tankard asked Homebrew for this list just now." = "Homebrew の設定(brew.env)で autoremove がオンになっているため、%@ をアンインストールすると、他から必要とされていない次のパッケージも削除されます。Tankard はこの一覧をたった今 Homebrew に問い合わせました。";
 "Your Homebrew settings use a different password program, so Tankard can't ask for your password here. Run this step in Terminal:" = "Homebrewの設定で別のパスワードプログラムを使っているため、Tankardはここでパスワードを求められません。この手順はターミナルで実行してください:";
 "Your PATH finds other tools before Homebrew's" = "PATHでHomebrewより先に他のツールが見つかります";
+"Your previous Brewfile is saved as %@." = "以前の Brewfile は %@ として保存されています。";
 "Your settings and data in ~/Library are not touched." = "~/Library 内の設定とデータには触れません。";
 "a few seconds left" = "残り数秒";
 "a remote session is connected" = "リモートセッションが接続されています";
@@ -1607,7 +1617,6 @@
 "replaced" = "置き換え済み";
 "result unknown" = "結果不明";
 "set to update itself" = "自己更新に設定";
-"source" = "ソース";
 "still outdated after brew upgrade" = "brew upgrade後も古いままです";
 "stopped" = "停止済み";
 "succeeded" = "成功";
@@ -1618,6 +1627,7 @@
 "today %@" = "今日 %@";
 "tomorrow %@" = "明日 %@";
 "took too long and was stopped; the next automatic run tries again" = "時間がかかりすぎたため停止されました。次の自動実行で再試行します";
+"unbottled" = "bottleなしで導入";
 "under a minute" = "1分未満";
 "uninstalled" = "アンインストール済み";
 "untapped" = "タップ解除済み";

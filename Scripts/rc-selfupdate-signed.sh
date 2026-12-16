@@ -92,14 +92,79 @@ fi
 
 [ -n "$OUT" ] || OUT=$(mktemp -d "${TMPDIR:-/tmp}/tankard-rc-selfupdate.$RC.XXXXXX")
 mkdir -p "$OUT" || fail "can't create $OUT"
-OUT=$(cd "$OUT" && pwd)
+# A folder that can't be entered used to leave OUT empty, and "$OUT/old" was /old.
+OUT=$(cd -P "$OUT" 2>/dev/null && pwd -P) && [ -n "$OUT" ] || fail "can't enter the --out folder"
+# tank-astra-80: this script clears $OUT/old, $OUT/new, $OUT/old-a, $OUT/e2e*
+# and writes $OUT/verify.txt. --out must be new, empty, or one an earlier run
+# of this script marked, never a folder of the user's own.
+OUT_MARK="$OUT/.rc-selfupdate-signed"
+# A listing that fails is not an empty folder; Finder's .DS_Store is not content.
+OUT_LIST=$(ls -A "$OUT" 2>/dev/null) || fail "can't list the --out folder"
+OUT_LIST=$(printf '%s\n' "$OUT_LIST" | grep -v '^\.DS_Store$')
+if { [ ! -f "$OUT_MARK" ] || [ -L "$OUT_MARK" ]; } && [ -n "$OUT_LIST" ]; then
+    echo "rc-selfupdate-signed.sh: the --out folder $OUT is not empty and was not made by this script (no $OUT_MARK); it would clear old/, new/ and more there. Pass a new or empty folder." >&2
+    exit 2
+fi
+# physical FILE: FILE's path with every link (the file itself too) and `..`
+# resolved on the disk, as the kernel and rm see it; fails if it can't be.
+physical() {
+    local p=$1 t d n=0
+    while [ -L "$p" ] && [ "$n" -lt 40 ]; do
+        t=$(readlink "$p") || return 1
+        case $t in /*) p=$t ;; *) p=$(dirname "$p")/$t ;; esac
+        n=$((n + 1))
+    done
+    d=$(cd -P "$(dirname "$p")" 2>/dev/null && pwd -P) || return 1
+    printf '%s/%s\n' "$d" "$(basename "$p")"
+}
+# under FILE DIR: FILE is DIR or sits inside it (physical paths and -ef, so
+# links, `..` and a case-insensitive disk don't hide it). A DIR that is itself
+# a link is skipped: rm -rf removes the link, not what it points at. A FILE
+# that can't be resolved counts as inside (refuse).
+under() {
+    local p
+    [ -L "$2" ] && return 1
+    [ -e "$2" ] || return 1
+    p=$(physical "$1") || return 0
+    while :; do
+        if [ -e "$p" ] && [ "$p" -ef "$2" ]; then return 0; fi
+        [ "$p" = / ] && return 1
+        p=$(dirname "$p")
+    done
+}
+# zips_clear_of DIR: succeeds when neither --old-zip nor --new-zip is DIR or
+# inside it; otherwise says so and fails. Call it before removing DIR.
+zips_clear_of() {
+    local z
+    for z in "$NEW_ZIP" "$OLD_ZIP"; do
+        if [ -n "$z" ] && under "$z" "$1"; then
+            echo "rc-selfupdate-signed.sh: $z is inside $1, which this script clears before it uses it; pass a zip from outside --out" >&2
+            return 1
+        fi
+    done
+}
 echo "rc $RC, previous release $PREV, output $OUT"
+# tank-astra-80: phase A (further down) clears $OUT/old-a the same way; a zip
+# in it is refused now, before the long download and verify, not after.
+zips_clear_of "$OUT/old-a" || exit 2
+# The script's own files are not zips: the marker is only created (never
+# emptied), and tee would overwrite verify.txt.
+zips_clear_of "$OUT_MARK" || exit 2
+zips_clear_of "$OUT/verify.txt" || exit 2
+[ ! -L "$OUT_MARK" ] || fail "$OUT_MARK is a link"
+[ -f "$OUT_MARK" ] || : > "$OUT_MARK" || fail "can't write $OUT_MARK"
 
 # MARK: 1. download and unzip
 # get NAME TAG LOCALZIP: $OUT/NAME/Tankard.app
 get() {
     local name=$1 tag=$2 zip=$3 d="$OUT/$1"
-    rm -rf "$d"; mkdir -p "$d/zip" "$d/app"
+    # tank-astra-80: `rm -rf "$d"` below clears this half's folder, and a
+    # zip the user passed that lives in it (either of the two) is gone
+    # before it is copied. Refuse, with nothing removed.
+    zips_clear_of "$d" || return 1
+    # A folder that can't be cleared (a locked file) stops the run: nothing is written into it.
+    rm -rf "$d" || { echo "rc-selfupdate-signed.sh: couldn't clear $d" >&2; return 1; }
+    mkdir -p "$d/zip" "$d/app"
     if [ -n "$zip" ]; then
         echo "+ cp $zip $d/zip/Tankard.zip"
         cp "$zip" "$d/zip/Tankard.zip" || return 1
@@ -188,6 +253,8 @@ OLD_RELAUNCH=no; has_marker "$OLDAPP" && OLD_RELAUNCH=yes
 NEW_RELAUNCH=no; has_marker "$NEWAPP" && NEW_RELAUNCH=yes
 echo "==> 0.8.4 relaunch identity: old $OLD_RELAUNCH, new $NEW_RELAUNCH"
 
+# A link at verify.txt is replaced, never written through (tee would truncate its target).
+rm -f "$OUT/verify.txt"
 {
     echo "rc $RC ($VNEW, team $TNEW), previous $PREV ($VOLD, team $TOLD)"
     echo "old relaunch identity: $OLD_RELAUNCH"
@@ -225,7 +292,8 @@ if [ $OLD_RELAUNCH = yes ]; then
 else
     Scripts/e2e-selfupdate.sh --old "$OLDAPP" --new "$NEWAPP" --out "$OUT/e2e-BC" --phases BC ${APPDIR_ARGS[@]+"${APPDIR_ARGS[@]}"} || RESULT=1
     # OLD for A: the rc's tree at its tag, one pre-release lower.
-    SRC="$OUT/old-a/src"; rm -rf "$OUT/old-a"; mkdir -p "$SRC"
+    zips_clear_of "$OUT/old-a" || fail "a zip moved into $OUT/old-a while the checks ran; nothing removed"
+    SRC="$OUT/old-a/src"; rm -rf "$OUT/old-a" || fail "couldn't clear $OUT/old-a"; mkdir -p "$SRC"
     git -C "$REPO_DIR" rev-parse -q --verify "refs/tags/$RC" >/dev/null \
         || git -C "$REPO_DIR" fetch -q origin "refs/tags/$RC:refs/tags/$RC" \
         || fail "tag $RC isn't here and couldn't be fetched"

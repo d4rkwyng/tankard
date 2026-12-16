@@ -1566,10 +1566,10 @@ public final class AppStore {
         if p.kind == .cask {
             let apps = (p.appPaths ?? []).map { (($0 as NSString).lastPathComponent as NSString).deletingPathExtension }
             if apps.isEmpty {
-                return String(localized: "Removes \(p.name) \(p.installedVersion). Your settings and data for it stay on this Mac.")
+                return String(localized: "Removes \(p.name) \(p.installedVersion). Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some.")
             }
             let list = ListFormatter.localizedString(byJoining: apps)
-            return String(localized: "Deletes \(list) from Applications. Your settings and data for it stay on this Mac.")
+            return String(localized: "Deletes \(list) from Applications. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some.")
         }
         let versions = Set(p.installedVersions).sorted { PkgVersion(parsing: $0) < PkgVersion(parsing: $1) }
         if p.kind == .formula && versions.count > 1 {
@@ -1738,10 +1738,17 @@ public final class AppStore {
     /// Queues `brew upgrade` for each package, in order, and opens the sheet.
     /// `fromActivity`: started from the activity itself (startSession).
     public func startUpgrade(_ packages: [Package]? = nil, fromActivity: Bool = false) {
+        startUpgrade(packages, fromActivity: fromActivity, origin: .handPicked)
+    }
+
+    /// `origin`: the plan the run came from. A plan that needed no
+    /// confirmation still hands its origin on, so an App Management prompt
+    /// that rebuilds the plan keeps Upgrade All's baselines.
+    func startUpgrade(_ packages: [Package]?, fromActivity: Bool, origin: PlanOrigin) {
         // 0.9.10: Upgrade All leaves connection-critical casks out while remote.
         let targets = packages?.filter(\.isManualUpgradeTarget)
             ?? RemoteUpgrade.filterUpgradeAll(upgradable, policy: remotePolicyNow()).kept
-        startSession(.upgrade, packages: targets, fromActivity: fromActivity)
+        startSession(.upgrade, packages: targets, fromActivity: fromActivity, origin: origin)
     }
 
     /// 0.9.4 (bug hunt R5): explicit upgrade targets as the list on screen
@@ -1800,7 +1807,7 @@ public final class AppStore {
             upgradePlan = plan
             showUpgradeSheet = true
         } else {
-            startUpgrade(targets, fromActivity: true)
+            startUpgrade(targets, fromActivity: true, origin: plan.origin)
         }
     }
 
@@ -1840,21 +1847,47 @@ public final class AppStore {
     /// uninstalled meanwhile leaves it, and the rest carry brew's current
     /// versions and bottles. Returns whether what it runs changed (the plan
     /// then says so, and Upgrade shows it before running).
+    /// tank-astra-04: an Upgrade All plan also drops a package that became
+    /// skipped, or was left to its own updater, since the plan opened.
+    /// The baseline is `skippedWhenOpened` and `heldWhenOpened`, not the
+    /// copy in the row: revalidation replaces that copy. A hand-picked plan
+    /// (`isUpgradeAll` false) keeps a package that gains either flag.
     @discardableResult
     func revalidateUpgradePlan() -> Bool {
         guard let plan = upgradePlan else { return false }
         let now = Dictionary(packages.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        let kept = plan.rows.compactMap { now[$0.package.id] }.filter(\.isManualUpgradeTarget)
+        // A skip or hold gained since open, as opposed to a package upgraded
+        // or removed meanwhile. The note below says which.
+        var droppedForNewFlag = false
+        func stillPlanned(_ captured: Package) -> Package? {
+            guard let current = now[captured.id], current.isManualUpgradeTarget else { return nil }
+            guard plan.isUpgradeAll else { return current }
+            if current.versionSkipped == true, !plan.skippedWhenOpened.contains(captured.id) {
+                droppedForNewFlag = true
+                return nil
+            }
+            if current.selfUpdateHeld == true, !plan.heldWhenOpened.contains(captured.id) {
+                droppedForNewFlag = true
+                return nil
+            }
+            return current
+        }
+        let kept = plan.rows.compactMap { stillPlanned($0.package) }
         var fresh = UpgradePlan(packages: kept, classifier: deps.classifier)
         fresh.id = plan.id
-        // 0.9.10: the remote lists follow the same read.
+        // 0.9.10: the remote lists follow the same read. remoteSafe and
+        // remoteLeftOutRunnable are taken from what the rows and the
+        // left-out list kept, so a dropped package does not linger there.
         let keptIDs = Set(kept.map(\.id))
         fresh.remoteSafe = plan.remoteSafe.filter { keptIDs.contains($0.id) }
-        fresh.remoteDeferred = plan.remoteDeferred.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget)
-        fresh.remoteLeftOut = plan.remoteLeftOut.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget)
+        fresh.remoteDeferred = plan.remoteDeferred.compactMap(stillPlanned)
+        fresh.remoteLeftOut = plan.remoteLeftOut.compactMap(stillPlanned)
         let leftIDs = Set(fresh.remoteLeftOut.map(\.id))
         fresh.remoteLeftOutRunnable = plan.remoteLeftOutRunnable.filter { leftIDs.contains($0.id) }
         fresh.remoteExplicit = plan.remoteExplicit
+        fresh.isUpgradeAll = plan.isUpgradeAll
+        fresh.skippedWhenOpened = plan.skippedWhenOpened
+        fresh.heldWhenOpened = plan.heldWhenOpened
         fresh.skipCompiling = plan.skipCompiling
         fresh.hiddenIDs = plan.hiddenIDs
         fresh.runningApps = plan.runningApps.filter { a in kept.contains { $0.id == a.packageID } }
@@ -1871,9 +1904,15 @@ public final class AppStore {
             .isSubset(of: Set(plan.runningCaskAppsToRun + plan.inputHookCaskAppsToRun))
         let changed = targetsChanged || newlyOpen
         if targetsChanged {
-            fresh.changedNote = kept.isEmpty
-                ? String(localized: "Everything in this plan was upgraded or removed meanwhile. Nothing is left to upgrade.")
-                : String(localized: "Homebrew's list changed while this was open. The plan now shows what is still outdated.")
+            // A skip or hold (including mixed with an upgrade meanwhile)
+            // is not "Homebrew's list changed" or "upgraded or removed".
+            if droppedForNewFlag {
+                fresh.changedNote = String(localized: "Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated.")
+            } else {
+                fresh.changedNote = kept.isEmpty
+                    ? String(localized: "Everything in this plan was upgraded or removed meanwhile. Nothing is left to upgrade.")
+                    : String(localized: "Homebrew's list changed while this was open. The plan now shows what is still outdated.")
+            }
         }
         if fresh != plan { upgradePlan = fresh }
         return changed
@@ -1913,7 +1952,7 @@ public final class AppStore {
         // 0.9.7 (option A): the plan page named the password group; Start is
         // the consent to run it as one.
         startSession(.upgrade, packages: run, fromActivity: true, acknowledgedApps: acknowledged,
-                     passwordGroup: insights.settings.askPasswordOnce)
+                     passwordGroup: insights.settings.askPasswordOnce, origin: plan.origin)
     }
 
     /// 0.9.4 (bug hunt R3): the App Management prompt's run-now buttons
@@ -1925,10 +1964,11 @@ public final class AppStore {
     /// Returns false when the caller must not start `run` now.
     func appManagementUpgradeStillHolds(_ p: AppManagementPrompt, run: [Package]) -> Bool {
         guard p.action == .upgrade else { return true }
-        return appManagementUpgradeStillHolds(run: run, acknowledgedApps: p.acknowledgedApps)
+        return appManagementUpgradeStillHolds(run: run, acknowledgedApps: p.acknowledgedApps, origin: p.origin)
     }
 
-    private func appManagementUpgradeStillHolds(run: [Package], acknowledgedApps: Set<RunningCaskApp>) -> Bool {
+    private func appManagementUpgradeStillHolds(run: [Package], acknowledgedApps: Set<RunningCaskApp>,
+                                                origin: PlanOrigin = .handPicked) -> Bool {
         guard !statusStale else {
             rereadStaleStatus()
             return false
@@ -1937,8 +1977,26 @@ public final class AppStore {
         // that wasn't outdated then and isn't now changes nothing).
         let asked = UpgradePlan(packages: run.filter(\.isManualUpgradeTarget), classifier: deps.classifier)
         let now = Dictionary(packages.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        let kept = run.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget)
+        // tank-astra-128: the user's latest intent wins. Upgrade All lets a
+        // skipped version in (select-all) and the prompt copy was taken at
+        // Confirm, so a skip or hold gained while the prompt (or the grant
+        // check) was up is checked here, as revalidateUpgradePlan does.
+        // The baselines say what was already skipped or held when it opened.
+        var droppedForNewFlag = false
+        let kept = run.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget).filter { p in
+            guard origin.isUpgradeAll else { return true }
+            if p.versionSkipped == true, !origin.skippedWhenOpened.contains(p.id) { droppedForNewFlag = true; return false }
+            if p.selfUpdateHeld == true, !origin.heldWhenOpened.contains(p.id) { droppedForNewFlag = true; return false }
+            return true
+        }
+        // The origin is the plan Confirm started. Upgrade All keeps its
+        // baselines, so a later skip still leaves. A hand-picked request
+        // passes the default, so isUpgradeAll stays false. remoteExplicit
+        // stays false here too.
         var fresh = UpgradePlan(packages: kept, classifier: deps.classifier)
+        fresh.isUpgradeAll = origin.isUpgradeAll
+        fresh.skippedWhenOpened = origin.skippedWhenOpened
+        fresh.heldWhenOpened = origin.heldWhenOpened
         fresh.runningApps = runningCaskApps(kept)
         let targetsChanged = !fresh.sameTargets(as: asked)
         // 0.9.4 (bug hunt R4): each open app by identity: a second app of
@@ -1946,7 +2004,9 @@ public final class AppStore {
         let newlyOpen = !Set(fresh.runningApps).isSubset(of: acknowledgedApps)
         guard targetsChanged || newlyOpen else { return true }
         if targetsChanged {
-            fresh.changedNote = kept.isEmpty
+            fresh.changedNote = droppedForNewFlag
+                ? String(localized: "Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated.")
+                : kept.isEmpty
                 ? String(localized: "Everything in this plan was upgraded or removed meanwhile. Nothing is left to upgrade.")
                 : String(localized: "Homebrew's list changed while this was open. The plan now shows what is still outdated.")
         }
@@ -2285,7 +2345,7 @@ public final class AppStore {
             return
         }
         startSession(p.action, packages: p.packages, isRetry: p.reason == .blocked, skipGate: true, fromActivity: true,
-                     passwordGroup: p.reason == .firstUse && p.passwordGroup)
+                     passwordGroup: p.reason == .firstUse && p.passwordGroup, origin: p.origin)
     }
 
     /// 0.8.1: "Relaunch Tankard": keep the operation for the next launch
@@ -2348,7 +2408,8 @@ public final class AppStore {
         guard !appManagementRunsBlocked else { return }
         guard appManagementUpgradeStillHolds(p, run: rest) else { return }
         appManagementPrompt = nil
-        startSession(p.action, packages: rest, skipGate: true, fromActivity: true, passwordGroup: p.passwordGroup)
+        startSession(p.action, packages: rest, skipGate: true, fromActivity: true, passwordGroup: p.passwordGroup,
+                     origin: p.origin)
     }
 
     /// Whether "Relaunch Tankard" can be offered now.
@@ -2399,6 +2460,8 @@ public final class AppStore {
         case .upgrade:
             let asked = UpgradePlan(packages: r.packages.filter(\.isManualUpgradeTarget), classifier: deps.classifier)
             let kept = r.packages.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget)
+            // Hand-picked, not Upgrade All: the relaunch offer has no origin,
+            // so isUpgradeAll stays false.
             var fresh = UpgradePlan(packages: kept, classifier: deps.classifier)
             guard fresh.sameTargets(as: asked) else {
                 // What changed shows first, with the apps open now; its
@@ -2459,7 +2522,8 @@ public final class AppStore {
         appManagementPrompt = nil
         if p.reason == .firstUse, p.canRetry {
             // 0.9.7 (re-gate N1): the plan's password group goes with it.
-            startSession(p.action, packages: p.packages, skipGate: true, fromActivity: true, passwordGroup: p.passwordGroup)
+            startSession(p.action, packages: p.packages, skipGate: true, fromActivity: true, passwordGroup: p.passwordGroup,
+                         origin: p.origin)
         } else if upgrade == nil {
             showUpgradeSheet = false
         }
@@ -2526,7 +2590,8 @@ public final class AppStore {
     func startSession(_ action: SessionAction, packages requested: [Package], isRetry: Bool = false, skipGate: Bool = false,
                       skipCheck: ((Package) -> CommandQueue.SkipCheck?)? = nil, fromActivity: Bool = false,
                       acknowledgedApps: Set<RunningCaskApp> = [], grantChecked: Bool = false,
-                      passwordGroup: Bool = false, autoremoveVetted: Set<String>? = nil) {
+                      passwordGroup: Bool = false, origin: PlanOrigin = .handPicked,
+                      autoremoveVetted: Set<String>? = nil) {
         // 0.8.5 (HK-47 review): nothing else replaces the progress panel's
         // run (a hidden, failed one nobody has read among them): Clean Up,
         // Remove Unused, Taps, Brewfile, Adopt, Turn On Apps say why.
@@ -2573,7 +2638,7 @@ public final class AppStore {
         // for a status read later than brew's last change.
         guard action != .upgrade || !statusStale else { return rereadStaleStatus() }
         if grantChecked, action == .upgrade,
-           !appManagementUpgradeStillHolds(run: targets, acknowledgedApps: acknowledgedApps) { return }
+           !appManagementUpgradeStillHolds(run: targets, acknowledgedApps: acknowledgedApps, origin: origin) { return }
         if deps.appManagementGate, !skipGate, !isRetry,
            targets.contains(where: { AppManagement.modifiesApps(action, $0) }) {
             // 0.9.4: go by the probe, not only by what was clicked before.
@@ -2581,13 +2646,14 @@ public final class AppStore {
                 return refreshAppManagementGrant(path, before: action, targets: targets) { [weak self] in
                     self?.startSession(action, packages: targets, skipCheck: skipCheck, fromActivity: fromActivity,
                                        acknowledgedApps: acknowledgedApps, grantChecked: true, passwordGroup: passwordGroup,
-                                       autoremoveVetted: autoremoveVetted)
+                                       origin: origin, autoremoveVetted: autoremoveVetted)
                 }
             }
             if !settings.appManagementExplained {
                 appManagementPrompt = AppManagementPrompt(reason: .firstUse, action: action, packages: targets)
                 appManagementPrompt?.acknowledgedApps = acknowledgedApps
                 appManagementPrompt?.passwordGroup = passwordGroup
+                appManagementPrompt?.origin = origin
                 showUpgradeSheet = true
                 return
             }
@@ -2702,6 +2768,7 @@ public final class AppStore {
                 self?.sessionFinished(session)
             })
         upgrade?.isRetry = isRetry
+        upgrade?.origin = origin
         // 0.8.6 (HK-47 review): ⌘Q during "Checking what brew upgraded…"
         // quits without a prompt; the journal mustn't still list every target.
         upgrade?.onUpgradeCheckStarted = { [weak self] session in self?.runJournalSessionFinished(session) }
@@ -2904,6 +2971,7 @@ public final class AppStore {
         if !session.isRetry, !session.blockedPackages.isEmpty, !terminating {
             let retry = AppManagement.retryable(session.action) ? session.blockedPackages : []
             appManagementPrompt = AppManagementPrompt(reason: .blocked, action: session.action, packages: retry)
+            appManagementPrompt?.origin = session.origin
             showUpgradeSheet = true
         }
     }

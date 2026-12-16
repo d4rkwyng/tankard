@@ -152,9 +152,18 @@ public final class BrewfileStore {
     /// the copy brew runs (BrewfilePrivateCopy) and the taps' URLs all come
     /// from such a read, never from brew opening the user's path.
     @ObservationIgnored public var readBytes: @Sendable (String) throws -> Data = { try BrewfileSnapshot.read($0) }
+    /// tank-astra-92: the file steps of an export (temp name, backup, rename).
+    @ObservationIgnored public var files = BrewfileExportFiles.live
     /// 0.8.8: whether macOS marked the file as downloaded.
     @ObservationIgnored public var quarantined: @Sendable (String) -> Bool = { BrewfileStaticReader.isQuarantined($0) }
     @ObservationIgnored public var timeout: Duration = .seconds(60)
+    #if DEBUG
+    /// Test hook, debug builds only: awaited after `brew bundle dump` exits 0
+    /// and before the cancellation check and the rename onto the Brewfile.
+    /// Never set by the app. A release build has neither the property nor the
+    /// await, so every use, in Sources and in Tests, must be under `#if DEBUG`.
+    @ObservationIgnored var beforeCommit: (@Sendable () async -> Void)?
+    #endif
     @ObservationIgnored private var task: Task<Void, Never>?
     /// 0.9.0 (F4): the text the last check ran, for the plan's tap URLs.
     @ObservationIgnored private var checkedText: (path: String, text: String)?
@@ -198,24 +207,58 @@ public final class BrewfileStore {
         return text.isEmpty ? String(localized: "exit \(r.exitCode)") : text
     }
 
-    /// Export: dump, then count the file per kind. 0.9.0 (F4): the counts
-    /// come from a private copy of what dump wrote, read once.
+    /// Export: dump to a temp file beside the Brewfile, then (after a backup of
+    /// an existing one) rename the temp over it, then count the file per kind.
+    /// 0.9.0 (F4): the counts come from a private copy of what dump wrote,
+    /// read once. 0.9.14 (tank-astra-92): brew never writes to the user's own
+    /// path. A failed, timed-out or cancelled dump leaves the Brewfile
+    /// untouched and deletes the temp; `force` (the save panel's Replace) says
+    /// whether an existing file may be replaced, and it is kept as a copy.
     public func export(to path: String, force: Bool) {
         let timeout = self.timeout
         let readBytes = self.readBytes
+        let files = self.files
+        #if DEBUG
+        let beforeCommit = self.beforeCommit
+        #endif
         start(String(localized: "Writing Brewfile…")) { run in
-            let dump = try await withBrewfileTimeout(timeout) { try await run(BrewfileCommands.dump(path: path, force: force)) }
+            let target: String
+            let temp: String
+            do {
+                target = try files.resolve(path)
+                temp = try files.tempPath(target)
+            } catch { throw BrewfileError.failed(String(describing: error)) }
+            defer { files.discard(temp) }
+            let dump = try await withBrewfileTimeout(timeout) { try await run(BrewfileCommands.dump(path: temp, force: false)) }
             guard dump.exitCode == 0 else { throw BrewfileError.failed(String(localized: "brew bundle dump failed:\n") + Self.tail(dump)) }
-            let copy = try BrewfilePrivateCopy.make(try readBytes(path))
-            defer { copy.remove() }
-            let summary = try await withBrewfileTimeout(timeout) {
-                async let t = run(BrewfileCommands.list(path: copy.path, kind: .tap))
-                async let f = run(BrewfileCommands.list(path: copy.path, kind: .formula))
-                async let c = run(BrewfileCommands.list(path: copy.path, kind: .cask))
-                return BrewfileSummary(path: path, tapList: try await t.stdoutString, formulaList: try await f.stdoutString,
-                                       caskList: try await c.stdoutString)
+            #if DEBUG
+            await beforeCommit?()
+            #endif
+            // The dump's wait can return after a cancel. Commit does not look
+            // at cancellation, so a cancel that landed in that gap would still
+            // rename onto the Brewfile. Check here: start() swallows
+            // CancellationError and leaves the page as dismiss() set it, and
+            // the defer above still deletes the temp.
+            try Task.checkCancellation()
+            let backup: String?
+            do { backup = try files.commit(temp, target, force) } catch { throw BrewfileError.failed(String(describing: error)) }
+            // The Brewfile is replaced from here on: a failure below must still say where the old one is.
+            do {
+                let copy = try BrewfilePrivateCopy.make(try readBytes(target))
+                defer { copy.remove() }
+                let summary = try await withBrewfileTimeout(timeout) {
+                    async let t = run(BrewfileCommands.list(path: copy.path, kind: .tap))
+                    async let f = run(BrewfileCommands.list(path: copy.path, kind: .formula))
+                    async let c = run(BrewfileCommands.list(path: copy.path, kind: .cask))
+                    return BrewfileSummary(path: path, tapList: try await t.stdoutString, formulaList: try await f.stdoutString,
+                                           caskList: try await c.stdoutString)
+                }
+                return .exported(summary)
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                throw BrewfileError.failed(String(describing: error) + (backup.map { "\n" + String(localized: "Your previous Brewfile is saved as \($0).") } ?? ""))
             }
-            return .exported(summary)
         }
     }
 

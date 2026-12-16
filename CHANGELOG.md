@@ -10,9 +10,33 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ### Fixed
 - **Uninstall can no longer remove packages you didn't see.** Before an uninstall, Tankard asks Homebrew (`brew uninstall --dry-run`, with the same settings the real run gets) what would go with it. If Homebrew would also remove anything beyond what you selected, for example because `brew.env` turns autoremove on, a sheet lists those packages and Cancel is the default; "Uninstall and remove these" removes exactly that list. If the preview can't be read, the uninstall does not start. A restore point's rollback skips its uninstall step, and removes nothing, when Homebrew would also remove something not listed. On a Homebrew older than 7.0.13 the uninstall does not start: the window says "Homebrew is too old to preview what an uninstall removes. Update Homebrew first." and offers an Update Homebrew button (the same `brew update` as Refresh).
+- A formula installed without a bottle is no longer labeled "Built from source". Homebrew only records that it was not poured from a bottle, which is also true of a formula that downloads a prebuilt binary (such as mlx-serve). It now says "Installed without a bottle", the filter and counts say "Unbottled", and a HEAD install says "Installed from HEAD". Nothing is labeled "Built from source" any more, because no receipt field says a compile happened. The menu-bar bottle notice, the command-line summary and the guide use the same neutral wording.
+
+## [0.9.14] - 2026-12-16
+
+### Highlights
+- Skipped versions stay skipped. Skip Version on a self-updating app is no longer forgotten when "Include self-updating apps" is off, or a check of those apps fails.
+- Unpin and Pin work in one click. The screen no longer shows the old state.
+- A failed save can't cost you a restore point. Old restore points are deleted only after the new one is safely saved, and only Tankard's own restore-point files are touched.
+- Exporting a Brewfile can't lose the one you already have. Tankard writes the new file first, keeps a backup of the old one, and only then swaps them.
+- Remove Unused Dependencies checks the list again right before it removes anything, so a package that became unused after you opened the sheet is never removed unseen.
+- Reverting to standard Homebrew no longer overwrites your first shell-profile backup.
+- Passwords and tokens in URLs stay out of Tankard's files. History keeps https://•••@host/… and the same masking covers status.json, upgrade.log, the Auto-update log and its notifications. Files saved by an earlier version are cleaned the next time Tankard writes them.
+
+### Fixed
+- **Remove Unused Dependencies now checks the list again right before it removes anything.** Before, a package that became unused after you opened the sheet was removed too. If the list is different at that moment, nothing is removed: the sheet shows the new list and asks you to click Remove again.
+- **The uninstall confirmation for an app no longer promises more than brew does.** It said your settings and data for the app stay on this Mac; a few apps' own uninstall steps delete some of their files (Microsoft Teams removes its preferences file, for example). It now says they usually stay.
+- **Reverting to standard Homebrew no longer overwrites an earlier shell-profile backup.** Running the Revert script a second time (for example after `brew update` failed the first time) copied the already-edited profile over the backup of your original. Each run now makes a new backup (`<profile>.tankard-backup-<date>`, with `-2`, `-3` added if the name is taken) and stops before editing the profile if a backup can't be made.
+- **Exporting a Brewfile can no longer lose or half-write the one you already have.** Before, "Replace" in the save panel let brew overwrite your Brewfile directly, so a write that failed or was stopped halfway left you with neither the old nor the new file. Now brew writes a temporary file next to it and Tankard swaps the finished file in with one rename; if the export fails, times out or is cancelled, your Brewfile is untouched and the temporary file is deleted. When it replaces a Brewfile, Tankard first keeps a copy beside it (`Brewfile.tankard-backup-<date>`, with `-2`, `-3` added if that name exists; it never replaces an earlier backup), and refuses to export if that copy can't be made or the Brewfile changed in the meantime. A Brewfile that is a symlink is written through: the link stays and the file it points to is replaced (and backed up).
 - **Unpin (and Pin) now shows the new state after one click.** A status read already running no longer brings back the old pin.
 - **A failed save can no longer cost you a restore point.** Before, if writing a new restore point failed, Tankard could still delete your oldest saved one. Now it deletes old restore points only after the new one is safely on disk, picks them from the files actually saved (newest 20 kept, ties broken the same way every time), and deletes only its own restore-point files: never a folder, a link, a renamed or copied file, or anything outside the restore-points folder.
 - **Passwords and tokens in URLs no longer end up in Tankard's files.** Adding a tap from a URL with a user name and token kept the URL as typed in History; now History keeps `https://•••@host/…` (brew still gets the real URL, and Retry isn't offered for it). The same masking now covers the Homebrew git remotes in `status.json` and `tankard status`, `upgrade.log` (including what an install prints after Quit Anyway), the Auto-update log and its notifications, and the saved "Last refresh failed" message, and it also hides token parameters such as `?access_token=`, `Authorization:` headers, `-u user:password` and GitHub tokens. History, the Auto-update log, the status cache and the insights cache saved by an earlier version are masked when this version reads them and cleaned on disk the next time each is saved.
+- Skip Version is kept when Include self-updating apps is turned off or Homebrew's check of those apps fails. It is cleared only by a newer version or an upgrade.
+
+### For contributors
+- Release scripts fail closed: a failed or empty temp dir, a failed git status, a phase without its completion line, or a pre-push hook that isn't executable now fail the gate (#86).
+- Fixed: a release self-test's cleanup could delete the developer's checkout when its own safety guard refused (guard now runs before the cleanup is armed) (#86).
+- Release workflow: candidate builds (signed, notarized, no tag) via workflow_dispatch (#87).
 
 ## [0.9.13] - 2026-12-10
 
@@ -694,7 +718,8 @@ First release.
 - Opens instantly from a cache; no telemetry; runs brew with a clean environment.
 - `tankard status` command-line tool (table or JSON).
 
-[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.13...HEAD
+[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.14...HEAD
+[0.9.14]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.14
 [0.9.13]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.13
 [0.9.12]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.12
 [0.9.11]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.11

@@ -139,7 +139,7 @@ struct V085PanelReviewTests {
         store.openAutoremove()
         let a = try #require(store.autoremove)
         #expect(await waitUntil { a.phase == .ready })
-        store.startAutoremove()
+        await store.startAutoremove()
         #expect(store.upgrade === session)
         // Restore, Taps, Brewfile and Turn On Apps (an install or a tap), Adopt.
         store.startCustomSession(.restore, packages: [Package.command("brew link xz")], intelbrewMode: false,

@@ -7495,54 +7495,54 @@
         }
       }
     },
-    "%lld formulae you built from source now have a bottle": {
+    "%lld formulae installed without a bottle now have one": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld Formulae, die du aus Quellcode gebaut hast, haben jetzt eine Bottle"
+            "value": "Für %lld ohne Bottle installierte Formulae ist jetzt eine Bottle verfügbar"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld formules que vous avez compilées depuis les sources ont maintenant une bottle"
+            "value": "%lld formules installées sans bottle ont maintenant une bottle"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld formulae que compilaste desde el código fuente ya tienen bottle"
+            "value": "%lld formulae instaladas sin bottle ya tienen bottle"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ソースからビルドした%lld個のformulaeにbottleが利用できるようになりました"
+            "value": "bottleなしでインストールされた%lld個のformulaeにbottleが利用できるようになりました"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你从源码构建的 %lld 个 formula 现在有 bottle 了"
+            "value": "%lld 个未使用 bottle 安装的 formula 现在有 bottle 了"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld formulae que você compilou do código-fonte agora têm bottle"
+            "value": "%lld formulae instaladas sem bottle agora têm bottle"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld formulae che hai compilato dai sorgenti ora hanno una bottle"
+            "value": "%lld formulae installate senza bottle ora hanno una bottle"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "소스에서 빌드한 formula %lld개에 이제 bottle이 있습니다"
+            "value": "bottle 없이 설치된 formula %lld개에 이제 bottle이 있습니다"
           }
         }
       }
@@ -7647,58 +7647,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "신뢰할 수 없는 tap에서 설치 %lld개"
-          }
-        }
-      }
-    },
-    "%lld from source": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld aus Quellcode"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld depuis les sources"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld desde el código fuente"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld個がソースから"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 个来自源码"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld do código-fonte"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld dai sorgenti"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "소스에서 설치 %lld개"
           }
         }
       }
@@ -11605,6 +11553,58 @@
         }
       }
     },
+    "%lld unbottled": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ohne Bottle installiert"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld installés sans bottle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld instalados sin bottle"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bottleなしで導入 %lld個"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个未用 bottle 安装"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld instalados sem bottle"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld installati senza bottle"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bottle 없이 설치 %lld개"
+          }
+        }
+      }
+    },
     "%lld uninstalled (%lld version)": {
       "localizations": {
         "de": {
@@ -13357,6 +13357,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Brewfile 是一个 Ruby 程序。用 brew bundle 检查或安装它时，其中的代码会以你的权限运行，早于 Tankard 显示任何内容。"
+          }
+        }
+      }
+    },
+    "A Brewfile is already there, so Tankard didn't replace it. Nothing was changed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dort liegt bereits eine Brewfile, deshalb hat Tankard sie nicht ersetzt. Nichts wurde geändert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un Brewfile s'y trouve déjà ; Tankard ne l'a donc pas remplacé. Rien n'a été modifié."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya hay un Brewfile ahí, así que Tankard no lo reemplazó. No se cambió nada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そこにはすでに Brewfile があるため、Tankard は置き換えませんでした。何も変更されていません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "那里已经有一个 Brewfile，因此 Tankard 没有替换它。未做任何更改。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Já existe um Brewfile ali, então o Tankard não o substituiu. Nada foi alterado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'è già un Brewfile lì, quindi Tankard non l'ha sostituito. Non è stato modificato nulla."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미 그 위치에 Brewfile이 있어 Tankard가 교체하지 않았습니다. 변경된 내용은 없습니다."
           }
         }
       }
@@ -19347,214 +19399,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "소스에서 빌드하는 중… 지금까지 %@(이 Mac에서 지난번: 약 %@)"
-          }
-        }
-      }
-    },
-    "Built from source": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aus Quellcode"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compilé"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compilado"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ソースからビルド"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "从源码构建"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compilado"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compilato"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "소스에서 빌드됨"
-          }
-        }
-      }
-    },
-    "Built from source, but %@ has a bottle for this Mac (%@). Replacing it pours the bottle instead; the version stays the same.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aus Quellcode gebaut, aber %@ hat eine Bottle für diesen Mac (%@). Beim Ersetzen wird stattdessen die Bottle eingespielt; die Version bleibt gleich."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compilé depuis les sources, mais %@ a une bottle pour ce Mac (%@). Le remplacer installe la bottle à la place ; la version reste la même."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compilado desde el código fuente, pero %@ tiene un bottle para este Mac (%@). Al reemplazarlo se vierte el bottle; la versión sigue siendo la misma."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ソースからビルドされていますが、%@ にはこのMac用のbottleがあります(%@)。置き換えるとbottleが展開されます。バージョンは変わりません。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "从源码构建，但 %@ 有适用于这台 Mac 的 bottle（%@）。替换后将改用 bottle 安装；版本保持不变。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compilado do código-fonte, mas %@ tem um bottle para este Mac (%@). Reinstalar usa o bottle; a versão continua a mesma."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compilato dai sorgenti, ma %@ ha una bottle per questo Mac (%@). Sostituirlo installa la bottle; la versione resta la stessa."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "소스에서 빌드되었지만 %@에는 이 Mac용 bottle(%@)이 있습니다. 교체하면 대신 bottle을 사용하며 버전은 그대로입니다."
-          }
-        }
-      }
-    },
-    "Built from source, but %@ has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aus Quellcode gebaut, aber %@ hat eine Bottle für diesen Mac. Beim Ersetzen wird stattdessen die Bottle eingespielt; die Version bleibt gleich."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compilé depuis les sources, mais %@ a une bottle pour ce Mac. Le remplacer installe la bottle à la place ; la version reste la même."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compilado desde el código fuente, pero %@ tiene un bottle para este Mac. Al reemplazarlo se vierte el bottle; la versión sigue siendo la misma."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ソースからビルドされていますが、%@ にはこのMac用のbottleがあります。置き換えるとbottleが展開されます。バージョンは変わりません。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "从源码构建，但 %@ 有适用于这台 Mac 的 bottle。替换后将改用 bottle 安装；版本保持不变。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compilado do código-fonte, mas %@ tem um bottle para este Mac. Reinstalar usa o bottle; a versão continua a mesma."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compilato dai sorgenti, ma %@ ha una bottle per questo Mac. Sostituirlo installa la bottle; la versione resta la stessa."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "소스에서 빌드되었지만 %@에는 이 Mac용 bottle이 있습니다. 교체하면 대신 bottle을 사용하며 버전은 그대로입니다."
-          }
-        }
-      }
-    },
-    "Built from source; a bottle exists for the current version": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aus Quellcode gebaut; für die aktuelle Version gibt es eine Bottle"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compilé depuis les sources ; une bottle existe pour la version actuelle"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compilado desde el código fuente; existe un bottle para la versión actual"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ソースからビルド。現在のバージョンのbottleがあります"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "从源码构建；当前版本有可用的 bottle"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compilado do código-fonte; existe um bottle para a versão atual"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compilato dai sorgenti; esiste una bottle per la versione attuale"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "소스에서 빌드됨; 현재 버전의 bottle이 있음"
           }
         }
       }
@@ -25601,54 +25445,54 @@
         }
       }
     },
-    "Deletes %@ from Applications. Your settings and data for it stay on this Mac.": {
+    "Deletes %@ from Applications. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Löscht %@ aus „Programme“. Deine Einstellungen und Daten dafür bleiben auf diesem Mac."
+            "value": "Löscht %@ aus „Programme“. Deine Einstellungen und Daten dafür bleiben in der Regel auf diesem Mac, aber der eigene Deinstallationsschritt der App kann einige entfernen."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprime %@ du dossier Applications. Vos réglages et données associés restent sur ce Mac."
+            "value": "Supprime %@ du dossier Applications. Vos réglages et données associés restent en général sur ce Mac, mais l'étape de désinstallation propre à l'app peut en supprimer une partie."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elimina %@ de Aplicaciones. Sus ajustes y datos se quedan en este Mac."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elimina %@ da Applicazioni. Le sue impostazioni e i suoi dati restano su questo Mac."
+            "value": "Elimina %@ de Aplicaciones. Sus ajustes y datos suelen quedarse en este Mac, pero el paso de desinstalación propio de la app puede eliminar algunos."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ をアプリケーションから削除します。そのアプリの設定とデータはこのMacに残ります。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "응용 프로그램에서 %@을(를) 삭제합니다. 이 앱의 설정과 데이터는 이 Mac에 남습니다."
+            "value": "%@ をアプリケーションから削除します。そのアプリの設定とデータは通常このMacに残りますが、アプリ自身のアンインストール手順で一部が削除されることがあります。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "从“应用程序”中删除 %@。它的设置和数据会保留在这台 Mac 上。"
+            "value": "从“应用程序”中删除 %@。它的设置和数据通常会保留在这台 Mac 上，但该 App 自带的卸载步骤可能会删除其中一部分。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apaga %@ de Aplicativos. Os ajustes e dados dele continuam neste Mac."
+            "value": "Apaga %@ de Aplicativos. Os ajustes e dados dele normalmente continuam neste Mac, mas a etapa de desinstalação do próprio app pode remover alguns."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina %@ da Applicazioni. Le sue impostazioni e i suoi dati di solito restano su questo Mac, ma il passaggio di disinstallazione dell'app può rimuoverne alcuni."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "응용 프로그램에서 %@을(를) 삭제합니다. 이 앱의 설정과 데이터는 보통 이 Mac에 남지만, 앱 자체의 제거 단계에서 일부가 삭제될 수 있습니다."
           }
         }
       }
@@ -31005,58 +30849,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "이제부터 이 앱은 Homebrew가 관리합니다. brew upgrade로 업데이트되며, cask를 제거하면 앱이 삭제됩니다."
-          }
-        }
-      }
-    },
-    "From source": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aus Quellcode"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Depuis les sources"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desde el código fuente"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ソースから"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "从源码"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Do código-fonte"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dai sorgenti"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "소스에서"
           }
         }
       }
@@ -37165,6 +36957,58 @@
         }
       }
     },
+    "Installed from HEAD": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von HEAD installiert"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installé depuis HEAD"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalado desde HEAD"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HEADからインストール"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从 HEAD 安装"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalado do HEAD"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installato da HEAD"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HEAD에서 설치됨"
+          }
+        }
+      }
+    },
     "Installed on": {
       "localizations": {
         "de": {
@@ -37317,6 +37161,214 @@
           "stringUnit": {
             "state": "translated",
             "value": "설치된 버전이 tap의 %@보다 최신입니다. brew는 다운그레이드하지 않습니다."
+          }
+        }
+      }
+    },
+    "Installed without a bottle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Bottle installiert"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installé sans bottle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalado sin bottle"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bottleなしでインストール"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未使用 bottle 安装"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalado sem bottle"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installato senza bottle"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bottle 없이 설치됨"
+          }
+        }
+      }
+    },
+    "Installed without a bottle, but %@ has a bottle for this Mac (%@). Replacing it pours the bottle instead; the version stays the same.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Bottle installiert, aber %@ hat eine Bottle für diesen Mac (%@). Beim Ersetzen wird stattdessen die Bottle eingespielt; die Version bleibt gleich."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installé sans bottle, mais %@ a une bottle pour ce Mac (%@). Le remplacer installe la bottle à la place ; la version reste la même."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalado sin bottle, pero %@ tiene un bottle para este Mac (%@). Al reemplazarlo se vierte el bottle; la versión sigue siendo la misma."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bottleなしでインストールされていますが、%@ にはこのMac用のbottleがあります(%@)。置き換えるとbottleが展開されます。バージョンは変わりません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未使用 bottle 安装，但 %@ 有适用于这台 Mac 的 bottle（%@）。替换后将改用 bottle 安装；版本保持不变。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalado sem bottle, mas %@ tem um bottle para este Mac (%@). Reinstalar usa o bottle; a versão continua a mesma."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installato senza bottle, ma %@ ha una bottle per questo Mac (%@). Sostituirlo installa la bottle; la versione resta la stessa."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bottle 없이 설치되었지만 %@에는 이 Mac용 bottle(%@)이 있습니다. 교체하면 대신 bottle을 사용하며 버전은 그대로입니다."
+          }
+        }
+      }
+    },
+    "Installed without a bottle, but %@ has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Bottle installiert, aber %@ hat eine Bottle für diesen Mac. Beim Ersetzen wird stattdessen die Bottle eingespielt; die Version bleibt gleich."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installé sans bottle, mais %@ a une bottle pour ce Mac. Le remplacer installe la bottle à la place ; la version reste la même."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalado sin bottle, pero %@ tiene un bottle para este Mac. Al reemplazarlo se vierte el bottle; la versión sigue siendo la misma."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bottleなしでインストールされていますが、%@ にはこのMac用のbottleがあります。置き換えるとbottleが展開されます。バージョンは変わりません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未使用 bottle 安装，但 %@ 有适用于这台 Mac 的 bottle。替换后将改用 bottle 安装；版本保持不变。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalado sem bottle, mas %@ tem um bottle para este Mac. Reinstalar usa o bottle; a versão continua a mesma."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installato senza bottle, ma %@ ha una bottle per questo Mac. Sostituirlo installa la bottle; la versione resta la stessa."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bottle 없이 설치되었지만 %@에는 이 Mac용 bottle이 있습니다. 교체하면 대신 bottle을 사용하며 버전은 그대로입니다."
+          }
+        }
+      }
+    },
+    "Installed without a bottle; a bottle exists for the current version": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Bottle installiert; für die aktuelle Version gibt es eine Bottle"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installé sans bottle ; une bottle existe pour la version actuelle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalado sin bottle; existe un bottle para la versión actual"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bottleなしでインストール。現在のバージョンのbottleがあります"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未使用 bottle 安装；当前版本有可用的 bottle"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalado sem bottle; existe um bottle para a versão atual"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installato senza bottle; esiste una bottle per la versione attuale"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bottle 없이 설치됨; 현재 버전의 bottle이 있음"
           }
         }
       }
@@ -48927,54 +48979,54 @@
         }
       }
     },
-    "Open Tankard to replace the source build. Nothing changes until you do.": {
+    "Open Tankard to swap in the bottle. Nothing changes until you do.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne Tankard, um den Quellcode-Build zu ersetzen. Bis dahin ändert sich nichts."
+            "value": "Öffne Tankard, um die Bottle einzuspielen. Bis dahin ändert sich nichts."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrez Tankard pour remplacer la version compilée. Rien ne change d’ici là."
+            "value": "Ouvrez Tankard pour installer la bottle à la place. Rien ne change tant que vous ne le faites pas."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre Tankard para reemplazar la compilación desde el código fuente. Nada cambia hasta que lo hagas."
+            "value": "Abre Tankard para usar el bottle en su lugar. No cambia nada hasta que lo hagas."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tankardを開いてソースビルドを置き換えてください。それまで何も変更されません。"
+            "value": "Tankardを開いてbottleに切り替えます。操作するまで何も変わりません。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "打开 Tankard 以替换源码构建的版本。在你操作之前不会有任何更改。"
+            "value": "打开 Tankard 改用 bottle 安装。在你操作之前不会有任何更改。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abra o Tankard para substituir a compilação do código-fonte. Nada muda até você fazer isso."
+            "value": "Abra o Tankard para usar o bottle no lugar. Nada muda até você fazer isso."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apri Tankard per sostituire la versione compilata dai sorgenti. Nulla cambia finché non lo fai."
+            "value": "Apri Tankard per usare la bottle al suo posto. Non cambia nulla finché non lo fai."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tankard를 열어 소스 빌드를 교체하세요. 그 전에는 아무것도 바뀌지 않습니다."
+            "value": "Tankard를 열어 bottle로 바꾸세요. 직접 하기 전에는 아무것도 바뀌지 않습니다."
           }
         }
       }
@@ -53763,54 +53815,54 @@
         }
       }
     },
-    "Removes %@ %@. Your settings and data for it stay on this Mac.": {
+    "Removes %@ %@. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entfernt %1$@ %2$@. Deine Einstellungen und Daten dafür bleiben auf diesem Mac."
+            "value": "Entfernt %1$@ %2$@. Deine Einstellungen und Daten dafür bleiben in der Regel auf diesem Mac, aber der eigene Deinstallationsschritt der App kann einige entfernen."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprime %1$@ %2$@. Vos réglages et données associés restent sur ce Mac."
+            "value": "Supprime %1$@ %2$@. Vos réglages et données associés restent en général sur ce Mac, mais l'étape de désinstallation propre à l'app peut en supprimer une partie."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quita %@ %@. Sus ajustes y datos se quedan en este Mac."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rimuove %@ %@. Le sue impostazioni e i suoi dati restano su questo Mac."
+            "value": "Quita %1$@ %2$@. Sus ajustes y datos suelen quedarse en este Mac, pero el paso de desinstalación propio de la app puede eliminar algunos."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ %@ を削除します。そのアプリの設定とデータはこのMacに残ります。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ %@을(를) 제거합니다. 이 앱의 설정과 데이터는 이 Mac에 남습니다."
+            "value": "%1$@ %2$@ を削除します。そのアプリの設定とデータは通常このMacに残りますが、アプリ自身のアンインストール手順で一部が削除されることがあります。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "移除 %@ %@。它的设置和数据会保留在这台 Mac 上。"
+            "value": "移除 %1$@ %2$@。它的设置和数据通常会保留在这台 Mac 上，但该 App 自带的卸载步骤可能会删除其中一部分。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove %@ %@. Os ajustes e dados dele continuam neste Mac."
+            "value": "Remove %1$@ %2$@. Os ajustes e dados dele normalmente continuam neste Mac, mas a etapa de desinstalação do próprio app pode remover alguns."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuove %1$@ %2$@. Le sue impostazioni e i suoi dati di solito restano su questo Mac, ma il passaggio di disinstallazione dell'app può rimuoverne alcuni."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@을(를) 제거합니다. 이 앱의 설정과 데이터는 보통 이 Mac에 남지만, 앱 자체의 제거 단계에서 일부가 삭제될 수 있습니다."
           }
         }
       }
@@ -62997,6 +63049,58 @@
         }
       }
     },
+    "Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einige Pakete wurden übersprungen oder ihrem eigenen Updater überlassen, während dies geöffnet war. Der Plan zeigt jetzt, was noch veraltet ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains paquets ont été ignorés ou laissés à leur propre outil de mise à jour pendant que ceci était ouvert. Le plan montre maintenant ce qui est encore obsolète."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunos paquetes se omitieron o se dejaron a su propio actualizador mientras esto estaba abierto. El plan muestra ahora lo que sigue desactualizado."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これを開いている間に、一部のパッケージがスキップされたか、独自のアップデータに任されました。プランには、まだ古いものが表示されています。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此窗口打开期间，部分软件包被跳过或交由其自身的更新程序处理。计划现在显示仍然过时的项目。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alguns pacotes foram ignorados ou deixados para o próprio atualizador enquanto isto estava aberto. O plano agora mostra o que ainda está desatualizado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcuni pacchetti sono stati saltati o lasciati al loro sistema di aggiornamento mentre questo era aperto. Il piano ora mostra ciò che è ancora da aggiornare."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 창이 열려 있는 동안 일부 패키지가 건너뛰어졌거나 자체 업데이터에 맡겨졌습니다. 이제 계획에는 아직 오래된 항목이 표시됩니다."
+          }
+        }
+      }
+    },
     "Some taps aren't trusted": {
       "localizations": {
         "de": {
@@ -64609,158 +64713,158 @@
         }
       }
     },
-    "Swaps source build for bottle": {
+    "Swaps an install without a bottle for a bottle": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tauscht Quell-Build gegen Bottle"
+            "value": "Tauscht eine Installation ohne Bottle gegen eine Bottle"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remplace la compilation par la bottle"
+            "value": "Remplace une installation sans bottle par une bottle"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cambia la compilación desde el código fuente por un bottle"
+            "value": "Cambia una instalación sin bottle por un bottle"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ソースビルドをbottleに置き換えます"
+            "value": "bottleなしのインストールをbottleに置き換えます"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "将源码构建替换为 bottle"
+            "value": "将未使用 bottle 的安装替换为 bottle"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Troca a compilação da origem por bottle"
+            "value": "Troca uma instalação sem bottle por um bottle"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sostituisce la compilazione da sorgente con la bottle"
+            "value": "Sostituisce un'installazione senza bottle con una bottle"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "소스 빌드를 bottle로 바꿉니다"
+            "value": "bottle 없는 설치를 bottle로 바꿉니다"
           }
         }
       }
     },
-    "Swaps source builds for Intelbrew bottles": {
+    "Swaps installs without a bottle for Intelbrew bottles": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tauscht Quell-Builds gegen Intelbrew-Bottles"
+            "value": "Tauscht Installationen ohne Bottle gegen Intelbrew-Bottles"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remplace les compilations par des bottles Intelbrew"
+            "value": "Remplace les installations sans bottle par des bottles Intelbrew"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cambia las compilaciones desde el código fuente por bottles de Intelbrew"
+            "value": "Cambia las instalaciones sin bottle por bottles de Intelbrew"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ソースビルドをIntelbrewのbottleに置き換えます"
+            "value": "bottleなしのインストールをIntelbrewのbottleに置き換えます"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "将源码构建替换为 Intelbrew bottle"
+            "value": "将未使用 bottle 的安装替换为 Intelbrew bottle"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Troca compilações da origem por bottles do Intelbrew"
+            "value": "Troca instalações sem bottle por bottles do Intelbrew"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sostituisce le compilazioni da sorgente con le bottle di Intelbrew"
+            "value": "Sostituisce le installazioni senza bottle con le bottle di Intelbrew"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "소스 빌드를 Intelbrew bottle로 바꿉니다"
+            "value": "bottle 없는 설치를 Intelbrew bottle로 바꿉니다"
           }
         }
       }
     },
-    "Swaps source builds for bottles": {
+    "Swaps installs without a bottle for bottles": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tauscht Quell-Builds gegen Bottles"
+            "value": "Tauscht Installationen ohne Bottle gegen Bottles"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remplace les compilations par des bottles"
+            "value": "Remplace les installations sans bottle par des bottles"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cambia las compilaciones desde el código fuente por bottles"
+            "value": "Cambia las instalaciones sin bottle por bottles"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ソースビルドをbottleに置き換えます"
+            "value": "bottleなしのインストールをbottleに置き換えます"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "将源码构建替换为 bottle"
+            "value": "将未使用 bottle 的安装替换为 bottle"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Troca compilações da origem por bottles"
+            "value": "Troca instalações sem bottle por bottles"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sostituisce le compilazioni da sorgente con le bottle"
+            "value": "Sostituisce le installazioni senza bottle con le bottle"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "소스 빌드를 bottle로 바꿉니다"
+            "value": "bottle 없는 설치를 bottle로 바꿉니다"
           }
         }
       }
@@ -65337,6 +65441,58 @@
         }
       }
     },
+    "Tankard can only replace a regular Brewfile that you own. Nothing was changed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard kann nur eine normale Brewfile ersetzen, die dir gehört. Nichts wurde geändert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard ne peut remplacer qu'un Brewfile ordinaire dont vous êtes propriétaire. Rien n'a été modifié."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard solo puede reemplazar un Brewfile normal que sea tuyo. No se cambió nada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard が置き換えられるのは、自分が所有する通常の Brewfile のみです。何も変更されていません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 只能替换你拥有的普通 Brewfile。未做任何更改。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard só pode substituir um Brewfile comum que pertença a você. Nada foi alterado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard può sostituire solo un Brewfile normale di cui sei il proprietario. Non è stato modificato nulla."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard는 본인이 소유한 일반 Brewfile만 교체할 수 있습니다. 변경된 내용은 없습니다."
+          }
+        }
+      }
+    },
     "Tankard can't ask for it here, so the sheet will show the command for Terminal.": {
       "localizations": {
         "de": {
@@ -65489,6 +65645,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "O Tankard compara a versão de cada app com a do Homebrew. Quando coincidem, o Homebrew assume as atualizações sem mover o app."
+          }
+        }
+      }
+    },
+    "Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard konnte die vorhandene Brewfile nicht sichern und hat sie deshalb nicht ersetzt. Nichts wurde geändert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard n'a pas pu sauvegarder le Brewfile existant et ne l'a donc pas remplacé. Rien n'a été modifié."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard no pudo hacer una copia del Brewfile existente, así que no lo reemplazó. No se cambió nada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard は既存の Brewfile をバックアップできなかったため、置き換えませんでした。何も変更されていません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 无法备份现有的 Brewfile，因此没有替换它。未做任何更改。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard não conseguiu fazer backup do Brewfile existente, então não o substituiu. Nada foi alterado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard non è riuscito a fare una copia del Brewfile esistente, quindi non l'ha sostituito. Non è stato modificato nulla."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 기존 Brewfile을 백업하지 못해 교체하지 않았습니다. 변경된 내용은 없습니다."
           }
         }
       }
@@ -66321,6 +66529,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tankard가 Brewfile에서 이 tap의 출처를 읽지 못했습니다. 아래의 터미널 명령을 사용하세요."
+          }
+        }
+      }
+    },
+    "Tankard couldn't replace the Brewfile. The old one is unchanged.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard konnte die Brewfile nicht ersetzen. Die alte ist unverändert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard n'a pas pu remplacer le Brewfile. L'ancien est inchangé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard no pudo reemplazar el Brewfile. El anterior sigue igual."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard は Brewfile を置き換えられませんでした。元のファイルは変更されていません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 无法替换 Brewfile。旧文件保持不变。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard não conseguiu substituir o Brewfile. O antigo continua igual."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard non è riuscito a sostituire il Brewfile. Quello vecchio è invariato."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 Brewfile을 교체하지 못했습니다. 기존 파일은 그대로입니다."
           }
         }
       }
@@ -68675,6 +68935,58 @@
         }
       }
     },
+    "The Brewfile changed while Tankard was exporting, so Tankard didn't replace it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Brewfile hat sich während des Exports geändert, deshalb hat Tankard sie nicht ersetzt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le Brewfile a changé pendant l'exportation ; Tankard ne l'a donc pas remplacé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Brewfile cambió durante la exportación, así que Tankard no lo reemplazó."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "書き出し中に Brewfile が変更されたため、Tankard は置き換えませんでした。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出期间 Brewfile 发生了变化，因此 Tankard 没有替换它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Brewfile mudou durante a exportação, então o Tankard não o substituiu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il Brewfile è cambiato durante l'esportazione, quindi Tankard non l'ha sostituito."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내보내는 동안 Brewfile이 변경되어 Tankard가 교체하지 않았습니다."
+          }
+        }
+      }
+    },
     "The Brewfile isn't there any more.": {
       "localizations": {
         "de": {
@@ -70075,6 +70387,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "지난 업그레이드가 끝나지 않았습니다"
+          }
+        }
+      }
+    },
+    "The list changed while this sheet was open, so nothing was removed. Check the new list, then click Remove again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Liste hat sich geändert, während dieses Fenster offen war, deshalb wurde nichts entfernt. Sieh dir die neue Liste an und klicke dann erneut auf Entfernen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La liste a changé pendant que cette fenêtre était ouverte, donc rien n'a été supprimé. Vérifiez la nouvelle liste, puis cliquez de nouveau sur Supprimer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La lista cambió mientras esta hoja estaba abierta, así que no se quitó nada. Revisa la nueva lista y vuelve a hacer clic en Quitar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このシートを開いている間にリストが変わったため、何も削除されませんでした。新しいリストを確認してから、もう一度「削除」をクリックしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此窗口打开期间列表发生了变化，因此没有移除任何内容。请查看新列表，然后再次点按“移除”。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A lista mudou enquanto esta janela estava aberta, então nada foi removido. Confira a nova lista e clique em Remover novamente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'elenco è cambiato mentre questa finestra era aperta, quindi non è stato rimosso nulla. Controlla il nuovo elenco, poi fai di nuovo clic su Rimuovi."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 시트를 열어 둔 동안 목록이 바뀌어 아무것도 제거하지 않았습니다. 새 목록을 확인한 다음 제거를 다시 클릭하세요."
           }
         }
       }
@@ -71791,6 +72155,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tankard가 보여 준 뒤에 이 Brewfile이 변경되어 brew가 실행하지 않았습니다. 지금 어떤 내용인지 보려면 다시 확인하십시오."
+          }
+        }
+      }
+    },
+    "This Brewfile is a link to a file that doesn't exist, so Tankard didn't export to it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Brewfile ist ein Link auf eine Datei, die nicht existiert, deshalb hat Tankard nicht dorthin exportiert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce Brewfile est un lien vers un fichier qui n'existe pas ; Tankard n'y a donc pas exporté."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Brewfile es un enlace a un archivo que no existe, así que Tankard no exportó a él."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Brewfile は存在しないファイルへのリンクのため、Tankard は書き出しませんでした。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个 Brewfile 是指向不存在文件的链接，因此 Tankard 没有导出到它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Brewfile é um link para um arquivo que não existe, então o Tankard não exportou para ele."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo Brewfile è un collegamento a un file che non esiste, quindi Tankard non ha esportato lì."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Brewfile은 존재하지 않는 파일에 대한 링크여서 Tankard가 내보내지 않았습니다."
           }
         }
       }
@@ -74547,6 +74963,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tankard.app 밖에서는 사용할 수 없음"
+          }
+        }
+      }
+    },
+    "Unbottled": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Bottle installiert"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installé sans bottle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalado sin bottle"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bottleなしで導入"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未用 bottle 安装"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalado sem bottle"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installato senza bottle"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bottle 없이 설치"
           }
         }
       }
@@ -81774,6 +82242,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "PATH에서 Homebrew의 도구보다 다른 도구가 먼저 발견됩니다"
+          }
+        }
+      }
+    },
+    "Your previous Brewfile is saved as %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine bisherige Brewfile ist gesichert als %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre ancien Brewfile est enregistré sous %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu Brewfile anterior se guardó como %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以前の Brewfile は %@ として保存されています。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "之前的 Brewfile 已保存为 %@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu Brewfile anterior foi salvo como %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo Brewfile precedente è stato salvato come %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전 Brewfile은 %@(으)로 저장되었습니다."
           }
         }
       }
@@ -89772,58 +90292,6 @@
         }
       }
     },
-    "source": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quellcode"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "source"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "código fuente"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ソース"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "源码"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "origem"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "sorgente"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "소스"
-          }
-        }
-      }
-    },
     "still outdated after brew upgrade": {
       "localizations": {
         "de": {
@@ -90340,6 +90808,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "너무 오래 걸려 중지됨. 다음 자동 실행에서 다시 시도합니다"
+          }
+        }
+      }
+    },
+    "unbottled": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ohne Bottle installiert"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "installé sans bottle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "instalado sin bottle"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bottleなしで導入"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未用 bottle 安装"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "instalado sem bottle"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "installato senza bottle"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bottle 없이 설치"
           }
         }
       }
