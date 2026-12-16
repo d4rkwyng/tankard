@@ -20,7 +20,13 @@ struct V07TapsAppTests {
         store.taps.setFilter(.thirdParty)
         #expect(store.taps.visibleTaps.map(\.name) == ["mull-project/mull", "steipete/tap", "yakitrak/yakitrak"])
         store.taps.setFilter(.official)
-        #expect(store.taps.visibleTaps.allSatisfy { $0.official })
+        // tank-astra-53: allSatisfy passes on an empty list, so the Official
+        // filter must also show something, and exactly the official taps.
+        let official = store.taps.visibleTaps
+        #expect(!official.isEmpty)
+        #expect(official.allSatisfy { $0.official })
+        #expect(official.count == store.taps.taps.filter(\.official).count)
+        #expect(official.count == 2)
     }
 
     @Test func addRunsBrewTapThroughTheQueueAndHistory() async throws {
@@ -78,6 +84,30 @@ struct V07TapsAppTests {
         #expect(await waitUntil { store.upgrade?.isFinished == true })
         await store.taps.load()
         #expect(!store.taps.taps.contains { $0.name == "d4rkwyng/tap" })
+    }
+
+    /// tank-astra-47: the recheck at confirmation (`confirmRemoveTap` asks
+    /// `TapRemoval.check` again). The tap was removable when the sheet
+    /// opened; a package from it was installed meanwhile (Terminal, another
+    /// run). Confirming must start no `brew untap`.
+    @Test func confirmingRemoveRechecksTheTapIsStillUnused() async throws {
+        let store = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0))
+        await store.start()
+        store.openTaps()
+        #expect(await waitUntil { store.taps.phase == .ready })
+        let own = try #require(store.taps.taps.first { $0.name == "d4rkwyng/tap" })
+        #expect(store.taps.requestRemove(own, packages: store.packages) == .allowed)
+        #expect(store.taps.pendingRemove == own)
+        // Now a package from that tap is installed.
+        let i = try #require(store.report?.packages.indices.first)
+        store.report?.packages[i].tap = own.name
+        #expect(TapRemoval.check(own, packages: store.packages) != .allowed, "the tap is in use now")
+        store.confirmRemoveTap()
+        // The real start waits 450 ms before it queues the untap; wait four
+        // times that, so a late start cannot slip past the check.
+        try await Task.sleep(for: .milliseconds(1800))
+        #expect(store.upgrade == nil, "no untap queued for a tap that is in use")
+        #expect(store.taps.pendingRemove == nil, "the request was consumed")
     }
 
     @Test func trustRunsThroughTheQueue() async throws {

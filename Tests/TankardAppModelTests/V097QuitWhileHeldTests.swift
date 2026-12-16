@@ -73,6 +73,9 @@ struct V097QuitWhileHeldTests {
         #expect(m.packages.map(\.name) == [p.name])
         #expect(m.packages.first?.before == p.installedVersion)
         #expect(m.packages.first?.isCask == false)
+        // tank-astra-13: whether the step asked for the password is recorded for the next launch.
+        #expect(m.packages.first?.needsPassword == AdminPassword.required(p))
+        #expect(m.packages.first?.needsPassword == false)
     }
 
     /// Round 4: the handoff failed: Tankard doesn't quit while the stop
@@ -237,31 +240,96 @@ struct V097QuitWhileHeldTests {
         #expect(!HomebrewProcesses.running(prefix: "/opt/homebrew", table: ListTable([other]), uid: 501, me: 1))
     }
 
-    func marker(_ p: Package) -> HeldInstallMarker {
+    func marker(_ p: Package, password: Bool? = nil, cask: Bool? = nil) -> HeldInstallMarker {
         HeldInstallMarker(brew: HeldBrew(pid: 4242, start: Self.brewStart),
-                          packages: [.init(id: p.id, name: p.name, isCask: p.kind == .cask, before: p.installedVersion,
-                                           receiptIDs: [], startedAt: Date(timeIntervalSince1970: 1_790_000_000))],
+                          packages: [.init(id: p.id, name: p.name, isCask: cask ?? (p.kind == .cask), before: p.installedVersion,
+                                           receiptIDs: [], startedAt: Date(timeIntervalSince1970: 1_790_000_000),
+                                           needsPassword: password)],
                           savedAt: Date())
     }
 
     /// A launch with the marker: what it ran, and the store.
-    func launch(table: ToggleTable, lockHeld: OSAllocatedUnfairLock<Bool>? = nil) async throws
+    func launch(table: ToggleTable, lockHeld: OSAllocatedUnfairLock<Bool>? = nil,
+                sudoReset: (@Sendable () async -> Bool)? = nil, heldPassword: Bool? = nil, heldCask: Bool? = nil) async throws
         -> (AppStore, CallLog, Task<Void, Never>, Package) {
         // The package to name: one the demo lists as upgradable.
         let probe = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0), settings: testSettings())
         await probe.start()
         let p = try #require(probe.upgradable.first { $0.kind == .formula })
         let settings = testSettings()
-        settings.defaults.set(marker(p).encoded(), forKey: HeldInstallMarker.key)
+        settings.defaults.set(marker(p, password: heldPassword, cask: heldCask).encoded(), forKey: HeldInstallMarker.key)
         var deps = Demo.dependencies(.intelbrew, pace: 0)
         let log = CallLog()
         deps.streamRunner = FakeStreamRunner(log: log) { _, _ in 0 }
         deps.processTable = table
         deps.lastSessionPoll = .milliseconds(20)
         if let lockHeld { deps.brewLockHeld = { _ in lockHeld.withLock { $0 } } }
+        deps.sudoReset = sudoReset
         let store = AppStore(deps: deps, settings: settings)
         let task = Task { await store.start() }
         return (store, log, task, p)
+    }
+
+    /// tank-astra-13: Quit Anyway skipped the group's final `sudo -k`. The
+    /// next launch runs it once the held install is over, never before.
+    @Test func theNextLaunchEndsTheSudoAccessOnceTheHeldInstallIsOver() async throws {
+        let resets = OSAllocatedUnfairLock(initialState: 0)
+        let table = ToggleTable()
+        table.set(ProcInfo(pid: 4242, ppid: 1, pgid: 4242, uid: 501, start: Self.brewStart, path: "/opt/homebrew/bin/brew"))
+        let (store, _, task, p) = try await launch(table: table, sudoReset: { resets.withLock { $0 += 1 }; return true }, heldPassword: true, heldCask: true)
+        #expect(await waitUntil { store.lastSessionInstall == .running([p.name]) })
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(resets.withLock { $0 } == 0, "not while the install may still need its credentials")
+        table.set(nil)
+        await task.value
+        #expect(resets.withLock { $0 } == 1, "once it is over")
+    }
+
+    @Test func aMarkerWhoseInstallAlreadyEndedStillEndsTheSudoAccess() async throws {
+        let resets = OSAllocatedUnfairLock(initialState: 0)
+        let (store, _, task, _) = try await launch(table: ToggleTable(), sudoReset: { resets.withLock { $0 += 1 }; return true }, heldPassword: true, heldCask: true)
+        await task.value
+        _ = store
+        #expect(resets.withLock { $0 } == 1)
+    }
+
+    /// Astra-style review (Grok round 1): a held run of formulae never called
+    /// sudo; under a global sudoers `sudo -k` would end the Terminal's ticket.
+    @Test func aHeldRunOfFormulaeLeavesSudoAlone() async throws {
+        let resets = OSAllocatedUnfairLock(initialState: 0)
+        let (_, _, task, _) = try await launch(table: ToggleTable(), sudoReset: { resets.withLock { $0 += 1 }; return true }, heldPassword: false, heldCask: false)
+        await task.value
+        #expect(resets.withLock { $0 } == 0)
+    }
+
+    /// Grok round 2: a cask with no pkg, sudo installer or sudo uninstall
+    /// never asked for the password either.
+    @Test func aHeldCaskThatNeededNoPasswordLeavesSudoAlone() async throws {
+        let resets = OSAllocatedUnfairLock(initialState: 0)
+        let (_, _, task, _) = try await launch(table: ToggleTable(), sudoReset: { resets.withLock { $0 += 1 }; return true },
+                                               heldPassword: false, heldCask: true)
+        await task.value
+        #expect(resets.withLock { $0 } == 0)
+    }
+
+    /// A marker an older build wrote has no `needsPassword`: nothing is reset.
+    @Test func anOlderMarkerWithoutThePasswordFlagLeavesSudoAlone() async throws {
+        let resets = OSAllocatedUnfairLock(initialState: 0)
+        let (_, _, task, _) = try await launch(table: ToggleTable(), sudoReset: { resets.withLock { $0 += 1 }; return true },
+                                               heldPassword: nil, heldCask: true)
+        await task.value
+        #expect(resets.withLock { $0 } == 0)
+    }
+
+    @Test func noMarkerMeansNoSudoReset() async throws {
+        let resets = OSAllocatedUnfairLock(initialState: 0)
+        var deps = Demo.dependencies(.intelbrew, pace: 0)
+        deps.processTable = ToggleTable()
+        deps.lastSessionPoll = .milliseconds(20)
+        deps.sudoReset = { resets.withLock { $0 += 1 }; return true }
+        let store = AppStore(deps: deps, settings: testSettings())
+        await store.start()
+        #expect(resets.withLock { $0 } == 0)
     }
 
     @Test func aLiveMarkerBrewGatesTheLaunchThenItsTruthIsReported() async throws {
