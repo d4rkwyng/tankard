@@ -71,12 +71,13 @@ struct TankAstra97RollbackAutoremoveTests {
     @Test func guardASkippedPackageDoesNotStopAnUninstallOfSeveral() async throws {
         let log = CallLog()
         let packages = ["a", "b"].map { Package.placeholder(kind: .formula, name: $0) }
+        let kept: CommandQueue.SkipCheck = { "kept" }
         let session = UpgradeSession(
             packages: packages, intelbrewMode: false, action: .uninstall,
             queue: CommandQueue(runner: FakeStreamRunner(log: log) { _, _ in 0 }),
             makeCommand: { QueuedCommand(executable: "/opt/homebrew/bin/brew", arguments: ["uninstall", $0.name], environment: [:], display: "brew uninstall \($0.name)") },
             logURL: nil, chainKey: { _ in "uninstall" },
-            skipCheck: { p in p.name == "a" ? { "kept" } : nil }, onFinish: { _ in })
+            skipCheck: { p in p.name == "a" ? kept : nil }, onFinish: { _ in })
         _ = await waitUntil { session.isFinished }
         #expect(session.items.map(\.state) == [.skipped, .done])
         #expect(log.count("uninstall") == 1)
