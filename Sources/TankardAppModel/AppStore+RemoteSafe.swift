@@ -223,24 +223,46 @@ extension AppStore {
     /// Whether this cask's app or system extension is still the old one.
     /// nil: nothing to say (not running, current, or unknown).
     func staleUpgradeMark(_ package: Package) async -> StaleUpgradeMark? {
+        await staleReading(package).mark
+    }
+
+    /// One look at a cask: the mark, and whether any running process matched
+    /// the cask by the stale check's own rule. `cache` keeps the bundle read
+    /// across the passes of one restart: the files on disk do not change
+    /// between them.
+    func staleReading(_ package: Package, cache: RestartFactsCache? = nil) async -> StaleReading {
         var running = autoUpdate.conditions.runningApps()
         let paths = Set((package.appPaths ?? []).map { ($0 as NSString).standardizingPath })
         let ids = package.quitBundleIDs ?? []
         // Only this cask's processes, and only the pids we hold. A pkg cask
         // (tailscale-app) has no appPaths: the running app's own path stands in.
         var extra: [String] = []
+        var matched = false
         let read = deps.loadedVersion
         for i in running.indices where StaleRunningApp.matches(running[i], paths: paths, quitBundleIDs: ids) {
+            matched = true
             if running[i].loadedVersion == nil, let pid = running[i].pid, pid > 0 {
-                running[i].loadedVersion = await Task.detached { read(pid) }.value
+                // lsappinfo runs for seconds at worst: not on the main actor, not on the cooperative pool.
+                running[i].loadedVersion = await OffPool.run { read(pid) }
             }
             if let path = running[i].path, !paths.contains((path as NSString).standardizingPath) { extra.append(path) }
         }
         var withPaths = package
         withPaths.appPaths = Array(Set((package.appPaths ?? []) + extra))
-        let bundles = deps.bundleFacts(withPaths)
+        let target = withPaths
+        let key = (target.appPaths ?? []).sorted()
+        let bundles: [InstalledBundleFacts]
+        if let cache, let hit = cache.bundles, cache.key == key {
+            bundles = hit
+        } else {
+            let facts = deps.bundleFacts
+            bundles = await OffPool.run { facts(target) }
+            cache?.key = key
+            cache?.bundles = bundles
+        }
         let extensions = await deps.systemExtensionList()
-        return StaleUpgrade.mark(package: package, running: running, bundles: bundles, extensions: extensions)
+        return StaleReading(mark: StaleUpgrade.mark(package: package, running: running, bundles: bundles, extensions: extensions),
+                            matched: matched)
     }
 
     /// What the finished sheet offers for this step. Reads the remote
@@ -271,6 +293,9 @@ extension AppStore {
         }
         guard case .button = offer else { return }
         let bundleID = session.restartBundleID(for: id)
+        let cache = RestartFactsCache()
+        // The sentence the last stale answer carried: the app, or only its system extension.
+        var staleNote: String?
         let outcome = await AppRestart.run(
             requestQuit: { [weak self] in
                 guard let self else { return }
@@ -289,8 +314,14 @@ extension AppStore {
             },
             recheck: { [weak self] in
                 guard let self else { return .unverified }
-                guard let mark = await self.staleUpgradeMark(package) else { return .current }
-                if mark.stale { return .stale }
+                let reading = await self.staleReading(package, cache: cache)
+                // Running by the quit check but found by no process this check can read: unknown, never current.
+                guard reading.matched else { return .unverified }
+                guard let mark = reading.mark else { return .current }
+                if mark.stale {
+                    staleNote = mark.note
+                    return .stale
+                }
                 return mark.unverified ? .unverified : .current
             },
             sleep: { try? await Task.sleep(for: $0) },
@@ -306,7 +337,7 @@ extension AppStore {
         case .reopenFailed:
             session.setRestartNote(RemoteUpgrade.reopenFailedNote(name), for: id)
         case .stillStale:
-            session.setRestartNote(RestartCopy.stillRunning(name), for: id)
+            session.setRestartNote(staleNote.flatMap { $0.isEmpty ? nil : $0 } ?? RestartCopy.stillRunning(name), for: id)
         case .unverified:
             session.setRestartNote(RestartCopy.cantCheck(name), for: id)
         case .notRunning:
@@ -315,4 +346,17 @@ extension AppStore {
             break
         }
     }
+}
+
+/// What one stale check found: the mark, and whether a running process matched the cask.
+struct StaleReading {
+    var mark: StaleUpgradeMark?
+    var matched: Bool
+}
+
+/// The installed bundle's facts, read once for a restart's passes.
+@MainActor
+final class RestartFactsCache {
+    var key: [String] = []
+    var bundles: [InstalledBundleFacts]?
 }

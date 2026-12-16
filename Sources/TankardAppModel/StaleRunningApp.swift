@@ -254,8 +254,14 @@ public enum AppRestart {
 
     /// Asks the app to quit once, the way Quit does, then waits. Never a
     /// force-quit: the caller does not get a force closure. When the process
-    /// is gone, opens it by bundle id and checks again, settling for up to
-    /// `recheckWindow` while the answer is still unverified or stale.
+    /// is gone, opens it by bundle id and checks again, settling until the
+    /// first positively current answer or until `recheckWindow` has run out
+    /// on the clock (`now`): a pass may take seconds of its own, so the
+    /// window is a deadline, not a count of sleeps. No pass starts after it.
+    /// Every pass first looks that the process is still there, and so does
+    /// the answer, so an app that quit or crashed meanwhile is `.notRunning`,
+    /// never `.restarted`. A cancelled task stops the restart and says
+    /// nothing about the app (`.cancelled`).
     @MainActor
     public static func run(requestQuit: () -> Void,
                            isRunning: () -> Bool,
@@ -266,30 +272,41 @@ public enum AppRestart {
                            poll: Duration = .milliseconds(500),
                            recheckWindow: Duration = .seconds(10),
                            now: () -> ContinuousClock.Instant = { ContinuousClock.now }) async -> Outcome {
+        // A poll of zero or less would never add up to the timeout.
+        let step = max(poll, .milliseconds(1))
         requestQuit()
         var waited: Duration = .zero
         while isRunning() {
+            if Task.isCancelled { return .cancelled }
             if waited >= timeout { return .didntQuit }
-            await sleep(poll)
-            waited += poll
+            await sleep(step)
+            waited += step
         }
-        guard await reopen() else { return .reopenFailed }
+        if Task.isCancelled { return .cancelled }
+        guard await reopen() else { return Task.isCancelled ? .cancelled : .reopenFailed }
         waited = .zero
         while !isRunning() {
+            if Task.isCancelled { return .cancelled }
             if waited >= timeout { return .reopenFailed }
-            await sleep(poll)
-            waited += poll
+            await sleep(step)
+            waited += step
         }
         // The process is up, but Launch Services may not report its loaded
         // version yet, and a system extension activates a moment later. Ask
-        // again every `poll` until the first positively current answer, for
-        // at most `recheckWindow`; then the last answer stands.
-        waited = .zero
-        var last = await recheck()
-        while last != .current, waited < recheckWindow {
-            await sleep(poll)
-            waited += poll
-            last = await recheck()
+        // again every `poll` until the first positively current answer.
+        let deadline = now().advanced(by: recheckWindow)
+        var last = RestartRecheck.unverified
+        while true {
+            if Task.isCancelled { return .cancelled }
+            guard isRunning() else { return .notRunning }
+            let answer = await recheck()
+            if Task.isCancelled { return .cancelled }
+            guard isRunning() else { return .notRunning }
+            if answer == .current { return .restarted }
+            last = answer
+            let left = deadline - now()
+            if left <= .zero { break }
+            await sleep(min(step, left))
         }
         switch last {
         case .stale: return .stillStale
@@ -305,7 +322,9 @@ public enum AppRestart {
 /// seconds a tool may take starves everything else that is awaiting.
 enum OffPool {
     static func run<T: Sendable>(_ work: @escaping @Sendable () -> T) async -> T {
-        await Task.detached { work() }.value
+        await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async { continuation.resume(returning: work()) }
+        }
     }
 }
 
@@ -318,7 +337,7 @@ enum SystemExtensionCtl {
     static func list(timeout: Duration = .seconds(3)) async -> SystemExtensionList.Parsed {
         let box = ProcessBox()
         return await withTaskGroup(of: SystemExtensionList.Parsed?.self) { group in
-            group.addTask { await Task.detached { box.run() }.value }
+            group.addTask { await OffPool.run { box.run() } }
             group.addTask {
                 try? await Task.sleep(for: timeout)
                 // A cancel means the read already finished. Terminating then
