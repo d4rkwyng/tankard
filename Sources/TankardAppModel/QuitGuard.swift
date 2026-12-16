@@ -39,6 +39,12 @@ public struct RunJournal: Codable, Equatable, Sendable {
     /// How many of them had finished when Tankard quit (nil: unknown, a crash).
     public var finished: Int?
     public var savedAt: Date
+    /// Older journals omit this flag and follow Upgrade All's rules.
+    public var handPicked: Bool? = nil
+    /// Hand-picked package ids. A short name can also belong to a skipped or
+    /// held package in another tap or kind. A hand-picked journal without
+    /// ids offers nothing.
+    public var targetIDs: [Package.ID]? = nil
 
     static let key = "interruptedRunJournal"
 
@@ -46,7 +52,13 @@ public struct RunJournal: Codable, Equatable, Sendable {
     static func decode(_ data: Data) -> RunJournal? { try? JSONDecoder().decode(RunJournal.self, from: data) }
 
     /// The journal's packages that `upgradable` still lists, in its order.
+    /// A hand-picked journal without package ids matches nothing.
     func remaining(in upgradable: [Package]) -> [Package] {
+        if handPicked == true {
+            guard let targetIDs else { return [] }
+            let ids = Set(targetIDs)
+            return upgradable.filter { ids.contains($0.id) }
+        }
         let names = Set(targets)
         return upgradable.filter { names.contains($0.fullName) || names.contains($0.name) }
     }
@@ -57,6 +69,12 @@ public struct InterruptedRunOffer: Equatable, Sendable {
     public var packages: [Package]
     /// How many the run had in all.
     public var total: Int
+    /// tank-astra-135: which of `packages` were already skipped, or left to
+    /// their own updater, when the offer opened. Confirm drops only a
+    /// package whose state changed since (the user's latest intent), not one
+    /// that was already skipped and picked by hand.
+    var skippedWhenOpened: Set<Package.ID> = []
+    var heldWhenOpened: Set<Package.ID> = []
 }
 
 /// 0.9.8: whether a sheet may bring Tankard to the front. A sheet a
@@ -221,9 +239,14 @@ extension AppStore {
 
     // MARK: the journal
 
-    func saveRunJournal(_ targets: [Package]) {
+    func saveRunJournal(_ targets: [Package], origin: PlanOrigin) {
         quittingMidRun = false
-        let j = RunJournal(targets: targets.map(\.fullName), finished: nil, savedAt: deps.now())
+        writeRunJournal(targets, finished: nil, origin: origin)
+    }
+
+    private func writeRunJournal(_ targets: [Package], finished: Int?, origin: PlanOrigin) {
+        let j = RunJournal(targets: targets.map(\.fullName), finished: finished, savedAt: deps.now(),
+                           handPicked: !origin.isUpgradeAll, targetIDs: origin.isUpgradeAll ? nil : targets.map(\.id))
         settings.defaults.set(j.encoded(), forKey: RunJournal.key)
     }
 
@@ -243,8 +266,7 @@ extension AppStore {
             settings.defaults.removeObject(forKey: RunJournal.key)
             return
         }
-        let j = RunJournal(targets: left.map(\.fullName), finished: session.succeededCount, savedAt: deps.now())
-        settings.defaults.set(j.encoded(), forKey: RunJournal.key)
+        writeRunJournal(left, finished: session.succeededCount, origin: session.origin)
     }
 
     /// After the first fresh read at launch: offer the interrupted run's
@@ -257,9 +279,16 @@ extension AppStore {
         settings.defaults.removeObject(forKey: RunJournal.key)
         guard upgradePlan == nil, appManagementPrompt == nil, appManagementResume == nil,
               let j = RunJournal.decode(data) else { return false }
-        let left = j.remaining(in: upgradable.filter(\.isManualUpgradeTarget))
+        // A hand-picked journal without package ids offers nothing. Only an
+        // unpushed dev build could write one, and a short name can match a
+        // skipped or held package the user did not choose.
+        if j.handPicked == true, j.targetIDs == nil { return false }
+        let left = j.remaining(in: j.handPicked == true ? packages.filter(\.isManualUpgradeTarget) : upgradable)
         guard !left.isEmpty else { return false }
-        interruptedRun = InterruptedRunOffer(packages: left, total: j.targets.count + (j.finished ?? 0))
+        interruptedRun = InterruptedRunOffer(
+            packages: left, total: j.targets.count + (j.finished ?? 0),
+            skippedWhenOpened: Set(left.filter { $0.versionSkipped == true }.map(\.id)),
+            heldWhenOpened: Set(left.filter { $0.selfUpdateHeld == true }.map(\.id)))
         showUpgradeSheet = true
         return true
     }
@@ -274,7 +303,20 @@ extension AppStore {
         guard let offer = interruptedRun else { return }
         interruptedRun = nil
         showUpgradeSheet = false
-        requestUpgrade(offer.packages)
+        // tank-astra-135: the offer was built when it opened. A package that
+        // is skipped or left to its own updater NOW but was not when the
+        // offer opened gained it while the sheet was up: the latest intent
+        // wins, so it is dropped. One that already had the flag then stays
+        // (a hand-picked upgrade may run a skipped version).
+        let now = Dictionary(packages.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let keep = offer.packages.filter { p in
+            guard let c = now[p.id] else { return true }
+            if c.versionSkipped == true, !offer.skippedWhenOpened.contains(p.id) { return false }
+            if c.selfUpdateHeld == true, !offer.heldWhenOpened.contains(p.id) { return false }
+            return true
+        }
+        guard !keep.isEmpty else { return }
+        requestUpgrade(keep)
     }
 
     public func interruptedRunDismiss() {

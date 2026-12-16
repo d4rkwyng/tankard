@@ -1470,7 +1470,8 @@ public final class AppStore {
     /// Queues `brew upgrade` for each package, in order, and opens the sheet.
     /// `fromActivity`: started from the activity itself (startSession).
     public func startUpgrade(_ packages: [Package]? = nil, fromActivity: Bool = false) {
-        startUpgrade(packages, fromActivity: fromActivity, origin: .handPicked)
+        let origin = PlanOrigin(isUpgradeAll: packages == nil, skippedWhenOpened: [], heldWhenOpened: [])
+        startUpgrade(packages, fromActivity: fromActivity, origin: origin)
     }
 
     /// `origin`: the plan the run came from. A plan that needed no
@@ -2359,7 +2360,7 @@ public final class AppStore {
         }
         // 0.7: a restore point before every upgrade session.
         let sessionPoint = action == .upgrade ? saveRestorePoint(.upgrade, upgrading: targets) : nil
-        if action == .upgrade { saveRunJournal(targets) }
+        if action == .upgrade { saveRunJournal(targets, origin: origin) }
         var env = client.environment(for: detection, readOnly: false)
         // Upgrade to exactly what the list shows; the refresh button is
         // where `brew update` runs.
