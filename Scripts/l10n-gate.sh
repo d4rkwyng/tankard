@@ -1,8 +1,9 @@
 #!/bin/bash
 # Scripts/l10n-gate.sh: called by Scripts/verify.sh. Runs the full Scripts/l10n-lockguard-check.sh
-# only when Scripts/l10n.py or that check differs from origin/main (the check queues for the
-# build2 lane, so it is not run on every verify). Fails closed: if the diff cannot be computed
-# (no origin/main), the check runs. A failing check, including its 20-minute build2 grant timeout, fails the gate.
+# only when Scripts/l10n.py or that check differs from origin/main (it runs a few python processes
+# and copies the lane scripts, so it is not run on every verify). The check uses PRIVATE lane copies under a temp
+# dir, never the fleet lanes, so it cannot queue behind other jobs. Fails closed: if the diff cannot be computed
+# (no origin/main), the check runs. A failing check, including its 60-second private-lane grant budget, fails the gate.
 set -u
 cd "$(dirname "$0")/.." || exit 1
 if git diff --quiet origin/main...HEAD -- Scripts/l10n.py Scripts/l10n-lockguard-check.sh; then

@@ -36,10 +36,8 @@ gate; check "$rc/$ran" "0/1" "no origin/main: fails closed, check runs"
 # grant timeout (fleet lock only)
 lock="$HOME/Orchestrator/scratch/heavy-lock.sh"; wrap="$HOME/Orchestrator/t3-m4/scripts/with-heavy-lock.sh"
 if [ -f "$lock" ] && [ -f "$wrap" ]; then
-  fake="$tmp/fake-lock.sh"
-  printf '#!/bin/zsh\ncase $1 in take|held) exit 1;; *) exit 0;; esac\n' > "$fake"; chmod +x "$fake"
   start=$(date +%s)
-  tout="$(HEAVY_LOCK_SH="$fake" "$root/Scripts/l10n-lockguard-check.sh" --grant-timeout 3 2>&1)"; trc=$?
+  tout="$("$root/Scripts/l10n-lockguard-check.sh" --deny-grants --grant-timeout 3 2>&1)"; trc=$?
   el=$(( $(date +%s) - start ))
   [ $trc -ne 0 ]; check $? 0 "ungranted build2: check exits non-zero (rc $trc)"
   printf '%s\n' "$tout" | grep -qx 'l10n guard check: build2 not granted in time'; check $? 0 "ungranted build2: exact timeout message"
