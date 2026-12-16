@@ -564,6 +564,7 @@ struct AppManagementTests {
         let other = try #require(store.packages.first { $0.kind == .cask })
         store.requestUninstall(other)
         store.startUninstall(other)
+        #expect(await waitUntil { store.upgrade != nil })
         #expect(store.appManagementPrompt == nil)
         #expect(store.upgrade != nil)
     }

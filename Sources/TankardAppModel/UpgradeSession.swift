@@ -561,6 +561,7 @@ public final class UpgradeSession: Identifiable {
             }
         }
         // Enqueued in package order; the queue runs them strictly in order.
+        let skipEndsChain = action == .restore
         for item in items {
             let itemID = item.id
             if let g = group, g.memberIDs.contains(itemID) {
@@ -593,6 +594,10 @@ public final class UpgradeSession: Identifiable {
                     switch event {
                     case .finished(let code) where code != 0: queue.cancel(rest)
                     case .failed: queue.cancel(rest)
+                    // 0.9.15: a rollback's uninstall that was skipped leaves the
+                    // version to leave in place: linking and pinning it is wrong.
+                    // In an uninstall of several, a skipped one is only its own.
+                    case .skipped where skipEndsChain: queue.cancel(rest)
                     default: break
                     }
                 }
@@ -1138,6 +1143,7 @@ public final class UpgradeSession: Identifiable {
             flush()
             items[i].state = .skipped
             note(reason)
+            if action == .restore { noteChainSkipped(after: i) }
         case .lockWait(let holder):
             flush()
             // 0.9.4 (bug hunt): the locked attempt's output stays until

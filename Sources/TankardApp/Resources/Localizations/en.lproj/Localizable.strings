@@ -572,6 +572,8 @@
 "Homebrew is still working on %@ (%lld of %lld)." = "Homebrew is still working on %@ (%lld of %lld).";
 "Homebrew is still working on %@." = "Homebrew is still working on %@.";
 "Homebrew is the package manager for macOS: it installs command-line tools and apps and keeps them up to date. Tankard is a window onto it, so it needs Homebrew first." = "Homebrew is the package manager for macOS: it installs command-line tools and apps and keeps them up to date. Tankard is a window onto it, so it needs Homebrew first.";
+"Homebrew is too old" = "Homebrew is too old";
+"Homebrew is too old to preview what an uninstall removes. Update Homebrew first." = "Homebrew is too old to preview what an uninstall removes. Update Homebrew first.";
 "Homebrew isn't installed" = "Homebrew isn't installed";
 "Homebrew isn't ready yet." = "Homebrew isn't ready yet.";
 "Homebrew isn't working" = "Homebrew isn't working";
@@ -587,6 +589,7 @@
 "Homebrew still has it, but will disable it later." = "Homebrew still has it, but will disable it later.";
 "Homebrew updates it" = "Homebrew updates it";
 "Homebrew was busy" = "Homebrew was busy";
+"Homebrew will also remove other packages" = "Homebrew will also remove other packages";
 "Homebrew © Homebrew contributors, BSD-2-Clause." = "Homebrew © Homebrew contributors, BSD-2-Clause.";
 "Homebrew ▸ Health shows which folder isn't writable and how to fix it." = "Homebrew ▸ Health shows which folder isn't writable and how to fix it.";
 "Homebrew's API (formulae.brew.sh)" = "Homebrew's API (formulae.brew.sh)";
@@ -1106,6 +1109,11 @@
 "Skip Apps, Upgrade 1 Other" = "Skip Apps, Upgrade 1 Other";
 "Skip Version %@" = "Skip Version %@";
 "Skip packages that would compile (%@)" = "Skip packages that would compile (%@)";
+"Skipped: Homebrew would also remove %@, which the restore does not list, so the rollback's uninstall did not run and the package stays as it is." = "Skipped: Homebrew would also remove %@, which the restore does not list, so the rollback's uninstall did not run and the package stays as it is.";
+"Skipped: Homebrew would now also remove %@, which you did not confirm, so nothing was uninstalled. Start the uninstall again to review it." = "Skipped: Homebrew would now also remove %@, which you did not confirm, so nothing was uninstalled. Start the uninstall again to review it.";
+"Skipped: Tankard could not ask Homebrew again what this uninstall would also remove, so nothing was uninstalled." = "Skipped: Tankard could not ask Homebrew again what this uninstall would also remove, so nothing was uninstalled.";
+"Skipped: Tankard could not ask Homebrew what the rollback's uninstall would also remove, so it did not run." = "Skipped: Tankard could not ask Homebrew what the rollback's uninstall would also remove, so it did not run.";
+"Skipped: this Homebrew is too old (brew uninstall --dry-run needs Homebrew 7.0.13 or later), so Tankard can't tell what the rollback's uninstall would also remove, and it did not run." = "Skipped: this Homebrew is too old (brew uninstall --dry-run needs Homebrew 7.0.13 or later), so Tankard can't tell what the rollback's uninstall would also remove, and it did not run.";
 "Skipped: would compile" = "Skipped: would compile";
 "Skipping %@" = "Skipping %@";
 "Snooze" = "Snooze";
@@ -1276,6 +1284,7 @@
 "The password dialog was cancelled, so this step didn't run. To run it yourself, use Terminal:" = "The password dialog was cancelled, so this step didn't run. To run it yourself, use Terminal:";
 "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready." = "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready.";
 "The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "The password request was cancelled because the screen locked. Nothing was changed; use Retry.";
+"The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path.";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one.";
 "The upgrade finished" = "The upgrade finished";
 "The upgrade finished with problems" = "The upgrade finished with problems";
@@ -1352,6 +1361,10 @@
 "Uninstall Homebrew?" = "Uninstall Homebrew?";
 "Uninstall Homebrew…" = "Uninstall Homebrew…";
 "Uninstall again from the package's details; it asks first." = "Uninstall again from the package's details; it asks first.";
+"Uninstall and remove these" = "Uninstall and remove these";
+"Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go.";
+"Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go." = "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go.";
+"Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@" = "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@";
 "Uninstall incomplete" = "Uninstall incomplete";
 "Uninstalling" = "Uninstalling";
 "Uninstall…" = "Uninstall…";
@@ -1366,6 +1379,7 @@
 "Untrust" = "Untrust";
 "Up to date" = "Up to date";
 "Update" = "Update";
+"Update Homebrew" = "Update Homebrew";
 "Update needs Linux" = "Update needs Linux";
 "Updated %@" = "Updated %@";
 "Updates" = "Updates";
@@ -1465,6 +1479,7 @@
 "You may use this one directly in Terminal. Untick it to keep it." = "You may use this one directly in Terminal. Untick it to keep it.";
 "Your HOMEBREW_*, proxy and XDG_CONFIG_HOME settings and what Tankard does with each when it runs brew." = "Your HOMEBREW_*, proxy and XDG_CONFIG_HOME settings and what Tankard does with each when it runs brew.";
 "Your Homebrew settings (brew.env) decide which old versions Clean Up keeps." = "Your Homebrew settings (brew.env) decide which old versions Clean Up keeps.";
+"Your Homebrew settings (brew.env) turn on autoremove, so uninstalling %@ also removes these packages, which nothing else needs. Tankard asked Homebrew for this list just now." = "Your Homebrew settings (brew.env) turn on autoremove, so uninstalling %@ also removes these packages, which nothing else needs. Tankard asked Homebrew for this list just now.";
 "Your Homebrew settings use a different password program, so Tankard can't ask for your password here. Run this step in Terminal:" = "Your Homebrew settings use a different password program, so Tankard can't ask for your password here. Run this step in Terminal:";
 "Your PATH finds other tools before Homebrew's" = "Your PATH finds other tools before Homebrew's";
 "Your previous Brewfile is saved as %@." = "Your previous Brewfile is saved as %@.";

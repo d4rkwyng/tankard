@@ -71,6 +71,7 @@ struct V094SelectionPruneTests {
         s.requestUninstall(gone)
         let reads = s.refreshesCompleted
         s.startUninstall(gone)
+        #expect(await waitUntil { s.upgrade != nil })
         let session = try #require(s.upgrade)
         #expect(await waitUntil { session.isFinished })
         #expect(session.failedItems.isEmpty)

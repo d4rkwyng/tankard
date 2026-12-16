@@ -572,6 +572,8 @@
 "Homebrew is still working on %@ (%lld of %lld)." = "Homebrew はまだ %@ を処理中です(%lld/%lld)。";
 "Homebrew is still working on %@." = "Homebrew はまだ %@ を処理中です。";
 "Homebrew is the package manager for macOS: it installs command-line tools and apps and keeps them up to date. Tankard is a window onto it, so it needs Homebrew first." = "HomebrewはmacOS用のパッケージマネージャです。コマンドラインツールやアプリをインストールし、最新に保ちます。Tankardはそのウインドウなので、先にHomebrewが必要です。";
+"Homebrew is too old" = "Homebrew が古すぎます";
+"Homebrew is too old to preview what an uninstall removes. Update Homebrew first." = "Homebrew が古いため、アンインストールで何が削除されるかをプレビューできません。先に Homebrew をアップデートしてください。";
 "Homebrew isn't installed" = "Homebrewがインストールされていません";
 "Homebrew isn't ready yet." = "Homebrewの準備ができていません。";
 "Homebrew isn't working" = "Homebrewが動作していません";
@@ -587,6 +589,7 @@
 "Homebrew still has it, but will disable it later." = "Homebrewにはまだありますが、後で無効化されます。";
 "Homebrew updates it" = "Homebrew が更新";
 "Homebrew was busy" = "Homebrew が使用中でした";
+"Homebrew will also remove other packages" = "Homebrew は他のパッケージも削除します";
 "Homebrew © Homebrew contributors, BSD-2-Clause." = "Homebrew © Homebrewコントリビューター、BSD-2-Clause。";
 "Homebrew ▸ Health shows which folder isn't writable and how to fix it." = "Homebrew ▸ ヘルスチェックに、書き込めないフォルダと修正方法が表示されます。";
 "Homebrew's API (formulae.brew.sh)" = "HomebrewのAPI(formulae.brew.sh)";
@@ -1106,6 +1109,11 @@
 "Skip Apps, Upgrade 1 Other" = "アプリを除き、ほか 1 個をアップグレード";
 "Skip Version %@" = "バージョン%@をスキップ";
 "Skip packages that would compile (%@)" = "コンパイルが必要なパッケージをスキップ (%@)";
+"Skipped: Homebrew would also remove %@, which the restore does not list, so the rollback's uninstall did not run and the package stays as it is." = "スキップしました: Homebrew は復元の一覧にない %@ も削除しようとします。ロールバックのアンインストールは実行されず、パッケージはそのままです。";
+"Skipped: Homebrew would now also remove %@, which you did not confirm, so nothing was uninstalled. Start the uninstall again to review it." = "スキップしました: Homebrew は今回 %@ も削除しようとしますが、これは確認されていません。何もアンインストールしていません。もう一度アンインストールを開始して内容を確認してください。";
+"Skipped: Tankard could not ask Homebrew again what this uninstall would also remove, so nothing was uninstalled." = "スキップしました: このアンインストールで他に何が削除されるかを Tankard が Homebrew に再確認できませんでした。何もアンインストールしていません。";
+"Skipped: Tankard could not ask Homebrew what the rollback's uninstall would also remove, so it did not run." = "スキップしました: ロールバックのアンインストールで他に何が削除されるかを Tankard が Homebrew に問い合わせられなかったため、実行しませんでした。";
+"Skipped: this Homebrew is too old (brew uninstall --dry-run needs Homebrew 7.0.13 or later), so Tankard can't tell what the rollback's uninstall would also remove, and it did not run." = "スキップしました: この Homebrew は古すぎます(brew uninstall --dry-run には Homebrew 7.0.13 以降が必要です)。Tankard はロールバックのアンインストールで他に何が削除されるか判断できないため、実行しませんでした。";
 "Skipped: would compile" = "スキップ: コンパイルが必要です";
 "Skipping %@" = "%@をスキップ中";
 "Snooze" = "スヌーズ";
@@ -1276,6 +1284,7 @@
 "The password dialog was cancelled, so this step didn't run. To run it yourself, use Terminal:" = "パスワードダイアログがキャンセルされたため、このステップは実行されませんでした。自分で実行するには、ターミナルを使用してください:";
 "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready." = "画面がロックされたため、パスワードの要求はキャンセルされました。何も変更されていません。準備ができたらもう一度実行してください。";
 "The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "画面がロックされたため、パスワードの要求はキャンセルされました。何も変更されていません。「再試行」を使ってください。";
+"The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "ロールバックのアンインストールは開始されませんでした。Tankard は Homebrew の autoremove がオフのままであることを確認できないため、brew が復元の一覧にない formula も削除する可能性があります。%@ を確認してください。読み取り可能で、HOMEBREW_NO_AUTOREMOVE=1 があるか、その行がないこと、HOMEBREW_XDG_CONFIG_HOME の行はフルパスであることが必要です。";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "パッケージのダウンロードに対してサーバが 404（見つかりません）を返しました。同じアドレスで再試行しても同じく失敗します。brew update で新しいアドレスが得られることがあります。";
 "The upgrade finished" = "アップグレードが完了しました";
 "The upgrade finished with problems" = "アップグレードは問題ありで完了しました";
@@ -1352,6 +1361,10 @@
 "Uninstall Homebrew?" = "Homebrewをアンインストールしますか？";
 "Uninstall Homebrew…" = "Homebrewをアンインストール…";
 "Uninstall again from the package's details; it asks first." = "パッケージの詳細からもう一度アンインストールしてください。先に確認があります。";
+"Uninstall and remove these" = "アンインストールしてこれらも削除";
+"Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "アンインストールは開始されませんでした。Tankard は %@ で Homebrew が他に何を削除するか判断できません。%@ が autoremove をオンにしている可能性があり、プレビューも機能しませんでした。brew.env に HOMEBREW_NO_AUTOREMOVE=1 を設定するか(ターミナルで設定した変数は brew.env に上書きされるため効きません)、ターミナルで brew uninstall --dry-run %@ を実行して、他に何が削除されるか確認してください。";
+"Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go." = "アンインストールは開始されませんでした。Tankard は %@ で他に何が削除されるかを Homebrew に問い合わせられなかったため、Homebrew の autoremove が他のパッケージをアンインストールするかどうか判断できません。ターミナルで brew uninstall --dry-run %@ を実行して、他に何が削除されるか確認してください。";
+"Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@" = "アンインストールは開始されませんでした。%@ で他に何が削除されるか、Tankard は Homebrew に問い合わせできませんでした。Homebrew のメッセージ: %@";
 "Uninstall incomplete" = "アンインストールが完了していません";
 "Uninstalling" = "アンインストール中";
 "Uninstall…" = "アンインストール…";
@@ -1366,6 +1379,7 @@
 "Untrust" = "信頼を解除";
 "Up to date" = "最新です";
 "Update" = "アップデート";
+"Update Homebrew" = "Homebrew をアップデート";
 "Update needs Linux" = "アップデートにはLinuxが必要です";
 "Updated %@" = "更新: %@";
 "Updates" = "アップデート";
@@ -1465,6 +1479,7 @@
 "You may use this one directly in Terminal. Untick it to keep it." = "ターミナルで直接使っている可能性があります。残すにはチェックを外してください。";
 "Your HOMEBREW_*, proxy and XDG_CONFIG_HOME settings and what Tankard does with each when it runs brew." = "HOMEBREW_*、プロキシ、XDG_CONFIG_HOME の設定と、Tankard が brew を実行するときのそれぞれの扱い。";
 "Your Homebrew settings (brew.env) decide which old versions Clean Up keeps." = "クリーンアップで残す古いバージョンは、Homebrew の設定（brew.env）で決まります。";
+"Your Homebrew settings (brew.env) turn on autoremove, so uninstalling %@ also removes these packages, which nothing else needs. Tankard asked Homebrew for this list just now." = "Homebrew の設定(brew.env)で autoremove がオンになっているため、%@ をアンインストールすると、他から必要とされていない次のパッケージも削除されます。Tankard はこの一覧をたった今 Homebrew に問い合わせました。";
 "Your Homebrew settings use a different password program, so Tankard can't ask for your password here. Run this step in Terminal:" = "Homebrewの設定で別のパスワードプログラムを使っているため、Tankardはここでパスワードを求められません。この手順はターミナルで実行してください:";
 "Your PATH finds other tools before Homebrew's" = "PATHでHomebrewより先に他のツールが見つかります";
 "Your previous Brewfile is saved as %@." = "以前の Brewfile は %@ として保存されています。";

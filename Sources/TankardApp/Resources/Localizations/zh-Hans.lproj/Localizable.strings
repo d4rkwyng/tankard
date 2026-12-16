@@ -572,6 +572,8 @@
 "Homebrew is still working on %@ (%lld of %lld)." = "Homebrew 仍在处理 %@(第 %lld 个,共 %lld 个)。";
 "Homebrew is still working on %@." = "Homebrew 仍在处理 %@。";
 "Homebrew is the package manager for macOS: it installs command-line tools and apps and keeps them up to date. Tankard is a window onto it, so it needs Homebrew first." = "Homebrew 是 macOS 的软件包管理器：它安装命令行工具和 App，并使其保持最新。Tankard 是它的图形窗口，因此需要先安装 Homebrew。";
+"Homebrew is too old" = "Homebrew 版本过旧";
+"Homebrew is too old to preview what an uninstall removes. Update Homebrew first." = "Homebrew 版本过旧，无法预览卸载会移除哪些内容。请先更新 Homebrew。";
 "Homebrew isn't installed" = "未安装 Homebrew";
 "Homebrew isn't ready yet." = "Homebrew 尚未就绪。";
 "Homebrew isn't working" = "Homebrew 无法正常工作";
@@ -587,6 +589,7 @@
 "Homebrew still has it, but will disable it later." = "Homebrew 仍保留它，但之后会将其停用。";
 "Homebrew updates it" = "由 Homebrew 更新";
 "Homebrew was busy" = "Homebrew 正忙";
+"Homebrew will also remove other packages" = "Homebrew 还会移除其他软件包";
 "Homebrew © Homebrew contributors, BSD-2-Clause." = "Homebrew © Homebrew 贡献者，BSD-2-Clause。";
 "Homebrew ▸ Health shows which folder isn't writable and how to fix it." = "Homebrew ▸ 健康状况会显示哪个文件夹不可写以及如何修复。";
 "Homebrew's API (formulae.brew.sh)" = "Homebrew 的 API（formulae.brew.sh）";
@@ -1106,6 +1109,11 @@
 "Skip Apps, Upgrade 1 Other" = "跳过 App，升级其他 1 个";
 "Skip Version %@" = "跳过版本 %@";
 "Skip packages that would compile (%@)" = "跳过需要编译的软件包 (%@)";
+"Skipped: Homebrew would also remove %@, which the restore does not list, so the rollback's uninstall did not run and the package stays as it is." = "已跳过:Homebrew 还会移除 %@,而恢复清单中没有列出它。回滚的卸载没有执行,软件包保持原样。";
+"Skipped: Homebrew would now also remove %@, which you did not confirm, so nothing was uninstalled. Start the uninstall again to review it." = "已跳过：Homebrew 现在还会移除 %@，而你没有确认过。没有卸载任何内容。请重新开始卸载以查看列表。";
+"Skipped: Tankard could not ask Homebrew again what this uninstall would also remove, so nothing was uninstalled." = "已跳过：Tankard 无法再次向 Homebrew 询问此次卸载还会移除什么。没有卸载任何内容。";
+"Skipped: Tankard could not ask Homebrew what the rollback's uninstall would also remove, so it did not run." = "已跳过:Tankard 无法向 Homebrew 询问回滚的卸载还会移除什么,因此没有执行。";
+"Skipped: this Homebrew is too old (brew uninstall --dry-run needs Homebrew 7.0.13 or later), so Tankard can't tell what the rollback's uninstall would also remove, and it did not run." = "已跳过:这个 Homebrew 版本太旧(brew uninstall --dry-run 需要 Homebrew 7.0.13 或更高版本),Tankard 无法判断回滚的卸载还会移除什么,因此没有执行。";
 "Skipped: would compile" = "已跳过：需要编译";
 "Skipping %@" = "正在跳过 %@";
 "Snooze" = "稍后提醒";
@@ -1276,6 +1284,7 @@
 "The password dialog was cancelled, so this step didn't run. To run it yourself, use Terminal:" = "密码对话框已取消，所以这一步没有运行。要自己运行，请使用“终端”：";
 "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready." = "由于屏幕已锁定，密码请求已取消。未做任何更改；准备好后请再运行一次。";
 "The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "由于屏幕已锁定，密码请求已取消。未做任何更改；请使用“重试”。";
+"The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "回滚的卸载没有开始。Tankard 无法确认 Homebrew 的 autoremove 保持关闭，因此 brew 还可能卸载恢复列表中没有的 formula。请检查 %@：它必须可读，包含 HOMEBREW_NO_AUTOREMOVE=1 或没有这一行，并且任何 HOMEBREW_XDG_CONFIG_HOME 行都必须是完整路径。";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "服务器对该软件包的下载返回了 404（未找到）。用同一地址重试会以同样方式失败；brew update 可能会带来新的地址。";
 "The upgrade finished" = "升级已完成";
 "The upgrade finished with problems" = "升级已完成，但有问题";
@@ -1352,6 +1361,10 @@
 "Uninstall Homebrew?" = "卸载 Homebrew？";
 "Uninstall Homebrew…" = "卸载 Homebrew…";
 "Uninstall again from the package's details; it asks first." = "请从软件包详情中再次卸载；会先询问。";
+"Uninstall and remove these" = "卸载并移除这些";
+"Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "卸载没有开始。Tankard 无法确定 Homebrew 在卸载 %@ 时还会移除什么：%@ 可能开启了 autoremove，而且预览没有成功。请在 brew.env 中设置 HOMEBREW_NO_AUTOREMOVE=1（在终端中设置的变量无效，因为 brew.env 优先），或在终端运行 brew uninstall --dry-run %@ 查看还会移除什么。";
+"Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go." = "卸载未开始。Tankard 无法向 Homebrew 询问卸载 %@ 还会移除什么,因此无法判断 Homebrew 的 autoremove 是否会卸载其他软件包。请在终端运行 brew uninstall --dry-run %@,查看还会移除哪些内容。";
+"Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@" = "卸载未开始。Tankard 无法向 Homebrew 查询 %@ 还会一并移除什么。Homebrew 的回复：%@";
 "Uninstall incomplete" = "卸载未完成";
 "Uninstalling" = "正在卸载";
 "Uninstall…" = "卸载…";
@@ -1366,6 +1379,7 @@
 "Untrust" = "取消信任";
 "Up to date" = "已是最新";
 "Update" = "更新";
+"Update Homebrew" = "更新 Homebrew";
 "Update needs Linux" = "更新需要 Linux";
 "Updated %@" = "已更新 %@";
 "Updates" = "更新";
@@ -1465,6 +1479,7 @@
 "You may use this one directly in Terminal. Untick it to keep it." = "你可能会在“终端”中直接使用这一项。取消勾选即可保留它。";
 "Your HOMEBREW_*, proxy and XDG_CONFIG_HOME settings and what Tankard does with each when it runs brew." = "你的 HOMEBREW_*、代理和 XDG_CONFIG_HOME 设置，以及 Tankard 运行 brew 时如何处理每一项。";
 "Your Homebrew settings (brew.env) decide which old versions Clean Up keeps." = "清理时保留哪些旧版本，由你的 Homebrew 设置（brew.env）决定。";
+"Your Homebrew settings (brew.env) turn on autoremove, so uninstalling %@ also removes these packages, which nothing else needs. Tankard asked Homebrew for this list just now." = "你的 Homebrew 设置（brew.env）开启了 autoremove，因此卸载 %@ 时还会移除这些没有其他软件需要的软件包。Tankard 刚刚向 Homebrew 询问了这份列表。";
 "Your Homebrew settings use a different password program, so Tankard can't ask for your password here. Run this step in Terminal:" = "你的 Homebrew 设置使用了其他密码程序，因此 Tankard 无法在这里询问你的密码。请在“终端”中运行此步骤：";
 "Your PATH finds other tools before Homebrew's" = "你的 PATH 会先找到其他工具，而不是 Homebrew 的";
 "Your previous Brewfile is saved as %@." = "之前的 Brewfile 已保存为 %@。";

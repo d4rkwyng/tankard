@@ -89,11 +89,16 @@ extension AppStore {
         guard !isUpgrading, !autoUpdate.isRunning, let client = try? resolvedClient(),
               let detection = report?.intelbrew else { return }
         let brew = client.installation.brewPath
+        let runner = client.runner
         let base = client.environment(for: detection, readOnly: false)
         let askpass = deps.askpassHelper
         let foreign = foreignAskpass(client)
         let files = deps.brewEnvFiles
         let replaced = deps.selfBundleReplaced
+        let installation = client.installation
+        let resolve = deps.resolveBrewDirectory
+        let read = deps.readBrewEnvFile
+        let stepBase = base
         // One sheet row per step; a rollback's steps chain (a failed
         // uninstall skips its link and pin).
         var byID: [String: RestoreStep] = [:]
@@ -101,6 +106,17 @@ extension AppStore {
             let p = Package.command(s.display)
             byID[p.id] = s
             return p
+        }
+        // 0.9.15 (tank-astra-97): the rollback's uninstall is checked before any step
+        // runs, so a refusal can't leave the reinstalls before it done and the rest
+        // not (the step's own check below is the last look).
+        if let uninstall = steps.first(where: { $0.kind == .rollbackUninstall }) {
+            let env = Self.restoreCommand(uninstall, brew: brew, base: stepBase, askpass: askpass, foreign: foreign).environment
+            if let refusal = Self.rollbackAutoremoveRefusal(environment: env, installation: installation,
+                                                            resolve: resolve, read: read) {
+                showBusyNotice(refusal, seconds: 20)
+                return
+            }
         }
         startCustomSession(.restore, packages: rows, intelbrewMode: detection.detected,
                            makeCommand: { p in
@@ -112,10 +128,60 @@ extension AppStore {
                            chainKey: { p in byID[p.id].flatMap { $0.kind == .reinstall ? nil : $0.package } },
                            precondition: { p in
                                guard let s = byID[p.id] else { return nil }
-                               return Self.restorePrecondition(s, client: client, brew: brew, askpass: askpass,
-                                                               foreign: foreign, files: files, replaced: replaced)
+                               let base = Self.restorePrecondition(s, client: client, brew: brew, askpass: askpass,
+                                                                   foreign: foreign, files: files, replaced: replaced)
+                               // 0.9.15 (tank-astra-97): a rollback's `brew uninstall` is
+                               // started with HOMEBREW_NO_AUTOREMOVE=1, which a brew.env
+                               // line beats: it runs only when autoremove is sure to stay off.
+                               guard s.kind == .rollbackUninstall else { return base }
+                               let env = Self.restoreCommand(s, brew: brew, base: stepBase, askpass: askpass, foreign: foreign).environment
+                               return {
+                                   if let refusal = base?() { return refusal }
+                                   return Self.rollbackAutoremoveRefusal(environment: env, installation: installation,
+                                                                         resolve: resolve, read: read)
+                               }
+                           },
+                           // 0.9.15: and brew is asked, right before the uninstall, what it would also
+                           // remove (`--dry-run`, the step's own environment): the proof above reads
+                           // files, this is brew's own answer.
+                           skipCheck: { p in
+                               guard let s = byID[p.id] else { return nil }
+                               let env = Self.restoreCommand(s, brew: brew, base: stepBase, askpass: askpass, foreign: foreign).environment
+                               return Self.rollbackStepSkipCheck(s, brew: brew, runner: runner, env: env)
                            })
         upgrade?.foreignAskpass = foreign
+    }
+
+    /// The skip check of one restore step: only a rollback's uninstall has one.
+    nonisolated static func rollbackStepSkipCheck(_ s: RestoreStep, brew: String, runner: CommandRunning,
+                                                  env: [String: String]) -> CommandQueue.SkipCheck? {
+        guard s.kind == .rollbackUninstall else { return nil }
+        // Without a recorded keg the step is still asked about (under the name in its arguments).
+        return rollbackDryRunSkip(arguments: s.arguments, name: s.keg?.name ?? (s.arguments.last.map { ($0 as NSString).lastPathComponent } ?? s.package), brew: brew, runner: runner, env: env)
+    }
+
+    /// A rollback's uninstall runs only when brew's own dry run lists nothing beyond
+    /// the package: the restore sheet did not show anything else going. A skip
+    /// (nothing uninstalled) says why.
+    nonisolated static func rollbackDryRunSkip(arguments: [String], name: String, brew: String, runner: CommandRunning,
+                                               env: [String: String]) -> CommandQueue.SkipCheck {
+        {
+            let dry = ["uninstall", "--dry-run"] + arguments.dropFirst()
+            let answer = await uninstallDryRunAnswer(dry, witness: { lines in
+                Self.wouldUninstall(lines, name: name, cask: false) || Self.wouldUninstall(lines, name: name, cask: true)
+            }, brew: brew, runner: runner, env: env)
+            switch answer {
+            case .extras(let extras) where extras.isEmpty:
+                return nil
+            case .extras(let extras):
+                let list = extras.joined(separator: ", ")
+                return String(localized: "Skipped: Homebrew would also remove \(list), which the restore does not list, so the rollback's uninstall did not run and the package stays as it is.")
+            case .tooOld:
+                return String(localized: "Skipped: this Homebrew is too old (brew uninstall --dry-run needs Homebrew 7.0.13 or later), so Tankard can't tell what the rollback's uninstall would also remove, and it did not run.")
+            case .unreadable:
+                return String(localized: "Skipped: Tankard could not ask Homebrew what the rollback's uninstall would also remove, so it did not run.")
+            }
+        }
     }
 
     /// A restore step's precondition: its keg check (a rollback's

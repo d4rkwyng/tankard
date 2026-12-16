@@ -20,6 +20,12 @@
 #              uninstall with "Also remove these" on: both gone; again
 #              with it off: lua stays, and `brew autoremove --dry-run` lists
 #              exactly what the sheet listed; then uninstall lua
+#   autoreview (not in `all`; E2E_AUTOREVIEW_OK=1, for a VM) Uninstall asks brew uninstall
+#              --dry-run: lists what brew would also remove; Cancel removes nothing; an
+#              unreadable list refuses; confirming removes exactly the list (see the
+#              scenario for E2E_AUTOREVIEW_ENV/FILE/MODE)
+#   oldbrew    (not in `all`; E2E_OLDBREW_OK=1, brew < 7.0.13) Uninstall on an old brew: the
+#              "Homebrew is too old" alert; nothing is uninstalled, the Cellar is unchanged
 #   cask       install the font cask `font-press-start-2p` from Discover
 #              (no app in /Applications), uninstall (App Management explainer)
 #   security   Scan for Vulnerabilities (real brew vulns), then no leftover
@@ -111,7 +117,7 @@ while [ $# -gt 0 ]; do
         --real-id) REAL_ID=1 ;;
         --list) printf '%s\n' "${ALL[@]}"; exit 0 ;;
         --steps) STEPS_HELP=1 ;;
-        -h|--help) sed -n '2,94p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,100p' "$0"; exit 0 ;;
         all) SCENARIOS+=("${ALL[@]}") ;;
         -*) echo "e2e.sh: unknown option $1" >&2; exit 2 ;;
         *) SCENARIOS+=("$1") ;;
@@ -431,6 +437,151 @@ STEPS
     for x in $f $d; do
         qbrew list --formula $x >/dev/null 2>&1 && { echo "    cleanup: $x still installed, removing" >&2; qbrew uninstall --formula $x; }
     done
+}
+
+# 0.9.15 (tank-astra-55): the Uninstall confirmation. NOT in `all`: it writes a
+# brew.env (backed up and put back) and, for the refusal, swaps a wrapper in for
+# brew in the prefix's bin; so it runs only when E2E_AUTOREVIEW_OK=1 is set, meant
+# for a throwaway VM. Every Uninstall asks `brew uninstall --dry-run` (Tankard's
+# env) and shows the sheet when brew lists anything beyond the selection.
+#   E2E_AUTOREVIEW_ENV   the brew.env lines (default HOMEBREW_NO_AUTOREMOVE=0, which
+#                        turns autoremove on over Tankard's HOMEBREW_NO_AUTOREMOVE=1)
+#   E2E_AUTOREVIEW_FILE  user (default, ~/.homebrew/brew.env) or prefix (<prefix>/etc/homebrew/brew.env)
+#   E2E_AUTOREVIEW_MODE  sheet (default: the list shows lua, Cancel/refusal/confirm) or
+#                        none (the lines leave autoremove off: no sheet; the step is `deps off`, since Tankard's own
+#                        'Also remove these' dependency step would remove lua too; only luarocks goes)
+AR_FILE=""
+autoreview_unshim() {
+    local bindir; bindir=$(dirname "$BREW")
+    if [ -e "$bindir/brew.real" ]; then rm -f "$bindir/brew"; mv "$bindir/brew.real" "$bindir/brew"; fi
+}
+autoreview_restore() {
+    autoreview_unshim
+    [ -n "$AR_FILE" ] || return 0
+    if [ -e "$AR_FILE.e2e-backup" ]; then mv "$AR_FILE.e2e-backup" "$AR_FILE"; else rm -f "$AR_FILE"; fi
+}
+scenario_autoreview() {
+    local f=luarocks d=lua dir="$OUT/autoreview"
+    [ "${E2E_AUTOREVIEW_OK:-0}" = 1 ] || { record "autoreview: SKIP (E2E_AUTOREVIEW_OK=1 not set: it rewrites a brew.env and wraps brew; use a VM)"; return; }
+    need_absent formula $f || { record "autoreview: SKIP ($f already installed)"; return; }
+    need_absent formula $d || { record "autoreview: SKIP ($d already installed)"; return; }
+    autoremove_clean || { record "autoreview: SKIP (autoremove would remove something)"; return; }
+    fresh_state autoreview || return
+    local cellar; cellar="$(qbrew --prefix)/Cellar"
+    local mode=${E2E_AUTOREVIEW_MODE:-sheet} lines=${E2E_AUTOREVIEW_ENV:-HOMEBREW_NO_AUTOREMOVE=0}
+    case "${E2E_AUTOREVIEW_FILE:-user}" in
+        prefix) AR_FILE="$(qbrew --prefix)/etc/homebrew/brew.env" ;;
+        *) AR_FILE="$HOME/.homebrew/brew.env" ;;
+    esac
+    qbrew install $f > "$dir/install.log" 2>&1 || { record "autoreview: FAIL (brew install $f; see $dir/install.log)"; return; }
+    ls "$cellar" > "$dir/cellar-before.txt"
+    mkdir -p "$(dirname "$AR_FILE")"
+    [ -e "$AR_FILE" ] && cp "$AR_FILE" "$AR_FILE.e2e-backup"
+    printf '%b\n' "$lines" > "$AR_FILE"
+    { echo "file: $AR_FILE   mode: $mode"; cat "$AR_FILE"; } > "$dir/brew-env-used.txt"
+    # What brew itself says the uninstall would also remove (Tankard's env: HOMEBREW_NO_AUTOREMOVE=1 first).
+    qbrew uninstall --dry-run --formula $f > "$dir/brew-dry-run.txt" 2>&1
+    echo "    brew.env ($AR_FILE, mode $mode):"; sed 's/^/      /' "$AR_FILE"
+    echo "    brew's own dry run:"; sed 's/^/      /' "$dir/brew-dry-run.txt"
+    if [ "$mode" = none ]; then
+        if grep -q "Would autoremove" "$dir/brew-dry-run.txt"; then record "autoreview/none-dry-run: FAIL (brew lists an autoremove set although this brew.env leaves it off; see $dir/brew-dry-run.txt)"
+        else record "autoreview/none-dry-run: PASS (brew lists no autoremove set)"; fi
+        run_phase autoreview 1-uninstall-no-sheet <<STEPS
+expect-ready
+uninstall formula $f deps off
+expect not-installed $f
+expect installed $d
+STEPS
+        ls "$cellar" > "$dir/cellar-after-confirm.txt"
+        echo $f > "$dir/expected-removed.txt"
+        comm -23 "$dir/cellar-before.txt" "$dir/cellar-after-confirm.txt" | sort > "$dir/actually-removed.txt"
+        if cmp -s "$dir/expected-removed.txt" "$dir/actually-removed.txt"; then record "autoreview/none-cellar: PASS (removed exactly: $(tr '\n' ' ' < "$dir/actually-removed.txt"))"
+        else record "autoreview/none-cellar: FAIL (expected: $f; removed: $(tr '\n' ' ' < "$dir/actually-removed.txt"))"; fi
+        autoreview_restore
+        for x in $f $d; do
+            qbrew list --formula $x >/dev/null 2>&1 && { echo "    cleanup: $x still installed, removing" >&2; qbrew uninstall --formula $x; }
+        done
+        return
+    fi
+    # (a) the list in the sheet, (b) Cancel removes nothing
+    run_phase autoreview 1-list-and-cancel <<STEPS
+expect-ready
+uninstall-review formula $f $d
+uninstall-review-cancel
+expect installed $f
+STEPS
+    ls "$cellar" > "$dir/cellar-after-cancel.txt"
+    if diff "$dir/cellar-before.txt" "$dir/cellar-after-cancel.txt" > "$dir/cellar-cancel.diff"; then record "autoreview/cancel-cellar: PASS (Cellar unchanged)"
+    else record "autoreview/cancel-cellar: FAIL (Cellar changed; see $dir/cellar-cancel.diff)"; fi
+    # (d) a dry run that can't be read: a wrapper answers `uninstall --dry-run` with text that is no list.
+    local bindir; bindir=$(dirname "$BREW")
+    mv "$bindir/brew" "$bindir/brew.real" || { record "autoreview: FAIL (cannot move brew aside)"; autoreview_restore; return; }
+    cat > "$bindir/brew" <<'SHIM'
+#!/bin/bash
+if [ "$1" = uninstall ]; then for a in "$@"; do [ "$a" = --dry-run ] && { echo "this brew does not print what it would remove"; exit 0; }; done; fi
+exec "$(dirname "$0")/brew.real" "$@"
+SHIM
+    chmod +x "$bindir/brew"
+    run_phase autoreview 2-unreadable-list <<STEPS
+expect-ready cached
+refresh
+uninstall-review-refused formula $f
+expect installed $f
+STEPS
+    autoreview_unshim
+    ls "$cellar" > "$dir/cellar-after-refusal.txt"
+    if diff "$dir/cellar-before.txt" "$dir/cellar-after-refusal.txt" > "$dir/cellar-refusal.diff"; then record "autoreview/refusal-cellar: PASS (Cellar unchanged)"
+    else record "autoreview/refusal-cellar: FAIL (Cellar changed; see $dir/cellar-refusal.diff)"; fi
+    # (c) confirming removes exactly the listed set (plus the package itself)
+    run_phase autoreview 3-confirm <<STEPS
+expect-ready cached
+refresh
+uninstall-review formula $f $d
+uninstall-review-confirm
+expect not-installed $f
+expect not-installed $d
+STEPS
+    ls "$cellar" > "$dir/cellar-after-confirm.txt"
+    { echo $f; cat "$dir/3-confirm/uninstall-review.txt" 2>/dev/null; } | grep -v '^$' | sort > "$dir/expected-removed.txt"
+    comm -23 "$dir/cellar-before.txt" "$dir/cellar-after-confirm.txt" | sort > "$dir/actually-removed.txt"
+    comm -13 "$dir/cellar-before.txt" "$dir/cellar-after-confirm.txt" > "$dir/newly-added.txt"
+    local want got
+    want=$(tr '\n' ' ' < "$dir/expected-removed.txt")
+    got=$(tr '\n' ' ' < "$dir/actually-removed.txt")
+    if cmp -s "$dir/expected-removed.txt" "$dir/actually-removed.txt" && [ ! -s "$dir/newly-added.txt" ]; then
+        record "autoreview/confirm-cellar: PASS (removed exactly: $got)"
+    else record "autoreview/confirm-cellar: FAIL (expected: $want; removed: $got; see $dir)"; fi
+    autoreview_restore
+    for x in $f $d; do
+        qbrew list --formula $x >/dev/null 2>&1 && { echo "    cleanup: $x still installed, removing" >&2; qbrew uninstall --formula $x; }
+    done
+}
+
+# 0.9.15 (tank-astra-124): the Uninstall alert on a Homebrew older than 7.0.13 (no
+# `uninstall --dry-run`). Not in `all`; E2E_OLDBREW_OK=1 and a brew < 7.0.13 (else SKIP).
+# It uninstalls nothing: the app asks `brew uninstall --dry-run`, brew answers "invalid option",
+# the alert offers Update Homebrew (not clicked), and the Cellar is the same before and after.
+# HOMEBREW_NO_AUTO_UPDATE=1 keeps brew from updating itself; the brew version is recorded twice.
+scenario_oldbrew() {
+    local f=${E2E_OLDBREW_FORMULA:-jq} dir="$OUT/oldbrew"
+    [ "${E2E_OLDBREW_OK:-0}" = 1 ] || { record "oldbrew: SKIP (E2E_OLDBREW_OK=1 not set)"; return; }
+    local v0; v0=$(HOMEBREW_NO_AUTO_UPDATE=1 "$BREW" --version | head -1); v0=${v0#Homebrew }; v0=${v0%%-*}
+    if [ "$(printf '%s\n7.0.13\n' "$v0" | sort -V | head -1)" != "$v0" ] || [ "$v0" = 7.0.13 ]; then
+        record "oldbrew: SKIP (brew $v0 is 7.0.13 or newer)"; return
+    fi
+    qbrew list --formula $f >/dev/null 2>&1 || { record "oldbrew: SKIP ($f is not installed)"; return; }
+    fresh_state oldbrew || return
+    local cellar; cellar="$(qbrew --prefix)/Cellar"
+    ls "$cellar" > "$dir/cellar-before.txt"
+    echo "brew $v0" > "$dir/brew-version-before.txt"
+    run_phase oldbrew 1-alert HOMEBREW_NO_AUTO_UPDATE=1 <<STEPS
+expect-ready
+uninstall-old-brew formula $f
+STEPS
+    ls "$cellar" > "$dir/cellar-after.txt"
+    local v1; v1=$(HOMEBREW_NO_AUTO_UPDATE=1 "$BREW" --version | head -1); echo "$v1" > "$dir/brew-version-after.txt"
+    if diff "$dir/cellar-before.txt" "$dir/cellar-after.txt" > "$dir/cellar.diff"; then record "oldbrew/cellar: PASS (Cellar unchanged, brew $v0 before, $v1 after)"
+    else record "oldbrew/cellar: FAIL (the Cellar changed; see $dir/cellar.diff)"; fi
 }
 
 scenario_cask() {

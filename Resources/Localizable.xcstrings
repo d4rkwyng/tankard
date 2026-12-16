@@ -33505,6 +33505,110 @@
         }
       }
     },
+    "Homebrew is too old": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew ist zu alt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew est trop ancien"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew es demasiado antiguo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew が古すぎます"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 版本过旧"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew está muito antigo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew è troppo vecchio"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 버전이 너무 오래되었습니다"
+          }
+        }
+      }
+    },
+    "Homebrew is too old to preview what an uninstall removes. Update Homebrew first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew ist zu alt, um vorab anzuzeigen, was eine Deinstallation entfernt. Aktualisiere zuerst Homebrew."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew est trop ancien pour prévisualiser ce qu'une désinstallation supprime. Mettez d'abord Homebrew à jour."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew es demasiado antiguo para mostrar de antemano lo que elimina una desinstalación. Actualiza Homebrew primero."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew が古いため、アンインストールで何が削除されるかをプレビューできません。先に Homebrew をアップデートしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 版本过旧，无法预览卸载会移除哪些内容。请先更新 Homebrew。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew está muito antigo para mostrar o que uma desinstalação remove. Atualize o Homebrew primeiro."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew è troppo vecchio per mostrare in anteprima cosa rimuove una disinstallazione. Aggiorna prima Homebrew."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew가 너무 오래되어 제거 시 무엇이 삭제되는지 미리 볼 수 없습니다. 먼저 Homebrew를 업데이트하세요."
+          }
+        }
+      }
+    },
     "Homebrew isn't installed": {
       "localizations": {
         "de": {
@@ -34281,6 +34385,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homebrew가 사용 중이었습니다"
+          }
+        }
+      }
+    },
+    "Homebrew will also remove other packages": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew entfernt auch andere Pakete"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew supprimera aussi d'autres paquets"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew también eliminará otros paquetes"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew は他のパッケージも削除します"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 还会移除其他软件包"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew também removerá outros pacotes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew rimuoverà anche altri pacchetti"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew가 다른 패키지도 제거합니다"
           }
         }
       }
@@ -61957,6 +62113,266 @@
         }
       }
     },
+    "Skipped: Homebrew would also remove %@, which the restore does not list, so the rollback's uninstall did not run and the package stays as it is.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übersprungen: Homebrew würde auch %@ entfernen, was die Wiederherstellung nicht auflistet. Die Deinstallation des Rollbacks wurde nicht ausgeführt, das Paket bleibt, wie es ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignoré : Homebrew supprimerait aussi %@, que la restauration ne liste pas. La désinstallation du retour en arrière n'a pas été exécutée et le paquet reste tel quel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitido: Homebrew también eliminaría %@, que la restauración no indica. La desinstalación de la reversión no se ejecutó y el paquete queda como está."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキップしました: Homebrew は復元の一覧にない %@ も削除しようとします。ロールバックのアンインストールは実行されず、パッケージはそのままです。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已跳过:Homebrew 还会移除 %@,而恢复清单中没有列出它。回滚的卸载没有执行,软件包保持原样。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorado: o Homebrew também removeria %@, que a restauração não lista. A desinstalação da reversão não foi executada e o pacote continua como está."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saltato: Homebrew rimuoverebbe anche %@, che il ripristino non elenca. La disinstallazione del ripristino non è stata eseguita e il pacchetto resta com'è."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "건너뜀: Homebrew가 복원 목록에 없는 %@도 제거하려 합니다. 롤백의 제거는 실행되지 않았고 패키지는 그대로 남아 있습니다."
+          }
+        }
+      }
+    },
+    "Skipped: Homebrew would now also remove %@, which you did not confirm, so nothing was uninstalled. Start the uninstall again to review it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übersprungen: Homebrew würde jetzt auch %@ entfernen, was du nicht bestätigt hast. Es wurde nichts deinstalliert. Starte die Deinstallation neu, um die Liste zu prüfen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignoré : Homebrew supprimerait maintenant aussi %@, ce que vous n'avez pas confirmé. Rien n'a été désinstallé. Relancez la désinstallation pour revoir la liste."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitido: Homebrew ahora también eliminaría %@, algo que no confirmaste. No se desinstaló nada. Inicia la desinstalación de nuevo para revisar la lista."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキップしました: Homebrew は今回 %@ も削除しようとしますが、これは確認されていません。何もアンインストールしていません。もう一度アンインストールを開始して内容を確認してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已跳过：Homebrew 现在还会移除 %@，而你没有确认过。没有卸载任何内容。请重新开始卸载以查看列表。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorado: o Homebrew agora também removeria %@, o que você não confirmou. Nada foi desinstalado. Inicie a desinstalação de novo para revisar a lista."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saltato: Homebrew ora rimuoverebbe anche %@, che non hai confermato. Non è stato disinstallato nulla. Avvia di nuovo la disinstallazione per rivedere l'elenco."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "건너뜀: Homebrew가 이제 %@도 제거하려 하며, 이는 확인되지 않았습니다. 아무것도 제거하지 않았습니다. 목록을 다시 확인하려면 제거를 다시 시작하세요."
+          }
+        }
+      }
+    },
+    "Skipped: Tankard could not ask Homebrew again what this uninstall would also remove, so nothing was uninstalled.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übersprungen: Tankard konnte Homebrew nicht erneut fragen, was diese Deinstallation noch entfernen würde. Es wurde nichts deinstalliert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignoré : Tankard n'a pas pu demander à nouveau à Homebrew ce que cette désinstallation supprimerait en plus. Rien n'a été désinstallé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitido: Tankard no pudo volver a preguntar a Homebrew qué más eliminaría esta desinstalación. No se desinstaló nada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキップしました: このアンインストールで他に何が削除されるかを Tankard が Homebrew に再確認できませんでした。何もアンインストールしていません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已跳过：Tankard 无法再次向 Homebrew 询问此次卸载还会移除什么。没有卸载任何内容。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorado: o Tankard não conseguiu perguntar de novo ao Homebrew o que esta desinstalação também removeria. Nada foi desinstalado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saltato: Tankard non ha potuto chiedere di nuovo a Homebrew cos'altro rimuoverebbe questa disinstallazione. Non è stato disinstallato nulla."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "건너뜀: 이 제거로 추가로 무엇이 제거되는지 Tankard가 Homebrew에 다시 물어볼 수 없었습니다. 아무것도 제거하지 않았습니다."
+          }
+        }
+      }
+    },
+    "Skipped: Tankard could not ask Homebrew what the rollback's uninstall would also remove, so it did not run.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übersprungen: Tankard konnte Homebrew nicht fragen, was die Deinstallation des Rollbacks noch entfernen würde, und hat sie nicht ausgeführt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignoré : Tankard n'a pas pu demander à Homebrew ce que la désinstallation du retour en arrière supprimerait en plus, et ne l'a pas exécutée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitido: Tankard no pudo preguntar a Homebrew qué más eliminaría la desinstalación de la reversión y no la ejecutó."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキップしました: ロールバックのアンインストールで他に何が削除されるかを Tankard が Homebrew に問い合わせられなかったため、実行しませんでした。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已跳过:Tankard 无法向 Homebrew 询问回滚的卸载还会移除什么,因此没有执行。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorado: o Tankard não conseguiu perguntar ao Homebrew o que mais a desinstalação da reversão removeria e não a executou."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saltato: Tankard non ha potuto chiedere a Homebrew cos'altro rimuoverebbe la disinstallazione del ripristino e non l'ha eseguita."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "건너뜀: 롤백의 제거로 추가로 무엇이 제거되는지 Tankard가 Homebrew에 물어볼 수 없어 실행하지 않았습니다."
+          }
+        }
+      }
+    },
+    "Skipped: this Homebrew is too old (brew uninstall --dry-run needs Homebrew 7.0.13 or later), so Tankard can't tell what the rollback's uninstall would also remove, and it did not run.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übersprungen: Dieses Homebrew ist zu alt (brew uninstall --dry-run braucht Homebrew 7.0.13 oder neuer). Tankard kann daher nicht sagen, was die Deinstallation des Rollbacks noch entfernen würde, und hat sie nicht ausgeführt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignoré : cette version de Homebrew est trop ancienne (brew uninstall --dry-run nécessite Homebrew 7.0.13 ou plus récent). Tankard ne peut donc pas savoir ce que la désinstallation du retour en arrière supprimerait en plus, et ne l'a pas exécutée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitido: esta versión de Homebrew es demasiado antigua (brew uninstall --dry-run requiere Homebrew 7.0.13 o posterior), así que Tankard no puede saber qué más eliminaría la desinstalación de la reversión y no la ejecutó."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキップしました: この Homebrew は古すぎます(brew uninstall --dry-run には Homebrew 7.0.13 以降が必要です)。Tankard はロールバックのアンインストールで他に何が削除されるか判断できないため、実行しませんでした。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已跳过:这个 Homebrew 版本太旧(brew uninstall --dry-run 需要 Homebrew 7.0.13 或更高版本),Tankard 无法判断回滚的卸载还会移除什么,因此没有执行。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorado: esta versão do Homebrew é antiga demais (brew uninstall --dry-run exige o Homebrew 7.0.13 ou mais recente), então o Tankard não sabe dizer o que mais a desinstalação da reversão removeria e não a executou."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saltato: questa versione di Homebrew è troppo vecchia (brew uninstall --dry-run richiede Homebrew 7.0.13 o successivo), quindi Tankard non può sapere cos'altro rimuoverebbe la disinstallazione del ripristino e non l'ha eseguita."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "건너뜀: 이 Homebrew는 너무 오래되었습니다(brew uninstall --dry-run에는 Homebrew 7.0.13 이상이 필요합니다). Tankard가 롤백의 제거로 추가로 무엇이 제거되는지 알 수 없어 실행하지 않았습니다."
+          }
+        }
+      }
+    },
     "Skipped: would compile": {
       "localizations": {
         "de": {
@@ -70911,6 +71327,58 @@
         }
       }
     },
+    "The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Deinstallation des Rollbacks wurde nicht gestartet. Tankard kann nicht sicherstellen, dass Homebrews Autoremove ausgeschaltet bleibt; brew könnte daher auch Formeln deinstallieren, die die Wiederherstellung nicht auflistet. Prüfe %@: Die Datei muss lesbar sein und HOMEBREW_NO_AUTOREMOVE=1 oder keine solche Zeile enthalten, und jede Zeile mit HOMEBREW_XDG_CONFIG_HOME muss einen vollständigen Pfad angeben."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La désinstallation du retour en arrière n'a pas démarré. Tankard ne peut pas confirmer que l'autoremove de Homebrew reste désactivé ; brew pourrait donc aussi désinstaller des formules que la restauration ne liste pas. Vérifiez %@ : il doit être lisible, avec HOMEBREW_NO_AUTOREMOVE=1 ou sans cette ligne, et toute ligne HOMEBREW_XDG_CONFIG_HOME doit être un chemin complet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La desinstalación de la reversión no se inició. Tankard no puede confirmar que el autoremove de Homebrew siga desactivado, así que brew también podría desinstalar fórmulas que la restauración no indica. Revisa %@: debe poder leerse, con HOMEBREW_NO_AUTOREMOVE=1 o sin esa línea, y cualquier línea HOMEBREW_XDG_CONFIG_HOME debe ser una ruta completa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロールバックのアンインストールは開始されませんでした。Tankard は Homebrew の autoremove がオフのままであることを確認できないため、brew が復元の一覧にない formula も削除する可能性があります。%@ を確認してください。読み取り可能で、HOMEBREW_NO_AUTOREMOVE=1 があるか、その行がないこと、HOMEBREW_XDG_CONFIG_HOME の行はフルパスであることが必要です。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回滚的卸载没有开始。Tankard 无法确认 Homebrew 的 autoremove 保持关闭，因此 brew 还可能卸载恢复列表中没有的 formula。请检查 %@：它必须可读，包含 HOMEBREW_NO_AUTOREMOVE=1 或没有这一行，并且任何 HOMEBREW_XDG_CONFIG_HOME 行都必须是完整路径。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A desinstalação da reversão não começou. O Tankard não consegue confirmar que o autoremove do Homebrew continua desativado, então o brew também poderia desinstalar fórmulas que a restauração não lista. Verifique %@: ele precisa estar legível, com HOMEBREW_NO_AUTOREMOVE=1 ou sem essa linha, e qualquer linha HOMEBREW_XDG_CONFIG_HOME deve ser um caminho completo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La disinstallazione del ripristino non è partita. Tankard non può confermare che l'autoremove di Homebrew resti disattivato, quindi brew potrebbe disinstallare anche formule che il ripristino non elenca. Controlla %@: deve essere leggibile, con HOMEBREW_NO_AUTOREMOVE=1 o senza quella riga, e ogni riga HOMEBREW_XDG_CONFIG_HOME deve essere un percorso completo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "롤백의 제거가 시작되지 않았습니다. Tankard는 Homebrew의 autoremove가 꺼진 상태로 유지되는지 확인할 수 없어, brew가 복원 목록에 없는 formula도 제거할 수 있습니다. %@을(를) 확인하세요. 읽을 수 있어야 하고, HOMEBREW_NO_AUTOREMOVE=1이 있거나 해당 줄이 없어야 하며, HOMEBREW_XDG_CONFIG_HOME 줄은 전체 경로여야 합니다."
+          }
+        }
+      }
+    },
     "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one.": {
       "localizations": {
         "de": {
@@ -74863,6 +75331,267 @@
         }
       }
     },
+    "Uninstall and remove these": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deinstallieren und diese entfernen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désinstaller et supprimer ceux-ci"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desinstalar y eliminar estos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アンインストールしてこれらも削除"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卸载并移除这些"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desinstalar e remover estes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disinstalla e rimuovi questi"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거하고 이것들도 삭제"
+          }
+        }
+      }
+    },
+    "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Deinstallation wurde nicht gestartet. Tankard kann nicht feststellen, was Homebrew bei %@ noch entfernen würde: %@ schaltet möglicherweise Autoremove ein, und die Vorschau hat nicht funktioniert. Setze HOMEBREW_NO_AUTOREMOVE=1 in brew.env (eine im Terminal gesetzte Variable hilft nicht, brew.env hat Vorrang) oder führe brew uninstall --dry-run %@ im Terminal aus, um zu sehen, was sonst noch entfernt würde."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La désinstallation n'a pas démarré. Tankard ne peut pas savoir ce que Homebrew supprimerait en plus avec %@ : %@ peut activer son autoremove, et l'aperçu n'a pas fonctionné. Définissez HOMEBREW_NO_AUTOREMOVE=1 dans brew.env (une variable définie dans le Terminal ne suffit pas : brew.env est prioritaire) ou exécutez brew uninstall --dry-run %@ dans le Terminal pour voir ce qui serait supprimé en plus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La desinstalación no se inició. Tankard no puede saber qué más eliminaría Homebrew con %@: %@ puede activar su autoremove y la vista previa no funcionó. Define HOMEBREW_NO_AUTOREMOVE=1 en brew.env (una variable definida en Terminal no sirve: brew.env tiene prioridad) o ejecuta brew uninstall --dry-run %@ en Terminal para ver qué más se eliminaría."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アンインストールは開始されませんでした。Tankard は %@ で Homebrew が他に何を削除するか判断できません。%@ が autoremove をオンにしている可能性があり、プレビューも機能しませんでした。brew.env に HOMEBREW_NO_AUTOREMOVE=1 を設定するか(ターミナルで設定した変数は brew.env に上書きされるため効きません)、ターミナルで brew uninstall --dry-run %@ を実行して、他に何が削除されるか確認してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卸载没有开始。Tankard 无法确定 Homebrew 在卸载 %@ 时还会移除什么：%@ 可能开启了 autoremove，而且预览没有成功。请在 brew.env 中设置 HOMEBREW_NO_AUTOREMOVE=1（在终端中设置的变量无效，因为 brew.env 优先），或在终端运行 brew uninstall --dry-run %@ 查看还会移除什么。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A desinstalação não começou. O Tankard não consegue saber o que o Homebrew também removeria com %@: %@ pode ativar o autoremove e a prévia não funcionou. Defina HOMEBREW_NO_AUTOREMOVE=1 em brew.env (uma variável definida no Terminal não ajuda: brew.env tem prioridade) ou execute brew uninstall --dry-run %@ no Terminal para ver o que mais seria removido."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La disinstallazione non è partita. Tankard non può sapere cos'altro rimuoverebbe Homebrew con %@: %@ potrebbe attivare l'autoremove e l'anteprima non ha funzionato. Imposta HOMEBREW_NO_AUTOREMOVE=1 in brew.env (una variabile impostata nel Terminale non basta: brew.env ha la precedenza) oppure esegui brew uninstall --dry-run %@ nel Terminale per vedere cos'altro verrebbe rimosso."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거가 시작되지 않았습니다. Tankard는 %@을(를) 제거할 때 Homebrew가 추가로 무엇을 제거하는지 알 수 없습니다. %@이(가) autoremove를 켜 두었을 수 있고 미리보기도 동작하지 않았습니다. brew.env에 HOMEBREW_NO_AUTOREMOVE=1을 설정하거나(터미널에서 설정한 변수는 brew.env가 우선하므로 소용없습니다) 터미널에서 brew uninstall --dry-run %@을(를) 실행해 추가로 제거될 항목을 확인하세요."
+          }
+        }
+      }
+    },
+    "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Deinstallation wurde nicht gestartet. Tankard konnte Homebrew nicht fragen, was bei %@ noch entfernt würde, und kann daher nicht sagen, ob Homebrews Autoremove andere Pakete deinstallieren würde. Führe brew uninstall --dry-run %@ im Terminal aus, um zu sehen, was sonst noch entfernt würde."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La désinstallation n'a pas démarré. Tankard n'a pas pu demander à Homebrew ce que %@ supprimerait en plus ; il ne peut donc pas savoir si l'autoremove de Homebrew désinstallerait d'autres paquets. Exécutez brew uninstall --dry-run %@ dans le Terminal pour voir ce qui serait supprimé en plus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La desinstalación no se inició. Tankard no pudo preguntar a Homebrew qué más eliminaría %@, así que no puede saber si el autoremove de Homebrew desinstalaría otros paquetes. Ejecuta brew uninstall --dry-run %@ en Terminal para ver qué más se eliminaría."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アンインストールは開始されませんでした。Tankard は %@ で他に何が削除されるかを Homebrew に問い合わせられなかったため、Homebrew の autoremove が他のパッケージをアンインストールするかどうか判断できません。ターミナルで brew uninstall --dry-run %@ を実行して、他に何が削除されるか確認してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卸载未开始。Tankard 无法向 Homebrew 询问卸载 %@ 还会移除什么,因此无法判断 Homebrew 的 autoremove 是否会卸载其他软件包。请在终端运行 brew uninstall --dry-run %@,查看还会移除哪些内容。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A desinstalação não começou. O Tankard não conseguiu perguntar ao Homebrew o que mais %@ removeria, então não sabe dizer se o autoremove do Homebrew desinstalaria outros pacotes. Execute brew uninstall --dry-run %@ no Terminal para ver o que mais seria removido."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La disinstallazione non è partita. Tankard non ha potuto chiedere a Homebrew cos'altro rimuoverebbe %@, quindi non può sapere se l'autoremove di Homebrew disinstallerebbe altri pacchetti. Esegui brew uninstall --dry-run %@ nel Terminale per vedere cos'altro verrebbe rimosso."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거가 시작되지 않았습니다. Tankard가 %@을(를) 제거할 때 Homebrew가 추가로 무엇을 제거하는지 물어볼 수 없어, Homebrew의 autoremove가 다른 패키지를 제거할지 알 수 없습니다. 터미널에서 brew uninstall --dry-run %@을(를) 실행해 추가로 제거될 항목을 확인하세요."
+          }
+        }
+      }
+    },
+    "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Deinstallation wurde nicht gestartet. Tankard konnte Homebrew nicht fragen, was %@ zusätzlich entfernen würde. Homebrew meldet: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La désinstallation n'a pas démarré. Tankard n'a pas pu demander à Homebrew ce que %@ supprimerait en plus. Homebrew indique : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La desinstalación no se inició. Tankard no pudo preguntar a Homebrew qué más eliminaría %@. Homebrew dijo: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アンインストールは開始されませんでした。%@ で他に何が削除されるか、Tankard は Homebrew に問い合わせできませんでした。Homebrew のメッセージ: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卸载未开始。Tankard 无法向 Homebrew 查询 %@ 还会一并移除什么。Homebrew 的回复：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A desinstalação não começou. O Tankard não conseguiu perguntar ao Homebrew o que %@ também removeria. O Homebrew disse: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La disinstallazione non è iniziata. Tankard non ha potuto chiedere a Homebrew cos'altro rimuoverebbe %@. Homebrew ha detto: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거가 시작되지 않았습니다. Tankard가 %@ 제거 시 함께 제거될 항목을 Homebrew에 물어볼 수 없었습니다. Homebrew의 응답: %@"
+          }
+        }
+      }
+    },
+    "Uninstall did not start. This Homebrew is too old: brew uninstall --dry-run needs Homebrew 7.0.13 or later, and without it Tankard can't tell what %@ would also remove. Run brew update, then try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Deinstallation wurde nicht gestartet. Dieses Homebrew ist zu alt: brew uninstall --dry-run braucht Homebrew 7.0.13 oder neuer, und ohne diese Option kann Tankard nicht sagen, was bei %@ noch entfernt würde. Führe brew update aus und versuche es dann erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La désinstallation n'a pas démarré. Cette version de Homebrew est trop ancienne : brew uninstall --dry-run nécessite Homebrew 7.0.13 ou plus récent, et sans cette option Tankard ne peut pas savoir ce que %@ supprimerait en plus. Exécutez brew update, puis réessayez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La desinstalación no se inició. Esta versión de Homebrew es demasiado antigua: brew uninstall --dry-run requiere Homebrew 7.0.13 o posterior, y sin ella Tankard no puede saber qué más eliminaría %@. Ejecuta brew update y vuelve a intentarlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アンインストールは開始されませんでした。この Homebrew は古すぎます。brew uninstall --dry-run には Homebrew 7.0.13 以降が必要で、これがないと Tankard は %@ で他に何が削除されるか判断できません。brew update を実行してから、もう一度お試しください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卸载未开始。这个 Homebrew 版本太旧:brew uninstall --dry-run 需要 Homebrew 7.0.13 或更高版本,没有它 Tankard 无法判断卸载 %@ 还会移除什么。请运行 brew update,然后重试。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A desinstalação não começou. Esta versão do Homebrew é antiga demais: brew uninstall --dry-run exige o Homebrew 7.0.13 ou mais recente, e sem isso o Tankard não sabe dizer o que mais %@ removeria. Execute brew update e tente de novo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La disinstallazione non è partita. Questa versione di Homebrew è troppo vecchia: brew uninstall --dry-run richiede Homebrew 7.0.13 o successivo, e senza di essa Tankard non può sapere cos'altro rimuoverebbe %@. Esegui brew update e riprova."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거가 시작되지 않았습니다. 이 Homebrew는 너무 오래되었습니다. brew uninstall --dry-run에는 Homebrew 7.0.13 이상이 필요하며, 이것이 없으면 Tankard는 %@을(를) 제거할 때 추가로 무엇이 제거되는지 알 수 없습니다. brew update를 실행한 뒤 다시 시도하세요."
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
     "Uninstall incomplete": {
       "localizations": {
         "de": {
@@ -75587,6 +76316,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "업데이트"
+          }
+        }
+      }
+    },
+    "Update Homebrew": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew aktualisieren"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à jour Homebrew"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar Homebrew"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew をアップデート"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新 Homebrew"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualizar o Homebrew"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna Homebrew"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 업데이트"
           }
         }
       }
@@ -81305,6 +82086,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "정리할 때 남길 이전 버전은 Homebrew 설정(brew.env)에서 정합니다."
+          }
+        }
+      }
+    },
+    "Your Homebrew settings (brew.env) turn on autoremove, so uninstalling %@ also removes these packages, which nothing else needs. Tankard asked Homebrew for this list just now.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Homebrew-Einstellungen (brew.env) schalten Autoremove ein. Beim Deinstallieren von %@ werden daher auch diese Pakete entfernt, die sonst niemand braucht. Tankard hat Homebrew gerade nach dieser Liste gefragt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos réglages Homebrew (brew.env) activent l'autoremove : désinstaller %@ supprime donc aussi ces paquets, dont plus rien n'a besoin. Tankard vient de demander cette liste à Homebrew."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus ajustes de Homebrew (brew.env) activan autoremove, así que al desinstalar %@ también se eliminan estos paquetes, que nada más necesita. Tankard acaba de pedirle esta lista a Homebrew."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew の設定(brew.env)で autoremove がオンになっているため、%@ をアンインストールすると、他から必要とされていない次のパッケージも削除されます。Tankard はこの一覧をたった今 Homebrew に問い合わせました。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的 Homebrew 设置（brew.env）开启了 autoremove，因此卸载 %@ 时还会移除这些没有其他软件需要的软件包。Tankard 刚刚向 Homebrew 询问了这份列表。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suas configurações do Homebrew (brew.env) ativam o autoremove, então desinstalar %@ também remove estes pacotes, de que mais nada precisa. O Tankard acabou de pedir esta lista ao Homebrew."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le impostazioni di Homebrew (brew.env) attivano l'autoremove, quindi disinstallando %@ vengono rimossi anche questi pacchetti, di cui nient'altro ha bisogno. Tankard ha appena chiesto questo elenco a Homebrew."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 설정(brew.env)에서 autoremove가 켜져 있어 %@을(를) 제거하면 다른 곳에서 필요로 하지 않는 이 패키지들도 함께 제거됩니다. Tankard가 방금 Homebrew에 이 목록을 물어봤습니다."
           }
         }
       }
