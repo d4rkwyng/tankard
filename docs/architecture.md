@@ -120,7 +120,7 @@ TankardAppModel  no SwiftUI; everything the app does, tested on its own
                    BackgroundChecker (the one timer: 0.3 notifications and 0.5
                    auto-update), UpgradeNotificationDiff (0.3),
                    BottleAvailableNotificationDiff (newly bottle-eligible
-                   source builds; banner in AppStore+BottleNotice)
+                   unbottled installs; banner in AppStore+BottleNotice)
   AutoUpdate       0.5: AutoUpdateSchedule and AutoUpdatePolicy (pure: due, AC,
                    idle, one run per slot), AutoUpdateSafeMode (the plan),
                    AutoUpdateSettings, AutoUpdateLog, AutoUpdater (one run).
@@ -517,7 +517,7 @@ the output.
       "kind": "formula",                           // formula | cask
       "name": "xz", "fullName": "xz", "tap": "homebrew/core", "desc": "…",
       "status": "bottle",                          // bottle | source | newer | noBottle | cask
-      "statusLabel": "Intelbrew bottle",           // bottle | Intelbrew bottle | Homebrew bottle | source | newer | no bottle | cask
+      "statusLabel": "Intelbrew bottle",           // bottle | Intelbrew bottle | Homebrew bottle | unbottled | newer | no bottle | cask
       "installedVersion": "5.8.4", "installedVersions": ["5.8.4"], "currentVersion": "5.8.4",
       "requested": false, "pinned": false, "kegOnly": false, "deprecated": false, "disabled": false,
       "upgradeAvailable": false,
@@ -568,7 +568,7 @@ vim               9.2.1355    9.2.1355    source
 xz                5.8.4       5.8.4       Intelbrew bottle  dep
 zstd              1.5.7_1     1.5.7_1     Homebrew bottle   dep
 
-20 installed · 19 bottled · 1 source · 0 newer · 0 upgrades (0 with bottles)
+20 installed · 19 bottled · 1 unbottled · 0 newer · 0 upgrades (0 with bottles)
 
 Intelbrew mode (homebrew/core origin is https://github.com/d4rkwyng/intelbrew-core)
   core: https://github.com/d4rkwyng/intelbrew-core, branch intelbrew-staging — Intelbrew fork
@@ -693,9 +693,9 @@ in this list wins: newer, noBottle, source, bottle.
 | status | meaning |
 |---|---|
 | `bottle` | Poured from a bottle. In Intelbrew mode the label shows whose bottle it was: **Intelbrew bottle** (URL on `github.com/d4rkwyng/intelbrew-core`) or **Homebrew bottle** (`ghcr.io/v2/homebrew/core`, which the fork keeps for `all` bottles and the formulae it hasn't rebuilt). A package whose installed version is older than the tap's shows plain "Bottle". |
-| `source` | Built from source (`poured_from_bottle: false`), or a HEAD install. |
+| `source` | Not poured from a bottle (`poured_from_bottle: false`), or a HEAD install. Shown as "Installed without a bottle" (filter and counts: "Unbottled"), or "Installed from HEAD" for a HEAD install. Nothing is labeled "Built from source", because the receipt of a prebuilt-binary formula (`built_as_bottle: false`, `compiler: clang`, `source.spec: stable`) is identical to a compiled one. |
 | `newer` | The installed version is newer than the tap's current version, and brew doesn't call it outdated. This usually means it was installed from Homebrew's API before core was switched to the fork. brew never downgrades. |
-| `noBottle` | The current version has no bottle this Mac can pour, so a reinstall or upgrade would compile. This beats `source`: a source build whose formula has no bottle shows as `noBottle`. |
+| `noBottle` | The current version has no bottle this Mac can pour, so a reinstall or upgrade would compile. This beats `source`: an unbottled install whose formula has no bottle shows as `noBottle`. |
 | `cask` | A cask. Casks have no bottles. A cask can also be `newer`. |
 
 Other fields (see the [JSON schema](#json-output-tankard-status---json-schema-version-1))
@@ -718,7 +718,7 @@ is brew's rule. `upgradeHasBottle` is whether the current version has a pourable
 4. Finally, the bottle's Cellar must be `:any`, `:any_skip_relocation`, or this
    install's own Cellar. Otherwise brew compiles.
 
-**Replace with Bottle** is offered for a formula built from source (`poured_from_bottle:
+**Replace with Bottle** is offered for a formula installed without a bottle (`poured_from_bottle:
 false`) whose installed version is the current one, with no upgrade pending, not HEAD, and
 a bottle this Mac can pour. brew fails cleanly if there turns out to be no bottle.
 
@@ -998,7 +998,7 @@ Since 0.8.3 upgrade notifications carry a category with **Upgrade All…** and *
 actions; the delegate turns the response into a `NotificationRoute` (a click opens
 Installed ▸ Upgrades, Upgrade All… also opens the Upgrade All plan and never starts a run,
 Later does nothing, an automatic-update notification opens the Auto-update log).
-A formula built from source that newly passes `BottleReplacement.isEligible` after one of
+A formula installed without a bottle that newly passes `BottleReplacement.isEligible` after one of
 these updates (or the throttled background update, or Auto-update's `brew update`) is compared the same way
 (`BottleAvailableNotificationDiff`, keys `id@version`, minus the list before the update and
 `notifiedBottles`). It always gets the window's banner; it is posted (kind
@@ -1608,7 +1608,23 @@ stapled app, after `stapler validate` and `spctl` (0.9.4; before, the check ran 
 notarizing), or the signed one with `--skip-notarize`. `--skip-launch-check` is for a
 Mac with no GUI session, and for a Mac that is neither GitHub Actions nor a VM
 (launch-check refuses to run there; 0.9.7); then run the check on the downloaded zip in a VM before publishing the
-draft. On the GitHub runner the check reads that runner's own Homebrew, read-only
+draft. Publish the draft with `Scripts/publish-release.sh X.Y.Z` (0.9.15). It resolves the tag once
+(`git --no-replace-objects rev-parse --verify refs/tags/vX.Y.Z^{commit}`; no such tag means refuse) and reads that commit's
+`CHANGELOG.md` into a shell variable (`git --no-replace-objects show <sha>:CHANGELOG.md`, what shipped; no temp directory). It reads today's date once with
+`TZ=America/Boise /bin/date +%F` and passes that changelog to `changelog_date_gate` on stdin (the same check `changelog-section.sh --check-date`
+runs on a file). Both the heading date and today must be real calendar dates; an invalid date is refused and cannot be
+overridden. The heading must be dated today in America/Boise. No environment variable changes today's date, the
+repository, or the host gh uses. The clock is read with `/bin/date`. An operator who edits the script or the lib is out of scope.
+Only then, from the repository root, it runs
+`gh release edit vX.Y.Z --repo github.com/d4rkwyng/tankard --draft=false`. A real date mismatch is never a reason to re-tag,
+rebuild or re-notarize: fix the date on main (a CHANGELOG-only commit), edit the draft's notes to match, then
+publish with `--date-mismatch-ok "<reason, quoting HK-47's OK>"`. That still prints the mismatch, appends one
+line to `release-overrides.log` at the repo root (ISO time, version, tag date, today, reason, `git config user.name`),
+and publishes; commit the log with the next CHANGELOG commit. The reason is one non-empty line, contains no
+control character, does not start with `-`, and is not a version; the flag is given at most once. It overrides
+only a real date mismatch (a missing tag, heading or date, an invalid date, or a bad version still refuses). A
+`user.name` that contains a control character, or a UTC timestamp that cannot be read, refuses before anything
+is logged and before `gh` runs. On the GitHub runner the check reads that runner's own Homebrew, read-only
 (`HOMEBREW_NO_AUTO_UPDATE=1`), never a user's, and runs the app in a throwaway check
 home, so the workflow's later smoke step (`Scripts/smoke-launch.sh`, Homebrew
 sandboxed off) does not show a status cache from it. The unit tests never run it on

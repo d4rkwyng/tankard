@@ -110,7 +110,7 @@ extension AppManagement {
             + "if kill -0 \"$1\" 2>/dev/null; then /usr/bin/logger -t Tankard \"relaunch: Tankard (pid $1) still running, not reopening\"; "
             + "echo \"still running\" >&2; exit 1; fi; "
             + "if [ -n \"${2:-}\" ] && ! \(relaunchVerify) \"=$2\" \"$0\" 2>/dev/null; then "
-            + "/usr/bin/logger -t Tankard \"relaunch: $0 doesn't satisfy Tankard's code requirement, not reopening\"; "
+            + "/usr/bin/logger -t Tankard \"relaunch: the bundle at Tankard's path doesn't satisfy Tankard's code requirement, not reopening\"; "
             + "echo \"signature check failed\" >&2; exit 2; fi; exec /usr/bin/open -n \"$0\""
         var arguments = ["-c", script, bundlePath, String(pid)]
         if let requirement, !requirement.isEmpty { arguments.append(requirement) }
@@ -368,6 +368,11 @@ public struct AppManagementPrompt: Equatable, Sendable, Identifiable {
     /// 0.9.7 (re-gate N1): the run was started as a password group (the
     /// plan page promised one dialog); a first-use restart keeps that.
     public var passwordGroup = false
+    /// tank-astra-04: the plan Confirm started. A hand-picked run stays
+    /// `handPicked`, so a later skip is not dropped. tank-astra-128: a
+    /// blocked retry carries the origin of the run that was blocked (Upgrade
+    /// All keeps its baselines; a hand-picked run stays `handPicked`).
+    var origin: PlanOrigin = .handPicked
 
     public init(reason: Reason, action: SessionAction, packages: [Package]) {
         self.reason = reason

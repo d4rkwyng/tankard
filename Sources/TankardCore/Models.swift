@@ -265,7 +265,7 @@ public struct StatusSummary: Codable, Sendable, Equatable {
     /// appear only when non-zero, so the status segments always add up to
     /// "installed".
     public var line: String {
-        var parts = ["\(installed) installed", "\(bottled) bottled", "\(source) source", "\(newer) newer"]
+        var parts = ["\(installed) installed", "\(bottled) bottled", "\(source) unbottled", "\(newer) newer"]
         if noBottle > 0 { parts.append("\(noBottle) no bottle") }
         if casks > 0 { parts.append("\(casks) casks") }
         var detail = ["\(upgradesWithBottle) with bottles"]

@@ -27,6 +27,10 @@ public struct HeldInstallMarker: Codable, Equatable, Sendable {
         public var receiptIDs: [String]
         /// When the step started (a receipt written after it is this run's).
         public var startedAt: Date
+        /// tank-astra-13: this step is one that asks for the admin password
+        /// (`AdminPassword.required`), so its `sudo` ticket must be ended
+        /// once it is over. nil in a marker an older build wrote.
+        public var needsPassword: Bool? = nil
     }
 
     public var brew: HeldBrew
@@ -86,7 +90,8 @@ extension AppStore {
             HeldInstallMarker.Entry(id: item.package.id, name: item.package.name, isCask: item.package.kind == .cask,
                                     before: item.package.installedVersion,
                                     receiptIDs: UpgradeSession.receiptIDs(item.package),
-                                    startedAt: upgrade?.itemStartedAt[item.id] ?? deps.now())
+                                    startedAt: upgrade?.itemStartedAt[item.id] ?? deps.now(),
+                                    needsPassword: AdminPassword.required(item.package))
         }
         let marker = HeldInstallMarker(brew: brew, packages: entries, savedAt: deps.now())
         settings.defaults.set(marker.encoded(), forKey: HeldInstallMarker.key)
@@ -121,14 +126,32 @@ extension AppStore {
                                       processesBusy: deps.homebrewBusy, lockHeld: deps.brewLockHeld)
         guard await probe.check() else {
             if marker != nil { lastSessionInstall = .checking(names) }
+            await endLastSessionSudo(marker)
             return LaunchGate(marker: marker, mustReread: marker != nil || corrupt)
         }
         lastSessionInstall = .running(names)
         while await probe.check() { try? await Task.sleep(for: deps.lastSessionPoll) }
         lastSessionInstall = marker == nil ? nil : .checking(names)
+        await endLastSessionSudo(marker)
         // Round 4b: something ran while Tankard waited: the cached list is
         // not to be trusted, whatever its age.
         return LaunchGate(marker: marker, mustReread: true)
+    }
+
+    /// tank-astra-13: Quit Anyway leaves the install running and so never
+    /// reaches the `sudo -k` a finished password group gets (SudoReset). Once
+    /// that install is seen to be over (the next launch, or after waiting
+    /// for it), the same `sudo -k` runs, so a `timestamp_type=global`
+    /// sudoers does not keep the ticket for its timeout. Only after a
+    /// Quit Anyway whose held run had a password step (`needsPassword`); never
+    /// while the install may still need it.
+    func endLastSessionSudo(_ marker: HeldInstallMarker?) async {
+        // Only when a step of the held run asked for the password (a
+        // formula's run never called sudo, nor does a cask with no pkg, sudo
+        // installer or sudo uninstall; under a global sudoers a needless
+        // `-k` would end the Terminal's ticket).
+        guard let marker, marker.packages.contains(where: { $0.needsPassword == true }), let reset = deps.sudoReset else { return }
+        _ = await reset()
     }
 
     /// What the launch gate found (round 4b).

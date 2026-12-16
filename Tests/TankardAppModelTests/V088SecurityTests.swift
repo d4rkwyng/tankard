@@ -50,6 +50,55 @@ struct V088TestHooksTests {
     }
 }
 
+/// The built `tankard` CLI, when this build has it (`swift test` builds
+/// every product, as for the askpass helper's test).
+private func builtCLI() -> String? {
+    var dir = URL(fileURLWithPath: #filePath)
+    while dir.path != "/" {
+        dir.deleteLastPathComponent()
+        let p = dir.appendingPathComponent(".build/debug/tankard").path
+        if FileManager.default.isExecutableFile(atPath: p) { return p }
+    }
+    return nil
+}
+
+/// tank-astra-50: the CLI's own `--brew` (main.swift), run for real. The
+/// tests above reach `BrewInstallation.locate(override:)` only; ignoring the
+/// flag in main.swift passed all of them.
+struct V088CLIBrewOverrideTests {
+    /// `tankard status --brew <fake>` runs the fake, although TANKARD_BREW
+    /// names a brew that does not exist: the flag wins over the variable.
+    @Test(.enabled(if: builtCLI() != nil)) func statusBrewFlagRunsThatBrewAndWinsOverTheVariable() async throws {
+        let cli = try #require(builtCLI())
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("tankard-cli-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let mark = dir.appendingPathComponent("ran.txt")
+        let fake = dir.appendingPathComponent("brew")
+        try Data("#!/bin/sh\necho \"$@\" >> '\(mark.path)'\nexit 1\n".utf8).write(to: fake)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: fake.path)
+        let r = try await ProcessRunner().run(cli, ["status", "--brew", fake.path], environment: [
+            "TANKARD_BREW": dir.appendingPathComponent("no-such-brew").path, "HOME": dir.path,
+        ])
+        let ran = (try? String(contentsOf: mark, encoding: .utf8)) ?? ""
+        #expect(!ran.isEmpty, "the brew named by --brew was started (stderr: \(r.stderrString))")
+        #expect(r.exitCode == 1)
+        #expect(!r.stderrString.contains("no-such-brew"), "the variable's brew was never looked for")
+    }
+
+    /// And the variable alone still decides when there is no flag.
+    @Test(.enabled(if: builtCLI() != nil)) func theVariableAloneIsUsedWithoutTheFlag() async throws {
+        let cli = try #require(builtCLI())
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("tankard-cli-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let missing = dir.appendingPathComponent("no-such-brew").path
+        let r = try await ProcessRunner().run(cli, ["status"], environment: ["TANKARD_BREW": missing, "HOME": dir.path])
+        #expect(r.exitCode == 1)
+        #expect(r.stderrString.contains(missing), "the variable's path is the one it looked for")
+    }
+}
+
 /// #2: Check Brewfile… reads plain lines without running the file, and
 /// runs brew bundle check only after the "it runs the file's code" question.
 @MainActor
