@@ -239,6 +239,21 @@ final class StaleQuitSpy: AutoUpdateConditions, @unchecked Sendable {
     func forceTerminate(_ app: RunningApp) { forced.append(app) }
 }
 
+/// A clock the tests move by hand: sleeps and slow passes advance it.
+@MainActor
+final class FakeClock {
+    private var t = ContinuousClock.Instant.now
+    func now() -> ContinuousClock.Instant { t }
+    func advance(_ d: Duration) { t = t.advanced(by: d) }
+}
+
+@MainActor
+final class RestartProbe {
+    var running = true
+    var rechecks = 0
+    var sleeps = 0
+}
+
 @MainActor
 struct AppRestartTests {
     @Test func aNormalQuitIsRequestedAndForceIsNeverCalled() async {
@@ -296,7 +311,10 @@ struct AppRestartTests {
     }
 
     /// Runs a restart whose re-check answers from `answers` (the last one repeats) and counts the waits after the app is back.
-    private func settle(_ answers: [RestartRecheck], window: Duration = .seconds(10)) async -> (AppRestart.Outcome, rechecks: Int, waits: Int) {
+    private func settle(_ answers: [RestartRecheck], window: Duration = .seconds(10), poll: Duration = .milliseconds(500))
+        async -> (AppRestart.Outcome, rechecks: Int, waits: Int, slept: Duration) {
+        let clock = FakeClock()
+        var slept = Duration.zero
         let spy = StaleQuitSpy(apps: [RunningApp(path: "/Applications/Maccy.app", bundleID: "org.p0deje.Maccy", loadedVersion: "62")])
         var rechecks = 0
         var waits = 0
@@ -313,11 +331,15 @@ struct AppRestartTests {
                 rechecks += 1
                 return answers[min(rechecks - 1, answers.count - 1)]
             },
-            sleep: { _ in if back { waits += 1 } },
+            sleep: { d in
+                if back { waits += 1; slept += d }
+                clock.advance(d)
+            },
             timeout: .seconds(20),
-            poll: .milliseconds(500),
-            recheckWindow: window)
-        return (outcome, rechecks, waits)
+            poll: poll,
+            recheckWindow: window,
+            now: { clock.now() })
+        return (outcome, rechecks, waits, slept)
     }
 
     @Test func aRecheckThatIsUnverifiedTwiceThenCurrentIsRestarted() async {
@@ -338,6 +360,7 @@ struct AppRestartTests {
         #expect(r.0 == .stillStale)
         #expect(r.waits == 20, "10 s at a 500 ms poll")
         #expect(r.rechecks == 21)
+        #expect(r.slept == .seconds(10), "the sleeps add up to the window, not to a count of polls")
     }
 
     @Test func aRecheckThatStaysUnverifiedIsUnverifiedAfterTheWindow() async {
@@ -347,11 +370,127 @@ struct AppRestartTests {
         #expect(r.rechecks == 21)
     }
 
+    @Test func aWindowThatIsNotAMultipleOfThePollEndsOnTheWindow() async {
+        let r = await settle([.stale], window: .milliseconds(1200), poll: .milliseconds(500))
+        #expect(r.0 == .stillStale)
+        #expect(r.slept == .milliseconds(1200), "the last sleep is cut to what is left of the window")
+        #expect(r.rechecks == 4)
+    }
+
     @Test func aRecheckThatIsCurrentAtOnceWaitsNoLonger() async {
         let r = await settle([.current])
         #expect(r.0 == .restarted)
         #expect(r.rechecks == 1)
         #expect(r.waits == 0)
+    }
+
+    @Test func aWindowIsBoundedByTheClockNotByTheSleeps() async {
+        // Each pass takes 4 s (three tools with timeouts). 21 passes would be minutes.
+        let clock = FakeClock()
+        let start = clock.now()
+        let probe = RestartProbe()
+        var starts: [Duration] = []
+        var slept = Duration.zero
+        let outcome = await AppRestart.run(
+            requestQuit: { probe.running = false },
+            isRunning: { probe.running },
+            reopen: { probe.running = true; return true },
+            recheck: {
+                starts.append(clock.now() - start)
+                clock.advance(.seconds(4))
+                return .unverified
+            },
+            sleep: { d in slept += d; clock.advance(d) },
+            timeout: .seconds(20),
+            poll: .milliseconds(500),
+            recheckWindow: .seconds(10),
+            now: { clock.now() })
+        #expect(outcome == .unverified)
+        #expect(starts.allSatisfy { $0 <= .seconds(10) }, "no pass starts after the deadline: \(starts)")
+        #expect(starts.count == 3, "passes at 0 s, 4.5 s and 9 s: \(starts)")
+        #expect(slept <= .seconds(10))
+        #expect(clock.now() - start <= .seconds(14), "the window plus one pass at most")
+    }
+
+    @Test func anAppThatQuitsBetweenPassesIsNotReportedAsRestarted() async {
+        let clock = FakeClock()
+        let probe = RestartProbe()
+        let outcome = await AppRestart.run(
+            requestQuit: { probe.running = false },
+            isRunning: { probe.running },
+            reopen: { probe.running = true; return true },
+            recheck: {
+                probe.rechecks += 1
+                if probe.rechecks == 2 { probe.running = false }
+                return .unverified
+            },
+            sleep: { clock.advance($0) },
+            timeout: .seconds(20),
+            poll: .milliseconds(500),
+            now: { clock.now() })
+        #expect(outcome == .notRunning)
+        #expect(probe.rechecks == 2, "no pass starts for a process that is gone")
+    }
+
+    @Test func anAppThatQuitsDuringTheRecheckIsNotReportedAsRestartedEvenIfTheAnswerIsCurrent() async {
+        let probe = RestartProbe()
+        let outcome = await AppRestart.run(
+            requestQuit: { probe.running = false },
+            isRunning: { probe.running },
+            reopen: { probe.running = true; return true },
+            recheck: { probe.running = false; return .current },
+            sleep: { _ in },
+            timeout: .seconds(20),
+            poll: .milliseconds(500))
+        #expect(outcome == .notRunning)
+    }
+
+    @Test func aPollOfZeroStillEnds() async {
+        // Old code added the poll to a counter and never reached the timeout. The app is "gone" every
+        // other sleep after 5000 so that code terminates (and the test fails) instead of hanging.
+        let probe = RestartProbe()
+        let outcome = await AppRestart.run(
+            requestQuit: {},
+            isRunning: { probe.sleeps > 5000 ? probe.sleeps % 2 == 1 : true },
+            reopen: { true },
+            recheck: { .current },
+            sleep: { _ in probe.sleeps += 1 },
+            timeout: .milliseconds(20),
+            poll: .zero,
+            recheckWindow: .zero)
+        #expect(outcome == .didntQuit)
+        #expect(probe.sleeps <= 25, "a poll below a millisecond counts as a millisecond")
+    }
+
+    @Test func aRestartCancelledWhileWaitingForTheQuitStopsWithoutBlamingTheApp() async {
+        let probe = RestartProbe()
+        let outcome = await Task { @MainActor in
+            await AppRestart.run(
+                requestQuit: {},
+                isRunning: { true },
+                reopen: { true },
+                recheck: { .current },
+                sleep: { _ in probe.sleeps += 1; withUnsafeCurrentTask { $0?.cancel() } },
+                timeout: .seconds(20),
+                poll: .milliseconds(500))
+        }.value
+        #expect(outcome == .cancelled)
+        #expect(probe.sleeps == 1)
+    }
+
+    @Test func aRestartCancelledDuringTheRecheckDoesNotClaimItRestarted() async {
+        let probe = RestartProbe()
+        let outcome = await Task { @MainActor in
+            await AppRestart.run(
+                requestQuit: { probe.running = false },
+                isRunning: { probe.running },
+                reopen: { probe.running = true; return true },
+                recheck: { withUnsafeCurrentTask { $0?.cancel() }; return .current },
+                sleep: { _ in },
+                timeout: .seconds(20),
+                poll: .milliseconds(500))
+        }.value
+        #expect(outcome == .cancelled)
     }
 
     @Test func aRefusalReportsDidntQuitWithoutReopening() async {
@@ -441,19 +580,21 @@ struct StaleRestartAndPlanTests {
 
     func store(apps: StaleQuitSpy, remote: @escaping @Sendable () -> RemoteSession = { .none },
                facts: @escaping @Sendable (Package) -> [InstalledBundleFacts] = { _ in [] },
-               relaunchedVersion: String? = "63") async -> AppStore {
+               relaunchedVersion: String? = "63",
+               reopenAs: String? = nil,
+               extensions: @escaping @Sendable () async -> SystemExtensionList.Parsed = { .entries([]) }) async -> AppStore {
         var deps = Demo.dependencies(.arm64, pace: 0)
         deps.appManagementGate = false
         deps.remoteProbe = remote
         deps.remoteProbeTTL = 0
         deps.guiSession = { true }
         deps.bundleFacts = facts
-        deps.systemExtensionList = { .entries([]) }
+        deps.systemExtensionList = extensions
         deps.restartTimeout = .milliseconds(30)
         deps.restartPoll = .milliseconds(5)
         deps.restartRecheckWindow = .milliseconds(30)
         deps.reopenApp = { id in
-            apps.apps.append(RunningApp(path: "/Applications/Google Chrome.app", bundleID: id, loadedVersion: relaunchedVersion))
+            apps.apps.append(RunningApp(path: "/Applications/Google Chrome.app", bundleID: reopenAs ?? id, loadedVersion: relaunchedVersion))
             return true
         }
         let settings = testSettings()
@@ -560,6 +701,91 @@ struct StaleRestartAndPlanTests {
         #expect(spy.quit.count == 1)
         #expect(session.needsRestart.contains(item.id))
         #expect(session.sessionNotes.map(\.text).contains("Google Chrome didn't quit; restart it yourself."))
+    }
+
+    /// Opens the Chrome upgrade sheet with the app still running the old version, ready for Restart.
+    private func staleChrome(_ spy: StaleQuitSpy, facts: @escaping @Sendable (Package) -> [InstalledBundleFacts],
+                             relaunchedVersion: String? = "63", reopenAs: String? = nil,
+                             extensions: @escaping @Sendable () async -> SystemExtensionList.Parsed = { .entries([]) })
+        async throws -> (AppStore, UpgradeSession, UpgradeSession.Item) {
+        let store = await store(apps: spy, facts: facts, relaunchedVersion: relaunchedVersion, reopenAs: reopenAs, extensions: extensions)
+        store.insights.settings.dontQuitAppsDuringUpgrade = true
+        let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
+        store.requestUpgrade([chrome])
+        store.confirmUpgradePlan()
+        let session = try #require(store.upgrade)
+        #expect(await waitUntil { session.isFinished && session.needsRestart.count == 1 })
+        let item = try #require(session.items.first { $0.package.name == "google-chrome" })
+        return (store, session, item)
+    }
+
+    @Test func anAppThatQuitsDuringTheRecheckWindowIsNotReportedAsRestarted() async throws {
+        let spy = StaleQuitSpy(apps: [RunningApp(path: "/Applications/Google Chrome.app", bundleID: "com.google.Chrome", loadedVersion: "62")])
+        let disk = chromeFacts()
+        let armed = Armed()
+        // The relaunched app never reports a version (unverified every pass) and quits while the first pass reads the bundle.
+        let (store, session, item) = try await staleChrome(spy, facts: { p in
+            guard p.name == "google-chrome" else { return [] }
+            if armed.on { spy.apps.removeAll() }
+            return disk
+        }, relaunchedVersion: nil)
+        armed.on = true
+        await store.restartStaleApp(item.id)
+        let notes = session.sessionNotes.map(\.text)
+        #expect(!notes.contains("Google Chrome restarted."))
+        #expect(notes == ["Google Chrome quit before Tankard could confirm the update. Open it again."])
+        #expect(session.needsRestart.contains(item.id), "the marker stays: nothing proved it current")
+        #expect(spy.forced.isEmpty)
+    }
+
+    @Test func anAppTheQuitCheckSeesButTheStaleCheckDoesNotIsUnverifiedNotRestarted() async throws {
+        // Relaunched from the cask's path under a bundle id the cask does not quit: the running-app check
+        // (path or id) finds it, the stale check (id when the cask has ids) does not.
+        let spy = StaleQuitSpy(apps: [RunningApp(path: "/Applications/Google Chrome.app", bundleID: "com.google.Chrome", loadedVersion: "62")])
+        let disk = chromeFacts()
+        let (store, session, item) = try await staleChrome(spy, facts: { p in p.name == "google-chrome" ? disk : [] },
+                                                           reopenAs: "com.example.Helper")
+        await store.restartStaleApp(item.id)
+        let notes = session.sessionNotes.map(\.text)
+        #expect(!notes.contains("Google Chrome restarted."))
+        #expect(notes.contains("Couldn't check whether Google Chrome restarted after the update."))
+        #expect(session.needsRestart.contains(item.id))
+    }
+
+    @Test func theBundleIsReadOnceAndOffTheMainThreadAcrossThePasses() async throws {
+        let spy = StaleQuitSpy(apps: [RunningApp(path: "/Applications/Google Chrome.app", bundleID: "com.google.Chrome", loadedVersion: "62")])
+        let disk = chromeFacts()
+        let reads = Reads()
+        let (store, session, item) = try await staleChrome(spy, facts: { p in
+            guard p.name == "google-chrome" else { return [] }
+            if reads.armed {
+                reads.count += 1
+                if Thread.isMainThread { reads.onMain = true }
+            }
+            return disk
+        }, relaunchedVersion: nil, extensions: {
+            if reads.armed { reads.passes += 1 }
+            return .entries([])
+        })
+        reads.armed = true
+        await store.restartStaleApp(item.id)
+        #expect(reads.passes >= 3, "the window ran several passes: \(reads.passes)")
+        #expect(reads.count == 1, "what cannot change between passes is read once: \(reads.count)")
+        #expect(!reads.onMain, "the plist is read off the main thread")
+        #expect(session.needsRestart.contains(item.id))
+    }
+
+    @Test func aStaleExtensionAfterRestartIsNotCalledAStaleApp() async throws {
+        let spy = StaleQuitSpy(apps: [RunningApp(path: "/Applications/Google Chrome.app", bundleID: "com.google.Chrome", loadedVersion: "63")])
+        let disk = chromeFacts()
+        let old = SystemExtensionEntry(enabled: true, active: true, teamID: "TEAM", bundleID: "com.google.Chrome.ext",
+                                       version: "1.0/60", shortVersion: "1.0", buildVersion: "60", name: "Chrome Ext",
+                                       state: "[activated enabled]")
+        let (store, session, item) = try await staleChrome(spy, facts: { p in p.name == "google-chrome" ? disk : [] },
+                                                           extensions: { .entries([old]) })
+        await store.restartStaleApp(item.id)
+        #expect(session.sessionNotes.map(\.text) == ["Google Chrome's system extension is still the old version."])
+        #expect(session.needsRestart.contains(item.id))
     }
 
     @Test func restartAtClickTimeRefusesWhenTheMacIsRemote() async throws {
@@ -722,5 +948,25 @@ struct StaleRestartAndPlanTests {
         #expect(RemoteUpgrade.classANote == "Asks for your password first, while you're still connected. The app restarts briefly afterward; your remote session may drop for a moment and reconnect.")
         let words = (plan.classARestartNote ?? "") + RemoteUpgrade.classANote
         #expect(!words.localizedCaseInsensitiveContains("stays connected"))
+    }
+}
+
+final class Armed: @unchecked Sendable {
+    nonisolated(unsafe) var on = false
+}
+
+final class Reads: @unchecked Sendable {
+    nonisolated(unsafe) var armed = false
+    nonisolated(unsafe) var count = 0
+    nonisolated(unsafe) var passes = 0
+    nonisolated(unsafe) var onMain = false
+}
+
+struct OffPoolTests {
+    @Test func blockingWorkRunsOffTheCooperativePool() async {
+        let label = await OffPool.run { String(cString: __dispatch_queue_get_label(nil)) }
+        let onMain = await OffPool.run { Thread.isMainThread }
+        #expect(!label.contains("cooperative"), "ran on \(label)")
+        #expect(!onMain)
     }
 }

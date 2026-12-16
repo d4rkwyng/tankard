@@ -309,6 +309,10 @@ extension AppStore {
             session.setRestartNote(RestartCopy.stillRunning(name), for: id)
         case .unverified:
             session.setRestartNote(RestartCopy.cantCheck(name), for: id)
+        case .notRunning:
+            session.setRestartNote(RestartCopy.notRunning(name), for: id)
+        case .cancelled:
+            break
         }
     }
 }

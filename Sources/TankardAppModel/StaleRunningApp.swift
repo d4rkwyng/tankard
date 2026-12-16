@@ -209,6 +209,9 @@ public enum RestartCopy {
     public static func didntQuit(_ app: String) -> String {
         String(localized: "\(app) didn't quit; restart it yourself.")
     }
+    public static func notRunning(_ app: String) -> String {
+        String(localized: "\(app) quit before Tankard could confirm the update. Open it again.")
+    }
     public static func remote(_ app: String) -> String {
         String(localized: "Restart \(app) when you're at this Mac.")
     }
@@ -243,6 +246,10 @@ public enum AppRestart {
         case reopenFailed
         case stillStale
         case unverified
+        /// The app was gone when the re-check ran or answered.
+        case notRunning
+        /// The task was cancelled; nothing about the app is claimed.
+        case cancelled
     }
 
     /// Asks the app to quit once, the way Quit does, then waits. Never a
@@ -257,7 +264,8 @@ public enum AppRestart {
                            sleep: (Duration) async -> Void,
                            timeout: Duration = .seconds(20),
                            poll: Duration = .milliseconds(500),
-                           recheckWindow: Duration = .seconds(10)) async -> Outcome {
+                           recheckWindow: Duration = .seconds(10),
+                           now: () -> ContinuousClock.Instant = { ContinuousClock.now }) async -> Outcome {
         requestQuit()
         var waited: Duration = .zero
         while isRunning() {
@@ -288,6 +296,16 @@ public enum AppRestart {
         case .current: return .restarted
         case .unverified: return .unverified
         }
+    }
+}
+
+/// Runs blocking work (a plist read, a tool that is waited on) on a GCD
+/// thread and resumes the caller when it is done. Swift concurrency's
+/// cooperative pool has a thread per core; blocking one of them for the
+/// seconds a tool may take starves everything else that is awaiting.
+enum OffPool {
+    static func run<T: Sendable>(_ work: @escaping @Sendable () -> T) async -> T {
+        await Task.detached { work() }.value
     }
 }
 
