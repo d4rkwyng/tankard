@@ -1827,6 +1827,15 @@ public final class AppStore {
         /// 0.9.4 (R6): the config home brew gets (its brew.env is the one
         /// the dry run and the command read).
         var configHome: [String: String]
+        /// tank-astra-59: what decides the cache Clean Up cleans and which
+        /// downloads in it are old enough to go: HOMEBREW_CACHE and
+        /// HOMEBREW_CLEANUP_MAX_AGE_DAYS, as a brew.env file sets them (its
+        /// line wins) and as the environment Tankard gives brew has them.
+        /// The preview resolved them once; an edit with the sheet open
+        /// makes a new preview, so Clean Up never cleans a cache, or ages,
+        /// the sheet did not show. Only the keys that are set are present.
+        var brewEnvCleanup: [String: String]
+        var inheritedCleanup: [String: String]
         /// 0.9.4 (QA hold A1): why Clean Up cannot run (a brew.env may turn
         /// brew's autoremove back on); nil when it can. Read from the disk
         /// each time, so an edit while the sheet is open makes a new preview.
@@ -1834,6 +1843,10 @@ public final class AppStore {
     }
 
     @ObservationIgnored var cleanupInputs: CleanupInputs?
+
+    /// tank-astra-59: the variables that decide which cache `brew cleanup`
+    /// cleans and how old a download must be (CleanupInputs).
+    nonisolated static let cleanupCacheKeys = ["HOMEBREW_CACHE", "HOMEBREW_CLEANUP_MAX_AGE_DAYS"]
 
     static func cleanupInventory(_ packages: [Package]) -> [String: [String]] {
         Dictionary(packages.map { ($0.id, Set($0.installedVersions + [$0.installedVersion]).sorted()) },
@@ -1849,6 +1862,12 @@ public final class AppStore {
             brewEnvKeep: EnvironmentSources.brewEnvSetting(CleanupKeep.key, files: deps.brewEnvFiles(client))?.value,
             inheritedKeep: client.environment(for: detection)[CleanupKeep.key],
             configHome: client.sources.configHomeEnvironment(),
+            brewEnvCleanup: Self.cleanupCacheKeys.reduce(into: [:]) { out, key in
+                out[key] = EnvironmentSources.brewEnvSetting(key, files: deps.brewEnvFiles(client))?.value
+            },
+            inheritedCleanup: Self.cleanupCacheKeys.reduce(into: [:]) { out, key in
+                out[key] = client.environment(for: detection)[key]
+            },
             autoremoveRefusal: cleanupAutoremoveRefusal(client, detection))
     }
 

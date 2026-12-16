@@ -141,7 +141,7 @@ extension AppStore {
     /// (the alert is set).
     func relaunchRefused() -> Bool {
         guard let check = deps.relaunchVerdict, case .refuse(let why) = check() else { return false }
-        Self.relaunchLog.error("relaunch: not reopening: \(why, privacy: .public)")
+        Self.relaunchLog.error("relaunch: not reopening: \(why, privacy: .private)")
         error = StoreError(title: Self.reopenYourselfTitle, detail: Self.reopenYourself)
         return true
     }

@@ -8,6 +8,9 @@ import TankardCore
 // alert open, cancelling hiddenbar's password dialog wasn't recorded (a
 // plain ✓), and the sheet froze at "5 of 17" until the alert closed.
 
+private let packageRoot = URL(fileURLWithPath: #filePath)
+    .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+
 /// Serialized: the nested loops would run inside each other, and the held
 /// main actor would starve the loop test's count.
 @MainActor
@@ -132,6 +135,34 @@ struct V089QuitAlertTests {
         await #expect(waitUntil { result.withLock { $0 } != nil })
         let n = try #require(result.withLock { $0 })
         #expect(n >= 5, "main-actor jobs during the nested loop: \(n)")
+    }
+
+    /// tank-astra-48: the test above calls `RunLoopPerform.onMain` itself, so
+    /// changing the quit event's call site back to a main-actor Task would
+    /// still pass it. This one pins the call site: the alert and its modal
+    /// loop start from inside the run-loop block, never from a Task.
+    @Test func theQuitEventStartsTheAlertFromARunLoopBlockNotATask() throws {
+        let src = try String(contentsOf: packageRoot.appendingPathComponent("Sources/TankardApp/QuitGuardViews.swift"), encoding: .utf8)
+        let begin = try #require(src.range(of: "static func handleQuitEvent(reasonCode: UInt32?) {"))
+        let end = try #require(src.range(of: "/// Closes every sheet", range: begin.upperBound..<src.endIndex))
+        let body = String(src[begin.upperBound..<end.lowerBound])
+        let code = body.split(separator: "\n", omittingEmptySubsequences: false)
+            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }.joined(separator: "\n")
+        let call = try #require(code.range(of: "RunLoopPerform.onMain {"), "the quit event uses the run-loop block")
+        // The block's own braces: where it ends.
+        var depth = 1
+        var i = call.upperBound
+        while i < code.endIndex, depth > 0 {
+            if code[i] == "{" { depth += 1 } else if code[i] == "}" { depth -= 1 }
+            i = code.index(after: i)
+        }
+        try #require(depth == 0, "the block is closed")
+        let block = String(code[call.upperBound..<i])
+        let outside = String(code[code.startIndex..<call.lowerBound]) + String(code[i...])
+        #expect(block.contains("quit(.appleEvent(reason))"), "the quit starts inside the run-loop block")
+        #expect(!outside.contains("quit(.appleEvent"), "and nowhere outside it")
+        let scheduled = try Regex(#"\bTask\b|DispatchQueue|MainActor\.run|\.async\b|\.sync\b"#)
+        #expect(code.firstMatch(of: scheduled) == nil, "no Task or main-queue job around the alert")
     }
 
     /// The root cause, kept as a check: the same loop inside a main-actor

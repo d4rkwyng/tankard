@@ -110,7 +110,7 @@ extension AppManagement {
             + "if kill -0 \"$1\" 2>/dev/null; then /usr/bin/logger -t Tankard \"relaunch: Tankard (pid $1) still running, not reopening\"; "
             + "echo \"still running\" >&2; exit 1; fi; "
             + "if [ -n \"${2:-}\" ] && ! \(relaunchVerify) \"=$2\" \"$0\" 2>/dev/null; then "
-            + "/usr/bin/logger -t Tankard \"relaunch: $0 doesn't satisfy Tankard's code requirement, not reopening\"; "
+            + "/usr/bin/logger -t Tankard \"relaunch: the bundle at Tankard's path doesn't satisfy Tankard's code requirement, not reopening\"; "
             + "echo \"signature check failed\" >&2; exit 2; fi; exec /usr/bin/open -n \"$0\""
         var arguments = ["-c", script, bundlePath, String(pid)]
         if let requirement, !requirement.isEmpty { arguments.append(requirement) }

@@ -94,12 +94,17 @@ struct V06AHistoryTests {
         defer { try? FileManager.default.removeItem(at: url) }
         let log = HistoryLog(url: url)
         let base = Date(timeIntervalSince1970: 1_800_000_000)
-        for i in 0..<(HistoryLog.maxEntries + 5) {
+        // tank-astra-45: the cap is spelled out here (500, the number the
+        // sheet and the docs promise), never read back from the constant
+        // under test, so a changed cap cannot pass on both sides.
+        #expect(HistoryLog.maxEntries == 500)
+        for i in 0..<505 {
             log.record(HistoryEntry(startedAt: base.addingTimeInterval(Double(i)), duration: 1, command: "brew update",
                                     arguments: ["update"], outcome: i == 3 ? .failed : .succeeded))
         }
-        #expect(log.entries.count == HistoryLog.maxEntries)
-        #expect(log.entries.first?.startedAt == base.addingTimeInterval(Double(HistoryLog.maxEntries + 4)))
+        #expect(log.entries.count == 500)
+        #expect(log.entries.first?.startedAt == base.addingTimeInterval(504))
+        #expect(log.entries.last?.startedAt == base.addingTimeInterval(5))
         let again = HistoryLog(url: url)
         #expect(again.entries == log.entries)
         // The same encoder as the auto-update log: ISO dates.
