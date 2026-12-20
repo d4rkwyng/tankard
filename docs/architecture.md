@@ -1275,7 +1275,12 @@ untrusted), Tankard shows its own sum of the items, labelled as such, with brew'
 an unregistered row gets Start; a registered one (plist in LaunchAgents or LaunchDaemons,
 or `registered` from info) also gets Stop. A service that runs as another
 user or from /Library/LaunchDaemons gets no buttons; brew's "Service `x` is started as
-`root`" answer, or a sudo prompt, gets the same advice.
+`root`" answer, or a sudo prompt, gets the same advice. `brew services stop` and
+`restart` can print `Warning: Unable to stop …` and still exit 0; that is a failure
+(History "failed", Services pane error, Retry), not success. The check is the
+subcommand (`arguments[1]` is `stop` or `restart`), so `services start -- stop` is
+not treated as a refused stop. "Operation not permitted" on that refusal is
+launchctl, not a Homebrew write-permission error.
 
 **Revert to Standard Homebrew.** Follows d4rkwyng/intelbrew's README ("How do I go back to
 upstream Homebrew?"). The script: for each zsh or bash startup file with an Intelbrew line
