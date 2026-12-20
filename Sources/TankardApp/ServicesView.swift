@@ -238,9 +238,9 @@ struct ServiceDetail: View {
                         ProgressView().controlSize(.small).help(running)
                     }
                 }
-                Text(s.status == .none
-                     ? String(localized: "Start also registers it to launch at login.")
-                     : String(localized: "Stop also unregisters it from launching at login."))
+                Text(available.contains(.stop)
+                     ? String(localized: "Stop also unregisters it from launching at login.")
+                     : String(localized: "Start also registers it to launch at login."))
                     .font(.system(size: 11)).foregroundStyle(.secondary)
             }
         }

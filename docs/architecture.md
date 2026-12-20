@@ -1271,7 +1271,9 @@ brew prints no total (it exits with an error on a Mac whose core tap brew 7 call
 untrusted), Tankard shows its own sum of the items, labelled as such, with brew's error.
 
 **Services.** `brew services list --json` when the tab opens (off the queue) and
-`brew services info --json -- <name>` for the selection. A service that runs as another
+`brew services info --json -- <name>` for the selection. Status `none` means not loaded:
+an unregistered row gets Start; a registered one (plist in LaunchAgents or LaunchDaemons,
+or `registered` from info) also gets Stop. A service that runs as another
 user or from /Library/LaunchDaemons gets no buttons; brew's "Service `x` is started as
 `root`" answer, or a sudo prompt, gets the same advice.
 
