@@ -6,6 +6,9 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+### Upgrades & Auto-Update
+- Snoozing auto-update now stops an in-flight automatic run from starting further downloads or upgrades. The download or upgrade already underway finishes first.
+
 ### Uninstall, Services & Brewfile
 - Installed packages can be multi-selected; the context menu offers **Reinstall** and **Uninstall** for one package or a selection, using the same confirmation, dry-run, password, and queue path as a single uninstall.
 

@@ -1177,6 +1177,7 @@
 "Stopped" = "Stopped";
 "Stopped before anything changed. %@ is still %@." = "Stopped before anything changed. %@ is still %@.";
 "Stopped before anything changed. %@ isn't installed." = "Stopped before anything changed. %@ isn't installed.";
+"Stopped: auto-update was snoozed during the run" = "Stopped: auto-update was snoozed during the run";
 "Stopped: auto-update was turned off during the run" = "Stopped: auto-update was turned off during the run";
 "Stopping %@…" = "Stopping %@…";
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and nothing after it starts. Tankard then checks what is installed." = "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and nothing after it starts. Tankard then checks what is installed.";

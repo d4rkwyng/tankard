@@ -1177,6 +1177,7 @@
 "Stopped" = "停止済み";
 "Stopped before anything changed. %@ is still %@." = "何も変更される前に停止しました。%@ は %@ のままです。";
 "Stopped before anything changed. %@ isn't installed." = "何も変更される前に停止しました。%@ はインストールされていません。";
+"Stopped: auto-update was snoozed during the run" = "停止: 実行中に自動アップデートがスヌーズされました";
 "Stopped: auto-update was turned off during the run" = "停止: 実行中に自動アップデートがオフにされました";
 "Stopping %@…" = "%@ を停止中…";
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and nothing after it starts. Tankard then checks what is installed." = "今停止するとパスワードダイアログが閉じられ、Homebrew は独自のロールバックで %@ を中止し、その後は何も開始されません。そのあと Tankard がインストール状態を確認します。";
