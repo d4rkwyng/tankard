@@ -578,6 +578,70 @@
 			<string>Notes from %lld %@ packages</string>
 		</dict>
 	</dict>
+	<key>Pin %lld Selected</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Pin %lld Selected</string>
+			<key>other</key>
+			<string>Pin %lld Selected</string>
+		</dict>
+	</dict>
+	<key>Reinstall %lld Selected</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Reinstall %lld Selected</string>
+			<key>other</key>
+			<string>Reinstall %lld Selected</string>
+		</dict>
+	</dict>
+	<key>Reinstall %lld packages?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Reinstall %lld package?</string>
+			<key>other</key>
+			<string>Reinstall %lld packages?</string>
+		</dict>
+	</dict>
+	<key>Replace %lld with Bottle</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Replace %lld with Bottle</string>
+			<key>other</key>
+			<string>Replace %lld with Bottle</string>
+		</dict>
+	</dict>
 	<key>Restore %lld packages?</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -640,6 +704,54 @@
 			<string>Tankard upgraded %lld package</string>
 			<key>other</key>
 			<string>Tankard upgraded %lld packages</string>
+		</dict>
+	</dict>
+	<key>Uninstall %lld Selected…</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Uninstall %lld Selected…</string>
+			<key>other</key>
+			<string>Uninstall %lld Selected…</string>
+		</dict>
+	</dict>
+	<key>Uninstall %lld packages?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Uninstall %lld package?</string>
+			<key>other</key>
+			<string>Uninstall %lld packages?</string>
+		</dict>
+	</dict>
+	<key>Unpin %lld Selected</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Unpin %lld Selected</string>
+			<key>other</key>
+			<string>Unpin %lld Selected</string>
 		</dict>
 	</dict>
 	<key>Upgrade %lld Selected</key>

@@ -433,8 +433,9 @@ from it only when you open that app's details. On any other Mac it checks nothin
 **Upgrade some packages:** select one, ⌘-click (or ⇧-click) to add more, and the status
 bar's button reads **Upgrade N Selected** (**Upgrade 1 Selected** for one); it upgrades only
 those. Rows without an upgrade, and pinned ones, don't count. The detail pane still shows
-the last package you clicked. Right-click the selection for **Upgrade N Selected**, or
-press ⌘U. Esc clears the selection, and the button goes back to upgrading everything.
+the last package you clicked. Right-click the selection for **Upgrade N Selected**,
+**Reinstall N Selected**, or **Uninstall N Selected…**, or press ⌘U to upgrade. Esc
+clears the selection, and the button goes back to upgrading everything.
 A single selected package stays selected when a search hides its row; the button and ⌘U
 then name it, as in **Upgrade wget (hidden by filter)**, and so does the upgrade plan.
 Right-click a single package and choose **Upgrade <name>** to upgrade just that one.
@@ -623,11 +624,20 @@ font-inter… 25.4 of 33.7 MB (75%)". An install that can't reach the network sa
 ## Uninstall a package
 
 1. Select the package and click **Uninstall <name>…** in the detail pane, or right-click it
-   and choose **Uninstall…**.
+   and choose **Uninstall…**. To uninstall several, ⌘-click (or ⇧-click) to select them
+   and choose **Uninstall N Selected…**.
 2. Read the confirmation and click **Uninstall**.
 3. Tankard asks Homebrew (`brew uninstall --dry-run`, with the same settings the real
    uninstall gets) what else would go with it. This needs Homebrew 7.0.13 or newer.
 
+Right-click a package and choose **Reinstall <name>** to run `brew reinstall` for it
+(or **Reinstall N Selected** for a selection). A formula with no bottle for this Mac
+asks first, because the reinstall compiles.
+
+- **Multi-select uninstall:** packages that something outside the selection still needs,
+  and pinned packages, stay. A selected package that a staying package still needs also
+  stays. Dependents in the selection are removed before what they need. The confirmation,
+  dry-run, password and queue are the same as for one package.
 - **Extra packages:** if Homebrew would also remove anything beyond what you selected
   (for example because `brew.env` turns autoremove on), a sheet titled "Homebrew will
   also remove other packages" lists those packages. **Cancel** is the default.

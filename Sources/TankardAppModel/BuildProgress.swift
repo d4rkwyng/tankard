@@ -14,6 +14,7 @@ public enum BuildProgress {
         guard p.kind == .formula, p.prebuiltDownload != true else { return false }
         switch action {
         case .upgrade, .install: return p.upgradeHasBottle != true
+        case .reinstall: return p.reinstallCompiles
         default: return false
         }
     }

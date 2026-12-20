@@ -34,7 +34,10 @@ struct ContextMenuTests {
     @Test func upToDateFormula() async throws {
         let p = try await formula()
         let m = ContextMenus.installed(p, dependents: [], dependencies: [], compileWarning: nil, busy: false, kegPath: nil)
-        #expect(ids(m) == ["pin", "uninstall", "-", "copy-name", "copy-command", "-", "show-dependencies", "show-dependents"])
+        #expect(ids(m) == ["reinstall", "pin", "uninstall", "-", "copy-name", "copy-command", "-", "show-dependencies", "show-dependents"])
+        #expect(item(m, "reinstall")?.title == "Reinstall xz")
+        #expect(item(m, "reinstall")?.action == .reinstall)
+        #expect(item(m, "reinstall")?.isEnabled == true)
         #expect(item(m, "uninstall")?.title == "Uninstall…")
         #expect(item(m, "uninstall")?.isEnabled == true)
         #expect(item(m, "uninstall")?.isDestructive == true)
@@ -55,7 +58,7 @@ struct ContextMenuTests {
         p.currentVersion = "9.9.9"
         let m = ContextMenus.installed(p, dependents: [], dependencies: [], compileWarning: nil, busy: false, kegPath: nil)
         // 0.6: "Skip Version" follows Upgrade.
-        #expect(ids(m).prefix(4) == ["upgrade", "skip-version", "pin", "uninstall"])
+        #expect(ids(m).prefix(5) == ["upgrade", "skip-version", "reinstall", "pin", "uninstall"])
         #expect(item(m, "skip-version")?.title == "Skip Version 9.9.9")
         #expect(item(m, "skip-version")?.action == .skipVersion(true))
         var skipped = p
@@ -89,7 +92,7 @@ struct ContextMenuTests {
         p.currentHasBottle = true
         #expect(BottleReplacement.isEligible(p))
         let m = ContextMenus.installed(p, dependents: [], dependencies: [], compileWarning: nil, busy: false, kegPath: nil)
-        #expect(ids(m).prefix(3) == ["replace-bottle", "pin", "uninstall"])
+        #expect(ids(m).prefix(4) == ["replace-bottle", "reinstall", "pin", "uninstall"])
         #expect(item(m, "replace-bottle")?.action == .replaceWithBottle)
     }
 
@@ -111,6 +114,7 @@ struct ContextMenuTests {
         p.upgradeAvailable = true
         let m = ContextMenus.installed(p, dependents: [], dependencies: [p], compileWarning: nil, busy: true, kegPath: nil)
         #expect(item(m, "upgrade")?.isEnabled == false)
+        #expect(item(m, "reinstall")?.isEnabled == false)
         #expect(item(m, "uninstall")?.isEnabled == false)
         #expect(item(m, "copy-name")?.isEnabled == true)
         #expect(item(m, "copy-command")?.isEnabled == true)
@@ -123,7 +127,7 @@ struct ContextMenuTests {
         p.bottleURL = "https://github.com/d4rkwyng/intelbrew-core/releases/download/xz-5.8.1/xz-5.8.1.sonoma.bottle.tar.gz"
         let m = ContextMenus.installed(p, dependents: [], dependencies: [], compileWarning: nil, busy: false,
                                        kegPath: "/usr/local/Cellar/xz/5.8.1")
-        #expect(ids(m) == ["pin", "uninstall", "-", "copy-name", "copy-command", "-", "homepage", "release-page", "finder",
+        #expect(ids(m) == ["reinstall", "pin", "uninstall", "-", "copy-name", "copy-command", "-", "homepage", "release-page", "finder",
                            "-", "show-dependencies", "show-dependents"])
         #expect(item(m, "homepage")?.action == .open(URL(string: "https://tukaani.org/xz/")!))
         #expect(item(m, "release-page")?.action == .open(URL(string: "https://github.com/d4rkwyng/intelbrew-core/releases/tag/xz-5.8.1")!))

@@ -6,6 +6,9 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+### Uninstall, Services & Brewfile
+- Installed packages can be multi-selected; the context menu offers **Reinstall** and **Uninstall** for one package or a selection, using the same confirmation, dry-run, password, and queue path as a single uninstall.
+
 ## [0.9.15] - 2026-12-20
 
 **Requires Homebrew 7.0.13 or newer.** Uninstall now previews removals with `brew uninstall --dry-run`.

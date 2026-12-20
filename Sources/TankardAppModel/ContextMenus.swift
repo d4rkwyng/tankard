@@ -37,6 +37,18 @@ public struct MenuItemModel: Equatable, Sendable, Identifiable {
         /// 0.9.4: a multi-selection's Upgrade: `AppStore.requestUpgrade` with
         /// the selected upgrade targets (the plan when one compiles).
         case upgradeSelected
+        /// `AppStore.requestReinstall`: `brew reinstall` through the queue.
+        case reinstall
+        /// A multi-selection's Reinstall.
+        case reinstallSelected
+        /// A multi-selection's Uninstall: the confirmation sheet.
+        case uninstallSelected
+        /// A multi-selection's Replace with Bottle.
+        case replaceSelected
+        /// A multi-selection's Pin.
+        case pinSelected
+        /// A multi-selection's Unpin.
+        case unpinSelected
     }
 
     /// Stable per menu ("upgrade", "copy-name", ...), for tests and ForEach.
@@ -109,6 +121,18 @@ public enum ContextMenus {
                                          systemImage: "shippingbox.and.arrow.backward",
                                          action: .replaceWithBottle, isEnabled: !busy))
         }
+        if p.pinned {
+            actions.append(MenuItemModel(id: "reinstall", title: String(localized: "Reinstall \(p.name) (pinned)"),
+                                         systemImage: "pin", action: .reinstall, isEnabled: false))
+        } else if p.isUnreadable {
+            actions.append(MenuItemModel(id: "reinstall", title: String(localized: "Reinstall \(p.name)"),
+                                         systemImage: "arrow.clockwise", action: .reinstall, isEnabled: false))
+        } else {
+            actions.append(MenuItemModel(id: "reinstall",
+                                         title: reinstallTitle(p),
+                                         systemImage: p.reinstallCompiles ? "hammer" : "arrow.clockwise",
+                                         action: .reinstall, isEnabled: !busy))
+        }
         if PinCommands.offered(for: p) {
             actions.append(p.pinned
                 ? MenuItemModel(id: "unpin", title: String(localized: "Unpin"), systemImage: "pin.slash", action: .unpin, isEnabled: !busy)
@@ -154,17 +178,71 @@ public enum ContextMenus {
         return joined([actions, copy, open, related])
     }
 
-    /// 0.9.4: the menu for a right-click on a multi-selection: Upgrade the
-    /// selected packages that have an upgrade (`targets`; pinned ones and
-    /// rows with none don't count). Off when none of them has one.
-    public static func installedSelection(targets: [Package], busy: Bool) -> [MenuEntry] {
-        let n = targets.count
-        let upgrade = n > 0
+    /// The menu for a right-click on a multi-selection. Actions that only
+    /// make sense for one package (homepage, Finder, dependencies, skip
+    /// version) are left out. Upgrade, Reinstall, Replace with Bottle, Pin,
+    /// Unpin, Uninstall and Copy Names apply to the selection.
+    public static func installedSelection(packages: [Package], among: [Package], busy: Bool) -> [MenuEntry] {
+        let upgradeTargets = packages.filter(\.isManualUpgradeTarget)
+        let reinstallTargets = packages.filter(\.isReinstallTarget)
+        let replaceTargets = packages.filter(BottleReplacement.isEligible)
+        let pinTargets = packages.filter { PinCommands.offered(for: $0) && !$0.pinned }
+        let unpinTargets = packages.filter { PinCommands.offered(for: $0) && $0.pinned }
+        let uninstall = UninstallSelectionPlan.make(packages, among: among)
+
+        var actions: [MenuItemModel] = []
+        let n = upgradeTargets.count
+        actions.append(n > 0
             ? MenuItemModel(id: "upgrade-selected", title: UpgradeMenu.selectionTitle(count: n), systemImage: "arrow.up.circle",
                             action: .upgradeSelected, isEnabled: !busy)
             : MenuItemModel(id: "upgrade-selected", title: String(localized: "No Upgrades Selected"), systemImage: "arrow.up.circle",
-                            action: .upgradeSelected, isEnabled: false)
-        return [.item(upgrade)]
+                            action: .upgradeSelected, isEnabled: false))
+        let r = reinstallTargets.count
+        actions.append(r > 0
+            ? MenuItemModel(id: "reinstall-selected",
+                            title: String(localized: "Reinstall \(r) Selected", bundle: L10n.bundle),
+                            systemImage: reinstallTargets.contains(where: \.reinstallCompiles) ? "hammer" : "arrow.clockwise",
+                            action: .reinstallSelected, isEnabled: !busy)
+            : MenuItemModel(id: "reinstall-selected", title: String(localized: "No Reinstalls Selected"),
+                            systemImage: "arrow.clockwise", action: .reinstallSelected, isEnabled: false))
+        if !replaceTargets.isEmpty {
+            actions.append(MenuItemModel(id: "replace-selected",
+                                         title: String(localized: "Replace \(replaceTargets.count) with Bottle", bundle: L10n.bundle),
+                                         systemImage: "shippingbox.and.arrow.backward",
+                                         action: .replaceSelected, isEnabled: !busy))
+        }
+        if !pinTargets.isEmpty {
+            actions.append(MenuItemModel(id: "pin-selected",
+                                         title: String(localized: "Pin \(pinTargets.count) Selected", bundle: L10n.bundle),
+                                         systemImage: "pin", action: .pinSelected, isEnabled: !busy))
+        }
+        if !unpinTargets.isEmpty {
+            actions.append(MenuItemModel(id: "unpin-selected",
+                                         title: String(localized: "Unpin \(unpinTargets.count) Selected", bundle: L10n.bundle),
+                                         systemImage: "pin.slash", action: .unpinSelected, isEnabled: !busy))
+        }
+        actions.append(MenuItemModel(id: "uninstall-selected", title: uninstall.menuTitle,
+                                     systemImage: uninstall.canUninstall ? "trash" : "lock",
+                                     action: .uninstallSelected, isEnabled: !busy && uninstall.canUninstall,
+                                     isDestructive: true))
+
+        let names = packages.map(\.name).joined(separator: "\n")
+        let copy = [
+            MenuItemModel(id: "copy-names", title: String(localized: "Copy Names"), systemImage: "doc.on.doc",
+                          action: .copy(names)),
+        ]
+        return joined([actions, copy])
+    }
+
+    /// Kept for the 0.9.4 tests: a multi-selection's Upgrade item.
+    public static func installedSelection(targets: [Package], busy: Bool) -> [MenuEntry] {
+        installedSelection(packages: targets, among: targets, busy: busy)
+    }
+
+    /// "Reinstall xz", or "Reinstall xz (compiles)…" when it would build.
+    public static func reinstallTitle(_ p: Package) -> String {
+        if p.reinstallCompiles { return String(localized: "Reinstall \(p.name) (compiles)…") }
+        return AdminPassword.required(p) ? String(localized: "Reinstall \(p.name)…") : String(localized: "Reinstall \(p.name)")
     }
 
     /// "Uninstall…", or "Uninstall… (needed by vim, git +2)" when blocked.

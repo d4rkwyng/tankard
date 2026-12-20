@@ -441,6 +441,14 @@ public final class AppStore {
     public private(set) var homebrewState: HomebrewState = .checking
     /// The package the uninstall confirmation is open for.
     public var uninstallCandidate: Package?
+    /// The packages the uninstall confirmation covers (one, or a multi-selection).
+    public var uninstallPackages: [Package] = []
+    /// The packages the user asked to uninstall in the current run (not
+    /// the no-longer-needed dependencies that follow).
+    var uninstallRootIDs: Set<String> = []
+    /// The Reinstall confirmation, when a formula would compile or a cask
+    /// would ask for the password.
+    public var reinstallConfirmation: ReinstallPlan?
     /// 0.8: the uninstall sheet's "Also remove these" (its no-longer-needed dependencies).
     public var uninstallRemovesOrphans = true
     /// 0.9.15: what brew's autoremove would also remove with
@@ -1530,12 +1538,19 @@ public final class AppStore {
         search = related.query
     }
 
+    /// Closes the uninstall confirmation without starting anything.
+    public func dismissUninstallSheet() {
+        uninstallCandidate = nil
+        uninstallPackages = []
+    }
+
     /// Opens the uninstall confirmation. "Also remove these" starts on,
     /// as brew's own uninstall would remove them (its autoremove).
     public func requestUninstall(_ p: Package) {
         // 0.8.5 (review): not while the progress panel holds the activity.
         guard !progressPanelHoldsActivity else { return }
         uninstallRemovesOrphans = true
+        uninstallPackages = [p]
         uninstallCandidate = p
     }
 
@@ -1592,6 +1607,7 @@ public final class AppStore {
     public func startUninstall(_ p: Package) {
         guard appManagementGrantCheck == nil else { return }
         uninstallCandidate = nil
+        uninstallPackages = []
         guard !progressPanelHoldsActivity else { return }
         guard dependents(of: p).isEmpty, !p.pinned else { return }
         let orphans = uninstallRemovesOrphans ? uninstallOrphans(of: p) : []
@@ -1607,7 +1623,9 @@ public final class AppStore {
                 return skip
             }
         }
+        uninstallRootIDs = [p.id]
         startSession(.uninstall, packages: Self.uninstallSteps([p] + orphans), skipCheck: skipCheck)
+        upgrade?.uninstallRootIDs = uninstallRootIDs
     }
 
     /// 0.8.4: plain `brew uninstall` removes one keg of a formula (the
@@ -2511,13 +2529,13 @@ public final class AppStore {
             requestUpgrade(kept, confirmedLeftOut: confirmedLeftOut)
         case .uninstall:
             showUpgradeSheet = false
-            // Single root: the uninstall sheet takes one package today; a future multi-select uninstall would need a loop here.
             // 0.9.4 (bug hunt R4): as the list shows it now (gone: nothing to remove).
-            guard let first = r.packages.first, let p = now[first.id] else { return }
+            let kept = r.packages.compactMap { now[$0.id] }
+            guard !kept.isEmpty else { return }
             Task { @MainActor in
                 // The activity sheet closes first; the confirmation follows.
                 try? await Task.sleep(for: .milliseconds(450))
-                self.requestUninstall(p)
+                self.requestUninstall(kept)
             }
         default:
             let run = r.packages.filter { !installedIDs.contains($0.id) }
@@ -2709,7 +2727,7 @@ public final class AppStore {
         // 0.9.6: N/M for the password dialog when several steps need it
         // (0.9.7: none when they are one group: one dialog).
         let passwordCounts = groupPlan == nil ? AdminPassword.passwordStepCounts(ordered) : [:]
-        let readsAfterStop = action == .upgrade || action == .install
+        let readsAfterStop = action == .upgrade || action == .install || action == .reinstall
         let receiptCheck = deps.receiptReader
         // 0.9.15: a confirmed Uninstall is not held by the proof it
         // could not pass; its first step asks brew for the list again instead.
@@ -2801,6 +2819,7 @@ public final class AppStore {
             })
         upgrade?.isRetry = isRetry
         upgrade?.origin = origin
+        if action == .uninstall { upgrade?.uninstallRootIDs = uninstallRootIDs }
         // 0.8.6 (HK-47 review): ⌘Q during "Checking what brew upgraded…"
         // quits without a prompt; the journal mustn't still list every target.
         upgrade?.onUpgradeCheckStarted = { [weak self] session in self?.runJournalSessionFinished(session) }
