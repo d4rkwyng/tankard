@@ -265,6 +265,34 @@ struct MultiSelectActionsTests {
         }
     }
 
+    func formula(_ name: String, deps: [String] = [], pinned: Bool = false) -> Package {
+        var p = CatalogEntry(kind: .formula, name: name, fullName: name, tap: "homebrew/core",
+                             desc: nil, bottle: .intelbrew).asPackage()
+        p.dependencies = deps
+        p.pinned = pinned
+        p.requested = true
+        return p
+    }
+
+    @Test func aPinnedSelectedDependentKeepsWhatItNeeds() {
+        let needed = formula("libb")
+        let dependent = formula("appa", deps: ["libb"], pinned: true)
+        let plan = UninstallSelectionPlan.make([dependent, needed], among: [dependent, needed])
+        #expect(plan.pinned.map(\.name) == ["appa"])
+        #expect(plan.blocked.map(\.name) == ["libb"])
+        #expect(plan.removable.isEmpty)
+    }
+
+    @Test func aBlockedSelectedDependentKeepsWhatItNeeds() {
+        let needed = formula("libb")
+        let dependent = formula("appa", deps: ["libb"])
+        let outsider = formula("appd", deps: ["appa"])
+        let plan = UninstallSelectionPlan.make([dependent, needed], among: [dependent, needed, outsider])
+        #expect(plan.blocked.map(\.name) == ["appa", "libb"])
+        #expect(plan.removable.isEmpty)
+        #expect(plan.pinned.isEmpty)
+    }
+
     @Test func aPinnedPackageStaysOutOfAMultiUninstall() async throws {
         let s = try await store()
         var leaves = try uninstallableLeaves(s, count: 2)

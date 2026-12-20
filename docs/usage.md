@@ -635,8 +635,9 @@ Right-click a package and choose **Reinstall <name>** to run `brew reinstall` fo
 asks first, because the reinstall compiles.
 
 - **Multi-select uninstall:** packages that something outside the selection still needs,
-  and pinned packages, stay. Dependents in the selection are removed before what they
-  need. The confirmation, dry-run, password and queue are the same as for one package.
+  and pinned packages, stay. A selected package that a staying package still needs also
+  stays. Dependents in the selection are removed before what they need. The confirmation,
+  dry-run, password and queue are the same as for one package.
 - **Extra packages:** if Homebrew would also remove anything beyond what you selected
   (for example because `brew.env` turns autoremove on), a sheet titled "Homebrew will
   also remove other packages" lists those packages. **Cancel** is the default.

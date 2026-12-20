@@ -44,25 +44,33 @@ public struct UninstallSelection: Equatable, Sendable {
 
 public enum UninstallSelectionPlan {
     /// Builds the plan for `requested` against the installed `among` list.
+    /// Candidates start as the non-pinned selected packages. A candidate
+    /// that still has a dependent outside the current candidate set moves
+    /// to `blocked`, and that can block what it depends on, until the set
+    /// is stable. List order is kept.
     public static func make(_ requested: [Package], among: [Package]) -> UninstallSelection {
         let graph = DependencyGraph(among)
-        let selected = Set(requested.map(\.id))
-        var removable: [Package] = []
+        let pinned = requested.filter(\.pinned)
+        var candidates = requested.filter { !$0.pinned }
         var blocked: [Package] = []
-        var pinned: [Package] = []
-        for p in requested {
-            if p.pinned {
-                pinned.append(p)
-                continue
+        var changed = true
+        while changed {
+            changed = false
+            let candidateIDs = Set(candidates.map(\.id))
+            var next: [Package] = []
+            for p in candidates {
+                if graph.dependents(of: p).contains(where: { !candidateIDs.contains($0.id) }) {
+                    blocked.append(p)
+                    changed = true
+                } else {
+                    next.append(p)
+                }
             }
-            let outside = graph.dependents(of: p).filter { !selected.contains($0.id) }
-            if outside.isEmpty {
-                removable.append(p)
-            } else {
-                blocked.append(p)
-            }
+            candidates = next
         }
-        let ordered = uninstallOrder(removable, graph: graph)
+        let blockedIDs = Set(blocked.map(\.id))
+        blocked = requested.filter { blockedIDs.contains($0.id) }
+        let ordered = uninstallOrder(candidates, graph: graph)
         let orphans = graph.orphans(afterRemoving: ordered)
         return UninstallSelection(requested: requested, removable: ordered, blocked: blocked,
                                   pinned: pinned, orphans: orphans)
