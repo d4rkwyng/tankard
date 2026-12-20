@@ -1638,6 +1638,7 @@
 "upgraded (brew then exited %d)" = "aktualisiert (brew endete danach mit Status %d)";
 "upgraded earlier in this run" = "bereits früher in diesem Durchlauf aktualisiert";
 "upgrading %@ would need %@ rebuilt from source; upgrade by hand" = "%@ zu upgraden würde einen Neubau von %@ aus dem Quellcode erfordern; manuell upgraden";
+"upgrading it would also upgrade %@, which is held by the upgrade rules" = "ein Upgrade würde auch %@ aktualisieren, das von den Upgrade-Regeln zurückgehalten wird";
 "user/repo" = "user/repo";
 "waited for another Homebrew command" = "auf anderen Homebrew-Befehl gewartet";
 "was built from a source file whose checksum changed upstream" = "wurde aus einer Quelldatei gebaut, deren Prüfsumme sich upstream geändert hat";

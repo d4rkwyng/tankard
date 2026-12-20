@@ -553,6 +553,9 @@ default.
     That includes a dependency the new formula version added, even when the installed
     receipt did not list it.
   - Pinned packages are skipped.
+  - Skip Version and the version-bump rule also skip a formula whose upgrade would
+    upgrade a dependency or installed dependent those rules hold. The Auto-update log
+    names the held package.
   - An app that is running is skipped, never quit.
   - Never a password prompt: a cask whose installer needs your administrator password is
     skipped ("needs your administrator password; upgrade it by hand"), and brew is told

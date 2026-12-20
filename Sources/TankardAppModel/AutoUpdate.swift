@@ -203,6 +203,10 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
     /// A dependency `brew upgrade` would also upgrade is held by skip-this-
     /// version or the bump rule.
     case dependencyHeldByRules(String)
+    /// brew's installed-dependents check would also upgrade this package
+    /// (a dependent, or a package reached through one), and skip-this-
+    /// version or the bump rule holds it.
+    case dependentHeldByRules(String)
     /// brew's installed-dependents check would go on to upgrade (or
     /// rebuild) this dependent, and it has no bottle.
     case dependentCompiles(package: String, dependent: String)
@@ -264,6 +268,7 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
         case .dependencyCompiles(let d): return String(localized: "its dependency \(d) would compile from source")
         case .dependencyPinned(let d): return String(localized: "its dependency \(d) is pinned")
         case .dependencyHeldByRules(let d): return String(localized: "its dependency \(d) is held by the upgrade rules")
+        case .dependentHeldByRules(let d): return String(localized: "upgrading it would also upgrade \(d), which is held by the upgrade rules")
         case .unsupportedPlatform(let os): return String(localized: "the new version no longer supports macOS (it needs \(os))")
         case .dependencyUnsupportedPlatform(let d): return String(localized: "its dependency \(d) no longer supports macOS (its new version needs Linux)")
         case .dependentCompiles(let p, let d): return String(localized: "upgrading \(p) would need \(d) rebuilt from source; upgrade by hand")
@@ -459,6 +464,12 @@ public enum AutoUpdateSafeMode {
                 if let d = dependentThatCompiles(p, graph: graph, compiles: compiles) {
                     skipped.append((p, .dependentCompiles(package: p.name, dependent: d.name))); continue
                 }
+                // tank-astra-03: brew's installed-dependents check would
+                // also upgrade a dependent (or a package reached through
+                // one) that skip-this-version or the bump rule holds.
+                if let d = dependentHeldByRules(p, graph: graph, rules: rules) {
+                    skipped.append((p, .dependentHeldByRules(d.name))); continue
+                }
             } else if !dontQuitApps {
                 if p.appPaths == nil && p.quitBundleIDs == nil { skipped.append((p, .appUnknown)); continue }
                 if let app = runningApp(p, running: running) { skipped.append((p, .appRunning(app))); continue }
@@ -570,6 +581,46 @@ public enum AutoUpdateSafeMode {
     /// After an upgrade, brew's installed-dependents check upgrades the
     /// outdated dependents of what it upgraded (and their dependencies,
     /// and so on; pinned ones are left alone). The first one in that chain
+    /// that skip-this-version or the bump rule holds, or nil. Direct holds
+    /// on `p` itself, and holds on `p`'s own dependency closure, are
+    /// reported by the caller before this walk.
+    static func dependentHeldByRules(_ p: Package, graph: DependencyGraph, rules: UpgradeRuleSnapshot) -> Package? {
+        var seen: Set<String> = [p.id]
+        var queue = [p]
+        while !queue.isEmpty {
+            let x = queue.removeFirst()
+            for y in upgradeChainNeighbors(x, graph: graph) where seen.insert(y.id).inserted {
+                if rules.skipReason(y) != nil { return y }
+                queue.append(y)
+            }
+        }
+        return nil
+    }
+
+    /// Formulae `brew upgrade` may also upgrade from `x`: its receipt
+    /// dependencies, the new version's declared dependencies when `x` is
+    /// outdated, and installed dependents. Pinned and current packages
+    /// are left out: brew does not upgrade them.
+    static func upgradeChainNeighbors(_ x: Package, graph: DependencyGraph) -> [Package] {
+        var out: [Package] = []
+        var seen = Set<String>()
+        func add(_ p: Package) {
+            guard p.kind == .formula, seen.insert(p.id).inserted else { return }
+            out.append(p)
+        }
+        for d in graph.dependencies(of: x) { add(d) }
+        if x.upgradeAvailable {
+            for name in x.currentDependencies ?? [] {
+                if let d = graph.formula(named: name) { add(d) }
+            }
+        }
+        for d in graph.dependents(of: x) { add(d) }
+        return out.filter { $0.upgradeAvailable && !$0.isHeld }
+    }
+
+    /// After an upgrade, brew's installed-dependents check upgrades the
+    /// outdated dependents of what it upgraded (and their dependencies,
+    /// and so on; pinned ones are left alone). The first one in that chain
     /// that would compile, or nil. When there is one, safe mode skips p:
     /// turning brew's check off instead (HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK)
     /// could leave that dependent linked against the removed old keg's
@@ -580,9 +631,7 @@ public enum AutoUpdateSafeMode {
         var queue = [p]
         while !queue.isEmpty {
             let x = queue.removeFirst()
-            let deps = graph.dependencies(of: x).filter { $0.kind == .formula && $0.upgradeAvailable && !$0.isHeld }
-            let dependents = graph.dependents(of: x).filter { $0.kind == .formula && $0.upgradeAvailable && !$0.isHeld }
-            for y in deps + dependents where seen.insert(y.id).inserted {
+            for y in upgradeChainNeighbors(x, graph: graph) where seen.insert(y.id).inserted {
                 if compiles(y) { return y }
                 queue.append(y)
             }

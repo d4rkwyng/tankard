@@ -1638,6 +1638,7 @@
 "upgraded (brew then exited %d)" = "upgraded (brew then exited %d)";
 "upgraded earlier in this run" = "upgraded earlier in this run";
 "upgrading %@ would need %@ rebuilt from source; upgrade by hand" = "upgrading %@ would need %@ rebuilt from source; upgrade by hand";
+"upgrading it would also upgrade %@, which is held by the upgrade rules" = "upgrading it would also upgrade %@, which is held by the upgrade rules";
 "user/repo" = "user/repo";
 "waited for another Homebrew command" = "waited for another Homebrew command";
 "was built from a source file whose checksum changed upstream" = "was built from a source file whose checksum changed upstream";

@@ -1638,6 +1638,7 @@
 "upgraded (brew then exited %d)" = "アップグレード済み（その後brewが終了コード%dで終了）";
 "upgraded earlier in this run" = "この実行の前のステップでアップグレード済み";
 "upgrading %@ would need %@ rebuilt from source; upgrade by hand" = "%@のアップグレードには%@をソースから再ビルドする必要があります。手動でアップグレードしてください";
+"upgrading it would also upgrade %@, which is held by the upgrade rules" = "アップグレードすると%@もアップグレードされますが、アップグレード規則により保留されています";
 "user/repo" = "user/repo";
 "waited for another Homebrew command" = "別の Homebrew コマンドを待機しました";
 "was built from a source file whose checksum changed upstream" = "上流でソースファイルのチェックサムが変更されたソースからビルドされました";
