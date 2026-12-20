@@ -748,7 +748,7 @@ struct AboutTests {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let guide = try String(contentsOf: root.appendingPathComponent("docs/usage.md"), encoding: .utf8)
         #expect(guide.contains("\n## Glossary: Homebrew words explained\n"))
-        for word in ["Formula", "Cask (app)", "Bottle", "Tap", "Keg", "Pinned", "Poured", "Built from source", "Dependency", "Restore Point", "Intelbrew"] {
+        for word in ["Formula", "Cask (app)", "Bottle", "Tap", "Keg", "Pinned", "Poured", "Installed without a bottle", "Dependency", "Restore Point", "Intelbrew"] {
             #expect(guide.contains("| **\(word)"), "\(word)")
         }
     }

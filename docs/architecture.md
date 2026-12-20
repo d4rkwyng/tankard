@@ -1062,7 +1062,13 @@ what its members bring in.
 
 **Uninstall (0.8).** Runs with `HOMEBREW_NO_AUTOREMOVE=1` (brew 7 otherwise runs
 `brew autoremove` after every uninstall), then removes exactly the listed dependencies by
-name. "Needed by" comes from the receipts' runtime dependencies or a cask's `depends_on`.
+name. 0.9.15: after the confirmation sheet, Tankard asks `brew uninstall --dry-run`
+with the same environment the real uninstall gets. If Homebrew would also remove extra
+packages, they are listed; Cancel is the default, and "Uninstall and remove these"
+removes exactly that list. An unreadable preview refuses the uninstall. Homebrew older
+than 7.0.13 has no `uninstall --dry-run`; Uninstall does not start and the window offers
+Update Homebrew. A restore's rollback uninstall is skipped when the dry run lists
+anything the restore did not name. "Needed by" comes from the receipts' runtime dependencies or a cask's `depends_on`.
 Each listed dependency is checked again (`brew info`) right before it goes and kept if it
 has since been installed on request, pinned, or needed by something else. brew refuses a
 pinned package but still reports success, so a run whose output has brew's refusal is
