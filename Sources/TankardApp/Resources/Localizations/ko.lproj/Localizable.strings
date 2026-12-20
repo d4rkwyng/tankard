@@ -1579,6 +1579,7 @@
 "is not supported upstream" = "업스트림에서 지원되지 않음";
 "is now only on the Mac App Store" = "이제 Mac App Store에만 있음";
 "it is a versioned formula" = "버전이 지정된 formula임";
+"its dependency %@ is held by the upgrade rules" = "의존성 %@이(가) 업그레이드 규칙에 의해 보류됨";
 "its dependency %@ is pinned" = "의존성 %@이(가) 고정되어 있음";
 "its dependency %@ no longer supports macOS (its new version needs Linux)" = "종속 항목 %@이(가) 더 이상 macOS를 지원하지 않습니다(새 버전에 Linux 필요)";
 "its dependency %@ would compile from source" = "의존성 %@을(를) 소스에서 컴파일해야 함";

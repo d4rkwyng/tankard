@@ -1579,6 +1579,7 @@
 "is not supported upstream" = "non è supportato upstream";
 "is now only on the Mac App Store" = "ora è solo sul Mac App Store";
 "it is a versioned formula" = "è una formula con versione";
+"its dependency %@ is held by the upgrade rules" = "la sua dipendenza %@ è trattenuta dalle regole di aggiornamento";
 "its dependency %@ is pinned" = "la sua dipendenza %@ è bloccata";
 "its dependency %@ no longer supports macOS (its new version needs Linux)" = "la sua dipendenza %@ non supporta più macOS (la nuova versione richiede Linux)";
 "its dependency %@ would compile from source" = "la sua dipendenza %@ verrebbe compilata da sorgente";
