@@ -1,11 +1,14 @@
+import Darwin
 import Foundation
 import Testing
 import TankardCore
 @testable import TankardAppModel
 
 // tank-astra-92 (0.9.14): Brewfile export never lets brew write to the user's
-// own path (temp beside it, backup, rename). Temp dirs only; no real brew,
-// no real HOME. The fake brew writes where `--file=` says, as the real one does.
+// own path (temp beside it, backup, rename). tank-brewfile-count-cancel-1:
+// counting runs before that rename, so Cancel during `brew bundle list`
+// leaves the destination as it was. Temp dirs only; no real brew, no real
+// HOME. The fake brew writes where `--file=` says, as the real one does.
 
 final class DumpLog: @unchecked Sendable {
     private let lock = NSLock()
@@ -295,10 +298,10 @@ final class DumpLog: @unchecked Sendable {
     }
 
     #if DEBUG
-    /// A cancel that lands after the dump has returned, while the export is
-    /// held on `beforeCommit` (debug builds only), must not replace the
-    /// Brewfile. The hold races a release against a 10 s sleep, so a missed
-    /// release cannot hang the run.
+    /// A cancel that lands after counting, while the export is held on
+    /// `beforeCommit` (debug builds only), must not replace the Brewfile.
+    /// The hold races a release against a 10 s sleep, so a missed release
+    /// cannot hang the run.
     @Test func aCancelDuringThePauseBeforeCommitReplacesNothing() async throws {
         let (dir, file) = try Self.setUp()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -388,8 +391,9 @@ final class DumpLog: @unchecked Sendable {
         #expect(s.page == .idle)
     }
 
-    /// A failure after the Brewfile was replaced still says where the old one went.
-    @Test func aFailureAfterTheReplaceNamesTheBackup() async throws {
+    /// A read of the dump that fails while counting leaves the original
+    /// Brewfile: counting runs before the rename.
+    @Test func aReadFailureDuringTheCountLeavesTheOriginal() async throws {
         let (dir, file) = try Self.setUp()
         defer { try? FileManager.default.removeItem(at: dir) }
         struct Unreadable: Error {}
@@ -397,10 +401,75 @@ final class DumpLog: @unchecked Sendable {
         s.readBytes = { _ in throw Unreadable() }
         s.export(to: file.path, force: true)
         await s.waitForIdle()
+        guard case .failed = s.page else { Issue.record("not failed: \(s.page)"); return }
+        #expect(try String(contentsOf: file, encoding: .utf8) == Self.original)
+        #expect(try Self.names(dir) == ["Brewfile"])
+    }
+
+    /// A `brew bundle list` that fails while counting leaves the original
+    /// Brewfile and deletes the dump's temp.
+    @Test func aFailedCountLeavesTheBrewfileUnchanged() async throws {
+        let (dir, file) = try Self.setUp()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let s = BrewfileStore()
+        s.run = { args in
+            if args.starts(with: ["bundle", "dump"]), let path = Self.fileArg(args) {
+                try Data("brew \"new\"\n".utf8).write(to: URL(fileURLWithPath: path))
+                return Self.ok()
+            }
+            if args.starts(with: ["bundle", "list"]) {
+                throw BrewfileError.failed("list failed")
+            }
+            return Self.ok()
+        }
+        s.export(to: file.path, force: true)
+        await s.waitForIdle()
         guard case .failed(let m) = s.page else { Issue.record("not failed: \(s.page)"); return }
-        let backup = try #require(try Self.backups(in: dir).first)
-        #expect(m.contains(backup.lastPathComponent), "\(m)")
-        #expect(try String(contentsOf: file, encoding: .utf8) == "brew \"new\"\n")
+        #expect(m.contains("list failed"))
+        #expect(try String(contentsOf: file, encoding: .utf8) == Self.original)
+        #expect(try Self.names(dir) == ["Brewfile"])
+    }
+
+    /// A timeout while counting leaves the original Brewfile and deletes the temp.
+    @Test func aTimeoutDuringTheCountLeavesTheBrewfileUnchanged() async throws {
+        let (dir, file) = try Self.setUp()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let s = BrewfileStore()
+        s.timeout = .milliseconds(200)
+        s.run = { args in
+            if args.starts(with: ["bundle", "dump"]), let path = Self.fileArg(args) {
+                try Data("brew \"new\"\n".utf8).write(to: URL(fileURLWithPath: path))
+                return Self.ok()
+            }
+            if args.starts(with: ["bundle", "list"]) {
+                try await Task.sleep(for: .seconds(30))
+            }
+            return Self.ok()
+        }
+        s.export(to: file.path, force: true)
+        await s.waitForIdle()
+        guard case .failed = s.page else { Issue.record("not failed: \(s.page)"); return }
+        #expect(try String(contentsOf: file, encoding: .utf8) == Self.original)
+        #expect(try Self.names(dir) == ["Brewfile"])
+    }
+
+    /// Guard: a commit that fails after counting still leaves the original
+    /// Brewfile and deletes the temp.
+    @Test func aCommitFailureAfterTheCountLeavesTheOriginal() async throws {
+        let (dir, file) = try Self.setUp()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let s = Self.store()
+        s.files = BrewfileExportFiles(
+            resolve: { try BrewfileExport.resolve($0) },
+            tempPath: { try BrewfileExport.tempPath(beside: $0) },
+            commit: { _, _, _ in throw BrewfileExport.failure("commit failed") },
+            discard: { unlink($0) })
+        s.export(to: file.path, force: true)
+        await s.waitForIdle()
+        guard case .failed(let m) = s.page else { Issue.record("not failed: \(s.page)"); return }
+        #expect(m.contains("commit failed"))
+        #expect(try String(contentsOf: file, encoding: .utf8) == Self.original)
+        #expect(try Self.names(dir) == ["Brewfile"])
     }
 
     /// Guard: the identity check that refuses a replace after an edit sees a size change.
