@@ -15,6 +15,7 @@
 "%@ %@ needs administrator rights" = "%@ %@ 需要管理员权限";
 "%@ %@ so far" = "已下载 %@ %@";
 "%@ %@ still installed" = "%1$@ %2$@ 仍已安装";
+"%@ %@ will be uninstalled; %@ stays." = "将卸载 %@ %@；%@ 会保留。";
 "%@ %@: %@" = "%@ %@：%@";
 "%@ %@…" = "%@ %@…";
 "%@ %lld package" = "%@ %lld 个软件包";
@@ -28,6 +29,7 @@
 "%@ cancelled" = "%@ 已取消";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "%1$@ 自扫描后已更改（现为 %2$@ 版本），因此 Tankard 没有替换它。点击“重新扫描”查看 Homebrew 可以如何处理它。";
 "%@ complete" = "%@ 已完成";
+"%@ could not be put back, so these steps did not run: %@. Restore again from Restore Points to retry." = "未能恢复 %@，因此未运行这些步骤：%@。请从“恢复点”再次恢复以重试。";
 "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ 没有退出，因此其升级已暂缓。请自行退出它，然后再次升级。";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ 未启动：%@ 仍在运行。请在其完成后重试。";
 "%@ didn't start: Homebrew isn't ready yet. Refresh, then try again." = "%@ 未启动：Homebrew 尚未就绪。请刷新后重试。";
@@ -102,6 +104,7 @@
 "%@: %@ %@." = "%@：%@ %@。";
 "%@: Homebrew lists %@. Tankard can't confirm the installer finished; run it again if the app misbehaves." = "%@：Homebrew 显示为 %@。Tankard 无法确认安装器已完成；如果应用异常，请再运行一次。";
 "%@: possibly a different app, not offered. The cask %@ is for the app ID %@; this app's ID is %@." = "%@:可能是另一个应用,未提供。cask %@ 对应的应用 ID 是 %@;此应用的 ID 是 %@。";
+"%@: the version to uninstall is now %@, it was %@." = "%@：要卸载的版本现在是 %@，之前是 %@。";
 "%@: upgrades will leave it out" = "%@：升级时会跳过它";
 "%lld %@" = "%lld %@";
 "%lld Homebrew bottles" = "%lld 个 Homebrew bottle";
@@ -817,6 +820,7 @@
 "Notes from %lld %@ packages" = "来自 %lld 个 %@ 软件包的说明";
 "Notes from brew" = "来自 brew 的说明";
 "Nothing changed since then" = "此后没有变化";
+"Nothing has run yet. Check the commands and click Restore again." = "尚未运行任何命令。请检查命令，然后再次点按“恢复”。";
 "Nothing here" = "这里没有内容";
 "Nothing here can be restored automatically" = "这里的内容无法自动恢复";
 "Nothing installed comes from it. brew deletes its local copy and stops trusting it; if you add it again later, Tankard asks again." = "没有已安装的内容来自它。brew 会删除其本地副本并不再信任它；以后再次添加时，Tankard 会再次询问。";

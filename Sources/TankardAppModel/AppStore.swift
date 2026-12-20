@@ -2908,12 +2908,14 @@ public final class AppStore {
     func startCustomSession(_ action: SessionAction, packages rows: [Package], intelbrewMode: Bool,
                             makeCommand: (Package) -> QueuedCommand, chainKey: ((Package) -> String?)?,
                             precondition: ((Package) -> (@Sendable () -> String?)?)? = nil,
-                            skipCheck: ((Package) -> CommandQueue.SkipCheck?)? = nil) {
+                            skipCheck: ((Package) -> CommandQueue.SkipCheck?)? = nil,
+                            failureCancels: ((_ failed: Package, _ later: Package) -> Bool)? = nil) {
         guard !isUpgrading, !autoUpdate.isRunning, !rows.isEmpty, !progressPanelBlocksNewRun() else { return }
         upgrade = UpgradeSession(packages: rows, intelbrewMode: intelbrewMode, action: action, queue: queue,
                                  makeCommand: makeCommand, logURL: deps.logURL, chainKey: chainKey,
                                  precondition: precondition,
                                  skipCheck: skipCheck,
+                                 failureCancels: failureCancels,
                                  downloads: downloadMonitorForCustomSession(),
                                  lockWait: deps.lockWait,
                                  passwordFocus: deps.askpassFocus,

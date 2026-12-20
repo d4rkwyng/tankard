@@ -28,12 +28,15 @@ struct TankAstra97RollbackAutoremoveTests {
         return (store, log)
     }
 
-    func runRollback(_ store: AppStore) async {
+    func runRollback(_ store: AppStore) async throws {
+        let xz = try #require(store.packages.first { $0.name == "xz" })
         let plan = RestorePlan(steps: [
-            RestoreStep(kind: .rollbackUninstall, package: "a", arguments: ["uninstall", "--formula", "homebrew/core/aaa"],
-                        environment: ["HOMEBREW_NO_AUTOREMOVE": "1"]),
-            RestoreStep(kind: .rollbackLink, package: "a", arguments: ["link", "--formula", "homebrew/core/aaa"], environment: [:]),
-            RestoreStep(kind: .pin, package: "a", arguments: ["pin", "--formula", "homebrew/core/aaa"], environment: [:]),
+            RestoreStep(kind: .rollbackUninstall, package: xz.id, arguments: ["uninstall", "--formula", xz.qualifiedName],
+                        environment: ["HOMEBREW_NO_AUTOREMOVE": "1"],
+                        keg: RestoreStep.Keg(name: "xz", version: Demo.olderVersion(xz.installedVersion)),
+                        removing: xz.installedVersion),
+            RestoreStep(kind: .rollbackLink, package: xz.id, arguments: ["link", "--formula", xz.qualifiedName], environment: [:]),
+            RestoreStep(kind: .pin, package: xz.id, arguments: ["pin", "--formula", xz.qualifiedName], environment: [:]),
         ])
         store.restorePoints.pendingPlan = plan
         store.confirmRestore()
@@ -42,7 +45,7 @@ struct TankAstra97RollbackAutoremoveTests {
 
     @Test func aRollbackUninstallDoesNotRunWhenBrewEnvTurnsAutoremoveOn() async throws {
         let (store, log) = await rig(["/Users/demo/.homebrew/brew.env": .text("HOMEBREW_NO_AUTOREMOVE=0\n")])
-        await runRollback(store)
+        try await runRollback(store)
         #expect(log.count("uninstall") == 0, "the rollback ran brew uninstall although brew.env turns autoremove on")
     }
 
@@ -51,7 +54,7 @@ struct TankAstra97RollbackAutoremoveTests {
     /// wanted to leave is pinned.
     @Test func aSkippedRollbackUninstallSkipsItsLinkAndPinToo() async throws {
         let (store, log) = await rig([:], dryRun: .ok(extras: ["lib-a"]))
-        await runRollback(store)
+        try await runRollback(store)
         let session = try #require(store.upgrade)
         #expect(log.count("uninstall") == 0)
         #expect(log.count("link") == 0, "the link ran after a skipped uninstall")
@@ -62,7 +65,7 @@ struct TankAstra97RollbackAutoremoveTests {
     /// Guard: nothing else would go, so all three steps run, in order.
     @Test func guardARollbackWithNoExtrasRunsAllItsSteps() async throws {
         let (store, log) = await rig([:], dryRun: .ok(extras: []))
-        await runRollback(store)
+        try await runRollback(store)
         #expect(log.count("uninstall") == 1 && log.count("link") == 1 && log.count("pin") == 1)
     }
 
@@ -86,7 +89,7 @@ struct TankAstra97RollbackAutoremoveTests {
     /// Guard: with no override the same plan does run its uninstall.
     @Test func guardRollbackUninstallRunsWithoutTheOverride() async throws {
         let (store, log) = await rig([:])
-        await runRollback(store)
+        try await runRollback(store)
         #expect(log.count("uninstall") == 1)
     }
 }

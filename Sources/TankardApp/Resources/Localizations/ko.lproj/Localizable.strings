@@ -15,6 +15,7 @@
 "%@ %@ needs administrator rights" = "%@ %@에는 관리자 권한이 필요합니다";
 "%@ %@ so far" = "%@ %@ 받음";
 "%@ %@ still installed" = "%1$@ %2$@ 아직 설치됨";
+"%@ %@ will be uninstalled; %@ stays." = "%@ %@이(가) 제거됩니다. %@은(는) 유지됩니다.";
 "%@ %@: %@" = "%@ %@: %@";
 "%@ %@…" = "%@ %@…";
 "%@ %lld package" = "%@ 패키지 %lld개";
@@ -28,6 +29,7 @@
 "%@ cancelled" = "%@ 취소됨";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "%1$@이(가) 스캔 이후 변경되어(현재 버전 %2$@) Tankard가 교체하지 않았습니다. 다시 스캔을 클릭해 Homebrew로 할 수 있는 작업을 확인하세요.";
 "%@ complete" = "%@ 완료";
+"%@ could not be put back, so these steps did not run: %@. Restore again from Restore Points to retry." = "%@을(를) 되돌리지 못해 다음 단계가 실행되지 않았습니다: %@. 다시 시도하려면 복원 지점에서 다시 복원하세요.";
 "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@이(가) 종료되지 않아 업그레이드를 보류했습니다. 직접 종료한 다음 다시 업그레이드하세요.";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ 시작되지 않음: %@이(가) 아직 실행 중입니다. 끝난 후 다시 시도하세요.";
 "%@ didn't start: Homebrew isn't ready yet. Refresh, then try again." = "%@ 시작되지 않음: Homebrew가 아직 준비되지 않았습니다. 새로 고친 후 다시 시도하세요.";
@@ -102,6 +104,7 @@
 "%@: %@ %@." = "%@: %@ %@.";
 "%@: Homebrew lists %@. Tankard can't confirm the installer finished; run it again if the app misbehaves." = "%@: Homebrew에는 %@(으)로 표시됩니다. Tankard는 설치 프로그램이 완료되었는지 확인할 수 없습니다. 앱에 문제가 있으면 다시 실행하세요.";
 "%@: possibly a different app, not offered. The cask %@ is for the app ID %@; this app's ID is %@." = "%@: 다른 앱일 수 있어 제안하지 않습니다. cask %@의 앱 ID는 %@이고, 이 앱의 ID는 %@입니다.";
+"%@: the version to uninstall is now %@, it was %@." = "%@: 제거할 버전이 이제 %@입니다. 이전에는 %@이었습니다.";
 "%@: upgrades will leave it out" = "%@: 업그레이드에서 제외됩니다";
 "%lld %@" = "%lld %@";
 "%lld Homebrew bottles" = "Homebrew bottle %lld개";
@@ -817,6 +820,7 @@
 "Notes from %lld %@ packages" = "%lld개 %@ 패키지의 참고 사항";
 "Notes from brew" = "brew의 참고 사항";
 "Nothing changed since then" = "그 이후 변경된 것 없음";
+"Nothing has run yet. Check the commands and click Restore again." = "아직 아무것도 실행되지 않았습니다. 명령을 확인하고 복원을 다시 클릭하세요.";
 "Nothing here" = "여기엔 아무것도 없음";
 "Nothing here can be restored automatically" = "여기 있는 항목은 자동으로 복원할 수 없습니다";
 "Nothing installed comes from it. brew deletes its local copy and stops trusting it; if you add it again later, Tankard asks again." = "설치된 항목 중 이 tap에서 온 것은 없습니다. brew가 로컬 사본을 삭제하고 이 tap을 더 이상 신뢰하지 않습니다. 나중에 다시 추가하면 Tankard가 다시 묻습니다.";

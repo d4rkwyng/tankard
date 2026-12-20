@@ -274,6 +274,10 @@ struct RestoreConfirmView: View {
                         Label(line, systemImage: "arrow.uturn.backward.circle")
                             .font(.system(size: 12.5))
                     }
+                    ForEach(Array(plan.removalLines.enumerated()), id: \.offset) { _, line in
+                        Label(line, systemImage: "minus.circle")
+                            .font(.system(size: 12.5))
+                    }
                     CommandDetails(commands: plan.steps.map(\.display), title: "Details: the brew commands")
                         .padding(.top, 6)
                 }

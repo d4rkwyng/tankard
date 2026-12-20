@@ -15,6 +15,7 @@
 "%@ %@ needs administrator rights" = "%@ %@ needs administrator rights";
 "%@ %@ so far" = "%@ %@ so far";
 "%@ %@ still installed" = "%@ %@ still installed";
+"%@ %@ will be uninstalled; %@ stays." = "%@ %@ will be uninstalled; %@ stays.";
 "%@ %@: %@" = "%@ %@: %@";
 "%@ %@…" = "%@ %@…";
 "%@ %lld package" = "%@ %lld package";
@@ -28,6 +29,7 @@
 "%@ cancelled" = "%@ cancelled";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it.";
 "%@ complete" = "%@ complete";
+"%@ could not be put back, so these steps did not run: %@. Restore again from Restore Points to retry." = "%@ could not be put back, so these steps did not run: %@. Restore again from Restore Points to retry.";
 "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again.";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ didn't start: %@ is still running. Try again when it finishes.";
 "%@ didn't start: Homebrew isn't ready yet. Refresh, then try again." = "%@ didn't start: Homebrew isn't ready yet. Refresh, then try again.";
@@ -102,6 +104,7 @@
 "%@: %@ %@." = "%@: %@ %@.";
 "%@: Homebrew lists %@. Tankard can't confirm the installer finished; run it again if the app misbehaves." = "%@: Homebrew lists %@. Tankard can't confirm the installer finished; run it again if the app misbehaves.";
 "%@: possibly a different app, not offered. The cask %@ is for the app ID %@; this app's ID is %@." = "%@: possibly a different app, not offered. The cask %@ is for the app ID %@; this app's ID is %@.";
+"%@: the version to uninstall is now %@, it was %@." = "%@: the version to uninstall is now %@, it was %@.";
 "%@: upgrades will leave it out" = "%@: upgrades will leave it out";
 "%lld %@" = "%lld %@";
 "%lld Homebrew bottles" = "%lld Homebrew bottles";
@@ -817,6 +820,7 @@
 "Notes from %lld %@ packages" = "Notes from %lld %@ packages";
 "Notes from brew" = "Notes from brew";
 "Nothing changed since then" = "Nothing changed since then";
+"Nothing has run yet. Check the commands and click Restore again." = "Nothing has run yet. Check the commands and click Restore again.";
 "Nothing here" = "Nothing here";
 "Nothing here can be restored automatically" = "Nothing here can be restored automatically";
 "Nothing installed comes from it. brew deletes its local copy and stops trusting it; if you add it again later, Tankard asks again." = "Nothing installed comes from it. brew deletes its local copy and stops trusting it; if you add it again later, Tankard asks again.";

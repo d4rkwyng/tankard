@@ -318,6 +318,9 @@ public struct RestoreStep: Sendable, Equatable, Identifiable {
     /// in the Cellar right before the uninstall runs; without it,
     /// `brew uninstall` would remove the only version left.
     public var keg: Keg?
+    /// A rollback's uninstall: the version `brew uninstall` removes (the
+    /// one in use when the plan was made). Compared again on confirm.
+    public var removing: String?
     public var id: String { "\(package)|\(kind.rawValue)" }
 
     public struct Keg: Sendable, Equatable, Hashable {
@@ -330,12 +333,14 @@ public struct RestoreStep: Sendable, Equatable, Identifiable {
         }
     }
 
-    public init(kind: Kind, package: String, arguments: [String], environment: [String: String], keg: Keg? = nil) {
+    public init(kind: Kind, package: String, arguments: [String], environment: [String: String], keg: Keg? = nil,
+                removing: String? = nil) {
         self.kind = kind
         self.package = package
         self.arguments = arguments
         self.environment = environment
         self.keg = keg
+        self.removing = removing
     }
 
     public var display: String { BrewCommands.display(arguments, environment: environment) }
@@ -377,6 +382,14 @@ public struct RestorePlan: Sendable, Equatable {
         }
     }
 
+    /// One line per rollback: which version the uninstall removes, and
+    /// which keg stays.
+    public var removalLines: [String] {
+        steps.compactMap { s in
+            guard s.kind == .rollbackUninstall, let keg = s.keg, let removing = s.removing else { return nil }
+            return String(localized: "\(keg.name) \(removing) will be uninstalled; \(keg.version) stays.")
+        }
+    }
 
     static func shortName(_ key: String) -> String {
         let base = key.split(separator: "|").first.map(String.init) ?? key
@@ -459,7 +472,8 @@ public struct RestorePlan: Sendable, Equatable {
                 rollbacks.append(RestoreStep(kind: .rollbackUninstall, package: c.id,
                                              arguments: ["uninstall", "--formula"] + BrewOperand.one(q),
                                              environment: [Self.noAutoremoveKey: "1"],
-                                             keg: RestoreStep.Keg(name: c.now.name, version: c.then.version)))
+                                             keg: RestoreStep.Keg(name: c.now.name, version: c.then.version),
+                                             removing: c.now.installedVersion))
                 rollbacks.append(RestoreStep(kind: .rollbackLink, package: c.id,
                                              arguments: ["link", "--formula"] + BrewOperand.one(q), environment: [:]))
                 if pinAfter {
@@ -510,9 +524,20 @@ public struct RestorePlan: Sendable, Equatable {
         let kept = Set(plan.steps.map(\.package))
         let lost = steps.filter { $0.kind == .rollbackUninstall && !kept.contains($0.package) }
             .map { s in s.keg.map { "\($0.name) \($0.version)" } ?? s.package }
+        var removingChanged: [String] = []
+        for old in steps where old.kind == .rollbackUninstall {
+            guard let now = plan.steps.first(where: { $0.id == old.id }), old.removing != now.removing else { continue }
+            let name = now.keg?.name ?? old.keg?.name ?? Self.shortName(old.package)
+            let nowVersion = now.removing ?? ""
+            let wasVersion = old.removing ?? ""
+            removingChanged.append(String(localized: "\(name): the version to uninstall is now \(nowVersion), it was \(wasVersion)."))
+        }
         if !lost.isEmpty {
             let names = lost.joined(separator: ", ")
             plan.notice = String(localized: "No longer in the Cellar: \(names). brew cleanup removed it after this list was made, so it can't be rolled back and was taken out of the restore. Nothing has run yet. Check the commands and click Restore again.")
+        } else if !removingChanged.isEmpty {
+            let again = String(localized: "Nothing has run yet. Check the commands and click Restore again.")
+            plan.notice = (removingChanged + [again]).joined(separator: " ")
         } else if plan.steps != steps {
             plan.notice = String(localized: "What is installed changed since this list was made. Nothing has run yet. Check the commands and click Restore again.")
         }
@@ -530,10 +555,14 @@ public struct RestorePlan: Sendable, Equatable {
 public final class RestorePointStore {
     public nonisolated static let maxPoints = 20
 
-    public private(set) var points: [RestorePoint]
+    public private(set) var points: [RestorePoint] {
+        didSet { reconcilePendingPlan() }
+    }
     /// The sheet (Homebrew → Restore Points…).
     public var isShowing = false
-    public var selection: RestorePoint.ID?
+    public var selection: RestorePoint.ID? {
+        didSet { reconcilePendingPlan() }
+    }
     /// The confirmation for a restore, when open.
     public var pendingPlan: RestorePlan?
     @ObservationIgnored public let directory: URL?
@@ -605,6 +634,20 @@ public final class RestorePointStore {
 
     public var selected: RestorePoint? {
         selection.flatMap { id in points.first { $0.id == id } } ?? points.first
+    }
+
+    /// A confirmation with no source (tests, a hand-built plan) stays.
+    /// Otherwise it belongs only to the restore point it was made from.
+    public func planBelongsToSelection(_ plan: RestorePlan) -> Bool {
+        guard let source = plan.source else { return true }
+        return selected?.id == source.point.id
+    }
+
+    /// 0.9.15 (tank-astra-20): a confirmation made for one restore point
+    /// must not stay open after the selection or the saved points change.
+    private func reconcilePendingPlan() {
+        guard let plan = pendingPlan, !planBelongsToSelection(plan) else { return }
+        pendingPlan = nil
     }
 
     nonisolated static func fileURL(_ p: RestorePoint, in dir: URL) -> URL {

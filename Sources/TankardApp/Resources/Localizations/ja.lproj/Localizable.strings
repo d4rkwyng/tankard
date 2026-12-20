@@ -15,6 +15,7 @@
 "%@ %@ needs administrator rights" = "%@ %@ には管理者権限が必要です";
 "%@ %@ so far" = "%@ %@ 受信済み";
 "%@ %@ still installed" = "%1$@ %2$@ はまだインストールされています";
+"%@ %@ will be uninstalled; %@ stays." = "%@ %@ はアンインストールされます。%@ は残ります。";
 "%@ %@: %@" = "%@ %@: %@";
 "%@ %@…" = "%@ %@…";
 "%@ %lld package" = "%@ %lld個のパッケージ";
@@ -28,6 +29,7 @@
 "%@ cancelled" = "%@ はキャンセルされました";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "%1$@ はスキャン後に変更されました（現在のバージョンは %2$@）。そのため Tankard は置き換えませんでした。「再スキャン」をクリックして、Homebrew で何ができるか確認してください。";
 "%@ complete" = "%@ が完了しました";
+"%@ could not be put back, so these steps did not run: %@. Restore again from Restore Points to retry." = "%@ を元に戻せなかったため、次の手順は実行されませんでした: %@。再試行するには「復元ポイント」からもう一度復元してください。";
 "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@が終了しなかったため、アップグレードを保留しました。ご自身で終了してから、もう一度アップグレードしてください。";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ を開始できませんでした: %@ がまだ実行中です。終了してからもう一度お試しください。";
 "%@ didn't start: Homebrew isn't ready yet. Refresh, then try again." = "%@ を開始できませんでした: Homebrewの準備ができていません。更新してからもう一度お試しください。";
@@ -102,6 +104,7 @@
 "%@: %@ %@." = "%@: %@ %@。";
 "%@: Homebrew lists %@. Tankard can't confirm the installer finished; run it again if the app misbehaves." = "%@：Homebrew では %@ です。インストーラが完了したかどうか Tankard は確認できません。アプリに問題がある場合はもう一度実行してください。";
 "%@: possibly a different app, not offered. The cask %@ is for the app ID %@; this app's ID is %@." = "%@: 別のアプリの可能性があるため、候補にしません。cask %@ のアプリIDは %@ ですが、このアプリのIDは %@ です。";
+"%@: the version to uninstall is now %@, it was %@." = "%@: アンインストールするバージョンは現在 %@ です。以前は %@ でした。";
 "%@: upgrades will leave it out" = "%@: アップグレードの対象外になります";
 "%lld %@" = "%lld %@";
 "%lld Homebrew bottles" = "%lld個のHomebrew bottle";
@@ -817,6 +820,7 @@
 "Notes from %lld %@ packages" = "%lld個の%@パッケージのメモ";
 "Notes from brew" = "brewからのメモ";
 "Nothing changed since then" = "それ以降の変更はありません";
+"Nothing has run yet. Check the commands and click Restore again." = "まだ何も実行されていません。コマンドを確認して、もう一度「復元」をクリックしてください。";
 "Nothing here" = "ここには何もありません";
 "Nothing here can be restored automatically" = "ここにある項目は自動で復元できません";
 "Nothing installed comes from it. brew deletes its local copy and stops trusting it; if you add it again later, Tankard asks again." = "インストール済みのものでこのtapから来たものはありません。brewはローカルのコピーを削除し、このtapの信頼も解除します。後でもう一度追加すると、Tankardは再び確認します。";

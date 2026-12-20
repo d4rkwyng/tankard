@@ -7,6 +7,31 @@ import TankardCore
 // then only through the demo's fake brew.
 
 extension Demo {
+    /// FNV-1a of `path`, as a fake device/inode pair. Demo mode never
+    /// reads this Mac's Cellar, so identities are hashes of the paths.
+    nonisolated static func demoIdentity(_ path: String) -> FileIdentity {
+        var hash: UInt64 = 1_469_598_103_934_665_6037
+        for b in path.utf8 {
+            hash ^= UInt64(b)
+            hash = hash &* 1_099_511_628_211
+        }
+        return FileIdentity(device: 1, inode: hash == 0 ? 1 : hash)
+    }
+
+    /// Formula name → newest installed version, from demo `brew info` JSON.
+    nonisolated static func demoNewestVersions(_ info: Data) -> [String: String] {
+        guard let root = (try? JSONSerialization.jsonObject(with: info)) as? [String: Any],
+              let formulae = root["formulae"] as? [[String: Any]] else { return [:] }
+        var out: [String: String] = [:]
+        for f in formulae {
+            guard let name = f["name"] as? String else { continue }
+            let versions = (f["installed"] as? [[String: Any]] ?? []).compactMap { $0["version"] as? String }
+            guard let newest = versions.max(by: { RollbackPolicy.isOlder($0, than: $1) }) else { continue }
+            out[name] = newest
+        }
+        return out
+    }
+
     /// "5.8.3" → "5.8.2" (a plausible older version for the demo).
     nonisolated static func olderVersion(_ v: String) -> String {
         var parts = v.split(separator: ".", omittingEmptySubsequences: false).map(String.init)
