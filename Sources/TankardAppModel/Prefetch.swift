@@ -46,14 +46,16 @@ public enum Prefetch {
     /// The sheet runs that prefetch: upgrades and installs (Upgrade All, a
     /// selection, a Brewfile's missing packages).
     public static func applies(_ action: SessionAction) -> Bool {
-        action == .upgrade || action == .install
+        action == .upgrade || action == .install || action == .reinstall
     }
 
     /// Whether `p`'s download belongs in the fetch.
-    public static func fetchable(_ p: Package) -> Bool {
+    public static func fetchable(_ p: Package, action: SessionAction = .upgrade) -> Bool {
         if p.id.hasPrefix("command:") { return false }
         switch p.kind {
-        case .formula: return p.upgradeHasBottle == true && !p.pinned
+        case .formula:
+            if action == .reinstall { return p.currentHasBottle == true && !p.pinned }
+            return p.upgradeHasBottle == true && !p.pinned
         case .cask: return p.currentVersion != "latest"
         }
     }
@@ -65,7 +67,7 @@ public enum Prefetch {
         var out: [(arguments: [String], targets: [Package])] = []
         for kind in [PackageKind.formula, .cask] {
             var seen = Set<String>()
-            let targets = packages.filter { $0.kind == kind && fetchable($0) && seen.insert($0.qualifiedName).inserted }
+            let targets = packages.filter { $0.kind == kind && fetchable($0, action: action) && seen.insert($0.qualifiedName).inserted }
             // 0.9.7 (round 2): one package too. Stop Now interrupts a
             // download only in a `brew fetch` step; inside an install step
             // it waits, so a lone package downloads in a step of its own.

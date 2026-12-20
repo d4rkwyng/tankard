@@ -106,6 +106,8 @@ extension AppStore {
         if upgrade.map(\.isFinished) ?? true { showUpgradeSheet = false }
         showSelfUpdate = false
         uninstallCandidate = nil
+        uninstallPackages = []
+        reinstallConfirmation = nil
         cancelUninstallAutoremoveReview()
         showCleanupSheet = false
         managementSheet = nil

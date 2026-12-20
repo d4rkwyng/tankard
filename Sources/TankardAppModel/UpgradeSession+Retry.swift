@@ -42,7 +42,7 @@ extension UpgradeSession {
     /// Whether this action can be retried from the sheet.
     public nonisolated static func retriesInSheet(_ action: SessionAction) -> Bool {
         switch action {
-        case .upgrade, .install, .replaceBottle: return true
+        case .upgrade, .install, .reinstall, .replaceBottle: return true
         default: return false
         }
     }
@@ -88,6 +88,8 @@ extension AppStore {
             startSession(.install, packages: left, fromActivity: true)
         case .replaceBottle:
             startReplaceWithBottle(pkgs, fromActivity: true)
+        case .reinstall:
+            startReinstall(pkgs, fromActivity: true)
         default:
             return
         }

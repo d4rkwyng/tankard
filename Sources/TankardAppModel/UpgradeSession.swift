@@ -7,6 +7,8 @@ import TankardCore
 /// What a sheet run does to its packages.
 public enum SessionAction: String, Sendable {
     case upgrade, install, uninstall
+    /// `brew reinstall` of an installed package (the context menu).
+    case reinstall
     /// 0.3: `brew reinstall --force-bottle` of a source build.
     case replaceBottle
     /// 0.3: `brew cleanup` (one command, no packages).
@@ -29,7 +31,7 @@ public enum SessionAction: String, Sendable {
         case .upgrade: return String(localized: "Upgrade")
         case .install: return String(localized: "Install")
         case .uninstall: return String(localized: "Uninstall")
-        case .replaceBottle: return String(localized: "Reinstall")
+        case .reinstall, .replaceBottle: return String(localized: "Reinstall")
         case .cleanup: return String(localized: "Cleanup")
         case .autoremove: return String(localized: "Remove unused")
         case .tap: return String(localized: "Add tap")
@@ -45,7 +47,7 @@ public enum SessionAction: String, Sendable {
         case .upgrade: return String(localized: "Upgrading")
         case .install: return String(localized: "Installing")
         case .uninstall: return String(localized: "Uninstalling")
-        case .replaceBottle: return String(localized: "Reinstalling")
+        case .reinstall, .replaceBottle: return String(localized: "Reinstalling")
         case .cleanup: return String(localized: "Cleaning up")
         case .autoremove: return String(localized: "Removing unused dependencies")
         case .tap: return String(localized: "Adding tap")
@@ -63,7 +65,7 @@ public enum SessionAction: String, Sendable {
         case .upgrade: return String(localized: "upgraded")
         case .install: return String(localized: "installed")
         case .uninstall: return String(localized: "uninstalled")
-        case .replaceBottle: return String(localized: "reinstalled")
+        case .reinstall, .replaceBottle: return String(localized: "reinstalled")
         case .cleanup: return String(localized: "done")
         case .autoremove: return String(localized: "done")
         case .tap: return String(localized: "tapped")
@@ -344,6 +346,9 @@ public final class UpgradeSession: Identifiable {
     public private(set) var isFinished = false
     public let intelbrewMode: Bool
     public let action: SessionAction
+    /// The packages the user asked to uninstall (not the unused
+    /// dependencies that follow). Empty: treat every package as a root.
+    public var uninstallRootIDs: Set<String> = []
     public let logURL: URL?
     /// 0.8: what the running command is downloading now (nil: nothing, or
     /// not known). Watched from brew's downloads folder, not its output.
@@ -790,8 +795,18 @@ public final class UpgradeSession: Identifiable {
         if action == .uninstall {
             // 0.9.7 (gate nit): a cancelled password: say that, not the plan.
             if passwordCancelledOnly { return lockOrCancelSubtitle }
-            // 0.8: more than one item is the package and its no-longer-needed dependencies.
-            if packages.count > 1 { return String(localized: "With the dependencies nothing else needs") }
+            // 0.8: extra packages beyond the ones the user chose are the
+            // no-longer-needed dependencies. A multi-selection uninstall
+            // of several chosen packages is not that.
+            if uninstallRootIDs.isEmpty {
+                // 0.8: more than one item is the package and its no-longer-needed dependencies.
+                if packages.count > 1 { return String(localized: "With the dependencies nothing else needs") }
+            } else {
+                if packages.contains(where: { !uninstallRootIDs.contains($0.id) }) {
+                    return String(localized: "With the dependencies nothing else needs")
+                }
+                if uninstallRootIDs.count > 1 { return String(localized: "One brew uninstall each") }
+            }
             // 0.8.4: one step per installed version.
             if total > 1 { return String(localized: "Every installed version, one brew uninstall each") }
             // 0.9.7 (gate nit): a cask has no dependencies to keep.
@@ -1257,6 +1272,7 @@ public final class UpgradeSession: Identifiable {
         switch action {
         case .uninstall: verb = String(localized: "\(name) uninstalled")
         case .install: verb = String(localized: "\(name) installed")
+        case .reinstall, .replaceBottle: verb = String(localized: "\(name) reinstalled")
         default: verb = String(localized: "\(name) upgraded")
         }
         if services.isEmpty {

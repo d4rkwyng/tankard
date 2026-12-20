@@ -282,7 +282,7 @@ public struct PostInstallNotes: Identifiable, Equatable, Sendable {
     /// after the run (so the text is brew's for the new version). nil when
     /// none has caveats, or for other actions.
     public static func make(action: SessionAction, changedIDs: [String], packages: [Package], prefix: String?) -> PostInstallNotes? {
-        guard action == .upgrade || action == .install else { return nil }
+        guard action == .upgrade || action == .install || action == .reinstall else { return nil }
         let byID = Dictionary(packages.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let notes = changedIDs.compactMap { id -> Note? in
             guard let p = byID[id], let c = p.caveats else { return nil }
