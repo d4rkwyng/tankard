@@ -200,6 +200,9 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
     case dependencyCompiles(String)
     /// A dependency it needs is pinned and has an upgrade waiting.
     case dependencyPinned(String)
+    /// A dependency `brew upgrade` would also upgrade is held by skip-this-
+    /// version or the bump rule.
+    case dependencyHeldByRules(String)
     /// brew's installed-dependents check would go on to upgrade (or
     /// rebuild) this dependent, and it has no bottle.
     case dependentCompiles(package: String, dependent: String)
@@ -260,6 +263,7 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
         case .compiles: return String(localized: "no bottle, would compile from source")
         case .dependencyCompiles(let d): return String(localized: "its dependency \(d) would compile from source")
         case .dependencyPinned(let d): return String(localized: "its dependency \(d) is pinned")
+        case .dependencyHeldByRules(let d): return String(localized: "its dependency \(d) is held by the upgrade rules")
         case .unsupportedPlatform(let os): return String(localized: "the new version no longer supports macOS (it needs \(os))")
         case .dependencyUnsupportedPlatform(let d): return String(localized: "its dependency \(d) no longer supports macOS (its new version needs Linux)")
         case .dependentCompiles(let p, let d): return String(localized: "upgrading \(p) would need \(d) rebuilt from source; upgrade by hand")
