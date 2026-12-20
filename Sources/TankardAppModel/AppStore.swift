@@ -1933,7 +1933,13 @@ public final class AppStore {
         guard !statusStale else { return rereadStaleStatus() }
         // 0.9.4 (bug hunt R1 review): a plan gone stale since the last
         // read shows its new targets first; the next Upgrade runs them.
-        guard !revalidateUpgradePlan(), let plan = upgradePlan else { return }
+        // tank-g44-3: revalidate only filters the remote split from when
+        // the sheet opened. A session that started or ended meanwhile
+        // would stay stale if Confirm returned on a list change first.
+        // Re-split the revalidated plan on a fresh reading before that
+        // return, so dropped targets stay dropped and the note stays.
+        let listChanged = revalidateUpgradePlan()
+        guard let plan = upgradePlan else { return }
         // 0.9.11: the session may have changed since the sheet opened (SSH or
         // Screen Sharing started, or ended). A fresh reading splits the plan
         // again; if that differs, the page shows the new split and nothing
@@ -1942,6 +1948,7 @@ public final class AppStore {
             upgradePlan = resplit
             return
         }
+        guard !listChanged else { return }
         upgradePlan = nil
         let run = plan.toRun
         if run.isEmpty {
