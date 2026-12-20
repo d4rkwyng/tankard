@@ -398,14 +398,19 @@ warns instead. No variable stops bin/brew reading brew.env (`HOMEBREW_USER_CONFI
 one it won't take), and pointing `XDG_CONFIG_HOME` somewhere empty would hide the user's
 file without saying so.
 
-**Which user brew.env (0.8.4).** bin/brew takes the user file from `XDG_CONFIG_HOME`, else
-`HOMEBREW_XDG_CONFIG_HOME`, else `~/.homebrew`. Before 0.8.4 Tankard looked it up with its
+**Which user brew.env (0.8.4).** bin/brew loads `/etc/homebrew/brew.env` and
+`<prefix>/etc/homebrew/brew.env` first, then takes the user file from `XDG_CONFIG_HOME`, else
+`HOMEBREW_XDG_CONFIG_HOME`, else `~/.homebrew`. Those two earlier files can set
+`HOMEBREW_XDG_CONFIG_HOME` (the prefix file wins over the system file, and both win over the
+environment Tankard passes); they cannot set `XDG_CONFIG_HOME`. When `XDG_CONFIG_HOME` is
+set, it still picks the user file. Before 0.8.4 Tankard looked it up with its
 own `XDG_CONFIG_HOME` but never passed that to brew, so a terminal launch could show one
 file while brew read another, and a profile's `XDG_CONFIG_HOME` was never seen at all. Now
 both come from one place: `EnvironmentSources.configHomeEnvironment()` (the same pass-through
 as the allowed settings), which `BrewEnvironment.build` hands to brew and `load` uses to
-pick the brew.env it reads, so Intelbrew detection, the auto-update pause check and Health
-read the file brew reads. `parseShell` expands a leading `$HOME`, `${HOME}` or `~` in
+pick the brew.env it reads, after applying a `HOMEBREW_XDG_CONFIG_HOME` redirect from the
+system or prefix file, so Intelbrew detection, the auto-update pause check, Health and the
+foreign-askpass check read the file brew reads. `parseShell` expands a leading `$HOME`, `${HOME}` or `~` in
 `XDG_CONFIG_HOME` (only there); anything else that needs the shell is skipped. bin/brew
 passes the value on to Ruby as `HOMEBREW_XDG_CONFIG_HOME` (and `HOMEBREW_USER_CONFIG_HOME`),
 so the other files brew keeps in that folder (`trust.json` for `brew trust`, the global
@@ -415,7 +420,9 @@ see it, as git in Terminal does.
 **brew.env files** are read by `bin/brew` itself and exported over the top of the
 environment Tankard passes, so anything there applies no matter who starts brew (and can
 override Tankard's own values): `/etc/homebrew/brew.env`, `<prefix>/etc/homebrew/brew.env`,
-then `~/.homebrew/brew.env` (or `$XDG_CONFIG_HOME/homebrew/brew.env`). Tankard doesn't copy
+then `~/.homebrew/brew.env` (or `$XDG_CONFIG_HOME/homebrew/brew.env`, or
+`$HOMEBREW_XDG_CONFIG_HOME/homebrew/brew.env` when that is set in the environment or in
+either of the first two files). Tankard doesn't copy
 them in, it only lists them in Health ▸ Environment (with the warnings above).
 
 **Mirrors and Tankard's own requests.** Discover and the tap index still fetch
