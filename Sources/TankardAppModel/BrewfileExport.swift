@@ -1,6 +1,6 @@
 import Foundation
 
-// tank-astra-92 (0.9.14): exporting a Brewfile never lets brew write to the
+// 0.9.14: exporting a Brewfile never lets brew write to the
 // user's own path. brew bundle dump writes a temp file in the same folder
 // (same volume, so the last step is an atomic rename(2)); an existing
 // Brewfile is copied aside first and the copy is kept.

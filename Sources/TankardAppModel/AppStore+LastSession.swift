@@ -27,7 +27,7 @@ public struct HeldInstallMarker: Codable, Equatable, Sendable {
         public var receiptIDs: [String]
         /// When the step started (a receipt written after it is this run's).
         public var startedAt: Date
-        /// tank-astra-13: this step is one that asks for the admin password
+        /// This step is one that asks for the admin password
         /// (`AdminPassword.required`), so its `sudo` ticket must be ended
         /// once it is over. nil in a marker an older build wrote.
         public var needsPassword: Bool? = nil
@@ -138,7 +138,7 @@ extension AppStore {
         return LaunchGate(marker: marker, mustReread: true)
     }
 
-    /// tank-astra-13: Quit Anyway leaves the install running and so never
+    /// Quit Anyway leaves the install running and so never
     /// reaches the `sudo -k` a finished password group gets (SudoReset). Once
     /// that install is seen to be over (the next launch, or after waiting
     /// for it), the same `sudo -k` runs, so a `timestamp_type=global`

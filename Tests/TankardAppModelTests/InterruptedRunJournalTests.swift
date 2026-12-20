@@ -3,14 +3,14 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// tank-astra-135: the interrupted-run offer ("Upgrade the Remaining N").
+// The interrupted-run offer ("Upgrade the Remaining N").
 // Direction under test:
 //  (i)  a package the user CHOSE by hand that is skipped or left to its own
 //       updater: does it come back in the offer after the interruption?
 //  (ii) a package the user SKIPPED: is it ever upgraded, or does it lose its
 //       skip?
 @MainActor
-struct TankAstra135Tests {
+struct InterruptedRunJournalTests {
     func store() async throws -> (AppStore, Package, Package) {
         var deps = Demo.dependencies(.arm64, pace: 0.01)
         deps.remoteProbeTTL = 0
@@ -37,7 +37,7 @@ struct TankAstra135Tests {
         return []
     }
 
-    @Test func astra135HandPickedStartSavesTargetIDs() async throws {
+    @Test func interruptedRunHandPickedStartSavesTargetIDs async throws {
         let (s, chosen, _) = try await store()
         s.startUpgrade([chosen])
         let j = try #require(s.settings.defaults.data(forKey: RunJournal.key).flatMap(RunJournal.decode))
@@ -45,7 +45,7 @@ struct TankAstra135Tests {
         #expect(j.targetIDs == [chosen.id])
     }
 
-    @Test func astra135UpgradeAllStartSavesOrigin() async throws {
+    @Test func interruptedRunUpgradeAllStartSavesOrigin async throws {
         let (s, first, second) = try await store()
         s.report?.packages = [first, second] // No cask App Management prompt before the write.
         s.startUpgrade(nil)
@@ -58,7 +58,7 @@ struct TankAstra135Tests {
     /// package in another tap is the only short-name match (`chosen` itself
     /// is gone). The same run written with package ids still offers only
     /// the chosen id.
-    @Test func astra135HandPickedJournalWithoutIdsOffersNothing() async throws {
+    @Test func interruptedRunHandPickedJournalWithoutIdsOffersNothing async throws {
         let (s, chosen, _) = try await store()
         try #require(chosen.fullName == chosen.name)
         var skipped = chosen
@@ -89,7 +89,7 @@ struct TankAstra135Tests {
     /// An older journal has no hand-picked flag. A shared short name whose
     /// other package is skipped is not in `upgradable`, so the offer is only
     /// the strict-list match and says nothing was left out.
-    @Test func astra135OldJournalSharedShortNameOffersOnlyTheStrictMatch() async throws {
+    @Test func interruptedRunOldJournalSharedShortNameOffersOnlyTheStrictMatch async throws {
         let (s, chosen, _) = try await store()
         try #require(chosen.fullName == chosen.name)
         var skipped = chosen
@@ -105,7 +105,7 @@ struct TankAstra135Tests {
         #expect(offer.packages.map(\.id) == [chosen.id])
     }
 
-    @Test func astra135TruncatedJournalDoesNotOfferAnUpgrade() async throws {
+    @Test func interruptedRunTruncatedJournalDoesNotOfferAnUpgrade async throws {
         let (s, chosen, _) = try await store()
         s.saveRunJournal([chosen], origin: .handPicked)
         let data = try #require(s.settings.defaults.data(forKey: RunJournal.key))
@@ -117,7 +117,7 @@ struct TankAstra135Tests {
     // (i) The user picked `chosen` (skipped version, allowed by hand) and
     // `other`; the run was interrupted. The offer should bring `chosen` back.
     @Test(arguments: [false, true])
-    func astra135ChosenSkippedPackageIsOfferedAgain_FIX(held: Bool) async throws {
+    func interruptedRunChosenSkippedPackageIsOfferedAgain_FIX(held: Bool) async throws {
         let (s, other, chosenBase) = try await store()
         let chosen = held ? try #require(s.packages.first { $0.name == "google-chrome" && $0.isManualUpgradeTarget }) : chosenBase
         if held { s.setSelfUpdatePolicy(chosen, .app) } else { s.setVersionSkipped(chosen, true) }
@@ -133,7 +133,7 @@ struct TankAstra135Tests {
         #expect(ids.contains(chosen.id), "the package the user chose by hand comes back in the offer")
     }
 
-    @Test func astra135UpgradeAllOmitsPackageSkippedBeforeRelaunch_GUARD() async throws {
+    @Test func interruptedRunUpgradeAllOmitsPackageSkippedBeforeRelaunch_GUARD async throws {
         let (s, keep, skipped) = try await store()
         journal(s, [keep, skipped], handPicked: false)
         s.setVersionSkipped(skipped, true)
@@ -144,7 +144,7 @@ struct TankAstra135Tests {
 
     // (ii) A package skipped while the offer is open must not be upgraded by
     // its Upgrade button, and its skip must still be there afterwards.
-    @Test func astra135SkippedWhileOfferOpenIsNotUpgraded_FIX() async throws {
+    @Test func interruptedRunSkippedWhileOfferOpenIsNotUpgraded_FIX async throws {
         let (s, keep, late) = try await store()
         journal(s, [keep, late])
         try #require(s.offerInterruptedRun())
@@ -160,7 +160,7 @@ struct TankAstra135Tests {
     }
 
     // (ii) Skipped BEFORE the relaunch: it is not in the offer and keeps its skip.
-    @Test func astra135SkippedBeforeRelaunchIsNeverOfferedAndKeepsItsSkip_GUARD() async throws {
+    @Test func interruptedRunSkippedBeforeRelaunchIsNeverOfferedAndKeepsItsSkip_GUARD async throws {
         let (s, keep, skipped) = try await store()
         s.setVersionSkipped(skipped, true)
         let skippedNow = try #require(s.packages.first { $0.id == skipped.id })
@@ -175,7 +175,7 @@ struct TankAstra135Tests {
     }
 
     // Hold gained while the offer is open: dropped too.
-    @Test func astra135HeldWhileOfferOpenIsNotUpgraded_FIX() async throws {
+    @Test func interruptedRunHeldWhileOfferOpenIsNotUpgraded_FIX async throws {
         let (s, keep, _) = try await store()
         let chrome = try #require(s.packages.first { $0.name == "google-chrome" && $0.isManualUpgradeTarget })
         journal(s, [keep, chrome])
@@ -191,7 +191,7 @@ struct TankAstra135Tests {
     // PIN: a package that was already skipped AND hand-picked when the offer
     // opened still runs on confirm. Build the offer by hand to isolate the
     // comparison against the opening snapshot.
-    @Test func astra135AlreadySkippedAndPickedStillRunsOnConfirm_PIN() async throws {
+    @Test func interruptedRunAlreadySkippedAndPickedStillRunsOnConfirm_PIN async throws {
         let (s, keep, picked) = try await store()
         s.setVersionSkipped(picked, true)
         let pickedNow = try #require(s.packages.first { $0.id == picked.id })

@@ -3,14 +3,14 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// tank-astra-97: a rollback's uninstall step passes HOMEBREW_NO_AUTOREMOVE=1,
+// A rollback's uninstall step passes HOMEBREW_NO_AUTOREMOVE=1,
 // but bin/brew exports every brew.env line over it, so with
 // HOMEBREW_NO_AUTOREMOVE=0 in brew.env `brew uninstall` also autoremoves
 // unrelated formulae the sheet never listed. Clean Up refuses in that case
 // (0.9.4 A1); a restore's restorePrecondition has only the keg check and the
 // askpass refusal.
 @MainActor
-struct TankAstra97RollbackAutoremoveTests {
+struct RollbackAutoremoveSkipTests {
     func rig(_ files: [String: BrewEnvFileRead], dryRun: UninstallDryRunStub.Answer? = nil) async -> (AppStore, CallLog) {
         var deps = Demo.dependencies(.intelbrew, pace: 0)
         if let dryRun {

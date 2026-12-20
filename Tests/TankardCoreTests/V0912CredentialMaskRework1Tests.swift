@@ -54,7 +54,7 @@ struct V0912CredentialMaskRework1Tests {
         }
     }
 
-    /// tank-astra-10 (rework, item 1): `tankard status --json` (and the
+    /// Rework, item 1: `tankard status --json` (and the
     /// status.json the app writes with the same encoder) holds no credential
     /// from an Intelbrew remote, `env` included.
     @Test func credentialedIntelbrewRemoteIsMaskedInJSON() async throws {

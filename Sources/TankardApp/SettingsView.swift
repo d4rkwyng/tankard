@@ -226,7 +226,7 @@ struct GeneralSettings: View {
     private let notificationNote = State<String?>(initialValue: nil)
     private let notificationsDenied = State<Bool>(initialValue: false)
     private let loginOn = State<Bool?>(initialValue: nil)
-    /// tank-astra-68: bumped when Tankard becomes active again (the user comes
+    /// Bumped when Tankard becomes active again (the user comes
     /// back from System Settings after approving), so the note is read again.
     private let loginTick = State<Int>(initialValue: 0)
 
@@ -262,7 +262,7 @@ struct GeneralSettings: View {
                             loginOn.wrappedValue = loginItem.isEnabled
                         }))
                 }
-                // tank-astra-68: the live status, always. A note saved at the
+                // The live status, always. A note saved at the
                 // click kept "Waiting for approval" up after the approval.
                 if let note = loginItem.statusNote {
                     SettingsNote(note)

@@ -4,7 +4,7 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// tank-astra-92 (0.9.14): Brewfile export never lets brew write to the user's
+// 0.9.14: Brewfile export never lets brew write to the user's
 // own path (temp beside it, backup, rename). tank-brewfile-count-cancel-1:
 // counting runs before that rename, so Cancel during `brew bundle list`
 // leaves the destination as it was. Temp dirs only; no real brew, no real

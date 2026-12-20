@@ -7,7 +7,7 @@ import TankardCore
 // as outdated by default whenever the app bundle is older than the cask
 // (HOMEBREW_UPGRADE_AUTO_UPDATES_CASKS defaults on; checked on brew
 // 7.0.14: `brew outdated --cask` listed cursor, github, google-chrome,
-// grok-bot, obsidian and visual-studio-code; with
+// obsidian and visual-studio-code, among other self-updating casks; with
 // HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS=1, none). With "Include
 // self-updating apps" off, the setting said they were left out, yet
 // Upgrade All replaced them. Off now means off: they stay visible, but out

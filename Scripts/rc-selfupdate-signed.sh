@@ -94,7 +94,7 @@ fi
 mkdir -p "$OUT" || fail "can't create $OUT"
 # A folder that can't be entered used to leave OUT empty, and "$OUT/old" was /old.
 OUT=$(cd -P "$OUT" 2>/dev/null && pwd -P) && [ -n "$OUT" ] || fail "can't enter the --out folder"
-# tank-astra-80: this script clears $OUT/old, $OUT/new, $OUT/old-a, $OUT/e2e*
+# This script clears $OUT/old, $OUT/new, $OUT/old-a, $OUT/e2e*
 # and writes $OUT/verify.txt. --out must be new, empty, or one an earlier run
 # of this script marked, never a folder of the user's own.
 OUT_MARK="$OUT/.rc-selfupdate-signed"
@@ -144,7 +144,7 @@ zips_clear_of() {
     done
 }
 echo "rc $RC, previous release $PREV, output $OUT"
-# tank-astra-80: phase A (further down) clears $OUT/old-a the same way; a zip
+# Phase A (further down) clears $OUT/old-a the same way; a zip
 # in it is refused now, before the long download and verify, not after.
 zips_clear_of "$OUT/old-a" || exit 2
 # The script's own files are not zips: the marker is only created (never
@@ -158,7 +158,7 @@ zips_clear_of "$OUT/verify.txt" || exit 2
 # get NAME TAG LOCALZIP: $OUT/NAME/Tankard.app
 get() {
     local name=$1 tag=$2 zip=$3 d="$OUT/$1"
-    # tank-astra-80: `rm -rf "$d"` below clears this half's folder, and a
+    # `rm -rf "$d"` below clears this half's folder, and a
     # zip the user passed that lives in it (either of the two) is gone
     # before it is copied. Refuse, with nothing removed.
     zips_clear_of "$d" || return 1

@@ -2,9 +2,9 @@ import Foundation
 import Testing
 @testable import TankardCore
 
-// tank-astra-70: the installed receipt and the new formula version's
+// The installed receipt and the new formula version's
 // declared dependencies can differ. Auto-update needs the new list.
-struct TankAstra70ClassifierTests {
+struct FormulaDependencyClassifierTests {
     @Test func outdatedFormulaKeepsReceiptAndCurrentDependenciesApart() throws {
         let json = """
         {"formulae":[{

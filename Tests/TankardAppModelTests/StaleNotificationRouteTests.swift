@@ -3,13 +3,13 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// tank-astra-24: a late click on an upgrade-results notification used to
+// A late click on an upgrade-results notification used to
 // open whichever run was current. The notification now carries the run's
 // session ID; a click whose ID is no longer current opens History.
 // Untagged (legacy) notifications keep the previous results route.
 
 @MainActor
-struct TankAstra24Tests {
+struct StaleNotificationRouteTests {
     let review = V085PanelReviewTests()
     let base = V085ProgressPanelTests()
     let defaultAction = "com.apple.UNNotificationDefaultActionIdentifier"

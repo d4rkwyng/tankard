@@ -2,14 +2,14 @@ import Foundation
 import Testing
 @testable import TankardAppModel
 
-// tank-astra-80, the same bug class one phase later: Scripts/rc-selfupdate-signed.sh
+// The same bug class one phase later: Scripts/rc-selfupdate-signed.sh
 // clears $OUT/old-a before building the rc's own tree (phase A), after the zips
 // were copied, so a --old-zip or --new-zip under it was deleted too. The script
 // now refuses at the start, before anything is downloaded, unzipped or removed.
 private let packageRoot = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
-struct TankAstra80OldATests {
+struct SelfUpdateOldAZipGuardTests {
     private func run(_ args: [String]) throws -> (Int32, String) {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/bash")
@@ -26,7 +26,7 @@ struct TankAstra80OldATests {
 
     private func rig(zipPath: (URL, URL) -> URL, makeLink: Bool = false) throws -> (root: URL, out: URL, zip: URL, result: (Int32, String)) {
         let fm = FileManager.default
-        let root = fm.temporaryDirectory.appendingPathComponent("tankard-astra80a-\(UUID().uuidString)")
+        let root = fm.temporaryDirectory.appendingPathComponent("tankard-rc-olda-\(UUID().uuidString)")
         let out = root.appendingPathComponent("out")
         let oldA = out.appendingPathComponent("old-a")
         try fm.createDirectory(at: oldA, withIntermediateDirectories: true)

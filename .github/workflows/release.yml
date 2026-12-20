@@ -14,8 +14,8 @@ name: Release
 # The signing and notarizing steps are Scripts/release.sh, the same script
 # the owner can run locally.
 #
-# Release candidate (2026-12-14; Derek's 12-06 rule: a failed gate costs a
-# candidate, never a version number). Dispatch the "candidate" job BEFORE any
+# Release candidate (2026-12-14): a failed gate costs a
+# candidate, never a version number. Dispatch the "candidate" job BEFORE any
 # public v* tag:
 #
 #   gh workflow run release.yml -f candidate_sha=<full sha on main> -f version=0.9.14

@@ -3,7 +3,7 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// 0.9.12 (tank-astra-09/10/81/88): credentials never reach a file Tankard
+// 0.9.12: credentials never reach a file Tankard
 // writes. Each test drives the real path that writes the file (Add Tap
 // through the queue, a refresh, an automatic run, the status cache) and
 // then reads the file itself.
@@ -14,7 +14,7 @@ struct V0912CredentialMaskAppTests {
 
     func fileText(_ url: URL) -> String { (try? String(contentsOf: url, encoding: .utf8)) ?? "" }
 
-    /// tank-astra-09: Add Tap with credentials in the URL: brew gets the
+    /// Add Tap with credentials in the URL: brew gets the
     /// real URL; History's file and upgrade.log keep it masked.
     @Test func addTapWithCredentialsKeepsThemOutOfHistoryAndTheLog() async throws {
         let dir = try tempDir()
@@ -38,7 +38,7 @@ struct V0912CredentialMaskAppTests {
         #expect(!fileText(deps.logURL!).contains(Self.secret), "upgrade.log")
     }
 
-    /// tank-astra-09: a history.json written before masking is masked when
+    /// A history.json written before masking is masked when
     /// read at launch and written without its credentials at the next save
     /// (rework 2: not at load), and a masked command is never offered for
     /// Retry.
@@ -76,7 +76,7 @@ struct V0912CredentialMaskAppTests {
                           fileExists: { _ in false })
     }
 
-    /// tank-astra-10: the status cache (status.json) the app writes after a
+    /// The status cache (status.json) the app writes after a
     /// read holds no credential from a git remote or an Intelbrew setting.
     @Test func statusCacheHoldsNoCredential() async throws {
         let dir = try tempDir()
@@ -101,7 +101,7 @@ struct V0912CredentialMaskAppTests {
         return 1
     }
 
-    /// tank-astra-88: a failed Refresh is saved in the preferences
+    /// A failed Refresh is saved in the preferences
     /// (lastUpdateFailure) without the credential brew printed; one saved
     /// before masking is read back masked and saved without it the next
     /// time it is saved (rework 2: not at load).
@@ -128,7 +128,7 @@ struct V0912CredentialMaskAppTests {
                 "saved again, masked")
     }
 
-    /// tank-astra-81: an automatic run whose brew update failed keeps the
+    /// An automatic run whose brew update failed keeps the
     /// note in the Auto-update log file and the notification masked.
     @Test func autoUpdateLogAndNotificationHoldNoCredential() async throws {
         let dir = try tempDir()

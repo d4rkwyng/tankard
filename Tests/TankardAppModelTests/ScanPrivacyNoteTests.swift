@@ -1,7 +1,7 @@
 import Testing
 @testable import TankardAppModel
 
-// tank-astra-14: brew vulns sends each installed formula's source repository
+// Brew vulns sends each installed formula's source repository
 // URL and version tag to OSV.dev, so the consent text names those.
 
 struct ScanPrivacyNoteTests {

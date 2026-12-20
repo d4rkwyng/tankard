@@ -3,12 +3,12 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// tank-astra-04 guards. An open Upgrade All plan drops a package that became
+// Guards. An open Upgrade All plan drops a package that became
 // skipped, or was left to its own updater, after the plan was made. A version
 // that was already skipped stays, and a hand-picked list (remoteExplicit) keeps
 // today's behavior. The _FIX tests fail until revalidateUpgradePlan applies that.
 @MainActor
-struct TankAstra04GuardTests {
+struct UpgradePlanGuardTests {
     /// The plan requestUpgrade([package]) would show. A bottle formula starts
     /// at once, so the plan is assigned the way the other store tests do.
     @discardableResult
@@ -33,7 +33,7 @@ struct TankAstra04GuardTests {
 
     // A version skipped before the plan was made still upgrades by hand, including
     // a hand-picked plan whose remoteExplicit stays false.
-    @Test func astra04SkippedBeforeHandPickedPlanStays() async throws {
+    @Test func upgradeAllPlanSkippedBeforeHandPickedPlanStays async throws {
         let s = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0), settings: testSettings())
         await s.start()
         let target = try #require(s.upgradable.first { startsAtOnce(s, $0) }, "the demo has an upgrade that starts at once")
@@ -49,7 +49,7 @@ struct TankAstra04GuardTests {
     }
 
     // Revalidation with nothing newly skipped leaves an Upgrade All plan's rows as they are.
-    @Test func astra04RevalidateKeepsRowsWhenNothingSkipped() async throws {
+    @Test func upgradeAllPlanRevalidateKeepsRowsWhenNothingSkipped async throws {
         let s = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0), settings: testSettings())
         await s.start()
         #expect(s.upgradable.count >= 2, "the demo needs several upgrades")
@@ -64,7 +64,7 @@ struct TankAstra04GuardTests {
     }
 
     // Skipping one row of an open Upgrade All plan drops that row and leaves the others.
-    @Test func astra04SkipRemovesOnlyThatRow_FIX() async throws {
+    @Test func upgradeAllPlanSkipRemovesOnlyThatRow_FIX async throws {
         let s = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0), settings: testSettings())
         await s.start()
         #expect(s.upgradable.count >= 2, "the demo needs several upgrades")
@@ -83,13 +83,13 @@ struct TankAstra04GuardTests {
         #expect(after.rows.map(\.package.id) == rest)
         // No open app and no remote session here, so absence checks on
         // runningApps and the remote lists passed even with the filters
-        // removed. Those lists are checked in TankAstra04Round2Tests, where
+        // removed. Those lists are checked in UpgradePlanSkipBaselineTests, where
         // the app and the session are real first. Upgrade All also leaves
         // remoteSafe and remoteDeferred empty, so this row was never in them.
     }
 
     // An explicit selection keeps a version skipped while its plan is open.
-    @Test func astra04ExplicitPlanKeepsSkipMadeWhileOpen() async throws {
+    @Test func upgradeAllPlanExplicitPlanKeepsSkipMadeWhileOpen async throws {
         let s = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0), settings: testSettings())
         await s.start()
         let ruby = try #require(s.upgradable.first { $0.name == "ruby" })
@@ -111,7 +111,7 @@ struct TankAstra04GuardTests {
 
     // A cask already left to its own updater stays in a hand-picked plan built
     // with remoteExplicit false, the way appManagementUpgradeStillHolds builds one.
-    @Test func astra04HeldBeforeHandPickedPlanStays() async throws {
+    @Test func upgradeAllPlanHeldBeforeHandPickedPlanStays async throws {
         let s = AppStore(deps: Demo.dependencies(.arm64, pace: 0), settings: testSettings())
         await s.start()
         let ts = try #require(s.packages.first { $0.name == "tailscale-app" })
@@ -126,7 +126,7 @@ struct TankAstra04GuardTests {
     }
 
     // A cask left to its own updater after an Upgrade All plan opened leaves that plan.
-    @Test func astra04SelfUpdateHeldLeavesUpgradeAll_FIX() async throws {
+    @Test func upgradeAllPlanSelfUpdateHeldLeavesUpgradeAll_FIX async throws {
         let settings = testSettings()
         InsightSettings(defaults: settings.defaults).includeSelfUpdatingApps = true
         let s = AppStore(deps: Demo.dependencies(.arm64, pace: 0), settings: settings)
@@ -148,12 +148,12 @@ struct TankAstra04GuardTests {
         #expect(!after.rows.map(\.package.id).contains(ts.id))
         #expect(after.rows.map(\.package.id) == rest)
         // Tailscale is not running in this demo. The open-app check is
-        // astra04r2RunningAppListedBeforeHoldLeavesUpgradeAll.
+        // upgradeAllR2RunningAppListedBeforeHoldLeavesUpgradeAll.
     }
 
     // A version skipped while an Upgrade All plan is open leaves the remote
     // left-out list, and the runnable subset taken from it.
-    @Test func astra04SkipDropsLeftOutCask_FIX() async throws {
+    @Test func upgradeAllPlanSkipDropsLeftOutCask_FIX async throws {
         var deps = Demo.dependencies(.arm64, pace: 0)
         deps.remoteProbe = { RemoteSession(peers: [.init(service: .ssh, address: "192.0.2.1", viaTailscale: false)]) }
         deps.guiSession = { true }

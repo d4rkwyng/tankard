@@ -152,7 +152,7 @@ public final class BrewfileStore {
     /// the copy brew runs (BrewfilePrivateCopy) and the taps' URLs all come
     /// from such a read, never from brew opening the user's path.
     @ObservationIgnored public var readBytes: @Sendable (String) throws -> Data = { try BrewfileSnapshot.read($0) }
-    /// tank-astra-92: the file steps of an export (temp name, backup, rename).
+    /// The file steps of an export (temp name, backup, rename).
     @ObservationIgnored public var files = BrewfileExportFiles.live
     /// 0.8.8: whether macOS marked the file as downloaded.
     @ObservationIgnored public var quarantined: @Sendable (String) -> Bool = { BrewfileStaticReader.isQuarantined($0) }
@@ -210,7 +210,7 @@ public final class BrewfileStore {
     /// Export: dump to a temp file beside the Brewfile, count that dump, then
     /// (after a backup of an existing one) rename the temp over the Brewfile.
     /// 0.9.0 (F4): the counts come from a private copy of what dump wrote,
-    /// read once. 0.9.14 (tank-astra-92): brew never writes to the user's own
+    /// read once. 0.9.14: brew never writes to the user's own
     /// path. tank-brewfile-count-cancel-1: counting runs before the rename, so
     /// Cancel while the sheet still says "Writing Brewfile…" leaves the
     /// destination untouched. A failed, timed-out or cancelled dump or count

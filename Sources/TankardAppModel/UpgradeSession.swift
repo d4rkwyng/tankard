@@ -294,7 +294,7 @@ public final class UpgradeSession: Identifiable {
     public private(set) var untrustedTap: UntrustedTapRefusal?
     /// 0.3: this run is the one retry after the App Management sheet.
     public var isRetry = false
-    /// tank-astra-128: the plan this run came from. The blocked-retry prompt
+    /// The plan this run came from. The blocked-retry prompt
     /// carries it, so a skip or hold gained while that prompt is up still
     /// applies to an Upgrade All run. Hand-picked runs keep `handPicked`.
     var origin: PlanOrigin = .handPicked
@@ -395,7 +395,7 @@ public final class UpgradeSession: Identifiable {
     /// its chain still waiting is skipped (a restore's link after a failed
     /// uninstall).
     @ObservationIgnored private var chainKey: ((Package) -> String?)?
-    /// 0.9.15 (tank-astra-96): when a failed step should cancel a later
+    /// 0.9.15: when a failed step should cancel a later
     /// one that is not in the same chain (a restore's reinstall, then its
     /// rollbacks).
     @ObservationIgnored private var failureCancels: ((_ failed: Package, _ later: Package) -> Bool)?
@@ -552,7 +552,7 @@ public final class UpgradeSession: Identifiable {
                 chainRest[item.id] = items.indices.filter { $0 > i && keys[$0] == k }.map { items[$0].id }
             }
         }
-        // 0.9.15 (tank-astra-96): a failed reinstall also cancels later
+        // 0.9.15: a failed reinstall also cancels later
         // rollback steps, on the queue's own thread, before they can start.
         if let failureCancels {
             for (i, item) in items.enumerated() {
@@ -964,7 +964,7 @@ public final class UpgradeSession: Identifiable {
         // step between them, and that step would be left to run too.
         let waiting = prefetchIDs.filter { fetchStates[$0] == .waiting }
             + items.filter { $0.state == .waiting }.map(\.id) + groupJobIDs
-        // 0.9.15 (tank-astra-98): a restore's rollback chain that has
+        // 0.9.15: a restore's rollback chain that has
         // already begun finishes (uninstall, then link, then pin).
         if action == .restore, let chainKey {
             var chains: [[UUID]] = []

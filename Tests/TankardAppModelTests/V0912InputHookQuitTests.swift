@@ -4,7 +4,7 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-/// 0.9.12 (Derek's Mac lockup, 2026-12-09): an input-hook app (dictation,
+/// 0.9.12 (a Mac lockup, 2026-12-09): an input-hook app (dictation,
 /// shortcut or key-remapping tool, `InputHookApps`) is quit by Tankard,
 /// gracefully, before its upgrade, never force-quit, never reopened.
 /// Nothing here quits a real app: the fake conditions only edit a list.

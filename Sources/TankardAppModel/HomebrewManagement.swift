@@ -276,7 +276,7 @@ public struct RevertPlan: Equatable, Sendable {
         return String(cString: r)
     }
 
-    /// tank-astra-58: copies `target` to `<target>.<backupSuffix>`, or to
+    /// Copies `target` to `<target>.<backupSuffix>`, or to
     /// `<target>.<backupSuffix>-2`, `-3`, ... when that name is taken, so a
     /// second run (a retry after an interruption) never replaces the backup
     /// of the original with an already-edited profile. `cp -n` is the second

@@ -3,13 +3,13 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// tank-astra-64: Homebrew answers `brew services stop` / `restart` with
+// Homebrew answers `brew services stop` / `restart` with
 // `Warning: Unable to stop ...` and still exits 0. runQuick treated only a
 // non-zero exit as failure, so History recorded succeeded and the Services
 // pane showed no error. a34-stop-eperm: the subcommand is arguments[1],
 // and "Operation not permitted" on that refusal is not a write error.
 @MainActor
-struct TankAstra64AppTests {
+struct ServicesStopFailureAppTests {
     static let list = Data("""
     [{"name":"postgresql@18","status":"started","user":"test","file":"/Users/test/Library/LaunchAgents/homebrew.mxcl.postgresql@18.plist","exit_code":0},
      {"name":"unbound","status":"started","user":"root","file":"/Library/LaunchDaemons/homebrew.mxcl.unbound.plist","exit_code":0},

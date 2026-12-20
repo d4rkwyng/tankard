@@ -2,7 +2,7 @@ import SwiftUI
 import TankardAppModel
 import TankardCore
 
-/// 0.9.15 (tank-astra-55): "Homebrew will also remove other packages". The
+/// 0.9.15: "Homebrew will also remove other packages". The
 /// user's brew.env turns brew's autoremove on and nothing Tankard passes can
 /// undo it, so before an Uninstall Tankard asks brew (`brew uninstall
 /// --dry-run`) what it would also remove and shows exactly that list.

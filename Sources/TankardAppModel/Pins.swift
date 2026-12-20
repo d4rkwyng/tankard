@@ -30,7 +30,7 @@ public struct QuickResult: Equatable, Sendable {
     public var lines: [String]
     /// brew's arguments, so a refused stop (exit 0) can be told from success.
     public var arguments: [String]
-    /// tank-astra-64: a non-zero exit, or `brew services stop` / `restart`
+    /// A non-zero exit, or `brew services stop` / `restart`
     /// that printed `Warning: Unable to stop ...` and still exited 0.
     public var failed: Bool {
         exitCode != 0 || BrewRefusal.refusedServiceStop(arguments: arguments, exitCode: exitCode, lines: lines)

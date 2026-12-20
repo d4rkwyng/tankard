@@ -24,12 +24,12 @@ verdict 'RESULTS=("a/b: FAIL (first)"); for i in $(seq 1 3000); do RESULTS+=("sc
 verdict 'RESULTS=("a/b: PASS" "c/d: FAIL (last)")'; want "a FAIL result -> exit 1" 1 $?
 verdict 'RESULTS=()'; rc=$?; [ "$rc" != 0 ] && rc=1; want "no results at all -> exit 1" 1 $rc
 verdict 'RESULTS=("a/b: PASS" "c/d: SKIP (other Tankard)")'; want "happy: PASS and SKIP only -> exit 0" 0 $?
-# tank-astra-76: the isolation check passes when nothing ran; that alone must not make a green run
+# The isolation check passes when nothing ran; that alone must not make a green run
 verdict 'RESULTS=("isolation/real-defaults: PASS (net.mindtricks.tankard unchanged, md5 absent)")'; want "[76] only the isolation check recorded (the app never ran) -> exit 1" 1 $?
 verdict 'RESULTS=("formula: SKIP (hello installed)" "restore: SKIP (tap exists)" "isolation/real-defaults: PASS (unchanged)")'; want "[76] only SKIP results plus the isolation check (the app never ran) -> exit 1" 1 $?
 verdict 'RESULTS=("settings/1-on: PASS (1 passed, 0 failed, 0 skipped)" "isolation/real-defaults: PASS (unchanged)")'; want "[76] control: a scenario PASS plus the isolation check -> exit 0" 0 $?
 
-# ---- tank-astra-51: run_phase must not record PASS on exit code 0 alone -------------------
+# ---- Run_phase must not record PASS on exit code 0 alone -------------------
 # run_phase is taken out of e2e.sh as it stands and run against a fake app (BIN) that exits as told.
 awk '/^record\(\) \{/ { print } /^run_phase\(\) \{/ { f = 1 } f { print } f && /^}/ { f = 0 }' "$ROOT/Scripts/e2e.sh" > "$tmp/run_phase.sh"
 [ -s "$tmp/run_phase.sh" ] && grep -q '^run_phase()' "$tmp/run_phase.sh" || { echo "FAIL run_phase not found in e2e.sh"; fails=$((fails+1)); }
@@ -46,7 +46,7 @@ r=$(phase_result 'exit 0');                                           case $r in
 r=$(phase_result 'echo "e2e: script steps.txt: 2 passed, 1 failed, 0 skipped" >&2; exit 0'); case $r in *"sc/ph: FAIL"*) ok_=0;; *) ok_=1;; esac; want "[51] exit 0 with '1 failed' in the completion line -> FAIL" 0 $ok_
 r=$(phase_result "$good; exit 1");                                    case $r in *"sc/ph: FAIL"*) ok_=0;; *) ok_=1;; esac; want "[51] control: exit 1 -> FAIL" 0 $ok_
 
-# ---- tank-astra-76: the settings scenario with an unwritable OUT must not record a pass ------
+# ---- The settings scenario with an unwritable OUT must not record a pass ------
 # scenario_settings, fresh_state and run_phase are taken from e2e.sh as they stand; the fake app is
 # well behaved (exit 0 with a good completion line), so only the unwritable output dir can fail it.
 awk '/^record\(\) \{/ { print } /^(fresh_state|run_phase|scenario_settings)\(\) \{/ { f = 1 } f { print } f && /^}/ { f = 0 }' "$ROOT/Scripts/e2e.sh" > "$tmp/settings.sh"

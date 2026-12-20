@@ -3,7 +3,7 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// tank-astra-15 / tank-astra-78: docs/architecture.md says Tankard's os_log
+// Docs/architecture.md says Tankard's os_log
 // lines carry counts and pids only. Replace recovery and the refused
 // relaunch logged full home paths (and the app's name) with
 // `privacy: .public`, and the relaunch helper script logged `$0`, the

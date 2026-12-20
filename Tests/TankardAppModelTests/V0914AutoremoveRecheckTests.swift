@@ -3,7 +3,7 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-/// tank-astra-56: `brew autoremove` removes what is unused when it runs, so the
+/// `brew autoremove` removes what is unused when it runs, so the
 /// dry run is repeated right before it, and a changed list is shown, not removed.
 @MainActor struct AutoremoveRecheckTests {
     /// Answers `autoremove --dry-run` from a script (the last answer repeats),

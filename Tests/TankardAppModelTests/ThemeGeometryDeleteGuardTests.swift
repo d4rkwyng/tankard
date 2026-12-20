@@ -2,12 +2,12 @@ import Foundation
 import Testing
 @testable import TankardAppModel
 
-// tank-astra-60, after the Grok review: the same script, the ways the first
+// The same script, the ways the first
 // guard still let it delete the app (or something else of the user's).
 private let packageRoot = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
-struct TankAstra60MoreTests {
+struct ThemeGeometryDeleteGuardTests {
     let fm = FileManager.default
 
     /// A fake Tankard.app at `dir`/Tankard.app: its executable path is returned.
@@ -20,7 +20,7 @@ struct TankAstra60MoreTests {
         try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: exe.path)
         let plist = """
         <?xml version="1.0" encoding="UTF-8"?>
-        <plist version="1.0"><dict><key>CFBundleIdentifier</key><string>net.mindtricks.redtest.astra60</string></dict></plist>
+        <plist version="1.0"><dict><key>CFBundleIdentifier</key><string>net.mindtricks.redtest.theme60</string></dict></plist>
         """
         try Data(plist.utf8).write(to: app.appendingPathComponent("Contents/Info.plist"))
         return exe
@@ -42,7 +42,7 @@ struct TankAstra60MoreTests {
     }
 
     private func root() throws -> URL {
-        let r = fm.temporaryDirectory.appendingPathComponent("tankard-astra60b-\(UUID().uuidString)")
+        let r = fm.temporaryDirectory.appendingPathComponent("tankard-theme-geometry-b-\(UUID().uuidString)")
         try fm.createDirectory(at: r, withIntermediateDirectories: true)
         return r
     }

@@ -1,7 +1,7 @@
 import Foundation
 import TankardCore
 
-// 0.9.15 (tank-astra-55): the steps for Scripts/e2e.sh's `autoreview`
+// 0.9.15: the steps for Scripts/e2e.sh's `autoreview`
 // scenario: the Uninstall confirmation that lists what Homebrew's autoremove
 // would also remove, when brew.env may turn autoremove on. Each calls what
 // the sheet's buttons call.

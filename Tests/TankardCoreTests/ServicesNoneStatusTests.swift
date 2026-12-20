@@ -2,12 +2,12 @@ import Foundation
 import Testing
 @testable import TankardCore
 
-// tank-astra-63: Homebrew reports status `none` whenever a service is not
+// Homebrew reports status `none` whenever a service is not
 // loaded, including a registered one whose plist is still in LaunchAgents
 // (or LaunchDaemons). `brew services list --json` has no `registered`
 // field; the list's `file` is the LaunchAgents dest when registered.
 // Those rows must still offer Stop, which unregisters them.
-struct TankAstra63Tests {
+struct ServicesNoneStatusTests {
     @Test func registeredNoneFromListGetsStop() throws {
         let json = """
         [{"name":"redis","status":"none","user":"you",

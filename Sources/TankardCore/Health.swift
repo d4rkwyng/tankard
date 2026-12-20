@@ -365,7 +365,7 @@ public enum BrewRefusal {
         return names
     }
 
-    /// tank-astra-108: brew's count headings are `<digits> <word>`
+    /// Brew's count headings are `<digits> <word>`
     /// ("1 outdated package:", "2 outdated packages:"). A token that
     /// merely starts with a digit is a package name.
     private static func isUpgradeCountHeading(_ body: Substring) -> Bool {
@@ -393,7 +393,7 @@ public enum BrewRefusal {
         lines.contains { $0.contains(" is pinned. You must unpin it to ") }
     }
 
-    /// tank-astra-64: `brew services stop` (stop.rb) prints
+    /// `brew services stop` (stop.rb) prints
     /// `Warning: Unable to stop \`name\` (label: ...)` via `opoo` when the
     /// service is still loaded, and still exits 0. Restart stops first, so
     /// the same warning is a refused restart.

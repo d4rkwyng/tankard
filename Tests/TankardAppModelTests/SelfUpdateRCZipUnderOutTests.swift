@@ -2,13 +2,13 @@ import Foundation
 import Testing
 @testable import TankardAppModel
 
-// tank-astra-80: Scripts/rc-selfupdate-signed.sh runs `rm -rf "$OUT/new"`
+// Scripts/rc-selfupdate-signed.sh runs `rm -rf "$OUT/new"`
 // (get new) before it copies --new-zip, so a --new-zip that lives under
 // $OUT/new (the folder the script itself makes) is deleted before the copy.
 private let packageRoot = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
-struct TankAstra80RCZipUnderOutTests {
+struct SelfUpdateRCZipUnderOutTests {
     private func run(_ exe: String, _ args: [String], timeout: TimeInterval = 60) throws -> Int32 {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: exe)
@@ -24,7 +24,7 @@ struct TankAstra80RCZipUnderOutTests {
     }
 
     @Test func aNewZipUnderTheOutFolderIsNotDeleted() throws {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("tankard-astra80-\(UUID().uuidString)")
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("tankard-rc-zip-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         let fm = FileManager.default
         // A real (made-up) zip with Tankard.app at the top, for --old-zip, so the old half succeeds.

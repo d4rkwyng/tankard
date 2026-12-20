@@ -94,7 +94,7 @@ struct V06AHistoryTests {
         defer { try? FileManager.default.removeItem(at: url) }
         let log = HistoryLog(url: url)
         let base = Date(timeIntervalSince1970: 1_800_000_000)
-        // tank-astra-45: the cap is spelled out here (500, the number the
+        // The cap is spelled out here (500, the number the
         // sheet and the docs promise), never read back from the constant
         // under test, so a changed cap cannot pass on both sides.
         #expect(HistoryLog.maxEntries == 500)

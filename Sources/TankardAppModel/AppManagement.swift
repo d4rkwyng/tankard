@@ -368,8 +368,8 @@ public struct AppManagementPrompt: Equatable, Sendable, Identifiable {
     /// 0.9.7 (re-gate N1): the run was started as a password group (the
     /// plan page promised one dialog); a first-use restart keeps that.
     public var passwordGroup = false
-    /// tank-astra-04: the plan Confirm started. A hand-picked run stays
-    /// `handPicked`, so a later skip is not dropped. tank-astra-128: a
+    /// The plan Confirm started. A hand-picked run stays
+    /// `handPicked`, so a later skip is not dropped. A
     /// blocked retry carries the origin of the run that was blocked (Upgrade
     /// All keeps its baselines; a hand-picked run stays `handPicked`).
     var origin: PlanOrigin = .handPicked

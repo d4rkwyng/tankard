@@ -279,7 +279,7 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
         return info.name == readerName(log: log)
     }
 
-    /// 0.9.12 (tank-astra-12): with a log, the reader is `/usr/bin/sed -E`
+    /// 0.9.12: with a log, the reader is `/usr/bin/sed -E`
     /// running `CredentialMask.sedArguments` (no in-place flag; stdin to
     /// stdout), so what brew prints after Tankard quits reaches upgrade.log
     /// masked, as LogFile masks it while Tankard runs. Like cat it starts

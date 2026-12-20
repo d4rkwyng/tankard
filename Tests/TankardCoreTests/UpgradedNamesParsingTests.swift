@@ -2,12 +2,12 @@ import Foundation
 import Testing
 @testable import TankardCore
 
-// tank-astra-108: `upgradedNames` treated any `==> Upgrading` body that
+// `upgradedNames` treated any `==> Upgrading` body that
 // started with a digit as a count heading, so casks and formulae such as
 // 1password, 7zip, 3d-coat and 1password-cli were dropped. Only
 // `<digits> <word>` (brew's "1 outdated package:", "2 outdated packages:")
 // is a count heading.
-struct TankAstra108Tests {
+struct UpgradedNamesParsingTests {
     @Test func digitLeadingSingleTokenNamesAreExtracted() {
         let got = BrewRefusal.upgradedNames([
             "==> Upgrading 1password",

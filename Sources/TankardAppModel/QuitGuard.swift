@@ -69,7 +69,7 @@ public struct InterruptedRunOffer: Equatable, Sendable {
     public var packages: [Package]
     /// How many the run had in all.
     public var total: Int
-    /// tank-astra-135: which of `packages` were already skipped, or left to
+    /// Which of `packages` were already skipped, or left to
     /// their own updater, when the offer opened. Confirm drops only a
     /// package whose state changed since (the user's latest intent), not one
     /// that was already skipped and picked by hand.
@@ -303,7 +303,7 @@ extension AppStore {
         guard let offer = interruptedRun else { return }
         interruptedRun = nil
         showUpgradeSheet = false
-        // tank-astra-135: the offer was built when it opened. A package that
+        // The offer was built when it opened. A package that
         // is skipped or left to its own updater NOW but was not when the
         // offer opened gained it while the sheet was up: the latest intent
         // wins, so it is dropped. One that already had the flag then stays

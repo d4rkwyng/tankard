@@ -167,7 +167,7 @@ public enum CleanupKeep {
     }
 }
 
-/// tank-astra-04: Upgrade All's flag and the skip/hold baseline, carried
+/// Upgrade All's flag and the skip/hold baseline, carried
 /// from Confirm through App Management. A rebuilt plan copies these, so a
 /// skip or hold gained after Upgrade All opened still leaves. A hand-picked
 /// request uses `handPicked` (not Upgrade All, empty baselines).
@@ -223,18 +223,18 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     /// 0.9.11: whether the plan was built for an explicit selection (else
     /// Upgrade All), so Confirm can split it again the same way.
     public var remoteExplicit = false
-    /// tank-astra-04: true only for Upgrade All (`makeUpgradePlan` with
+    /// True only for Upgrade All (`makeUpgradePlan` with
     /// `explicit == false`), and for a plan App Management rebuilt from
     /// that origin. A hand-picked plan stays false. `remoteExplicit` is
     /// separate and stays false on an App Management rebuild.
     /// Only an Upgrade All plan drops a package that gained a skip or a
     /// self-update hold after it opened.
     public var isUpgradeAll = false
-    /// tank-astra-04: ids already version-skipped when the plan opened.
+    /// Ids already version-skipped when the plan opened.
     /// Kept across revalidation and a remote resplit. Those replace the
     /// row's package, so the flag on that copy is not the baseline.
     public var skippedWhenOpened: Set<Package.ID> = []
-    /// tank-astra-04: ids already left to their own updater when the plan opened.
+    /// Ids already left to their own updater when the plan opened.
     public var heldWhenOpened: Set<Package.ID> = []
     /// Resume and Retry only cover the versions in the original run.
     public struct LeftOutKey: Hashable, Sendable {

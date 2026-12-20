@@ -2,10 +2,10 @@ import Foundation
 import Testing
 @testable import TankardCore
 
-// tank-astra-64 / a34-stop-eperm: a refused `brew services stop` can also
+// a34-stop-eperm: a refused `brew services stop` can also
 // print "Operation not permitted" from launchctl. That is not Homebrew
 // failing to write its folders.
-struct TankAstra64Tests {
+struct ServicesStopFailureTests {
     static let unableToStop = "Warning: Unable to stop `postgresql@18` (label: homebrew.mxcl.postgresql@18)"
     static let eperm = "launchctl bootout gui/501/homebrew.mxcl.postgresql@18: Operation not permitted"
 

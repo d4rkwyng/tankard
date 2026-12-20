@@ -2,13 +2,13 @@ import Foundation
 import Testing
 @testable import TankardAppModel
 
-// tank-astra-80, after the Grok review of the fix: ways a zip, or a folder of
+// Ways a zip, or a folder of
 // the user's, was still removed. Every case is a run of
 // Scripts/rc-selfupdate-signed.sh --verify-only with made-up zips.
 private let packageRoot = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
-struct TankAstra80GrokTests {
+struct SelfUpdateSignedArchiveTests {
     let fm = FileManager.default
 
     private func run(_ args: [String]) throws -> (Int32, String) {
@@ -26,7 +26,7 @@ struct TankAstra80GrokTests {
     }
 
     private func root() throws -> URL {
-        let r = fm.temporaryDirectory.appendingPathComponent("tankard-astra80g-\(UUID().uuidString)")
+        let r = fm.temporaryDirectory.appendingPathComponent("tankard-rc-zip-guard-\(UUID().uuidString)")
         try fm.createDirectory(at: r, withIntermediateDirectories: true)
         return r
     }

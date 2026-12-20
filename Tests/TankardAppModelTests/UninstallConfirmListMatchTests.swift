@@ -3,12 +3,11 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// tank-astra-55 / 97, after the Grok review of the confirmation flow: the ways
-// the confirmed list could still differ from what brew removes, and the
-// checks the change dropped.
+// The ways the confirmed list could still differ from what brew removes,
+// and the checks the change dropped.
 @MainActor
-struct TankAstra55GrokTests {
-    let confirm = TankAstra55ConfirmTests()
+struct UninstallConfirmListMatchTests {
+    let confirm = UninstallDryRunPreviewTests()
 
     /// Not a runner at all: only the dry run is asked of the stub.
     struct NoRunner: CommandRunning {
@@ -42,7 +41,7 @@ struct TankAstra55GrokTests {
         #expect(extras == ["some-lib"])
     }
 
-    // MARK: closing Grok round
+    // MARK: closing confirmation checks
 
     @Test func aListHeaderWithNoNamesUnderItIsNotAnEmptyList() async throws {
         let stub = UninstallDryRunStub(inner: NoRunner(), answers: [
