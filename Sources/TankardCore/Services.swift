@@ -77,6 +77,19 @@ public struct BrewService: Decodable, Sendable, Equatable, Identifiable {
         if let file, file.hasPrefix("/Library/LaunchDaemons/") { return true }
         return false
     }
+
+    /// Homebrew has this service's plist in LaunchAgents or LaunchDaemons.
+    /// `brew services info --json` sets `registered`. `list --json` does not,
+    /// so the list uses `file`: brew reports the LaunchAgents (or
+    /// LaunchDaemons) dest when the plist is present, otherwise the formula's
+    /// shipped plist. Status `none` means not loaded, which a registered
+    /// service can be (plist on disk, launchd has not loaded it).
+    public var isRegistered: Bool {
+        if let registered { return registered }
+        guard let file, !file.isEmpty else { return false }
+        return file.contains("/Library/LaunchAgents/")
+            || file.hasPrefix("/Library/LaunchDaemons/")
+    }
 }
 
 /// brew's status symbols (`status_symbol`): started, scheduled, stopped,
@@ -159,12 +172,13 @@ public enum BrewServices {
         return try JSONDecoder().decode([BrewService].self, from: Data(trimmed.utf8))
     }
 
-    /// Which buttons a service gets. Not loaded: Start. Anything loaded
-    /// (running, scheduled, exited, failed): Restart, and Stop, which also
-    /// unregisters it from launching at login.
+    /// Which buttons a service gets. Not registered: Start. Registered but
+    /// not loaded (status `none`): Start, and Stop, which unregisters it.
+    /// Loaded (running, scheduled, exited, failed): Restart, and Stop, which
+    /// also unregisters it from launching at login.
     public static func actions(for s: BrewService) -> [ServiceAction] {
         switch s.status {
-        case .none: return [.start]
+        case .none: return s.isRegistered ? [.start, .stop] : [.start]
         case .started, .scheduled, .stopped, .error, .unknown, .other: return [.stop, .restart]
         case .unrecognized: return [.start, .stop, .restart]
         }

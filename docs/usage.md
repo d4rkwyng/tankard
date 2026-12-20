@@ -807,7 +807,8 @@ packages you installed from each.
 The **Services** tab (⌘3) lists `brew services`. Select one to see its details.
 
 - **Start** starts it and registers it to start at login. **Stop** stops it and unregisters
-  it. **Restart** restarts it.
+  it. **Restart** restarts it. A service Homebrew lists as `none` still gets **Stop** when
+  its plist is registered (it is set to start at login even though it is not running).
 - Services that run as root (started with `sudo`) get no buttons. Tankard shows the `sudo`
   command to run in Terminal instead.
 
