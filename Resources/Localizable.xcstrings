@@ -5149,6 +5149,64 @@
         }
       }
     },
+    "%@. Upgrade All leaves out %lld of these (%@) because they’re skipped versions or self-updating apps.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. Upgrade All leaves out %lld of these (%@) because they’re skipped versions or self-updating apps."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. „Alle upgraden“ lässt %lld davon aus (%@), weil es sich um übersprungene Versionen oder Apps mit eigener Update-Funktion handelt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. Actualizar todo excluye %lld de la selección (%@) porque son versiones omitidas o apps que se actualizan solas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. « Tout mettre à niveau » en exclut %lld (%@), car il s’agit de versions ignorées ou d’apps qui se mettent à jour elles-mêmes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. Aggiorna tutto ne esclude %lld (%@) perché si tratta di versioni saltate o di app che si aggiornano da sole."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@。「すべてアップグレード」では、スキップしたバージョンや独自の更新機能を持つアプリに該当する%lld件（%@）を除外します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. ‘모두 업그레이드’에서는 건너뛴 버전이나 자체 업데이트 기능이 있는 앱에 해당하는 %lld개(%@)를 제외합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. Atualizar tudo exclui %lld da seleção (%@), pois são versões ignoradas ou apps que se atualizam sozinhos."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@。“全部升级”会排除其中的 %lld 项（%@），因为它们是已跳过的版本或自行更新的 App。"
+          }
+        }
+      }
+    },
     "%@: %@ %@.": {
       "localizations": {
         "de": {
@@ -77584,6 +77642,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "모두 업그레이드"
+          }
+        }
+      }
+    },
+    "Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Alle upgraden“ lässt übersprungene Versionen und Apps mit eigener Update-Funktion aus. Für dieses Upgrade hast du %@ ausgewählt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Actualizar todo» excluye las versiones omitidas y las apps que se actualizan solas. Seleccionaste %@ para esta actualización."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Tout mettre à niveau » exclut les versions ignorées et les apps qui se mettent à jour elles-mêmes. Vous avez sélectionné %@ pour cette mise à niveau."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Aggiorna tutto” esclude le versioni saltate e le app che si aggiornano da sole. Hai selezionato %@ per questo aggiornamento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「すべてアップグレード」では、スキップしたバージョンや独自の更新機能を持つアプリは対象外です。今回はアップグレードの対象に%@を選択しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘모두 업그레이드’에서는 건너뛴 버전과 자체 업데이트 기능이 있는 앱을 제외합니다. 이번 업그레이드 대상으로 %@ 항목을 선택했습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Atualizar tudo” exclui versões ignoradas e apps que se atualizam sozinhos. Você selecionou %@ para esta atualização."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“全部升级”会排除已跳过的版本和自行更新的 App。你这次选择了升级 %@。"
           }
         }
       }

@@ -98,6 +98,7 @@
 "%@, including %@" = "%@，包括 %@";
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@。已到期：Mac 接通交流电且空闲时运行";
 "%@. Next run: %@" = "%@。下次运行：%@";
+"%@. Upgrade All leaves out %lld of these (%@) because they’re skipped versions or self-updating apps." = "%@。“全部升级”会排除其中的 %lld 项（%@），因为它们是已跳过的版本或自行更新的 App。";
 "%@: %@ %@." = "%@：%@ %@。";
 "%@: Homebrew lists %@. Tankard can't confirm the installer finished; run it again if the app misbehaves." = "%@：Homebrew 显示为 %@。Tankard 无法确认安装器已完成；如果应用异常，请再运行一次。";
 "%@: possibly a different app, not offered. The cask %@ is for the app ID %@; this app's ID is %@." = "%@:可能是另一个应用,未提供。cask %@ 对应的应用 ID 是 %@;此应用的 ID 是 %@。";
@@ -1399,6 +1400,7 @@
 "Upgrade %lld packages?" = "升级 %lld 个软件包？";
 "Upgrade %lld without building from source" = "升级 %lld 个（不从源码构建）";
 "Upgrade All" = "全部升级";
+"Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade." = "“全部升级”会排除已跳过的版本和自行更新的 App。你这次选择了升级 %@。";
 "Upgrade All…" = "全部升级…";
 "Upgrade Now" = "立即升级";
 "Upgrade Package" = "升级软件包";

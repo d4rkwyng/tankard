@@ -316,7 +316,8 @@ extension AppStore {
             return true
         }
         guard !keep.isEmpty else { return }
-        requestUpgrade(keep)
+        let confirmedLeftOut = UpgradePlan.leftOutKeys(offer.packages)
+        requestUpgrade(keep, confirmedLeftOut: confirmedLeftOut)
     }
 
     public func interruptedRunDismiss() {

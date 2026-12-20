@@ -80,7 +80,8 @@ extension AppStore {
                                    detail: String(localized: "\(pkgs.map(\.name).joined(separator: ", ")) has nothing left to upgrade."))
                 return
             }
-            requestUpgradeInActivity(targets)
+            let confirmedLeftOut = UpgradePlan.leftOutKeys(s.items.map(\.package))
+            requestUpgradeInActivity(targets, confirmedLeftOut: confirmedLeftOut)
         case .install:
             let left = pkgs.filter { !installedIDs.contains($0.id) }
             guard !left.isEmpty else { return }

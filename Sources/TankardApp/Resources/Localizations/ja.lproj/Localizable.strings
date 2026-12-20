@@ -98,6 +98,7 @@
 "%@, including %@" = "%@（%@を含む）";
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@。期限到来: MacがAC電源に接続され、アイドル状態のときに実行されます";
 "%@. Next run: %@" = "%@。次回の実行: %@";
+"%@. Upgrade All leaves out %lld of these (%@) because they’re skipped versions or self-updating apps." = "%@。「すべてアップグレード」では、スキップしたバージョンや独自の更新機能を持つアプリに該当する%lld件（%@）を除外します。";
 "%@: %@ %@." = "%@: %@ %@。";
 "%@: Homebrew lists %@. Tankard can't confirm the installer finished; run it again if the app misbehaves." = "%@：Homebrew では %@ です。インストーラが完了したかどうか Tankard は確認できません。アプリに問題がある場合はもう一度実行してください。";
 "%@: possibly a different app, not offered. The cask %@ is for the app ID %@; this app's ID is %@." = "%@: 別のアプリの可能性があるため、候補にしません。cask %@ のアプリIDは %@ ですが、このアプリのIDは %@ です。";
@@ -1399,6 +1400,7 @@
 "Upgrade %lld packages?" = "%lld個のパッケージをアップグレードしますか？";
 "Upgrade %lld without building from source" = "ソースからビルドせずに%lld件をアップグレード";
 "Upgrade All" = "すべてアップグレード";
+"Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade." = "「すべてアップグレード」では、スキップしたバージョンや独自の更新機能を持つアプリは対象外です。今回はアップグレードの対象に%@を選択しました。";
 "Upgrade All…" = "すべてアップグレード…";
 "Upgrade Now" = "今すぐアップグレード";
 "Upgrade Package" = "パッケージをアップグレード";

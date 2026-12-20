@@ -236,6 +236,12 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     public var skippedWhenOpened: Set<Package.ID> = []
     /// tank-astra-04: ids already left to their own updater when the plan opened.
     public var heldWhenOpened: Set<Package.ID> = []
+    /// Resume and Retry only cover the versions in the original run.
+    public struct LeftOutKey: Hashable, Sendable {
+        let id: Package.ID
+        let targetVersion: String?
+    }
+    var confirmedLeftOut: Set<LeftOutKey> = []
 
     /// What Confirm passes into the run, so App Management can rebuild
     /// this plan as the same Upgrade All request.
@@ -264,6 +270,32 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     public var needsConfirmation: Bool {
         hasCompiling || !needingPassword.isEmpty || !runningAppsToRun.isEmpty || !inputHookCaskAppsToRun.isEmpty || selfUpgradeNote != nil
             || !remoteSafe.isEmpty || !remoteDeferred.isEmpty || !remoteLeftOut.isEmpty
+            || upgradeAllLeftOut.contains { !confirmedLeftOut.contains(Self.leftOutKey($0)) }
+    }
+
+    private static func isLeftOut(_ package: Package) -> Bool {
+        package.isManualUpgradeTarget && !package.isUpgradeTarget
+    }
+
+    static func leftOutKey(_ package: Package) -> LeftOutKey {
+        LeftOutKey(id: package.id, targetVersion: package.currentVersion)
+    }
+
+    static func leftOutKeys(_ packages: [Package]) -> Set<LeftOutKey> {
+        Set(packages.filter(isLeftOut).map(leftOutKey))
+    }
+
+    /// Explicit picks that Upgrade All skips, in the order Start will run them.
+    public var upgradeAllLeftOut: [Package] {
+        guard remoteExplicit else { return [] }
+        return toRun.filter(Self.isLeftOut)
+    }
+
+    public var upgradeAllLeftOutNote: String? {
+        let names = upgradeAllLeftOut.map(\.name)
+        guard !names.isEmpty else { return nil }
+        return String(localized: "Upgrade All leaves out skipped versions and self-updating apps. You selected \(UpgradeMenu.limitedNameList(names)) for this upgrade.",
+                      bundle: L10n.bundle)
     }
 
     /// The open apps among what Start runs (a skipped package's app isn't

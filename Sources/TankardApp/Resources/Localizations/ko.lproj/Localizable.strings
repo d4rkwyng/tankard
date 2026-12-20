@@ -98,6 +98,7 @@
 "%@, including %@" = "%@, %@ 포함";
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@. 실행 시점: Mac이 AC 전원에 연결되어 유휴 상태일 때 실행됩니다";
 "%@. Next run: %@" = "%@. 다음 실행: %@";
+"%@. Upgrade All leaves out %lld of these (%@) because they’re skipped versions or self-updating apps." = "%@. ‘모두 업그레이드’에서는 건너뛴 버전이나 자체 업데이트 기능이 있는 앱에 해당하는 %lld개(%@)를 제외합니다.";
 "%@: %@ %@." = "%@: %@ %@.";
 "%@: Homebrew lists %@. Tankard can't confirm the installer finished; run it again if the app misbehaves." = "%@: Homebrew에는 %@(으)로 표시됩니다. Tankard는 설치 프로그램이 완료되었는지 확인할 수 없습니다. 앱에 문제가 있으면 다시 실행하세요.";
 "%@: possibly a different app, not offered. The cask %@ is for the app ID %@; this app's ID is %@." = "%@: 다른 앱일 수 있어 제안하지 않습니다. cask %@의 앱 ID는 %@이고, 이 앱의 ID는 %@입니다.";
@@ -1399,6 +1400,7 @@
 "Upgrade %lld packages?" = "패키지 %lld개를 업그레이드할까요?";
 "Upgrade %lld without building from source" = "소스 빌드 없이 %lld개 업그레이드";
 "Upgrade All" = "모두 업그레이드";
+"Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade." = "‘모두 업그레이드’에서는 건너뛴 버전과 자체 업데이트 기능이 있는 앱을 제외합니다. 이번 업그레이드 대상으로 %@ 항목을 선택했습니다.";
 "Upgrade All…" = "모두 업그레이드…";
 "Upgrade Now" = "지금 업그레이드";
 "Upgrade Package" = "패키지 업그레이드";

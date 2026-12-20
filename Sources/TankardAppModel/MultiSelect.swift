@@ -118,7 +118,8 @@ extension AppStore {
             ? UpgradeBarButton(scope: .all, count: upgradable.count, blockedNote: windowBrewActionsNote)
             : UpgradeBarButton(scope: .selected, count: selected.count, blockedNote: windowBrewActionsNote,
                                targetIDs: selected.map(\.id),
-                               hiddenNames: hiddenSelectedUpgradeTargets(among: selected).map(\.name))
+                               hiddenNames: hiddenSelectedUpgradeTargets(among: selected).map(\.name),
+                               leftOutOfUpgradeAll: selected.filter { !$0.isUpgradeTarget }.map(\.name))
     }
 
     /// The status bar's Upgrade, for the button the bar rendered (the one
@@ -162,14 +163,17 @@ public struct UpgradeBarButton: Equatable, Sendable {
     /// 0.9.4 (QA hold, R3): the names of the rows among them that the
     /// filter or the search hides now (empty when every one is on screen).
     public var hiddenNames: [String]
+    /// Selected rows Upgrade All leaves out (skipped versions or self-updating apps).
+    public var leftOutOfUpgradeAll: [String]
 
     public init(scope: Scope, count: Int, blockedNote: String? = nil, targetIDs: [Package.ID] = [],
-                hiddenNames: [String] = []) {
+                hiddenNames: [String] = [], leftOutOfUpgradeAll: [String] = []) {
         self.scope = scope
         self.count = count
         self.blockedNote = blockedNote
         self.targetIDs = targetIDs
         self.hiddenNames = hiddenNames
+        self.leftOutOfUpgradeAll = leftOutOfUpgradeAll
     }
 
     /// Nothing to upgrade: "Up to date", disabled.
@@ -189,7 +193,9 @@ public struct UpgradeBarButton: Equatable, Sendable {
     /// The count pill: only for all upgrades (the selection's title says N).
     public var showsCountPill: Bool { scope == .all && count > 0 }
 
-    public var help: String {
+    public var help: String { helpText }
+
+    public var helpText: String {
         if isUpToDate { return String(localized: "Nothing to upgrade") }
         if let blockedNote { return blockedNote }
         switch scope {
@@ -197,11 +203,18 @@ public struct UpgradeBarButton: Equatable, Sendable {
             return count == 1 ? String(localized: "Upgrade the 1 package that has a newer version")
                 : String(localized: "Upgrade the \(count) packages that have a newer version, one at a time")
         case .selected:
+            let selectionHelp: String
             if !hiddenNames.isEmpty {
-                return String(localized: "Upgrade only what is selected, including rows the list does not show: \(UpgradeMenu.hiddenMarked(hiddenNames))",
+                selectionHelp = String(localized: "Upgrade only what is selected, including rows the list does not show: \(UpgradeMenu.hiddenMarked(hiddenNames))",
+                                       bundle: L10n.bundle)
+            } else {
+                selectionHelp = String(localized: "Upgrade only the \(count) selected packages that have a newer version", bundle: L10n.bundle)
+            }
+            if !leftOutOfUpgradeAll.isEmpty {
+                return String(localized: "\(selectionHelp). Upgrade All leaves out \(leftOutOfUpgradeAll.count) of these (\(UpgradeMenu.limitedNameList(leftOutOfUpgradeAll))) because they’re skipped versions or self-updating apps.",
                               bundle: L10n.bundle)
             }
-            return String(localized: "Upgrade only the \(count) selected packages that have a newer version", bundle: L10n.bundle)
+            return selectionHelp
         }
     }
 
@@ -250,7 +263,11 @@ extension UpgradeMenu {
     /// "wget (hidden by filter)": the names by `hiddenNameList`'s rule,
     /// with the marker every surface uses (the button, ⌘U, the plan).
     public static func hiddenMarked(_ names: [String]) -> String {
-        String(localized: "\(hiddenNameList(names)) (hidden by filter)", bundle: L10n.bundle)
+        let sorted = names.sorted {
+            let order = $0.localizedStandardCompare($1)
+            return order == .orderedSame ? $0 < $1 : order == .orderedAscending
+        }
+        return String(localized: "\(limitedNameList(sorted)) (hidden by filter)", bundle: L10n.bundle)
     }
 
     /// The most names a label lists before "N more".
@@ -264,8 +281,14 @@ extension UpgradeMenu {
             let order = $0.localizedStandardCompare($1)
             return order == .orderedSame ? $0 < $1 : order == .orderedAscending
         }
-        var items = Array(sorted.prefix(hiddenNamesShown))
-        let more = sorted.count - items.count
+        return limitedNameList(sorted)
+    }
+
+    /// The first `hiddenNamesShown` names, then "N more" for the rest, as
+    /// the system writes a list. `names` is already in the order to show.
+    public static func limitedNameList(_ names: [String]) -> String {
+        var items = Array(names.prefix(hiddenNamesShown))
+        let more = names.count - items.count
         if more > 0 { items.append(String(localized: "\(more) more", bundle: L10n.bundle)) }
         return ListFormatter.localizedString(byJoining: items)
     }
