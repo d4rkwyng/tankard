@@ -267,7 +267,8 @@ public extension UpgradeSession {
         let body = hasProblems || !finishedCleanly
             ? String(localized: "Click to see what happened.")
             : String(localized: "Click to read the notes Homebrew printed.")
-        return UpgradeNotificationDiff.Message(title: title, body: body, newKeys: ["results@\(id.uuidString)"], kind: .upgradeResults)
+        return UpgradeNotificationDiff.Message(title: title, body: body, newKeys: ["results@\(id.uuidString)"],
+                                               kind: .upgradeResults, sessionID: id)
     }
 }
 

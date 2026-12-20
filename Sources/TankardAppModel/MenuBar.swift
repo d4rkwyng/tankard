@@ -144,6 +144,10 @@ public enum UpgradeNotificationDiff {
         /// 0.8.3: what a click opens (NotificationRoute). Upgrades ready
         /// notifications also get the Upgrade All… / Later actions.
         public var kind: Kind = .upgrades
+        /// tank-astra-24: the upgrade run a results notification belongs
+        /// to. nil for other kinds, and for notifications posted before
+        /// the id was stored.
+        public var sessionID: UUID? = nil
 
         public enum Kind: String, Sendable {
             case upgrades, autoUpdate
