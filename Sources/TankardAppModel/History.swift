@@ -205,7 +205,11 @@ public struct HistoryEntry: Codable, Equatable, Identifiable, Sendable {
         switch outcome {
         case .succeeded: return String(localized: "succeeded")
         case .noChange: return String(localized: "no change (already up to date)")
-        case .failed: return exitCode.map { code in String(localized: "failed (exit \(code))") } ?? String(localized: "failed")
+        case .failed:
+            // tank-astra-64: brew refused and still exited 0; "failed (exit 0)"
+            // reads as success. Keep the code when brew actually failed.
+            if let code = exitCode, code != 0 { return String(localized: "failed (exit \(code))") }
+            return String(localized: "failed")
         case .cancelled: return String(localized: "stopped")
         case .notStarted: return String(localized: "didn't start")
         case .unknown: return String(localized: "result unknown")
@@ -599,7 +603,13 @@ public final class HistoryRecorder: @unchecked Sendable {
         assembler.finish()
         let lines = assembler.lines
         // 0.8: brew's "is pinned. You must unpin it to …" exits 0 but did nothing.
-        var outcome: HistoryEntry.Outcome = reported == .succeeded && BrewRefusal.pinned(lines) ? .failed : reported
+        // tank-astra-64: `brew services stop` / `restart` can print
+        // "Warning: Unable to stop ..." and still exit 0.
+        var outcome: HistoryEntry.Outcome = reported
+        if reported == .succeeded && (BrewRefusal.pinned(lines)
+            || BrewRefusal.refusedServiceStop(arguments: r.command.arguments, exitCode: code ?? 0, lines: lines)) {
+            outcome = .failed
+        }
         // 0.8.6 (M3): an upgrade or install brew found already done, by
         // another brew or by the app's own updater.
         if outcome == .succeeded, ["upgrade", "install"].contains(r.command.arguments.first ?? ""),

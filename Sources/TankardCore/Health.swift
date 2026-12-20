@@ -231,8 +231,12 @@ public enum BrewFailure {
             || text.contains("builderror") || text.contains("/library/logs/homebrew/") {
             return .buildFailed
         }
-        if text.contains("permission denied") || text.contains("operation not permitted")
-            || text.contains("is not writable") || text.contains("eacces") {
+        // a34-stop-eperm: `brew services stop` can print "Unable to stop"
+        // and launchctl's "Operation not permitted". That is the bootout
+        // being refused, not Homebrew failing to write its folders.
+        let refusedStop = text.contains("unable to stop")
+        if !refusedStop && (text.contains("permission denied") || text.contains("operation not permitted")
+            || text.contains("is not writable") || text.contains("eacces")) {
             return .permissions
         }
         return nil
@@ -369,6 +373,23 @@ public enum BrewRefusal {
 
     public static func pinned<S: Sequence>(_ lines: S) -> Bool where S.Element == String {
         lines.contains { $0.contains(" is pinned. You must unpin it to ") }
+    }
+
+    /// tank-astra-64: `brew services stop` (stop.rb) prints
+    /// `Warning: Unable to stop \`name\` (label: ...)` via `opoo` when the
+    /// service is still loaded, and still exits 0. Restart stops first, so
+    /// the same warning is a refused restart.
+    public static func unableToStop<S: Sequence>(_ lines: S) -> Bool where S.Element == String {
+        lines.contains { $0.trimmingCharacters(in: .whitespaces).hasPrefix("Warning: Unable to stop ") }
+    }
+
+    /// a34-stop-eperm: only `services stop` / `services restart` (the
+    /// subcommand in arguments[1]), and only with exit 0. A later `stop`
+    /// token, as in `services start -- stop`, is not this refusal.
+    public static func refusedServiceStop(arguments: [String], exitCode: Int32, lines: [String]) -> Bool {
+        guard exitCode == 0, arguments.count >= 2, arguments[0] == "services",
+              ["stop", "restart"].contains(arguments[1]) else { return false }
+        return unableToStop(lines)
     }
 
     /// 0.8.4: plain `brew uninstall` removes one keg; with more installed it

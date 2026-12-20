@@ -28,11 +28,18 @@ public enum PinCommands {
 public struct QuickResult: Equatable, Sendable {
     public var exitCode: Int32
     public var lines: [String]
-    public var failed: Bool { exitCode != 0 }
+    /// brew's arguments, so a refused stop (exit 0) can be told from success.
+    public var arguments: [String]
+    /// tank-astra-64: a non-zero exit, or `brew services stop` / `restart`
+    /// that printed `Warning: Unable to stop ...` and still exited 0.
+    public var failed: Bool {
+        exitCode != 0 || BrewRefusal.refusedServiceStop(arguments: arguments, exitCode: exitCode, lines: lines)
+    }
 
-    public init(exitCode: Int32, lines: [String]) {
+    public init(exitCode: Int32, lines: [String], arguments: [String] = []) {
         self.exitCode = exitCode
         self.lines = lines
+        self.arguments = arguments
     }
 }
 
@@ -169,9 +176,10 @@ public extension AppStore {
         let collector = OutputCollector()
         do {
             let code = try await queue.run(cmd) { collector.add($0) }
-            return QuickResult(exitCode: code, lines: collector.lines())
+            return QuickResult(exitCode: code, lines: collector.lines(), arguments: args)
         } catch {
-            return QuickResult(exitCode: -1, lines: [String(localized: "Couldn't run brew: \(String(describing: error))")])
+            return QuickResult(exitCode: -1, lines: [String(localized: "Couldn't run brew: \(String(describing: error))")],
+                               arguments: args)
         }
     }
 
