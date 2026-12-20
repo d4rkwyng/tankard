@@ -33,7 +33,7 @@ struct UpgradePlanGuardTests {
 
     // A version skipped before the plan was made still upgrades by hand, including
     // a hand-picked plan whose remoteExplicit stays false.
-    @Test func upgradeAllPlanSkippedBeforeHandPickedPlanStays async throws {
+    @Test func upgradeAllPlanSkippedBeforeHandPickedPlanStays() async throws {
         let s = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0), settings: testSettings())
         await s.start()
         let target = try #require(s.upgradable.first { startsAtOnce(s, $0) }, "the demo has an upgrade that starts at once")
@@ -49,7 +49,7 @@ struct UpgradePlanGuardTests {
     }
 
     // Revalidation with nothing newly skipped leaves an Upgrade All plan's rows as they are.
-    @Test func upgradeAllPlanRevalidateKeepsRowsWhenNothingSkipped async throws {
+    @Test func upgradeAllPlanRevalidateKeepsRowsWhenNothingSkipped() async throws {
         let s = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0), settings: testSettings())
         await s.start()
         #expect(s.upgradable.count >= 2, "the demo needs several upgrades")
@@ -64,7 +64,7 @@ struct UpgradePlanGuardTests {
     }
 
     // Skipping one row of an open Upgrade All plan drops that row and leaves the others.
-    @Test func upgradeAllPlanSkipRemovesOnlyThatRow_FIX async throws {
+    @Test func upgradeAllPlanSkipRemovesOnlyThatRow_FIX() async throws {
         let s = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0), settings: testSettings())
         await s.start()
         #expect(s.upgradable.count >= 2, "the demo needs several upgrades")
@@ -89,7 +89,7 @@ struct UpgradePlanGuardTests {
     }
 
     // An explicit selection keeps a version skipped while its plan is open.
-    @Test func upgradeAllPlanExplicitPlanKeepsSkipMadeWhileOpen async throws {
+    @Test func upgradeAllPlanExplicitPlanKeepsSkipMadeWhileOpen() async throws {
         let s = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0), settings: testSettings())
         await s.start()
         let ruby = try #require(s.upgradable.first { $0.name == "ruby" })
@@ -111,7 +111,7 @@ struct UpgradePlanGuardTests {
 
     // A cask already left to its own updater stays in a hand-picked plan built
     // with remoteExplicit false, the way appManagementUpgradeStillHolds builds one.
-    @Test func upgradeAllPlanHeldBeforeHandPickedPlanStays async throws {
+    @Test func upgradeAllPlanHeldBeforeHandPickedPlanStays() async throws {
         let s = AppStore(deps: Demo.dependencies(.arm64, pace: 0), settings: testSettings())
         await s.start()
         let ts = try #require(s.packages.first { $0.name == "tailscale-app" })
@@ -126,7 +126,7 @@ struct UpgradePlanGuardTests {
     }
 
     // A cask left to its own updater after an Upgrade All plan opened leaves that plan.
-    @Test func upgradeAllPlanSelfUpdateHeldLeavesUpgradeAll_FIX async throws {
+    @Test func upgradeAllPlanSelfUpdateHeldLeavesUpgradeAll_FIX() async throws {
         let settings = testSettings()
         InsightSettings(defaults: settings.defaults).includeSelfUpdatingApps = true
         let s = AppStore(deps: Demo.dependencies(.arm64, pace: 0), settings: settings)
@@ -153,7 +153,7 @@ struct UpgradePlanGuardTests {
 
     // A version skipped while an Upgrade All plan is open leaves the remote
     // left-out list, and the runnable subset taken from it.
-    @Test func upgradeAllPlanSkipDropsLeftOutCask_FIX async throws {
+    @Test func upgradeAllPlanSkipDropsLeftOutCask_FIX() async throws {
         var deps = Demo.dependencies(.arm64, pace: 0)
         deps.remoteProbe = { RemoteSession(peers: [.init(service: .ssh, address: "192.0.2.1", viaTailscale: false)]) }
         deps.guiSession = { true }

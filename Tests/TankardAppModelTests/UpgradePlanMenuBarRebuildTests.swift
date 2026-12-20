@@ -19,7 +19,7 @@ struct UpgradePlanMenuBarRebuildTests {
     // used the default hand-picked origin, so the prompt carried no Upgrade
     // All origin. Everything is trimmed to two plain formulas and Chrome
     // (not open), so the plan needs no confirmation and starts at once.
-    @Test func upgradeAllR4MenuBarUpgradeAllKeepsOriginWithoutConfirmation_FIX async throws {
+    @Test func upgradeAllR4MenuBarUpgradeAllKeepsOriginWithoutConfirmation_FIX() async throws {
         let s = await arm64Store()
         var report = try #require(s.report)
         let formulas = report.packages.filter { $0.isUpgradeTarget && $0.kind == .formula && $0.name != "ruby" }.prefix(2).map(\.id)
@@ -64,7 +64,7 @@ struct UpgradePlanMenuBarRebuildTests {
     // it, a package skipped before the plan opened looks newly skipped at
     // the next revalidation and leaves. Upgrade All's own list leaves a
     // skipped package out, so the plan is built from a list that holds one.
-    @Test func upgradeAllR4AppManagementRebuildKeepsSkippedWhenOpenedBaseline_FIX async throws {
+    @Test func upgradeAllR4AppManagementRebuildKeepsSkippedWhenOpenedBaseline_FIX() async throws {
         let s = await arm64Store(running: [V085RunningAppsTests.chrome])
         var report = try #require(s.report)
         let chromeIndex = try #require(report.packages.firstIndex { $0.name == "google-chrome" && $0.isManualUpgradeTarget })

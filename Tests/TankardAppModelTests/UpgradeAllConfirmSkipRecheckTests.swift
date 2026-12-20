@@ -150,7 +150,7 @@ struct UpgradeAllConfirmSkipRecheckTests {
     }
 
     // Skip Apps runs the formulae only; one skipped meanwhile leaves nothing.
-    @Test func upgradeAllConfirmSkipAppsDropsASkippedFormula_FIX async throws {
+    @Test func upgradeAllConfirmSkipAppsDropsASkippedFormula_FIX() async throws {
         let f = try await fixture()
         _ = try confirmToPrompt(f, list: [f.formula, f.chrome])
         try apply(.skip, to: f.formula, in: f.s)
@@ -161,7 +161,7 @@ struct UpgradeAllConfirmSkipRecheckTests {
     }
 
     // Every package gains a flag: nothing runs, the user is told why.
-    @Test func upgradeAllConfirmNothingLeftRunsNothingAndSaysSo_FIX async throws {
+    @Test func upgradeAllConfirmNothingLeftRunsNothingAndSaysSo_FIX() async throws {
         let f = try await fixture()
         _ = try confirmToPrompt(f, list: [f.chrome])
         try apply(.hold, to: f.chrome, in: f.s)
@@ -211,7 +211,7 @@ struct UpgradeAllConfirmSkipRecheckTests {
 
     // Guard: a hand-picked upgrade's blocked retry still keeps a skipped package
     // (a hand-picked request may upgrade a skipped version).
-    @Test func upgradeAllConfirmHandPickedBlockedRetryKeepsASkip_GUARD async throws {
+    @Test func upgradeAllConfirmHandPickedBlockedRetryKeepsASkip_GUARD() async throws {
         let settings = testSettings()
         settings.appManagementExplained = true
         var deps = Demo.dependencies(.arm64, pace: 0.01, failAppManagement: true)
@@ -238,7 +238,7 @@ struct UpgradeAllConfirmSkipRecheckTests {
     }
 
     // Guard: nothing changed, so Continue still runs the whole Upgrade All.
-    @Test func upgradeAllConfirmContinueWithNoChangeStillRuns_GUARD async throws {
+    @Test func upgradeAllConfirmContinueWithNoChangeStillRuns_GUARD() async throws {
         let f = try await fixture()
         _ = try confirmToPrompt(f, list: [f.formula, f.chrome])
         f.s.appManagementContinue()
@@ -248,7 +248,7 @@ struct UpgradeAllConfirmSkipRecheckTests {
     // Guard: a package already skipped when Upgrade All opened keeps its place
     // (the plan holds it by design); one skipped while the prompt is up goes.
     // Asserts WHICH packages run, not only that something does.
-    @Test func upgradeAllConfirmAlreadySkippedWhenOpenedStillRuns_GUARD async throws {
+    @Test func upgradeAllConfirmAlreadySkippedWhenOpenedStillRuns_GUARD() async throws {
         let f = try await fixture()
         let formulas = f.s.upgradable.filter { $0.kind == .formula }
         try #require(formulas.count >= 2)

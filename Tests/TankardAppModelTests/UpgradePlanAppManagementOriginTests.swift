@@ -28,7 +28,7 @@ struct UpgradePlanAppManagementOriginTests {
     // because the user asked for Upgrade All. Driven through
     // confirmUpgradePlan (the demo gate shows the prompt here); the origin
     // is not a parameter the test can pass.
-    @Test func upgradeAllR3AppManagementContinueKeepsUpgradeAllOrigin_FIX async throws {
+    @Test func upgradeAllR3AppManagementContinueKeepsUpgradeAllOrigin_FIX() async throws {
         let s = await arm64Store(running: [V085RunningAppsTests.chrome])
         var report = try #require(s.report)
         let chromeIndex = try #require(report.packages.firstIndex { $0.name == "google-chrome" && $0.isManualUpgradeTarget })
@@ -73,7 +73,7 @@ struct UpgradePlanAppManagementOriginTests {
     // Why: a package that gained a skip (or was left to its own updater)
     // is not "Homebrew's list changed" or "upgraded or removed". The same
     // words apply when that package was the only row.
-    @Test func upgradeAllR3SkipDropNoteSaysSkipped_FIX async throws {
+    @Test func upgradeAllR3SkipDropNoteSaysSkipped_FIX() async throws {
         let s = await arm64Store()
         s.requestUpgradeAllPlan()
         let opened = try #require(s.upgradePlan)
@@ -111,7 +111,7 @@ struct UpgradePlanAppManagementOriginTests {
 
     // Why: a package upgraded meanwhile, with no skip, keeps the existing
     // list-changed note. A skip is the only reason to replace it.
-    @Test func upgradeAllR3UpgradedMeanwhileKeepsOldNote async throws {
+    @Test func upgradeAllR3UpgradedMeanwhileKeepsOldNote() async throws {
         let s = await arm64Store()
         s.requestUpgradeAllPlan()
         let opened = try #require(s.upgradePlan)
