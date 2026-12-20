@@ -87,6 +87,10 @@ public final class CommandQueue: Sendable {
         var pending: [UUID] = []
         var cancelled: Set<UUID> = []
         var running: (id: UUID, task: Task<Int32, Error>)?
+        /// 0.9.15 (tank-astra-98): every id the queue has begun, so Stop
+        /// After Current can spare a rollback chain whose uninstall already
+        /// started even after that uninstall has finished.
+        var started: Set<UUID> = []
         /// 0.9.7: the running command's stop is held (brew is finishing a
         /// package) or waits for brew's process group.
         var holding = false
@@ -108,6 +112,10 @@ public final class CommandQueue: Sendable {
     /// build has neither the property nor its call in `cancel`, so every
     /// use, in Sources and in Tests, must be under `#if DEBUG` too.
     let afterRunningTaskCancel = OSAllocatedUnfairLock<(@Sendable () -> Void)?>(initialState: nil)
+    /// Test hook, debug builds only: called on the canceller's thread at
+    /// the start of `cancelIfWaiting(_:sparingBegun:)`, before the queue
+    /// state is read. Never set by the app.
+    let beforeStopDecision = OSAllocatedUnfairLock<(@Sendable () -> Void)?>(initialState: nil)
     #endif
 
     /// 0.9.12 (g44 #1, structural gate): Tankard's own password helper (the
@@ -258,6 +266,29 @@ public final class CommandQueue: Sendable {
         }
     }
 
+    /// 0.9.15 (tank-astra-98): Stop After Current for a restore. A rollback
+    /// chain that has already begun (any of its ids is running or has
+    /// started) is spared, so a finished uninstall is not left without its
+    /// link. Every other waiting id is cancelled. The spare-or-cancel
+    /// decision is one lock acquisition.
+    public func cancelIfWaiting(_ ids: some Sequence<UUID>, sparingBegun chains: [[UUID]]) {
+        let ids = Array(ids)
+        #if DEBUG
+        beforeStopDecision.withLock { $0 }?()
+        #endif
+        state.withLockUnchecked { s in
+            var begun = s.started
+            if let running = s.running?.id { begun.insert(running) }
+            var spared: Set<UUID> = []
+            for chain in chains where chain.contains(where: { begun.contains($0) }) {
+                spared.formUnion(chain)
+            }
+            for id in ids where s.running?.id != id && !spared.contains(id) {
+                s.cancelled.insert(id)
+            }
+        }
+    }
+
     /// Ids waiting to run, in order (not including the running one).
     public var pendingIDs: [UUID] { state.withLockUnchecked { $0.pending } }
     public var runningID: UUID? { state.withLockUnchecked { $0.running?.id } }
@@ -316,6 +347,7 @@ public final class CommandQueue: Sendable {
                 }
             }
             s.running = (job.id, t)
+            s.started.insert(job.id)
             return t
         }
         guard let task else {

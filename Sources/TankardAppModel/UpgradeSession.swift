@@ -395,6 +395,12 @@ public final class UpgradeSession: Identifiable {
     /// its chain still waiting is skipped (a restore's link after a failed
     /// uninstall).
     @ObservationIgnored private var chainKey: ((Package) -> String?)?
+    /// 0.9.15 (tank-astra-96): when a failed step should cancel a later
+    /// one that is not in the same chain (a restore's reinstall, then its
+    /// rollbacks).
+    @ObservationIgnored private var failureCancels: ((_ failed: Package, _ later: Package) -> Bool)?
+    /// 0.9.15: set when a failed reinstall cancelled later rollback steps.
+    public private(set) var blockedRestoreSteps: (failed: String, steps: [String])?
     @ObservationIgnored private let downloads: DownloadMonitor?
     @ObservationIgnored private var downloadTask: Task<Void, Never>?
     /// 0.8.3: the `brew fetch` steps queued before the packages (Prefetch.swift).
@@ -478,6 +484,7 @@ public final class UpgradeSession: Identifiable {
          precondition: ((Package) -> (@Sendable () -> String?)?)? = nil,
          launchCheck: ((Package) -> CommandQueue.Precondition?)? = nil,
          skipCheck: ((Package) -> CommandQueue.SkipCheck?)? = nil,
+         failureCancels: ((_ failed: Package, _ later: Package) -> Bool)? = nil,
          downloads: DownloadMonitor? = nil,
          prefetch: [PrefetchStep] = [],
          lockWait: BrewLockWait? = nil,
@@ -489,6 +496,7 @@ public final class UpgradeSession: Identifiable {
          passwordFocus: AskpassFocus? = nil,
          onFinish: @escaping @MainActor (UpgradeSession) -> Void) {
         self.chainKey = chainKey
+        self.failureCancels = failureCancels
         self.stepPrecondition = precondition
         // 0.8.10: never for Replace (see below).
         self.stepLockWait = action == .replaceApp ? nil : lockWait
@@ -542,6 +550,19 @@ public final class UpgradeSession: Identifiable {
             for (i, item) in items.enumerated() {
                 guard let k = keys[i] else { continue }
                 chainRest[item.id] = items.indices.filter { $0 > i && keys[$0] == k }.map { items[$0].id }
+            }
+        }
+        // 0.9.15 (tank-astra-96): a failed reinstall also cancels later
+        // rollback steps, on the queue's own thread, before they can start.
+        if let failureCancels {
+            for (i, item) in items.enumerated() {
+                let extra = items.indices.filter { j in
+                    j > i && failureCancels(item.package, items[j].package)
+                }.map { items[$0].id }
+                guard !extra.isEmpty else { continue }
+                var rest = chainRest[item.id] ?? []
+                for id in extra where !rest.contains(id) { rest.append(id) }
+                chainRest[item.id] = rest
             }
         }
         // 0.8.3: the downloads first, all at once; then each package's step
@@ -781,6 +802,10 @@ public final class UpgradeSession: Identifiable {
             return String(localized: "Removes old versions, stale downloads and old logs")
         }
         if action == .restore {
+            if let blocked = blockedRestoreSteps {
+                let steps = blocked.steps.joined(separator: "; ")
+                return String(localized: "\(blocked.failed) could not be put back, so these steps did not run: \(steps). Restore again from Restore Points to retry.")
+            }
             return String(localized: "Back to a restore point, one brew command at a time")
         }
         if action == .replaceBottle {
@@ -937,8 +962,26 @@ public final class UpgradeSession: Identifiable {
         // read at one instant: what it runs then finishes, nothing after
         // it starts. In two calls it could end the download and start a
         // step between them, and that step would be left to run too.
-        queue.cancelIfWaiting(prefetchIDs.filter { fetchStates[$0] == .waiting }
-            + items.filter { $0.state == .waiting }.map(\.id) + groupJobIDs)
+        let waiting = prefetchIDs.filter { fetchStates[$0] == .waiting }
+            + items.filter { $0.state == .waiting }.map(\.id) + groupJobIDs
+        // 0.9.15 (tank-astra-98): a restore's rollback chain that has
+        // already begun finishes (uninstall, then link, then pin).
+        if action == .restore, let chainKey {
+            var chains: [[UUID]] = []
+            var index: [String: Int] = [:]
+            for item in items {
+                guard let key = chainKey(item.package) else { continue }
+                if let i = index[key] {
+                    chains[i].append(item.id)
+                } else {
+                    index[key] = chains.count
+                    chains.append([item.id])
+                }
+            }
+            queue.cancelIfWaiting(waiting, sparingBegun: chains)
+        } else {
+            queue.cancelIfWaiting(waiting)
+        }
     }
 
     /// Stops the running command too (its whole process group).
@@ -1488,6 +1531,14 @@ public final class UpgradeSession: Identifiable {
     }
 
     private func noteChainSkipped(after i: Int) {
+        if let failureCancels {
+            let later = items.dropFirst(i + 1).filter { failureCancels(items[i].package, $0.package) }
+            if !later.isEmpty {
+                blockedRestoreSteps = (failed: items[i].package.name, steps: later.map(\.package.name))
+                note("Skipped the rollback steps: a package could not be put back first")
+                return
+            }
+        }
         guard let key = chainKey?(items[i].package),
               items.dropFirst(i + 1).contains(where: { chainKey?($0.package) == key }) else { return }
         if action == .autoremove, let kept = items[i].package.autoremoveKeptNames {

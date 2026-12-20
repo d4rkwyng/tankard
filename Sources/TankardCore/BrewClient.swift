@@ -45,6 +45,14 @@ public struct BrewClient: Sendable {
     /// load them), from the Cellar and Caskroom (`UnreadableKegs.find`).
     /// Demo mode sets nil: it never reads this Mac's disk.
     public var unreadableScan: (@Sendable (BrewInfoJSON) -> [Package])?
+    /// 0.9.15: identity of a real keg folder (`lstat`, not a symlink, not
+    /// empty). nil in `init`; `locate` sets `KegFiles.kegIdentity`. Tests
+    /// and demo mode inject their own.
+    public var kegIdentity: (@Sendable (String) -> FileIdentity?)?
+    /// 0.9.15: identity of the directory a path resolves to (`stat`,
+    /// follows symlinks). nil in `init`; `locate` sets
+    /// `KegFiles.followedIdentity`.
+    public var followedIdentity: (@Sendable (String) -> FileIdentity?)?
 
     public init(installation: BrewInstallation,
                 platform: BottlePlatform? = nil,
@@ -62,6 +70,8 @@ public struct BrewClient: Sendable {
         self.caskFolderTime = { CaskInstallTime.folderTime(caskroom: caskroom, token: $0, version: $1) }
         let cellar = self.platform.cellar
         self.unreadableScan = { UnreadableKegs.find(cellar: cellar, caskroom: caskroom, info: $0) }
+        self.kegIdentity = nil
+        self.followedIdentity = nil
     }
 
     /// Locates brew (override path, else the standard locations).
@@ -72,7 +82,10 @@ public struct BrewClient: Sendable {
             let searched = override.map { [$0] } ?? BrewInstallation.candidates
             throw BrewClientError.brewNotFound(searched: searched)
         }
-        return BrewClient(installation: installation)
+        var client = BrewClient(installation: installation)
+        client.kegIdentity = KegFiles.kegIdentity
+        client.followedIdentity = KegFiles.followedIdentity
+        return client
     }
 
     // MARK: git probes (no brew start-up cost)

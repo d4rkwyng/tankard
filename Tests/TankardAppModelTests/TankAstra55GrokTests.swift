@@ -141,11 +141,14 @@ struct TankAstra55GrokTests {
         deps.readBrewEnvFile = { disk.read($0) }
         let store = AppStore(deps: deps, settings: testSettings())
         await store.start()
+        let xz = try #require(store.packages.first { $0.name == "xz" })
         store.restorePoints.pendingPlan = RestorePlan(steps: [
             RestoreStep(kind: .reinstall, package: "b", arguments: ["reinstall", "--formula", "homebrew/core/bbb"], environment: [:]),
-            RestoreStep(kind: .rollbackUninstall, package: "a", arguments: ["uninstall", "--formula", "homebrew/core/aaa"],
-                        environment: ["HOMEBREW_NO_AUTOREMOVE": "1"]),
-            RestoreStep(kind: .rollbackLink, package: "a", arguments: ["link", "--formula", "homebrew/core/aaa"], environment: [:]),
+            RestoreStep(kind: .rollbackUninstall, package: xz.id, arguments: ["uninstall", "--formula", xz.qualifiedName],
+                        environment: ["HOMEBREW_NO_AUTOREMOVE": "1"],
+                        keg: RestoreStep.Keg(name: "xz", version: Demo.olderVersion(xz.installedVersion)),
+                        removing: xz.installedVersion),
+            RestoreStep(kind: .rollbackLink, package: xz.id, arguments: ["link", "--formula", xz.qualifiedName], environment: [:]),
         ])
         store.confirmRestore()
         try await Task.sleep(for: .milliseconds(500))

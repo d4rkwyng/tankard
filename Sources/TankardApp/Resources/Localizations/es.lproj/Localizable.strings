@@ -15,6 +15,7 @@
 "%@ %@ needs administrator rights" = "%@ %@ requiere derechos de administrador";
 "%@ %@ so far" = "%@ %@ hasta ahora";
 "%@ %@ still installed" = "%1$@ %2$@ sigue instalado";
+"%@ %@ will be uninstalled; %@ stays." = "%@ %@ se desinstalará; %@ se queda.";
 "%@ %@: %@" = "%@ %@: %@";
 "%@ %@…" = "%@ %@…";
 "%@ %lld package" = "%@ %lld paquete";
@@ -28,6 +29,7 @@
 "%@ cancelled" = "%@ cancelado";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "La app %1$@ ha cambiado desde el análisis (ahora es la versión %2$@), así que Tankard no la reemplazó. Haz clic en Volver a analizar para ver qué puede hacer Homebrew con ella.";
 "%@ complete" = "%@ completado";
+"%@ could not be put back, so these steps did not run: %@. Restore again from Restore Points to retry." = "%@ no se pudo restaurar, así que estos pasos no se ejecutaron: %@. Vuelve a restaurar desde Puntos de restauración para reintentarlo.";
 "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ no se cerró, así que su actualización quedó en espera. Ciérrala tú y vuelve a actualizar.";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ no se inició: %@ sigue en ejecución. Inténtalo de nuevo cuando termine.";
 "%@ didn't start: Homebrew isn't ready yet. Refresh, then try again." = "%@ no se inició: Homebrew aún no está listo. Actualiza e inténtalo de nuevo.";
@@ -102,6 +104,7 @@
 "%@: %@ %@." = "%@: %@ %@.";
 "%@: Homebrew lists %@. Tankard can't confirm the installer finished; run it again if the app misbehaves." = "%@: Homebrew indica %@. Tankard no puede confirmar que el instalador terminara; vuelve a ejecutarlo si la app falla.";
 "%@: possibly a different app, not offered. The cask %@ is for the app ID %@; this app's ID is %@." = "%@: posiblemente otra app, no se ofrece. El cask %@ es para el ID de app %@; el ID de esta app es %@.";
+"%@: the version to uninstall is now %@, it was %@." = "%@: la versión a desinstalar ahora es %@, antes era %@.";
 "%@: upgrades will leave it out" = "%@: las actualizaciones lo dejarán fuera";
 "%lld %@" = "%lld %@";
 "%lld Homebrew bottles" = "%lld bottles de Homebrew";
@@ -817,6 +820,7 @@
 "Notes from %lld %@ packages" = "Notas de %lld paquetes de %@";
 "Notes from brew" = "Notas de brew";
 "Nothing changed since then" = "No ha cambiado nada desde entonces";
+"Nothing has run yet. Check the commands and click Restore again." = "Todavía no se ha ejecutado nada. Revisa los comandos y vuelve a hacer clic en Restaurar.";
 "Nothing here" = "Nada aquí";
 "Nothing here can be restored automatically" = "Nada de aquí se puede restaurar automáticamente";
 "Nothing installed comes from it. brew deletes its local copy and stops trusting it; if you add it again later, Tankard asks again." = "Nada de lo instalado viene de él. brew borra su copia local y deja de confiar en él; si lo vuelves a añadir más adelante, Tankard volverá a preguntar.";

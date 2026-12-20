@@ -148,6 +148,18 @@ public enum Demo {
         // (this Mac's real one at the demo's prefix) is never read.
         client.caskFolderTime = nil
         client.unreadableScan = nil
+        // 0.9.15: demo rollbacks pass the identity keg check without
+        // reading this Mac's Cellar. Identities are hashes of the paths.
+        let cellar = platform.cellar
+        client.kegIdentity = { path in
+            path.contains("/Cellar/") ? Demo.demoIdentity(path) : nil
+        }
+        client.followedIdentity = { path in
+            let name = (path as NSString).lastPathComponent
+            let newest = Demo.demoNewestVersions(state.info(variant, base: info))
+            guard let version = newest[name] else { return nil }
+            return Demo.demoIdentity(cellar + "/" + name + "/" + version)
+        }
         let demoClient = client
         var deps = AppStore.Dependencies(
             makeClient: { demoClient },
@@ -561,6 +573,12 @@ public enum Demo {
             }
             if arguments.first == "install", let qualified = arguments.last {
                 return try await install(qualified, cask: arguments.contains("--cask"), cellar: cellar, say: say, output: output)
+            }
+            if arguments.first == "link" {
+                let qualified = arguments.last ?? ""
+                let name = qualified.split(separator: "/").last.map(String.init) ?? qualified
+                try await say("Linking \(cellar)/\(name)...\n", 200)
+                return 0
             }
             if arguments.first == "uninstall", let qualified = arguments.last {
                 let name = qualified.split(separator: "/").last.map(String.init) ?? qualified

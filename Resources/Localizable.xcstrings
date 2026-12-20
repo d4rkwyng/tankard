@@ -833,6 +833,58 @@
         }
       }
     },
+    "%@ %@ will be uninstalled; %@ stays.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ wird deinstalliert; %@ bleibt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ se desinstalará; %@ se queda."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ sera désinstallé ; %@ reste."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ verrà disinstallato; %@ resta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ はアンインストールされます。%@ は残ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@이(가) 제거됩니다. %@은(는) 유지됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ será desinstalado; %@ permanece."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将卸载 %@ %@；%@ 会保留。"
+          }
+        }
+      }
+    },
     "%@ %@: %@": {
       "localizations": {
         "de": {
@@ -1505,6 +1557,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 완료"
+          }
+        }
+      }
+    },
+    "%@ could not be put back, so these steps did not run: %@. Restore again from Restore Points to retry.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ konnte nicht zurückgesetzt werden, daher wurden diese Schritte nicht ausgeführt: %@. Stelle erneut über „Wiederherstellungspunkte“ wieder her, um es noch einmal zu versuchen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ no se pudo restaurar, así que estos pasos no se ejecutaron: %@. Vuelve a restaurar desde Puntos de restauración para reintentarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ n’a pas pu être rétabli, ces étapes n’ont donc pas été exécutées : %@. Relancez la restauration depuis Points de restauration pour réessayer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ non è stato ripristinato, quindi questi passaggi non sono stati eseguiti: %@. Ripristina di nuovo da Punti di ripristino per riprovare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を元に戻せなかったため、次の手順は実行されませんでした: %@。再試行するには「復元ポイント」からもう一度復元してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@을(를) 되돌리지 못해 다음 단계가 실행되지 않았습니다: %@. 다시 시도하려면 복원 지점에서 다시 복원하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ não pôde ser restaurado, então estas etapas não foram executadas: %@. Restaure novamente em Pontos de restauração para tentar de novo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未能恢复 %@，因此未运行这些步骤：%@。请从“恢复点”再次恢复以重试。"
           }
         }
       }
@@ -5359,6 +5463,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@: 다른 앱일 수 있어 제안하지 않습니다. cask %@의 앱 ID는 %@이고, 이 앱의 ID는 %@입니다."
+          }
+        }
+      }
+    },
+    "%@: the version to uninstall is now %@, it was %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: Die zu deinstallierende Version ist jetzt %@, zuvor war es %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: la versión a desinstalar ahora es %@, antes era %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : la version à désinstaller est maintenant %@, elle était %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: la versione da disinstallare ora è %@, prima era %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: アンインストールするバージョンは現在 %@ です。以前は %@ でした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: 제거할 버전이 이제 %@입니다. 이전에는 %@이었습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: a versão a desinstalar agora é %@, era %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：要卸载的版本现在是 %@，之前是 %@。"
           }
         }
       }
@@ -46589,6 +46745,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "그 이후 변경된 것 없음"
+          }
+        }
+      }
+    },
+    "Nothing has run yet. Check the commands and click Restore again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es wurde noch nichts ausgeführt. Prüfe die Befehle und klicke erneut auf „Wiederherstellen“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no se ha ejecutado nada. Revisa los comandos y vuelve a hacer clic en Restaurar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien n’a encore été exécuté. Vérifiez les commandes et cliquez à nouveau sur Restaurer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato ancora eseguito nulla. Controlla i comandi e fai di nuovo clic su Ripristina."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ何も実行されていません。コマンドを確認して、もう一度「復元」をクリックしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 아무것도 실행되지 않았습니다. 명령을 확인하고 복원을 다시 클릭하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada foi executado ainda. Confira os comandos e clique em Restaurar novamente."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未运行任何命令。请检查命令，然后再次点按“恢复”。"
           }
         }
       }
