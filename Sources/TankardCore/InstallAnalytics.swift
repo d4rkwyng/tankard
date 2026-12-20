@@ -97,8 +97,8 @@ public struct InstallAnalytics: Sendable {
     }
 
     /// One bulk file: `{"start_date", "end_date", "items": [{"formula"|"cask", "count": "1,234"}]}`.
-    struct Document: Decodable {
-        struct Item: Decodable {
+    public struct Document: Decodable, Sendable {
+        public struct Item: Decodable, Sendable {
             var formula: String?
             var cask: String?
             /// nil when the entry's count can't be read: that entry is
@@ -107,7 +107,7 @@ public struct InstallAnalytics: Sendable {
 
             enum CodingKeys: String, CodingKey { case formula, cask, count }
 
-            init(from decoder: Decoder) throws {
+            public init(from decoder: Decoder) throws {
                 let c = try decoder.container(keyedBy: CodingKeys.self)
                 formula = try? c.decodeIfPresent(String.self, forKey: .formula)
                 cask = try? c.decodeIfPresent(String.self, forKey: .cask)
@@ -125,8 +125,8 @@ public struct InstallAnalytics: Sendable {
                 }
             }
         }
-        var endDate: String?
-        var items: [Item]
+        public var endDate: String?
+        public var items: [Item]
 
         enum CodingKeys: String, CodingKey {
             case endDate = "end_date"
@@ -141,12 +141,15 @@ public struct InstallAnalytics: Sendable {
         return "\(kind.rawValue):" + (name.contains("/") ? name : "\(defaultTap)/\(name)")
     }
 
-    /// Decodes and merges bulk files. Each is (kind, window, data).
-    public static func decode(_ files: [(PackageKind, AnalyticsPeriod, Data)]) throws -> InstallAnalytics {
+    /// One bulk analytics file. Throws when the bytes are not that document.
+    public static func decodeDocument(_ data: Data) throws -> Document {
+        try JSONDecoder().decode(Document.self, from: data)
+    }
+
+    /// Merges already-decoded bulk files. Each is (kind, window, document).
+    public static func merge(_ files: [(PackageKind, AnalyticsPeriod, Document)]) -> InstallAnalytics {
         var out = InstallAnalytics()
-        let decoder = JSONDecoder()
-        for (kind, period, data) in files {
-            let doc = try decoder.decode(Document.self, from: data)
+        for (kind, period, doc) in files {
             if period == .days30, out.endDate == nil { out.endDate = doc.endDate }
             for item in doc.items {
                 guard let name = kind == .cask ? item.cask : item.formula, !name.isEmpty, let count = item.count else { continue }
@@ -156,5 +159,10 @@ public struct InstallAnalytics: Sendable {
             }
         }
         return out
+    }
+
+    /// Decodes and merges bulk files. Each is (kind, window, data).
+    public static func decode(_ files: [(PackageKind, AnalyticsPeriod, Data)]) throws -> InstallAnalytics {
+        try merge(files.map { try ($0.0, $0.1, decodeDocument($0.2)) })
     }
 }

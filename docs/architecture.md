@@ -1203,8 +1203,10 @@ name contains, description; within a tier, bottled before unknown before compile
 normal mode more-installed first. Normal mode: `formulae.brew.sh/api/formula.json` and
 `cask.json` (about 32 MB and 19 MB, gzip on the wire), first fetched when Discover opens,
 never at launch, kept in `~/Library/Caches/net.mindtricks.tankard/api/` with their ETag;
-within an hour used as is, after that revalidated with `If-None-Match`. On failure the
-saved copy is used and a banner says so. Install counts:
+within an hour used as is, after that revalidated with `If-None-Match`. A saved copy
+that does not decode is a miss, so Discover fetches again. A 200 body that does not
+decode is not written over a readable saved copy. On failure the saved copy is used
+and a banner says so. Install counts:
 `formulae.brew.sh/api/analytics/install/{30d,90d,365d}.json` and
 `analytics/cask-install/{30d,90d,365d}.json` (about 13 MB together), kept a day with
 their ETag. Intelbrew mode never uses formulae.brew.sh (it describes upstream Homebrew):
