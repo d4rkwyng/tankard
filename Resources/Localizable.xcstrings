@@ -91384,6 +91384,58 @@
         }
       }
     },
+    "upgrading it would also upgrade %@, which is held by the upgrade rules": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ein Upgrade würde auch %@ aktualisieren, das von den Upgrade-Regeln zurückgehalten wird"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la mise à niveau mettrait aussi à niveau %@, qui est retenu par les règles de mise à jour"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "actualizarlo también actualizaría %@, que queda retenido por las reglas de actualización"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップグレードすると%@もアップグレードされますが、アップグレード規則により保留されています"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升级它还会升级 %@，而该软件包被升级规则拦住"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "atualizá-lo também atualizaria %@, que está retido pelas regras de atualização"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aggiornarlo aggiornerebbe anche %@, trattenuto dalle regole di aggiornamento"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업그레이드하면 %@도 업그레이드되지만 업그레이드 규칙에 의해 보류됩니다"
+          }
+        }
+      }
+    },
     "user/repo": {
       "localizations": {
         "de": {

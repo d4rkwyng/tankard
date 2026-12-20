@@ -1638,6 +1638,7 @@
 "upgraded (brew then exited %d)" = "已升级（随后 brew 以状态 %d 退出）";
 "upgraded earlier in this run" = "已在本次运行的较早步骤中升级";
 "upgrading %@ would need %@ rebuilt from source; upgrade by hand" = "升级 %@ 需要从源码重新构建 %@；请手动升级";
+"upgrading it would also upgrade %@, which is held by the upgrade rules" = "升级它还会升级 %@，而该软件包被升级规则拦住";
 "user/repo" = "user/repo";
 "waited for another Homebrew command" = "等待了另一个 Homebrew 命令";
 "was built from a source file whose checksum changed upstream" = "由上游已更改校验和的源文件构建";

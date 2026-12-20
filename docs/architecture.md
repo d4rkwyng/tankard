@@ -1014,7 +1014,11 @@ No helper or launch agent. Each upgrade runs with `HOMEBREW_NO_AUTO_UPDATE=1` an
 installed dependent brew would upgrade or rebuild with it has no bottle ("upgrading X
 would need Y rebuilt from source; upgrade by hand"). brew's installed-dependents check is
 never turned off: doing so could leave Y linked to the old keg's library after a library
-bump. Packages with a pinned outdated dependency are skipped too. A running cask app is
+bump. Packages with a pinned outdated dependency are skipped too. Skip-this-version and
+the bump rule also skip a formula when an outdated dependency, an outdated installed
+dependent, or a package reached through that chain is held by those rules; the skip
+names the held package. A direct hold on the formula itself still reports its own
+reason. A running cask app is
 matched by the app path and the bundle ids from `brew info`'s artifacts; every automatic
 cask upgrade runs with `HOMEBREW_NO_UPGRADE_QUIT_CASKS=1`. The log is
 `~/Library/Application Support/net.mindtricks.tankard/auto-update-log.json`. Test hooks:
