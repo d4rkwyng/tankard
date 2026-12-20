@@ -348,6 +348,46 @@ final class DumpLog: @unchecked Sendable {
     }
     #endif
 
+    /// tank-brewfile-count-cancel-1: Cancel while `brew bundle list` is
+    /// counting must not hide an already-replaced Brewfile. The sheet still
+    /// says "Writing Brewfile…" and offers Cancel during that count, so a
+    /// cancel then has to leave the destination as it was.
+    @Test func aCancelDuringTheCountLeavesTheBrewfileUnchanged() async throws {
+        let (dir, file) = try Self.setUp()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let listing = DumpLog()
+        let s = BrewfileStore()
+        s.run = { args in
+            if args.starts(with: ["bundle", "dump"]), let path = Self.fileArg(args) {
+                try Data("brew \"new\"\n".utf8).write(to: URL(fileURLWithPath: path))
+                return Self.ok()
+            }
+            if args.starts(with: ["bundle", "list"]) {
+                listing.add(args)
+                try await Task.sleep(for: .seconds(30))
+            }
+            return Self.ok()
+        }
+        s.export(to: file.path, force: true)
+        for _ in 0..<400 where listing.all.isEmpty { try await Task.sleep(for: .milliseconds(25)) }
+        #expect(!listing.all.isEmpty)
+        s.dismiss()
+        // dismiss() drops the task handle. Poll until the temp is gone (up to
+        // 10 s): a cancel before the rename deletes it; a cancel after the
+        // rename leaves the new Brewfile in place.
+        for _ in 0..<400 {
+            let names = try Self.names(dir)
+            if !names.contains(where: { $0.contains("tankard-tmp") }) { break }
+            try await Task.sleep(for: .milliseconds(25))
+        }
+        try await Task.sleep(for: .milliseconds(300))
+        let text = try String(contentsOf: file, encoding: .utf8)
+        let names = try Self.names(dir)
+        #expect(text == Self.original)
+        #expect(names == ["Brewfile"])
+        #expect(s.page == .idle)
+    }
+
     /// A failure after the Brewfile was replaced still says where the old one went.
     @Test func aFailureAfterTheReplaceNamesTheBackup() async throws {
         let (dir, file) = try Self.setUp()
