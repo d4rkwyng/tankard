@@ -1767,12 +1767,12 @@ public final class AppStore {
     /// The Upgrade buttons (0.3): when any upgrade would compile, the sheet
     /// first shows the plan with the compile warnings and "Skip packages
     /// that would compile"; otherwise it starts at once, as before.
-    public func requestUpgrade(_ packages: [Package]? = nil) {
+    public func requestUpgrade(_ packages: [Package]? = nil, confirmedLeftOut: Set<UpgradePlan.LeftOutKey> = []) {
         // 0.8.5 (review): not over the progress panel's plan or result
         // (the window's buttons say why); its own Retry goes through
         // `requestUpgradeInActivity`.
         guard !progressPanelHoldsActivity else { return }
-        requestUpgradeInActivity(packages)
+        requestUpgradeInActivity(packages, confirmedLeftOut: confirmedLeftOut)
     }
 
     /// `requestUpgrade`, from the activity itself (Retry): may replace the
@@ -1782,7 +1782,7 @@ public final class AppStore {
     /// `forceConfirmation` (0.9.10): the plan sheet always shows, whatever
     /// the password and running-app state (the deferred class B casks).
     func requestUpgradeInActivity(_ packages: [Package]? = nil, skipCompiling: Bool = false,
-                                  forceConfirmation: Bool = false) {
+                                  forceConfirmation: Bool = false, confirmedLeftOut: Set<UpgradePlan.LeftOutKey> = []) {
         // 0.9.4 (bug hunt): nor while an automatic update has the queue
         // (startSession refuses then; a plan opened now couldn't start).
         guard !newRunBlocked else { return }
@@ -1797,6 +1797,7 @@ public final class AppStore {
         // Upgrade All, and class B ones can't run (see RemoteUpgrade).
         var plan = makeUpgradePlan(targets, explicit: packages != nil)
         plan.skipCompiling = skipCompiling
+        plan.confirmedLeftOut = confirmedLeftOut
         // 0.8.5: and when brew would close an app that is open now.
         plan.runningApps = runningCaskApps(plan.rows.map(\.package))
         // 0.9.4 (QA hold, R3): the plan names the selected targets the
@@ -1886,6 +1887,7 @@ public final class AppStore {
         let leftIDs = Set(fresh.remoteLeftOut.map(\.id))
         fresh.remoteLeftOutRunnable = plan.remoteLeftOutRunnable.filter { leftIDs.contains($0.id) }
         fresh.remoteExplicit = plan.remoteExplicit
+        fresh.confirmedLeftOut = plan.confirmedLeftOut
         fresh.isUpgradeAll = plan.isUpgradeAll
         fresh.skippedWhenOpened = plan.skippedWhenOpened
         fresh.heldWhenOpened = plan.heldWhenOpened
@@ -2487,6 +2489,7 @@ public final class AppStore {
         case .upgrade:
             let asked = UpgradePlan(packages: r.packages.filter(\.isManualUpgradeTarget), classifier: deps.classifier)
             let kept = r.packages.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget)
+            let confirmedLeftOut = UpgradePlan.leftOutKeys(r.packages)
             // Hand-picked, not Upgrade All: the relaunch offer has no origin,
             // so isUpgradeAll stays false.
             var fresh = UpgradePlan(packages: kept, classifier: deps.classifier)
@@ -2497,13 +2500,15 @@ public final class AppStore {
                 fresh.changedNote = kept.isEmpty
                     ? String(localized: "Everything in this plan was upgraded or removed meanwhile. Nothing is left to upgrade.")
                     : String(localized: "Homebrew's list changed while this was open. The plan now shows what is still outdated.")
+                fresh.remoteExplicit = true
+                fresh.confirmedLeftOut = confirmedLeftOut
                 upgradePlan = fresh
                 showUpgradeSheet = true
                 return
             }
             showUpgradeSheet = false
             // The plan (an app open now, a compile, a password) or the run.
-            requestUpgrade(kept)
+            requestUpgrade(kept, confirmedLeftOut: confirmedLeftOut)
         case .uninstall:
             showUpgradeSheet = false
             // Single root: the uninstall sheet takes one package today; a future multi-select uninstall would need a loop here.

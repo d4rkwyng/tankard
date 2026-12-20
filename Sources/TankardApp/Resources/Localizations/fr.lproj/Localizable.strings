@@ -98,6 +98,7 @@
 "%@, including %@" = "%@, dont %@";
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@. Dû maintenant : s’exécute quand le Mac est sur secteur et inactif";
 "%@. Next run: %@" = "%@. Prochaine exécution : %@";
+"%@. Upgrade All leaves out %lld of these (%@) because they’re skipped versions or self-updating apps." = "%@. « Tout mettre à niveau » en exclut %lld (%@), car il s’agit de versions ignorées ou d’apps qui se mettent à jour elles-mêmes.";
 "%@: %@ %@." = "%@ : %@ %@.";
 "%@: Homebrew lists %@. Tankard can't confirm the installer finished; run it again if the app misbehaves." = "%@ : Homebrew indique %@. Tankard ne peut pas confirmer que le programme d’installation s’est terminé ; relancez-le si l’app pose problème.";
 "%@: possibly a different app, not offered. The cask %@ is for the app ID %@; this app's ID is %@." = "%@ : peut-être une autre app, non proposée. Le cask %@ est pour l’ID d’app %@ ; l’ID de cette app est %@.";
@@ -1399,6 +1400,7 @@
 "Upgrade %lld packages?" = "Mettre à niveau %lld paquets ?";
 "Upgrade %lld without building from source" = "Mettre à jour %lld sans compiler depuis les sources";
 "Upgrade All" = "Tout mettre à niveau";
+"Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade." = "« Tout mettre à niveau » exclut les versions ignorées et les apps qui se mettent à jour elles-mêmes. Vous avez sélectionné %@ pour cette mise à niveau.";
 "Upgrade All…" = "Tout mettre à niveau…";
 "Upgrade Now" = "Mettre à niveau maintenant";
 "Upgrade Package" = "Mettre à niveau le paquet";

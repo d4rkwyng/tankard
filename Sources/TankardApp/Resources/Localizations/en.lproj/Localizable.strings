@@ -98,6 +98,7 @@
 "%@, including %@" = "%@, including %@";
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@. Due now: runs when the Mac is on AC power and idle";
 "%@. Next run: %@" = "%@. Next run: %@";
+"%@. Upgrade All leaves out %lld of these (%@) because they’re skipped versions or self-updating apps." = "%@. Upgrade All leaves out %lld of these (%@) because they’re skipped versions or self-updating apps.";
 "%@: %@ %@." = "%@: %@ %@.";
 "%@: Homebrew lists %@. Tankard can't confirm the installer finished; run it again if the app misbehaves." = "%@: Homebrew lists %@. Tankard can't confirm the installer finished; run it again if the app misbehaves.";
 "%@: possibly a different app, not offered. The cask %@ is for the app ID %@; this app's ID is %@." = "%@: possibly a different app, not offered. The cask %@ is for the app ID %@; this app's ID is %@.";
@@ -1399,6 +1400,7 @@
 "Upgrade %lld packages?" = "Upgrade %lld packages?";
 "Upgrade %lld without building from source" = "Upgrade %lld without building from source";
 "Upgrade All" = "Upgrade All";
+"Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade." = "Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade.";
 "Upgrade All…" = "Upgrade All…";
 "Upgrade Now" = "Upgrade Now";
 "Upgrade Package" = "Upgrade Package";
