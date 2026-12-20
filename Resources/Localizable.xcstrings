@@ -88316,6 +88316,16 @@
         }
       }
     },
+    "its dependency %@ is held by the upgrade rules": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "its dependency %@ is held by the upgrade rules"
+          }
+        }
+      }
+    },
     "its dependency %@ is pinned": {
       "localizations": {
         "de": {
