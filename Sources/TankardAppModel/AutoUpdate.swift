@@ -1243,10 +1243,17 @@ public final class AutoUpdater {
         logFile?.append(["", "=== \(ISO8601DateFormatter().string(from: started)) auto-update (safe mode): "
                          + "\(plan.run.count) to upgrade, \(plan.skipped.count) skipped"])
         for s in plan.skipped { logFile?.append(["tankard: skipped \(s.package.name): \(s.reason.text)"]) }
+        // Turning auto-update off or snoozing it stops further downloads
+        // and upgrades. The command already underway finishes first.
+        if let reason = stopReason(now: now()) {
+            record.note = reason
+            logFile?.close()
+            return finish(record, store: store, notifier: notifier, now: now)
+        }
         // 0.7: a restore point before the run upgrades anything.
         if !plan.run.isEmpty { store.saveRestorePoint(.autoUpdate, upgrading: plan.run) }
         // 0.8.3: the downloads first, in parallel (quietly: the log only).
-        await prefetch(plan.run, store: store, logFile: logFile)
+        await prefetch(plan.run, store: store, logFile: logFile, now: now)
         // 0.8.4: a step that finds brew's lock held waits for it, as the
         // sheet's steps do; after one wait runs out, the rest don't wait again
         // (whatever holds it is long-running: one bounded wait per run).
@@ -1256,8 +1263,8 @@ public final class AutoUpdater {
         // (a formula and a cask can share one).
         var upgradedIDs: [String] = []
         for (n, p) in plan.run.enumerated() {
-            guard settings.enabled else {
-                record.note = String(localized: "Stopped: auto-update was turned off during the run")
+            if let reason = stopReason(now: now()) {
+                record.note = reason
                 break
             }
             guard !quitRequested else { break }
@@ -1409,10 +1416,23 @@ public final class AutoUpdater {
 
     static func versions(_ p: Package) -> String { "\(p.installedVersion) → \(p.currentVersion ?? "?")" }
 
+    /// Why an in-flight automatic run should start no further downloads or
+    /// upgrades, or nil. Disable and snooze both stop at the next safe
+    /// boundary: the download or upgrade already running finishes.
+    private func stopReason(now: Date) -> String? {
+        if !settings.enabled {
+            return String(localized: "Stopped: auto-update was turned off during the run")
+        }
+        if rules.isSnoozed(now: now) {
+            return String(localized: "Stopped: auto-update was snoozed during the run")
+        }
+        return nil
+    }
+
     /// 0.8.3: one `brew fetch` per kind with two or more packages (Prefetch.swift),
     /// through the queue, with safe mode's environment. A failure is only
     /// logged: each upgrade downloads what's missing itself.
-    private func prefetch(_ run: [Package], store: AppStore, logFile: LogFile?) async {
+    private func prefetch(_ run: [Package], store: AppStore, logFile: LogFile?, now: () -> Date) async {
         guard let client = try? store.resolvedClient(), let detection = store.report?.intelbrew else { return }
         let concurrency = Prefetch.environment(store.brewSources)
         let env = client.environment(for: detection, readOnly: false)
@@ -1423,7 +1443,7 @@ public final class AutoUpdater {
                           display: BrewCommands.display(args, environment: concurrency))
         }
         for step in steps {
-            guard settings.enabled else { return }
+            guard stopReason(now: now()) == nil else { return }
             activity = String(localized: "Auto-update: downloading \(step.targets.count) packages")
             logFile?.append(["$ \(step.command.display)"])
             let collector = OutputCollector()

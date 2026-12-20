@@ -66111,6 +66111,58 @@
         }
       }
     },
+    "Stopped: auto-update was snoozed during the run": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestoppt: Auto-Update wurde während des Laufs zurückgestellt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêté : la mise à jour automatique a été reportée pendant l’exécution"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detenido: la actualización automática se pospuso durante la ejecución"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止: 実行中に自動アップデートがスヌーズされました"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已停止：运行期间自动更新被推迟"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrompido: a atualização automática foi adiada durante a execução"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrotto: l'aggiornamento automatico è stato posticipato durante l'esecuzione"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중지됨: 실행 중에 자동 업데이트가 일시 중지되었습니다"
+          }
+        }
+      }
+    },
     "Stopped: auto-update was turned off during the run": {
       "localizations": {
         "de": {

@@ -590,7 +590,8 @@ default.
 - **Automatically upgrade:** **All versions**, **Minor and patch only** or **Patch only**.
   Versions that can't be compared (dates, letters) upgrade only under All versions.
 - **Snooze** pauses automatic updates for 1 day, 1 week, or until you turn them back on.
-  It is in Settings and in the menu-bar icon. Manual upgrades still work.
+  It is in Settings and in the menu-bar icon. Manual upgrades still work. If a run is
+  already going, the download or upgrade underway finishes, then no further ones start.
 - **Show Auto-update Log…** lists the last 20 runs: what was upgraded, what was skipped
   and why, and what failed. You also get a notification after a run that changed
   something.

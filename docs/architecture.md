@@ -124,6 +124,9 @@ TankardAppModel  no SwiftUI; everything the app does, tested on its own
   AutoUpdate       0.5: AutoUpdateSchedule and AutoUpdatePolicy (pure: due, AC,
                    idle, one run per slot), AutoUpdateSafeMode (the plan),
                    AutoUpdateSettings, AutoUpdateLog, AutoUpdater (one run).
+                   Turning auto-update off or snoozing it stops an in-flight
+                   run at the next safe boundary: the download or upgrade
+                   already underway finishes, then no further ones start.
                    Hidden test hooks (defaults, no UI): autoUpdateDryRun (Bool:
                    plan and log, run no brew command) and autoUpdateOnly
                    ([String]: only these package names are in scope; the

@@ -1177,6 +1177,7 @@
 "Stopped" = "Arrestato";
 "Stopped before anything changed. %@ is still %@." = "Arrestato prima di qualsiasi modifica. %@ è ancora alla versione %@.";
 "Stopped before anything changed. %@ isn't installed." = "Arrestato prima di qualsiasi modifica. %@ non è installato.";
+"Stopped: auto-update was snoozed during the run" = "Interrotto: l'aggiornamento automatico è stato posticipato durante l'esecuzione";
 "Stopped: auto-update was turned off during the run" = "Interrotto: l'aggiornamento automatico è stato disattivato durante l'esecuzione";
 "Stopping %@…" = "Arresto di %@…";
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and nothing after it starts. Tankard then checks what is installed." = "Arrestare ora chiude la finestra della password, quindi Homebrew interrompe %@ con il proprio ripristino, e dopo non parte nient’altro. Tankard controlla quindi cosa è installato.";
