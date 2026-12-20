@@ -18,7 +18,7 @@
 #
 # A date mismatch never means re-tagging, rebuilding or re-notarizing. The remedy: fix the date on main
 # (a CHANGELOG-only commit), edit the draft release's notes to match, then publish with
-#   --date-mismatch-ok "<reason, quoting HK-47's OK>"
+#   --date-mismatch-ok "<reason, quoting the maintainer's OK>"
 # which still prints the mismatch, appends one line to release-overrides.log at the repo root
 # (ISO time, version, tag date, today, reason, git user.name), and then publishes. It overrides ONLY
 # a real date mismatch (exit 3 from the gate). A missing tag, heading or date, an invalid date, or a
@@ -53,7 +53,7 @@ ver=${1#v}
 [[ $ver =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "publish-release: '$ver' is not a version like 0.9.15 or 0.9.15-rc1" >&2; exit 2; }
 if [ "$override" = 1 ]; then
     trimmed=$(printf '%s' "$reason" | tr -d '[:space:]')
-    [ -n "$trimmed" ] || { echo "publish-release: --date-mismatch-ok needs a non-empty reason (quote HK-47's OK)" >&2; exit 2; }
+    [ -n "$trimmed" ] || { echo "publish-release: --date-mismatch-ok needs a non-empty reason (quote the maintainer's OK)" >&2; exit 2; }
     case "$reason" in *[$'\n\r']*) echo "publish-release: the reason must be one line" >&2; exit 2 ;; esac
     reason_plain=$(printf '%s' "$reason" | tr -d '[:cntrl:]')
     [ "$reason_plain" = "$reason" ] || { echo "publish-release: the reason must not contain control characters" >&2; exit 2; }
@@ -93,7 +93,7 @@ if [ "$rc" = 3 ] && [ "$override" = 1 ]; then
         || { echo "publish-release: NOT published: could not write $root/release-overrides.log" >&2; exit 1; }
 elif [ "$rc" != 0 ]; then
     echo "publish-release: NOT published (the CHANGELOG date gate refused)." >&2
-    [ "$rc" = 3 ] && echo "publish-release: remedy, never a re-tag: fix the date on main (CHANGELOG-only commit), edit the draft's notes to match, then publish with --date-mismatch-ok \"<reason quoting HK-47's OK>\"." >&2
+    [ "$rc" = 3 ] && echo "publish-release: remedy, never a re-tag: fix the date on main (CHANGELOG-only commit), edit the draft's notes to match, then publish with --date-mismatch-ok \"<reason quoting the maintainer's OK>\"." >&2
     exit 1
 fi
 cd "$root"

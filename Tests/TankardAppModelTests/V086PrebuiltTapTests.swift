@@ -113,7 +113,7 @@ struct V086PrebuiltTapTests {
         #expect(DiscoverTrust.note(core, untrustedTaps: ["homebrew/core"]) == nil)
     }
 
-    /// 0.8.6 (HK-47 review, item 6): brew 7.0.14's `brew install --cask
+    /// 0.8.6: brew 7.0.14's `brew install --cask
     /// user/tap/token` trusts the cask too (install.rb calls
     /// Trust.trust_fully_qualified_items!: "Trusted cask user/tap/token"),
     /// so a cask gets the note, worded for a cask.

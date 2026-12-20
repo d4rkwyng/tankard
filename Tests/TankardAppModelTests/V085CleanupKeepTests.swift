@@ -80,7 +80,7 @@ struct V085CleanupKeepTests {
         #expect(await waitUntil { session.isFinished })
     }
 
-    /// HK-47 review (0.8.5): brew.env's own HOMEBREW_NO_CLEANUP_FORMULAE
+    /// 0.8.5: brew.env's own HOMEBREW_NO_CLEANUP_FORMULAE
     /// wins over the environment (bin/brew exports it over ours), so
     /// Tankard's list would be silently replaced. The sheet doesn't claim
     /// to keep anything then, and the command doesn't pretend to.

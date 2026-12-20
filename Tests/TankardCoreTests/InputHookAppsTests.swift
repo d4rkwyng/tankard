@@ -30,7 +30,7 @@ struct InputHookAppsTests {
         #expect(!InputHookApps.isFlagged(runningBundleID: "com.google.Chrome"))
     }
 
-    // MARK: wildcard quit IDs (test 7, HK-47 rule 3)
+    // MARK: wildcard quit IDs (test 7, rule 3)
 
     @Test func exactIDsMatchExactlyIgnoringCase() {
         #expect(QuitID.matches(pattern: "com.example.App", bundleID: "com.example.App"))

@@ -1229,7 +1229,7 @@ public final class AppStore {
     /// joined another, or didn't read).
     @discardableResult
     func refresh(_ kind: RefreshKind) async -> Bool {
-        // 0.8.5 (HK-47 review): a scheduled refresh's caller reads this
+        // 0.8.5: a scheduled refresh's caller reads this
         // run's result, never the last one's (brew not found returns early).
         if kind == .scheduled { lastScheduledUpdate = nil }
         // 0.8.3: the bundle was replaced: the new instance reads status.
@@ -1689,7 +1689,7 @@ public final class AppStore {
     /// installed version of each of those packages (a fresh `brew info
     /// --json=v2 --installed`), so a step brew upgraded before it failed
     /// over another package counts as upgraded. nil: the read failed.
-    /// 0.8.6 (HK-47 review): with the linked keg (`linked_keg`) and keg-only.
+    /// 0.8.6: with the linked keg (`linked_keg`) and keg-only.
     nonisolated func upgradedVersionsCheck(_ client: BrewClient, env: [String: String], intelbrewMode: Bool)
         -> @Sendable ([Package]) async -> [String: InstalledNow]? {
         let classifier = StatusClassifier(platform: client.platform, intelbrewMode: intelbrewMode,
@@ -1700,7 +1700,7 @@ public final class AppStore {
         }
     }
 
-    /// 0.8.6 (HK-47 review): deletes the restore point saved before
+    /// 0.8.6: deletes the restore point saved before
     /// `session` only when a fresh `brew info --installed` read matches the
     /// point, whatever the run's result (a failed or stopped run that poured
     /// a dependency shows up in the read). A run that upgraded something
@@ -2276,7 +2276,7 @@ public final class AppStore {
               let inputs = currentCleanupInputs() else { return nil }
         // 0.8.5 (M1): the old versions kept for Restore Points stay.
         let keep = inputs.keepPrevious
-        // 0.8.5 (HK-47 review): brew.env's own list wins over Tankard's.
+        // 0.8.5: brew.env's own list wins over Tankard's.
         let c = CleanupStore(client: client, env: client.environment(for: detection),
                              kept: CleanupKeep.keptFormulae(packages, keepPrevious: keep), keepPrevious: keep,
                              brewEnvSetsKeep: inputs.brewEnvSetsKeep, autoremoveRefusal: inputs.autoremoveRefusal)
@@ -2642,7 +2642,7 @@ public final class AppStore {
                       acknowledgedApps: Set<RunningCaskApp> = [], grantChecked: Bool = false,
                       passwordGroup: Bool = false, origin: PlanOrigin = .handPicked,
                       autoremoveVetted: Set<String>? = nil) {
-        // 0.8.5 (HK-47 review): nothing else replaces the progress panel's
+        // 0.8.5: nothing else replaces the progress panel's
         // run (a hidden, failed one nobody has read among them): Clean Up,
         // Remove Unused, Taps, Brewfile, Adopt, Turn On Apps say why.
         guard fromActivity || !progressPanelBlocksNewRun() else { return }
@@ -2786,7 +2786,7 @@ public final class AppStore {
             },
             logURL: deps.logURL,
             // 0.8: an uninstall with its dependencies: if one step fails, the rest are skipped.
-            // 0.8.5 (HK-47 review): the same for Remove Unused: a failed keep
+            // 0.8.5: the same for Remove Unused: a failed keep
             // step skips the autoremove, which would remove what it kept.
             chainKey: (action == .uninstall || action == .autoremove) && targets.count > 1 ? { _ in action.rawValue } : nil,
             // 0.9.4 (QA hold A1): Clean Up's own last look at brew.env (it
@@ -2820,7 +2820,7 @@ public final class AppStore {
         upgrade?.isRetry = isRetry
         upgrade?.origin = origin
         if action == .uninstall { upgrade?.uninstallRootIDs = uninstallRootIDs }
-        // 0.8.6 (HK-47 review): ⌘Q during "Checking what brew upgraded…"
+        // 0.8.6: ⌘Q during "Checking what brew upgraded…"
         // quits without a prompt; the journal mustn't still list every target.
         upgrade?.onUpgradeCheckStarted = { [weak self] session in self?.runJournalSessionFinished(session) }
         if action == .replaceApp {
@@ -2985,7 +2985,7 @@ public final class AppStore {
         recordBuilds(session)
         // 0.8.6 (walkthrough L7): a run that changed nothing keeps no
         // restore point: eight small runs left eight points, most identical.
-        // HK-47 review: "upgraded nothing" isn't "changed nothing" (brew may
+        // "upgraded nothing" isn't "changed nothing" (brew may
         // have poured dependencies before the package failed or was
         // stopped), so the point goes only when a fresh read matches it.
         if let pointID = sessionRestorePoints.removeValue(forKey: session.id) {

@@ -439,7 +439,7 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
     /// terminal), so the SIGINT missed the build; brew waited for it, and
     /// Stop Now took ~16 s and ended in SIGTERM, cutting brew's rollback.
     ///
-    /// 0.8.6 (HK-47 review): those groups are found once, at the SIGINT
+    /// 0.8.6: those groups are found once, at the SIGINT
     /// (once brew has exited its build is launchd's child, and a later walk
     /// from brew's pid misses it), each with one member and that member's
     /// start time. Every later signal is sent under the run's lock and only

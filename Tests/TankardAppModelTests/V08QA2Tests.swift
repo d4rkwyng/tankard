@@ -45,7 +45,7 @@ struct ScriptProcessCheckTests {
 struct WaitingForBrewUpdateTests {
     let base = ParallelLoadTests()
 
-    /// HK-47: Upgrade clicked while the background `brew update` runs: the
+    /// Upgrade clicked while the background `brew update` runs: the
     /// sheet says it is waiting for the update, then the usual lines.
     @Test func theSheetSaysItWaitsForTheBackgroundUpdate() async throws {
         let gate = Latch()

@@ -3,7 +3,7 @@ import Testing
 @testable import TankardCore
 @testable import TankardAppModel
 
-// 0.8.6 (HK-47 review, item 4): while "Checking what brew upgraded…" no step
+// 0.8.6: while "Checking what brew upgraded…" no step
 // is running or waiting, so ⌘Q quits without asking, and the run journal
 // (saved with every target when the run started) was only updated when the
 // run finished: the next launch offered to resume a run that had ended. Every

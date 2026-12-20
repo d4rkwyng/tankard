@@ -1289,7 +1289,7 @@ public final class AutoUpdater {
             step = AutoUpdateStep(name: p.name, index: n + 1, total: plan.run.count)
             let result = await runUpgrade(p, store: store, logFile: logFile, lockWait: lockWait)
             let (code, lines) = (result.code, result.lines)
-            // 0.8.5 (HK-47 review): sleep first: a step the Mac slept
+            // 0.8.5: sleep first: a step the Mac slept
             // through was interrupted by sleep, even if the limit fired too.
             if result.slept && code != 0 && !quitRequested {
                 logFile?.append(["tankard: skipped \(p.name): \(AutoUpdateSkip.slept.text)"])

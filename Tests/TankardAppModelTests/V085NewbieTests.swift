@@ -112,7 +112,7 @@ struct V085AutoremoveKeepTests {
         #expect(await waitUntil { store.history.entries.contains { $0.arguments == ["autoremove"] && $0.outcome == .succeeded } })
     }
 
-    /// HK-47 review (0.8.5, blocker): a keep step that fails stops the
+    /// 0.8.5: a keep step that fails stops the
     /// autoremove, which would otherwise remove the formula it was keeping.
     @Test func aFailedKeepStepRemovesNothing() async throws {
         var deps = Demo.dependencies(.intelbrew, pace: 0)

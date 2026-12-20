@@ -69,7 +69,7 @@ final class UninstallDryRunStub: CommandRunning, @unchecked Sendable {
     }
 }
 
-// HK-47 2026-12-14: with brew.env turning autoremove on, the
+// 2026-12-14: with brew.env turning autoremove on, the
 // sheet's Uninstall does not just refuse. It asks brew what the uninstall would
 // also remove (`brew uninstall --dry-run`, which lists the autoremove set after
 // the named packages are gone) and shows that list: "Uninstall and remove

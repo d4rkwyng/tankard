@@ -34,7 +34,7 @@ public final class ScheduleConditions {
     public nonisolated static let settleDelay: TimeInterval = 30
     /// How often a gated check looks again.
     public nonisolated static let gatedRetry: TimeInterval = 60
-    /// 0.8.5 (HK-47 review): a willSleep with no didWake (the wake
+    /// 0.8.5: a willSleep with no didWake (the wake
     /// notification can go missing, or sleep was cancelled) stops holding
     /// scheduled checks off after this long. Ticks don't run while the Mac
     /// really sleeps, so the first one after a wake sees it expired.
@@ -173,7 +173,7 @@ final class ScheduledRunFlags: @unchecked Sendable {
     private var timer: Task<Void, Never>?
 
     /// Starts the limit (when brew starts, not while it waits in the queue).
-    /// 0.8.5 (HK-47 review): on the suspending clock, which stops while the
+    /// 0.8.5: on the suspending clock, which stops while the
     /// Mac sleeps: a night asleep mid-step no longer uses up the limit and
     /// stops a nearly finished brew on the wake.
     func startTimer(_ seconds: TimeInterval, onTimeout: @escaping @Sendable () -> Void) {

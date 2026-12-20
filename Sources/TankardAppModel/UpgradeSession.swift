@@ -467,7 +467,7 @@ public final class UpgradeSession: Identifiable {
     /// so the signature read can be awaited without blocking the main actor.
     @ObservationIgnored private var replaceCheck: (@MainActor (UpgradeSession) async -> Void)?
     private var replaceCheckStarted = false
-    /// 0.8.6 (HK-47 review): called when that read starts. Every step has
+    /// 0.8.6: called when that read starts. Every step has
     /// run by then and no quit prompt stops a ⌘Q, so the app settles the
     /// run journal here rather than only at the end.
     @ObservationIgnored var onUpgradeCheckStarted: (@MainActor (UpgradeSession) -> Void)?
@@ -477,7 +477,7 @@ public final class UpgradeSession: Identifiable {
     /// path was already a whole bundle of the cask's version. Counted as
     /// replaced, with a warning. The failure kind is cleared.
     public private(set) var replacedDespiteError: Set<UUID> = []
-    /// 0.8.6 (HK-47 review): those of them whose output names another
+    /// 0.8.6: those of them whose output names another
     /// package as what failed.
     public private(set) var upgradedOverAnotherPackage: Set<UUID> = []
     /// The output of each upgrade step brew exited non-zero for.
@@ -829,7 +829,7 @@ public final class UpgradeSession: Identifiable {
             return intelbrewMode && ib == n ? String(localized: "Swaps installs without a bottle for Intelbrew bottles")
                 : (n == 1 ? String(localized: "Swaps an install without a bottle for a bottle") : String(localized: "Swaps installs without a bottle for bottles"))
         }
-        // 0.8.5 (HK-47 review): Remove Unused whose keep step failed
+        // 0.8.5: Remove Unused whose keep step failed
         // removed nothing (the autoremove was skipped).
         if action == .autoremove, let kept = keepStepFailed {
             return String(localized: "Nothing was removed because keeping \(kept) failed.")
@@ -1306,7 +1306,7 @@ public final class UpgradeSession: Identifiable {
         return true
     }
 
-    /// 0.8.6 (HK-47 review): a step counts as upgraded only when the new
+    /// 0.8.6: a step counts as upgraded only when the new
     /// version is installed and linked (keg-only formulae, and formulae that
     /// weren't linked before, need no link), and its output shows no link
     /// or post-install failure of this package (or one it doesn't tie to a
@@ -1564,7 +1564,7 @@ public final class UpgradeSession: Identifiable {
         note("Skipped the next steps for this package")
     }
 
-    /// 0.8.5 (HK-47 review): Remove Unused's keep step failed (or couldn't
+    /// 0.8.5: Remove Unused's keep step failed (or couldn't
     /// run): the formulae it was keeping ("python@3.14, libyaml"), else nil.
     var keepStepFailed: String? {
         guard isFinished, let keep = items.first(where: { $0.package.autoremoveKeptNames != nil }),

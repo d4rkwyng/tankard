@@ -77,7 +77,7 @@ struct V086SelfUpdatingOffTests {
         #expect(await waitUntil { store.packages.first { $0.name == "tailscale-app" }?.isUpgradeTarget == true })
     }
 
-    // 0.9.1 (HK-47 NO-GO on rc1): recovered info versions keep
+    // 0.9.1: recovered info versions keep
     // tailscale-app's upgrade visible (upgradeAvailable, selfUpdateHeld).
     // Auto-update must still leave it to the app's own updater, with
     // "Don't quit running apps" on or off, and say why in the log. Once the

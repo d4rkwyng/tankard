@@ -218,7 +218,7 @@ struct V0910RemoteSafeTests {
         #expect(store.deferredUpgrades.isEmpty)
     }
 
-    // 0.9.10 (HK-47 review): deferred class B casks are offered only when Tankard
+    // 0.9.10: deferred class B casks are offered only when Tankard
     // comes forward, only when nobody is remote at that moment, and always as a
     // plan that waits for Confirm.
 

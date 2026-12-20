@@ -4,7 +4,7 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-/// 0.9.12 (HK-47): a cask on the input-hook list is matched to its running
+/// 0.9.12: a cask on the input-hook list is matched to its running
 /// app by the bundle ID read from the installed app's Info.plist, not by
 /// token alone; an app that can't be identified is held, never upgraded
 /// while open. And a Stop that leaves a closed app closed says so.

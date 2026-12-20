@@ -7,7 +7,7 @@ Would remove: /Users/you/Library/Caches/Homebrew/Cask/visual-studio-code--1.145.
 Would remove: /Users/you/Library/Caches/Homebrew/Cask/github--3.6.10-ffeefe5d.zip (537.6MB)
 Would remove: /Users/you/Library/Caches/Homebrew/Cask/obsidian--1.15.0.dmg (233.2MB)
 Would remove: /Users/you/Library/Caches/Homebrew/Cask/tailscale-app--1.104.5.pkg (22.4MB)
-Would remove: /Users/you/Library/Caches/Homebrew/Cask/grok-bot--0.79.4.dmg (155.4MB)
+Would remove: /Users/you/Library/Caches/Homebrew/Cask/firefox--133.0.3.dmg (155.4MB)
 Would remove: /Users/you/Library/Caches/Homebrew/bootsnap/8d9eb898d2f97e1de26dfd58ed360ceb3041673916c1d96ca5b8beb69462f4bd (1,850 files, 16.4MB)
 Would remove: /Users/you/Library/Caches/Homebrew/bootsnap/7d067afd784ad571ac9ed0a5000c03ea649a05e3a4aa26eb0efdae020a02ec0d (2,018 files, 16.8MB)
 Would remove: /Users/you/Library/Caches/Homebrew/bootsnap/3ca8a0151c7071ff15ed9e1dc65e181a3f900c4634f14718625ef37a77b79bad (1,904 files, 17.2MB)

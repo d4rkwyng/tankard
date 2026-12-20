@@ -31,7 +31,7 @@ public final class CleanupStore {
     /// brew's own variable for "don't touch these formulae", on the dry run
     /// and on the real `brew cleanup` alike (so the preview is what runs).
     public let extraEnvironment: [String: String]
-    /// 0.8.5 (HK-47 review): brew.env sets HOMEBREW_NO_CLEANUP_FORMULAE
+    /// 0.8.5: brew.env sets HOMEBREW_NO_CLEANUP_FORMULAE
     /// itself, and bin/brew exports it over Tankard's, so its list decides
     /// what is kept. Tankard then adds nothing and says so (only when it
     /// would have kept something).

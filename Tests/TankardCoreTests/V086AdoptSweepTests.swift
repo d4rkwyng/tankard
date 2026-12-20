@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import TankardCore
 
-// 0.8.6: the 0.8.5 Adopt matching sweep (T3-M4, 2026-11-18). Fixtures:
+// 0.8.6: the 0.8.5 Adopt matching sweep (2026-11-18). Fixtures:
 // adopt-sweep-casks.json is the casks the sweep's examples touch, copied
 // from formulae.brew.sh's cask.json (7,838 casks, 2026-11-18);
 // adopt-sweep-apps.json is the sweep's 52 dummy apps (path, bundle id,
