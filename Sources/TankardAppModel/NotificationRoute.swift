@@ -35,6 +35,9 @@ public enum NotificationRoute: Equatable, Sendable {
     public static let showBottlesAction = "net.mindtricks.tankard.show-bottles"
     /// userInfo key holding `UpgradeNotificationDiff.Message.Kind.rawValue`.
     public static let kindKey = "tankardKind"
+    /// tank-astra-24: userInfo key holding the upgrade run's session ID
+    /// (`UpgradeSession.id.uuidString`) on a results notification.
+    public static let sessionKey = "tankardSession"
     /// UNNotificationDismissActionIdentifier (only sent with
     /// `.customDismissAction`, which Tankard doesn't set; handled anyway).
     static let dismissAction = "com.apple.UNNotificationDismissActionIdentifier"
@@ -43,7 +46,15 @@ public enum NotificationRoute: Equatable, Sendable {
     /// value (nil for a notification posted before 0.8.3: treated as
     /// upgrades). Anything else (the default action, a body click) opens
     /// what the notification was about.
-    public static func route(action: String, kind: String?) -> NotificationRoute {
+    ///
+    /// tank-astra-24: `sessionID` is the results notification's run
+    /// (`userInfo[sessionKey]`). A results click whose session ID is
+    /// present and is no longer `currentSessionID` opens History, so a
+    /// late click cannot show an unrelated newer run. A missing session
+    /// ID (legacy/untagged notifications) keeps the existing results
+    /// route.
+    public static func route(action: String, kind: String?, sessionID: String? = nil,
+                             currentSessionID: UUID? = nil) -> NotificationRoute {
         switch action {
         case laterAction, dismissAction: return .later
         case upgradeAllAction: return .upgradeAll
@@ -52,11 +63,22 @@ public enum NotificationRoute: Equatable, Sendable {
             switch kind {
             case UpgradeNotificationDiff.Message.Kind.autoUpdate.rawValue: return .showAutoUpdateLog
             case UpgradeNotificationDiff.Message.Kind.upgradeDone.rawValue: return .showHistory
-            case UpgradeNotificationDiff.Message.Kind.upgradeResults.rawValue: return .showUpgradeResults
+            case UpgradeNotificationDiff.Message.Kind.upgradeResults.rawValue:
+                return resultsRoute(sessionID: sessionID, currentSessionID: currentSessionID)
             case UpgradeNotificationDiff.Message.Kind.bottleAvailable.rawValue: return .showBottleAvailable
             default: return .showUpgrades
             }
         }
+    }
+
+    /// Results notifications: matching current run → results; tagged but
+    /// stale → History; no session ID → results (legacy).
+    static func resultsRoute(sessionID: String?, currentSessionID: UUID?) -> NotificationRoute {
+        guard let sessionID, !sessionID.isEmpty else { return .showUpgradeResults }
+        if let tagged = UUID(uuidString: sessionID), tagged == currentSessionID {
+            return .showUpgradeResults
+        }
+        return .showHistory
     }
 
     /// Whether the main window comes forward.
@@ -90,6 +112,16 @@ extension AppStore {
         plan.runningApps = runningCaskApps(plan.rows.map(\.package))
         upgradePlan = plan
         showUpgradeSheet = true
+    }
+
+    /// tank-astra-24: a click, with the results notification's session ID
+    /// (nil for legacy/untagged notifications). Routes against the run
+    /// that is current now, then acts on that route.
+    public func handleNotificationClick(action: String, kind: String?, sessionID: String? = nil,
+                                        timeout: Duration = .seconds(30)) async {
+        let route = NotificationRoute.route(action: action, kind: kind, sessionID: sessionID,
+                                            currentSessionID: upgrade?.id)
+        await handleNotification(route, timeout: timeout)
     }
 
     /// 0.8.3: acts on a notification click. A cold launch from a

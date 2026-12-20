@@ -31,9 +31,14 @@ enum NotificationActions {
         center.setNotificationCategories([category, bottles])
     }
 
-    /// Fills the content's category and kind for `message`.
+    /// Fills the content's category, kind, and (for a results
+    /// notification) the run's session ID.
     static func configure(_ content: UNMutableNotificationContent, for message: UpgradeNotificationDiff.Message) {
-        content.userInfo = [NotificationRoute.kindKey: message.kind.rawValue]
+        var info: [AnyHashable: Any] = [NotificationRoute.kindKey: message.kind.rawValue]
+        if let sessionID = message.sessionID {
+            info[NotificationRoute.sessionKey] = sessionID.uuidString
+        }
+        content.userInfo = info
         if message.kind == .upgrades { content.categoryIdentifier = NotificationRoute.upgradesCategory }
         if message.kind == .bottleAvailable { content.categoryIdentifier = NotificationRoute.bottlesCategory }
     }
@@ -43,6 +48,14 @@ enum NotificationActions {
         showMainWindow()
         guard let store else { return }
         Task { await store.handleNotification(route) }
+    }
+
+    /// tank-astra-24: route with the results notification's session ID
+    /// against the run that is current now.
+    static func handle(action: String, kind: String?, sessionID: String?) {
+        let route = NotificationRoute.route(action: action, kind: kind, sessionID: sessionID,
+                                            currentSessionID: store?.upgrade?.id)
+        handle(route)
     }
 
     /// Dock icon back first (0.8.1 hide-when-closed), then the window.
@@ -80,8 +93,10 @@ extension NotificationPresenter {
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
         let action = response.actionIdentifier
         let kind = response.notification.request.content.userInfo[NotificationRoute.kindKey] as? String
-        let route = NotificationRoute.route(action: action, kind: kind)
-        Task { @MainActor in NotificationActions.handle(route) }
+        let sessionID = response.notification.request.content.userInfo[NotificationRoute.sessionKey] as? String
+        Task { @MainActor in
+            NotificationActions.handle(action: action, kind: kind, sessionID: sessionID)
+        }
         completionHandler()
     }
 }

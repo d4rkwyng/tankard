@@ -896,7 +896,9 @@ dialog for a cask appears above it.
   even when other windows cover it.
 - A hidden run that finishes posts a notification: "Tankard upgraded N packages" when all
   went well (the menu goes back to **Upgrade All**), or "The upgrade finished with
-  problems" (or with notes to read), which opens the results.
+  problems" (or with notes to read), which opens the results. A late click on that
+  results notification, after a newer run has started, opens History instead of the
+  newer run.
 - These notifications follow macOS's notification setting for Tankard (System Settings ▸
   Notifications), not Tankard's "new upgrades" setting: you started the run. With
   notifications off for Tankard, nothing is shown and everything else works the same.

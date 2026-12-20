@@ -323,8 +323,10 @@ public enum BrewRefusal {
     /// so a later `brew upgrade s2n` in the same run finds it "already
     /// installed": done by this run, not by another Homebrew command.
     /// Headings that count ("==> Upgrading 1 dependent of upgraded
-    /// formulae:") are not names; the lines after "==> Upgraded …" and
-    /// "==> Upgrading N … :" are ("name old -> new").
+    /// formulae:", "==> Upgrading 2 outdated packages:") are not names;
+    /// the lines after "==> Upgraded …" and "==> Upgrading N … :" are
+    /// ("name old -> new"). A formula or cask token may start with a digit
+    /// ("1password", "7zip"); only `<digits> <word>` is a count heading.
     public static func upgradedNames<S: Sequence>(_ lines: S) -> Set<String> where S.Element == String {
         var names = Set<String>()
         var listing = false
@@ -338,11 +340,12 @@ public enum BrewRefusal {
                     if let r = body.range(of: " dependency: ") {
                         // "aws-c-auth dependency: s2n (1.7.13 -> 1.7.14)"
                         if let name = body[r.upperBound...].split(separator: " ").first { names.insert(String(name)) }
-                    } else if body.first?.isNumber == true {
+                    } else if isUpgradeCountHeading(body) {
                         // "1 dependent of upgraded formulae:" — a list follows.
                         listing = body.hasSuffix(":")
-                    } else if !body.contains(" ") {
-                        names.insert(String(body))
+                    } else if let name = body.split(separator: " ").first {
+                        // "wget", "1password", "7zip 24.08 -> 24.09"
+                        names.insert(String(name))
                     }
                 } else if rest.hasPrefix("Upgraded ") {
                     listing = true
@@ -360,6 +363,21 @@ public enum BrewRefusal {
             }
         }
         return names
+    }
+
+    /// tank-astra-108: brew's count headings are `<digits> <word>`
+    /// ("1 outdated package:", "2 outdated packages:"). A token that
+    /// merely starts with a digit is a package name.
+    private static func isUpgradeCountHeading(_ body: Substring) -> Bool {
+        var i = body.startIndex
+        guard i < body.endIndex, body[i].isNumber else { return false }
+        while i < body.endIndex, body[i].isNumber {
+            i = body.index(after: i)
+        }
+        guard i < body.endIndex, body[i] == " " else { return false }
+        i = body.index(after: i)
+        guard i < body.endIndex else { return false }
+        return body[i].isLetter
     }
 
     /// Whether `name` (a package's name or full name, "tap/x" or "x") is

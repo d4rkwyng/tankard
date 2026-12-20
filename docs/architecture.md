@@ -171,6 +171,9 @@ TankardAppModel  no SwiftUI; everything the app does, tested on its own
   SingleInstance   0.8.3: the launch-time guard against a second or stale copy, and
                    RelaunchSequence (the self-upgrade and App Management relaunch)
   NotificationRoute  0.8.3: what a click on a notification or its actions opens
+                     (tank-astra-24: a results notification carries the run's
+                     session ID; a click after that run is no longer current
+                     opens History)
   ScheduledChecks  0.8.5: ScheduleConditions (sleep via NSWorkspace, network via
                    NWPathMonitor, a 30 s settle delay after either comes back) gate every
                    BackgroundChecker tick; the scheduled `brew update` (time limit, stopped
