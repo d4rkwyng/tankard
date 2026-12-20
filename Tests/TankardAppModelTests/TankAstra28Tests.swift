@@ -39,8 +39,10 @@ extension APICacheTests {
         // Try Again is another activate(); it must not keep the damaged file.
         await store.activate()
         await MainActor.run { #expect(store.phase == .ready) }
-        #expect(FakeURLProtocol.seen.contains { $0.path == "/api/formula.json" })
-        #expect(APICache(directory: dir).load("formula.json")?.0 == formulaJSON)
+        let sawFormula = FakeURLProtocol.seen.contains { $0.path == "/api/formula.json" }
+        #expect(sawFormula)
+        let savedFormula = APICache(directory: dir).load("formula.json")?.0
+        #expect(savedFormula == formulaJSON)
     }
 
     @Test func damagedCaskCacheIsAMissToo() async throws {
@@ -53,8 +55,10 @@ extension APICacheTests {
 
         let load = try await catalog(dir, clock).load()
         #expect(load.entries.count == 3)
-        #expect(FakeURLProtocol.seen.contains { $0.path == "/api/cask.json" })
-        #expect(APICache(directory: dir).load("cask.json")?.0 == caskJSON)
+        let sawCask = FakeURLProtocol.seen.contains { $0.path == "/api/cask.json" }
+        #expect(sawCask)
+        let savedCask = APICache(directory: dir).load("cask.json")?.0
+        #expect(savedCask == caskJSON)
     }
 
     @Test func undecodable200DoesNotOverwriteAGoodCatalogCache() async throws {
@@ -72,8 +76,9 @@ extension APICacheTests {
         if case .staleAfterError = outcome {} else {
             Issue.record("expected staleAfterError, got \(outcome)")
         }
-        #expect(APICache(directory: dir).load("formula.json")?.0 == formulaJSON)
-        #expect(APICache(directory: dir).load("formula.json")?.1.etag == "\"v1\"")
+        let saved = APICache(directory: dir).load("formula.json")
+        #expect(saved?.0 == formulaJSON)
+        #expect(saved?.1.etag == "\"v1\"")
     }
 
     @Test func undecodable200WithNoCacheDoesNotSaveTheBadBody() async throws {
@@ -99,8 +104,10 @@ extension APICacheTests {
         FakeURLProtocol.reset(apiHandler)
         let again = try #require(try await cat.analytics())
         #expect(again["formula:homebrew/core/xz"]?.days30 == 327_759)
-        #expect(FakeURLProtocol.seen.contains { $0.path == "/api/analytics/install/30d.json" })
-        #expect(APICache(directory: dir).load("analytics/install/30d.json")?.0 == analyticsJSON("/api/analytics/install/30d.json"))
+        let sawAnalytics = FakeURLProtocol.seen.contains { $0.path == "/api/analytics/install/30d.json" }
+        #expect(sawAnalytics)
+        let savedAnalytics = APICache(directory: dir).load("analytics/install/30d.json")?.0
+        #expect(savedAnalytics == analyticsJSON("/api/analytics/install/30d.json"))
     }
 
     @Test func undecodable200DoesNotOverwriteGoodAnalyticsCache() async throws {

@@ -150,31 +150,72 @@ public struct APIFetcher: Sendable {
     }
 
     public func fetch(_ name: String) async throws -> (Data, Date, APIFetchOutcome) {
-        let cached = cache.load(name)
-        if let (data, meta) = cached, now().timeIntervalSince(meta.fetchedAt) < ttl {
-            return (data, meta.fetchedAt, .cacheFresh)
+        try await fetch(name, decode: { data in
+            try APICatalogPayload.validate(name, data)
+            return data
+        })
+    }
+
+    /// Fetches and decodes once. A saved file that `decode` rejects is a
+    /// cache miss, so Try Again asks formulae.brew.sh again. A 200 body
+    /// that `decode` rejects is not written over a readable saved copy.
+    public func fetch<Value: Sendable>(
+        _ name: String,
+        decode: @Sendable (Data) throws -> Value
+    ) async throws -> (Value, Date, APIFetchOutcome) {
+        let cached = readableCache(name, decode: decode)
+        if let cached, now().timeIntervalSince(cached.meta.fetchedAt) < ttl {
+            return (cached.value, cached.meta.fetchedAt, .cacheFresh)
         }
         var request = URLRequest(url: Self.baseURL.appendingPathComponent(name))
         request.cachePolicy = .reloadIgnoringLocalCacheData
-        if let etag = cached?.1.etag { request.setValue(etag, forHTTPHeaderField: "If-None-Match") }
+        if let etag = cached?.meta.etag { request.setValue(etag, forHTTPHeaderField: "If-None-Match") }
         do {
             let (body, response) = try await session.data(for: request)
             let http = response as? HTTPURLResponse
             let status = http?.statusCode ?? 0
             let t = now()
-            if status == 304, let (data, meta) = cached {
-                try? cache.save(name, data: nil, meta: APICache.Meta(etag: meta.etag, fetchedAt: t))
-                return (data, t, .notModified)
+            if status == 304, let cached {
+                try? cache.save(name, data: nil, meta: APICache.Meta(etag: cached.meta.etag, fetchedAt: t))
+                return (cached.value, t, .notModified)
             }
             guard status == 200 else { throw APIFetchError.http(status, name) }
+            let value = try decode(body)
             let etag = http?.value(forHTTPHeaderField: "ETag")
             try? cache.save(name, data: body, meta: APICache.Meta(etag: etag, fetchedAt: t))
-            return (body, t, .downloaded)
+            return (value, t, .downloaded)
         } catch {
-            if let (data, meta) = cached {
-                return (data, meta.fetchedAt, .staleAfterError(String(describing: error)))
+            if let cached {
+                return (cached.value, cached.meta.fetchedAt, .staleAfterError(String(describing: error)))
             }
             throw error
+        }
+    }
+
+    /// The saved copy when it still decodes; otherwise a miss.
+    func readableCache<Value>(_ name: String, decode: (Data) throws -> Value) -> (value: Value, meta: APICache.Meta)? {
+        guard let (data, meta) = cache.load(name), let value = try? decode(data) else { return nil }
+        return (value, meta)
+    }
+}
+
+/// formulae.brew.sh payloads Tankard reads from the API cache.
+enum APICatalogPayload {
+    static func formulae(_ data: Data) throws -> [BrewInfoJSON.Formula] {
+        try JSONDecoder().decode([BrewInfoJSON.Formula].self, from: data)
+    }
+
+    static func casks(_ data: Data) throws -> [BrewInfoJSON.Cask] {
+        try JSONDecoder().decode([BrewInfoJSON.Cask].self, from: data)
+    }
+
+    static func validate(_ name: String, _ data: Data) throws {
+        if name == "formula.json" {
+            _ = try formulae(data)
+        } else if name == "cask.json" {
+            _ = try casks(data)
+        } else if name.hasPrefix("analytics/") {
+            _ = try InstallAnalytics.decodeDocument(data)
         }
     }
 }
@@ -204,29 +245,32 @@ public final class APICatalog: CatalogProviding {
     public func analytics() async throws -> InstallAnalytics? {
         let fetcher = analyticsFetcher
         let wanted = [PackageKind.formula, .cask].flatMap { k in AnalyticsPeriod.allCases.map { (k, $0) } }
-        let files = try await withThrowingTaskGroup(of: (Int, Data, APIFetchOutcome).self) { group in
+        let files = try await withThrowingTaskGroup(of: (Int, InstallAnalytics.Document, APIFetchOutcome).self) { group in
             for (i, (kind, period)) in wanted.enumerated() {
-                group.addTask { let (d, _, o) = try await fetcher.fetch(period.endpoint(kind)); return (i, d, o) }
+                group.addTask {
+                    let (doc, _, o) = try await fetcher.fetch(period.endpoint(kind), decode: InstallAnalytics.decodeDocument)
+                    return (i, doc, o)
+                }
             }
-            var out: [(Int, Data, APIFetchOutcome)] = []
+            var out: [(Int, InstallAnalytics.Document, APIFetchOutcome)] = []
             for try await r in group { out.append(r) }
             return out.sorted { $0.0 < $1.0 }
         }
         outcomes.withLock { o in
             for (i, _, outcome) in files { o[wanted[i].1.endpoint(wanted[i].0)] = outcome }
         }
-        return try InstallAnalytics.decode(files.map { (wanted[$0.0].0, wanted[$0.0].1, $0.1) })
+        return InstallAnalytics.merge(files.map { (wanted[$0.0].0, wanted[$0.0].1, $0.1) })
     }
 
     public var isLocalTaps: Bool { false }
 
     public func load() async throws -> CatalogLoad {
-        async let f = fetcher.fetch("formula.json")
-        async let c = fetcher.fetch("cask.json")
-        let (fData, fDate, fOutcome) = try await f
-        let (cData, cDate, cOutcome) = try await c
+        async let f = fetcher.fetch("formula.json", decode: APICatalogPayload.formulae)
+        async let c = fetcher.fetch("cask.json", decode: APICatalogPayload.casks)
+        let (formulae, fDate, fOutcome) = try await f
+        let (casks, cDate, cOutcome) = try await c
         outcomes.withLock { $0["formula.json"] = fOutcome; $0["cask.json"] = cOutcome }
-        var load = try Self.build(formulaJSON: fData, caskJSON: cData, builder: builder)
+        var load = Self.build(formulae: formulae, casks: casks, builder: builder)
         load.fetchedAt = min(fDate, cDate)
         for case .staleAfterError(let e) in [fOutcome, cOutcome] {
             load.warning = String(localized: "Couldn't refresh from formulae.brew.sh (\(e)); showing the saved copy.")
@@ -236,11 +280,16 @@ public final class APICatalog: CatalogProviding {
 
     /// Decodes formula.json and cask.json (top-level arrays) into entries.
     public static func build(formulaJSON: Data, caskJSON: Data, builder: CatalogBuilder) throws -> CatalogLoad {
-        let formulae = try JSONDecoder().decode([BrewInfoJSON.Formula].self, from: formulaJSON)
-        let casks = try JSONDecoder().decode([BrewInfoJSON.Cask].self, from: caskJSON)
-        return CatalogLoad(entries: formulae.map(builder.entry) + casks.map(builder.entry),
-                           source: String(localized: "formulae.brew.sh · \(formulae.count.formatted()) formulae · \(casks.count.formatted()) casks"),
-                           casksEnabled: true)
+        try build(formulae: APICatalogPayload.formulae(formulaJSON),
+                  casks: APICatalogPayload.casks(caskJSON),
+                  builder: builder)
+    }
+
+    /// Catalog entries from formula.json and cask.json already decoded once.
+    public static func build(formulae: [BrewInfoJSON.Formula], casks: [BrewInfoJSON.Cask], builder: CatalogBuilder) -> CatalogLoad {
+        CatalogLoad(entries: formulae.map(builder.entry) + casks.map(builder.entry),
+                    source: String(localized: "formulae.brew.sh · \(formulae.count.formatted()) formulae · \(casks.count.formatted()) casks"),
+                    casksEnabled: true)
     }
 
     public func details(_ entries: [CatalogEntry]) async -> [CatalogEntry] { entries }
