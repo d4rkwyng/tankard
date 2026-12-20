@@ -84,9 +84,9 @@ public final class InsightSettings {
     @ObservationIgnored private var _connectionCriticalCasks: String
     /// The same list, as tokens.
     public var connectionCriticalTokens: Set<String> { Set(ConnectionCritical.tokens(from: connectionCriticalCasks)) }
-    /// Run `brew vulns` after each status read. Default off: brew sends the
-    /// installed formula names and versions to OSV.dev, so that happens only
-    /// once the user turns this on, or clicks Scan now.
+    /// Run `brew vulns` after each status read. Off by default. brew sends
+    /// installed formulas' source repository URLs and version tags to OSV.dev
+    /// only when the user turns this on or clicks Scan now.
     public var scanVulnerabilitiesOnRefresh: Bool {
         get { access(keyPath: \.scanVulnerabilitiesOnRefresh); return _scanVulnerabilitiesOnRefresh }
         set {
@@ -147,7 +147,7 @@ public final class InsightSettings {
     public nonisolated static let noQuitKey = "HOMEBREW_NO_UPGRADE_QUIT_CASKS"
 
     /// The line beside the scan toggle.
-    public nonisolated static let scanPrivacyNote = String(localized: "Sends your installed formula names and versions to OSV.dev (via brew vulns).")
+    public nonisolated static let scanPrivacyNote = String(localized: "Sends each installed formula's source repository URL and version tag to OSV.dev (via brew vulns).")
 }
 
 public extension BrewCommands {

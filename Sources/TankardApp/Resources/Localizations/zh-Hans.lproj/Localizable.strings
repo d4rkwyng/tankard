@@ -1057,7 +1057,7 @@
 "Selected but not shown in the list: %@" = "已选择但未在列表中显示：%@";
 "Self-updating apps are included only when \"Include self-updating apps\" is on, or when you chose \"Homebrew updates it\" for that app; never when you chose \"App updates itself\"." = "只有开启“包含自行更新的 App”，或为该 App 选择了“由 Homebrew 更新”时，才会包含自行更新的 App；选择“App 自行更新”时则永不包含。";
 "Self-updating apps not checked: %@" = "未检查可自行更新的 App：%@";
-"Sends your installed formula names and versions to OSV.dev (via brew vulns)." = "将你已安装的 formula 名称和版本发送到 OSV.dev（通过 brew vulns）。";
+"Sends each installed formula's source repository URL and version tag to OSV.dev (via brew vulns)." = "将每个已安装的 formula 的源码仓库 URL 和版本标签发送到 OSV.dev（通过 brew vulns）。";
 "Service" = "服务";
 "Services" = "服务";
 "Services needs Homebrew's status first" = "“服务”需要先获取 Homebrew 的状态";
