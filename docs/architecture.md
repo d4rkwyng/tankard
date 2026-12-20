@@ -1205,6 +1205,14 @@ sheet). Tests and the demo have no copy (`Dependencies.appReplaceSafety` nil). b
 doesn't compare the download with the installed app for `auto_updates` casks. Not
 available with `HOMEBREW_NO_INSTALL_FROM_API` set.
 
+**First-launch welcome.** Shown on a real launch once brew is usable and the package list
+is on screen, including a relaunch that shows the status cache and leaves `homebrewState`
+at `.checking`. Setup counts as finished only when the sheet is closed (Done, Adopt Apps,
+or Relaunch Tankard). Quitting, a failed first read, or installing Homebrew after the
+no-brew screen leaves it unfinished, so the next normal launch (or Check Again in the same
+session) offers it again. Demo, script, e2e and snapshot runs skip it. After Done, later
+launches do not bring it back.
+
 **App Management (0.8.1).** The welcome sheet's **Check** does what Homebrew does before
 changing an app (cask/quarantine.rb): it creates an empty `.tankard-write-test` file at
 the top of an app that an installed cask put in Applications, and deletes it at once. It

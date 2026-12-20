@@ -68,11 +68,12 @@ More: [Install](#install), [First launch](#first-launch).
 
 ### 2. First launch
 
-With Homebrew installed, a **Welcome to Tankard** sheet appears once. Click **Open System
-Settings** and turn on Tankard under **Privacy & Security ▸ App Management**, so it can
-install, update and remove apps; then click **Check**. If Tankard found apps you installed
-yourself that Homebrew can manage, **Adopt Apps…** lists them. Click **Done** to close the
-sheet for good.
+With Homebrew installed, a **Welcome to Tankard** sheet appears over the list until you
+close it. Click **Open System Settings** and turn on Tankard under **Privacy & Security ▸
+App Management**, so it can install, update and remove apps; then click **Check**. If
+Tankard found apps you installed yourself that Homebrew can manage, **Adopt Apps…** lists
+them. Click **Done** to close the sheet for good. If you quit, or the first Homebrew read
+fails, before that, the sheet comes back the next time Tankard opens.
 
 ![The Welcome to Tankard sheet: Allow App Management with Open System Settings and Check, Adopt Apps, and Done](images/help/qs-2-welcome.png)
 
@@ -346,7 +347,7 @@ Homebrew 7.0.13 or newer.
   Intel Mac it offers Intelbrew first (Homebrew with prebuilt Intel bottles), then standard
   Homebrew. On Apple silicon it offers standard Homebrew. Click **Open in Terminal**, enter
   your password when the installer asks, then come back and click **Check Again**.
-- **Homebrew already installed?** A welcome sheet appears once, over the list:
+- **Homebrew already installed?** A welcome sheet appears over the list until you close it:
   - **Allow App Management.** macOS asks before Tankard can install, update or remove
     apps. Click **Open System Settings**, turn on Tankard under Privacy & Security ▸ App
     Management, then click **Check**. If it still says "Not allowed yet", click **Relaunch
@@ -354,7 +355,7 @@ Homebrew 7.0.13 or newer.
   - Some installs and upgrades may still ask for your administrator password; this sheet can't grant that ahead of time.
   - **Adopt Apps.** Shown when Tankard finds apps you installed yourself that Homebrew can
     manage. See [Adopt apps you installed yourself](#adopt-apps-you-installed-yourself).
-  - Click **Done** to close it for good.
+  - Click **Done** to close it for good. If you quit, or the first Homebrew read fails, before that, the sheet comes back the next time Tankard opens.
 
 Tankard runs `brew update` in the background so the upgrade counts stay current. It never
 installs or upgrades anything on its own unless you turn on

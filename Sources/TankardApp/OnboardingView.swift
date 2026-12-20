@@ -112,9 +112,9 @@ struct OnboardingSheet: View {
     }
 }
 
-/// The real first launch shows the welcome once; never a demo, script, e2e
-/// or snapshot run. TANKARD_DEMO_ONBOARDING=1 shows it in the demo
-/// (=check: with the check's "Not allowed yet").
+/// A real launch shows the welcome until setup is closed; never a demo,
+/// script, e2e or snapshot run. TANKARD_DEMO_ONBOARDING=1 shows it in the
+/// demo (=check: with the check's "Not allowed yet").
 @MainActor
 func applyOnboardingLaunchOptions(store: AppStore, options: LaunchOptions) async {
     let env = ProcessInfo.processInfo.environment

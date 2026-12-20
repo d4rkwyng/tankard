@@ -771,6 +771,9 @@ public final class AppStore {
     public var toolSheet: ToolSheet?
     /// 0.8.1: the first-launch welcome's state, while it shows.
     public internal(set) var onboarding: OnboardingState?
+    /// This launch may offer unfinished first-time setup (a real launch,
+    /// not demo, script, e2e or snapshot). Set by `showOnboardingIfFirstLaunch`.
+    @ObservationIgnored var onboardingLaunchAllowed = false
     public internal(set) var health: HealthStore?
     public internal(set) var autoremove: AutoremoveStore?
     /// 0.8: a background `brew update` is queued or running (the status
@@ -1413,6 +1416,9 @@ public final class AppStore {
         // in one pass; then a lone selection that is gone, as before.
         reconcileSelectionWithVisibleRows()
         if let s = selection, !packages.contains(where: { $0.id == s }) { selection = nil }
+        // First-time setup that never finished: offer it once brew is
+        // usable, including after Check Again on the no-Homebrew screen.
+        offerUnfinishedOnboarding()
         return succeeded
     }
 
