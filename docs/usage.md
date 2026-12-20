@@ -1392,10 +1392,13 @@ a password (`HOMEBREW_BREW_GIT_REMOTE=ssh://user:password@github.com/d4rkwyng/br
 masked in `status.json` and `tankard status --json`, and brew still gets it as set.
 
 **Which brew.env.** brew reads `$XDG_CONFIG_HOME/homebrew/brew.env` when
-`XDG_CONFIG_HOME` is set, otherwise `~/.homebrew/brew.env`. Tankard reads
+`XDG_CONFIG_HOME` is set. Otherwise it uses `HOMEBREW_XDG_CONFIG_HOME` from
+`/etc/homebrew/brew.env`, `<prefix>/etc/homebrew/brew.env`, Tankard's environment or your
+shell profile, and if that is unset too, `~/.homebrew/brew.env`. Tankard reads
 `XDG_CONFIG_HOME` (and `HOMEBREW_XDG_CONFIG_HOME`) from its environment or your shell
-profile (`export XDG_CONFIG_HOME="$HOME/.config"` and `~/.config` work), passes it to brew,
-and shows the same file brew reads. Details are in
+profile (`export XDG_CONFIG_HOME="$HOME/.config"` and `~/.config` work), follows a
+`HOMEBREW_XDG_CONFIG_HOME` line in the system or prefix `brew.env`, passes the environment
+values to brew, and shows the same file brew reads. Details are in
 [architecture.md](architecture.md#intelbrew-detection-and-brews-environment).
 
 ### "Check for new versions in the background" is grayed out
