@@ -1579,6 +1579,7 @@
 "is not supported upstream" = "上流でサポートされていません";
 "is now only on the Mac App Store" = "Mac App Storeのみになりました";
 "it is a versioned formula" = "バージョン付きformulaです";
+"its dependency %@ is held by the upgrade rules" = "依存関係%@はアップグレード規則により保留されています";
 "its dependency %@ is pinned" = "依存関係%@がピン留めされています";
 "its dependency %@ no longer supports macOS (its new version needs Linux)" = "依存先の %@ がmacOSに対応しなくなりました（新しいバージョンはLinuxが必要です）";
 "its dependency %@ would compile from source" = "依存関係%@がソースからコンパイルされることになります";

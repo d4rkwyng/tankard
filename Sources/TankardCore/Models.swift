@@ -97,6 +97,11 @@ public struct Package: Codable, Sendable, Identifiable, Equatable {
     /// for casks (their `dependencies` are already direct) and in reports
     /// written before Tankard 0.4.
     public var directDependencies: [String]? = nil
+    /// Formulae: the tap's current version's declared dependencies (`brew
+    /// info`'s `dependencies`). For an outdated formula these are the new
+    /// version's, which can add names the installed receipt (`dependencies`)
+    /// does not list. nil for casks, when brew gave none, and in older reports.
+    public var currentDependencies: [String]? = nil
     /// 0.4: brew's caveats for this formula or cask (`$HOMEBREW_PREFIX`
     /// as brew writes it). nil when there are none.
     public var caveats: String? = nil

@@ -136,7 +136,9 @@ public struct CatalogEntry: Sendable, Identifiable, Equatable {
                 installedAt: nil, upgradeAvailable: false,
                 upgradeHasBottle: kind == .formula ? (bottle == .forThisMac || bottle == .intelbrew) : nil,
                 autoUpdates: nil, dependencies: dependencies, caskDependencies: caskDependencies,
-                homepage: homepage, appPaths: appPaths, suitePaths: suitePaths, installsPkg: installsPkg,
+                homepage: homepage, directDependencies: kind == .formula ? dependencies : nil,
+                currentDependencies: kind == .formula ? dependencies : nil,
+                appPaths: appPaths, suitePaths: suitePaths, installsPkg: installsPkg,
                 sudoInstaller: sudoInstaller, prebuiltDownload: bottle == .prebuilt ? true : nil)
     }
 }

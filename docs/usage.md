@@ -550,6 +550,8 @@ default.
   - `brew update` first, then one upgrade per package.
   - Bottles only. A package that would compile, or would make brew rebuild something
     from source, is skipped and stays in the Upgrades list for you to do by hand.
+    That includes a dependency the new formula version added, even when the installed
+    receipt did not list it.
   - Pinned packages are skipped.
   - An app that is running is skipped, never quit.
   - Never a password prompt: a cask whose installer needs your administrator password is

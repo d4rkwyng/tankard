@@ -122,6 +122,7 @@ public struct StatusClassifier: Sendable {
             dependencies: latest.runtimeDependencies.map { $0.map(\.fullName) } ?? f.dependencies ?? [],
             homepage: f.homepage,
             directDependencies: Self.directDependencies(latest.runtimeDependencies, declared: f.dependencies),
+            currentDependencies: f.dependencies,
             caveats: f.caveats,
             lifecycle: f.lifecycle,
             kegOnlyReason: f.kegOnlyReason,

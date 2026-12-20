@@ -530,6 +530,7 @@ the output.
       "upgradeHasBottle": true,                    // formulae with an upgrade only
       "autoUpdates": true,                         // casks only
       "dependencies": ["lz4"],                     // 0.2+: formulae it needs (receipt runtime deps; casks: depends_on formulae)
+      "currentDependencies": ["lz4"],              // formulae: the tap's current declared dependencies (the new version's, when outdated)
       "caskDependencies": [],                      // 0.2+, casks only: depends_on casks
       "caveats": "…"                               // 0.4: brew's caveats, when there are any
     }

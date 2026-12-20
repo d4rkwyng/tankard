@@ -1579,6 +1579,7 @@
 "is not supported upstream" = "上游不支持";
 "is now only on the Mac App Store" = "现仅在 Mac App Store 提供";
 "it is a versioned formula" = "它是带版本号的 formula";
+"its dependency %@ is held by the upgrade rules" = "其依赖项 %@ 被升级规则拦住";
 "its dependency %@ is pinned" = "其依赖项 %@ 已固定";
 "its dependency %@ no longer supports macOS (its new version needs Linux)" = "其依赖项 %@ 不再支持 macOS（其新版本需要 Linux）";
 "its dependency %@ would compile from source" = "其依赖项 %@ 需要从源码编译";

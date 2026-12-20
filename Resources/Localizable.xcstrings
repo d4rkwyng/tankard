@@ -88316,6 +88316,58 @@
         }
       }
     },
+    "its dependency %@ is held by the upgrade rules": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "die Abhängigkeit %@ wird von den Upgrade-Regeln zurückgehalten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sa dépendance %@ est retenue par les règles de mise à jour"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "su dependencia %@ queda retenida por las reglas de actualización"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依存関係%@はアップグレード規則により保留されています"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其依赖项 %@ 被升级规则拦住"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a dependência %@ está retida pelas regras de atualização"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la sua dipendenza %@ è trattenuta dalle regole di aggiornamento"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "의존성 %@이(가) 업그레이드 규칙에 의해 보류됨"
+          }
+        }
+      }
+    },
     "its dependency %@ is pinned": {
       "localizations": {
         "de": {

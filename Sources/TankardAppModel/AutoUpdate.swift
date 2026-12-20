@@ -200,6 +200,9 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
     case dependencyCompiles(String)
     /// A dependency it needs is pinned and has an upgrade waiting.
     case dependencyPinned(String)
+    /// A dependency `brew upgrade` would also upgrade is held by skip-this-
+    /// version or the bump rule.
+    case dependencyHeldByRules(String)
     /// brew's installed-dependents check would go on to upgrade (or
     /// rebuild) this dependent, and it has no bottle.
     case dependentCompiles(package: String, dependent: String)
@@ -260,6 +263,7 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
         case .compiles: return String(localized: "no bottle, would compile from source")
         case .dependencyCompiles(let d): return String(localized: "its dependency \(d) would compile from source")
         case .dependencyPinned(let d): return String(localized: "its dependency \(d) is pinned")
+        case .dependencyHeldByRules(let d): return String(localized: "its dependency \(d) is held by the upgrade rules")
         case .unsupportedPlatform(let os): return String(localized: "the new version no longer supports macOS (it needs \(os))")
         case .dependencyUnsupportedPlatform(let d): return String(localized: "its dependency \(d) no longer supports macOS (its new version needs Linux)")
         case .dependentCompiles(let p, let d): return String(localized: "upgrading \(p) would need \(d) rebuilt from source; upgrade by hand")
@@ -451,7 +455,7 @@ public enum AutoUpdateSafeMode {
             }
             if p.kind == .formula {
                 if compiles(p) { skipped.append((p, .compiles)); continue }
-                if let reason = dependencyProblem(p, graph: graph, compiles: compiles) { skipped.append((p, reason)); continue }
+                if let reason = dependencyProblem(p, graph: graph, compiles: compiles, rules: rules) { skipped.append((p, reason)); continue }
                 if let d = dependentThatCompiles(p, graph: graph, compiles: compiles) {
                     skipped.append((p, .dependentCompiles(package: p.name, dependent: d.name))); continue
                 }
@@ -465,16 +469,102 @@ public enum AutoUpdateSafeMode {
         return AutoUpdatePlan(run: run, skipped: skipped.map { (package: $0.0, reason: $0.1) })
     }
 
-    /// `brew upgrade <p>` also upgrades p's outdated dependencies (the
-    /// receipt's list is already recursive). One that would compile, or one
-    /// that is pinned, keeps p out.
-    static func dependencyProblem(_ p: Package, graph: DependencyGraph, compiles: (Package) -> Bool) -> AutoUpdateSkip? {
-        let deps = graph.dependencies(of: p).filter { $0.kind == .formula && $0.upgradeAvailable }
-        if let d = deps.first(where: compiles) { return .dependencyCompiles(d.name) }
-        if let d = deps.first(where: \.isHeld) { return .dependencyPinned(d.name) }
+    /// Names `brew upgrade <p>` may install or upgrade: the installed
+    /// receipt plus, when known, the new formula version's declared
+    /// dependencies (tank-astra-70). The receipt alone misses a dependency
+    /// the new version added.
+    static func upgradeRootNames(_ p: Package) -> [String] {
+        var names = p.dependencies ?? []
+        if let current = p.currentDependencies { names.append(contentsOf: current) }
+        return names
+    }
+
+    /// Direct names to follow from one package in the upgrade closure.
+    /// An outdated formula uses its new version's declared dependencies;
+    /// every formula also follows its receipt, which is already recursive
+    /// in a real report and is the only list older reports have.
+    static func closureChildNames(_ p: Package) -> [String] {
+        var names = p.dependencies ?? []
+        if let current = p.currentDependencies { names.append(contentsOf: current) }
+        return names
+    }
+
+    /// The new version's dependency closure: every installed (or looked-up)
+    /// formula reachable from `p`'s receipt and current declared deps, each
+    /// followed through its own receipt and, when it would be upgraded, its
+    /// own new declared deps (tank-astra-70b). Unresolved names are those
+    /// brew would have to install and that this plan has no package for.
+    static func upgradeDependencyClosure(_ p: Package, graph: DependencyGraph) -> (packages: [Package], unresolved: [String]) {
+        var seenIDs: Set<String> = [p.id]
+        var seenNames = Set<String>()
+        var currentNames = Set(p.currentDependencies ?? [])
+        var queue = upgradeRootNames(p)
+        var out: [Package] = []
+        var unresolved: [String] = []
+        while !queue.isEmpty {
+            let name = queue.removeFirst()
+            guard seenNames.insert(name).inserted else { continue }
+            guard let d = graph.formula(named: name) else {
+                // A receipt name that is not installed was already ignored.
+                // A name the new formula version declares must be resolved:
+                // brew would install it, bottle or not.
+                if currentNames.contains(name) { unresolved.append(name) }
+                continue
+            }
+            guard seenIDs.insert(d.id).inserted else { continue }
+            out.append(d)
+            if let current = d.currentDependencies { currentNames.formUnion(current) }
+            queue.append(contentsOf: closureChildNames(d))
+        }
+        return (out, unresolved)
+    }
+
+    /// Whether bringing `d` in for this upgrade would compile: an outdated
+    /// install with no bottle, or a formula that is not installed yet and
+    /// has no bottle for this Mac.
+    static func dependencyNeedsSourceBuild(_ d: Package, compiles: (Package) -> Bool) -> Bool {
+        if d.upgradeAvailable { return compiles(d) }
+        guard d.kind == .formula, d.installedVersion.isEmpty, d.installedVersions.isEmpty else { return false }
+        if d.prebuiltDownload == true { return false }
+        return d.currentHasBottle != true && d.upgradeHasBottle != true
+    }
+
+    /// Installed-or-looked-up formulae the closure still cannot name.
+    public static func missingUpgradeDependencyNames(_ packages: [Package]) -> [String] {
+        let graph = DependencyGraph(packages)
+        var seen = Set<String>()
+        var missing: [String] = []
+        for p in packages where p.kind == .formula && p.upgradeAvailable {
+            for name in upgradeDependencyClosure(p, graph: graph).unresolved where seen.insert(name).inserted {
+                missing.append(name)
+            }
+        }
+        return missing
+    }
+
+    /// `brew upgrade <p>` also upgrades p's outdated dependencies and
+    /// installs dependencies the new version added. One that would compile,
+    /// one that is pinned, or one the upgrade rules hold, keeps p out.
+    static func dependencyProblem(_ p: Package, graph: DependencyGraph, compiles: (Package) -> Bool,
+                                  rules: UpgradeRuleSnapshot = UpgradeRuleSnapshot()) -> AutoUpdateSkip? {
+        let resolved = upgradeDependencyClosure(p, graph: graph)
+        // Fail closed: a new dependency we could not look up may have no bottle.
+        if let name = resolved.unresolved.first { return .dependencyCompiles(name) }
+        let deps = resolved.packages.filter { $0.kind == .formula }
+        if let d = deps.first(where: { dependencyNeedsSourceBuild($0, compiles: compiles) }) {
+            return .dependencyCompiles(d.name)
+        }
+        if let d = deps.first(where: { $0.upgradeAvailable && $0.isHeld }) { return .dependencyPinned(d.name) }
         // 0.9.8: brew would upgrade it too and fail ("Linux is required").
         if let d = deps.first(where: \.upgradeUnsupportedHere) { return .dependencyUnsupportedPlatform(d.name) }
+        if let d = chainHeldByRules(deps, rules: rules) { return .dependencyHeldByRules(d.name) }
         return nil
+    }
+
+    /// The first outdated dependency in the resolved closure that skip-this-
+    /// version or the bump rule keeps out of an automatic run.
+    static func chainHeldByRules(_ deps: [Package], rules: UpgradeRuleSnapshot) -> Package? {
+        deps.first { $0.upgradeAvailable && rules.skipReason($0) != nil }
     }
 
     /// After an upgrade, brew's installed-dependents check upgrades the
@@ -1079,7 +1169,11 @@ public final class AutoUpdater {
             $0.upgradeAvailable && (settings.only?.contains($0.name) ?? true)
                 && ConnectionCritical.classify($0, userTokens: criticalTokens) != nil
         }
-        let plan = AutoUpdateSafeMode.plan(store.packages, classifier: store.deps.classifier,
+        // tank-astra-70: look up any dependency the new formula versions
+        // added that is not installed yet, so bottles-only can see whether
+        // installing it would compile. Dry run runs no brew command.
+        let planPackages = await packagesForPlan(store: store)
+        let plan = AutoUpdateSafeMode.plan(planPackages, classifier: store.deps.classifier,
                                            running: conditions.runningApps(),
                                            dontQuitApps: store.insights.settings.dontQuitAppsDuringUpgrade,
                                            only: settings.only, rules: rules.snapshot,
@@ -1221,6 +1315,31 @@ public final class AutoUpdater {
             }
         }
         return finish(record, store: store, notifier: notifier, now: now)
+    }
+
+    /// Installed packages, plus `brew info` for formula dependencies an
+    /// outdated upgrade's new version needs that are not installed. A
+    /// failed lookup leaves the name unresolved, and the plan skips that
+    /// upgrade (fail closed).
+    private func packagesForPlan(store: AppStore) async -> [Package] {
+        var packages = store.packages
+        guard !settings.dryRun else { return packages }
+        guard let client = try? store.resolvedClient(), let detection = store.report?.intelbrew else { return packages }
+        let env = client.environment(for: detection, readOnly: true)
+        let builder = CatalogBuilder(platform: client.platform, intelbrewMode: detection.detected)
+        for _ in 0..<8 {
+            let missing = AutoUpdateSafeMode.missingUpgradeDependencyNames(packages)
+            guard !missing.isEmpty else { break }
+            do {
+                let info = try await client.info(missing, kind: .formula, env: env)
+                let extras = info.formulae.map { builder.entry($0).asPackage() }
+                guard !extras.isEmpty else { break }
+                packages.append(contentsOf: extras)
+            } catch {
+                break
+            }
+        }
+        return packages
     }
 
     /// The background check's rule: the banner always; a notification only
