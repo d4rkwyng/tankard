@@ -5,7 +5,7 @@ import TankardCore
 
 // 0.9.14: temp dirs only; bash runs the plan's commands against them.
 
-/// tank-astra-58: the Revert script's profile backup never replaces an earlier one.
+/// The Revert script's profile backup never replaces an earlier one.
 @MainActor struct RevertBackupTests {
     static let line = "export HOMEBREW_CORE_GIT_REMOTE=https://github.com/d4rkwyng/intelbrew-core\n"
 

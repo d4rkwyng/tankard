@@ -3,7 +3,7 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// tank-astra-28: a damaged formulae.brew.sh cache file stayed "fresh" for
+// A damaged formulae.brew.sh cache file stayed "fresh" for
 // the TTL, so Discover's Try Again kept decoding the same bad bytes.
 // A 200 whose body did not decode also overwrote a good saved copy.
 extension APICacheTests {

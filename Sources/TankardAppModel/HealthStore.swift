@@ -119,7 +119,7 @@ public final class AutoremoveStore {
     public private(set) var phase: Phase = .idle
     public private(set) var plan: AutoremovePlan?
     public private(set) var raw = ""
-    /// 0.9.14 (tank-astra-56): set when the list changed between the
+    /// 0.9.14: set when the list changed between the
     /// preview the user confirmed and the check made right before running.
     public private(set) var changedNote: String?
     /// 0.8.5 (newbie review H3): the formulae the user unticked. Removing
@@ -152,7 +152,7 @@ public final class AutoremoveStore {
         await reload()
     }
 
-    /// 0.9.14 (tank-astra-56): the dry run again, right before Remove runs
+    /// 0.9.14: the dry run again, right before Remove runs
     /// `brew autoremove` (which removes whatever is unused at that moment,
     /// not the list the user saw). True only when it lists exactly what the
     /// user confirmed. Otherwise nothing runs: the new list replaces the
@@ -300,7 +300,7 @@ public extension AppStore {
     /// The confirmed `brew autoremove`, through the queue and the live log.
     func startAutoremove() async {
         guard let a = autoremove, !a.toRemove.isEmpty else { return }
-        // 0.9.14 (tank-astra-56): brew autoremove removes what is unused when
+        // 0.9.14: brew autoremove removes what is unused when
         // it runs. Look again now; a changed list is shown, not removed.
         guard await a.confirmedListIsUnchanged() else { return }
         // The wait may have let something else start or close the sheet.

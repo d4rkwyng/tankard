@@ -10,7 +10,7 @@
 # ones are named so that deleting or renaming one fails CI);
 # the *-check.sh scripts that launch the app are not script tests.
 set -u
-# GATE_TESTS_DIR: only for gate-tests-check.sh. Set but empty is refused (tank-astra-109): `:-` would
+# GATE_TESTS_DIR: only for gate-tests-check.sh. Set but empty is refused: `:-` would
 # treat it as unset and silently run the real scripts dir.
 if [ "${GATE_TESTS_DIR+set}" = set ] && [ -z "$GATE_TESTS_DIR" ]; then
     echo "gate-tests: GATE_TESTS_DIR is set but empty; refusing to fall back to the real scripts dir" >&2

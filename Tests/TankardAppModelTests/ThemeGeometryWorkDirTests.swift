@@ -2,16 +2,16 @@ import Foundation
 import Testing
 @testable import TankardAppModel
 
-// tank-astra-60: Scripts/theme-geometry-check.sh runs `rm -rf "$OUT"
+// Scripts/theme-geometry-check.sh runs `rm -rf "$OUT"
 // "$WORK/Tankard.app"` before it copies the app, and never checks that the
 // app it was given is not that path. WORK = the folder that holds the input
 // app deletes the input app.
 private let packageRoot = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
-struct TankAstra60ThemeCheckWorkTests {
+struct ThemeGeometryWorkDirTests {
     @Test func theScriptDoesNotDeleteTheAppItWasGiven() throws {
-        let work = FileManager.default.temporaryDirectory.appendingPathComponent("tankard-astra60-\(UUID().uuidString)")
+        let work = FileManager.default.temporaryDirectory.appendingPathComponent("tankard-theme-geometry-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: work) }
         let app = work.appendingPathComponent("Tankard.app")
         let macOS = app.appendingPathComponent("Contents/MacOS")
@@ -22,7 +22,7 @@ struct TankAstra60ThemeCheckWorkTests {
         // A made-up bundle id: never net.mindtricks.tankard.
         let plist = """
         <?xml version="1.0" encoding="UTF-8"?>
-        <plist version="1.0"><dict><key>CFBundleIdentifier</key><string>net.mindtricks.redtest.astra60</string></dict></plist>
+        <plist version="1.0"><dict><key>CFBundleIdentifier</key><string>net.mindtricks.redtest.theme60</string></dict></plist>
         """
         try Data(plist.utf8).write(to: app.appendingPathComponent("Contents/Info.plist"))
 

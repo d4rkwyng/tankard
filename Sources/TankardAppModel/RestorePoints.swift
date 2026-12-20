@@ -643,7 +643,7 @@ public final class RestorePointStore {
         return selected?.id == source.point.id
     }
 
-    /// 0.9.15 (tank-astra-20): a confirmation made for one restore point
+    /// 0.9.15: a confirmation made for one restore point
     /// must not stay open after the selection or the saved points change.
     private func reconcilePendingPlan() {
         guard let plan = pendingPlan, !planBelongsToSelection(plan) else { return }

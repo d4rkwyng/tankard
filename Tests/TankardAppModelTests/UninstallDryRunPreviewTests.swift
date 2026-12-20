@@ -69,13 +69,13 @@ final class UninstallDryRunStub: CommandRunning, @unchecked Sendable {
     }
 }
 
-// tank-astra-55 (HK-47 2026-12-14): with brew.env turning autoremove on, the
+// HK-47 2026-12-14: with brew.env turning autoremove on, the
 // sheet's Uninstall does not just refuse. It asks brew what the uninstall would
 // also remove (`brew uninstall --dry-run`, which lists the autoremove set after
 // the named packages are gone) and shows that list: "Uninstall and remove
 // these" or Cancel. A list it cannot trust is the refusal.
 @MainActor
-struct TankAstra55ConfirmTests {
+struct UninstallDryRunPreviewTests {
     func rig(_ answers: [UninstallDryRunStub.Answer], pick: @escaping (Package) -> Bool = { $0.kind == .formula && !$0.pinned && Set($0.installedVersions).count <= 1 },
              lockedFirstUninstall: Bool = false, brewEnv: String? = "HOMEBREW_NO_AUTOREMOVE=0\n") async throws -> (AppStore, CallLog, UninstallDryRunStub, Package) {
         var deps = Demo.dependencies(.intelbrew, pace: 0)

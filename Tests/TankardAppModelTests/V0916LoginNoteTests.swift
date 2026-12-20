@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import TankardAppModel
 
-// tank-astra-68: Settings > Open Tankard at login kept a saved "Waiting for
+// Settings > Open Tankard at login kept a saved "Waiting for
 // approval" note after the user approved it in System Settings, because the
 // note saved at the click took precedence over the live status. The view is
 // in the TankardApp target, which this test target cannot import, so the
@@ -20,7 +20,7 @@ struct V0916LoginNoteTests {
         #expect(block.contains("if let note = loginItem.statusNote {"), "the note is read from the login item each time")
         #expect(!block.contains("loginNote"), "no note saved at the click")
         #expect(!src.contains("loginNote"))
-        // Grok round 1: nothing observes the status, so the note is also read
+        // Nothing observes the status, so the note is also read
         // again when Tankard becomes active (the user returns from System Settings).
         #expect(src.contains("NSApplication.didBecomeActiveNotification"))
         #expect(src.contains("let _ = loginTick.wrappedValue") && src.contains("loginTick.wrappedValue += 1"), "the body reads the tick that the notification bumps")

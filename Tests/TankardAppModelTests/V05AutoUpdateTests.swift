@@ -452,7 +452,7 @@ struct RecordingRunner: StreamingCommandRunning {
     }
 }
 
-/// tank-astra-85: records what goes through the BREW CLIENT's own runner
+/// Records what goes through the BREW CLIENT's own runner
 /// (`brew info`, `brew --cache`, ...), which `RecordingRunner` (the stream
 /// runner only) never sees.
 struct ClientRecordingRunner: CommandRunning {
@@ -579,7 +579,7 @@ struct AutoUpdateRunTests {
         store.autoUpdate.settings.dryRun = true
         let run = try #require(await store.autoUpdate.run(store: store, notifier: notifier))
         #expect(envs.calls.isEmpty)
-        // tank-astra-85: nor through the client's own runner: nothing a dry
+        // nor through the client's own runner: nothing a dry
         // run starts may change anything (no update, upgrade, install...).
         let mutating: Set<String> = ["update", "upgrade", "install", "reinstall", "uninstall", "remove", "cleanup", "autoremove",
                                      "tap", "untap", "pin", "unpin", "link", "unlink", "services", "trust", "untrust", "bundle", "fetch"]

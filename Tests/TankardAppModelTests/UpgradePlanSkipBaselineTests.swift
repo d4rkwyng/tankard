@@ -4,13 +4,13 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// tank-astra-04 round 2. A plan drops a package that gained "Skip Version"
+// Round 2. A plan drops a package that gained "Skip Version"
 // or "left to its own updater" only when it is Upgrade All. The baseline is
 // the flags at open, and it survives revalidation and a remote resplit.
 // An Upgrade All plan still drops a flag gained after open:
-// astra04SkipRemovesOnlyThatRow_FIX and astra04SelfUpdateHeldLeavesUpgradeAll_FIX.
+// upgradeAllPlanSkipRemovesOnlyThatRow_FIX and upgradeAllPlanSelfUpdateHeldLeavesUpgradeAll_FIX.
 @MainActor
-struct TankAstra04Round2Tests {
+struct UpgradePlanSkipBaselineTests {
     func arm64Store(running: [RunningApp] = [], remote: OSAllocatedUnfairLock<RemoteSession>? = nil) async -> AppStore {
         var deps = Demo.dependencies(.arm64, pace: 0)
         deps.remoteProbeTTL = 0
@@ -31,7 +31,7 @@ struct TankAstra04Round2Tests {
     // Why: App Management rebuilds with UpgradePlan(packages:), which leaves
     // remoteExplicit false. That list was hand-picked, so a version skipped
     // while the rebuilt plan is open must stay.
-    @Test func astra04r2AppManagementRebuiltPlanKeepsHandPickedSkip_FIX() async throws {
+    @Test func upgradeAllR2AppManagementRebuiltPlanKeepsHandPickedSkip_FIX() async throws {
         let s = await arm64Store(running: [V085RunningAppsTests.chrome])
         let chrome = try #require(s.packages.first { $0.name == "google-chrome" && $0.isManualUpgradeTarget })
         try #require(!s.runningCaskApps([chrome]).isEmpty, "Chrome is open, so the rebuild has something new to show")
@@ -55,7 +55,7 @@ struct TankAstra04Round2Tests {
     // that baseline rather than read the flags now. The plan stays Upgrade
     // All through those steps: another package skipped after the resplit
     // still leaves. Losing isUpgradeAll would skip that filter and keep it.
-    @Test func astra04r2UnskipThenReskipKeepsAlreadySkippedPackage_FIX() async throws {
+    @Test func upgradeAllR2UnskipThenReskipKeepsAlreadySkippedPackage_FIX() async throws {
         let remote = OSAllocatedUnfairLock(initialState: RemoteSession.none)
         let s = await arm64Store(remote: remote)
         let formula = try #require(s.upgradable.first { $0.kind == .formula })
@@ -119,7 +119,7 @@ struct TankAstra04Round2Tests {
     // Why: the old check that a skipped row's app was gone passed with no
     // app running. Chrome is open and listed before the skip, then both the
     // row and the app leave.
-    @Test func astra04r2RunningAppListedBeforeSkipLeavesUpgradeAll() async throws {
+    @Test func upgradeAllR2RunningAppListedBeforeSkipLeavesUpgradeAll() async throws {
         let s = await arm64Store(running: [V085RunningAppsTests.chrome])
         let chrome = try #require(s.packages.first { $0.name == "google-chrome" && $0.isUpgradeTarget })
         s.requestUpgradeAllPlan()
@@ -141,7 +141,7 @@ struct TankAstra04Round2Tests {
     // Why: the same absence check for a cask left to its own updater passed
     // with Tailscale not running. It is open and listed, then the hold drops
     // the row and the app.
-    @Test func astra04r2RunningAppListedBeforeHoldLeavesUpgradeAll() async throws {
+    @Test func upgradeAllR2RunningAppListedBeforeHoldLeavesUpgradeAll() async throws {
         let s = await arm64Store(running: [Self.tailscale])
         let ts = try #require(s.packages.first { $0.name == "tailscale-app" })
         try #require(ts.isUpgradeTarget && ts.selfUpdateHeld != true)
@@ -163,7 +163,7 @@ struct TankAstra04Round2Tests {
     // and the runnable subset before the skip, then both lose it. remoteSafe
     // stays empty on Upgrade All (that cask is left out, not run with
     // --no-quit), so an absence check there cannot be a precondition.
-    @Test func astra04r2RemoteLeftOutListedBeforeSkipLeaves() async throws {
+    @Test func upgradeAllR2RemoteLeftOutListedBeforeSkipLeaves() async throws {
         let remote = OSAllocatedUnfairLock(initialState: Self.ssh)
         var deps = Demo.dependencies(.arm64, pace: 0)
         deps.remoteProbe = { remote.withLock { $0 } }

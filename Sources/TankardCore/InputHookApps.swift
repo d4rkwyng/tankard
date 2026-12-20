@@ -4,8 +4,8 @@ import Foundation
 /// and key-remapping tools). Upgrading one while it runs replaces the app
 /// under macOS's Accessibility and Input Monitoring grants; the new build
 /// asks for them again while the old one's event tap is still live, and the
-/// system prompt can take focus while the keyboard is being rewritten (Derek's
-/// Mac, 2026-12-09, Wispr Flow). Tankard quits such an app itself, gracefully,
+/// system prompt can take focus while the keyboard is being rewritten (a Mac,
+/// 2026-12-09, Wispr Flow). Tankard quits such an app itself, gracefully,
 /// before its upgrade, and never reopens it.
 ///
 /// This list is curated, not derived: no cask field says "installs an

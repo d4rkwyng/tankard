@@ -3,14 +3,14 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// tank-astra-70: auto-update's bottles-only rule walked only the installed
+// Auto-update's bottles-only rule walked only the installed
 // receipt. A bottled upgrade whose new formula version adds a dependency
-// that compiles from source was still planned. tank-astra-70b: a new
+// that compiles from source was still planned. A new
 // dependency already named on the old receipt must still be followed
 // through that dependency's own receipt, or a transitive source build is
 // missed.
 
-struct TankAstra70Tests {
+struct AutoUpdateDependencyClosureTests {
     let classifier = CompileClassifier()
 
     func plan(_ packages: [Package], rules: UpgradeRuleSnapshot = UpgradeRuleSnapshot()) -> AutoUpdatePlan {
@@ -62,7 +62,7 @@ struct TankAstra70Tests {
         #expect(reasons(r)["app"] == .dependencyHeldByRules("newlib"))
     }
 
-    /// tank-astra-70b: `mid` is already on the old receipt, and the new
+    /// `mid` is already on the old receipt, and the new
     /// version still depends on it. `mid` is current, so a check that only
     /// looks at outdated receipt names never opens `mid`'s own receipt,
     /// where `deep` compiles.

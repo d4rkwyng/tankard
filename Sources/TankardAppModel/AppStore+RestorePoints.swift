@@ -42,7 +42,7 @@ extension AppStore {
     /// the confirmation shows the new plan and why, to confirm again.
     public func confirmRestore() {
         guard let shown = restorePoints.pendingPlan else { return }
-        // 0.9.15 (tank-astra-20): the confirmation is for the restore point
+        // 0.9.15: the confirmation is for the restore point
         // that is selected now; a stale one is closed, nothing runs.
         guard restorePoints.planBelongsToSelection(shown) else {
             restorePoints.pendingPlan = nil
@@ -113,7 +113,7 @@ extension AppStore {
             byID[p.id] = s
             return p
         }
-        // 0.9.15 (tank-astra-97): the rollback's uninstall is checked before any step
+        // 0.9.15: the rollback's uninstall is checked before any step
         // runs, so a refusal can't leave the reinstalls before it done and the rest
         // not (the step's own check below is the last look).
         if let uninstall = steps.first(where: { $0.kind == .rollbackUninstall }) {
@@ -136,7 +136,7 @@ extension AppStore {
                                guard let s = byID[p.id] else { return nil }
                                let base = Self.restorePrecondition(s, client: client, brew: brew, askpass: askpass,
                                                                    foreign: foreign, files: files, replaced: replaced)
-                               // 0.9.15 (tank-astra-97): a rollback's `brew uninstall` is
+                               // 0.9.15: a rollback's `brew uninstall` is
                                // started with HOMEBREW_NO_AUTOREMOVE=1, which a brew.env
                                // line beats: it runs only when autoremove is sure to stay off.
                                guard s.kind == .rollbackUninstall else { return base }
@@ -155,7 +155,7 @@ extension AppStore {
                                let env = Self.restoreCommand(s, brew: brew, base: stepBase, askpass: askpass, foreign: foreign).environment
                                return Self.rollbackStepSkipCheck(s, brew: brew, runner: runner, env: env)
                            },
-                           // 0.9.15 (tank-astra-96): a failed reinstall
+                           // 0.9.15: a failed reinstall
                            // cancels the rollback steps after it, so a
                            // restore never uninstalls while a package it
                            // was putting back is still missing.

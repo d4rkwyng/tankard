@@ -4,7 +4,7 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// tank-astra-128. Upgrade All's Confirm hands the App Management first-use
+// Upgrade All's Confirm hands the App Management first-use
 // prompt the original list. A version skipped (or a cask left to its own
 // updater) while that prompt was open must not be upgraded: the run-now
 // buttons and the grant-refresh resume re-check the current flags, so the
@@ -34,7 +34,7 @@ private actor HeldProbe128 {
 }
 
 @MainActor
-struct TankAstra128Tests {
+struct UpgradeAllConfirmSkipRecheckTests {
     enum Flag: CustomTestStringConvertible, Sendable {
         case skip, hold
         var testDescription: String { self == .skip ? "skip" : "hold" }
@@ -104,7 +104,7 @@ struct TankAstra128Tests {
     }
 
     @Test(arguments: [Flag.skip, .hold])
-    func astra128ContinueDropsWhatGainedAFlagWhilePromptOpen_FIX(flag: Flag) async throws {
+    func upgradeAllConfirmContinueDropsWhatGainedAFlagWhilePromptOpen_FIX(flag: Flag) async throws {
         let f = try await fixture()
         let t = target(flag, f)
         _ = try confirmToPrompt(f, list: [f.formula, f.chrome])
@@ -114,7 +114,7 @@ struct TankAstra128Tests {
     }
 
     @Test(arguments: [Flag.skip, .hold])
-    func astra128ContinueWithoutItDropsWhatGainedAFlag_FIX(flag: Flag) async throws {
+    func upgradeAllConfirmContinueWithoutItDropsWhatGainedAFlag_FIX(flag: Flag) async throws {
         let f = try await fixture()
         let t = target(flag, f)
         _ = try confirmToPrompt(f, list: [f.formula, f.chrome])
@@ -124,7 +124,7 @@ struct TankAstra128Tests {
     }
 
     @Test(arguments: [Flag.skip, .hold])
-    func astra128GrantRefreshResumeDropsWhatGainedAFlag_FIX(flag: Flag) async throws {
+    func upgradeAllConfirmGrantRefreshResumeDropsWhatGainedAFlag_FIX(flag: Flag) async throws {
         let probe = HeldProbe128()
         var deps = Demo.dependencies(.arm64, pace: 0)
         deps.refreshesAppManagementGrant = true
@@ -150,7 +150,7 @@ struct TankAstra128Tests {
     }
 
     // Skip Apps runs the formulae only; one skipped meanwhile leaves nothing.
-    @Test func astra128SkipAppsDropsASkippedFormula_FIX() async throws {
+    @Test func upgradeAllConfirmSkipAppsDropsASkippedFormula_FIX() async throws {
         let f = try await fixture()
         _ = try confirmToPrompt(f, list: [f.formula, f.chrome])
         try apply(.skip, to: f.formula, in: f.s)
@@ -161,7 +161,7 @@ struct TankAstra128Tests {
     }
 
     // Every package gains a flag: nothing runs, the user is told why.
-    @Test func astra128NothingLeftRunsNothingAndSaysSo_FIX() async throws {
+    @Test func upgradeAllConfirmNothingLeftRunsNothingAndSaysSo_FIX() async throws {
         let f = try await fixture()
         _ = try confirmToPrompt(f, list: [f.chrome])
         try apply(.hold, to: f.chrome, in: f.s)
@@ -176,7 +176,7 @@ struct TankAstra128Tests {
     // A cask step macOS blocked in an Upgrade All run: the retry prompt keeps
     // the Upgrade All origin, so a skip or hold gained while it is up counts.
     @Test(arguments: [Flag.skip, .hold])
-    func astra128BlockedRetryPromptDropsWhatGainedAFlag_FIX(flag: Flag) async throws {
+    func upgradeAllConfirmBlockedRetryPromptDropsWhatGainedAFlag_FIX(flag: Flag) async throws {
         let settings = testSettings()
         settings.appManagementExplained = true
         var deps = Demo.dependencies(.arm64, pace: 0.01, failAppManagement: true)
@@ -211,7 +211,7 @@ struct TankAstra128Tests {
 
     // Guard: a hand-picked upgrade's blocked retry still keeps a skipped package
     // (a hand-picked request may upgrade a skipped version).
-    @Test func astra128HandPickedBlockedRetryKeepsASkip_GUARD() async throws {
+    @Test func upgradeAllConfirmHandPickedBlockedRetryKeepsASkip_GUARD() async throws {
         let settings = testSettings()
         settings.appManagementExplained = true
         var deps = Demo.dependencies(.arm64, pace: 0.01, failAppManagement: true)
@@ -238,7 +238,7 @@ struct TankAstra128Tests {
     }
 
     // Guard: nothing changed, so Continue still runs the whole Upgrade All.
-    @Test func astra128ContinueWithNoChangeStillRuns_GUARD() async throws {
+    @Test func upgradeAllConfirmContinueWithNoChangeStillRuns_GUARD() async throws {
         let f = try await fixture()
         _ = try confirmToPrompt(f, list: [f.formula, f.chrome])
         f.s.appManagementContinue()
@@ -248,7 +248,7 @@ struct TankAstra128Tests {
     // Guard: a package already skipped when Upgrade All opened keeps its place
     // (the plan holds it by design); one skipped while the prompt is up goes.
     // Asserts WHICH packages run, not only that something does.
-    @Test func astra128AlreadySkippedWhenOpenedStillRuns_GUARD() async throws {
+    @Test func upgradeAllConfirmAlreadySkippedWhenOpenedStillRuns_GUARD() async throws {
         let f = try await fixture()
         let formulas = f.s.upgradable.filter { $0.kind == .formula }
         try #require(formulas.count >= 2)
@@ -272,7 +272,7 @@ struct TankAstra128Tests {
     // Guard: a hand-picked first-use prompt keeps a package skipped while it is
     // up (Continue, Continue Without It). Pins the hand-picked default.
     @Test(arguments: [false, true])
-    func astra128HandPickedFirstUseKeepsASkip_GUARD(notNow: Bool) async throws {
+    func upgradeAllConfirmHandPickedFirstUseKeepsASkip_GUARD(notNow: Bool) async throws {
         let f = try await fixture()
         f.s.startUpgrade([f.chrome])
         let prompt = try #require(f.s.appManagementPrompt, "the first-use prompt")

@@ -3,12 +3,12 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// tank-astra-04: an open Upgrade All plan re-validates its rows with
+// An open Upgrade All plan re-validates its rows with
 // isManualUpgradeTarget, which ignores "Skip Version". A version skipped
 // while the plan sheet is open (or between the plan and Upgrade) stays in
 // the plan and gets upgraded, although Upgrade All leaves it out.
 @MainActor
-struct TankAstra04PlanRevalidateSkipTests {
+struct UpgradePlanSkipRevalidateTests {
     @Test func aVersionSkippedWhileThePlanIsOpenLeavesThePlan() async throws {
         let s = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0), settings: testSettings())
         await s.start()

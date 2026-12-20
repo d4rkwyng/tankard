@@ -3,8 +3,8 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// tank-astra-55, Grok round on option 2.
-struct TankAstra55Grok3Tests {
+// Uninstall always-ask option 2.
+struct UninstallCaskTokenVouchTests {
     struct NoRunner: CommandRunning {
         func run(_ executable: String, _ arguments: [String], environment: [String: String]) async throws -> ProcessResult {
             ProcessResult(exitCode: 1, stdout: Data(), stderr: Data())

@@ -3,7 +3,7 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// tank-astra-59: the Clean Up preview resolves `brew --cache` once. Its
+// The Clean Up preview resolves `brew --cache` once. Its
 // staleness check (inventory, keep list, config home, autoremove refusal)
 // did not include the cache, so an edit of HOMEBREW_CACHE in brew.env with
 // the sheet open cleaned a different cache than the one previewed.
@@ -60,7 +60,7 @@ struct V0916CleanupCacheTests {
         #expect(log.count("cleanup") == 1)
     }
 
-    /// Astra's round-1 finding: the age a download must reach is as much a
+    /// The age a download must reach is as much a
     /// part of the preview as the folder.
     @Test func editingTheCleanupAgeWithTheSheetOpenMakesANewPreview() async throws {
         let userFile = "/Users/demo/.homebrew/brew.env"

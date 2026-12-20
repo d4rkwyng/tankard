@@ -4,9 +4,9 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// 0.9.15 rollback safety: identity keg check (tank-astra-16, 17), stale
-// confirmation (tank-astra-20), failed reinstall barrier (tank-astra-96),
-// Stop After Current finishing a begun chain (tank-astra-98), demo identities.
+// 0.9.15 rollback safety: identity keg check, stale
+// confirmation, failed reinstall barrier,
+// Stop After Current finishing a begun chain, demo identities.
 
 private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
 

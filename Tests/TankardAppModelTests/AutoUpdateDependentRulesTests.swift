@@ -3,14 +3,14 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// tank-astra-03: `brew upgrade` of a formula also upgrades outdated
+// `brew upgrade` of a formula also upgrades outdated
 // dependencies and outdated installed dependents (and their own
 // dependencies and dependents). Skip-this-version and the bump rule must
 // hold the target when any package in that upgrade graph is held, and the
 // skip reason must name the held package. A direct hold on the target
 // still reports its own reason.
 
-struct TankAstra03Tests {
+struct AutoUpdateDependentRulesTests {
     let classifier = CompileClassifier()
 
     func plan(_ packages: [Package], rules: UpgradeRuleSnapshot = UpgradeRuleSnapshot()) -> AutoUpdatePlan {

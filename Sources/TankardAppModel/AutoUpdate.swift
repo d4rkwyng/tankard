@@ -464,7 +464,7 @@ public enum AutoUpdateSafeMode {
                 if let d = dependentThatCompiles(p, graph: graph, compiles: compiles) {
                     skipped.append((p, .dependentCompiles(package: p.name, dependent: d.name))); continue
                 }
-                // tank-astra-03: brew's installed-dependents check would
+                // Brew's installed-dependents check would
                 // also upgrade a dependent (or a package reached through
                 // one) that skip-this-version or the bump rule holds.
                 if let d = dependentHeldByRules(p, graph: graph, rules: rules) {
@@ -482,7 +482,7 @@ public enum AutoUpdateSafeMode {
 
     /// Names `brew upgrade <p>` may install or upgrade: the installed
     /// receipt plus, when known, the new formula version's declared
-    /// dependencies (tank-astra-70). The receipt alone misses a dependency
+    /// dependencies. The receipt alone misses a dependency
     /// the new version added.
     static func upgradeRootNames(_ p: Package) -> [String] {
         var names = p.dependencies ?? []
@@ -503,7 +503,7 @@ public enum AutoUpdateSafeMode {
     /// The new version's dependency closure: every installed (or looked-up)
     /// formula reachable from `p`'s receipt and current declared deps, each
     /// followed through its own receipt and, when it would be upgraded, its
-    /// own new declared deps (tank-astra-70b). Unresolved names are those
+    /// own new declared deps. Unresolved names are those
     /// brew would have to install and that this plan has no package for.
     static func upgradeDependencyClosure(_ p: Package, graph: DependencyGraph) -> (packages: [Package], unresolved: [String]) {
         var seenIDs: Set<String> = [p.id]
@@ -867,7 +867,7 @@ public struct AutoUpdateRun: Codable, Equatable, Identifiable, Sendable {
         self.dryRun = dryRun
     }
 
-    /// 0.9.12 (tank-astra-81): the run as it may be kept: no credential in
+    /// 0.9.12: the run as it may be kept: no credential in
     /// its note or an item's detail (brew's last line).
     public func masked() -> AutoUpdateRun {
         func m(_ items: [Item]) -> [Item] {
@@ -915,7 +915,7 @@ public struct AutoUpdateRun: Codable, Equatable, Identifiable, Sendable {
         }
         if !skipped.isEmpty { lines.append(String(localized: "\(skipped.count) skipped (see the Auto-update log)")) }
         if let note, n == 0, failed.isEmpty { lines.append(note) }
-        // 0.9.12 (tank-astra-81): never a credential in a notification.
+        // 0.9.12: never a credential in a notification.
         return UpgradeNotificationDiff.Message(title: title, body: CredentialMask.text(lines.joined(separator: "\n")),
                                                newKeys: ["auto-update@\(id.uuidString)"], kind: .autoUpdate)
     }
@@ -937,7 +937,7 @@ public final class AutoUpdateLog {
     }
 
     /// `url` nil: memory only (tests, demo).
-    /// 0.9.15 (tank-astra-84): the file was there and unreadable at launch.
+    /// 0.9.15: the file was there and unreadable at launch.
     @ObservationIgnored private var readFailed = false
 
     public init(url: URL?) {
@@ -974,14 +974,14 @@ public final class AutoUpdateLog {
 
     nonisolated static func load(_ url: URL) -> (runs: [AutoUpdateRun], readFailed: Bool) {
         // 0.8.5 (M2): run by run; a file it can't decode is set aside first.
-        // 0.9.15 (tank-astra-84): a file it can't read at all is flagged.
+        // 0.9.15: a file it can't read at all is flagged.
         let r = SafeJSONList.load(AutoUpdateRun.self, from: url)
         return (Array(r.items.prefix(maxRuns)), r.readFailed)
     }
 
     private func save() {
         guard let url else { return }
-        // 0.9.15 (tank-astra-84): as HistoryLog.save, for a log that could not be read at launch.
+        // 0.9.15: as HistoryLog.save, for a log that could not be read at launch.
         if readFailed {
             guard let disk = SafeJSONList.recover(AutoUpdateRun.self, from: url) else { return }
             readFailed = false
@@ -1218,7 +1218,7 @@ public final class AutoUpdater {
             $0.upgradeAvailable && (settings.only?.contains($0.name) ?? true)
                 && ConnectionCritical.classify($0, userTokens: criticalTokens) != nil
         }
-        // tank-astra-70: look up any dependency the new formula versions
+        // Look up any dependency the new formula versions
         // added that is not installed yet, so bottles-only can see whether
         // installing it would compile. Dry run runs no brew command.
         let planPackages = await packagesForPlan(store: store)

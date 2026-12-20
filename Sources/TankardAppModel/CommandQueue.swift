@@ -87,7 +87,7 @@ public final class CommandQueue: Sendable {
         var pending: [UUID] = []
         var cancelled: Set<UUID> = []
         var running: (id: UUID, task: Task<Int32, Error>)?
-        /// 0.9.15 (tank-astra-98): every id the queue has begun, so Stop
+        /// 0.9.15: every id the queue has begun, so Stop
         /// After Current can spare a rollback chain whose uninstall already
         /// started even after that uninstall has finished.
         var started: Set<UUID> = []
@@ -266,7 +266,7 @@ public final class CommandQueue: Sendable {
         }
     }
 
-    /// 0.9.15 (tank-astra-98): Stop After Current for a restore. A rollback
+    /// 0.9.15: Stop After Current for a restore. A rollback
     /// chain that has already begun (any of its ids is running or has
     /// started) is spared, so a finished uninstall is not left without its
     /// link. Every other waiting id is cancelled. The spare-or-cancel

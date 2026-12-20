@@ -2,13 +2,13 @@ import Foundation
 import Testing
 @testable import TankardAppModel
 
-// tank-astra-80, second Grok round on the final script: files of the script's
+// Files of the script's
 // own (marker, verify.txt) passed as a zip, an unreadable --out, and a Finder
 // folder refused for its .DS_Store.
 private let packageRoot = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
-struct TankAstra80Grok2Tests {
+struct SelfUpdateSignedArchiveFilesTests {
     let fm = FileManager.default
 
     private func run(_ args: [String]) throws -> (Int32, String) {
@@ -26,7 +26,7 @@ struct TankAstra80Grok2Tests {
     }
 
     private func root() throws -> URL {
-        let r = fm.temporaryDirectory.appendingPathComponent("tankard-astra80h-\(UUID().uuidString)")
+        let r = fm.temporaryDirectory.appendingPathComponent("tankard-rc-zip-files-\(UUID().uuidString)")
         try fm.createDirectory(at: r, withIntermediateDirectories: true)
         return r
     }
@@ -112,8 +112,8 @@ struct TankAstra80Grok2Tests {
     }
 }
 
-// tank-astra-80, closing Grok round: verify.txt as a link, and a failed rm.
-extension TankAstra80Grok2Tests {
+// verify.txt as a link, and a failed rm.
+extension SelfUpdateSignedArchiveFilesTests {
     @Test func aVerifyLogThatIsALinkIsReplacedNotWrittenThrough() throws {
         let r = try root()
         defer { try? fm.removeItem(at: r) }

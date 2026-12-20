@@ -3,12 +3,12 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// tank-astra-84, beyond the History case (TankAstra84HistoryReadFailureTests):
+// Beyond the History case (HistoryReadFailureTests):
 // the Auto-update log has the same loader, and a file that could not be read
 // at launch but reads later must not be replaced by the entries recorded
 // meanwhile: they are merged into what is stored.
 @MainActor
-struct TankAstra84ReadFailureMoreTests {
+struct AutoUpdateLogReadFailureTests {
     private func unreadable(_ url: URL) throws {
         try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: url.path)
     }

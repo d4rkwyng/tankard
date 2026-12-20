@@ -3,15 +3,15 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// tank-astra-55, HK-47 option 2: no detector of autoremove configs decides
+// HK-47 option 2: no detector of autoremove configs decides
 // whether brew is asked. Every Uninstall asks `brew uninstall --dry-run` with
 // the environment the real run gets, and shows the sheet when the answer lists
 // anything beyond the selection. brew autoremoves unless HOMEBREW_NO_AUTOREMOVE
 // is set to a value other than false/no/off/nil/0 (env_config.rb, brew 7.0.21),
 // whatever file or spelling set the rest, so only brew's own answer is exact.
 @MainActor
-struct TankAstra55AlwaysAskTests {
-    let confirm = TankAstra55ConfirmTests()
+struct UninstallAlwaysAskDryRunTests {
+    let confirm = UninstallDryRunPreviewTests()
 
     /// HOMEBREW_AUTOREMOVE=1 is a no-op in brew (cmd/uninstall.rb:164-167): with no
     /// NO_AUTOREMOVE line brew autoremoves all the same. The detector missed it.
@@ -54,7 +54,7 @@ struct TankAstra55AlwaysAskTests {
         #expect(stub.dryRunEnvironments.first?["HOMEBREW_NO_AUTO_UPDATE"] == "1")
     }
 
-    /// HK-47 (tank-astra-124): no fallback on brew < 7.0.13. The uninstall does not start; the
+    /// HK-47: no fallback on brew < 7.0.13. The uninstall does not start; the
     /// window says Homebrew is too old and offers Update Homebrew, which is the refresh button's
     /// `brew update`.
     @Test func aBrewWithoutDryRunLeadsToTheUpdateOfferAndTheUpdateAction() async throws {

@@ -50,7 +50,7 @@ enum NotificationActions {
         Task { await store.handleNotification(route) }
     }
 
-    /// tank-astra-24: route with the results notification's session ID
+    /// Route with the results notification's session ID
     /// against the run that is current now.
     static func handle(action: String, kind: String?, sessionID: String?) {
         let route = NotificationRoute.route(action: action, kind: kind, sessionID: sessionID,

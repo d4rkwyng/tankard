@@ -140,7 +140,7 @@ public struct HistoryEntry: Codable, Equatable, Identifiable, Sendable {
 
     public var category: HistoryCategory { HistoryCategory(arguments: arguments) }
 
-    /// 0.9.12 (tank-astra-09): this entry as it may be kept: no credential
+    /// 0.9.12: this entry as it may be kept: no credential
     /// in the command, its arguments or the output tail (a tap added from
     /// `https://user:token@host/repo`). Masked arguments are never run
     /// again (`canRetry`).
@@ -206,7 +206,7 @@ public struct HistoryEntry: Codable, Equatable, Identifiable, Sendable {
         case .succeeded: return String(localized: "succeeded")
         case .noChange: return String(localized: "no change (already up to date)")
         case .failed:
-            // tank-astra-64: brew refused and still exited 0; "failed (exit 0)"
+            // Brew refused and still exited 0; "failed (exit 0)"
             // reads as success. Keep the code when brew actually failed.
             if let code = exitCode, code != 0 { return String(localized: "failed (exit \(code))") }
             return String(localized: "failed")
@@ -329,7 +329,7 @@ public final class HistoryLog {
         AutoUpdateLog.defaultURL.deletingLastPathComponent().appendingPathComponent("history.json")
     }
 
-    /// 0.9.15 (tank-astra-84): the file was there and unreadable at launch.
+    /// 0.9.15: the file was there and unreadable at launch.
     @ObservationIgnored private var readFailed = false
 
     public init(url: URL?) {
@@ -337,7 +337,7 @@ public final class HistoryLog {
         let r: (entries: [HistoryEntry], readFailed: Bool) = url.map(Self.load) ?? ([], false)
         let loaded = r.entries
         readFailed = r.readFailed
-        // 0.9.12 (tank-astra-09): a file written before masking is masked
+        // 0.9.12: a file written before masking is masked
         // in memory; the next save (any record, replace or clear) writes
         // it without the credentials. Rework 2: never written at load.
         entries = loaded.map { $0.masked() }
@@ -384,7 +384,7 @@ public final class HistoryLog {
 
     private func save() {
         guard let url else { return }
-        // 0.9.15 (tank-astra-84): the file could not be read at launch. Its
+        // 0.9.15: the file could not be read at launch. Its
         // entries are merged in if it reads now; if not, nothing is written
         // (the entries recorded meanwhile stay in memory), never a file that
         // replaces the stored log.
@@ -433,7 +433,7 @@ enum SafeJSONList {
         }
     }
 
-    /// 0.9.15 (tank-astra-84): what reading the file's bytes found. A file
+    /// 0.9.15: what reading the file's bytes found. A file
     /// that is there and cannot be read now (a permission or I/O error, a
     /// volume that is busy) is not the same as no file: the first is
     /// somebody's log.
@@ -603,7 +603,7 @@ public final class HistoryRecorder: @unchecked Sendable {
         assembler.finish()
         let lines = assembler.lines
         // 0.8: brew's "is pinned. You must unpin it to …" exits 0 but did nothing.
-        // tank-astra-64: `brew services stop` / `restart` can print
+        // `brew services stop` / `restart` can print
         // "Warning: Unable to stop ..." and still exit 0.
         var outcome: HistoryEntry.Outcome = reported
         if reported == .succeeded && (BrewRefusal.pinned(lines)

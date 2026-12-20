@@ -13,12 +13,12 @@ root="$(cd "$(dirname "$0")/.." && pwd -P)"   # physical, to compare with pwd -P
 hook="$root/.githooks/pre-push"
 fails=0
 check() { if [ "$1" = "$2" ]; then echo "ok   $3"; else echo "FAIL $3 (exit $1, want $2)"; fails=$((fails+1)); fi; }
-# tank-astra-77: bash "$hook" below ignores the file mode, but git runs a hook only if it is
+# Bash "$hook" below ignores the file mode, but git runs a hook only if it is
 # executable. The mode that counts is the one in the index (what a checkout gets).
 mode="$(git -C "$root" ls-files -s -- .githooks/pre-push 2>/dev/null | cut -d' ' -f1)"
 [ "$mode" = 100755 ]; check $? 0 ".githooks/pre-push is mode 100755 in the index (got '${mode:-not tracked}')"
 # Fail closed: a failed or empty mktemp must stop here, before any git command, so
-# nothing below can ever commit into the developer's real checkout (tank-astra-75).
+# nothing below can ever commit into the developer's real checkout.
 tmp="$(mktemp -d)" || { echo "prepush-hook-check: mktemp -d failed; refusing to run" >&2; exit 1; }
 [ -n "$tmp" ] && [ -d "$tmp" ] || { echo "prepush-hook-check: mktemp -d gave no directory ('$tmp'); refusing to run" >&2; exit 1; }
 errf="$tmp.err"   # beside the repo, not in it: a file in the work tree would make it dirty
@@ -31,7 +31,7 @@ git commit -q --allow-empty -m one && first=$(git rev-parse HEAD) || exit 1
 git commit -q --allow-empty -m two && head=$(git rev-parse HEAD) || exit 1
 common="$(git rev-parse --path-format=absolute --git-common-dir)"
 mkdir -p "$common/verify-stamps" || exit 1
-# A valid stamp for BOTH commits, so a refusal can only come from the HEAD guard, never from a missing stamp (tank-astra-52).
+# A valid stamp for BOTH commits, so a refusal can only come from the HEAD guard, never from a missing stamp.
 for c in "$first" "$head"; do
     printf 'sha=%s\nclean=1\ntree=%s\n' "$c" "$(git rev-parse "$c^{tree}")" > "$common/verify-stamps/$c"
 done

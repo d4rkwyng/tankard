@@ -62,7 +62,7 @@ private func builtCLI() -> String? {
     return nil
 }
 
-/// tank-astra-50: the CLI's own `--brew` (main.swift), run for real. The
+/// The CLI's own `--brew` (main.swift), run for real. The
 /// tests above reach `BrewInstallation.locate(override:)` only; ignoring the
 /// flag in main.swift passed all of them.
 struct V088CLIBrewOverrideTests {

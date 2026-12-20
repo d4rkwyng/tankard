@@ -69,7 +69,7 @@ public struct IntelbrewDetection: Codable, Sendable, Equatable {
 
     enum CodingKeys: String, CodingKey { case detected, reasons, env, found }
 
-    /// 0.9.12 (tank-astra-10 family): written out (status.json, `tankard
+    /// 0.9.12: written out (status.json, `tankard
     /// status --json`) with no credential in a value the user set, such as
     /// a private remote in HOMEBREW_BREW_GIT_REMOTE. In memory the values
     /// stay as they are. Rework 1: `env` too (the fork remote in the user's

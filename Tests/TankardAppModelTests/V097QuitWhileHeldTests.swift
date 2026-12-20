@@ -73,7 +73,7 @@ struct V097QuitWhileHeldTests {
         #expect(m.packages.map(\.name) == [p.name])
         #expect(m.packages.first?.before == p.installedVersion)
         #expect(m.packages.first?.isCask == false)
-        // tank-astra-13: whether the step asked for the password is recorded for the next launch.
+        // Whether the step asked for the password is recorded for the next launch.
         #expect(m.packages.first?.needsPassword == AdminPassword.required(p))
         #expect(m.packages.first?.needsPassword == false)
     }
@@ -270,7 +270,7 @@ struct V097QuitWhileHeldTests {
         return (store, log, task, p)
     }
 
-    /// tank-astra-13: Quit Anyway skipped the group's final `sudo -k`. The
+    /// Quit Anyway skipped the group's final `sudo -k`. The
     /// next launch runs it once the held install is over, never before.
     @Test func theNextLaunchEndsTheSudoAccessOnceTheHeldInstallIsOver() async throws {
         let resets = OSAllocatedUnfairLock(initialState: 0)
@@ -293,7 +293,7 @@ struct V097QuitWhileHeldTests {
         #expect(resets.withLock { $0 } == 1)
     }
 
-    /// Astra-style review (Grok round 1): a held run of formulae never called
+    /// A held run of formulae never called
     /// sudo; under a global sudoers `sudo -k` would end the Terminal's ticket.
     @Test func aHeldRunOfFormulaeLeavesSudoAlone() async throws {
         let resets = OSAllocatedUnfairLock(initialState: 0)
@@ -302,7 +302,7 @@ struct V097QuitWhileHeldTests {
         #expect(resets.withLock { $0 } == 0)
     }
 
-    /// Grok round 2: a cask with no pkg, sudo installer or sudo uninstall
+    /// A cask with no pkg, sudo installer or sudo uninstall
     /// never asked for the password either.
     @Test func aHeldCaskThatNeededNoPasswordLeavesSudoAlone() async throws {
         let resets = OSAllocatedUnfairLock(initialState: 0)

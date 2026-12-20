@@ -10,7 +10,7 @@ struct UpdateFailureRecord: Codable, Equatable, Sendable {
     var error: StoreError
     var at: Date
 
-    /// 0.9.12 (tank-astra-88): saved with no credential in its text.
+    /// 0.9.12: saved with no credential in its text.
     func encoded() -> Data? { try? JSONEncoder().encode(masked()) }
 
     func masked() -> UpdateFailureRecord {

@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import TankardCore
 
-// 0.9.12 (tank-astra-09/10/12/81/87/88): credentials never reach a file
+// 0.9.12: credentials never reach a file
 // Tankard writes. Core side: the shared mask and its sed form, the Quit
 // Anyway reader that writes upgrade.log after Tankard quits, and the fork
 // remotes and Intelbrew values in status.json and `tankard status`. Only
@@ -57,7 +57,7 @@ struct V0912CredentialMaskCoreTests {
         }
     }
 
-    /// tank-astra-12: after Quit Anyway, what brew prints reaches
+    /// After Quit Anyway, what brew prints reaches
     /// upgrade.log through the handed-off reader: masked.
     @Test func quitAnywayReaderWritesTheLogMasked() async throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("v0912-reader-\(UUID().uuidString)")
@@ -86,7 +86,7 @@ struct V0912CredentialMaskCoreTests {
 
     static let credOrigin = "https://alice:\(secret)@github.com/me/brew-private.git"
 
-    /// tank-astra-10: a credential in Homebrew/brew's or homebrew/core's
+    /// A credential in Homebrew/brew's or homebrew/core's
     /// origin stays out of the report (status.json, `tankard status` and its
     /// --json), while ls-remote still gets the real remote.
     @Test func forkRemotesAreMaskedInTheReportButLsRemoteGetsTheRealOne() async throws {

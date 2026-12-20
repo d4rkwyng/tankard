@@ -29,7 +29,7 @@ struct RestorePointStorageTests {
         for i in 0..<(RestorePointStore.maxPoints + 5) {
             store.save(RestorePoint.capture([at("xz", "5.8.\(i)")], at: t0.addingTimeInterval(Double(i)), reason: .upgrade))
         }
-        // tank-astra-43: the cap itself is pinned, not just derived from the constant.
+        // The cap itself is pinned, not just derived from the constant.
         #expect(RestorePointStore.maxPoints == 20)
         #expect(store.points.count == RestorePointStore.maxPoints)
         #expect(store.points.first?.createdAt == t0.addingTimeInterval(Double(RestorePointStore.maxPoints + 4)))
@@ -43,7 +43,7 @@ struct RestorePointStorageTests {
         #expect(RestorePointStore(directory: dir, settings: RollbackSettings(defaults: freshDefaults())).points.count == RestorePointStore.maxPoints - 1)
     }
 
-    /// tank-astra-41: deleting is checked by which point survives, in memory and on disk.
+    /// Deleting is checked by which point survives, in memory and on disk.
     @Test func deleteRemovesTheChosenPointAndKeepsTheOthers() throws {
         let dir = tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -63,7 +63,7 @@ struct RestorePointStorageTests {
         #expect(again.points.map(\.id) == expected)
     }
 
-    /// tank-astra-18: a failed write must not delete the points it was making room for.
+    /// A failed write must not delete the points it was making room for.
     @Test func failedWriteKeepsTheEvictedPointOnDisk() throws {
         let dir = tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -336,7 +336,7 @@ struct RestorePointStorageTests {
         #expect(RestorePointSkipLog.shared.emitCount(dir.resolvingSymlinksInPath().appendingPathComponent("stray.json")) == 1)
     }
 
-    /// tank-astra-42: Save Now through the app store (the real path) leaves a point a relaunch finds.
+    /// Save Now through the app store (the real path) leaves a point a relaunch finds.
     @Test func saveNowSurvivesARelaunch() async throws {
         let dir = tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -349,7 +349,7 @@ struct RestorePointStorageTests {
         #expect(relaunched.restorePoints.points.map(\.id) == [saved.id])
     }
 
-    /// tank-astra-42: the shipping dependencies keep restore points in a real directory.
+    /// The shipping dependencies keep restore points in a real directory.
     @Test func liveDependenciesStoreRestorePointsOnDisk() {
         let live = AppStore.Dependencies.live(environment: [:])
         #expect(live.restorePointsURL == RestorePointStore.defaultDirectory)

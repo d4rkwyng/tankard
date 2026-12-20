@@ -201,7 +201,7 @@ public struct BrewClient: Sendable {
         if let tag = status.brewTag, let newest = status.brewNewestTag {
             status.brewAtNewestTag = tag == newest
         }
-        // 0.9.12 (tank-astra-10): the remotes are kept for display only
+        // 0.9.12: the remotes are kept for display only
         // (status.json, `tankard status`, the status bar's help): never a
         // credential in them. The fork checks and ls-remote above used the
         // real ones.

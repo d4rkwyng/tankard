@@ -443,11 +443,11 @@ public final class AppStore {
     public var uninstallCandidate: Package?
     /// 0.8: the uninstall sheet's "Also remove these" (its no-longer-needed dependencies).
     public var uninstallRemovesOrphans = true
-    /// 0.9.15 (tank-astra-55): what brew's autoremove would also remove with
+    /// 0.9.15: what brew's autoremove would also remove with
     /// this Uninstall (brew.env turns it on), for the user to confirm.
     public var uninstallAutoremoveReview: UninstallAutoremoveReview?
 
-    /// 0.9.15 (tank-astra-55): the Uninstall confirmation that lists what
+    /// 0.9.15: the Uninstall confirmation that lists what
     /// Homebrew would remove besides what the sheet named.
     public struct UninstallAutoremoveReview: Identifiable, Equatable, Sendable {
         public var id = UUID()
@@ -493,7 +493,7 @@ public final class AppStore {
     @ObservationIgnored var pendingUninstallReview: PendingUninstallReview?
     @ObservationIgnored var uninstallReviewTask: Task<Void, Never>?
 
-    /// 0.9.15 (tank-astra-55): an Uninstall whose brew.env may turn brew's
+    /// 0.9.15: an Uninstall whose brew.env may turn brew's
     /// autoremove on. brew does the autoremove itself, and no flag undoes it,
     /// so Tankard asks brew what it would also remove (`brew uninstall
     /// --dry-run`, which lists the autoremove set after the named packages
@@ -1849,7 +1849,7 @@ public final class AppStore {
     /// uninstalled meanwhile leaves it, and the rest carry brew's current
     /// versions and bottles. Returns whether what it runs changed (the plan
     /// then says so, and Upgrade shows it before running).
-    /// tank-astra-04: an Upgrade All plan also drops a package that became
+    /// An Upgrade All plan also drops a package that became
     /// skipped, or was left to its own updater, since the plan opened.
     /// The baseline is `skippedWhenOpened` and `heldWhenOpened`, not the
     /// copy in the row: revalidation replaces that copy. A hand-picked plan
@@ -1987,7 +1987,7 @@ public final class AppStore {
         // that wasn't outdated then and isn't now changes nothing).
         let asked = UpgradePlan(packages: run.filter(\.isManualUpgradeTarget), classifier: deps.classifier)
         let now = Dictionary(packages.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        // tank-astra-128: the user's latest intent wins. Upgrade All lets a
+        // The user's latest intent wins. Upgrade All lets a
         // skipped version in (select-all) and the prompt copy was taken at
         // Confirm, so a skip or hold gained while the prompt (or the grant
         // check) was up is checked here, as revalidateUpgradePlan does.
@@ -2105,7 +2105,7 @@ public final class AppStore {
         /// 0.9.4 (R6): the config home brew gets (its brew.env is the one
         /// the dry run and the command read).
         var configHome: [String: String]
-        /// tank-astra-59: what decides the cache Clean Up cleans and which
+        /// What decides the cache Clean Up cleans and which
         /// downloads in it are old enough to go: HOMEBREW_CACHE and
         /// HOMEBREW_CLEANUP_MAX_AGE_DAYS, as a brew.env file sets them (its
         /// line wins) and as the environment Tankard gives brew has them.
@@ -2122,7 +2122,7 @@ public final class AppStore {
 
     @ObservationIgnored var cleanupInputs: CleanupInputs?
 
-    /// tank-astra-59: the variables that decide which cache `brew cleanup`
+    /// The variables that decide which cache `brew cleanup`
     /// cleans and how old a download must be (CleanupInputs).
     nonisolated static let cleanupCacheKeys = ["HOMEBREW_CACHE", "HOMEBREW_CLEANUP_MAX_AGE_DAYS"]
 
@@ -2185,7 +2185,7 @@ public final class AppStore {
                                                           resolve: @escaping @Sendable (String) -> String?,
                                                           read: @escaping @Sendable (String) -> BrewEnvFileRead)
         -> ((Package) -> (@Sendable () -> String?)?)? {
-        // 0.9.15 (tank-astra-55): Uninstall passes the same HOMEBREW_NO_AUTOREMOVE=1
+        // 0.9.15: Uninstall passes the same HOMEBREW_NO_AUTOREMOVE=1
         // and brew.env beats it the same way, so it gets the same last look.
         if action == .uninstall {
             let checked = environment.merging(uninstallEnvironment(action)) { $1 }
@@ -2202,7 +2202,7 @@ public final class AppStore {
         return { _ in { cleanupAutoremoveRefusal(environment: checked, installation: installation, resolve: resolve, read: read) } }
     }
 
-    /// 0.9.15 (tank-astra-55, tank-astra-97): the Clean Up proof for a
+    /// 0.9.15: the Clean Up proof for a
     /// `brew uninstall` Tankard starts with HOMEBREW_NO_AUTOREMOVE=1 (an
     /// Uninstall, a rollback's uninstall). brew's uninstall runs
     /// Cleanup.autoremove unless that variable is on (cmd/uninstall.rb), and
@@ -2653,7 +2653,7 @@ public final class AppStore {
         } else {
             cleanupKeepList = [:]
         }
-        // 0.9.15 (tank-astra-55): and an Uninstall only after brew was asked what
+        // 0.9.15: and an Uninstall only after brew was asked what
         // it would also remove (`brew uninstall --dry-run`, with the environment
         // the real run gets), always: no reading of brew.env decides whether to
         // ask. brew autoremoves unless HOMEBREW_NO_AUTOREMOVE is on by the time
@@ -2711,7 +2711,7 @@ public final class AppStore {
         let passwordCounts = groupPlan == nil ? AdminPassword.passwordStepCounts(ordered) : [:]
         let readsAfterStop = action == .upgrade || action == .install
         let receiptCheck = deps.receiptReader
-        // 0.9.15 (tank-astra-55): a confirmed Uninstall is not held by the proof it
+        // 0.9.15: a confirmed Uninstall is not held by the proof it
         // could not pass; its first step asks brew for the list again instead.
         let proofCheck: ((Package) -> (@Sendable () -> String?)?)? = action == .uninstall && autoremoveVetted != nil ? nil
             : Self.cleanupAutoremovePrecondition(action, environment: env, installation: client.installation,

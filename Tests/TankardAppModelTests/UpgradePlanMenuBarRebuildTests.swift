@@ -3,23 +3,23 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// tank-astra-04 round 4. (1) The menu bar's Upgrade All, when no package
+// Round 4. (1) The menu bar's Upgrade All, when no package
 // needs the plan page, starts at once; if App Management's first-use prompt
 // then comes up and an app opens meanwhile, Continue rebuilds the plan. That
 // plan must still be Upgrade All. (2) The skip baseline carried by the plan
 // survives the same rebuild: a package already skipped when Upgrade All
 // opened stays in the plan, as it did before the rebuild.
 @MainActor
-struct TankAstra04Round4Tests {
+struct UpgradePlanMenuBarRebuildTests {
     func arm64Store(running: [RunningApp] = []) async -> AppStore {
-        await TankAstra04Round2Tests().arm64Store(running: running)
+        await UpgradePlanSkipBaselineTests().arm64Store(running: running)
     }
 
     // Why: requestUpgradeInActivity started the run with startUpgrade, which
     // used the default hand-picked origin, so the prompt carried no Upgrade
     // All origin. Everything is trimmed to two plain formulas and Chrome
     // (not open), so the plan needs no confirmation and starts at once.
-    @Test func astra04r4MenuBarUpgradeAllKeepsOriginWithoutConfirmation_FIX() async throws {
+    @Test func upgradeAllR4MenuBarUpgradeAllKeepsOriginWithoutConfirmation_FIX() async throws {
         let s = await arm64Store()
         var report = try #require(s.report)
         let formulas = report.packages.filter { $0.isUpgradeTarget && $0.kind == .formula && $0.name != "ruby" }.prefix(2).map(\.id)
@@ -64,11 +64,11 @@ struct TankAstra04Round4Tests {
     // it, a package skipped before the plan opened looks newly skipped at
     // the next revalidation and leaves. Upgrade All's own list leaves a
     // skipped package out, so the plan is built from a list that holds one.
-    @Test func astra04r4AppManagementRebuildKeepsSkippedWhenOpenedBaseline_FIX() async throws {
+    @Test func upgradeAllR4AppManagementRebuildKeepsSkippedWhenOpenedBaseline_FIX() async throws {
         let s = await arm64Store(running: [V085RunningAppsTests.chrome])
         var report = try #require(s.report)
         let chromeIndex = try #require(report.packages.firstIndex { $0.name == "google-chrome" && $0.isManualUpgradeTarget })
-        report.packages[chromeIndex].appPaths = ["/Applications/Google Chrome.app", TankAstra04Round3Tests.canaryPath]
+        report.packages[chromeIndex].appPaths = ["/Applications/Google Chrome.app", UpgradePlanAppManagementOriginTests.canaryPath]
         s.report = report
         let chrome = report.packages[chromeIndex]
         let formula = try #require(s.upgradable.first { $0.kind == .formula })
@@ -89,7 +89,7 @@ struct TankAstra04Round4Tests {
         try #require(prompt.reason == .firstUse)
         try #require(prompt.origin.skippedWhenOpened.contains(skipped.id), "the prompt carries the baseline")
         let conditions = try #require(s.autoUpdate.conditions as? FixedConditions)
-        conditions.apps.append(TankAstra04Round3Tests.canary)
+        conditions.apps.append(UpgradePlanAppManagementOriginTests.canary)
         s.appManagementContinue()
         let rebuilt = try #require(s.upgradePlan, "Continue rebuilt the plan")
         try #require(rebuilt.rows.contains { $0.package.id == skipped.id })

@@ -3,12 +3,12 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// tank-astra-84: a read error (not a decode error) on history.json made the
+// A read error (not a decode error) on history.json made the
 // log start empty, and the first command recorded after it replaced the
 // valid file with a one-entry list: the old entries were gone, with no
 // copy set aside.
 @MainActor
-struct TankAstra84HistoryReadFailureTests {
+struct HistoryReadFailureTests {
     @Test func aTemporaryReadFailureDoesNotEraseTheStoredHistory() throws {
         let dir = try tempDir()
         defer {

@@ -51,7 +51,7 @@ START=${START:-20}
 MADE_WORK=0
 if [ -n "${WORK:-}" ]; then KEEP=1; else WORK=$(mktemp -d); MADE_WORK=1; fi
 OUT="$WORK/out"
-# tank-astra-60: this script removes $OUT and $WORK/Tankard.app before it
+# This script removes $OUT and $WORK/Tankard.app before it
 # copies the app. Nothing is removed or created until all of this holds:
 #  - the app we were given (every link and `..` resolved on the disk, as the
 #    kernel does: cd -P) is neither $OUT nor $WORK/Tankard.app nor inside

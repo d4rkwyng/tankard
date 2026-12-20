@@ -3,17 +3,17 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// tank-astra-04 round 3. Confirm hands an Upgrade All plan to App Management
+// Round 3. Confirm hands an Upgrade All plan to App Management
 // as packages only, so the plan rebuilt when an app opens is no longer
 // Upgrade All and a later skip stays. The note for a skip also still says
 // Homebrew's list changed. The upgraded-meanwhile case is a guard.
 @MainActor
-struct TankAstra04Round3Tests {
+struct UpgradePlanAppManagementOriginTests {
     /// Round 2's arm64 store: the demo gate is on, the explainer has not
     /// been marked, and grant refresh is off, so Confirm shows the
     /// first-use prompt in this call.
     func arm64Store(running: [RunningApp] = []) async -> AppStore {
-        await TankAstra04Round2Tests().arm64Store(running: running)
+        await UpgradePlanSkipBaselineTests().arm64Store(running: running)
     }
 
     static let canary = RunningApp(path: "/Applications/Google Chrome Canary.app", bundleID: "com.google.Chrome.canary")
@@ -28,7 +28,7 @@ struct TankAstra04Round3Tests {
     // because the user asked for Upgrade All. Driven through
     // confirmUpgradePlan (the demo gate shows the prompt here); the origin
     // is not a parameter the test can pass.
-    @Test func astra04r3AppManagementContinueKeepsUpgradeAllOrigin_FIX() async throws {
+    @Test func upgradeAllR3AppManagementContinueKeepsUpgradeAllOrigin_FIX() async throws {
         let s = await arm64Store(running: [V085RunningAppsTests.chrome])
         var report = try #require(s.report)
         let chromeIndex = try #require(report.packages.firstIndex { $0.name == "google-chrome" && $0.isManualUpgradeTarget })
@@ -73,7 +73,7 @@ struct TankAstra04Round3Tests {
     // Why: a package that gained a skip (or was left to its own updater)
     // is not "Homebrew's list changed" or "upgraded or removed". The same
     // words apply when that package was the only row.
-    @Test func astra04r3SkipDropNoteSaysSkipped_FIX() async throws {
+    @Test func upgradeAllR3SkipDropNoteSaysSkipped_FIX() async throws {
         let s = await arm64Store()
         s.requestUpgradeAllPlan()
         let opened = try #require(s.upgradePlan)
@@ -111,7 +111,7 @@ struct TankAstra04Round3Tests {
 
     // Why: a package upgraded meanwhile, with no skip, keeps the existing
     // list-changed note. A skip is the only reason to replace it.
-    @Test func astra04r3UpgradedMeanwhileKeepsOldNote() async throws {
+    @Test func upgradeAllR3UpgradedMeanwhileKeepsOldNote() async throws {
         let s = await arm64Store()
         s.requestUpgradeAllPlan()
         let opened = try #require(s.upgradePlan)

@@ -20,7 +20,7 @@ struct V07TapsAppTests {
         store.taps.setFilter(.thirdParty)
         #expect(store.taps.visibleTaps.map(\.name) == ["mull-project/mull", "steipete/tap", "yakitrak/yakitrak"])
         store.taps.setFilter(.official)
-        // tank-astra-53: allSatisfy passes on an empty list, so the Official
+        // AllSatisfy passes on an empty list, so the Official
         // filter must also show something, and exactly the official taps.
         let official = store.taps.visibleTaps
         #expect(!official.isEmpty)
@@ -86,7 +86,7 @@ struct V07TapsAppTests {
         #expect(!store.taps.taps.contains { $0.name == "d4rkwyng/tap" })
     }
 
-    /// tank-astra-47: the recheck at confirmation (`confirmRemoveTap` asks
+    /// The recheck at confirmation (`confirmRemoveTap` asks
     /// `TapRemoval.check` again). The tap was removable when the sheet
     /// opened; a package from it was installed meanwhile (Terminal, another
     /// run). Confirming must start no `brew untap`.
