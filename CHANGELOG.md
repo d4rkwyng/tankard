@@ -12,6 +12,9 @@ are its section below (`Scripts/changelog-section.sh`).
 ### Uninstall, Services & Brewfile
 - Installed packages can be multi-selected; the context menu offers **Reinstall** and **Uninstall** for one package or a selection, using the same confirmation, dry-run, password, and queue path as a single uninstall.
 
+### UI, Notifications & Reliability
+- If first-time setup never finished (quit, a failed Homebrew read, or Homebrew installed after the first launch), the Welcome sheet comes back on the next normal launch, including a relaunch that opens from the status cache. Completing setup still closes it for good.
+
 ### Fixed
 - **The foreign password-helper check now reads the same user `brew.env` Homebrew reads.** Homebrew loads `/etc/homebrew/brew.env` and `<prefix>/etc/homebrew/brew.env` before it chooses the user file, and a `HOMEBREW_XDG_CONFIG_HOME` line in either of those files can move that file when `XDG_CONFIG_HOME` is unset. Tankard previously ignored that redirect, so a `SUDO_ASKPASS` helper in the redirected file could be missed. Detection and the sudo preflights now follow Homebrew's order on both Apple silicon (`/opt/homebrew`) and Intel (`/usr/local`).
 

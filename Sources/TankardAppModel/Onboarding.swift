@@ -3,11 +3,13 @@ import Observation
 import TankardCore
 
 // 0.8.1: the first-launch welcome sheet (Homebrew ▸ … stays where it was).
-// Shown once, on the real app's first launch with a working brew, never in
+// Shown on a real launch with a working brew until it is closed, never in
 // demo, script or e2e runs (the app decides that; `TANKARD_DEMO_ONBOARDING`
-// shows it in a demo). Done closes it for good. The no-brew WelcomeView is
-// a different screen: it replaces the window until brew runs; this sheet
-// comes after, over the package list.
+// shows it in a demo). Done closes it for good. Quitting or a failed first
+// read before Done leaves setup unfinished, so the next normal launch
+// offers it again. The no-brew WelcomeView is a different screen: it
+// replaces the window until brew runs; this sheet comes after, over the
+// package list.
 
 /// The welcome sheet's fixed text that tests check.
 public enum OnboardingCopy {
@@ -41,21 +43,33 @@ public final class OnboardingState {
 }
 
 public extension AppStore {
-    /// The app, after the first status read: show the welcome sheet if it
-    /// was never closed. `allowed`: a real launch (not demo, script, e2e
-    /// or snapshot). Starts the Adopt scan in the background; the sheet
-    /// never waits for it. Once it has been closed, it stays closed.
+    /// The app, after the first status read: show the welcome sheet if
+    /// setup was never closed. `allowed`: a real launch (not demo, script,
+    /// e2e or snapshot). Starts the Adopt scan in the background; the
+    /// sheet never waits for it. Once it has been closed, it stays closed.
+    /// A later read that makes brew usable (Check Again after installing
+    /// Homebrew) offers it too, on that same real launch.
     /// 0.9.8: no App Management probe at launch (the probe can bring up
     /// macOS's own notice, unprompted); the first-use gate probes right
     /// before a cask action that needs the permission.
     func showOnboardingIfFirstLaunch(allowed: Bool) {
-        guard allowed else { return }
-        guard settings.onboardingDone else { return presentOnboarding() }
+        onboardingLaunchAllowed = allowed
+        offerUnfinishedOnboarding()
+    }
+
+    /// Setup is finished only when the welcome sheet was closed. Showing
+    /// the sheet, or dismissing it by quitting, does not count.
+    func offerUnfinishedOnboarding() {
+        guard onboardingLaunchAllowed, !settings.onboardingDone else { return }
+        presentOnboarding()
     }
 
     /// Shows it regardless (TANKARD_DEMO_ONBOARDING).
+    /// A cached relaunch inside the status cache's hour shows the list and
+    /// leaves `homebrewState` at `.checking` (no status read). The welcome
+    /// still belongs over that list until setup is closed.
     func presentOnboarding() {
-        guard homebrewState == .ready, report != nil, toolSheet == nil else { return }
+        guard report != nil, toolSheet == nil, !homebrewState.needsWelcome else { return }
         let state = OnboardingState()
         onboarding = state
         toolSheet = .welcome
