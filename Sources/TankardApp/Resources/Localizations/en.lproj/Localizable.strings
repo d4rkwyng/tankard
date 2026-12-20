@@ -1057,7 +1057,7 @@
 "Selected but not shown in the list: %@" = "Selected but not shown in the list: %@";
 "Self-updating apps are included only when \"Include self-updating apps\" is on, or when you chose \"Homebrew updates it\" for that app; never when you chose \"App updates itself\"." = "Self-updating apps are included only when \"Include self-updating apps\" is on, or when you chose \"Homebrew updates it\" for that app; never when you chose \"App updates itself\".";
 "Self-updating apps not checked: %@" = "Self-updating apps not checked: %@";
-"Sends your installed formula names and versions to OSV.dev (via brew vulns)." = "Sends your installed formula names and versions to OSV.dev (via brew vulns).";
+"Sends each installed formula's source repository URL and version tag to OSV.dev (via brew vulns)." = "Sends each installed formula's source repository URL and version tag to OSV.dev (via brew vulns).";
 "Service" = "Service";
 "Services" = "Services";
 "Services needs Homebrew's status first" = "Services needs Homebrew's status first";

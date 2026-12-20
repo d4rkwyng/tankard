@@ -136,7 +136,7 @@ struct InsightsStoreTests {
         await r.store.insights.waitForIdle()
         #expect(r.info.insightLog.calls.filter { $0 == BrewClient.vulnsArguments }.count == 1)
         #expect(r.store.count(.vulnerable) == 2)
-        #expect(InsightSettings.scanPrivacyNote == "Sends your installed formula names and versions to OSV.dev (via brew vulns).")
+        #expect(InsightSettings.scanPrivacyNote == "Sends each installed formula's source repository URL and version tag to OSV.dev (via brew vulns).")
     }
 
     /// A brew vulns that hangs is stopped after `scanTimeout` (a real child

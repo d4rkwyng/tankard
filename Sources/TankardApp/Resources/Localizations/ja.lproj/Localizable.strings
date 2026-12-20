@@ -1057,7 +1057,7 @@
 "Selected but not shown in the list: %@" = "選択されていますが、リストに表示されていません: %@";
 "Self-updating apps are included only when \"Include self-updating apps\" is on, or when you chose \"Homebrew updates it\" for that app; never when you chose \"App updates itself\"." = "自己更新するアプリが含まれるのは、「自己更新するアプリを含める」がオンのとき、またはそのアプリで「Homebrew が更新」を選んだときだけです。「アプリが更新」を選んだ場合は含まれません。";
 "Self-updating apps not checked: %@" = "自己アップデートするアプリは確認されていません: %@";
-"Sends your installed formula names and versions to OSV.dev (via brew vulns)." = "インストール済みformulaの名前とバージョンをOSV.dev（brew vulns経由）に送信します。";
+"Sends each installed formula's source repository URL and version tag to OSV.dev (via brew vulns)." = "インストール済みの各formulaのソースリポジトリのURLとバージョンタグをOSV.dev（brew vulns経由）に送信します。";
 "Service" = "サービス";
 "Services" = "サービス";
 "Services needs Homebrew's status first" = "「サービス」にはまずHomebrewの状態が必要です";
