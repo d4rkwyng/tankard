@@ -304,7 +304,7 @@ struct V097StopTextTests {
         let f = UpgradeSession.stopKind
         #expect(f(.idle, true, false, true) == .cancelPassword)
         #expect(f(.fetching, true, false, true) == .cancelPassword)
-        // Gate S3/B5 (HK-47, option b): the dialog is a safe point also after a package line.
+        // Gate S3/B5 (option b): the dialog is a safe point also after a package line.
         #expect(f(.installing, true, false, true) == .cancelPassword, "after a package line the dialog is still cancelled")
         #expect(f(.fetching, false, false, true) == .hold, "a download inside an install step holds")
         #expect(f(.installing, false, true, true) == .interruptBuild)

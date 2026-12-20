@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import TankardCore
 
-// 0.8.6 (HK-47 review, item 1): once brew has exited and been reaped, its pid
+// 0.8.6: once brew has exited and been reaped, its pid
 // is free and can be reused. Stop Now's later timers (SIGTERM after
 // interruptGrace, SIGKILL after killGrace more) used to fire anyway: the
 // SIGTERM guard only asked whether *some* group -pid existed, and the SIGKILL

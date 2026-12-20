@@ -25,10 +25,10 @@ in Bundle.main).
   Scripts/l10n.py prune              drop stale keys (marked by extract)
 
 extract and check run a full `swift build`, so on a machine with the fleet's
-heavy-lock script (~/Orchestrator/scratch/heavy-lock.sh) they refuse to run
+heavy-lock script (~/heavy-lock/scratch/heavy-lock.sh) they refuse to run
 unless this process runs under the lock:
 
-  HEAVY_LANE=build2 ~/Orchestrator/t3-m4/scripts/with-heavy-lock.sh <name> -- Scripts/l10n.py extract
+  HEAVY_LANE=build2 ~/heavy-lock/scripts/with-heavy-lock.sh <name> -- Scripts/l10n.py extract
 
 Where that script does not exist (CI) the guard does nothing. There is no
 env-var escape: the lock is required wherever the script exists.
@@ -76,12 +76,12 @@ def require_heavy_lock(name):
     points use) by a holder whose pid, which with-heavy-lock.sh records as its
     own $$, is an ancestor of this process. Exporting an env var cannot fake that.
     """
-    lock_sh = os.path.join(os.path.expanduser("~"), "Orchestrator", "scratch", "heavy-lock.sh")
+    lock_sh = os.path.join(os.path.expanduser("~"), "heavy-lock", "scratch", "heavy-lock.sh")
     if not os.path.exists(lock_sh):
         return
     lane = os.environ.get("HEAVY_LANE") or "build"
     fix = (f"run it via HEAVY_LANE={lane if lane in LANES else 'build2'} "
-           f"~/Orchestrator/t3-m4/scripts/with-heavy-lock.sh l10n-{name} -- Scripts/l10n.py {name}")
+           f"~/heavy-lock/scripts/with-heavy-lock.sh l10n-{name} -- Scripts/l10n.py {name}")
     if lane not in LANES:
         sys.exit(f"l10n.py {name}: refused, unknown HEAVY_LANE '{lane}'; {fix}")
     base = os.path.dirname(lock_sh)

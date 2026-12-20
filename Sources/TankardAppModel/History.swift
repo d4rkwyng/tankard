@@ -68,7 +68,7 @@ public struct HistoryEntry: Codable, Equatable, Identifiable, Sendable {
     /// 0.8.6 (VM test M1): brew exited non-zero (`exitCode`), but the
     /// package was upgraded: a later part of the command failed.
     public var upgradedDespiteExit: Bool?
-    /// 0.8.6 (HK-47 review): and brew's error named another package.
+    /// 0.8.6: and brew's error named another package.
     public var exitOverAnotherPackage: Bool?
     /// 0.8.8 (final gauntlet): brew found it already installed because an
     /// earlier step of the same Upgrade All upgraded it (as a dependency

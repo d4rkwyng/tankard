@@ -34,7 +34,7 @@ gate; check "$rc/$ran" "0/1" "l10n-lockguard-check.sh changed: check runs"
 git reset -q --hard origin/main; git update-ref -d refs/remotes/origin/main
 gate; check "$rc/$ran" "0/1" "no origin/main: fails closed, check runs"
 # grant timeout (fleet lock only)
-lock="$HOME/Orchestrator/scratch/heavy-lock.sh"; wrap="$HOME/Orchestrator/t3-m4/scripts/with-heavy-lock.sh"
+lock="$HOME/heavy-lock/scratch/heavy-lock.sh"; wrap="$HOME/heavy-lock/scripts/with-heavy-lock.sh"
 if [ -f "$lock" ] && [ -f "$wrap" ]; then
   start=$(date +%s)
   tout="$("$root/Scripts/l10n-lockguard-check.sh" --deny-grants --grant-timeout 3 2>&1)"; trc=$?

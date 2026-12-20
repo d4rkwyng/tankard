@@ -3,7 +3,7 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// HK-47 option 2: no detector of autoremove configs decides
+// No detector of autoremove configs decides
 // whether brew is asked. Every Uninstall asks `brew uninstall --dry-run` with
 // the environment the real run gets, and shows the sheet when the answer lists
 // anything beyond the selection. brew autoremoves unless HOMEBREW_NO_AUTOREMOVE
@@ -54,7 +54,7 @@ struct UninstallAlwaysAskDryRunTests {
         #expect(stub.dryRunEnvironments.first?["HOMEBREW_NO_AUTO_UPDATE"] == "1")
     }
 
-    /// HK-47: no fallback on brew < 7.0.13. The uninstall does not start; the
+    /// No fallback on brew < 7.0.13. The uninstall does not start; the
     /// window says Homebrew is too old and offers Update Homebrew, which is the refresh button's
     /// `brew update`.
     @Test func aBrewWithoutDryRunLeadsToTheUpdateOfferAndTheUpdateAction() async throws {
@@ -72,7 +72,7 @@ struct UninstallAlwaysAskDryRunTests {
         #expect(!store.brewTooOldForUninstall)
     }
 
-    /// HK-47: only brew's own "invalid option: --dry-run" means too old. Any other failure
+    /// Only brew's own "invalid option: --dry-run" means too old. Any other failure
     /// refuses the uninstall and shows brew's real error; nothing is removed.
     @Test func aBusyBrewIsRefusedWithItsOwnErrorAndNotCalledTooOld() async throws {
         let busy = "Error: Another active Homebrew process is already in progress.\nPlease wait for it to finish or terminate it to continue."

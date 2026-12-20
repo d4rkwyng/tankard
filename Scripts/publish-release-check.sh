@@ -141,12 +141,12 @@ run "gh failing fails the publish with gh's exit code" 3 "$GHA" "$r3" GH_RC=3 --
 run "T3 (--repo and GH_HOST): gh log has --repo github.com/d4rkwyng/tankard, GH_REPO empty, GH_HOST empty" 0 "$GHA" "$r3" GH_REPO=someone/else GH_HOST=ghe.example.com -- 0.9.14
 
 # --- (b) the escape hatch ---
-run "(b) mismatch with --date-mismatch-ok: gh called with the exact args" 0 "$GHA" "$r1" -- --date-mismatch-ok "HK-47 OK 2026-12-15: changelog date typo, tag stays" 0.9.14
+run "(b) mismatch with --date-mismatch-ok: gh called with the exact args" 0 "$GHA" "$r1" -- --date-mismatch-ok "maintainer OK 2026-12-15: changelog date typo, tag stays" 0.9.14
 : > "$d/gh.log" || die "publish-release-check: gh log"
 rm -f "$r1/release-overrides.log"
-env PATH="$SAFE_PATH" GH_LOG="$d/gh.log" bash "$r1/Scripts/publish-release.sh" --date-mismatch-ok "HK-47 OK 2026-12-15: changelog date typo, tag stays" 0.9.14 > "$d/ov.out" 2>&1
+env PATH="$SAFE_PATH" GH_LOG="$d/gh.log" bash "$r1/Scripts/publish-release.sh" --date-mismatch-ok "maintainer OK 2026-12-15: changelog date typo, tag stays" 0.9.14 > "$d/ov.out" 2>&1
 line=$(cat "$r1/release-overrides.log" 2>/dev/null); nl=$(grep -c . "$r1/release-overrides.log" 2>/dev/null || true)
-re='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z version=0\.9\.14 tag-date='"$tomorrow"' today='"$today"' reason="HK-47 OK 2026-12-15: changelog date typo, tag stays" user="Rel Tester"$'
+re='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z version=0\.9\.14 tag-date='"$tomorrow"' today='"$today"' reason="maintainer OK 2026-12-15: changelog date typo, tag stays" user="Rel Tester"$'
 if [ "$nl" = 1 ] && [[ $line =~ $re ]]; then echo "ok   (b) exactly one log line with time, version, tag date, today, reason and user: $line"
 else echo "FAIL (b) log line wrong ($nl lines): [$line]"; bad=$((bad + 1)); fi
 if grep -q "DATE MISMATCH OVERRIDDEN" "$d/ov.out" && grep -q "$tomorrow" "$d/ov.out" && grep -q "$today" "$d/ov.out"; then echo "ok   (b) the mismatch is still printed (heading date vs today)"; else echo "FAIL (b) the mismatch was not printed: $(cat "$d/ov.out")"; bad=$((bad + 1)); fi
@@ -169,7 +169,7 @@ nolog "matching date with the flag" "$r3"
 
 # A real leap day is a mismatch, so the override may publish it. An invalid date must not take this path.
 rleap=$(mkrepo rleap 2028-02-29) || exit 1
-run "2028-02-29 is a real mismatch and --date-mismatch-ok publishes" 0 "$GHA" "$rleap" -- --date-mismatch-ok "HK-47 OK leap-day heading stays" 0.9.14
+run "2028-02-29 is a real mismatch and --date-mismatch-ok publishes" 0 "$GHA" "$rleap" -- --date-mismatch-ok "maintainer OK leap-day heading stays" 0.9.14
 if [ -f "$rleap/release-overrides.log" ] && grep -q 'tag-date=2028-02-29' "$rleap/release-overrides.log"; then
     echo "ok   2028-02-29 override logged the heading date"
 else
@@ -190,7 +190,7 @@ nolog "T1" "$r1"
 # --- T2 (calendar): invalid headings stay exit 1 under --date-mismatch-ok ---
 for sample in 2026-13-45 2026-02-30 2026-04-31 2026-00-10 2027-02-29; do
     rb=$(mkrepo "rbad-$sample" "$sample") || exit 1
-    run "T2 (calendar): $sample with --date-mismatch-ok: exit 1, gh never called" 1 "" "$rb" -- --date-mismatch-ok "HK-47 OK calendar" 0.9.14
+    run "T2 (calendar): $sample with --date-mismatch-ok: exit 1, gh never called" 1 "" "$rb" -- --date-mismatch-ok "maintainer OK calendar" 0.9.14
     nolog "T2 $sample" "$rb"
 done
 
@@ -255,7 +255,7 @@ rname=$(mkrepo rname "$tomorrow") || exit 1
 git -C "$rname" config user.name "$(printf 'Rel\nTester')" || die "T9 setup: user.name"
 : > "$d/gh.log" || die "publish-release-check: gh log"
 rm -f "$rname/release-overrides.log"
-out=$(env PATH="$SAFE_PATH" GH_LOG="$d/gh.log" bash "$rname/Scripts/publish-release.sh" --date-mismatch-ok "HK-47 OK name has a newline" 0.9.14 2>&1); rc=$?
+out=$(env PATH="$SAFE_PATH" GH_LOG="$d/gh.log" bash "$rname/Scripts/publish-release.sh" --date-mismatch-ok "maintainer OK name has a newline" 0.9.14 2>&1); rc=$?
 if [ "$rc" = 1 ] && [ ! -s "$d/gh.log" ] && [ ! -e "$rname/release-overrides.log" ]; then
     echo "ok   T9 (name/reason/timestamp): git user.name with a newline refused, nothing logged, gh never called"
 else
@@ -283,7 +283,7 @@ else
 fi
 : > "$d/gh.log" || die "publish-release-check: gh log"
 rm -f "$rtrail/release-overrides.log"
-out=$(env PATH="$SAFE_PATH" GH_LOG="$d/gh.log" bash "$rtrail/Scripts/publish-release.sh" --date-mismatch-ok "HK-47 OK trailing newline in user.name" 0.9.14 2>&1); rc=$?
+out=$(env PATH="$SAFE_PATH" GH_LOG="$d/gh.log" bash "$rtrail/Scripts/publish-release.sh" --date-mismatch-ok "maintainer OK trailing newline in user.name" 0.9.14 2>&1); rc=$?
 if [ "$rc" = 1 ] && [ ! -s "$d/gh.log" ] && [ ! -e "$rtrail/release-overrides.log" ]; then
     echo "ok   S8 (trailing newline): git user.name with a trailing newline refused, nothing logged, gh never called"
 else
@@ -294,15 +294,15 @@ if grep -qF '/bin/date -u' "$pr" && grep -F -q 'could not read the UTC timestamp
 else
     echo "FAIL T9 (timestamp): wrapper does not use /bin/date -u with a refusal (the failure cannot be stubbed)"; bad=$((bad + 1))
 fi
-run "T9 (name/reason/timestamp): a reason starting with - refused, gh never called" 2 "" "$r1" -- --date-mismatch-ok "-HK-47 OK" 0.9.14
+run "T9 (name/reason/timestamp): a reason starting with - refused, gh never called" 2 "" "$r1" -- --date-mismatch-ok "-maintainer OK" 0.9.14
 nolog "T9 dash reason" "$r1"
 run "T9 (name/reason/timestamp): a reason that is a version refused, gh never called" 2 "" "$r1" -- --date-mismatch-ok "0.9.14" 0.9.14
 nolog "T9 version reason" "$r1"
 run "T9 (name/reason/timestamp): a v-prefixed version reason refused, gh never called" 2 "" "$r1" -- --date-mismatch-ok "v0.9.14" 0.9.14
 nolog "T9 v-version reason" "$r1"
-run "T9 (name/reason/timestamp): --date-mismatch-ok twice refused, gh never called" 2 "" "$r1" -- --date-mismatch-ok "HK-47 OK one" --date-mismatch-ok "HK-47 OK two" 0.9.14
+run "T9 (name/reason/timestamp): --date-mismatch-ok twice refused, gh never called" 2 "" "$r1" -- --date-mismatch-ok "maintainer OK one" --date-mismatch-ok "maintainer OK two" 0.9.14
 nolog "T9 doubled flag" "$r1"
-run "T9 (name/reason/timestamp): a reason with a control character refused, gh never called" 2 "" "$r1" -- --date-mismatch-ok $'HK-47 OK\001more' 0.9.14
+run "T9 (name/reason/timestamp): a reason with a control character refused, gh never called" 2 "" "$r1" -- --date-mismatch-ok $'maintainer OK\001more' 0.9.14
 nolog "T9 control reason" "$r1"
 
 # --- T10 (single clock read): static. A PATH date stub no longer counts calls. ---

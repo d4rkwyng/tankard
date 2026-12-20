@@ -123,7 +123,7 @@ public extension AppStore {
     /// (startSession refuses then, so a click did nothing).
     var windowBrewActionsBlocked: Bool { newRunBlocked || progressPanelHoldsActivity }
 
-    /// 0.8.5 (HK-47 review): the progress panel holds the activity, so a
+    /// 0.8.5: the progress panel holds the activity, so a
     /// new run from anywhere else would replace it: says why (the busy
     /// notice) and returns true.
     func progressPanelBlocksNewRun() -> Bool {

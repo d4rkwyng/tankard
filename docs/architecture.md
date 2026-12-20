@@ -1659,7 +1659,7 @@ repository, or the host gh uses. The clock is read with `/bin/date`. An operator
 Only then, from the repository root, it runs
 `gh release edit vX.Y.Z --repo github.com/d4rkwyng/tankard --draft=false`. A real date mismatch is never a reason to re-tag,
 rebuild or re-notarize: fix the date on main (a CHANGELOG-only commit), edit the draft's notes to match, then
-publish with `--date-mismatch-ok "<reason, quoting HK-47's OK>"`. That still prints the mismatch, appends one
+publish with `--date-mismatch-ok "<reason, quoting the maintainer's OK>"`. That still prints the mismatch, appends one
 line to `release-overrides.log` at the repo root (ISO time, version, tag date, today, reason, `git config user.name`),
 and publishes; commit the log with the next CHANGELOG commit. The reason is one non-empty line, contains no
 control character, does not start with `-`, and is not a version; the flag is given at most once. It overrides

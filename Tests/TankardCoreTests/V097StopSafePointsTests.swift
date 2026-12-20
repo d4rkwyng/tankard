@@ -76,7 +76,7 @@ struct V097StopDecisionTests {
     @Test func ourPasswordDialogIsCancelledNotSignalled() {
         #expect(decide(v097PasswordTree) == .cancelPassword(helper: v097PasswordTree[1]))
         #expect(decide(v097PasswordTree, .fetching) == .cancelPassword(helper: v097PasswordTree[1]))
-        // Gate S3/B5 (HK-47, option b, superseding round 2 (d)): also once
+        // Gate S3/B5 (option b, superseding round 2 (d)): also once
         // brew has started a package, the dialog is cancelled.
         #expect(decide(v097PasswordTree, .installing) == .cancelPassword(helper: v097PasswordTree[1]))
     }

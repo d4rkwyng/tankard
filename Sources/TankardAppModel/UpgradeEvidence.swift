@@ -1,7 +1,7 @@
 import Foundation
 import TankardCore
 
-/// 0.8.6 (HK-47 review): what a fresh read says about a package after an
+/// 0.8.6: what a fresh read says about a package after an
 /// upgrade step brew exited non-zero for.
 public struct InstalledNow: Sendable, Equatable, ExpressibleByStringLiteral {
     /// The newest installed version (formulae: the newest keg).
@@ -24,7 +24,7 @@ public struct InstalledNow: Sendable, Equatable, ExpressibleByStringLiteral {
     }
 }
 
-/// 0.8.6 (HK-47 review): reads a failed upgrade step's output. brew can
+/// 0.8.6: reads a failed upgrade step's output. brew can
 /// pour a package's new keg and then fail on that same package (`brew link`
 /// over a conflicting file, or its post-install step) and exit 1; a newer
 /// keg alone doesn't show that the upgrade worked.

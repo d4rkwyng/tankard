@@ -353,7 +353,7 @@ extension BrewClient {
         await withTaskGroup(of: (Int, ProcessResult?).self) { group in
             for (i, p) in rows.enumerated().prefix(limit) {
                 group.addTask {
-                    // 0.8.6 (HK-47 review): by full name: the bare name can
+                    // 0.8.6: by full name: the bare name can
                     // resolve to a core formula of the same name, which brew
                     // reads fine (exit 0), and the row would be dropped.
                     let args = Self.infoArguments([p.fullName.isEmpty ? p.name : p.fullName], kind: p.kind) // 0.8.8 (#5): with --

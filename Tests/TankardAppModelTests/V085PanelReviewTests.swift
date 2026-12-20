@@ -113,7 +113,7 @@ struct V085PanelReviewTests {
         #expect(!store.progressPanelHoldsActivity)
     }
 
-    /// HK-47 review (0.8.5): a hidden menu-bar run that failed and hasn't
+    /// 0.8.5: a hidden menu-bar run that failed and hasn't
     /// been read: the menus that start brew are off, and every other
     /// entry point (Clean Up, Remove Unused, Restore, Taps, Brewfile,
     /// Adopt, Turn On Apps) starts nothing and says why, so the failed
