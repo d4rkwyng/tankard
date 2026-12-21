@@ -311,12 +311,15 @@ struct SourceBadge: View {
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(selected ? onSelection : p.foreground)
                 .lineLimit(1)
+                .truncationMode(.tail)
         }
         .padding(.leading, 7)
         .padding(.trailing, 8)
         .frame(height: 19)
+        .frame(minWidth: 0, alignment: .leading)
         .background(Capsule().fill(selected ? onSelection.opacity(0.16) : p.background))
-        .fixedSize()
+        .clipped()
+        .help(label)
     }
 }
 

@@ -597,7 +597,6 @@
 "Homebrew no longer maintains them, or soon won't. The Deprecated filter lists them, with the replacement when brew names one." = "Homebrewはもうメンテナンスしていないか、まもなく終了します。「非推奨」フィルタで一覧でき、brewが代替を示す場合はそれも表示されます。";
 "Homebrew no longer makes bottles (prebuilt packages) for Intel Macs, so standard Homebrew compiles most packages from source here, which is slow. Intelbrew is Homebrew with Intel bottles." = "HomebrewはIntel Mac用のbottle(ビルド済みパッケージ)をもう提供していないため、標準のHomebrewではここでほとんどのパッケージがソースからコンパイルされ、時間がかかります。IntelbrewはIntel用bottleを備えたHomebrewです。";
 "Homebrew not found" = "Homebrewが見つかりません";
-"Homebrew rebuilds pkgconf for this macOS, so it stays built from source" = "HomebrewはこのmacOS向けにpkgconfをビルドし直すため、ソースからビルドされたままになります";
 "Homebrew records it as %@; brew doesn't compare versions for apps that update themselves." = "Homebrew は %@ として記録します。自己更新するアプリについて brew はバージョンを比較しません。";
 "Homebrew reported an error and %@ may be incomplete. Tankard kept a copy of the old version at %@." = "Homebrew がエラーを報告し、%1$@ は不完全な可能性があります。Tankard は古いバージョンのコピーを %2$@ に残しました。";
 "Homebrew runs a post-install step after installing this formula." = "Homebrew はこの formula のインストール後に post-install 手順を実行します。";
@@ -1299,6 +1298,7 @@
 "The app may have been removed from Applications" = "アプリがアプリケーションフォルダから削除された可能性があります";
 "The app's ID (its bundle identifier) is one the cask names." = "アプリのID(バンドル識別子)が cask に記載されたものと同じです。";
 "The apps in the password group run as one brew upgrade; the rest run one at a time." = "パスワードグループのアプリは 1 つの brew upgrade として実行され、残りは 1 つずつ実行されます。";
+"The available bottle is for another macOS version (%@, macOS %@). Homebrew rebuilds pkgconf on this macOS after upgrades, so Tankard leaves it unbottled." = "利用できるbottleは別のmacOSバージョン向けです（%@、macOS %@）。Homebrewはアップグレード後にこのmacOS向けにpkgconfをビルドし直すため、Tankardはbottleなしのままにします。";
 "The build from source failed" = "ソースからのビルドに失敗しました";
 "The cask always downloads the newest version, so brew compares after downloading; if they differ, it leaves the app alone." = "この cask は常に最新バージョンをダウンロードするため、brew はダウンロード後に比較します。違いがあればアプリには手を付けません。";
 "The cask installs to %@; brew adopts only an app at that exact place." = "この cask は %@ にインストールします。brew はその場所にあるアプリだけを引き継ぎます。";

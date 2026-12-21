@@ -597,7 +597,6 @@
 "Homebrew no longer maintains them, or soon won't. The Deprecated filter lists them, with the replacement when brew names one." = "Homebrew no longer maintains them, or soon won't. The Deprecated filter lists them, with the replacement when brew names one.";
 "Homebrew no longer makes bottles (prebuilt packages) for Intel Macs, so standard Homebrew compiles most packages from source here, which is slow. Intelbrew is Homebrew with Intel bottles." = "Homebrew no longer makes bottles (prebuilt packages) for Intel Macs, so standard Homebrew compiles most packages from source here, which is slow. Intelbrew is Homebrew with Intel bottles.";
 "Homebrew not found" = "Homebrew not found";
-"Homebrew rebuilds pkgconf for this macOS, so it stays built from source" = "Homebrew rebuilds pkgconf for this macOS, so it stays built from source";
 "Homebrew records it as %@; brew doesn't compare versions for apps that update themselves." = "Homebrew records it as %@; brew doesn't compare versions for apps that update themselves.";
 "Homebrew reported an error and %@ may be incomplete. Tankard kept a copy of the old version at %@." = "Homebrew reported an error and %@ may be incomplete. Tankard kept a copy of the old version at %@.";
 "Homebrew runs a post-install step after installing this formula." = "Homebrew runs a post-install step after installing this formula.";
@@ -1299,6 +1298,7 @@
 "The app may have been removed from Applications" = "The app may have been removed from Applications";
 "The app's ID (its bundle identifier) is one the cask names." = "The app's ID (its bundle identifier) is one the cask names.";
 "The apps in the password group run as one brew upgrade; the rest run one at a time." = "The apps in the password group run as one brew upgrade; the rest run one at a time.";
+"The available bottle is for another macOS version (%@, macOS %@). Homebrew rebuilds pkgconf on this macOS after upgrades, so Tankard leaves it unbottled." = "The available bottle is for another macOS version (%@, macOS %@). Homebrew rebuilds pkgconf on this macOS after upgrades, so Tankard leaves it unbottled.";
 "The build from source failed" = "The build from source failed";
 "The cask always downloads the newest version, so brew compares after downloading; if they differ, it leaves the app alone." = "The cask always downloads the newest version, so brew compares after downloading; if they differ, it leaves the app alone.";
 "The cask installs to %@; brew adopts only an app at that exact place." = "The cask installs to %@; brew adopts only an app at that exact place.";

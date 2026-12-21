@@ -69,8 +69,8 @@ struct V086DetailWidthTests {
         #expect(DetailPaneWidth.width(window: nil) == 272)
         #expect(DetailPaneWidth.width(window: 1040) == 272)
         #expect(DetailPaneWidth.width(window: 820) == 224)
-        // Table minimums (150+80+80+120+64) and spacing still fit beside it at 820.
-        let columns: Double = 150 + 80 + 80 + 120 + 64 + 85
+        // Table minimums (150+80+80+130+64) and spacing still fit beside it at 820.
+        let columns: Double = 150 + 80 + 80 + 130 + 64 + 85
         let left: Double = 820 - DetailPaneWidth.width(window: 820) - 1
         #expect(left >= columns)
     }

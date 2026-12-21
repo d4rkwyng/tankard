@@ -242,9 +242,11 @@ struct BottleReplacementTests {
     @Test func pkgconfStaysBuiltNote() throws {
         var p = try #require(try vm()["vim"])
         p.name = "pkgconf"; p.bottleTag = "sonoma"
-        #expect(BottleReplacement.stayBuiltNote(p, runningMacOSMajor: 26) == "Homebrew rebuilds pkgconf for this macOS, so it stays built from source")
+        let sonomaNote = "The available bottle is for another macOS version (sonoma, macOS 14). Homebrew rebuilds pkgconf on this macOS after upgrades, so Tankard leaves it unbottled."
+        #expect(BottleReplacement.stayBuiltNote(p, runningMacOSMajor: 26) == sonomaNote)
         #expect(BottleReplacement.stayBuiltNote(p, runningMacOSMajor: 14) == nil)
-        #expect(BottleReplacement.stayBuiltNote(p, runningMacOSMajor: 28) == "Homebrew rebuilds pkgconf for this macOS, so it stays built from source")
+        #expect(BottleReplacement.stayBuiltNote(p, runningMacOSMajor: 28) == sonomaNote)
+        #expect(BottleReplacement.stayBuiltNote(p, runningMacOSMajor: 26)?.localizedCaseInsensitiveContains("built from source") == false)
         // Not a source build: nothing to explain.
         p.pouredFromBottle = true; p.status = .bottle
         #expect(BottleReplacement.stayBuiltNote(p, runningMacOSMajor: 26) == nil)

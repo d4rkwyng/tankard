@@ -781,8 +781,13 @@ struct PackageTable: View {
 
             TableColumn("Source", value: \Package.statusLabel) { p in
                 SourceBadge(kind: p.badgeKind, label: p.badgeLabel(intelbrewMode: intelbrew))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .clipped()
             }
-            .width(min: 120, ideal: 130)
+            // "Installed without a bottle" is ~162 pt; 180 pt fits it at the
+            // default window width. min 130 still fits beside the detail pane
+            // at the 820 pt minimum window.
+            .width(min: 130, ideal: 180)
 
             TableColumn("Size", value: \Package.sizeSortKey) { p in
                 SizeCell(package: p)
