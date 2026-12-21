@@ -51,7 +51,7 @@ struct InterruptedRunJournalTests {
         s.startUpgrade(nil)
         let j = try #require(s.settings.defaults.data(forKey: RunJournal.key).flatMap(RunJournal.decode))
         #expect(j.handPicked == false)
-        #expect(j.targetIDs == nil)
+        #expect(j.targetIDs == [first.id, second.id])
     }
 
     /// A hand-picked journal with no ids offers nothing, even when a skipped
