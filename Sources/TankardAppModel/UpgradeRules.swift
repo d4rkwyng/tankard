@@ -279,16 +279,21 @@ public final class UpgradeRulesSettings {
     ///
     /// A skip is kept (a stale one is harmless, a lost one is not) for a
     /// package brew couldn't read (also when its row has another id),
-    /// and, unless `greedyComplete` (the setting is on and `brew outdated
-    /// --greedy` answered and exited 0), for a self-updating or `latest` cask that isn't
-    /// listed as outdated: its upgrade may be one only --greedy shows.
-    public func prune(_ packages: [Package], greedyComplete: Bool = true, inventoryComplete: Bool = true, notify: Bool = true) {
+    /// for a package whose tap is untrusted, for a package brew listed
+    /// from its installed snapshot (current version equals the installed
+    /// one, so the tap's offer is unknown), and, unless `greedyComplete`
+    /// (the setting is on and `brew outdated --greedy` answered and exited
+    /// 0), for a self-updating or `latest` cask that isn't listed as
+    /// outdated: its upgrade may be one only --greedy shows.
+    public func prune(_ packages: [Package], greedyComplete: Bool = true, inventoryComplete: Bool = true, notify: Bool = true,
+                      untrustedTaps: Set<String> = []) {
         // An inventory that may be partial proves nothing about any package.
         guard !_skipped.isEmpty, inventoryComplete else { return }
         let byID = Dictionary(packages.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         // Rows brew couldn't read can carry another id than the readable one
         // (no receipt, no tap, a renamed formula): any of that kind may be it.
         let unreadableKinds = Set(packages.filter { $0.unreadable != nil }.map { $0.kind.rawValue })
+        let untrusted = Set(untrustedTaps.map { $0.lowercased() })
         let kept = _skipped.filter { id, v in
             guard let p = byID[id] else {
                 // Missing from the read: gone, unless brew couldn't read a package of this
@@ -299,6 +304,11 @@ public final class UpgradeRulesSettings {
             if p.upgradeAvailable, let current = p.currentVersion { return current == v }
             // Not outdated: upgraded by hand (its installed version is the skipped one) ...
             if v != "latest", p.installedVersions.contains(v) || p.installedVersion == v { return false }
+            // ... or the tap is untrusted, so this read cannot see the offer ...
+            if let tap = p.tap?.lowercased(), untrusted.contains(tap) { return true }
+            // ... or brew listed the installed snapshot, so the tap's offer is unknown
+            // (an untrusted cask loaded from its Caskroom file looks like this) ...
+            if Self.listedFromInstalledSnapshot(p) { return true }
             // ... or, for a cask --greedy may have listed, unknown without that answer.
             let greedyOnly = p.kind == .cask && (p.autoUpdates == true || p.currentVersion == "latest" || p.installedVersion == "latest")
             return !greedyComplete && greedyOnly
@@ -308,6 +318,16 @@ public final class UpgradeRulesSettings {
         if !notify { onSkipsChange = nil }
         skippedVersions = kept
         onSkipsChange = hook
+    }
+
+    /// brew listed the installed copy, not the tap's current version: the
+    /// current version is missing or the same as the installed one, and
+    /// nothing is marked outdated. An untrusted tap's cask loaded from its
+    /// Caskroom file looks like this, so a skip of a newer offer must stay.
+    static func listedFromInstalledSnapshot(_ p: Package) -> Bool {
+        guard !p.upgradeAvailable else { return false }
+        guard let current = p.currentVersion, !current.isEmpty else { return true }
+        return current == p.installedVersion
     }
 
     /// Marks the report's packages whose offered version is skipped, and

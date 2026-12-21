@@ -96,4 +96,94 @@ struct V0914SkipPruneRulesTests {
         #expect(s.skippedVersions[renamed.id] == "2.0", "a formula row couldn't be read: it may be that one")
         #expect(s.skippedVersions[cask.id] == nil, "no unreadable cask: gone")
     }
+
+    /// Homebrew can still list an untrusted tap's cask from the installed
+    /// cask file. That snapshot reports the installed version as current, so
+    /// the cask is not outdated even though the skipped offer may still be
+    /// on the tap. Prune must keep the skip.
+    @Test func anUntrustedCaskListedFromItsInstalledSnapshotKeepsTheSkip() {
+        let s = UpgradeRulesSettings(defaults: freshDefaults())
+        var offered = cask("codexbar", installed: "1.0", offered: "2.0", autoUpdates: nil, outdated: true)
+        offered.id = "cask:steipete/tap/codexbar"
+        offered.fullName = "steipete/tap/codexbar"
+        offered.tap = "steipete/tap"
+        s.skip(offered)
+        var snapshot = offered
+        snapshot.upgradeAvailable = false
+        snapshot.currentVersion = "1.0"
+        s.prune([snapshot], greedyComplete: true)
+        #expect(s.skippedVersions[offered.id] == "2.0")
+        // Trust restored: the same offer is skipped again.
+        s.prune([offered], greedyComplete: true)
+        #expect(s.skippedVersions[offered.id] == "2.0")
+        #expect(s.isSkipped(offered))
+    }
+
+    @Test func aKnownUntrustedTapKeepsTheSkipEvenIfTheOfferLooksGone() {
+        let s = UpgradeRulesSettings(defaults: freshDefaults())
+        let offered = thirdPartyCask()
+        s.skip(offered)
+        var listed = offered
+        listed.upgradeAvailable = false
+        listed.currentVersion = "1.5"
+        s.prune([listed], greedyComplete: true, untrustedTaps: ["Steipete/Tap"])
+        #expect(s.skippedVersions[offered.id] == "2.0")
+    }
+
+    @Test func reTrustingClearsTheSkipOnlyWhenANewerVersionIsOnOffer() {
+        let s = UpgradeRulesSettings(defaults: freshDefaults())
+        let offered = thirdPartyCask()
+        s.skip(offered)
+        var snapshot = offered
+        snapshot.upgradeAvailable = false
+        snapshot.currentVersion = "1.0"
+        s.prune([snapshot], greedyComplete: true, untrustedTaps: ["steipete/tap"])
+        #expect(s.skippedVersions[offered.id] == "2.0")
+        var newer = offered
+        newer.currentVersion = "3.0"
+        s.prune([newer], greedyComplete: true)
+        #expect(s.skippedVersions[offered.id] == nil)
+    }
+
+    @Test func upgradingAnUntrustedTapsPackageStillClearsTheSkip() {
+        let s = UpgradeRulesSettings(defaults: freshDefaults())
+        let offered = thirdPartyCask()
+        s.skip(offered)
+        var upgraded = offered
+        upgraded.upgradeAvailable = false
+        upgraded.installedVersion = "2.0"
+        upgraded.installedVersions = ["2.0"]
+        upgraded.currentVersion = "2.0"
+        s.prune([upgraded], greedyComplete: true, untrustedTaps: ["steipete/tap"])
+        #expect(s.skippedVersions.isEmpty)
+    }
+
+    @Test func uninstallingStillClearsTheSkipWhenTheTapIsUntrusted() {
+        let s = UpgradeRulesSettings(defaults: freshDefaults())
+        let offered = thirdPartyCask()
+        s.skip(offered)
+        s.prune([], greedyComplete: true, inventoryComplete: true, untrustedTaps: ["steipete/tap"])
+        #expect(s.skippedVersions.isEmpty)
+    }
+
+    @Test func explicitUnskipStillClearsAfterTrustLoss() {
+        let s = UpgradeRulesSettings(defaults: freshDefaults())
+        let offered = thirdPartyCask()
+        s.skip(offered)
+        var snapshot = offered
+        snapshot.upgradeAvailable = false
+        snapshot.currentVersion = "1.0"
+        s.prune([snapshot], greedyComplete: true)
+        #expect(s.skippedVersions[offered.id] == "2.0")
+        s.unskip(offered)
+        #expect(s.skippedVersions.isEmpty)
+    }
+
+    func thirdPartyCask() -> Package {
+        var p = cask("codexbar", installed: "1.0", offered: "2.0", autoUpdates: nil, outdated: true)
+        p.id = "cask:steipete/tap/codexbar"
+        p.fullName = "steipete/tap/codexbar"
+        p.tap = "steipete/tap"
+        return p
+    }
 }
