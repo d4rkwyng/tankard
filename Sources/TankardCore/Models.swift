@@ -191,6 +191,20 @@ public struct Package: Codable, Sendable, Identifiable, Equatable {
     /// reports.
     public var bundleShortVersion: String? = nil
     public var bundleVersion: String? = nil
+    /// Homebrew `conflicts_with` names. nil in older reports.
+    public var conflictsWith: [String]? = nil
+    public var conflictsWithReasons: [String]? = nil
+    /// Formula needs Linux for a normal install.
+    public var requiresLinux: Bool? = nil
+    public var macosMinimum: String? = nil
+    public var macosMaximum: String? = nil
+    public var macosExact: [String]? = nil
+    public var requiredArch: [String]? = nil
+    /// Cask needs Rosetta 2 on Apple silicon (`caveats_rosetta` or Intel-only).
+    public var caveatsRosetta: Bool? = nil
+    /// Formula defines a `post_install` step.
+    public var hasPostInstall: Bool? = nil
+    public var supportedPlatforms: [String]? = nil
 
     /// A placeholder row for a sheet run that isn't about one package
     /// (`brew cleanup`). Not a real package: its id starts with "command:".

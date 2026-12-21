@@ -28,6 +28,9 @@
 "%@ cancelled" = "%@ abgebrochen";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "%1$@ hat sich seit der Prüfung geändert (jetzt Version %2$@), daher hat Tankard die App nicht ersetzt. Klicke auf „Neu prüfen“, um zu sehen, was Homebrew damit tun kann.";
 "%@ complete" = "%@ abgeschlossen";
+"%@ conflicts with %@, which are already installed. Homebrew won't install it until the conflicting packages are removed." = "%@ steht in Konflikt mit %@, die bereits installiert sind. Homebrew installiert es erst, wenn die in Konflikt stehenden Pakete entfernt sind.";
+"%@ conflicts with %@, which is already installed. Homebrew won't install it until the conflicting package is removed." = "%@ steht in Konflikt mit %@, das bereits installiert ist. Homebrew installiert es erst, wenn das in Konflikt stehende Paket entfernt ist.";
+"%@ conflicts with %@, which is also in this install. Homebrew won't install both." = "%@ steht in Konflikt mit %@, das ebenfalls in dieser Installation enthalten ist. Homebrew installiert nicht beide.";
 "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ wurde nicht beendet, deshalb wurde das Upgrade zurückgehalten. Beende die App selbst und aktualisiere dann erneut.";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ nicht gestartet: %@ läuft noch. Versuche es erneut, wenn es fertig ist.";
 "%@ didn't start: Homebrew isn't ready yet. Refresh, then try again." = "%@ nicht gestartet: Homebrew ist noch nicht bereit. Aktualisiere und versuche es erneut.";
@@ -374,6 +377,7 @@
 "Commands in your shell may run the system's copy instead of Homebrew's. Only your shell profile changes this." = "Befehle in deiner Shell führen eventuell die Kopie des Systems statt der von Homebrew aus. Nur dein Shell-Profil ändert das.";
 "Compares versions as brew does. Packages that don't qualify are skipped and logged, to upgrade by hand. Versions that can't be compared (dates, letters) upgrade automatically only under All versions." = "Vergleicht Versionen wie brew. Pakete, die nicht infrage kommen, werden übersprungen und protokolliert, damit du sie manuell aktualisierst. Nicht vergleichbare Versionen (Datum, Buchstaben) werden nur unter „Alle Versionen“ automatisch aktualisiert.";
 "Compiles" = "Wird kompiliert";
+"Conflicts with %@." = "Steht in Konflikt mit %@.";
 "Continue Without It" = "Ohne fortfahren";
 "Continue only if you trust whoever wrote this file." = "Fahre nur fort, wenn du dem Verfasser dieser Datei vertraust.";
 "Continue without relaunching" = "Ohne Neustart weiter";
@@ -586,6 +590,7 @@
 "Homebrew rebuilds pkgconf for this macOS, so it stays built from source" = "Homebrew baut pkgconf für dieses macOS neu, deshalb bleibt es aus dem Quellcode gebaut";
 "Homebrew records it as %@; brew doesn't compare versions for apps that update themselves." = "Homebrew führt sie als %@; bei selbstaktualisierenden Apps vergleicht brew keine Versionen.";
 "Homebrew reported an error and %@ may be incomplete. Tankard kept a copy of the old version at %@." = "Homebrew hat einen Fehler gemeldet und %1$@ ist möglicherweise unvollständig. Tankard hat eine Kopie der alten Version unter %2$@ behalten.";
+"Homebrew runs a post-install step after installing this formula." = "Homebrew führt nach der Installation dieser Formula einen Post-Install-Schritt aus.";
 "Homebrew still has it, but will disable it later." = "Homebrew hat es noch, wird es aber später deaktivieren.";
 "Homebrew updates it" = "Homebrew";
 "Homebrew was busy" = "Homebrew war beschäftigt";
@@ -617,10 +622,15 @@
 "Install %@ (compiles)…" = "%@ installieren (kompiliert)…";
 "Install %@ (may compile)…" = "%@ installieren (kompiliert evtl.)…";
 "Install %@ from source?" = "%@ aus Quellcode installieren?";
+"Install %@?" = "%@ installieren?";
+"Install %@? It conflicts with another package." = "%@ installieren? Es steht in Konflikt mit einem anderen Paket.";
 "Install %@? It may compile." = "%@ installieren? Es wird eventuell kompiliert.";
+"Install %@? It may not work on this Mac." = "%@ installieren? Es funktioniert auf diesem Mac möglicherweise nicht.";
+"Install %@…" = "%@ installieren …";
 "Install (checking…)" = "Installieren (wird geprüft…)";
 "Install (compiles)" = "Installieren (kompiliert)";
 "Install (may compile)" = "Installieren (kompiliert evtl.)";
+"Install Anyway" = "Trotzdem installieren";
 "Install Intelbrew (recommended for Intel Macs)" = "Intelbrew installieren (empfohlen für Intel-Macs)";
 "Install again from Discover or the package's details." = "Erneut über „Entdecken“ oder die Details des Pakets installieren.";
 "Install command" = "Installationsbefehl";
@@ -1318,6 +1328,11 @@
 "This is a symbolic link, not the app itself. Tankard doesn't adopt links." = "Ein symbolischer Link, nicht die App selbst. Tankard übernimmt keine Links.";
 "This isn't a regular file, so Tankard didn't read it as a Brewfile." = "Das ist keine reguläre Datei, daher hat Tankard sie nicht als Brewfile gelesen.";
 "This macOS version isn't supported by Homebrew" = "Diese macOS-Version wird von Homebrew nicht unterstützt";
+"This package isn't supported on macOS %@ (it needs macOS %@)." = "Dieses Paket wird unter macOS %@ nicht unterstützt (es benötigt macOS %@).";
+"This package isn't supported on this Mac's processor (%@; it needs %@)." = "Dieses Paket wird auf dem Prozessor dieses Macs nicht unterstützt (%@; benötigt %@).";
+"This package needs Linux and can't be installed on this Mac." = "Dieses Paket benötigt Linux und kann auf diesem Mac nicht installiert werden.";
+"This package needs Rosetta 2 on Apple silicon. Homebrew may ask to install Rosetta before it can run." = "Dieses Paket benötigt Rosetta 2 auf Apple Silicon. Homebrew fragt möglicherweise nach der Installation von Rosetta, bevor es ausgeführt werden kann.";
+"This package needs macOS %@ or later. This Mac is running macOS %@." = "Dieses Paket benötigt macOS %@ oder neuer. Dieser Mac läuft mit macOS %@.";
 "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)" = "Taps, Formulae und Casks dieses Wiederherstellungspunkts als Brewfile (ohne Versionen: Brewfiles haben keine)";
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "Dieser Schritt erfordert Administratorrechte, die Tankard nicht anfordern kann. Führe dies im Terminal aus:";
 "This tap isn't trusted yet" = "Diesem Tap wird noch nicht vertraut";

@@ -28,6 +28,9 @@
 "%@ cancelled" = "%@ cancelled";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it.";
 "%@ complete" = "%@ complete";
+"%@ conflicts with %@, which are already installed. Homebrew won't install it until the conflicting packages are removed." = "%@ conflicts with %@, which are already installed. Homebrew won't install it until the conflicting packages are removed.";
+"%@ conflicts with %@, which is already installed. Homebrew won't install it until the conflicting package is removed." = "%@ conflicts with %@, which is already installed. Homebrew won't install it until the conflicting package is removed.";
+"%@ conflicts with %@, which is also in this install. Homebrew won't install both." = "%@ conflicts with %@, which is also in this install. Homebrew won't install both.";
 "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again.";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ didn't start: %@ is still running. Try again when it finishes.";
 "%@ didn't start: Homebrew isn't ready yet. Refresh, then try again." = "%@ didn't start: Homebrew isn't ready yet. Refresh, then try again.";
@@ -374,6 +377,7 @@
 "Commands in your shell may run the system's copy instead of Homebrew's. Only your shell profile changes this." = "Commands in your shell may run the system's copy instead of Homebrew's. Only your shell profile changes this.";
 "Compares versions as brew does. Packages that don't qualify are skipped and logged, to upgrade by hand. Versions that can't be compared (dates, letters) upgrade automatically only under All versions." = "Compares versions as brew does. Packages that don't qualify are skipped and logged, to upgrade by hand. Versions that can't be compared (dates, letters) upgrade automatically only under All versions.";
 "Compiles" = "Compiles";
+"Conflicts with %@." = "Conflicts with %@.";
 "Continue Without It" = "Continue Without It";
 "Continue only if you trust whoever wrote this file." = "Continue only if you trust whoever wrote this file.";
 "Continue without relaunching" = "Continue without relaunching";
@@ -586,6 +590,7 @@
 "Homebrew rebuilds pkgconf for this macOS, so it stays built from source" = "Homebrew rebuilds pkgconf for this macOS, so it stays built from source";
 "Homebrew records it as %@; brew doesn't compare versions for apps that update themselves." = "Homebrew records it as %@; brew doesn't compare versions for apps that update themselves.";
 "Homebrew reported an error and %@ may be incomplete. Tankard kept a copy of the old version at %@." = "Homebrew reported an error and %@ may be incomplete. Tankard kept a copy of the old version at %@.";
+"Homebrew runs a post-install step after installing this formula." = "Homebrew runs a post-install step after installing this formula.";
 "Homebrew still has it, but will disable it later." = "Homebrew still has it, but will disable it later.";
 "Homebrew updates it" = "Homebrew updates it";
 "Homebrew was busy" = "Homebrew was busy";
@@ -617,10 +622,15 @@
 "Install %@ (compiles)…" = "Install %@ (compiles)…";
 "Install %@ (may compile)…" = "Install %@ (may compile)…";
 "Install %@ from source?" = "Install %@ from source?";
+"Install %@?" = "Install %@?";
+"Install %@? It conflicts with another package." = "Install %@? It conflicts with another package.";
 "Install %@? It may compile." = "Install %@? It may compile.";
+"Install %@? It may not work on this Mac." = "Install %@? It may not work on this Mac.";
+"Install %@…" = "Install %@…";
 "Install (checking…)" = "Install (checking…)";
 "Install (compiles)" = "Install (compiles)";
 "Install (may compile)" = "Install (may compile)";
+"Install Anyway" = "Install Anyway";
 "Install Intelbrew (recommended for Intel Macs)" = "Install Intelbrew (recommended for Intel Macs)";
 "Install again from Discover or the package's details." = "Install again from Discover or the package's details.";
 "Install command" = "Install command";
@@ -1318,6 +1328,11 @@
 "This is a symbolic link, not the app itself. Tankard doesn't adopt links." = "This is a symbolic link, not the app itself. Tankard doesn't adopt links.";
 "This isn't a regular file, so Tankard didn't read it as a Brewfile." = "This isn't a regular file, so Tankard didn't read it as a Brewfile.";
 "This macOS version isn't supported by Homebrew" = "This macOS version isn't supported by Homebrew";
+"This package isn't supported on macOS %@ (it needs macOS %@)." = "This package isn't supported on macOS %@ (it needs macOS %@).";
+"This package isn't supported on this Mac's processor (%@; it needs %@)." = "This package isn't supported on this Mac's processor (%@; it needs %@).";
+"This package needs Linux and can't be installed on this Mac." = "This package needs Linux and can't be installed on this Mac.";
+"This package needs Rosetta 2 on Apple silicon. Homebrew may ask to install Rosetta before it can run." = "This package needs Rosetta 2 on Apple silicon. Homebrew may ask to install Rosetta before it can run.";
+"This package needs macOS %@ or later. This Mac is running macOS %@." = "This package needs macOS %@ or later. This Mac is running macOS %@.";
 "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)" = "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)";
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:";
 "This tap isn't trusted yet" = "This tap isn't trusted yet";

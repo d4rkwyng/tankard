@@ -28,6 +28,9 @@
 "%@ cancelled" = "%@ はキャンセルされました";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "%1$@ はスキャン後に変更されました（現在のバージョンは %2$@）。そのため Tankard は置き換えませんでした。「再スキャン」をクリックして、Homebrew で何ができるか確認してください。";
 "%@ complete" = "%@ が完了しました";
+"%@ conflicts with %@, which are already installed. Homebrew won't install it until the conflicting packages are removed." = "%@ は、すでにインストールされている %@ と競合します。競合するパッケージを削除するまで、Homebrew はインストールしません。";
+"%@ conflicts with %@, which is already installed. Homebrew won't install it until the conflicting package is removed." = "%@ は、すでにインストールされている %@ と競合します。競合するパッケージを削除するまで、Homebrew はインストールしません。";
+"%@ conflicts with %@, which is also in this install. Homebrew won't install both." = "%@ は、このインストールに含まれる %@ と競合します。Homebrew は両方をインストールしません。";
 "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@が終了しなかったため、アップグレードを保留しました。ご自身で終了してから、もう一度アップグレードしてください。";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ を開始できませんでした: %@ がまだ実行中です。終了してからもう一度お試しください。";
 "%@ didn't start: Homebrew isn't ready yet. Refresh, then try again." = "%@ を開始できませんでした: Homebrewの準備ができていません。更新してからもう一度お試しください。";
@@ -374,6 +377,7 @@
 "Commands in your shell may run the system's copy instead of Homebrew's. Only your shell profile changes this." = "シェルのコマンドが、Homebrewのものではなくシステムのコピーを実行する場合があります。変更できるのはシェルプロファイルだけです。";
 "Compares versions as brew does. Packages that don't qualify are skipped and logged, to upgrade by hand. Versions that can't be compared (dates, letters) upgrade automatically only under All versions." = "バージョンをbrewと同じ方法で比較します。条件を満たさないパッケージはスキップされてログに記録されるので、手動でアップグレードしてください。比較できないバージョン(日付、文字)は「すべてのバージョン」の場合にのみ自動でアップグレードされます。";
 "Compiles" = "コンパイル";
+"Conflicts with %@." = "%@ と競合します。";
 "Continue Without It" = "許可せずに続ける";
 "Continue only if you trust whoever wrote this file." = "このファイルの作成者を信頼できる場合にのみ続けてください。";
 "Continue without relaunching" = "再起動せずに続ける";
@@ -586,6 +590,7 @@
 "Homebrew rebuilds pkgconf for this macOS, so it stays built from source" = "HomebrewはこのmacOS向けにpkgconfをビルドし直すため、ソースからビルドされたままになります";
 "Homebrew records it as %@; brew doesn't compare versions for apps that update themselves." = "Homebrew は %@ として記録します。自己更新するアプリについて brew はバージョンを比較しません。";
 "Homebrew reported an error and %@ may be incomplete. Tankard kept a copy of the old version at %@." = "Homebrew がエラーを報告し、%1$@ は不完全な可能性があります。Tankard は古いバージョンのコピーを %2$@ に残しました。";
+"Homebrew runs a post-install step after installing this formula." = "Homebrew はこの formula のインストール後に post-install 手順を実行します。";
 "Homebrew still has it, but will disable it later." = "Homebrewにはまだありますが、後で無効化されます。";
 "Homebrew updates it" = "Homebrew が更新";
 "Homebrew was busy" = "Homebrew が使用中でした";
@@ -617,10 +622,15 @@
 "Install %@ (compiles)…" = "%@をインストール（コンパイル）…";
 "Install %@ (may compile)…" = "%@をインストール（コンパイルの可能性あり）…";
 "Install %@ from source?" = "%@をソースからインストールしますか?";
+"Install %@?" = "%@ をインストールしますか？";
+"Install %@? It conflicts with another package." = "%@ をインストールしますか？別のパッケージと競合します。";
 "Install %@? It may compile." = "%@をインストールしますか？コンパイルされる可能性があります。";
+"Install %@? It may not work on this Mac." = "%@ をインストールしますか？この Mac では動作しない可能性があります。";
+"Install %@…" = "%@ をインストール…";
 "Install (checking…)" = "インストール(確認中…)";
 "Install (compiles)" = "インストール(コンパイル)";
 "Install (may compile)" = "インストール（コンパイルの可能性あり）";
+"Install Anyway" = "このままインストール";
 "Install Intelbrew (recommended for Intel Macs)" = "Intelbrewをインストール(Intel Mac推奨)";
 "Install again from Discover or the package's details." = "「見つける」またはパッケージの詳細からもう一度インストールしてください。";
 "Install command" = "インストールコマンド";
@@ -1318,6 +1328,11 @@
 "This is a symbolic link, not the app itself. Tankard doesn't adopt links." = "これはアプリ本体ではなくシンボリックリンクです。Tankard はリンクを引き継ぎません。";
 "This isn't a regular file, so Tankard didn't read it as a Brewfile." = "これは通常ファイルではないため、TankardはBrewfileとして読み取りませんでした。";
 "This macOS version isn't supported by Homebrew" = "このバージョンのmacOSはHomebrewでサポートされていません";
+"This package isn't supported on macOS %@ (it needs macOS %@)." = "このパッケージは macOS %@ ではサポートされていません（macOS %@ が必要です）。";
+"This package isn't supported on this Mac's processor (%@; it needs %@)." = "このパッケージは、この Mac のプロセッサではサポートされていません（%@。%@ が必要です）。";
+"This package needs Linux and can't be installed on this Mac." = "このパッケージは Linux が必要なため、この Mac にはインストールできません。";
+"This package needs Rosetta 2 on Apple silicon. Homebrew may ask to install Rosetta before it can run." = "このパッケージは Appleシリコン 上で Rosetta 2 が必要です。実行前に Homebrew が Rosetta のインストールを求めることがあります。";
+"This package needs macOS %@ or later. This Mac is running macOS %@." = "このパッケージは macOS %@ 以降が必要です。この Mac は macOS %@ です。";
 "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)" = "この復元ポイントのtap、formula、caskをBrewfileとして（バージョンなし: Brewfileにはバージョンがありません）";
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "この手順には管理者権限が必要ですが、Tankardは要求できません。ターミナルでこれを実行してください:";
 "This tap isn't trusted yet" = "この Tap はまだ信頼されていません";

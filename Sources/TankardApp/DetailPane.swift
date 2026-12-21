@@ -23,7 +23,8 @@ struct DetailPane: View {
                           installCounts: store.discover?.installCounts(p.id),
                           analyticsEndDate: store.discover?.analytics?.endDate,
                           selfUpdate: p.kind == .cask && p.autoUpdates == true
-                              ? (store.selfUpdatePolicy(p), { store.setSelfUpdatePolicy(p, $0) }) : nil)
+                              ? (store.selfUpdatePolicy(p), { store.setSelfUpdatePolicy(p, $0) }) : nil,
+                          safetyNotices: store.packageNotices(for: p))
             .id(p.id)
             .environment(store)
             .task(id: p.id) { if store.deps.classifier.upgradeWarning(p) != nil { store.compileWarningShown() } }
@@ -64,6 +65,8 @@ struct PackageDetail: View {
     var analyticsEndDate: String? = nil
     /// 0.8: a self-updating cask's "who updates it" choice.
     var selfUpdate: (policy: SelfUpdatePolicy, set: (SelfUpdatePolicy) -> Void)? = nil
+    /// Homebrew safety notices for this installed package.
+    var safetyNotices: [PackageSafety.Notice] = []
     @Environment(\.theme) private var theme
 
     private static let dateFormat: Date.FormatStyle = .dateTime.month(.abbreviated).day().year()
@@ -87,6 +90,9 @@ struct PackageDetail: View {
 
                 RetiredDetail(package: p)
                 UnreadableDetail(package: p)
+                if !safetyNotices.isEmpty {
+                    SafetyNoticeList(notices: safetyNotices, packageName: p.name)
+                }
 
                 if p.upgradeAvailable {
                     HStack(spacing: 8) {

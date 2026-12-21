@@ -51,18 +51,29 @@ public struct BrewInfoJSON: Decodable, Sendable {
         /// current formula's, so for an outdated package they are the new
         /// version's.
         public var requirements: [Requirement]
+        /// Formulae this one can't be installed beside (`conflicts_with`).
+        /// Empty when brew gives none, `[]`, or an unexpected shape.
+        public var conflictsWith: [String]
+        /// Parallel to `conflictsWith` when brew gives `conflicts_with_reasons`.
+        public var conflictsWithReasons: [String]
+        /// True when the formula defines a Ruby `post_install` method or
+        /// declarative `post_install_steps`.
+        public var hasPostInstall: Bool
 
         public struct Requirement: Decodable, Sendable, Equatable {
             public var name: String
             public var contexts: [String]
             public var specs: [String]
+            /// macOS requirements carry a version ("14"); others leave it nil.
+            public var version: String?
 
-            enum CodingKeys: String, CodingKey { case name, contexts, specs }
+            enum CodingKeys: String, CodingKey { case name, contexts, specs, version }
 
-            public init(name: String, contexts: [String] = [], specs: [String] = ["stable"]) {
+            public init(name: String, contexts: [String] = [], specs: [String] = ["stable"], version: String? = nil) {
                 self.name = name
                 self.contexts = contexts
                 self.specs = specs
+                self.version = version
             }
 
             public init(from decoder: Decoder) throws {
@@ -70,6 +81,16 @@ public struct BrewInfoJSON: Decodable, Sendable {
                 name = try c.decode(String.self, forKey: .name)
                 contexts = (try? c.decodeIfPresent([String].self, forKey: .contexts)) ?? []
                 specs = (try? c.decodeIfPresent([String].self, forKey: .specs)) ?? []
+                version = Self.decodeVersion(c)
+            }
+
+            static func decodeVersion(_ c: KeyedDecodingContainer<CodingKeys>) -> String? {
+                if let s = try? c.decodeIfPresent(String.self, forKey: .version), !s.isEmpty { return s }
+                if let n = try? c.decodeIfPresent(Int.self, forKey: .version) { return String(n) }
+                if let d = try? c.decodeIfPresent(Double.self, forKey: .version) {
+                    return d == d.rounded() ? String(Int(d)) : String(d)
+                }
+                return nil
             }
         }
 
@@ -88,6 +109,12 @@ public struct BrewInfoJSON: Decodable, Sendable {
             requirements.contains { $0.name == "linux" && $0.specs.contains("stable") && Set($0.contexts).isDisjoint(with: Self.nonBlockingContexts) }
         }
 
+        /// The stable version's `depends_on macos:` / macos requirement, when
+        /// it applies to a normal install.
+        public var macosRequirement: Requirement? {
+            requirements.first { $0.name == "macos" && $0.specs.contains("stable") && Set($0.contexts).isDisjoint(with: Self.nonBlockingContexts) }
+        }
+
         struct KegOnlyReason: Decodable {
             var reason: String?
             var explanation: String?
@@ -97,6 +124,10 @@ public struct BrewInfoJSON: Decodable, Sendable {
             case kegOnlyReason = "keg_only_reason"
             case name, tap, desc, versions, revision, bottle, installed, pinned, outdated, deprecated, disabled
             case dependencies, homepage, license, aliases, oldnames, caveats, requirements
+            case conflictsWith = "conflicts_with"
+            case conflictsWithReasons = "conflicts_with_reasons"
+            case postInstallDefined = "post_install_defined"
+            case postInstallSteps = "post_install_steps"
             case fullName = "full_name"
             case buildDependencies = "build_dependencies"
             case versionScheme = "version_scheme"
@@ -130,6 +161,11 @@ public struct BrewInfoJSON: Decodable, Sendable {
             caveats = Self.nonEmpty(try? c.decodeIfPresent(String.self, forKey: .caveats))
             lifecycle = PackageLifecycle.decodeBrew(from: decoder)
             requirements = (try? c.decodeIfPresent([Requirement].self, forKey: .requirements)) ?? []
+            conflictsWith = ConflictsWith.decodeFormula(from: c, key: .conflictsWith)
+            conflictsWithReasons = (try? c.decodeIfPresent([String].self, forKey: .conflictsWithReasons)) ?? []
+            let defined = (try? c.decodeIfPresent(Bool.self, forKey: .postInstallDefined)) ?? false
+            let steps = (try? c.decodeIfPresent([IgnoredJSON].self, forKey: .postInstallSteps)) ?? []
+            hasPostInstall = defined || !steps.isEmpty
             if kegOnly, let r = (try? c.decodeIfPresent(KegOnlyReason.self, forKey: .kegOnlyReason)) ?? nil {
                 kegOnlyReason = Self.kegOnlyText(reason: r.reason, explanation: r.explanation)
             }
@@ -289,6 +325,12 @@ public struct BrewInfoJSON: Decodable, Sendable {
         public var adoptArtifacts: AdoptArtifacts?
         /// 0.8: the download URL (formulae.brew.sh and `brew info` give it).
         public var url: String?
+        /// Casks this one can't be installed beside (`conflicts_with.cask`).
+        public var conflictsWith: [String]
+        /// Homebrew's `caveats_rosetta`: the cask needs Rosetta 2 on Apple silicon.
+        public var caveatsRosetta: Bool
+        /// formulae.brew.sh's `supported_platforms` bottle tags, when present.
+        public var supportedPlatforms: [String]
         /// 0.8.4: the stanza keys of `artifacts` ("app", "font", "binary",
         /// "pkg", …), in order, without uninstall/zap and the flight
         /// blocks. nil when brew gave no artifacts.
@@ -330,17 +372,23 @@ public struct BrewInfoJSON: Decodable, Sendable {
             }
         }
 
-        /// The parts of `depends_on` Tankard reads: other packages.
+        /// The parts of `depends_on` Tankard reads: other packages, plus
+        /// macOS and CPU constraints.
         public struct DependsOn: Decodable, Sendable {
             public var formula: [String]
             public var cask: [String]
+            public var macos: MacOSConstraint
+            /// "arm64", "x86_64", or Homebrew's older arch hashes flattened to those names.
+            public var arch: [String]
 
-            public init(formula: [String] = [], cask: [String] = []) {
+            public init(formula: [String] = [], cask: [String] = [], macos: MacOSConstraint = MacOSConstraint(), arch: [String] = []) {
                 self.formula = formula
                 self.cask = cask
+                self.macos = macos
+                self.arch = arch
             }
 
-            enum CodingKeys: String, CodingKey { case formula, cask }
+            enum CodingKeys: String, CodingKey { case formula, cask, macos, arch }
 
             public init(from decoder: Decoder) throws {
                 let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -351,12 +399,95 @@ public struct BrewInfoJSON: Decodable, Sendable {
                 }
                 formula = list(.formula)
                 cask = list(.cask)
+                macos = (try? c.decodeIfPresent(MacOSConstraint.self, forKey: .macos)) ?? MacOSConstraint()
+                arch = MacOSConstraint.decodeArch(c, key: .arch)
+            }
+        }
+
+        /// A cask's `depends_on macos:` bounds. Empty when unconstrained.
+        public struct MacOSConstraint: Decodable, Sendable, Equatable {
+            public var minimum: String?
+            public var maximum: String?
+            public var exact: [String]
+
+            public init(minimum: String? = nil, maximum: String? = nil, exact: [String] = []) {
+                self.minimum = minimum
+                self.maximum = maximum
+                self.exact = exact
+            }
+
+            public var isEmpty: Bool { minimum == nil && maximum == nil && exact.isEmpty }
+
+            enum CodingKeys: String, CodingKey {
+                case minimum = ">="
+                case maximum = "<="
+                case exact = "=="
+            }
+
+            public init(from decoder: Decoder) throws {
+                guard let c = try? decoder.container(keyedBy: CodingKeys.self) else {
+                    minimum = nil
+                    maximum = nil
+                    exact = []
+                    return
+                }
+                minimum = Self.firstVersion(c, .minimum)
+                maximum = Self.firstVersion(c, .maximum)
+                exact = Self.versions(c, .exact)
+            }
+
+            static func firstVersion(_ c: KeyedDecodingContainer<CodingKeys>, _ key: CodingKeys) -> String? {
+                versions(c, key).first
+            }
+
+            static func versions(_ c: KeyedDecodingContainer<CodingKeys>, _ key: CodingKeys) -> [String] {
+                if let a = try? c.decodeIfPresent([String].self, forKey: key) { return a.filter { !$0.isEmpty } }
+                if let s = try? c.decodeIfPresent(String.self, forKey: key), !s.isEmpty { return [s] }
+                if let a = try? c.decodeIfPresent([Int].self, forKey: key) { return a.map(String.init) }
+                if let n = try? c.decodeIfPresent(Int.self, forKey: key) { return [String(n)] }
+                return []
+            }
+
+            static func decodeArch(_ c: KeyedDecodingContainer<DependsOn.CodingKeys>, key: DependsOn.CodingKeys) -> [String] {
+                if let a = try? c.decodeIfPresent([String].self, forKey: key) {
+                    return a.compactMap(normalizeArch)
+                }
+                if let s = try? c.decodeIfPresent(String.self, forKey: key), let n = normalizeArch(s) {
+                    return [n]
+                }
+                if let hashes = try? c.decodeIfPresent([ArchHash].self, forKey: key) {
+                    return hashes.compactMap(\.normalized)
+                }
+                return []
+            }
+
+            struct ArchHash: Decodable {
+                var type: String?
+                var bits: Int?
+                var normalized: String? {
+                    if let t = type?.lowercased() {
+                        if t == "intel" || t == "x86_64" { return "x86_64" }
+                        if t == "arm" || t == "arm64" || t == "aarch64" { return "arm64" }
+                    }
+                    return nil
+                }
+            }
+
+            static func normalizeArch(_ raw: String) -> String? {
+                switch raw.lowercased() {
+                case "x86_64", "intel", "x64": return "x86_64"
+                case "arm64", "arm", "aarch64", "apple_silicon": return "arm64"
+                default: return raw.isEmpty ? nil : raw
+                }
             }
         }
 
         enum CodingKeys: String, CodingKey {
             case token, name, desc, tap, version, installed, outdated, pinned, deprecated, disabled, homepage, caveats, artifacts, url
             case dependsOn = "depends_on"
+            case conflictsWith = "conflicts_with"
+            case caveatsRosetta = "caveats_rosetta"
+            case supportedPlatforms = "supported_platforms"
             case fullToken = "full_token"
             case installedTime = "installed_time"
             case autoUpdates = "auto_updates"
@@ -384,6 +515,9 @@ public struct BrewInfoJSON: Decodable, Sendable {
             homepage = try? c.decodeIfPresent(String.self, forKey: .homepage)
             dependsOn = try? c.decodeIfPresent(DependsOn.self, forKey: .dependsOn)
             caveats = Formula.nonEmpty(try? c.decodeIfPresent(String.self, forKey: .caveats))
+            conflictsWith = ConflictsWith.decodeCask(from: c, key: .conflictsWith)
+            caveatsRosetta = (try? c.decodeIfPresent(Bool.self, forKey: .caveatsRosetta)) ?? false
+            supportedPlatforms = (try? c.decodeIfPresent([String].self, forKey: .supportedPlatforms)) ?? []
             lifecycle = PackageLifecycle.decodeBrew(from: decoder)
             if let list = try? c.decodeIfPresent([Artifact].self, forKey: .artifacts) {
                 appPaths = list.flatMap(\.appPaths)
@@ -553,6 +687,43 @@ public struct BrewInfoJSON: Decodable, Sendable {
             }
         }
     }
+}
+
+/// Formula `conflicts_with` is an array of names; cask `conflicts_with` is
+/// `{ "cask": [...] }` or null. Unexpected shapes decode as no conflicts.
+enum ConflictsWith {
+    static func decodeFormula<K: CodingKey>(from c: KeyedDecodingContainer<K>, key: K) -> [String] {
+        if let a = try? c.decodeIfPresent([String].self, forKey: key) { return a.filter { !$0.isEmpty } }
+        if let s = try? c.decodeIfPresent(String.self, forKey: key), !s.isEmpty { return [s] }
+        return decodeCask(from: c, key: key)
+    }
+
+    static func decodeCask<K: CodingKey>(from c: KeyedDecodingContainer<K>, key: K) -> [String] {
+        if (try? c.decodeIfPresent(IgnoredJSON.self, forKey: key)) == nil { return [] }
+        if let obj = try? c.decodeIfPresent(CaskConflicts.self, forKey: key) { return obj.names }
+        if let a = try? c.decodeIfPresent([String].self, forKey: key) { return a.filter { !$0.isEmpty } }
+        return []
+    }
+
+    struct CaskConflicts: Decodable {
+        var names: [String]
+        enum CodingKeys: String, CodingKey { case cask, formula }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            func list(_ k: CodingKeys) -> [String] {
+                if let a = try? c.decodeIfPresent([String].self, forKey: k) { return a }
+                if let s = try? c.decodeIfPresent(String.self, forKey: k) { return [s] }
+                return []
+            }
+            names = (list(.cask) + list(.formula)).filter { !$0.isEmpty }
+        }
+    }
+}
+
+/// Accepts any JSON value so an unexpected `post_install_steps` entry
+/// still counts as a step without failing the formula.
+struct IgnoredJSON: Decodable {
+    init(from decoder: Decoder) throws {}
 }
 
 /// Every string anywhere inside a JSON value (objects' values, arrays,
