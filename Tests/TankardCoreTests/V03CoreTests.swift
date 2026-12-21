@@ -128,6 +128,8 @@ struct CompileClassificationTests {
         #expect(c.installMethod(e(.intelbrew)) == .bottle(.intelbrew))
         #expect(c.installMethod(e(.unknown)) == .unknown)
         #expect(c.installMethod(e(.cask)) == .notApplicable)
+        #expect(c.installMethod(e(.prebuilt)) == .prebuilt)
+        #expect(c.installWarning(e(.prebuilt)) == nil)
         #expect(c.installWarning(e(.unknown)) == nil)
     }
 

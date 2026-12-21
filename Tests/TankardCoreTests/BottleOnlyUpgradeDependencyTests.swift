@@ -118,6 +118,22 @@ struct BottleOnlyUpgradeDependencyTests {
         #expect(classifier.upgradeWarning(app, among: [app])?.dependencyName == "ghost")
     }
 
+    /// A prebuilt-binary formula has no bottle, but it does not compile.
+    /// The bottle-only plan keeps it, and keeps a bottled parent that
+    /// depends on it.
+    @Test func prebuiltBinaryDependencyDoesNotHoldTheParentOut() {
+        var tart = formula("tart", bottle: false)
+        tart.prebuiltDownload = true
+        tart.upgradeHasBottle = false
+        let app = formula("app", deps: ["tart"])
+        let inventory = [app, tart]
+        let split = partition([app, tart], among: inventory)
+        #expect(Set(split.bottled) == ["app", "tart"])
+        #expect(split.compiling.isEmpty)
+        #expect(classifier.upgradeWarning(app, among: inventory) == nil)
+        #expect(classifier.upgradeMethod(tart) == .prebuilt)
+    }
+
     /// Casks never compile, and a formula whose own upgrade has no bottle
     /// is still compiling.
     @Test func casksAndOwnBottleChecksStayIntact() {

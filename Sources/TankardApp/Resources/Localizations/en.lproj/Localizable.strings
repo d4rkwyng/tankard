@@ -521,7 +521,9 @@
 "Formulae that build from source may fail. Software Update installs the new version." = "Formulae that build from source may fail. Software Update installs the new version.";
 "Formulae that build from source may fail. The App Store updates Xcode." = "Formulae that build from source may fail. The App Store updates Xcode.";
 "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest compile from source when installed." = "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest compile from source when installed.";
+"Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest have no bottle here." = "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest have no bottle here.";
 "Formulae with a bottle for this Mac. The rest compile from source when installed." = "Formulae with a bottle for this Mac. The rest compile from source when installed.";
+"Formulae with a bottle for this Mac. The rest have no bottle here." = "Formulae with a bottle for this Mac. The rest have no bottle here.";
 "Free up some space (Clean Up helps), then retry." = "Free up some space (Clean Up helps), then retry.";
 "From Homebrew's security check (OSV.dev)." = "From Homebrew's security check (OSV.dev).";
 "From brew vulns (OSV.dev)." = "From brew vulns (OSV.dev).";
@@ -679,6 +681,7 @@
 "It's pinned. Unpin it first." = "It's pinned. Unpin it first.";
 "Its dependencies stay installed (brew autoremove removes unused ones)" = "Its dependencies stay installed (brew autoremove removes unused ones)";
 "Its tap has no bottle for this Mac, so reinstalling or upgrading builds it from source." = "Its tap has no bottle for this Mac, so reinstalling or upgrading builds it from source.";
+"Its tap has no bottle for this Mac. Reinstalling or upgrading downloads a ready-made program." = "Its tap has no bottle for this Mac. Reinstalling or upgrading downloads a ready-made program.";
 "KB" = "KB";
 "KB/s" = "KB/s";
 "Keep Old Versions" = "Keep Old Versions";
@@ -762,8 +765,10 @@
 "No bottle" = "No bottle";
 "No bottle for this Mac yet. Reinstalling or upgrading compiles from source." = "No bottle for this Mac yet. Reinstalling or upgrading compiles from source.";
 "No bottle for this Mac." = "No bottle for this Mac.";
+"No bottle for this Mac. Reinstalling or upgrading downloads a ready-made program." = "No bottle for this Mac. Reinstalling or upgrading downloads a ready-made program.";
 "No bottle for this Mac: %@. Reinstalling builds from source." = "No bottle for this Mac: %@. Reinstalling builds from source.";
 "No bottle for this Mac; reinstalling compiles" = "No bottle for this Mac; reinstalling compiles";
+"No bottle for this Mac; reinstalling downloads a ready-made program" = "No bottle for this Mac; reinstalling downloads a ready-made program";
 "No bottle yet" = "No bottle yet";
 "No bottle: compiles" = "No bottle: compiles";
 "No bottle: will compile from source" = "No bottle: will compile from source";
@@ -1394,9 +1399,11 @@
 "Uninstall Homebrew…" = "Uninstall Homebrew…";
 "Uninstall again from the package's details; it asks first." = "Uninstall again from the package's details; it asks first.";
 "Uninstall and remove these" = "Uninstall and remove these";
+"Uninstall did not start. %@ is not installed." = "Uninstall did not start. %@ is not installed.";
 "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go.";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go." = "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go.";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@" = "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@";
+"Uninstall did not start. Tankard does not run a pasted uninstall with extra options. Use Uninstall… so the confirmation and Homebrew's dry-run list stay in front of the removal." = "Uninstall did not start. Tankard does not run a pasted uninstall with extra options. Use Uninstall… so the confirmation and Homebrew's dry-run list stay in front of the removal.";
 "Uninstall incomplete" = "Uninstall incomplete";
 "Uninstalling" = "Uninstalling";
 "Uninstall…" = "Uninstall…";
@@ -1449,6 +1456,7 @@
 "Upgrade everything except what would build from source: %@. Shows the plan first." = "Upgrade everything except what would build from source: %@. Shows the plan first.";
 "Upgrade finished" = "Upgrade finished";
 "Upgrade finished with problems" = "Upgrade finished with problems";
+"Upgrade installs without a bottle" = "Upgrade installs without a bottle";
 "Upgrade only the %lld selected packages that have a newer version" = "Upgrade only the %lld selected packages that have a newer version";
 "Upgrade only what is selected, including rows the list does not show: %@" = "Upgrade only what is selected, including rows the list does not show: %@";
 "Upgrade packages automatically" = "Upgrade packages automatically";

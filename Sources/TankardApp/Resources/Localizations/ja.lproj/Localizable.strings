@@ -521,7 +521,9 @@
 "Formulae that build from source may fail. Software Update installs the new version." = "ソースからビルドするformulaeは失敗することがあります。ソフトウェア・アップデートで新しいバージョンをインストールしてください。";
 "Formulae that build from source may fail. The App Store updates Xcode." = "ソースからビルドするformulaeは失敗することがあります。XcodeはApp Storeで更新されます。";
 "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest compile from source when installed." = "このMac用のbottle(IntelbrewまたはHomebrewのもの)があるformulae。それ以外はインストール時にソースからコンパイルされます。";
+"Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest have no bottle here." = "このMac用のbottleがあるformula（IntelbrewまたはHomebrew）。それ以外はここでのbottleがありません。";
 "Formulae with a bottle for this Mac. The rest compile from source when installed." = "このMac用のbottleがあるformulae。それ以外はインストール時にソースからコンパイルされます。";
+"Formulae with a bottle for this Mac. The rest have no bottle here." = "このMac用のbottleがあるformula。それ以外はここでのbottleがありません。";
 "Free up some space (Clean Up helps), then retry." = "空き容量を増やしてから(クリーンアップが役立ちます)再試行してください。";
 "From Homebrew's security check (OSV.dev)." = "Homebrewのセキュリティチェック(OSV.dev)より。";
 "From brew vulns (OSV.dev)." = "brew vulns(OSV.dev)より。";
@@ -679,6 +681,7 @@
 "It's pinned. Unpin it first." = "ピン留めされています。先にピン留めを解除してください。";
 "Its dependencies stay installed (brew autoremove removes unused ones)" = "依存関係はインストールされたままです(brew autoremove で未使用のものを削除できます)";
 "Its tap has no bottle for this Mac, so reinstalling or upgrading builds it from source." = "この Tap にはこの Mac 用の bottle がないため、再インストールやアップグレードではソースからビルドします。";
+"Its tap has no bottle for this Mac. Reinstalling or upgrading downloads a ready-made program." = "このMac用のbottleがタップにありません。再インストールまたはアップグレードではビルド済みのプログラムをダウンロードします。";
 "KB" = "KB";
 "KB/s" = "KB/s";
 "Keep Old Versions" = "古いバージョンを残す";
@@ -762,8 +765,10 @@
 "No bottle" = "Bottle なし";
 "No bottle for this Mac yet. Reinstalling or upgrading compiles from source." = "このMac用のbottleはまだありません。再インストールまたはアップグレードするとソースからコンパイルされます。";
 "No bottle for this Mac." = "このMac用のbottleがありません。";
+"No bottle for this Mac. Reinstalling or upgrading downloads a ready-made program." = "このMac用のbottleがありません。再インストールまたはアップグレードではビルド済みのプログラムをダウンロードします。";
 "No bottle for this Mac: %@. Reinstalling builds from source." = "このMac向けのbottleがありません: %@。再インストールはソースからビルドします。";
 "No bottle for this Mac; reinstalling compiles" = "このMac用のbottleがありません。再インストールするとコンパイルされます";
+"No bottle for this Mac; reinstalling downloads a ready-made program" = "このMac用のbottleがありません。再インストールするとビルド済みのプログラムをダウンロードします";
 "No bottle yet" = "Bottleはまだありません";
 "No bottle: compiles" = "Bottleなし: コンパイル";
 "No bottle: will compile from source" = "Bottleなし: ソースからコンパイルされます";
@@ -1394,9 +1399,11 @@
 "Uninstall Homebrew…" = "Homebrewをアンインストール…";
 "Uninstall again from the package's details; it asks first." = "パッケージの詳細からもう一度アンインストールしてください。先に確認があります。";
 "Uninstall and remove these" = "アンインストールしてこれらも削除";
+"Uninstall did not start. %@ is not installed." = "アンインストールは開始されませんでした。%@ はインストールされていません。";
 "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "アンインストールは開始されませんでした。Tankard は %@ で Homebrew が他に何を削除するか判断できません。%@ が autoremove をオンにしている可能性があり、プレビューも機能しませんでした。brew.env に HOMEBREW_NO_AUTOREMOVE=1 を設定するか(ターミナルで設定した変数は brew.env に上書きされるため効きません)、ターミナルで brew uninstall --dry-run %@ を実行して、他に何が削除されるか確認してください。";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go." = "アンインストールは開始されませんでした。Tankard は %@ で他に何が削除されるかを Homebrew に問い合わせられなかったため、Homebrew の autoremove が他のパッケージをアンインストールするかどうか判断できません。ターミナルで brew uninstall --dry-run %@ を実行して、他に何が削除されるか確認してください。";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@" = "アンインストールは開始されませんでした。%@ で他に何が削除されるか、Tankard は Homebrew に問い合わせできませんでした。Homebrew のメッセージ: %@";
+"Uninstall did not start. Tankard does not run a pasted uninstall with extra options. Use Uninstall… so the confirmation and Homebrew's dry-run list stay in front of the removal." = "アンインストールは開始されませんでした。Tankard は追加オプション付きの貼り付けアンインストールを実行しません。確認と Homebrew の dry-run 一覧が削除の前に出るよう、アンインストール… を使ってください。";
 "Uninstall incomplete" = "アンインストールが完了していません";
 "Uninstalling" = "アンインストール中";
 "Uninstall…" = "アンインストール…";
@@ -1449,6 +1456,7 @@
 "Upgrade everything except what would build from source: %@. Shows the plan first." = "ソースからビルドが必要なもの以外をすべてアップグレード: %@。最初にプランを表示します。";
 "Upgrade finished" = "アップグレード完了";
 "Upgrade finished with problems" = "アップグレード完了 (問題あり)";
+"Upgrade installs without a bottle" = "アップグレードはbottleなしでインストールされます";
 "Upgrade only the %lld selected packages that have a newer version" = "選択したうち新しいバージョンがある%lld個のパッケージだけをアップグレードします";
 "Upgrade only what is selected, including rows the list does not show: %@" = "選択した項目のみをアップグレードします（リストに表示されていない行を含む）: %@";
 "Upgrade packages automatically" = "パッケージを自動でアップグレード";

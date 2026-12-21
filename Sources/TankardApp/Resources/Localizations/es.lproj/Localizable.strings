@@ -521,7 +521,9 @@
 "Formulae that build from source may fail. Software Update installs the new version." = "Las formulae que se compilan desde el código fuente pueden fallar. Actualización de Software instala la nueva versión.";
 "Formulae that build from source may fail. The App Store updates Xcode." = "Las formulae que se compilan desde el código fuente pueden fallar. La App Store actualiza Xcode.";
 "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest compile from source when installed." = "Formulae con bottle para este Mac (de Intelbrew o de Homebrew). El resto se compila desde el código fuente al instalarse.";
+"Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest have no bottle here." = "Fórmulas con bottle para este Mac (de Intelbrew o Homebrew). El resto no tiene bottle aquí.";
 "Formulae with a bottle for this Mac. The rest compile from source when installed." = "Formulae con bottle para este Mac. El resto se compila desde el código fuente al instalarse.";
+"Formulae with a bottle for this Mac. The rest have no bottle here." = "Fórmulas con bottle para este Mac. El resto no tiene bottle aquí.";
 "Free up some space (Clean Up helps), then retry." = "Libera espacio (Limpiar ayuda) y reintenta.";
 "From Homebrew's security check (OSV.dev)." = "De la comprobación de seguridad de Homebrew (OSV.dev).";
 "From brew vulns (OSV.dev)." = "De brew vulns (OSV.dev).";
@@ -679,6 +681,7 @@
 "It's pinned. Unpin it first." = "Está fijado. Desfíjalo primero.";
 "Its dependencies stay installed (brew autoremove removes unused ones)" = "Sus dependencias siguen instaladas (brew autoremove elimina las que no se usan)";
 "Its tap has no bottle for this Mac, so reinstalling or upgrading builds it from source." = "Su tap no tiene bottle para este Mac, así que reinstalarlo o actualizarlo lo compila desde el código fuente.";
+"Its tap has no bottle for this Mac. Reinstalling or upgrading downloads a ready-made program." = "Su tap no tiene bottle para este Mac. Reinstalar o actualizar descarga un programa ya compilado.";
 "KB" = "KB";
 "KB/s" = "KB/s";
 "Keep Old Versions" = "Conservar versiones antiguas";
@@ -762,8 +765,10 @@
 "No bottle" = "Sin bottle";
 "No bottle for this Mac yet. Reinstalling or upgrading compiles from source." = "Aún no hay bottle para este Mac. Reinstalar o actualizar compila desde el código fuente.";
 "No bottle for this Mac." = "No hay bottle para este Mac.";
+"No bottle for this Mac. Reinstalling or upgrading downloads a ready-made program." = "No hay bottle para este Mac. Reinstalar o actualizar descarga un programa ya compilado.";
 "No bottle for this Mac: %@. Reinstalling builds from source." = "No hay bottle para este Mac: %@. Al reinstalar se compila desde el código fuente.";
 "No bottle for this Mac; reinstalling compiles" = "No hay bottle para este Mac; reinstalar compila";
+"No bottle for this Mac; reinstalling downloads a ready-made program" = "No hay bottle para este Mac; reinstalar descarga un programa ya compilado";
 "No bottle yet" = "Aún sin bottle";
 "No bottle: compiles" = "Sin bottle: compila";
 "No bottle: will compile from source" = "Sin bottle: se compilará desde el código fuente";
@@ -1394,9 +1399,11 @@
 "Uninstall Homebrew…" = "Desinstalar Homebrew…";
 "Uninstall again from the package's details; it asks first." = "Vuelve a desinstalar desde los detalles del paquete; antes pregunta.";
 "Uninstall and remove these" = "Desinstalar y eliminar estos";
+"Uninstall did not start. %@ is not installed." = "La desinstalación no se inició. %@ no está instalado.";
 "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "La desinstalación no se inició. Tankard no puede saber qué más eliminaría Homebrew con %@: %@ puede activar su autoremove y la vista previa no funcionó. Define HOMEBREW_NO_AUTOREMOVE=1 en brew.env (una variable definida en Terminal no sirve: brew.env tiene prioridad) o ejecuta brew uninstall --dry-run %@ en Terminal para ver qué más se eliminaría.";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go." = "La desinstalación no se inició. Tankard no pudo preguntar a Homebrew qué más eliminaría %@, así que no puede saber si el autoremove de Homebrew desinstalaría otros paquetes. Ejecuta brew uninstall --dry-run %@ en Terminal para ver qué más se eliminaría.";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@" = "La desinstalación no se inició. Tankard no pudo preguntar a Homebrew qué más eliminaría %@. Homebrew dijo: %@";
+"Uninstall did not start. Tankard does not run a pasted uninstall with extra options. Use Uninstall… so the confirmation and Homebrew's dry-run list stay in front of the removal." = "La desinstalación no se inició. Tankard no ejecuta una desinstalación pegada con opciones adicionales. Usa Desinstalar… para que la confirmación y la lista de prueba de Homebrew queden antes de la eliminación.";
 "Uninstall incomplete" = "Desinstalación incompleta";
 "Uninstalling" = "Desinstalando";
 "Uninstall…" = "Desinstalar…";
@@ -1449,6 +1456,7 @@
 "Upgrade everything except what would build from source: %@. Shows the plan first." = "Actualizar todo excepto lo que se compilaría desde el código fuente: %@. Muestra primero el plan.";
 "Upgrade finished" = "Actualización terminada";
 "Upgrade finished with problems" = "Actualización terminada con problemas";
+"Upgrade installs without a bottle" = "La actualización se instala sin bottle";
 "Upgrade only the %lld selected packages that have a newer version" = "Actualizar solo los %lld paquetes seleccionados que tienen una versión más nueva";
 "Upgrade only what is selected, including rows the list does not show: %@" = "Actualizar solo la selección, incluidas las filas que la lista no muestra: %@";
 "Upgrade packages automatically" = "Actualizar paquetes automáticamente";

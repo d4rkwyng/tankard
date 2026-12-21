@@ -15,6 +15,21 @@ struct PastedCommandTests {
         // Tap-qualified names stay whole.
         #expect(PastedCommand.searchTerm("brew install d4rkwyng/tap/tankard") == "d4rkwyng/tap/tankard")
         #expect(PastedCommand.searchTerm("brew install --cask d4rkwyng/tap/tankard") == "d4rkwyng/tap/tankard")
+        #expect(PastedCommand.searchTerm("brew uninstall wget") == "wget")
+        #expect(PastedCommand.searchTerm("brew rm wget") == "wget")
+        #expect(PastedCommand.searchTerm("brew remove wget") == "wget")
+    }
+
+    @Test func parseUninstallAndAliases() {
+        let uninstall = PastedCommand.parse("brew uninstall wget")
+        #expect(uninstall?.verb == .uninstall)
+        #expect(uninstall?.names == ["wget"])
+        #expect(PastedCommand.parse("$ brew rm --formula xz")?.verb == .uninstall)
+        #expect(PastedCommand.parse("brew remove jq")?.names == ["jq"])
+        #expect(PastedCommand.parse("/opt/homebrew/bin/brew uninstall --cask firefox")?.cask == true)
+        #expect(PastedCommand.parse("brew uninstall --force wget") == nil)
+        #expect(PastedCommand.parse("brew install wget")?.verb == .install)
+        #expect(PastedCommand.parse("wget") == nil)
     }
 
     @Test func leavesOtherTextAlone() {
