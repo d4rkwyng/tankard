@@ -1394,9 +1394,11 @@
 "Uninstall Homebrew…" = "Disinstalla Homebrew…";
 "Uninstall again from the package's details; it asks first." = "Disinstalla di nuovo dai dettagli del pacchetto; prima chiede conferma.";
 "Uninstall and remove these" = "Disinstalla e rimuovi questi";
+"Uninstall did not start. %@ is not installed." = "La disinstallazione non è stata avviata. %@ non è installato.";
 "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "La disinstallazione non è partita. Tankard non può sapere cos'altro rimuoverebbe Homebrew con %@: %@ potrebbe attivare l'autoremove e l'anteprima non ha funzionato. Imposta HOMEBREW_NO_AUTOREMOVE=1 in brew.env (una variabile impostata nel Terminale non basta: brew.env ha la precedenza) oppure esegui brew uninstall --dry-run %@ nel Terminale per vedere cos'altro verrebbe rimosso.";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go." = "La disinstallazione non è partita. Tankard non ha potuto chiedere a Homebrew cos'altro rimuoverebbe %@, quindi non può sapere se l'autoremove di Homebrew disinstallerebbe altri pacchetti. Esegui brew uninstall --dry-run %@ nel Terminale per vedere cos'altro verrebbe rimosso.";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@" = "La disinstallazione non è iniziata. Tankard non ha potuto chiedere a Homebrew cos'altro rimuoverebbe %@. Homebrew ha detto: %@";
+"Uninstall did not start. Tankard does not run a pasted uninstall with extra options. Use Uninstall… so the confirmation and Homebrew's dry-run list stay in front of the removal." = "La disinstallazione non è stata avviata. Tankard non esegue una disinstallazione incollata con opzioni extra. Usa Disinstalla… in modo che la conferma e l'elenco di prova di Homebrew restino prima della rimozione.";
 "Uninstall incomplete" = "Disinstallazione incompleta";
 "Uninstalling" = "Disinstallazione in corso";
 "Uninstall…" = "Disinstalla…";

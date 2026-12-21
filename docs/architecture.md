@@ -93,7 +93,9 @@ TankardCore      (step 1) brew JSON, status classification, versions, Intelbrew 
                  0.8.3 checksum), AutoremovePlan (Health.swift)
                  0.8.3: EnvironmentPolicy and CaskOptions (which HOMEBREW_* settings
                  pass, see below), PastedCommand (a pasted `brew install x` searches
-                 for x)
+                 for x; a pasted `brew uninstall` / `rm` / `remove` is parsed so
+                 AppStore can open the uninstall confirmation instead of running
+                 brew)
 AskpassSupport   0.8.3: Askpass (the variable names, timeout), AskpassText (the
                  dialog's wording), AskpassGate (who may ask); shared by the app and
                  the helper
