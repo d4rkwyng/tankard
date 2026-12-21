@@ -83,11 +83,11 @@ public final class HealthStore {
             doctorRaw = ProxySettings.maskText([dr.stderrString, dr.stdoutString].filter { !$0.isEmpty }.joined(separator: "\n"))
             doctor = DoctorReport.parse(doctorRaw)
             config = ProxySettings.maskText(text(cr).trimmingCharacters(in: .whitespacesAndNewlines))
-            missingRaw = text(mr).trimmingCharacters(in: .whitespacesAndNewlines)
+            missingRaw = ProxySettings.maskText(text(mr).trimmingCharacters(in: .whitespacesAndNewlines))
             missing = MissingDependencies.parse(mr.stdoutString).map { Missing(formula: $0.formula, missing: $0.missing) }
             phase = .ready
         } catch {
-            phase = .failed(String(describing: error))
+            phase = .failed(ProxySettings.maskText(String(describing: error)))
         }
     }
 
@@ -175,7 +175,7 @@ public final class AutoremoveStore {
             let r = try await client.runner.run(client.installation.brewPath, AutoremovePlan.dryRunArguments, environment: env)
             raw = [r.stdoutString, r.stderrString].filter { !$0.isEmpty }.joined(separator: "\n")
             if r.exitCode != 0 {
-                let tail = raw.split(separator: "\n").suffix(4).joined(separator: "\n")
+                let tail = ProxySettings.maskText(raw.split(separator: "\n").suffix(4).joined(separator: "\n"))
                 phase = .failed(tail.isEmpty ? String(localized: "\(dryRunCommand) exited \(r.exitCode)") : tail)
                 return
             }
@@ -183,7 +183,7 @@ public final class AutoremoveStore {
             keep.formIntersection(plan?.formulae ?? [])
             phase = .ready
         } catch {
-            phase = .failed(String(describing: error))
+            phase = .failed(ProxySettings.maskText(String(describing: error)))
         }
     }
 }

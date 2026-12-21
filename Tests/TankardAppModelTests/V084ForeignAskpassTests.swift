@@ -269,6 +269,23 @@ struct ProxyCredentialLoggingTests {
         #expect(text.contains("plain line"))
     }
 
+    @Test func upgradeLogMasksSchemeLessAndIPv6ProxyCredentials() throws {
+        let url = try tempDir().appendingPathComponent("upgrade.log")
+        let log = LogFile(url: url)
+        log.append([
+            "Failed to connect to alice:s3cret@proxy.corp:8080",
+            "curl: (7) Failed to connect via http://bob:hunter2@[2001:db8::1]:8080",
+            "plain line",
+        ])
+        log.close()
+        let text = try String(contentsOf: url, encoding: .utf8)
+        #expect(!text.contains("s3cret"))
+        #expect(!text.contains("hunter2"))
+        #expect(text.contains("•••@proxy.corp:8080"))
+        #expect(text.contains("http://•••@[2001:db8::1]:8080"))
+        #expect(text.contains("plain line"))
+    }
+
     @Test func sessionCommandsAndLogNeverCarryTheProxy() async throws {
         // A profile proxy with credentials: in the brew process env only.
         let proxy = "http://alice:s3cret@proxy.corp:8080"

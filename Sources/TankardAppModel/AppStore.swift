@@ -1478,7 +1478,7 @@ public final class AppStore {
             let r = try await client.runner.run(path, ["--version"], environment: client.environment(for: await client.detectIntelbrew()))
             guard r.exitCode != 0 else { return nil }
             let text = (r.stderrString + "\n" + r.stdoutString).trimmingCharacters(in: .whitespacesAndNewlines)
-            let tail = text.split(separator: "\n").suffix(8).joined(separator: "\n")
+            let tail = ProxySettings.maskText(text.split(separator: "\n").suffix(8).joined(separator: "\n"))
             return .broken(path: path, detail: tail.isEmpty ? String(localized: "brew --version exited \(r.exitCode)") : tail)
         } catch {
             return .broken(path: path, detail: String(describing: error))
