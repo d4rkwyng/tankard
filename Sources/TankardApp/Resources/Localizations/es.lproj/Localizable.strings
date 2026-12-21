@@ -1394,9 +1394,11 @@
 "Uninstall Homebrew…" = "Desinstalar Homebrew…";
 "Uninstall again from the package's details; it asks first." = "Vuelve a desinstalar desde los detalles del paquete; antes pregunta.";
 "Uninstall and remove these" = "Desinstalar y eliminar estos";
+"Uninstall did not start. %@ is not installed." = "La desinstalación no se inició. %@ no está instalado.";
 "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "La desinstalación no se inició. Tankard no puede saber qué más eliminaría Homebrew con %@: %@ puede activar su autoremove y la vista previa no funcionó. Define HOMEBREW_NO_AUTOREMOVE=1 en brew.env (una variable definida en Terminal no sirve: brew.env tiene prioridad) o ejecuta brew uninstall --dry-run %@ en Terminal para ver qué más se eliminaría.";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go." = "La desinstalación no se inició. Tankard no pudo preguntar a Homebrew qué más eliminaría %@, así que no puede saber si el autoremove de Homebrew desinstalaría otros paquetes. Ejecuta brew uninstall --dry-run %@ en Terminal para ver qué más se eliminaría.";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@" = "La desinstalación no se inició. Tankard no pudo preguntar a Homebrew qué más eliminaría %@. Homebrew dijo: %@";
+"Uninstall did not start. Tankard does not run a pasted uninstall with extra options. Use Uninstall… so the confirmation and Homebrew's dry-run list stay in front of the removal." = "La desinstalación no se inició. Tankard no ejecuta una desinstalación pegada con opciones adicionales. Usa Desinstalar… para que la confirmación y la lista de prueba de Homebrew queden antes de la eliminación.";
 "Uninstall incomplete" = "Desinstalación incompleta";
 "Uninstalling" = "Desinstalando";
 "Uninstall…" = "Desinstalar…";
