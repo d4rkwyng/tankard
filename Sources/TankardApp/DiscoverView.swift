@@ -411,6 +411,17 @@ struct DiscoverDetail: View {
                 .help(home)
             }
 
+            let notices = store.installNotices(for: e)
+            if !notices.isEmpty {
+                SafetyNoticeList(notices: notices, packageName: e.name)
+            }
+            if let raw = e.caveats {
+                Text(Caveats.display(raw, prefix: store.report?.host.prefix))
+                    .font(.system(size: 11, design: .monospaced))
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             let deps = e.dependencies + e.caskDependencies
             if !deps.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
@@ -476,7 +487,8 @@ struct DiscoverDetail: View {
                 } else {
                     // 0.9.4 (bug hunt): the row menu's rule: waits for brew info.
                     let install = ContextMenus.discoverInstall(e, compileWarning: store.deps.classifier.installWarning(e),
-                                                               busy: store.windowBrewActionsBlocked)
+                                                               busy: store.windowBrewActionsBlocked,
+                                                               safetyConfirm: store.installNeedsSafetyConfirmation(e))
                     let compiles = install.action == .install(confirmCompile: true)
                     Button {
                         if compiles { discover.confirmInstall = e.id } else { store.startInstall(e) }
@@ -568,6 +580,28 @@ struct InstallCountsView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(InstallCounts.sentence(n, period))
         .help(InstallCounts.sentence(n, period))
+    }
+}
+
+/// Homebrew safety notices (conflicts, platform, Rosetta, post-install).
+struct SafetyNoticeList: View {
+    var notices: [PackageSafety.Notice]
+    var packageName: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(Array(zip(notices, InstallSafetyText.lines(notices, packageName: packageName)).enumerated()), id: \.offset) { _, pair in
+                let quiet: Bool = {
+                    switch pair.0 {
+                    case .declaredConflicts, .postInstall: return true
+                    default: return false
+                    }
+                }()
+                Label(pair.1, systemImage: quiet ? "info.circle" : "exclamationmark.triangle")
+                    .font(.system(size: 12)).foregroundStyle(quiet ? Color.secondary : Color.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 }
 

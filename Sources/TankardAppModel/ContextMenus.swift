@@ -260,7 +260,8 @@ public enum ContextMenus {
     /// pane's button didn't wait: in Intelbrew mode a formula with no bottle
     /// block read "Install foo" while "Asking brew info…" and started a
     /// source build at once.
-    public static func discoverInstall(_ e: CatalogEntry, compileWarning: CompileWarning?, busy: Bool) -> MenuItemModel {
+    public static func discoverInstall(_ e: CatalogEntry, compileWarning: CompileWarning?, busy: Bool,
+                                       safetyConfirm: Bool = false) -> MenuItemModel {
         guard e.detailsLoaded else {
             return MenuItemModel(id: "install", title: String(localized: "Install (checking…)"), systemImage: "arrow.down.circle",
                                  action: .install(confirmCompile: false), isEnabled: false)
@@ -270,12 +271,22 @@ public enum ContextMenus {
         // compile: Install asks first, as for one that does.
         let unverified = bottleUnverified(e, compileWarning: compileWarning)
         let compiles = compileWarning != nil || unverified
+        let asksFirst = compiles || safetyConfirm
         // 0.9.4 (bug hunt R4): the lookup established no bottle either way:
         // "may compile", not "compiles".
-        let title = unverified ? String(localized: "Install \(e.name) (may compile)…") : installTitle(e.name, compiles: compiles)
+        let title: String
+        if unverified {
+            title = String(localized: "Install \(e.name) (may compile)…")
+        } else if compiles {
+            title = installTitle(e.name, compiles: true)
+        } else if safetyConfirm {
+            title = String(localized: "Install \(e.name)…")
+        } else {
+            title = installTitle(e.name, compiles: false)
+        }
         return MenuItemModel(id: "install", title: title,
                              systemImage: compiles ? "hammer" : "arrow.down.circle",
-                             action: .install(confirmCompile: compiles), isEnabled: !busy && !e.disabled)
+                             action: .install(confirmCompile: asksFirst), isEnabled: !busy && !e.disabled)
     }
 
     /// 0.9.4 (bug hunt R3): whether brew can't say if installing `e`
@@ -294,13 +305,14 @@ public enum ContextMenus {
     ///
     /// Install waits for `brew info` details: until they're in, whether it
     /// compiles isn't known, and the menu must not skip that confirmation.
-    public static func discover(_ e: CatalogEntry, installed: Bool, compileWarning: CompileWarning?, busy: Bool) -> [MenuEntry] {
+    public static func discover(_ e: CatalogEntry, installed: Bool, compileWarning: CompileWarning?, busy: Bool,
+                                safetyConfirm: Bool = false) -> [MenuEntry] {
         let install: MenuItemModel
         if installed {
             install = MenuItemModel(id: "show-installed", title: String(localized: "Show in Installed"), systemImage: "checkmark.circle",
                                     action: .showInInstalled)
         } else {
-            install = discoverInstall(e, compileWarning: compileWarning, busy: busy)
+            install = discoverInstall(e, compileWarning: compileWarning, busy: busy, safetyConfirm: safetyConfirm)
         }
         let copy = [
             MenuItemModel(id: "copy-name", title: String(localized: "Copy Name"), systemImage: "doc.on.doc", action: .copy(e.name)),

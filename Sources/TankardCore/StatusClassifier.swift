@@ -128,7 +128,12 @@ public struct StatusClassifier: Sendable {
             kegOnlyReason: f.kegOnlyReason,
             linked: f.linkedKeg != nil,
             upgradeNeedsOS: outdated && f.requiresLinux ? "Linux" : nil,
-            prebuiltDownload: PrebuiltFormula.matches(info: f, hasBottle: currentHasBottle) ? true : nil
+            prebuiltDownload: PrebuiltFormula.matches(info: f, hasBottle: currentHasBottle) ? true : nil,
+            conflictsWith: f.conflictsWith,
+            conflictsWithReasons: f.conflictsWithReasons,
+            requiresLinux: f.requiresLinux,
+            macosMinimum: f.macosRequirement?.version,
+            hasPostInstall: f.hasPostInstall
         )
     }
 
@@ -186,7 +191,14 @@ public struct StatusClassifier: Sendable {
             caskArtifacts: c.artifactKinds,
             caskOwnership: c.ownership,
             bundleShortVersion: c.bundleShortVersion,
-            bundleVersion: c.bundleVersion
+            bundleVersion: c.bundleVersion,
+            conflictsWith: c.conflictsWith,
+            macosMinimum: c.dependsOn?.macos.minimum,
+            macosMaximum: c.dependsOn?.macos.maximum,
+            macosExact: c.dependsOn?.macos.exact,
+            requiredArch: c.dependsOn?.arch,
+            caveatsRosetta: c.caveatsRosetta,
+            supportedPlatforms: c.supportedPlatforms
         )
     }
 

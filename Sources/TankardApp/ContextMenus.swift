@@ -133,7 +133,8 @@ enum ContextMenuActions {
                 e,
                 installed: store.installedIDs.contains(e.id),
                 compileWarning: store.deps.classifier.installWarning(e),
-                busy: store.windowBrewActionsBlocked)) { action in
+                busy: store.windowBrewActionsBlocked,
+                safetyConfirm: store.installNeedsSafetyConfirmation(e))) { action in
                     switch action {
                     case .install(let confirmCompile):
                         // The detail pane's button: the confirmation sheet
