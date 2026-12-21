@@ -361,7 +361,7 @@ struct V097StopTextTests {
             "Checking what the stop left…",
             "The macOS installer failed",
             "Quitting now cancels a download at once; a package being installed finishes first.",
-            "Stop at the next safe point: a download stops at once, an open password dialog closes, and a package being installed finishes first",
+            "Stop at the next safe point: a download or brew update stops at once, an open password dialog closes, and a package being installed or uninstalled finishes first",
         ]
         for k in newKeys {
             let entry = try #require(live[k], "missing key: \(k)")

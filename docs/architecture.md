@@ -956,10 +956,12 @@ formula that compiles is left to its own step. The user's `HOMEBREW_DOWNLOAD_CON
 downloads it again and fails with brew's own error if it still can't.
 
 **Stop Now, the lock wait and quitting (0.8.3).** Stop Now cancels the queue item. A download-only step
-(`brew fetch`) gets the runner's SIGINT, SIGTERM, SIGKILL sequence at once (see *Why the
-queue isn't just an actor*). Since 0.9.7 an install, upgrade or reinstall step stops only
+(`brew fetch`) and `brew update` get the runner's SIGINT, SIGTERM, SIGKILL sequence at once (see *Why the
+queue isn't just an actor*). Since 0.9.7 an install, upgrade, reinstall or uninstall step stops only
 at a safe point (`StopSafety.swift`): the password dialog, or a build from source;
-otherwise Stop Now holds, brew finishes the package, and no signal is sent. A Stop Now
+otherwise Stop Now holds, brew finishes the package, and no signal is sent. A second
+Stop Now click is a no-op. An automatic run offers the same Stop Now: update and fetch
+cancel at once, an upgrade holds, and later packages wait for the next run. A Stop Now
 before `posix_spawn` means brew is never spawned. It asks
 first ("Stop now?") while an upgrade, install, Replace with Bottle, restore or adopt step
 runs, but not while that step is downloading or waiting for the lock. A step whose output

@@ -33,7 +33,8 @@ struct V083StopTests {
         #expect(f(.install, true, true, false), "downloading inside an install step: Stop Now holds, so it asks")
         #expect(!f(.install, true, false, true), "waiting for the lock: nothing runs")
         #expect(!f(.install, false, false, false), "nothing running")
-        #expect(!f(.uninstall, true, false, false), "brew defers interrupts while it removes a keg")
+        #expect(f(.uninstall, true, false, false), "uninstall holds until the package is gone")
+        #expect(f(.reinstall, true, false, false))
         #expect(!f(.cleanup, true, false, false))
     }
 
@@ -72,7 +73,8 @@ struct V083StopTests {
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.current != nil })
         s.requestStopNow()
-        #expect(!s.confirmingStop)
+        #expect(s.confirmingStop, "uninstall holds until the package is gone, so Stop Now asks first")
+        s.stopNow()
         #expect(await waitUntil { s.isFinished })
         #expect(s.items[0].state == .cancelled)
     }

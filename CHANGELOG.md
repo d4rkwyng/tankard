@@ -8,6 +8,7 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ### Upgrades & Auto-Update
 - Snoozing auto-update now stops an in-flight automatic run from starting further downloads or upgrades. The download or upgrade already underway finishes first.
+- **Stop Now** stops at safe points. `brew update` and a download stop at once and skip the rest of the queue. While a package is being installed, upgraded, reinstalled, or uninstalled, Stop Now lets that package finish and starts nothing after it. The sheet, log, and interrupted-run journal show which packages finished and which were stopped. Automatic updates offer the same Stop Now.
 
 ### Uninstall, Services & Brewfile
 - Installed packages can be multi-selected; the context menu offers **Reinstall** and **Uninstall** for one package or a selection, using the same confirmation, dry-run, password, and queue path as a single uninstall.

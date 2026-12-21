@@ -220,6 +220,9 @@ extension AppStore {
         let queue = self.queue
         scheduledUpdateCommand = id
         defer { if scheduledUpdateCommand == id { scheduledUpdateCommand = nil } }
+        // Stop Now can land after the run says "brew update" and before
+        // this id is stored: cancel at once if that already happened.
+        if autoUpdate.stopNowRequested { queue.cancel(id) }
         let event: CommandEvent = await withCheckedContinuation { cont in
             queue.enqueue(cmd, id: id) { event in
                 switch event {

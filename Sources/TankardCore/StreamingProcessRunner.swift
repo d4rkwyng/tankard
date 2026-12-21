@@ -22,12 +22,12 @@ public protocol StreamingCommandRunning: Sendable {
 /// after 2 s, which can cut brew's own rollback short.
 ///
 /// 0.9.7: that is now only for commands that install nothing. For brew's
-/// install, upgrade and reinstall (`StopPolicy.safePoints`) a cancel acts
-/// only at a safe point (it cancels the password dialog, or SIGINTs a
-/// formula's source build); anywhere else it holds, lets brew finish the
-/// package, and waits for brew's whole process group before it returns
-/// (StopSafety.swift lists the safe points). Round 2: a cancel that comes
-/// before the spawn means nothing is spawned. brew rolls back only
+/// install, upgrade, reinstall and uninstall (`StopPolicy.safePoints`) a
+/// cancel acts only at a safe point (it cancels the password dialog, or
+/// SIGINTs a formula's source build); anywhere else it holds, lets brew
+/// finish the package, and waits for brew's whole process group before it
+/// returns (StopSafety.swift lists the safe points). Round 2: a cancel that
+/// comes before the spawn means nothing is spawned. brew rolls back only
 /// what it can on SIGINT: a cask upgrade's rollback is in `rescue => e`,
 /// which an Interrupt skips, and a pkg's root installer survives brew.
 ///

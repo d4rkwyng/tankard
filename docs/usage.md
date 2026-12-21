@@ -454,10 +454,11 @@ time left appears once the speed is steady and the total size is known. When no 
 arrived for about 5 seconds, the line says "Waiting for data…" instead. A download that fails there is tried again by that package's own upgrade, and
 `HOMEBREW_DOWNLOAD_CONCURRENCY=1` makes brew download one at a time.
 
-- **Stop Now** stops brew straight away, for one package or many. brew undoes the step it
-  was in the middle of: an install stopped while pouring leaves nothing installed, and a
-  stopped upgrade keeps the old version. While brew is changing a package (not while it
-  downloads) Tankard asks first. History records the step as stopped.
+- **Stop Now** stops at the next safe point, for one package or many. `brew update` and a
+  `brew fetch` download stop at once, and packages still waiting are skipped. While brew is
+  pouring, linking, replacing an app, or uninstalling, Tankard asks first, lets that package
+  finish, and starts nothing after it. An open password dialog closes. History records the
+  step as stopped. A second click does nothing.
 - **Stop After Current** (several packages) lets the running package finish and skips the
   rest.
 - **Retry** (one package) or **Retry Failed (N)** runs the failed steps again, with the
