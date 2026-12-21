@@ -69,6 +69,8 @@
 "%@ is there but doesn't run. It said:" = "%@이(가) 있지만 실행되지 않습니다. 출력:";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@은(는) 아직 신뢰되지 않았습니다. 터미널에서 `%@`을(를) 실행하거나 'Tap 신뢰…'를 클릭한 다음 다시 시도하십시오.";
 "%@ kilobytes per second" = "초당 %@킬로바이트";
+"%@ may have been removed from Applications during the failed upgrade. Look in Homebrew's Caskroom for the previous copy and move it back to Applications. To download a fresh copy, use Reinstall; brew reinstall --cask removes the Caskroom folder first. Retrying the upgrade will not put the app back until the app is restored." = "%@이(가) 실패한 업그레이드 중에 응용 프로그램 폴더에서 제거되었을 수 있습니다. Homebrew Caskroom에서 이전 복사본을 찾아 응용 프로그램 폴더로 다시 옮기세요. 새 복사본을 받으려면 재설치를 사용하세요. brew reinstall --cask는 먼저 Caskroom 폴더를 삭제합니다. 앱을 복원하기 전에는 업그레이드를 다시 시도해도 앱이 돌아오지 않습니다.";
+"%@ may have been removed from Applications during the failed upgrade. The previous copy is at %@. Move that app back to Applications to restore it. To download a fresh copy, use Reinstall; brew reinstall --cask removes the Caskroom folder first, so copy the backup aside before reinstalling. Retrying the upgrade will not put the app back while that backup is still in Caskroom." = "%@이(가) 실패한 업그레이드 중에 응용 프로그램 폴더에서 제거되었을 수 있습니다. 이전 복사본은 %@에 있습니다. 해당 앱을 응용 프로그램 폴더로 다시 옮겨 복원하세요. 새 복사본을 받으려면 재설치를 사용하세요. brew reinstall --cask는 먼저 Caskroom 폴더를 삭제하므로, 재설치하기 전에 백업을 다른 곳에 복사하세요. 그 백업이 Caskroom에 남아 있는 동안에는 업그레이드를 다시 시도해도 앱이 돌아오지 않습니다.";
 "%@ megabytes per second" = "초당 %@메가바이트";
 "%@ needs your administrator password" = "%@에는 관리자 암호가 필요합니다";
 "%@ of %@ %@" = "%@ / %@ %@";
@@ -730,6 +732,7 @@
 "More" = "더 보기";
 "More filters" = "필터 더 보기";
 "More filters: Vulnerable, Pinned (packages brew won't upgrade), Installed by you (packages you installed yourself, not ones pulled in as dependencies), Has notes, Deprecated" = "필터 더 보기: 취약함, 고정됨(brew가 업그레이드하지 않는 패키지), 직접 설치함(의존성이 아니라 직접 설치한 패키지), 노트 있음, 지원 중단됨";
+"Move the backed-up app from Caskroom back to Applications, or use Reinstall to download a fresh copy. Retrying the upgrade will not restore the app." = "Caskroom에 백업된 앱을 응용 프로그램 폴더로 다시 옮기거나, 재설치로 새 복사본을 다운로드하세요. 업그레이드를 다시 시도해도 앱은 복원되지 않습니다.";
 "Name" = "이름";
 "Name only: %@. Nothing but the name matches, so it may be a different app; if it is, brew upgrade would replace it and uninstalling the cask would delete it." = "이름만 일치: %@. 이름만 같으므로 다른 앱일 수 있습니다. 그렇다면 brew upgrade가 앱을 교체하고 Cask를 제거하면 앱이 삭제됩니다.";
 "Needed by other packages: %@" = "다른 패키지가 필요함: %@";
@@ -1272,6 +1275,7 @@
 "The URL must be https://, http://, ssh://, git:// or file://, or git@host:path, with no spaces." = "URL은 https://, http://, ssh://, git:// 또는 file://, 혹은 git@host:path 형식이어야 하며 공백이 없어야 합니다.";
 "The app at %@ isn't %@ %@, so Tankard kept the copy of the old version at %@." = "%1$@의 앱이 %2$@ %3$@이(가) 아니므로 Tankard가 이전 버전의 사본을 %4$@에 보관했습니다.";
 "The app has no version brew can compare." = "이 앱에는 brew가 비교할 수 있는 버전이 없습니다.";
+"The app may have been removed from Applications" = "앱이 응용 프로그램 폴더에서 제거되었을 수 있습니다";
 "The app's ID (its bundle identifier) is one the cask names." = "앱의 ID(번들 식별자)가 cask에 적힌 ID와 같습니다.";
 "The apps in the password group run as one brew upgrade; the rest run one at a time." = "암호 그룹의 앱은 하나의 brew upgrade로 실행되고, 나머지는 하나씩 실행됩니다.";
 "The build from source failed" = "소스에서 빌드하지 못했습니다";

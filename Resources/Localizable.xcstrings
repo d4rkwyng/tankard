@@ -3641,6 +3641,110 @@
         }
       }
     },
+    "%@ may have been removed from Applications during the failed upgrade. Look in Homebrew's Caskroom for the previous copy and move it back to Applications. To download a fresh copy, use Reinstall; brew reinstall --cask removes the Caskroom folder first. Retrying the upgrade will not put the app back until the app is restored.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wurde während des fehlgeschlagenen Upgrades möglicherweise aus dem Ordner Programme entfernt. Suchen Sie die vorherige Kopie in Homebrews Caskroom und verschieben Sie sie zurück nach Programme. Für eine frische Kopie verwenden Sie Neu installieren; brew reinstall --cask entfernt zuerst den Caskroom-Ordner. Ein erneuter Upgrade-Versuch stellt die App erst wieder her, wenn sie zurückgelegt wurde."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a peut-être été retirée du dossier Applications pendant la mise à jour qui a échoué. Cherchez la copie précédente dans le Caskroom de Homebrew et replacez-la dans Applications. Pour télécharger une copie neuve, utilisez Réinstaller ; brew reinstall --cask supprime d’abord le dossier Caskroom. Relancer la mise à jour ne remettra pas l’app en place tant qu’elle n’aura pas été restaurée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es posible que %@ se haya eliminado de Aplicaciones durante la actualización fallida. Busca la copia anterior en el Caskroom de Homebrew y muévela de nuevo a Aplicaciones. Para descargar una copia nueva, usa Reinstalar; brew reinstall --cask borra primero la carpeta del Caskroom. Reintentar la actualización no devolverá la app hasta que se restaure."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は失敗したアップグレード中にアプリケーションフォルダから削除された可能性があります。Homebrew の Caskroom にある以前のコピーを探し、アプリケーションフォルダに戻してください。新しいコピーをダウンロードするには再インストールを使います。brew reinstall --cask は先に Caskroom フォルダを削除します。アプリを戻すまで、アップグレードの再試行では復元されません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 在升级失败过程中可能已从“应用程序”中移除。请在 Homebrew 的 Caskroom 中查找先前的副本，并将其移回“应用程序”。若要下载新副本，请使用“重新安装”；brew reinstall --cask 会先删除 Caskroom 文件夹。在应用恢复之前，重试升级不会把它放回去。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pode ter sido removido de Aplicativos durante a atualização que falhou. Procure a cópia anterior no Caskroom do Homebrew e mova-a de volta para Aplicativos. Para baixar uma cópia nova, use Reinstalar; brew reinstall --cask remove primeiro a pasta do Caskroom. Tentar a atualização de novo não devolve o app até que ele seja restaurado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ potrebbe essere stata rimossa da Applicazioni durante l’aggiornamento non riuscito. Cerca la copia precedente nel Caskroom di Homebrew e spostala di nuovo in Applicazioni. Per scaricare una copia nuova, usa Reinstalla; brew reinstall --cask elimina prima la cartella del Caskroom. Riprovare l’aggiornamento non rimette l’app finché non viene ripristinata."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 실패한 업그레이드 중에 응용 프로그램 폴더에서 제거되었을 수 있습니다. Homebrew Caskroom에서 이전 복사본을 찾아 응용 프로그램 폴더로 다시 옮기세요. 새 복사본을 받으려면 재설치를 사용하세요. brew reinstall --cask는 먼저 Caskroom 폴더를 삭제합니다. 앱을 복원하기 전에는 업그레이드를 다시 시도해도 앱이 돌아오지 않습니다."
+          }
+        }
+      }
+    },
+    "%@ may have been removed from Applications during the failed upgrade. The previous copy is at %@. Move that app back to Applications to restore it. To download a fresh copy, use Reinstall; brew reinstall --cask removes the Caskroom folder first, so copy the backup aside before reinstalling. Retrying the upgrade will not put the app back while that backup is still in Caskroom.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wurde während des fehlgeschlagenen Upgrades möglicherweise aus dem Ordner Programme entfernt. Die vorherige Kopie liegt unter %@. Verschieben Sie diese App zurück nach Programme, um sie wiederherzustellen. Für eine frische Kopie verwenden Sie Neu installieren; brew reinstall --cask entfernt zuerst den Caskroom-Ordner, kopieren Sie die Sicherung also vorher beiseite. Ein erneuter Upgrade-Versuch stellt die App nicht wieder her, solange diese Sicherung noch im Caskroom liegt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a peut-être été retirée du dossier Applications pendant la mise à jour qui a échoué. La copie précédente se trouve dans %@. Replacez cette app dans Applications pour la restaurer. Pour télécharger une copie neuve, utilisez Réinstaller ; brew reinstall --cask supprime d’abord le dossier Caskroom, copiez donc la sauvegarde ailleurs avant de réinstaller. Relancer la mise à jour ne remettra pas l’app en place tant que cette sauvegarde reste dans le Caskroom."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es posible que %@ se haya eliminado de Aplicaciones durante la actualización fallida. La copia anterior está en %@. Mueve esa app de nuevo a Aplicaciones para restaurarla. Para descargar una copia nueva, usa Reinstalar; brew reinstall --cask borra primero la carpeta del Caskroom, así que copia el respaldo a otro sitio antes de reinstalar. Reintentar la actualización no devolverá la app mientras ese respaldo siga en el Caskroom."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は失敗したアップグレード中にアプリケーションフォルダから削除された可能性があります。以前のコピーは %@ にあります。そのアプリをアプリケーションフォルダに戻して復元してください。新しいコピーをダウンロードするには再インストールを使います。brew reinstall --cask は先に Caskroom フォルダを削除するため、再インストールする前にバックアップを別の場所へコピーしてください。そのバックアップが Caskroom に残っている間は、アップグレードを再試行してもアプリは戻りません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 在升级失败过程中可能已从“应用程序”中移除。先前的副本位于 %@。请将该应用移回“应用程序”以恢复。若要下载新副本，请使用“重新安装”；brew reinstall --cask 会先删除 Caskroom 文件夹，因此请在重新安装前把备份复制到别处。只要该备份仍在 Caskroom 中，重试升级就不会把应用放回去。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pode ter sido removido de Aplicativos durante a atualização que falhou. A cópia anterior está em %@. Mova esse app de volta para Aplicativos para restaurá-lo. Para baixar uma cópia nova, use Reinstalar; brew reinstall --cask remove primeiro a pasta do Caskroom, então copie o backup para outro lugar antes de reinstalar. Tentar a atualização de novo não devolve o app enquanto esse backup ainda estiver no Caskroom."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ potrebbe essere stata rimossa da Applicazioni durante l’aggiornamento non riuscito. La copia precedente si trova in %@. Sposta quell’app di nuovo in Applicazioni per ripristinarla. Per scaricare una copia nuova, usa Reinstalla; brew reinstall --cask elimina prima la cartella del Caskroom, quindi copia il backup altrove prima di reinstallare. Riprovare l’aggiornamento non rimette l’app finché quel backup resta nel Caskroom."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 실패한 업그레이드 중에 응용 프로그램 폴더에서 제거되었을 수 있습니다. 이전 복사본은 %@에 있습니다. 해당 앱을 응용 프로그램 폴더로 다시 옮겨 복원하세요. 새 복사본을 받으려면 재설치를 사용하세요. brew reinstall --cask는 먼저 Caskroom 폴더를 삭제하므로, 재설치하기 전에 백업을 다른 곳에 복사하세요. 그 백업이 Caskroom에 남아 있는 동안에는 업그레이드를 다시 시도해도 앱이 돌아오지 않습니다."
+          }
+        }
+      }
+    },
     "%@ megabytes per second": {
       "localizations": {
         "de": {
@@ -41955,6 +42059,58 @@
         }
       }
     },
+    "Move the backed-up app from Caskroom back to Applications, or use Reinstall to download a fresh copy. Retrying the upgrade will not restore the app.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschieben Sie die gesicherte App aus dem Caskroom zurück nach Programme, oder verwenden Sie Neu installieren, um eine frische Kopie zu laden. Ein erneuter Upgrade-Versuch stellt die App nicht wieder her."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replacez l’app sauvegardée du Caskroom vers Applications, ou utilisez Réinstaller pour télécharger une copie neuve. Relancer la mise à jour ne restaurera pas l’app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mueve la app de respaldo del Caskroom de nuevo a Aplicaciones, o usa Reinstalar para descargar una copia nueva. Reintentar la actualización no restaurará la app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caskroom にあるバックアップのアプリをアプリケーションフォルダに戻すか、再インストールして新しいコピーをダウンロードしてください。アップグレードを再試行してもアプリは復元されません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请将 Caskroom 中备份的应用移回“应用程序”，或使用“重新安装”下载新副本。重试升级不会恢复该应用。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mova o app em backup do Caskroom de volta para Aplicativos, ou use Reinstalar para baixar uma cópia nova. Tentar a atualização de novo não restaura o app."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sposta l’app di backup dal Caskroom di nuovo in Applicazioni, oppure usa Reinstalla per scaricare una copia nuova. Riprovare l’aggiornamento non ripristina l’app."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caskroom에 백업된 앱을 응용 프로그램 폴더로 다시 옮기거나, 재설치로 새 복사본을 다운로드하세요. 업그레이드를 다시 시도해도 앱은 복원되지 않습니다."
+          }
+        }
+      }
+    },
     "Name": {
       "localizations": {
         "de": {
@@ -71161,6 +71317,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 앱에는 brew가 비교할 수 있는 버전이 없습니다."
+          }
+        }
+      }
+    },
+    "The app may have been removed from Applications": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die App wurde möglicherweise aus dem Ordner Programme entfernt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’app a peut-être été retirée du dossier Applications"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es posible que la app se haya eliminado de Aplicaciones"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリがアプリケーションフォルダから削除された可能性があります"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该应用可能已从“应用程序”中移除"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O app pode ter sido removido de Aplicativos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’app potrebbe essere stata rimossa da Applicazioni"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱이 응용 프로그램 폴더에서 제거되었을 수 있습니다"
           }
         }
       }
