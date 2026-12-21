@@ -701,15 +701,18 @@ and Tankard never runs sudo), so it changes what it runs while a session is remo
 - **Stale running app** (0.9.16, `StaleRunningApp`): brew can exit 0 while the
   app that was already open keeps the old code (`--no-quit`, or a package whose
   quit step does nothing). No public API reports the CFBundleVersion the process
-  loaded, so the live check compares `launchDate` with the installed bundle's
-  modification time. `systemextensionsctl list` (no privileges; an unreadable
-  list is unknown and never stale) catches an extension still on the old
-  version. The finished sheet then says "Upgrade finished; restart needed" and
+  loaded, so Tankard reads it with `/usr/bin/lsappinfo` for the matching pids
+  and compares it with the bundle on disk. Equal is current, different is stale,
+  and either side missing is unknown; unknown is never reported as a clean
+  upgrade. `systemextensionsctl list` (no privileges; an unreadable list is
+  unknown and never stale) catches an extension still on the old version. The
+  finished sheet then says "Upgrade finished; restart needed" and
   "Updated. Restart <App> to finish updating." History stays succeeded. Restart
   calls the existing `requestQuit` (`NSRunningApplication.terminate`) and never
   force-kills. If the app is still running after about 20 seconds, Tankard says
   "<App> didn't quit; restart it yourself." and leaves it running, marker kept.
-  After a quit it reopens the app and checks again. A connection-critical cask
+  After a quit it reopens the app and checks again, for up to 10 seconds, until
+  the loaded version is the new one. A connection-critical cask
   (class A or B, including Tailscale) gets no Restart button while any remote
   session is detected: "Restart <App> when you're at this Mac.", checked again
   at click time. With "Don't quit running apps" on, the plan warns that an open

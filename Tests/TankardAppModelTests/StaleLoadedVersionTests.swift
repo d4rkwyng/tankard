@@ -117,7 +117,7 @@ struct LoadedVersionVerdictTests {
         #expect(mark?.note == "Couldn't check whether Tailscale restarted after the update.")
     }
 
-    // Was `extensions: .unknown`, which pinned the wrong behaviour: an extension
+    // Was `extensions: .unknown`, which pinned the wrong behavior: an extension
     // list that couldn't be read is not "nothing to say" (see the next test).
     @Test func aCurrentOrNotRunningAppWithAReadableExtensionListHasNothingToSay() {
         let bundles = [facts(Self.tsPath, "io.tailscale.ipn.macsys", version: "101.106.6")]

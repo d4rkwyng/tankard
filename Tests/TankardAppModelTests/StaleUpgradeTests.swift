@@ -582,7 +582,8 @@ struct StaleRestartAndPlanTests {
                facts: @escaping @Sendable (Package) -> [InstalledBundleFacts] = { _ in [] },
                relaunchedVersion: String? = "63",
                reopenAs: String? = nil,
-               extensions: @escaping @Sendable () async -> SystemExtensionList.Parsed = { .entries([]) }) async -> AppStore {
+               extensions: @escaping @Sendable () async -> SystemExtensionList.Parsed = { .entries([]) },
+               recheckWindow: Duration = .milliseconds(30)) async -> AppStore {
         var deps = Demo.dependencies(.arm64, pace: 0)
         deps.appManagementGate = false
         deps.remoteProbe = remote
@@ -592,7 +593,7 @@ struct StaleRestartAndPlanTests {
         deps.systemExtensionList = extensions
         deps.restartTimeout = .milliseconds(30)
         deps.restartPoll = .milliseconds(5)
-        deps.restartRecheckWindow = .milliseconds(30)
+        deps.restartRecheckWindow = recheckWindow
         deps.reopenApp = { id in
             apps.apps.append(RunningApp(path: "/Applications/Google Chrome.app", bundleID: reopenAs ?? id, loadedVersion: relaunchedVersion))
             return true
@@ -706,9 +707,11 @@ struct StaleRestartAndPlanTests {
     /// Opens the Chrome upgrade sheet with the app still running the old version, ready for Restart.
     private func staleChrome(_ spy: StaleQuitSpy, facts: @escaping @Sendable (Package) -> [InstalledBundleFacts],
                              relaunchedVersion: String? = "63", reopenAs: String? = nil,
-                             extensions: @escaping @Sendable () async -> SystemExtensionList.Parsed = { .entries([]) })
+                             extensions: @escaping @Sendable () async -> SystemExtensionList.Parsed = { .entries([]) },
+                             recheckWindow: Duration = .milliseconds(30))
         async throws -> (AppStore, UpgradeSession, UpgradeSession.Item) {
-        let store = await store(apps: spy, facts: facts, relaunchedVersion: relaunchedVersion, reopenAs: reopenAs, extensions: extensions)
+        let store = await store(apps: spy, facts: facts, relaunchedVersion: relaunchedVersion, reopenAs: reopenAs,
+                                extensions: extensions, recheckWindow: recheckWindow)
         store.insights.settings.dontQuitAppsDuringUpgrade = true
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
         store.requestUpgrade([chrome])
@@ -756,6 +759,9 @@ struct StaleRestartAndPlanTests {
         let spy = StaleQuitSpy(apps: [RunningApp(path: "/Applications/Google Chrome.app", bundleID: "com.google.Chrome", loadedVersion: "62")])
         let disk = chromeFacts()
         let reads = Reads()
+        // The helper's 30 ms window is shorter than one off-main plist read can
+        // take on a busy Mac, so the deadline would expire after a single pass.
+        // This check needs several passes: keep a window long enough for that.
         let (store, session, item) = try await staleChrome(spy, facts: { p in
             guard p.name == "google-chrome" else { return [] }
             if reads.armed {
@@ -766,7 +772,7 @@ struct StaleRestartAndPlanTests {
         }, relaunchedVersion: nil, extensions: {
             if reads.armed { reads.passes += 1 }
             return .entries([])
-        })
+        }, recheckWindow: .seconds(2))
         reads.armed = true
         await store.restartStaleApp(item.id)
         #expect(reads.passes >= 3, "the window ran several passes: \(reads.passes)")

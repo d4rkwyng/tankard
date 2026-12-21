@@ -76,8 +76,8 @@ public struct AutoUpdateSchedule: Equatable, Sendable {
 public struct RunningApp: Equatable, Sendable {
     public var path: String?
     public var bundleID: String?
-    /// When the process launched. The live check compares this with the
-    /// installed bundle's modification time (see `StaleRunningApp`).
+    /// When the process launched. The stale-app check uses the loaded
+    /// CFBundleVersion, not this date (see `StaleRunningApp`).
     public var launchDate: Date?
     /// CFBundleVersion the process loaded, when the caller knows it. The
     /// live app leaves this nil: no public API reports it.

@@ -8,10 +8,10 @@ import TankardCore
 // loaded: NSRunningApplication exposes launchDate and bundleURL only, and
 // Launch Services' LSCopyApplicationInformation is not in the public SDK
 // (the private symbol is not called). Reading the bundle URL's Info.plist
-// after brew replaces the bundle returns the new on-disk version. So the
-// live check compares launchDate with the installed bundle's modification
-// time. `loadedVersion`, when a caller has it, is the version the process
-// loaded and decides on its own.
+// after brew replaces the bundle returns the new on-disk version. The live
+// check reads the loaded version with /usr/bin/lsappinfo for the matching
+// pids and compares it with the bundle on disk. Equal is current, different
+// is stale, and either side missing is unknown.
 
 /// The installed app bundle, as read from disk (or supplied by a test).
 public struct InstalledBundleFacts: Equatable, Sendable {

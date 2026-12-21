@@ -219,7 +219,7 @@ public final class AppStore {
         public var reopenGrace: Duration = .seconds(15)
         public var reopenPoll: Duration = .seconds(1)
         public var reopenVerify: Duration = .seconds(5)
-        /// 0.9.16: the bundle on disk for a cask (versions and modification
+        /// 0.9.16: the bundle on disk for a cask (versions and creation
         /// time). Default reads nothing (tests, demo). `live()` reads the
         /// app's Info.plist and executable.
         public var bundleFacts: @Sendable (Package) -> [InstalledBundleFacts] = { _ in [] }
