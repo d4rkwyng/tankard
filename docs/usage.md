@@ -481,11 +481,12 @@ arrived for about 5 seconds, the line says "Waiting for data…" instead. A down
   this run" for them.
 
 **Skip compiling.** An upgrade with no bottle for your Mac is marked "No bottle: will
-compile from source" before anything starts. When any selected upgrade would compile, the
-sheet opens on a plan first: tick **Skip packages that would compile** to upgrade only the
-bottled ones. The Upgrades filter offers the same thing as a **Skip packages that would
-compile** button. In Intelbrew mode the warning also says how long the build took on the
-Intelbrew builder; expect longer on an older Mac.
+compile from source" before anything starts. A bottled upgrade that would install or
+upgrade a dependency from source is marked with that dependency's name. When any selected
+upgrade would compile, the sheet opens on a plan first: tick **Skip packages that would
+compile** to upgrade only the ones that stay on bottles. The Upgrades filter offers the same
+thing as **Upgrade N without building from source**. In Intelbrew mode the warning also says
+how long the build took on the Intelbrew builder; expect longer on an older Mac.
 
 **Long builds.** While a package builds from source, the sheet (and the small progress
 window) shows how long it has been building: "Building from source… 4 min so far". brew

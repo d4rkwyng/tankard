@@ -29,6 +29,9 @@
 "%@ cancelled" = "%@ 취소됨";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "%1$@이(가) 스캔 이후 변경되어(현재 버전 %2$@) Tankard가 교체하지 않았습니다. 다시 스캔을 클릭해 Homebrew로 할 수 있는 작업을 확인하세요.";
 "%@ complete" = "%@ 완료";
+"%@ conflicts with %@, which are already installed. Homebrew won't install it until the conflicting packages are removed." = "%@은(는) 이미 설치된 %@와(과) 충돌합니다. 충돌하는 패키지를 제거하기 전에는 Homebrew가 설치하지 않습니다.";
+"%@ conflicts with %@, which is already installed. Homebrew won't install it until the conflicting package is removed." = "%@은(는) 이미 설치된 %@와(과) 충돌합니다. 충돌하는 패키지를 제거하기 전에는 Homebrew가 설치하지 않습니다.";
+"%@ conflicts with %@, which is also in this install. Homebrew won't install both." = "%@은(는) 이번 설치에 포함된 %@와(과) 충돌합니다. Homebrew는 둘 다 설치하지 않습니다.";
 "%@ could not be put back, so these steps did not run: %@. Restore again from Restore Points to retry." = "%@을(를) 되돌리지 못해 다음 단계가 실행되지 않았습니다: %@. 다시 시도하려면 복원 지점에서 다시 복원하세요.";
 "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@이(가) 종료되지 않아 업그레이드를 보류했습니다. 직접 종료한 다음 다시 업그레이드하세요.";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ 시작되지 않음: %@이(가) 아직 실행 중입니다. 끝난 후 다시 시도하세요.";
@@ -381,6 +384,7 @@
 "Commands in your shell may run the system's copy instead of Homebrew's. Only your shell profile changes this." = "셸의 명령이 Homebrew가 아닌 시스템의 사본을 실행할 수 있습니다. 셸 프로파일만 이를 바꿉니다.";
 "Compares versions as brew does. Packages that don't qualify are skipped and logged, to upgrade by hand. Versions that can't be compared (dates, letters) upgrade automatically only under All versions." = "brew와 같은 방식으로 버전을 비교합니다. 조건에 맞지 않는 패키지는 건너뛰고 기록하며, 직접 업그레이드해야 합니다. 비교할 수 없는 버전(날짜, 문자)은 모든 버전에서만 자동으로 업그레이드됩니다.";
 "Compiles" = "컴파일";
+"Conflicts with %@." = "%@와(과) 충돌합니다.";
 "Continue Without It" = "허용 없이 계속";
 "Continue only if you trust whoever wrote this file." = "이 파일을 작성한 사람을 신뢰하는 경우에만 계속하십시오.";
 "Continue without relaunching" = "다시 시작하지 않고 계속";
@@ -596,6 +600,7 @@
 "Homebrew rebuilds pkgconf for this macOS, so it stays built from source" = "Homebrew가 이 macOS용으로 pkgconf를 다시 빌드하므로 소스에서 빌드된 상태로 유지됩니다";
 "Homebrew records it as %@; brew doesn't compare versions for apps that update themselves." = "Homebrew에는 %@(으)로 기록됩니다. 자체 업데이트하는 앱은 brew가 버전을 비교하지 않습니다.";
 "Homebrew reported an error and %@ may be incomplete. Tankard kept a copy of the old version at %@." = "Homebrew가 오류를 보고했고 %1$@이(가) 불완전할 수 있습니다. Tankard가 이전 버전의 사본을 %2$@에 보관했습니다.";
+"Homebrew runs a post-install step after installing this formula." = "Homebrew는 이 formula를 설치한 뒤 post-install 단계를 실행합니다.";
 "Homebrew still has it, but will disable it later." = "Homebrew에는 아직 있지만 나중에 비활성화할 예정입니다.";
 "Homebrew updates it" = "Homebrew가 업데이트";
 "Homebrew was busy" = "Homebrew가 사용 중이었습니다";
@@ -627,10 +632,15 @@
 "Install %@ (compiles)…" = "%@ 설치(컴파일)…";
 "Install %@ (may compile)…" = "%@ 설치(컴파일할 수 있음)…";
 "Install %@ from source?" = "%@을(를) 소스에서 설치할까요?";
+"Install %@?" = "%@을(를) 설치할까요?";
+"Install %@? It conflicts with another package." = "%@을(를) 설치할까요? 다른 패키지와 충돌합니다.";
 "Install %@? It may compile." = "%@을(를) 설치할까요? 컴파일될 수 있습니다.";
+"Install %@? It may not work on this Mac." = "%@을(를) 설치할까요? 이 Mac에서는 작동하지 않을 수 있습니다.";
+"Install %@…" = "%@ 설치…";
 "Install (checking…)" = "설치(확인 중…)";
 "Install (compiles)" = "설치(컴파일)";
 "Install (may compile)" = "설치(컴파일할 수 있음)";
+"Install Anyway" = "그래도 설치";
 "Install Intelbrew (recommended for Intel Macs)" = "Intelbrew 설치(Intel Mac 권장)";
 "Install again from Discover or the package's details." = "둘러보기 또는 패키지 상세 정보에서 다시 설치하세요.";
 "Install command" = "설치 명령";
@@ -1353,6 +1363,11 @@
 "This is a symbolic link, not the app itself. Tankard doesn't adopt links." = "앱 자체가 아니라 심볼릭 링크입니다. Tankard는 링크를 가져오지 않습니다.";
 "This isn't a regular file, so Tankard didn't read it as a Brewfile." = "이것은 일반 파일이 아니므로 Tankard가 Brewfile로 읽지 않았습니다.";
 "This macOS version isn't supported by Homebrew" = "이 macOS 버전은 Homebrew에서 지원하지 않습니다";
+"This package isn't supported on macOS %@ (it needs macOS %@)." = "이 패키지는 macOS %@에서 지원되지 않습니다(macOS %@ 필요).";
+"This package isn't supported on this Mac's processor (%@; it needs %@)." = "이 패키지는 이 Mac의 프로세서에서 지원되지 않습니다(%@, %@ 필요).";
+"This package needs Linux and can't be installed on this Mac." = "이 패키지는 Linux가 필요하므로 이 Mac에 설치할 수 없습니다.";
+"This package needs Rosetta 2 on Apple silicon. Homebrew may ask to install Rosetta before it can run." = "이 패키지는 Apple Silicon에서 Rosetta 2가 필요합니다. 실행하기 전에 Homebrew가 Rosetta 설치를 요청할 수 있습니다.";
+"This package needs macOS %@ or later. This Mac is running macOS %@." = "이 패키지는 macOS %@ 이상이 필요합니다. 이 Mac은 macOS %@을(를) 실행 중입니다.";
 "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)" = "이 복원 지점의 tap, formulae, cask를 Brewfile로 만듭니다(버전 없음: Brewfile에는 버전이 없습니다)";
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "이 단계에는 관리자 권한이 필요하며 Tankard가 요청할 수 없습니다. 터미널에서 실행하세요:";
 "This tap isn't trusted yet" = "이 Tap은 아직 신뢰되지 않았습니다";

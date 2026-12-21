@@ -29,6 +29,9 @@
 "%@ cancelled" = "%@ 已取消";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "%1$@ 自扫描后已更改（现为 %2$@ 版本），因此 Tankard 没有替换它。点击“重新扫描”查看 Homebrew 可以如何处理它。";
 "%@ complete" = "%@ 已完成";
+"%@ conflicts with %@, which are already installed. Homebrew won't install it until the conflicting packages are removed." = "%@ 与已安装的 %@ 冲突。在移除冲突的软件包之前，Homebrew 不会安装它。";
+"%@ conflicts with %@, which is already installed. Homebrew won't install it until the conflicting package is removed." = "%@ 与已安装的 %@ 冲突。在移除冲突的软件包之前，Homebrew 不会安装它。";
+"%@ conflicts with %@, which is also in this install. Homebrew won't install both." = "%@ 与此次安装中的 %@ 冲突。Homebrew 不会同时安装两者。";
 "%@ could not be put back, so these steps did not run: %@. Restore again from Restore Points to retry." = "未能恢复 %@，因此未运行这些步骤：%@。请从“恢复点”再次恢复以重试。";
 "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ 没有退出，因此其升级已暂缓。请自行退出它，然后再次升级。";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ 未启动：%@ 仍在运行。请在其完成后重试。";
@@ -381,6 +384,7 @@
 "Commands in your shell may run the system's copy instead of Homebrew's. Only your shell profile changes this." = "你 shell 中的命令可能运行系统自带的副本，而不是 Homebrew 的。只有你的 shell 配置文件能改变这一点。";
 "Compares versions as brew does. Packages that don't qualify are skipped and logged, to upgrade by hand. Versions that can't be compared (dates, letters) upgrade automatically only under All versions." = "按 brew 的方式比较版本。不符合条件的软件包会被跳过并记入日志，需手动升级。无法比较的版本（日期、字母）只有在“所有版本”下才会自动升级。";
 "Compiles" = "编译";
+"Conflicts with %@." = "与 %@ 冲突。";
 "Continue Without It" = "不授权继续";
 "Continue only if you trust whoever wrote this file." = "仅当你信任此文件的作者时才继续。";
 "Continue without relaunching" = "不重新启动，继续";
@@ -596,6 +600,7 @@
 "Homebrew rebuilds pkgconf for this macOS, so it stays built from source" = "Homebrew 会为这个 macOS 重新构建 pkgconf，因此它仍从源代码构建";
 "Homebrew records it as %@; brew doesn't compare versions for apps that update themselves." = "Homebrew 记录的版本为 %@；对于自行更新的 App，brew 不比较版本。";
 "Homebrew reported an error and %@ may be incomplete. Tankard kept a copy of the old version at %@." = "Homebrew 报告了错误，%1$@ 可能不完整。Tankard 在 %2$@ 保留了旧版本的副本。";
+"Homebrew runs a post-install step after installing this formula." = "Homebrew 会在安装此 formula 后运行 post-install 步骤。";
 "Homebrew still has it, but will disable it later." = "Homebrew 仍保留它，但之后会将其停用。";
 "Homebrew updates it" = "由 Homebrew 更新";
 "Homebrew was busy" = "Homebrew 正忙";
@@ -627,10 +632,15 @@
 "Install %@ (compiles)…" = "安装 %@（需编译）…";
 "Install %@ (may compile)…" = "安装 %@（可能需编译）…";
 "Install %@ from source?" = "从源码安装 %@？";
+"Install %@?" = "要安装 %@ 吗？";
+"Install %@? It conflicts with another package." = "要安装 %@ 吗？它与另一个软件包冲突。";
 "Install %@? It may compile." = "安装 %@？它可能需要编译。";
+"Install %@? It may not work on this Mac." = "要安装 %@ 吗？它可能无法在这台 Mac 上运行。";
+"Install %@…" = "安装 %@…";
 "Install (checking…)" = "安装（正在检查…）";
 "Install (compiles)" = "安装（需编译）";
 "Install (may compile)" = "安装（可能需编译）";
+"Install Anyway" = "仍然安装";
 "Install Intelbrew (recommended for Intel Macs)" = "安装 Intelbrew（推荐用于 Intel Mac）";
 "Install again from Discover or the package's details." = "请从“探索”或软件包详细信息中重新安装。";
 "Install command" = "安装命令";
@@ -1353,6 +1363,11 @@
 "This is a symbolic link, not the app itself. Tankard doesn't adopt links." = "这是一个符号链接，而不是 App 本身。Tankard 不接管链接。";
 "This isn't a regular file, so Tankard didn't read it as a Brewfile." = "这不是普通文件，因此 Tankard 没有将其作为 Brewfile 读取。";
 "This macOS version isn't supported by Homebrew" = "Homebrew 不支持此 macOS 版本";
+"This package isn't supported on macOS %@ (it needs macOS %@)." = "此软件包不支持 macOS %@（需要 macOS %@）。";
+"This package isn't supported on this Mac's processor (%@; it needs %@)." = "此软件包不支持这台 Mac 的处理器（%@；需要 %@）。";
+"This package needs Linux and can't be installed on this Mac." = "此软件包需要 Linux，无法安装在这台 Mac 上。";
+"This package needs Rosetta 2 on Apple silicon. Homebrew may ask to install Rosetta before it can run." = "此软件包在 Apple 芯片上需要 Rosetta 2。Homebrew 可能会在运行前要求安装 Rosetta。";
+"This package needs macOS %@ or later. This Mac is running macOS %@." = "此软件包需要 macOS %@ 或更高版本。这台 Mac 正在运行 macOS %@。";
 "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)" = "此恢复点的 tap、formula 和 cask，以 Brewfile 形式导出（不含版本：Brewfile 中没有版本）";
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "此步骤需要管理员权限，而 Tankard 无法请求。请在“终端”中运行：";
 "This tap isn't trusted yet" = "此 Tap 尚未被信任";

@@ -1561,6 +1561,162 @@
         }
       }
     },
+    "%@ conflicts with %@, which are already installed. Homebrew won't install it until the conflicting packages are removed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ steht in Konflikt mit %@, die bereits installiert sind. Homebrew installiert es erst, wenn die in Konflikt stehenden Pakete entfernt sind."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est en conflit avec %@, déjà installés. Homebrew ne l'installera pas tant que les paquets en conflit n'auront pas été supprimés."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ entra en conflicto con %@, que ya están instalados. Homebrew no lo instalará hasta que se eliminen los paquetes en conflicto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は、すでにインストールされている %@ と競合します。競合するパッケージを削除するまで、Homebrew はインストールしません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 与已安装的 %@ 冲突。在移除冲突的软件包之前，Homebrew 不会安装它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ entra em conflito com %@, que já estão instalados. O Homebrew não o instalará até que os pacotes em conflito sejam removidos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è in conflitto con %@, già installati. Homebrew non lo installerà finché i pacchetti in conflitto non vengono rimossi."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@은(는) 이미 설치된 %@와(과) 충돌합니다. 충돌하는 패키지를 제거하기 전에는 Homebrew가 설치하지 않습니다."
+          }
+        }
+      }
+    },
+    "%@ conflicts with %@, which is already installed. Homebrew won't install it until the conflicting package is removed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ steht in Konflikt mit %@, das bereits installiert ist. Homebrew installiert es erst, wenn das in Konflikt stehende Paket entfernt ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est en conflit avec %@, déjà installé. Homebrew ne l'installera pas tant que le paquet en conflit n'aura pas été supprimé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ entra en conflicto con %@, que ya está instalado. Homebrew no lo instalará hasta que se elimine el paquete en conflicto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は、すでにインストールされている %@ と競合します。競合するパッケージを削除するまで、Homebrew はインストールしません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 与已安装的 %@ 冲突。在移除冲突的软件包之前，Homebrew 不会安装它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ entra em conflito com %@, que já está instalado. O Homebrew não o instalará até que o pacote em conflito seja removido."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è in conflitto con %@, già installato. Homebrew non lo installerà finché il pacchetto in conflitto non viene rimosso."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@은(는) 이미 설치된 %@와(과) 충돌합니다. 충돌하는 패키지를 제거하기 전에는 Homebrew가 설치하지 않습니다."
+          }
+        }
+      }
+    },
+    "%@ conflicts with %@, which is also in this install. Homebrew won't install both.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ steht in Konflikt mit %@, das ebenfalls in dieser Installation enthalten ist. Homebrew installiert nicht beide."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est en conflit avec %@, également prévu dans cette installation. Homebrew n'installera pas les deux."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ entra en conflicto con %@, que también forma parte de esta instalación. Homebrew no instalará ambos."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は、このインストールに含まれる %@ と競合します。Homebrew は両方をインストールしません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 与此次安装中的 %@ 冲突。Homebrew 不会同时安装两者。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ entra em conflito com %@, que também faz parte desta instalação. O Homebrew não instalará os dois."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è in conflitto con %@, incluso anch'esso in questa installazione. Homebrew non installerà entrambi."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@은(는) 이번 설치에 포함된 %@와(과) 충돌합니다. Homebrew는 둘 다 설치하지 않습니다."
+          }
+        }
+      }
+    },
     "%@ could not be put back, so these steps did not run: %@. Restore again from Restore Points to retry.": {
       "localizations": {
         "de": {
@@ -23579,6 +23735,58 @@
         }
       }
     },
+    "Conflicts with %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steht in Konflikt mit %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En conflit avec %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entra en conflicto con %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ と競合します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与 %@ 冲突。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entra em conflito com %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In conflitto con %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@와(과) 충돌합니다."
+          }
+        }
+      }
+    },
     "Continue Without It": {
       "localizations": {
         "de": {
@@ -34759,6 +34967,58 @@
         }
       }
     },
+    "Homebrew runs a post-install step after installing this formula.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew führt nach der Installation dieser Formula einen Post-Install-Schritt aus."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew exécute une étape post-install après l'installation de cette formule."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew ejecuta un paso posterior a la instalación después de instalar esta fórmula."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew はこの formula のインストール後に post-install 手順を実行します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 会在安装此 formula 后运行 post-install 步骤。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew executa uma etapa de pós-instalação depois de instalar esta fórmula."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew esegue un passaggio post-installazione dopo aver installato questa formula."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew는 이 formula를 설치한 뒤 post-install 단계를 실행합니다."
+          }
+        }
+      }
+    },
     "Homebrew still has it, but will disable it later.": {
       "localizations": {
         "de": {
@@ -36599,6 +36859,110 @@
         }
       }
     },
+    "Install %@?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ installieren?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installer %@ ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Instalar %@?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ をインストールしますか？"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要安装 %@ 吗？"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalar %@?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installare %@?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@을(를) 설치할까요?"
+          }
+        }
+      }
+    },
+    "Install %@? It conflicts with another package.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ installieren? Es steht in Konflikt mit einem anderen Paket."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installer %@ ? Il est en conflit avec un autre paquet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Instalar %@? Entra en conflicto con otro paquete."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ をインストールしますか？別のパッケージと競合します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要安装 %@ 吗？它与另一个软件包冲突。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalar %@? Ele entra em conflito com outro pacote."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installare %@? È in conflitto con un altro pacchetto."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@을(를) 설치할까요? 다른 패키지와 충돌합니다."
+          }
+        }
+      }
+    },
     "Install %@? It may compile.": {
       "localizations": {
         "de": {
@@ -36647,6 +37011,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@을(를) 설치할까요? 컴파일될 수 있습니다."
+          }
+        }
+      }
+    },
+    "Install %@? It may not work on this Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ installieren? Es funktioniert auf diesem Mac möglicherweise nicht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installer %@ ? Il risque de ne pas fonctionner sur ce Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Instalar %@? Puede que no funcione en este Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ をインストールしますか？この Mac では動作しない可能性があります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要安装 %@ 吗？它可能无法在这台 Mac 上运行。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalar %@? Ele pode não funcionar neste Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installare %@? Potrebbe non funzionare su questo Mac."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@을(를) 설치할까요? 이 Mac에서는 작동하지 않을 수 있습니다."
+          }
+        }
+      }
+    },
+    "Install %@…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ installieren …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installer %@…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalar %@…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ をインストール…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装 %@…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalar %@…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installa %@…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 설치…"
           }
         }
       }
@@ -36803,6 +37271,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "설치(컴파일할 수 있음)"
+          }
+        }
+      }
+    },
+    "Install Anyway": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trotzdem installieren"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installer quand même"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalar de todos modos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このままインストール"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍然安装"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalar mesmo assim"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installa comunque"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그래도 설치"
           }
         }
       }
@@ -75373,6 +75893,266 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 macOS 버전은 Homebrew에서 지원하지 않습니다"
+          }
+        }
+      }
+    },
+    "This package isn't supported on macOS %@ (it needs macOS %@).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Paket wird unter macOS %@ nicht unterstützt (es benötigt macOS %@)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce paquet n'est pas pris en charge sous macOS %@ (il nécessite macOS %@)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este paquete no es compatible con macOS %@ (necesita macOS %@)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このパッケージは macOS %@ ではサポートされていません（macOS %@ が必要です）。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此软件包不支持 macOS %@（需要 macOS %@）。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este pacote não é compatível com o macOS %@ (ele precisa do macOS %@)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo pacchetto non è supportato su macOS %@ (richiede macOS %@)."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 패키지는 macOS %@에서 지원되지 않습니다(macOS %@ 필요)."
+          }
+        }
+      }
+    },
+    "This package isn't supported on this Mac's processor (%@; it needs %@).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Paket wird auf dem Prozessor dieses Macs nicht unterstützt (%@; benötigt %@)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce paquet n'est pas pris en charge par le processeur de ce Mac (%@ ; il nécessite %@)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este paquete no es compatible con el procesador de este Mac (%@; necesita %@)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このパッケージは、この Mac のプロセッサではサポートされていません（%@。%@ が必要です）。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此软件包不支持这台 Mac 的处理器（%@；需要 %@）。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este pacote não é compatível com o processador deste Mac (%@; ele precisa de %@)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo pacchetto non è supportato dal processore di questo Mac (%@; richiede %@)."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 패키지는 이 Mac의 프로세서에서 지원되지 않습니다(%@, %@ 필요)."
+          }
+        }
+      }
+    },
+    "This package needs Linux and can't be installed on this Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Paket benötigt Linux und kann auf diesem Mac nicht installiert werden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce paquet nécessite Linux et ne peut pas être installé sur ce Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este paquete necesita Linux y no se puede instalar en este Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このパッケージは Linux が必要なため、この Mac にはインストールできません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此软件包需要 Linux，无法安装在这台 Mac 上。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este pacote precisa do Linux e não pode ser instalado neste Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo pacchetto richiede Linux e non può essere installato su questo Mac."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 패키지는 Linux가 필요하므로 이 Mac에 설치할 수 없습니다."
+          }
+        }
+      }
+    },
+    "This package needs Rosetta 2 on Apple silicon. Homebrew may ask to install Rosetta before it can run.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Paket benötigt Rosetta 2 auf Apple Silicon. Homebrew fragt möglicherweise nach der Installation von Rosetta, bevor es ausgeführt werden kann."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce paquet nécessite Rosetta 2 sur Apple silicon. Homebrew peut demander d'installer Rosetta avant de pouvoir s'exécuter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este paquete necesita Rosetta 2 en Apple silicon. Homebrew puede pedir instalar Rosetta antes de poder ejecutarse."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このパッケージは Appleシリコン 上で Rosetta 2 が必要です。実行前に Homebrew が Rosetta のインストールを求めることがあります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此软件包在 Apple 芯片上需要 Rosetta 2。Homebrew 可能会在运行前要求安装 Rosetta。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este pacote precisa do Rosetta 2 no Apple silicon. O Homebrew pode pedir para instalar o Rosetta antes de poder executar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo pacchetto richiede Rosetta 2 su Apple silicon. Homebrew potrebbe chiedere di installare Rosetta prima di poterlo eseguire."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 패키지는 Apple Silicon에서 Rosetta 2가 필요합니다. 실행하기 전에 Homebrew가 Rosetta 설치를 요청할 수 있습니다."
+          }
+        }
+      }
+    },
+    "This package needs macOS %@ or later. This Mac is running macOS %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Paket benötigt macOS %@ oder neuer. Dieser Mac läuft mit macOS %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce paquet nécessite macOS %@ ou une version ultérieure. Ce Mac exécute macOS %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este paquete necesita macOS %@ o posterior. Este Mac ejecuta macOS %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このパッケージは macOS %@ 以降が必要です。この Mac は macOS %@ です。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此软件包需要 macOS %@ 或更高版本。这台 Mac 正在运行 macOS %@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este pacote precisa do macOS %@ ou posterior. Este Mac está executando o macOS %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo pacchetto richiede macOS %@ o successivo. Questo Mac esegue macOS %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 패키지는 macOS %@ 이상이 필요합니다. 이 Mac은 macOS %@을(를) 실행 중입니다."
           }
         }
       }

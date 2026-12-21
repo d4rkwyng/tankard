@@ -64,6 +64,20 @@ public struct CatalogEntry: Sendable, Identifiable, Equatable {
     /// (it isn't asked again), but a formula's bottle stays `.unknown`:
     /// whether it compiles isn't known.
     public var detailsFailed = false
+    /// Homebrew `conflicts_with` names.
+    public var conflictsWith: [String] = []
+    public var conflictsWithReasons: [String] = []
+    /// Formula `requirements` include Linux for a normal install.
+    public var requiresLinux = false
+    public var macosMinimum: String? = nil
+    public var macosMaximum: String? = nil
+    public var macosExact: [String] = []
+    public var requiredArch: [String] = []
+    public var caveatsRosetta = false
+    public var hasPostInstall = false
+    public var supportedPlatforms: [String] = []
+    /// brew's caveats, for Discover details.
+    public var caveats: String? = nil
 
     // Lower-cased once, for search.
     var keyName: String
@@ -138,8 +152,13 @@ public struct CatalogEntry: Sendable, Identifiable, Equatable {
                 autoUpdates: nil, dependencies: dependencies, caskDependencies: caskDependencies,
                 homepage: homepage, directDependencies: kind == .formula ? dependencies : nil,
                 currentDependencies: kind == .formula ? dependencies : nil,
+                caveats: caveats,
                 appPaths: appPaths, suitePaths: suitePaths, installsPkg: installsPkg,
-                sudoInstaller: sudoInstaller, prebuiltDownload: bottle == .prebuilt ? true : nil)
+                sudoInstaller: sudoInstaller, prebuiltDownload: bottle == .prebuilt ? true : nil,
+                conflictsWith: conflictsWith, conflictsWithReasons: conflictsWithReasons,
+                requiresLinux: requiresLinux, macosMinimum: macosMinimum, macosMaximum: macosMaximum,
+                macosExact: macosExact, requiredArch: requiredArch, caveatsRosetta: caveatsRosetta,
+                hasPostInstall: hasPostInstall, supportedPlatforms: supportedPlatforms)
     }
 }
 
@@ -169,13 +188,20 @@ public struct CatalogBuilder: Sendable {
         if badge == .fromSource, PrebuiltFormula.matches(info: f, hasBottle: false) {
             badge = .prebuilt
         }
-        return CatalogEntry(kind: .formula, name: f.name, fullName: f.fullName, tap: f.tap, desc: f.desc,
+        var e = CatalogEntry(kind: .formula, name: f.name, fullName: f.fullName, tap: f.tap, desc: f.desc,
                             version: f.currentPkgVersion ?? f.versions.head.map { "HEAD (\($0))" },
                             homepage: f.homepage, license: f.license, dependencies: f.dependencies ?? [],
                             buildDependencies: f.buildDependencies ?? [],
                             otherNames: (f.aliases ?? []) + (f.oldnames ?? []),
                             deprecated: f.deprecated ?? false, disabled: f.disabled ?? false,
                             bottle: badge, bottleTag: tag, bottleURL: url)
+        e.conflictsWith = f.conflictsWith
+        e.conflictsWithReasons = f.conflictsWithReasons
+        e.requiresLinux = f.requiresLinux
+        e.macosMinimum = f.macosRequirement?.version
+        e.hasPostInstall = f.hasPostInstall
+        e.caveats = f.caveats
+        return e
     }
 
     public func entry(_ c: BrewInfoJSON.Cask) -> CatalogEntry {
@@ -191,6 +217,14 @@ public struct CatalogBuilder: Sendable {
             e.installsPkg = a.pkg
             e.sudoInstaller = c.sudoInstaller
         }
+        e.conflictsWith = c.conflictsWith
+        e.macosMinimum = c.dependsOn?.macos.minimum
+        e.macosMaximum = c.dependsOn?.macos.maximum
+        e.macosExact = c.dependsOn?.macos.exact ?? []
+        e.requiredArch = c.dependsOn?.arch ?? []
+        e.caveatsRosetta = c.caveatsRosetta
+        e.supportedPlatforms = c.supportedPlatforms
+        e.caveats = c.caveats
         return e
     }
 }

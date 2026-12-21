@@ -68,7 +68,7 @@ struct UpgradePlanView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(plan.rows) { r in
-                        let row = UpgradePlan.Row(package: r.package, warning: store.deps.classifier.upgradeWarning(r.package))
+                        let row = UpgradePlan.Row(package: r.package, warning: store.deps.classifier.upgradeWarning(r.package, among: store.packages))
                         PlanRow(row: row, skipped: plan.skipCompiling && row.warning != nil, intelbrew: store.intelbrewMode)
                         Divider().opacity(0.5)
                     }
@@ -836,18 +836,35 @@ struct CompileInstallConfirm: View {
         // 0.9.4 (bug hunt R4): asked only because the bottle is unknown:
         // the copy says it may compile, not that it will.
         let unverified = ContextMenus.bottleUnverified(entry, compileWarning: warning)
+        let notices = store.installNotices(for: entry)
+        let compileAsk = warning != nil || unverified
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "hammer.circle.fill").font(.system(size: 34)).foregroundStyle(theme.badge(.source).dot)
+                Image(systemName: compileAsk ? "hammer.circle.fill" : "exclamationmark.triangle.fill")
+                    .font(.system(size: 34))
+                    .foregroundStyle(compileAsk ? theme.badge(.source).dot : Color.orange)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(unverified ? String(localized: "Install \(entry.name)? It may compile.")
-                                    : String(localized: "Install \(entry.name) from source?"))
+                    Text(compileAsk
+                         ? (unverified ? String(localized: "Install \(entry.name)? It may compile.")
+                                       : String(localized: "Install \(entry.name) from source?"))
+                         : InstallSafetyText.confirmTitle(entry.name, notices: notices))
                         .font(.system(size: 14, weight: .bold))
-                    Text(unverified
-                         ? InstallCompileText.unverifiedMessage(name: entry.name, intelbrew: discover.isLocalTaps)
-                         : Self.message(entry, intelbrew: discover.isLocalTaps, deps: deps, estimate: estimate))
-                        .font(.system(size: 12)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if compileAsk {
+                        Text(unverified
+                             ? InstallCompileText.unverifiedMessage(name: entry.name, intelbrew: discover.isLocalTaps)
+                             : Self.message(entry, intelbrew: discover.isLocalTaps, deps: deps, estimate: estimate))
+                            .font(.system(size: 12)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    ForEach(Array(InstallSafetyText.lines(notices.filter { n in
+                        if case .declaredConflicts = n { return false }
+                        if case .postInstall = n { return false }
+                        return true
+                    }, packageName: entry.name).enumerated()), id: \.offset) { _, text in
+                        Text(text)
+                            .font(.system(size: 12)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
             VStack(alignment: .leading, spacing: 5) {
@@ -863,7 +880,9 @@ struct CompileInstallConfirm: View {
                 Spacer()
                 Button("Cancel") { discover.confirmInstall = nil }
                     .keyboardShortcut(.cancelAction)
-                Button(unverified ? String(localized: "Install (may compile)") : String(localized: "Install (compiles)")) {
+                Button(compileAsk
+                       ? (unverified ? String(localized: "Install (may compile)") : String(localized: "Install (compiles)"))
+                       : String(localized: "Install Anyway")) {
                     store.confirmCompileInstall(entry)
                 }
                 .buttonStyle(.primaryAction)
