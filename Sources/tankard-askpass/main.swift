@@ -111,6 +111,12 @@ func fail(_ message: String) -> Never {
 /// right after.)
 func sendPassword(_ password: String) -> Bool {
     var bytes = Array(password.utf8)
+    defer { _ = bytes.withUnsafeMutableBytes { memset_s($0.baseAddress, $0.count, 0, $0.count) } }
+    return sendPasswordBytes(&bytes)
+}
+
+/// Writes `bytes` and a newline to stdout, then overwrites the bytes.
+func sendPasswordBytes(_ bytes: inout [UInt8]) -> Bool {
     bytes.append(0x0A)
     defer { _ = bytes.withUnsafeMutableBytes { memset_s($0.baseAddress, $0.count, 0, $0.count) } }
     var written = 0
@@ -119,6 +125,11 @@ func sendPassword(_ password: String) -> Bool {
         if n > 0 { written += n } else if n < 0 && errno == EINTR { continue } else { return false }
     }
     return true
+}
+
+func wipeBytes(_ bytes: inout [UInt8]) {
+    _ = bytes.withUnsafeMutableBytes { memset_s($0.baseAddress, $0.count, 0, $0.count) }
+    bytes.removeAll(keepingCapacity: false)
 }
 
 // 0.8.8 (security review #1): the TANKARD_ASKPASS_* debug hooks only in a
@@ -196,6 +207,23 @@ if env[Askpass.describeKey] == "1" {
 let snapshotPath = env[Askpass.snapshotKey].flatMap { $0.isEmpty ? nil : $0 }
 if snapshotPath == nil && isatty(STDOUT_FILENO) == 1 {
     fail("this is sudo's password helper (SUDO_ASKPASS); its output is a password, so it won't write to a terminal.")
+}
+
+// Run-scoped reuse: a later sudo of the same upgrade/install/reinstall/
+// uninstall run gets the password already typed, without another dialog.
+// A retry after a wrong password never reuses the cache.
+let batchID = env[SudoBatch.sessionKey].flatMap { SudoBatch.isSessionID($0) ? $0 : nil }
+let batchDir = ticketDir
+if snapshotPath == nil, request.isRetry, let batchID, let batchDir {
+    SudoBatch.Client.forget(sessionID: batchID, directory: batchDir)
+}
+if snapshotPath == nil, let batchID, let batchDir, !request.isRetry,
+   var cached = SudoBatch.Client.fetch(sessionID: batchID, directory: batchDir) {
+    defer { wipeBytes(&cached) }
+    if SudoBatch.cacheDecision(sessionPresent: true, isRetry: false, cacheHit: true) == .reuse {
+        askpassLog.info("reused the password already given for this run")
+        exit(sendPasswordBytes(&cached) ? 0 : 1)
+    }
 }
 
 let app = NSApplication.shared
@@ -484,12 +512,19 @@ panel.orderOut(nil)
 if snapshotPath == nil, !endDecision.sendsPassword, let matchedTicket, let ticketDir {
     AskpassTicket.markCancelled(matchedTicket, in: ticketDir, reason: endDecision.cancelReason)
 }
+if snapshotPath == nil, !endDecision.sendsPassword, let batchID, let batchDir {
+    SudoBatch.Client.forget(sessionID: batchID, directory: batchDir)
+}
 // Gate S3/B5: OK was first, so a Stop Now request lost: withdrawn, no mark,
 // and Tankard's stop holds as usual (the app sees no mark once this exits).
 if snapshotPath == nil, endDecision.sendsPassword, let matchedTicket, let ticketDir {
     AskpassTicket.withdrawStop(matchedTicket, in: ticketDir)
 }
 guard snapshotPath == nil, endDecision.sendsPassword else { exit(1) }
-let ok = sendPassword(field.stringValue)
+var typed = Array(field.stringValue.utf8)
 field.stringValue = ""
+if let batchID, let batchDir, !typed.isEmpty {
+    _ = SudoBatch.Client.store(sessionID: batchID, directory: batchDir, password: typed)
+}
+let ok = sendPasswordBytes(&typed)
 exit(ok ? 0 : 1)

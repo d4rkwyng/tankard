@@ -33,7 +33,8 @@ struct ReinstallSheet: View {
             CommandDetails(commands: [AppStore.reinstallDisplay(plan.packages)])
             if !plan.passwordPackages.isEmpty {
                 AdminPasswordNote(names: plan.passwordPackages.map(\.name), helper: store.deps.askpassHelper != nil,
-                                  uninstall: false, foreign: store.foreignAskpass())
+                                  uninstall: false, foreign: store.foreignAskpass(),
+                                  batched: plan.passwordPackages.count > 1 && store.deps.askpassHelper != nil && store.foreignAskpass() == nil)
             }
             HStack {
                 Spacer()

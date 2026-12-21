@@ -4,6 +4,7 @@ import Foundation
 import os
 import TankardCore
 
+
 /// 0.8.3: when brew's sudo may ask for the administrator password, and how
 /// Tankard lets it.
 ///
@@ -185,10 +186,17 @@ public enum AdminPassword {
     /// before running `sudo -A` with that helper. See `ForeignAskpass`.
     public static func environment(helper: String?, arguments: [String], display: String,
                                    foreign: ForeignAskpass? = nil,
-                                   passwordOf: Askpass.PasswordOf? = nil) -> [String: String] {
+                                   passwordOf: Askpass.PasswordOf? = nil,
+                                   batchSession: String? = nil) -> [String: String] {
         guard mayNeedSudo(arguments) else { return [:] }
         if foreign != nil { return unattendedEnvironment }
         return Askpass.environment(helper: helper, context: Askpass.context(command: display, passwordOf: passwordOf))
+            .merging(SudoBatch.environment(sessionID: batchSession)) { $1 }
+    }
+
+    /// Shown when several casks of one run share the password already typed.
+    public static var batchPasswordNote: String {
+        String(localized: "One password dialog for this run. Later apps that need it reuse that password until the run ends.")
     }
 
     /// 0.8.4: why a sudo-capable step must not run from Tankard, checked

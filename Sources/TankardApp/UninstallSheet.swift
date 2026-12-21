@@ -143,7 +143,8 @@ struct UninstallSheet: View {
                 let needingPassword = plan.removable.filter(AdminPassword.required)
                 if !needingPassword.isEmpty {
                     AdminPasswordNote(names: needingPassword.map(\.name), helper: store.deps.askpassHelper != nil, uninstall: true,
-                                      foreign: store.foreignAskpass())
+                                      foreign: store.foreignAskpass(),
+                                      batched: needingPassword.count > 1 && store.deps.askpassHelper != nil && store.foreignAskpass() == nil)
                 }
             }
             HStack {

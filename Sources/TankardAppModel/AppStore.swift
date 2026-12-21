@@ -2732,12 +2732,21 @@ public final class AppStore {
         // 0.8.5: an upgrade run asks for the password near the end, once.
         // 0.9.11: and Tankard's own cask after everything (`runOrder`).
         let ordered = action == .upgrade ? AdminPassword.runOrder(targets) : targets
+        let caskSteps = ordered.filter { AdminPassword.mayNeedSudo(BrewCommands.arguments(action, for: $0)) }.count
+        let sudoBatch: SudoBatch.Session? = {
+            guard SudoBatch.shouldStart(action: action.rawValue, caskSteps: caskSteps,
+                                        helper: deps.askpassHelper != nil, foreign: foreign != nil,
+                                        askOnce: insights.settings.askPasswordOnce),
+                  let home = AskpassTicket.liveHome() else { return nil }
+            return SudoBatch.Session.start(directory: AskpassTicket.directory(home: home))
+        }()
         // 0.9.7 (option A): the casks that need the password as one group,
         // only from a confirmed plan that named them, with the setting on.
-        let groupPlan = passwordGroup ? passwordGroupPlan(action, ordered, env: env, brew: brew, foreign: foreign, remote: policy) : nil
+        let groupPlan = passwordGroup ? passwordGroupPlan(action, ordered, env: env, brew: brew, foreign: foreign, remote: policy, batchSession: sudoBatch?.id) : nil
         // 0.9.6: N/M for the password dialog when several steps need it
-        // (0.9.7: none when they are one group: one dialog).
-        let passwordCounts = groupPlan == nil ? AdminPassword.passwordStepCounts(ordered) : [:]
+        // (0.9.7: none when they are one group: one dialog; none when the
+        // run reuses one password).
+        let passwordCounts = groupPlan == nil && sudoBatch == nil ? AdminPassword.passwordStepCounts(ordered) : [:]
         let readsAfterStop = action == .upgrade || action == .install || action == .reinstall
         let receiptCheck = deps.receiptReader
         // 0.9.15: a confirmed Uninstall is not held by the proof it
@@ -2775,6 +2784,7 @@ public final class AppStore {
             makeCommand: { [policy, dontQuit = insights.settings.dontQuitAppsDuringUpgrade,
                             keep = restorePoints.settings.keepPreviousVersion,
                             askpass = deps.askpassHelper, foreign, passwordCounts,
+                            batchID = sudoBatch?.id,
                             cleanupKeep = cleanupKeepList] p in
                 let args = BrewCommands.arguments(action, for: p)
                 // 0.4: "Don't quit running apps" adds brew's own variable for cask upgrades.
@@ -2790,7 +2800,8 @@ public final class AppStore {
                 // 0.8.3: a cask change may run sudo: Tankard's password dialog
                 // (not in the command shown or copied).
                 let password = AdminPassword.environment(helper: askpass, arguments: args, display: display,
-                                                         foreign: foreign, passwordOf: passwordCounts[p.id])
+                                                         foreign: foreign, passwordOf: passwordCounts[p.id],
+                                                         batchSession: batchID)
                 return QueuedCommand(executable: brew, arguments: args,
                                      environment: env.merging(extra) { $1 }.merging(password) { $1 },
                                      display: display)
@@ -2823,7 +2834,8 @@ public final class AppStore {
             passwordGroup: groupPlan,
             // 0.9.12 (g44 #1): the group's own last look before it starts.
             groupPrecondition: groupPlan == nil ? nil : groupAskpassPrecondition(client),
-            sudoReset: groupPlan == nil ? nil : deps.sudoReset,
+            sudoReset: groupPlan == nil && sudoBatch == nil ? nil : deps.sudoReset,
+            sudoBatch: sudoBatch,
             passwordFocus: deps.askpassFocus,
             onFinish: { [weak self] session in
                 self?.sessionFinished(session)
