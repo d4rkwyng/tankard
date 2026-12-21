@@ -879,6 +879,7 @@
 "On disk" = "ディスク上";
 "One brew uninstall each" = "それぞれ1回のbrew uninstall";
 "One password dialog for these apps, after the other upgrades: %@. Once started, this group can't be stopped partway: Stop Now lets it finish, and Tankard then checks each app." = "これらのアプリのパスワード入力は1回だけで、他のアップグレードの後に行います：%@。いったん開始すると、このグループは途中で停止できません。「今すぐ停止」では最後まで実行され、その後Tankardが各アプリを確認します。";
+"One password dialog for this run. Later apps that need it reuse that password until the run ends." = "この実行ではパスワードの確認は1回だけです。パスワードが必要な後続のアプリは、実行が終わるまでそのパスワードを再利用します。";
 "Online" = "オンライン";
 "Only available in Tankard.app." = "Tankard.appでのみ利用できます。";
 "Only if you really need this version. It downloads Homebrew's full package history, and you look after the old version yourself from then on." = "このバージョンがどうしても必要な場合のみ。Homebrewのパッケージ履歴をすべてダウンロードし、以後は古いバージョンを自分で管理することになります。";
