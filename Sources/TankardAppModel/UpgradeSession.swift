@@ -301,6 +301,8 @@ public final class UpgradeSession: Identifiable {
     /// applies to an Upgrade All run. Hand-picked runs keep `handPicked`.
     var origin: PlanOrigin = .handPicked
     public private(set) var stopRequested = false
+    /// Stop Now was clicked (including a second click, which is a no-op).
+    public private(set) var stopNowRequested = false
     /// 0.8.3: Stop Now was clicked: brew is being interrupted (it can take
     /// a few seconds to undo its unfinished step).
     public private(set) var stoppingNow = false
@@ -471,6 +473,9 @@ public final class UpgradeSession: Identifiable {
     /// run by then and no quit prompt stops a ⌘Q, so the app settles the
     /// run journal here rather than only at the end.
     @ObservationIgnored var onUpgradeCheckStarted: (@MainActor (UpgradeSession) -> Void)?
+    /// Called when a step or download reaches a terminal state, so the
+    /// interrupted-run journal can drop packages that already finished.
+    @ObservationIgnored var onItemsChanged: (@MainActor (UpgradeSession) -> Void)?
     /// Steps brew exited non-zero for although the package was upgraded.
     public private(set) var upgradedAnyway: Set<UUID> = []
     /// 0.8.10: a Replace whose brew exited non-zero after the app at the
@@ -906,8 +911,10 @@ public final class UpgradeSession: Identifiable {
     /// and time left are read; a download that stops still updates.
     public func statusLine(behindBrewUpdate: Bool, at date: Date) -> String {
         if behindBrewUpdate && notStarted { return String(localized: "Waiting for brew update to finish…") }
-        if stoppingNow, let c = current { return stoppingLine(c.package.name, at: date) }
+        if !isFinished, stoppingNow, let c = current { return stoppingLine(c.package.name, at: date) }
+        if !isFinished, stoppingNow, isFetching { return String(localized: "Stopping download…") }
         if checkingStopped { return String(localized: "Checking what the stop left…") }
+        if !isFinished, stoppingNow { return String(localized: "Stopping…") }
         if lockWait != nil, current != nil { return String(localized: "Waiting for another Homebrew command to finish…") }
         if action == .cleanup, current != nil { return String(localized: "Running brew cleanup…") }
         if isFetching {
@@ -1007,10 +1014,13 @@ public final class UpgradeSession: Identifiable {
         }
     }
 
-    /// Stops the running command too (its whole process group).
+    /// Stops the running command too (its whole process group). A second
+    /// click is a no-op: the first already cancelled the queue.
     public func stopNow() {
+        guard !stopNowRequested else { return }
+        stopNowRequested = true
         stopRequested = true
-        if current != nil { stoppingNow = true }
+        stoppingNow = true
         // 0.9.4: one call for the downloads and the steps. In two calls the
         // queue could start a step between them, after the download's stop.
         queue.cancel(prefetchIDs.filter { fetchStates[$0]?.isTerminal == false }
@@ -1260,6 +1270,12 @@ public final class UpgradeSession: Identifiable {
             }
             noteChainSkipped(after: i)
         }
+        switch event {
+        case .finished, .cancelled, .failed, .skipped:
+            onItemsChanged?(self)
+        default:
+            break
+        }
         finishIfDone()
     }
 
@@ -1460,6 +1476,12 @@ public final class UpgradeSession: Identifiable {
         case .lockWait, .stopProgress:
             // Fetch steps are enqueued without a lock wait, and a fetch
             // stops at once (it installs nothing); nothing to show.
+            break
+        }
+        switch event {
+        case .finished, .cancelled, .failed, .skipped:
+            onItemsChanged?(self)
+        default:
             break
         }
         finishIfDone()
@@ -1876,6 +1898,7 @@ extension UpgradeSession {
                         items[i].state = .cancelled
                     }
                 }
+                onItemsChanged?(self)
                 finishIfDone()
                 return
             }
@@ -2063,6 +2086,7 @@ extension UpgradeSession {
         }
         group = g
         checkingGroup = false
+        onItemsChanged?(self)
         finishIfDone()
     }
 

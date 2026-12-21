@@ -16,9 +16,7 @@ import TankardCore
 extension UpgradeSession {
     /// Whether Stop Now should ask first: only while brew may be changing a
     /// package on disk. Not while it downloads (nothing is installed yet),
-    /// waits for brew's lock, or hasn't started; not for actions brew
-    /// itself finishes before it stops (an uninstall removes its keg with
-    /// interrupts deferred), nor clean up or taps.
+    /// waits for brew's lock, or hasn't started; not for clean up or taps.
     public var stopNowNeedsConfirmation: Bool {
         Self.stopNeedsConfirmation(action: action, running: current != nil && !isFinished,
                                    downloading: download != nil, waitingForLock: lockWait != nil)
@@ -32,8 +30,8 @@ extension UpgradeSession {
                                                   waitingForLock: Bool) -> Bool {
         guard running, !waitingForLock else { return false }
         switch action {
-        case .upgrade, .install, .reinstall, .replaceBottle, .restore, .adopt, .replaceApp: return true
-        case .uninstall, .cleanup, .autoremove, .tap, .untap: return false
+        case .upgrade, .install, .reinstall, .uninstall, .replaceBottle, .restore, .adopt, .replaceApp: return true
+        case .cleanup, .autoremove, .tap, .untap: return false
         }
     }
 
@@ -115,8 +113,9 @@ extension UpgradeSession {
         if stopNowNeedsConfirmation { confirmingStop = true } else { stopNow() }
     }
 
-    /// Stop Now has something to stop: a running or waiting step.
-    public var canStopNow: Bool { !isFinished && !stoppingNow }
+    /// Stop Now has something to stop: a running or waiting step, and
+    /// Stop Now has not already been clicked.
+    public var canStopNow: Bool { !isFinished && !stopNowRequested }
 
     /// 0.9.7: the sheet's line for what a stopped step left; nil for a step
     /// that wasn't running at the stop and changed nothing.

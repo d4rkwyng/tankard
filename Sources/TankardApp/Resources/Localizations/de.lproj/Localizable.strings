@@ -285,6 +285,8 @@
 "Auto-update log" = "Auto-Update-Protokoll";
 "Auto-update: brew update" = "Auto-Update: brew update";
 "Auto-update: downloading %lld packages" = "Auto-Update: %lld Pakete werden geladen";
+"Auto-update: stopping download…" = "Auto-Update: Download wird gestoppt…";
+"Auto-update: stopping…" = "Auto-Update: wird gestoppt…";
 "Auto-update: upgrading %@" = "Auto-Update: %@ wird aktualisiert";
 "Automatic updates" = "Automatische Updates";
 "Automatic updates never ask for your password." = "Automatische Updates fragen nie nach deinem Passwort.";
@@ -520,9 +522,7 @@
 "Formulae" = "Formulae";
 "Formulae that build from source may fail. Software Update installs the new version." = "Formulae, die aus Quellcode gebaut werden, können fehlschlagen. Die Softwareaktualisierung installiert die neue Version.";
 "Formulae that build from source may fail. The App Store updates Xcode." = "Formulae, die aus Quellcode gebaut werden, können fehlschlagen. Der App Store aktualisiert Xcode.";
-"Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest compile from source when installed." = "Formulae mit einer Bottle für diesen Mac (von Intelbrew oder Homebrew). Die übrigen werden bei der Installation aus Quellcode kompiliert.";
 "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest have no bottle here." = "Formeln mit einer Bottle für diesen Mac (Intelbrew oder Homebrew). Der Rest hat hier keine Bottle.";
-"Formulae with a bottle for this Mac. The rest compile from source when installed." = "Formulae mit einer Bottle für diesen Mac. Die übrigen werden bei der Installation aus Quellcode kompiliert.";
 "Formulae with a bottle for this Mac. The rest have no bottle here." = "Formeln mit einer Bottle für diesen Mac. Der Rest hat hier keine Bottle.";
 "Free up some space (Clean Up helps), then retry." = "Platz freigeben (Aufräumen hilft), dann erneut versuchen.";
 "From Homebrew's security check (OSV.dev)." = "Aus der Sicherheitsprüfung von Homebrew (OSV.dev).";
@@ -1173,10 +1173,12 @@
 "Stop After Current" = "Nach aktuellem stoppen";
 "Stop After Current and Quit" = "Nach aktuellem stoppen und beenden";
 "Stop Now" = "Sofort stoppen";
+"Stop Now; the next automatic run upgrades it" = "Sofort stoppen; der nächste automatische Lauf aktualisiert es";
 "Stop Trusting" = "Vertrauen entziehen";
 "Stop Trusting…" = "Vertrauen entziehen…";
 "Stop also unregisters it from launching at login." = "„Stoppen“ hebt auch die Registrierung für den Start bei der Anmeldung auf.";
-"Stop at the next safe point: a download stops at once, an open password dialog closes, and a package being installed finishes first" = "Am nächsten sicheren Punkt stoppen: Ein Download stoppt sofort, ein offener Passwortdialog wird geschlossen, und ein Paket, das gerade installiert wird, wird zuerst fertiggestellt";
+"Stop at the next safe point: a download or brew update stops at once, an open password dialog closes, and a package being installed or uninstalled finishes first" = "Am nächsten sicheren Punkt stoppen: Ein Download oder brew update stoppt sofort, ein offener Passwortdialog wird geschlossen, und ein Paket, das gerade installiert oder deinstalliert wird, wird zuerst fertiggestellt";
+"Stop at the next safe point: brew update or a download stops at once, and a package being upgraded finishes first" = "Am nächsten sicheren Punkt stoppen: brew update oder ein Download stoppt sofort, und ein Paket, das gerade aktualisiert wird, wird zuerst fertiggestellt";
 "Stop came too late: %@ was updated to %@. Tankard kept a copy of the old version at %@." = "Das Stoppen kam zu spät: %1$@ wurde auf %2$@ aktualisiert. Tankard hat eine Kopie der alten Version unter %3$@ behalten.";
 "Stop now?" = "Jetzt stoppen?";
 "Stop the security check. The last result is kept." = "Sicherheitsprüfung stoppen. Das letzte Ergebnis bleibt erhalten.";
@@ -1185,11 +1187,14 @@
 "Stopped" = "Gestoppt";
 "Stopped before anything changed. %@ is still %@." = "Gestoppt, bevor sich etwas geändert hat. %@ ist weiterhin %@.";
 "Stopped before anything changed. %@ isn't installed." = "Gestoppt, bevor sich etwas geändert hat. %@ ist nicht installiert.";
+"Stopped: Stop Now ended the automatic run" = "Gestoppt: Sofort stoppen hat den automatischen Lauf beendet";
 "Stopped: auto-update was snoozed during the run" = "Gestoppt: Auto-Update wurde während des Laufs zurückgestellt";
 "Stopped: auto-update was turned off during the run" = "Gestoppt: Auto-Update wurde während des Laufs deaktiviert";
 "Stopping %@…" = "%@ wird gestoppt…";
+"Stopping download…" = "Download wird gestoppt…";
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and nothing after it starts. Tankard then checks what is installed." = "Stoppen schließt jetzt den Passwortdialog, Homebrew bricht %@ also mit seinem eigenen Rollback ab, und danach startet nichts mehr. Tankard prüft dann, was installiert ist.";
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and the group's other apps don't get the password. Tankard then checks each app." = "Stoppen schließt jetzt den Passwortdialog, Homebrew bricht %@ also mit seinem eigenen Rollback ab, und die anderen Apps der Gruppe bekommen das Passwort nicht. Tankard prüft dann jede App.";
+"Stopping…" = "Wird gestoppt…";
 "Stops by itself after 60 seconds." = "Stoppt von selbst nach 60 Sekunden.";
 "Sunday" = "Sonntag";
 "Swaps an install without a bottle for a bottle" = "Tauscht eine Installation ohne Bottle gegen eine Bottle";

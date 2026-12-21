@@ -285,6 +285,8 @@
 "Auto-update log" = "자동 업데이트 로그";
 "Auto-update: brew update" = "자동 업데이트: brew update";
 "Auto-update: downloading %lld packages" = "자동 업데이트: 패키지 %lld개 다운로드 중";
+"Auto-update: stopping download…" = "자동 업데이트: 다운로드 중지 중…";
+"Auto-update: stopping…" = "자동 업데이트: 중지 중…";
 "Auto-update: upgrading %@" = "자동 업데이트: %@ 업그레이드 중";
 "Automatic updates" = "자동 업데이트";
 "Automatic updates never ask for your password." = "자동 업데이트는 암호를 묻지 않습니다.";
@@ -520,9 +522,7 @@
 "Formulae" = "Formula";
 "Formulae that build from source may fail. Software Update installs the new version." = "소스에서 빌드하는 formula가 실패할 수 있습니다. 소프트웨어 업데이트가 새 버전을 설치합니다.";
 "Formulae that build from source may fail. The App Store updates Xcode." = "소스에서 빌드하는 formula가 실패할 수 있습니다. App Store가 Xcode를 업데이트합니다.";
-"Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest compile from source when installed." = "이 Mac용 bottle이 있는 formula(Intelbrew 또는 Homebrew). 나머지는 설치할 때 소스에서 컴파일됩니다.";
 "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest have no bottle here." = "이 Mac용 bottle이 있는 formula(Intelbrew 또는 Homebrew). 나머지는 여기에 bottle이 없습니다.";
-"Formulae with a bottle for this Mac. The rest compile from source when installed." = "이 Mac용 bottle이 있는 formula. 나머지는 설치할 때 소스에서 컴파일됩니다.";
 "Formulae with a bottle for this Mac. The rest have no bottle here." = "이 Mac용 bottle이 있는 formula. 나머지는 여기에 bottle이 없습니다.";
 "Free up some space (Clean Up helps), then retry." = "공간을 확보한 뒤(정리하기가 도움이 됩니다) 다시 시도하세요.";
 "From Homebrew's security check (OSV.dev)." = "Homebrew의 보안 검사(OSV.dev) 기준.";
@@ -1173,10 +1173,12 @@
 "Stop After Current" = "현재 작업 후 중지";
 "Stop After Current and Quit" = "현재 항목 후 중지하고 종료";
 "Stop Now" = "지금 중지";
+"Stop Now; the next automatic run upgrades it" = "지금 중지. 다음 자동 실행에서 업그레이드됩니다";
 "Stop Trusting" = "신뢰 중단";
 "Stop Trusting…" = "신뢰 중단…";
 "Stop also unregisters it from launching at login." = "중지하면 로그인 시 실행되도록 한 등록도 해제합니다.";
-"Stop at the next safe point: a download stops at once, an open password dialog closes, and a package being installed finishes first" = "다음 안전한 지점에서 중지: 다운로드는 즉시 중지되고, 열려 있는 암호 대화상자는 닫히며, 설치 중인 패키지는 먼저 완료됩니다";
+"Stop at the next safe point: a download or brew update stops at once, an open password dialog closes, and a package being installed or uninstalled finishes first" = "다음 안전한 지점에서 중지: 다운로드 또는 brew update는 즉시 중지되고, 열려 있는 암호 대화상자는 닫히며, 설치 또는 제거 중인 패키지는 먼저 완료됩니다";
+"Stop at the next safe point: brew update or a download stops at once, and a package being upgraded finishes first" = "다음 안전한 지점에서 중지: brew update 또는 다운로드는 즉시 중지되고, 업그레이드 중인 패키지는 먼저 완료됩니다";
 "Stop came too late: %@ was updated to %@. Tankard kept a copy of the old version at %@." = "중지가 너무 늦었습니다. %1$@이(가) %2$@(으)로 업데이트되었습니다. Tankard가 이전 버전의 사본을 %3$@에 보관했습니다.";
 "Stop now?" = "지금 중지하시겠습니까?";
 "Stop the security check. The last result is kept." = "보안 검사를 중지합니다. 마지막 결과는 유지됩니다.";
@@ -1185,11 +1187,14 @@
 "Stopped" = "중지됨";
 "Stopped before anything changed. %@ is still %@." = "변경되기 전에 중지했습니다. %@은(는) 여전히 %@입니다.";
 "Stopped before anything changed. %@ isn't installed." = "변경되기 전에 중지했습니다. %@은(는) 설치되어 있지 않습니다.";
+"Stopped: Stop Now ended the automatic run" = "중지됨: 지금 중지가 자동 실행을 끝냈습니다";
 "Stopped: auto-update was snoozed during the run" = "중지됨: 실행 중에 자동 업데이트가 일시 중지되었습니다";
 "Stopped: auto-update was turned off during the run" = "중지됨: 실행 중에 자동 업데이트가 꺼졌습니다";
 "Stopping %@…" = "%@ 중지 중…";
+"Stopping download…" = "다운로드 중지 중…";
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and nothing after it starts. Tankard then checks what is installed." = "지금 중지하면 암호 대화상자가 닫히므로 Homebrew가 자체 롤백으로 %@ 작업을 중단하고, 이후에는 아무것도 시작되지 않습니다. 그런 다음 Tankard가 설치 상태를 확인합니다.";
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and the group's other apps don't get the password. Tankard then checks each app." = "지금 중지하면 암호 대화상자가 닫히므로 Homebrew가 자체 롤백으로 %@ 작업을 중단하고, 그룹의 다른 앱은 암호를 받지 않습니다. 그런 다음 Tankard가 각 앱을 확인합니다.";
+"Stopping…" = "중지 중…";
 "Stops by itself after 60 seconds." = "60초 후 자동으로 중지됩니다.";
 "Sunday" = "일요일";
 "Swaps an install without a bottle for a bottle" = "bottle 없는 설치를 bottle로 바꿉니다";

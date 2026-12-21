@@ -285,6 +285,8 @@
 "Auto-update log" = "自動アップデートのログ";
 "Auto-update: brew update" = "自動アップデート: brew update";
 "Auto-update: downloading %lld packages" = "自動アップデート: %lld 個のパッケージをダウンロード中";
+"Auto-update: stopping download…" = "自動アップデート: ダウンロードを停止中…";
+"Auto-update: stopping…" = "自動アップデート: 停止中…";
 "Auto-update: upgrading %@" = "自動アップデート: %@ をアップグレード中";
 "Automatic updates" = "自動アップデート";
 "Automatic updates never ask for your password." = "自動アップデートはパスワードを要求しません。";
@@ -520,9 +522,7 @@
 "Formulae" = "Formulae";
 "Formulae that build from source may fail. Software Update installs the new version." = "ソースからビルドするformulaeは失敗することがあります。ソフトウェア・アップデートで新しいバージョンをインストールしてください。";
 "Formulae that build from source may fail. The App Store updates Xcode." = "ソースからビルドするformulaeは失敗することがあります。XcodeはApp Storeで更新されます。";
-"Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest compile from source when installed." = "このMac用のbottle(IntelbrewまたはHomebrewのもの)があるformulae。それ以外はインストール時にソースからコンパイルされます。";
 "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest have no bottle here." = "このMac用のbottleがあるformula（IntelbrewまたはHomebrew）。それ以外はここでのbottleがありません。";
-"Formulae with a bottle for this Mac. The rest compile from source when installed." = "このMac用のbottleがあるformulae。それ以外はインストール時にソースからコンパイルされます。";
 "Formulae with a bottle for this Mac. The rest have no bottle here." = "このMac用のbottleがあるformula。それ以外はここでのbottleがありません。";
 "Free up some space (Clean Up helps), then retry." = "空き容量を増やしてから(クリーンアップが役立ちます)再試行してください。";
 "From Homebrew's security check (OSV.dev)." = "Homebrewのセキュリティチェック(OSV.dev)より。";
@@ -1173,10 +1173,12 @@
 "Stop After Current" = "現在の処理後に停止";
 "Stop After Current and Quit" = "現在の処理後に停止して終了";
 "Stop Now" = "今すぐ停止";
+"Stop Now; the next automatic run upgrades it" = "今すぐ停止。次回の自動実行でアップグレードされます";
 "Stop Trusting" = "信頼を解除";
 "Stop Trusting…" = "信頼を解除…";
 "Stop also unregisters it from launching at login." = "停止すると、ログイン時の起動の登録も解除されます。";
-"Stop at the next safe point: a download stops at once, an open password dialog closes, and a package being installed finishes first" = "次の安全な時点で停止します：ダウンロードはすぐに停止し、開いているパスワードダイアログは閉じられ、インストール中のパッケージはまず完了します";
+"Stop at the next safe point: a download or brew update stops at once, an open password dialog closes, and a package being installed or uninstalled finishes first" = "次の安全な時点で停止します：ダウンロードまたは brew update はすぐに停止し、開いているパスワードダイアログは閉じられ、インストール中またはアンインストール中のパッケージはまず完了します";
+"Stop at the next safe point: brew update or a download stops at once, and a package being upgraded finishes first" = "次の安全な時点で停止します：brew update またはダウンロードはすぐに停止し、アップグレード中のパッケージはまず完了します";
 "Stop came too late: %@ was updated to %@. Tankard kept a copy of the old version at %@." = "停止が遅すぎました: %1$@ は %2$@ に更新されました。Tankard は古いバージョンのコピーを %3$@ に残しました。";
 "Stop now?" = "今すぐ停止しますか?";
 "Stop the security check. The last result is kept." = "セキュリティチェックを停止します。前回の結果は残ります。";
@@ -1185,11 +1187,14 @@
 "Stopped" = "停止済み";
 "Stopped before anything changed. %@ is still %@." = "何も変更される前に停止しました。%@ は %@ のままです。";
 "Stopped before anything changed. %@ isn't installed." = "何も変更される前に停止しました。%@ はインストールされていません。";
+"Stopped: Stop Now ended the automatic run" = "停止: 「今すぐ停止」が自動実行を終了しました";
 "Stopped: auto-update was snoozed during the run" = "停止: 実行中に自動アップデートがスヌーズされました";
 "Stopped: auto-update was turned off during the run" = "停止: 実行中に自動アップデートがオフにされました";
 "Stopping %@…" = "%@ を停止中…";
+"Stopping download…" = "ダウンロードを停止中…";
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and nothing after it starts. Tankard then checks what is installed." = "今停止するとパスワードダイアログが閉じられ、Homebrew は独自のロールバックで %@ を中止し、その後は何も開始されません。そのあと Tankard がインストール状態を確認します。";
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and the group's other apps don't get the password. Tankard then checks each app." = "今停止するとパスワードダイアログが閉じられ、Homebrew は独自のロールバックで %@ を中止し、グループのほかのアプリにはパスワードが渡されません。そのあと Tankard が各アプリを確認します。";
+"Stopping…" = "停止中…";
 "Stops by itself after 60 seconds." = "60秒後に自動的に停止します。";
 "Sunday" = "日曜日";
 "Swaps an install without a bottle for a bottle" = "bottleなしのインストールをbottleに置き換えます";

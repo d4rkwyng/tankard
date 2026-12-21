@@ -14,7 +14,7 @@ import os
 //      never spawned (no signal at all).
 //   2. A download-only step (`brew fetch`, the queue's prefetch step,
 //      `StopPolicy.interruptAtOnce`): SIGINT at once. It installs nothing.
-//   3. Inside an install step (`brew install/upgrade/reinstall`,
+//   3. Inside an install or uninstall step (`brew install/upgrade/reinstall/uninstall`,
 //      `StopPolicy.safePoints`), only:
 //      a. the password dialog: Tankard's own askpass helper (the exact
 //         SUDO_ASKPASS path) runs under sudo, below brew, with no root
@@ -129,20 +129,22 @@ public struct PhaseDetector: Sendable, Equatable {
 /// How a stop treats the running command.
 public enum StopPolicy: Sendable, Equatable {
     /// SIGINT at once, then SIGTERM and SIGKILL after the graces (as
-    /// before 0.9.7): commands that don't install (`brew fetch`, `update`,
-    /// `uninstall`, `cleanup`, taps) and anything that isn't brew.
+    /// before 0.9.7): commands that don't change a package on disk
+    /// (`brew fetch`, `update`, `cleanup`, taps) and anything that isn't brew.
     case interruptAtOnce
     /// Only at a safe point (see the top of this file); otherwise hold and
     /// wait for brew's group. Never SIGTERM or SIGKILL.
     case safePoints
 
-    /// brew's `install`, `upgrade` and `reinstall` (what Upgrade, Install,
-    /// Reinstall, Adopt, Replace and a restore's reinstall run) get safe
-    /// points; anything else stops at once.
+    /// brew's `install`, `upgrade`, `reinstall` and `uninstall` (what
+    /// Upgrade, Install, Reinstall, Uninstall, Adopt, Replace and a
+    /// restore's reinstall run) get safe points; anything else stops at once.
+    /// Uninstall is included because interrupting a cask removal or a keg
+    /// unlink can leave the package half gone.
     public static func of(executable: String, arguments: [String]) -> StopPolicy {
         guard (executable as NSString).lastPathComponent == "brew",
               let sub = arguments.first(where: { !$0.hasPrefix("-") }) else { return .interruptAtOnce }
-        return ["install", "upgrade", "reinstall"].contains(sub) ? .safePoints : .interruptAtOnce
+        return ["install", "upgrade", "reinstall", "uninstall"].contains(sub) ? .safePoints : .interruptAtOnce
     }
 }
 

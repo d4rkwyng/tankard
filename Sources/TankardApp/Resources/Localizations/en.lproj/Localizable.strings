@@ -285,6 +285,8 @@
 "Auto-update log" = "Auto-update log";
 "Auto-update: brew update" = "Auto-update: brew update";
 "Auto-update: downloading %lld packages" = "Auto-update: downloading %lld packages";
+"Auto-update: stopping download…" = "Auto-update: stopping download…";
+"Auto-update: stopping…" = "Auto-update: stopping…";
 "Auto-update: upgrading %@" = "Auto-update: upgrading %@";
 "Automatic updates" = "Automatic updates";
 "Automatic updates never ask for your password." = "Automatic updates never ask for your password.";
@@ -520,9 +522,7 @@
 "Formulae" = "Formulae";
 "Formulae that build from source may fail. Software Update installs the new version." = "Formulae that build from source may fail. Software Update installs the new version.";
 "Formulae that build from source may fail. The App Store updates Xcode." = "Formulae that build from source may fail. The App Store updates Xcode.";
-"Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest compile from source when installed." = "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest compile from source when installed.";
 "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest have no bottle here." = "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest have no bottle here.";
-"Formulae with a bottle for this Mac. The rest compile from source when installed." = "Formulae with a bottle for this Mac. The rest compile from source when installed.";
 "Formulae with a bottle for this Mac. The rest have no bottle here." = "Formulae with a bottle for this Mac. The rest have no bottle here.";
 "Free up some space (Clean Up helps), then retry." = "Free up some space (Clean Up helps), then retry.";
 "From Homebrew's security check (OSV.dev)." = "From Homebrew's security check (OSV.dev).";
@@ -1173,10 +1173,12 @@
 "Stop After Current" = "Stop After Current";
 "Stop After Current and Quit" = "Stop After Current and Quit";
 "Stop Now" = "Stop Now";
+"Stop Now; the next automatic run upgrades it" = "Stop Now; the next automatic run upgrades it";
 "Stop Trusting" = "Stop Trusting";
 "Stop Trusting…" = "Stop Trusting…";
 "Stop also unregisters it from launching at login." = "Stop also unregisters it from launching at login.";
-"Stop at the next safe point: a download stops at once, an open password dialog closes, and a package being installed finishes first" = "Stop at the next safe point: a download stops at once, an open password dialog closes, and a package being installed finishes first";
+"Stop at the next safe point: a download or brew update stops at once, an open password dialog closes, and a package being installed or uninstalled finishes first" = "Stop at the next safe point: a download or brew update stops at once, an open password dialog closes, and a package being installed or uninstalled finishes first";
+"Stop at the next safe point: brew update or a download stops at once, and a package being upgraded finishes first" = "Stop at the next safe point: brew update or a download stops at once, and a package being upgraded finishes first";
 "Stop came too late: %@ was updated to %@. Tankard kept a copy of the old version at %@." = "Stop came too late: %@ was updated to %@. Tankard kept a copy of the old version at %@.";
 "Stop now?" = "Stop now?";
 "Stop the security check. The last result is kept." = "Stop the security check. The last result is kept.";
@@ -1185,11 +1187,14 @@
 "Stopped" = "Stopped";
 "Stopped before anything changed. %@ is still %@." = "Stopped before anything changed. %@ is still %@.";
 "Stopped before anything changed. %@ isn't installed." = "Stopped before anything changed. %@ isn't installed.";
+"Stopped: Stop Now ended the automatic run" = "Stopped: Stop Now ended the automatic run";
 "Stopped: auto-update was snoozed during the run" = "Stopped: auto-update was snoozed during the run";
 "Stopped: auto-update was turned off during the run" = "Stopped: auto-update was turned off during the run";
 "Stopping %@…" = "Stopping %@…";
+"Stopping download…" = "Stopping download…";
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and nothing after it starts. Tankard then checks what is installed." = "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and nothing after it starts. Tankard then checks what is installed.";
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and the group's other apps don't get the password. Tankard then checks each app." = "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and the group's other apps don't get the password. Tankard then checks each app.";
+"Stopping…" = "Stopping…";
 "Stops by itself after 60 seconds." = "Stops by itself after 60 seconds.";
 "Sunday" = "Sunday";
 "Swaps an install without a bottle for a bottle" = "Swaps an install without a bottle for a bottle";

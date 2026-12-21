@@ -117,7 +117,7 @@ struct V097StopDecisionTests {
         #expect(StopPolicy.of(executable: "/usr/local/bin/brew", arguments: ["install", "--formula", "xz"]) == .safePoints)
         #expect(StopPolicy.of(executable: "/usr/local/bin/brew", arguments: ["--verbose", "reinstall", "xz"]) == .safePoints)
         #expect(StopPolicy.of(executable: "/opt/homebrew/bin/brew", arguments: ["fetch", "--retry", "xz"]) == .interruptAtOnce)
-        #expect(StopPolicy.of(executable: "/opt/homebrew/bin/brew", arguments: ["uninstall", "xz"]) == .interruptAtOnce)
+        #expect(StopPolicy.of(executable: "/opt/homebrew/bin/brew", arguments: ["uninstall", "xz"]) == .safePoints)
         #expect(StopPolicy.of(executable: "/opt/homebrew/bin/brew", arguments: ["update"]) == .interruptAtOnce)
         #expect(StopPolicy.of(executable: "/bin/sh", arguments: ["-c", "upgrade"]) == .interruptAtOnce)
     }

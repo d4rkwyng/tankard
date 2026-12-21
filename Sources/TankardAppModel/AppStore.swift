@@ -791,6 +791,11 @@ public final class AppStore {
     @ObservationIgnored public let system: ScheduleConditions
     /// 0.8.5: the queued id of the scheduled `brew update` running now.
     @ObservationIgnored var scheduledUpdateCommand: UUID?
+
+    /// Stop Now on an in-flight automatic run.
+    public func stopAutoUpdateNow() {
+        autoUpdate.stopNow(store: self)
+    }
     /// 0.8.5: History entries to mark quiet once they arrive from the queue.
     @ObservationIgnored var pendingQuiet: [UUID: ScheduledQuietReason] = [:]
     /// 0.8.5: History entries to mark as builds from source once they arrive.
@@ -2829,6 +2834,7 @@ public final class AppStore {
         // 0.8.6: ⌘Q during "Checking what brew upgraded…"
         // quits without a prompt; the journal mustn't still list every target.
         upgrade?.onUpgradeCheckStarted = { [weak self] session in self?.runJournalSessionFinished(session) }
+        upgrade?.onItemsChanged = { [weak self] session in self?.updateRunJournal(session) }
         if action == .replaceApp {
             upgrade?.setReplaceCheck { [weak self] session in
                 await self?.replaceSessionFinished(session)

@@ -308,6 +308,17 @@ extension AppStore {
             settings.defaults.removeObject(forKey: RunJournal.key)
             return
         }
+        writeRemainingRunJournal(session)
+    }
+
+    /// Keep the journal in step with the run: packages already done drop
+    /// out, so a crash or quit mid-stop offers only what is left.
+    func updateRunJournal(_ session: UpgradeSession) {
+        guard session.action == .upgrade, !session.isFinished else { return }
+        writeRemainingRunJournal(session)
+    }
+
+    private func writeRemainingRunJournal(_ session: UpgradeSession) {
         let left = session.items.filter { $0.state != .done }.map(\.package)
         guard !left.isEmpty else {
             settings.defaults.removeObject(forKey: RunJournal.key)
