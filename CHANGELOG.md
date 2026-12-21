@@ -8,6 +8,7 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ### Upgrades & Auto-Update
 - Snoozing auto-update now stops an in-flight automatic run from starting further downloads or upgrades. The download or upgrade already underway finishes first.
+- **Stop Now** stops at safe points. `brew update` and a download stop at once and skip the rest of the queue. While a package is being installed, upgraded, reinstalled, or uninstalled, Stop Now lets that package finish and starts nothing after it. The sheet, log, and interrupted-run journal show which packages finished and which were stopped. Automatic updates offer the same Stop Now.
 
 ### Uninstall, Services & Brewfile
 - Installed packages can be multi-selected; the context menu offers **Reinstall** and **Uninstall** for one package or a selection, using the same confirmation, dry-run, password, and queue path as a single uninstall.
@@ -20,6 +21,7 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ### Fixed
 - **Proxy settings are parsed and masked more carefully.** Health, logs, and brew's output hide a proxy password even when it contains `@`, `:`, or `/`, when the host is a bracketed IPv6 address, or when the URL has no scheme. Empty or whitespace-only proxy values are treated as unset and are not passed to brew. Names stay case-sensitive, matching Homebrew (`HTTP_PROXY` and `NO_PROXY` are still not passed). Invalid values do not crash Tankard and are not rewritten, so traffic is not sent to a misread host.
+- **A restore confirmation stays bound to the restore point that opened it.** Switching the list or saving a new point keeps that confirmation, and confirming restores that same point. Canceling and opening Restore… again pins the new confirmation to the point chosen then.
 - **Upgrade without building from source now checks dependencies.** The Upgrades filter's bottle-only plan used each outdated package's own bottle, so a bottled formula could still install or upgrade a dependency that has to compile. The plan now uses the same dependency graph as auto-update and holds that formula out, naming the dependency that would compile.
 - **A formula that downloads a prebuilt binary is no longer labeled as compiling from source.** Third-party formulae such as tart and mlx-serve have no bottle because they install a release archive, not because Homebrew would compile them. Tankard now treats a missing bottle plus a prebuilt download (release URL, no build dependencies, and no compile step in the formula) as "installs without a bottle", and keeps "will compile from source" for unbottled formulae that declare build dependencies or otherwise build.
 - An interrupted upgrade no longer offers a same-named formula or cask on the next launch. The run journal now stores and matches package identity (kind plus qualified name), so a formula named `foo` cannot resume as the cask `foo`. Journals that recorded only `fullName` still load; a legacy name shared by both kinds is offered only when that name was listed twice.

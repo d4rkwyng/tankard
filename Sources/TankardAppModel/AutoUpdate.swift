@@ -236,6 +236,9 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
     /// 0.8.4: Tankard quit (through the quit guard) before this step ran or
     /// finished. The interrupted slot runs again at the next launch.
     case quit
+    /// Stop Now ended the automatic run. The package underway may have
+    /// finished; later packages wait for the next run.
+    case stopNow
     /// 0.8.4: brew.env sets a password helper that isn't Tankard's (the
     /// path), or clears HOMEBREW_NO_SUDO (nil: no foreign helper). Either
     /// one alone is enough: a sudo-capable cask step is skipped, never run
@@ -285,6 +288,7 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
         case .timedOut: return String(localized: "took too long and was stopped; the next automatic run tries again")
         case .slept: return String(localized: "interrupted by sleep; the next automatic run tries again")
         case .quit: return String(localized: "Tankard quit; the next automatic run upgrades it")
+        case .stopNow: return String(localized: "Stop Now; the next automatic run upgrades it")
         case .foreignAskpass(_?): return String(localized: "your Homebrew settings use a different password program; upgrade it by hand")
         case .foreignAskpass(nil): return String(localized: "your Homebrew settings allow password prompts here; upgrade it by hand")
         case .bumpRule(let a, let b, let bump):
@@ -1000,8 +1004,15 @@ public final class AutoUpdater {
     public private(set) var step: AutoUpdateStep?
     /// 0.8.4: the quit guard stopped the run (QuitGuard.swift).
     @ObservationIgnored public private(set) var quitRequested = false
+    /// Stop Now was clicked: safe phases cancel at once; an upgrade holds
+    /// until the package finishes, then nothing further starts.
+    public private(set) var stopNowRequested = false
+    /// Stop Now is holding for the current upgrade to finish.
+    public private(set) var finishingBeforeStop = false
     /// The queued id of the running upgrade step (Quit Now cancels it).
     @ObservationIgnored private var stepCommand: UUID?
+    /// The queued id of the running `brew fetch` (Stop Now cancels it).
+    @ObservationIgnored private var fetchCommand: UUID?
     /// 0.8.3: why automatic runs are paused (brew.env turns off brew's
     /// installed-dependents check), or nil. Updated by `checkPause` (each
     /// background tick and at the start of a run); Settings and the menu
@@ -1104,11 +1115,15 @@ public final class AutoUpdater {
         guard !isRunning, !store.lastSessionInstallBlocks else { return nil }
         isRunning = true
         quitRequested = false
+        stopNowRequested = false
+        finishingBeforeStop = false
         defer {
             isRunning = false
             activity = nil
             step = nil
             stepCommand = nil
+            fetchCommand = nil
+            finishingBeforeStop = false
         }
         let started = now()
         // Recorded first, so a slot never runs twice, even if this one fails
@@ -1132,6 +1147,10 @@ public final class AutoUpdater {
             let bottlesBefore = store.report == nil ? nil : BottleAvailableNotificationDiff.keys(store.packages)
             // 0.8.5: a scheduled refresh (time limit, sleep, quiet failures).
             await store.refresh(.scheduled)
+            if stopNowRequested {
+                record.note = Self.stopNowText
+                return finish(record, store: store, notifier: notifier, now: now)
+            }
             if let quiet = store.lastScheduledUpdate?.quiet {
                 // Offline, brew busy, slept or too slow: the slot stays open
                 // and runs again once the wait below is over.
@@ -1187,6 +1206,12 @@ public final class AutoUpdater {
         for s in plan.skipped { logFile?.append(["tankard: skipped \(s.package.name): \(s.reason.text)"]) }
         // Turning auto-update off or snoozing it stops further downloads
         // and upgrades. The command already underway finishes first.
+        // Stop Now during brew update already returned above.
+        if stopNowRequested {
+            record.note = Self.stopNowText
+            logFile?.close()
+            return finish(record, store: store, notifier: notifier, now: now)
+        }
         if let reason = stopReason(now: now()) {
             record.note = reason
             logFile?.close()
@@ -1196,6 +1221,11 @@ public final class AutoUpdater {
         if !plan.run.isEmpty { store.saveRestorePoint(.autoUpdate, upgrading: plan.run) }
         // 0.8.3: the downloads first, in parallel (quietly: the log only).
         await prefetch(plan.run, store: store, logFile: logFile, now: now)
+        if stopNowRequested {
+            record.note = Self.stopNowText
+            logFile?.close()
+            return finish(record, store: store, notifier: notifier, now: now)
+        }
         // 0.8.4: a step that finds brew's lock held waits for it, as the
         // sheet's steps do; after one wait runs out, the rest don't wait again
         // (whatever holds it is long-running: one bounded wait per run).
@@ -1205,6 +1235,10 @@ public final class AutoUpdater {
         // (a formula and a cask can share one).
         var upgradedIDs: [String] = []
         for (n, p) in plan.run.enumerated() {
+            if stopNowRequested {
+                record.note = Self.stopNowText
+                break
+            }
             if let reason = stopReason(now: now()) {
                 record.note = reason
                 break
@@ -1240,9 +1274,14 @@ public final class AutoUpdater {
                 logFile?.append(["tankard: stopped \(p.name): \(AutoUpdateSkip.timedOut.text)"])
                 record.skipped.append(.init(name: p.name, isCask: p.kind == .cask, detail: AutoUpdateSkip.timedOut.text))
             } else if result.cancelled {
-                // Quit Now: brew stopped and undid the step (not a failure).
-                logFile?.append(["tankard: stopped \(p.name): Tankard is quitting"])
-                record.skipped.append(.init(name: p.name, isCask: p.kind == .cask, detail: AutoUpdateSkip.quit.text))
+                if stopNowRequested {
+                    logFile?.append(["tankard: stopped \(p.name): Stop Now"])
+                    record.skipped.append(.init(name: p.name, isCask: p.kind == .cask, detail: AutoUpdateSkip.stopNow.text))
+                } else {
+                    // Quit Now: brew stopped and undid the step (not a failure).
+                    logFile?.append(["tankard: stopped \(p.name): Tankard is quitting"])
+                    record.skipped.append(.init(name: p.name, isCask: p.kind == .cask, detail: AutoUpdateSkip.quit.text))
+                }
             } else if code == 0 {
                 if result.waited { item.detail += " · " + String(localized: "waited for another Homebrew command") }
                 record.upgraded.append(item)
@@ -1276,6 +1315,13 @@ public final class AutoUpdater {
         // screen began. Until a read started after this succeeds, an open
         // upgrade plan, an App Management handoff and Clean Up wait.
         if !plan.run.isEmpty { store.markStatusStale() }
+        if stopNowRequested {
+            let done = Set((record.upgraded + record.failed + record.skipped).map(\.name))
+            for p in plan.run where !done.contains(p.name) {
+                record.skipped.append(.init(name: p.name, isCask: p.kind == .cask, detail: AutoUpdateSkip.stopNow.text))
+            }
+            record.note = Self.stopNowText
+        }
         if quitRequested {
             // 0.8.4: quit mid-run. The steps not run are logged, the slot is
             // opened again (lastRun back to the run before), and the next
@@ -1361,6 +1407,42 @@ public final class AutoUpdater {
 
     static func versions(_ p: Package) -> String { "\(p.installedVersion) → \(p.currentVersion ?? "?")" }
 
+    public static var stopNowText: String {
+        String(localized: "Stopped: Stop Now ended the automatic run")
+    }
+
+    /// Stop Now for an in-flight automatic run. `brew update` and
+    /// `brew fetch` cancel at once. An upgrade holds until the package
+    /// finishes, then nothing further starts. A second click is a no-op.
+    public func stopNow(store: AppStore) {
+        guard isRunning, !stopNowRequested else { return }
+        stopNowRequested = true
+        if let id = store.scheduledUpdateCommand {
+            store.queue.cancel(id)
+            activity = String(localized: "Auto-update: stopping…")
+            return
+        }
+        if let id = fetchCommand ?? (stepCommand == nil ? store.queue.runningID : nil) {
+            store.queue.cancel(id)
+            activity = String(localized: "Auto-update: stopping download…")
+            return
+        }
+        if let id = stepCommand {
+            finishingBeforeStop = true
+            store.queue.cancel(id)
+            if let name = step?.name {
+                activity = String(localized: "Finishing \(name) before stopping…")
+            } else {
+                activity = String(localized: "Auto-update: stopping…")
+            }
+            return
+        }
+        activity = String(localized: "Auto-update: stopping…")
+    }
+
+    /// Stop Now has something to stop.
+    public var canStopNow: Bool { isRunning && !stopNowRequested }
+
     /// Why an in-flight automatic run should start no further downloads or
     /// upgrades, or nil. Disable and snooze both stop at the next safe
     /// boundary: the download or upgrade already running finishes.
@@ -1388,16 +1470,33 @@ public final class AutoUpdater {
                           display: BrewCommands.display(args, environment: concurrency))
         }
         for step in steps {
-            guard stopReason(now: now()) == nil else { return }
+            guard !stopNowRequested, stopReason(now: now()) == nil else { return }
             activity = String(localized: "Auto-update: downloading \(step.targets.count) packages")
             logFile?.append(["$ \(step.command.display)"])
             let collector = OutputCollector()
-            do {
-                let code = try await store.queue.run(step.command) { collector.add($0) }
-                logFile?.append(collector.lines())
+            let id = UUID()
+            fetchCommand = id
+            if stopNowRequested { store.queue.cancel(id) }
+            let event: CommandEvent = await withCheckedContinuation { cont in
+                store.queue.enqueue(step.command, id: id) { event in
+                    switch event {
+                    case .output(let d): collector.add(d)
+                    case .finished, .cancelled, .failed, .skipped:
+                        cont.resume(returning: event)
+                    default: break
+                    }
+                }
+            }
+            fetchCommand = nil
+            logFile?.append(collector.lines())
+            switch event {
+            case .finished(let code):
                 if code != 0 { logFile?.append(["tankard: brew fetch exited with status \(code); each upgrade downloads what's missing itself"]) }
-            } catch {
-                logFile?.append(collector.lines() + ["tankard: could not run brew fetch: \(error)"])
+            case .cancelled:
+                logFile?.append(["tankard: brew fetch stopped"])
+                return
+            default:
+                logFile?.append(["tankard: could not run brew fetch"])
             }
         }
     }
@@ -1455,6 +1554,10 @@ public final class AutoUpdater {
         let id = UUID()
         stepCommand = id
         defer { stepCommand = nil }
+        if stopNowRequested {
+            finishingBeforeStop = true
+            store.queue.cancel(id)
+        }
         let name = p.name
         let flags = ScheduledRunFlags()
         let timeout = stepTimeoutOverride ?? Self.stepTimeout

@@ -288,6 +288,8 @@
 "Auto-update log" = "自动更新日志";
 "Auto-update: brew update" = "自动更新：brew update";
 "Auto-update: downloading %lld packages" = "自动更新：正在下载 %lld 个软件包";
+"Auto-update: stopping download…" = "自动更新：正在停止下载…";
+"Auto-update: stopping…" = "自动更新：正在停止…";
 "Auto-update: upgrading %@" = "自动更新：正在升级 %@";
 "Automatic updates" = "自动更新";
 "Automatic updates never ask for your password." = "自动更新从不询问你的密码。";
@@ -524,9 +526,7 @@
 "Formulae" = "Formula";
 "Formulae that build from source may fail. Software Update installs the new version." = "从源码构建的 formula 可能失败。“软件更新”会安装新版本。";
 "Formulae that build from source may fail. The App Store updates Xcode." = "从源码构建的 formula 可能失败。App Store 会更新 Xcode。";
-"Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest compile from source when installed." = "有适用于这台 Mac 的 bottle 的 formula（Intelbrew 或 Homebrew 的）。其余的在安装时从源码编译。";
 "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest have no bottle here." = "有适用于这台 Mac 的 bottle 的 formula（Intelbrew 或 Homebrew）。其余在此没有 bottle。";
-"Formulae with a bottle for this Mac. The rest compile from source when installed." = "有适用于这台 Mac 的 bottle 的 formula。其余的在安装时从源码编译。";
 "Formulae with a bottle for this Mac. The rest have no bottle here." = "有适用于这台 Mac 的 bottle 的 formula。其余在此没有 bottle。";
 "Free up some space (Clean Up helps), then retry." = "请释放一些空间(“清理”会有帮助),然后重试。";
 "From Homebrew's security check (OSV.dev)." = "来自 Homebrew 的安全检查（OSV.dev）。";
@@ -1183,10 +1183,12 @@
 "Stop After Current" = "当前任务完成后停止";
 "Stop After Current and Quit" = "完成当前项后停止并退出";
 "Stop Now" = "立即停止";
+"Stop Now; the next automatic run upgrades it" = "立即停止；下次自动运行会升级它";
 "Stop Trusting" = "取消信任";
 "Stop Trusting…" = "取消信任…";
 "Stop also unregisters it from launching at login." = "停止时也会取消其登录时启动的注册。";
-"Stop at the next safe point: a download stops at once, an open password dialog closes, and a package being installed finishes first" = "在下一个安全点停止：下载会立即停止，打开的密码对话框会关闭，正在安装的软件包会先完成";
+"Stop at the next safe point: a download or brew update stops at once, an open password dialog closes, and a package being installed or uninstalled finishes first" = "在下一个安全点停止：下载或 brew update 会立即停止，打开的密码对话框会关闭，正在安装或卸载的软件包会先完成";
+"Stop at the next safe point: brew update or a download stops at once, and a package being upgraded finishes first" = "在下一个安全点停止：brew update 或下载会立即停止，正在升级的软件包会先完成";
 "Stop came too late: %@ was updated to %@. Tankard kept a copy of the old version at %@." = "停止得太晚了：%1$@ 已更新到 %2$@。Tankard 在 %3$@ 保留了旧版本的副本。";
 "Stop now?" = "立即停止?";
 "Stop the security check. The last result is kept." = "停止安全检查。保留上次的结果。";
@@ -1195,11 +1197,14 @@
 "Stopped" = "已停止";
 "Stopped before anything changed. %@ is still %@." = "在任何更改之前已停止。%@ 仍为 %@。";
 "Stopped before anything changed. %@ isn't installed." = "在任何更改之前已停止。%@ 未安装。";
+"Stopped: Stop Now ended the automatic run" = "已停止：立即停止结束了自动运行";
 "Stopped: auto-update was snoozed during the run" = "已停止：运行期间自动更新被推迟";
 "Stopped: auto-update was turned off during the run" = "已停止：运行期间自动更新被关闭";
 "Stopping %@…" = "正在停止 %@…";
+"Stopping download…" = "正在停止下载…";
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and nothing after it starts. Tankard then checks what is installed." = "现在停止会关闭密码对话框，因此 Homebrew 会以自身的回滚停止 %@，之后不会再开始任何操作。随后 Tankard 会检查安装情况。";
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and the group's other apps don't get the password. Tankard then checks each app." = "现在停止会关闭密码对话框，因此 Homebrew 会以自身的回滚停止 %@，该组的其他应用也不会获得密码。随后 Tankard 会逐个检查这些应用。";
+"Stopping…" = "正在停止…";
 "Stops by itself after 60 seconds." = "60 秒后自动停止。";
 "Sunday" = "星期日";
 "Swaps an install without a bottle for a bottle" = "将未使用 bottle 的安装替换为 bottle";

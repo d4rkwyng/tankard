@@ -18629,6 +18629,110 @@
         }
       }
     },
+    "Auto-update: stopping download…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-Update: Download wird gestoppt…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à jour auto : arrêt du téléchargement…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualización automática: deteniendo la descarga…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動アップデート: ダウンロードを停止中…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动更新：正在停止下载…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualização automática: parando o download…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiornamento automatico: arresto del download…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동 업데이트: 다운로드 중지 중…"
+          }
+        }
+      }
+    },
+    "Auto-update: stopping…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-Update: wird gestoppt…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à jour auto : arrêt…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualización automática: deteniendo…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動アップデート: 停止中…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动更新：正在停止…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualização automática: parando…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiornamento automatico: arresto…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동 업데이트: 중지 중…"
+          }
+        }
+      }
+    },
     "Auto-update: upgrading %@": {
       "localizations": {
         "de": {
@@ -31065,7 +31169,8 @@
             "value": "이 Mac용 bottle이 있는 formula(Intelbrew 또는 Homebrew). 나머지는 설치할 때 소스에서 컴파일됩니다."
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest have no bottle here.": {
       "localizations": {
@@ -31169,7 +31274,8 @@
             "value": "이 Mac용 bottle이 있는 formula. 나머지는 설치할 때 소스에서 컴파일됩니다."
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Formulae with a bottle for this Mac. The rest have no bottle here.": {
       "localizations": {
@@ -66423,6 +66529,58 @@
         }
       }
     },
+    "Stop Now; the next automatic run upgrades it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sofort stoppen; der nächste automatische Lauf aktualisiert es"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter maintenant ; la prochaine exécution automatique le met à jour"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener ahora; la próxima ejecución automática lo actualiza"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今すぐ停止。次回の自動実行でアップグレードされます"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即停止；下次自动运行会升级它"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar agora; a próxima execução automática o atualiza"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arresta ora; la prossima esecuzione automatica lo aggiorna"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금 중지. 다음 자동 실행에서 업그레이드됩니다"
+          }
+        }
+      }
+    },
     "Stop Trusting": {
       "localizations": {
         "de": {
@@ -66579,6 +66737,58 @@
         }
       }
     },
+    "Stop at the next safe point: a download or brew update stops at once, an open password dialog closes, and a package being installed or uninstalled finishes first": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am nächsten sicheren Punkt stoppen: Ein Download oder brew update stoppt sofort, ein offener Passwortdialog wird geschlossen, und ein Paket, das gerade installiert oder deinstalliert wird, wird zuerst fertiggestellt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter au prochain point sûr : un téléchargement ou brew update s’arrête immédiatement, une fenêtre de mot de passe ouverte se ferme, et un paquet en cours d’installation ou de désinstallation se termine d’abord"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener en el próximo punto seguro: una descarga o brew update se detiene de inmediato, un cuadro de contraseña abierto se cierra, y un paquete que se está instalando o desinstalando termina primero"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の安全な時点で停止します：ダウンロードまたは brew update はすぐに停止し、開いているパスワードダイアログは閉じられ、インストール中またはアンインストール中のパッケージはまず完了します"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在下一个安全点停止：下载或 brew update 会立即停止，打开的密码对话框会关闭，正在安装或卸载的软件包会先完成"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar no próximo ponto seguro: um download ou brew update para imediatamente, uma caixa de senha aberta é fechada, e um pacote sendo instalado ou desinstalado termina primeiro"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arresta al prossimo punto sicuro: un download o brew update si ferma subito, una finestra della password aperta si chiude, e un pacchetto in fase di installazione o disinstallazione viene completato prima"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 안전한 지점에서 중지: 다운로드 또는 brew update는 즉시 중지되고, 열려 있는 암호 대화상자는 닫히며, 설치 또는 제거 중인 패키지는 먼저 완료됩니다"
+          }
+        }
+      }
+    },
     "Stop at the next safe point: a download stops at once, an open password dialog closes, and a package being installed finishes first": {
       "localizations": {
         "de": {
@@ -66627,6 +66837,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "다음 안전한 지점에서 중지: 다운로드는 즉시 중지되고, 열려 있는 암호 대화상자는 닫히며, 설치 중인 패키지는 먼저 완료됩니다"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "Stop at the next safe point: brew update or a download stops at once, and a package being upgraded finishes first": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am nächsten sicheren Punkt stoppen: brew update oder ein Download stoppt sofort, und ein Paket, das gerade aktualisiert wird, wird zuerst fertiggestellt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter au prochain point sûr : brew update ou un téléchargement s’arrête immédiatement, et un paquet en cours de mise à jour se termine d’abord"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener en el próximo punto seguro: brew update o una descarga se detiene de inmediato, y un paquete que se está actualizando termina primero"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の安全な時点で停止します：brew update またはダウンロードはすぐに停止し、アップグレード中のパッケージはまず完了します"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在下一个安全点停止：brew update 或下载会立即停止，正在升级的软件包会先完成"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar no próximo ponto seguro: brew update ou um download para imediatamente, e um pacote sendo atualizado termina primeiro"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arresta al prossimo punto sicuro: brew update o un download si ferma subito, e un pacchetto in fase di aggiornamento viene completato prima"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 안전한 지점에서 중지: brew update 또는 다운로드는 즉시 중지되고, 업그레이드 중인 패키지는 먼저 완료됩니다"
           }
         }
       }
@@ -67047,6 +67310,58 @@
         }
       }
     },
+    "Stopped: Stop Now ended the automatic run": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestoppt: Sofort stoppen hat den automatischen Lauf beendet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêté : Arrêter maintenant a mis fin à l’exécution automatique"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detenido: Detener ahora terminó la ejecución automática"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止: 「今すぐ停止」が自動実行を終了しました"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已停止：立即停止结束了自动运行"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrompido: Parar agora encerrou a execução automática"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrotto: Arresta ora ha terminato l'esecuzione automatica"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중지됨: 지금 중지가 자동 실행을 끝냈습니다"
+          }
+        }
+      }
+    },
     "Stopped: auto-update was snoozed during the run": {
       "localizations": {
         "de": {
@@ -67203,6 +67518,58 @@
         }
       }
     },
+    "Stopping download…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download wird gestoppt…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêt du téléchargement…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deteniendo la descarga…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードを停止中…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在停止下载…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parando o download…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arresto del download…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드 중지 중…"
+          }
+        }
+      }
+    },
     "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and nothing after it starts. Tankard then checks what is installed.": {
       "localizations": {
         "de": {
@@ -67303,6 +67670,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "지금 중지하면 암호 대화상자가 닫히므로 Homebrew가 자체 롤백으로 %@ 작업을 중단하고, 그룹의 다른 앱은 암호를 받지 않습니다. 그런 다음 Tankard가 각 앱을 확인합니다."
+          }
+        }
+      }
+    },
+    "Stopping…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird gestoppt…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêt…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deteniendo…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止中…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在停止…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parando…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arresto…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중지 중…"
           }
         }
       }

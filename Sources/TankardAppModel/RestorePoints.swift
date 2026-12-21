@@ -556,15 +556,18 @@ public final class RestorePointStore {
     public nonisolated static let maxPoints = 20
 
     public private(set) var points: [RestorePoint] {
-        didSet { reconcilePendingPlan() }
+        didSet { reconcilePendingPlan(previousPoints: oldValue) }
     }
     /// The sheet (Homebrew → Restore Points…).
     public var isShowing = false
     public var selection: RestorePoint.ID? {
-        didSet { reconcilePendingPlan() }
+        didSet { pinSelectionToPendingPlan() }
     }
-    /// The confirmation for a restore, when open.
-    public var pendingPlan: RestorePlan?
+    /// The confirmation for a restore, when open. While it is set, it stays
+    /// bound to the restore point in `source`, not to a later list selection.
+    public var pendingPlan: RestorePlan? {
+        didSet { pinSelectionToPendingPlan() }
+    }
     @ObservationIgnored public let directory: URL?
     /// Rework 3: `directory` with every symlink in its path resolved ONCE, at init. Every read,
     /// write and delete uses this, so a parent symlink retargeted later cannot move them.
@@ -581,6 +584,9 @@ public final class RestorePointStore {
         self.settings = settings
         points = resolvedDirectory.map(Self.load) ?? []
     }
+
+    /// The restore point a confirmation is pinned to, if it has a source.
+    public var pendingPointID: RestorePoint.ID? { pendingPlan?.source?.point.id }
 
     /// 0.8.5: the banner at the top of Restore Points: rolling back needs
     /// the old version, and Tankard isn't keeping old versions.
@@ -638,16 +644,26 @@ public final class RestorePointStore {
 
     /// A confirmation with no source (tests, a hand-built plan) stays.
     /// Otherwise it belongs only to the restore point it was made from.
-    public func planBelongsToSelection(_ plan: RestorePlan) -> Bool {
-        guard let source = plan.source else { return true }
-        return selected?.id == source.point.id
+    public func planBelongsToPendingPoint(_ plan: RestorePlan) -> Bool {
+        guard pendingPlan != nil else { return false }
+        return plan.source?.point.id == pendingPointID
     }
 
-    /// 0.9.15: a confirmation made for one restore point
-    /// must not stay open after the selection or the saved points change.
-    private func reconcilePendingPlan() {
-        guard let plan = pendingPlan, !planBelongsToSelection(plan) else { return }
-        pendingPlan = nil
+    /// A listed restore point that disappears (delete, prune) cannot keep
+    /// its confirmation. A plan whose source was never in `points` stays,
+    /// so tests can confirm a hand-built snapshot.
+    private func reconcilePendingPlan(previousPoints: [RestorePoint]) {
+        guard let id = pendingPointID else { return }
+        let wasListed = previousPoints.contains { $0.id == id }
+        let stillListed = points.contains { $0.id == id }
+        if wasListed && !stillListed { pendingPlan = nil }
+    }
+
+    /// While a sourced confirmation is open, the list selection stays on
+    /// the restore point that opened it.
+    private func pinSelectionToPendingPlan() {
+        guard let id = pendingPointID, selection != id else { return }
+        selection = id
     }
 
     nonisolated static func fileURL(_ p: RestorePoint, in dir: URL) -> URL {

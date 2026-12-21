@@ -319,7 +319,7 @@ struct UpgradeSheet: View {
                     // 0.9.7: a download stops at once, the password dialog
                     // closes (gate S3/B5: also mid-package); a package being
                     // installed finishes first.
-                    .help("Stop at the next safe point: a download stops at once, an open password dialog closes, and a package being installed finishes first")
+                    .help("Stop at the next safe point: a download or brew update stops at once, an open password dialog closes, and a package being installed or uninstalled finishes first")
                     .disabled(!session.canStopNow)
                     if inPanel {
                         // 0.8.5: Esc and the close button hide the panel

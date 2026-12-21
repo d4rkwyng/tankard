@@ -389,6 +389,11 @@ struct AutoUpdateMenuLine: View {
                     .buttonStyle(.plain)
                     .help("Show the Auto-update log")
                 }
+                if updater.canStopNow {
+                    Button("Stop Now", role: .destructive) { store.stopAutoUpdateNow() }
+                        .controlSize(.small)
+                        .help("Stop at the next safe point: brew update or a download stops at once, and a package being upgraded finishes first")
+                }
                 if let selfUpdate {
                     HStack(spacing: 6) {
                         Image(systemName: "arrow.down.circle").font(.system(size: 11)).foregroundStyle(.secondary).frame(width: 14)
