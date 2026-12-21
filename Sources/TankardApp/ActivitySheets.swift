@@ -198,7 +198,8 @@ struct UpgradePlanView: View {
                                   removal: password.allSatisfy(AdminPassword.onlyRemovalNeedsSudo),
                                   foreign: store.foreignAskpass(),
                                   commands: password.map { BrewCommands.display(BrewCommands.arguments(.upgrade, for: $0)) },
-                                  group: store.planPasswordGroup(plan).map(\.name))
+                                  group: store.planPasswordGroup(plan).map(\.name),
+                                  batched: store.planPasswordBatched(plan))
                     .padding(.top, 12)
             }
 
@@ -357,6 +358,8 @@ struct AdminPasswordNote: View {
     var commands: [String] = []
     /// 0.9.7 (option A): the casks that will share one dialog (empty: none).
     var group: [String] = []
+    /// Later casks of this run reuse the password already typed.
+    var batched = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
@@ -380,6 +383,10 @@ struct AdminPasswordNote: View {
                     // 0.9.7 (option A): one dialog for the group, named in full.
                     if group.count > 1 {
                         Text(AdminPassword.groupNote(group))
+                            .font(.system(size: 11, weight: .medium))
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else if names.count > 1, batched {
+                        Text(AdminPassword.batchPasswordNote)
                             .font(.system(size: 11, weight: .medium))
                             .fixedSize(horizontal: false, vertical: true)
                     } else if names.count > 1 {

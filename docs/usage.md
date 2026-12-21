@@ -516,8 +516,9 @@ Tankard shows a password dialog, "Tankard needs your password", with one line fo
 is for ("To upgrade windows-app.") and the brew command under **Details**. Type your Mac's
 login password and click **OK**:
 
-- The password goes from the dialog straight to sudo. Tankard doesn't keep it, log it or
-  save it anywhere.
+- The password goes from the dialog to sudo. Tankard never logs it or saves it to disk.
+  When several casks of the same run need it, Tankard keeps it in memory only until that
+  run ends, then forgets it.
 - **Cancel** stops that step for good (the dialog doesn't come back for it): the sheet says
   **Install cancelled** (or the same for an upgrade) and shows the command to run in
   Terminal instead.
@@ -532,7 +533,11 @@ login password and click **OK**:
   so you get one dialog for the group. The group runs after the other upgrades, and once it
   has started it can't be stopped partway: Stop Now lets it finish. With **Ask for my
   password once for apps that need it** off (Settings ▸ Upgrades), each cask is its own step
-  and asks separately.
+  and asks separately. When a run has two or more cask steps and Tankard's dialog can ask,
+  later casks of that same run reuse the password already typed, so a fallback after a
+  group, or an install, reinstall, or uninstall of several such casks, still asks once.
+  Tankard keeps that password in memory only and forgets it when the run finishes, fails,
+  or Stop Now is pressed.
 - These casks show a small lock at the end of their row in Installed and Discover, in the
   upgrade plan and in the running upgrade ("Needs your password to upgrade"). Casks whose
   uninstall removes a background service, package receipts, a kernel extension or system
@@ -1017,7 +1022,7 @@ Open with **Tankard ▸ Settings…** (⌘,). Each setting has an ⓘ button wit
 |---|---|---|
 | Include self-updating apps | off | Counts and upgrades apps that update themselves. Off, Tankard leaves them to their own updater. |
 | Don't quit running apps during upgrades | off | brew upgrades a running app without quitting it. |
-| Ask for my password once for apps that need it | on | Upgrades two or more apps that need your administrator password together, with one dialog instead of one per app. Once started, that group can't be stopped partway. Off: each app asks separately. |
+| Ask for my password once for apps that need it | on | Upgrades two or more apps that need your administrator password together, with one dialog instead of one per app. Once started, that group can't be stopped partway. Later casks of the same run reuse that password until the run ends. Off: each app asks separately. |
 | Keep the previous version after upgrades | off | Needed for rollback. Uses disk space. |
 | Upgrade packages automatically | off | Schedule, version rule and Snooze. See [Automatic updates](#automatic-updates). |
 | Automatically upgrade | All versions | Or Minor and patch only, or Patch only. |

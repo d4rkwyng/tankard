@@ -49923,6 +49923,58 @@
         }
       }
     },
+    "One password dialog for this run. Later apps that need it reuse that password until the run ends.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Passwortdialog für diesen Lauf. Spätere Apps, die es brauchen, verwenden dieses Passwort erneut, bis der Lauf endet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un solo diálogo de contraseña para esta ejecución. Las apps posteriores que la necesiten reutilizan esa contraseña hasta que termine."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une seule demande de mot de passe pour cette exécution. Les apps suivantes qui en ont besoin réutilisent ce mot de passe jusqu’à la fin."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sola richiesta di password per questa esecuzione. Le app successive che la richiedono riutilizzano quella password fino alla fine."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この実行ではパスワードの確認は1回だけです。パスワードが必要な後続のアプリは、実行が終わるまでそのパスワードを再利用します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이번 실행에서는 암호를 한 번만 묻습니다. 암호가 필요한 이후 앱은 실행이 끝날 때까지 그 암호를 다시 사용합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um único pedido de senha para esta execução. Os apps seguintes que precisarem dela reutilizam essa senha até o fim."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此次运行只需输入一次密码。之后需要密码的应用会重复使用该密码，直到运行结束。"
+          }
+        }
+      }
+    },
     "Online": {
       "localizations": {
         "de": {
