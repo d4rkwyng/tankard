@@ -199,11 +199,19 @@ public enum EnvironmentPolicy {
     public static func passThrough(_ sources: EnvironmentSources) -> [String: String] {
         var out: [String: String] = [:]
         for key in shellKeys(sources) where status(of: key) == .passed {
-            guard let s = shellSetting(key, sources), !s.value.isEmpty else { continue }
-            if key == CaskOptions.key {
+            guard let s = shellSetting(key, sources) else { continue }
+            if ProxySettings.names.contains(key) {
+                // Empty, whitespace-only, or control characters: treat as
+                // unset (bin/brew skips empty values too). Keep the spelling
+                // otherwise, including a missing scheme or IPv6 brackets.
+                guard let value = ProxySettings.passableValue(s.value) else { continue }
+                out[key] = value
+            } else if key == CaskOptions.key {
+                guard !s.value.isEmpty else { continue }
                 let kept = CaskOptions.filter(s.value).passed
                 if !kept.isEmpty { out[key] = kept }
             } else {
+                guard !s.value.isEmpty else { continue }
                 out[key] = s.value
             }
         }
@@ -428,55 +436,6 @@ public enum EnvironmentPolicy {
     public static func brewEnvConflicts(sources: EnvironmentSources, intelbrew: IntelbrewDetection,
                                         ownAskpass: String? = nil) -> [Entry] {
         entries(sources: sources, intelbrew: intelbrew, ownAskpass: ownAskpass).filter { $0.conflict != nil }
-    }
-}
-
-/// 0.8.4: proxy variables. bin/brew keeps http_proxy, https_proxy, ftp_proxy,
-/// no_proxy, all_proxy, HTTPS_PROXY, FTP_PROXY and ALL_PROXY when it filters
-/// its environment (bin/brew ENV_VAR_NAMES, brew 7.0.14), and curl and git
-/// use them. It drops HTTP_PROXY (curl ignores it too, httpoxy) and NO_PROXY.
-/// A brew.env file can set only the lower-case ones.
-///
-/// Tankard reads them from the app's environment and the shell profiles,
-/// the app's environment first, and passes the ones bin/brew keeps.
-/// Tankard's own URLSession requests (Discover's catalog, install counts,
-/// the update check) don't use them: URLSession follows the system proxy
-/// settings (System Settings ▸ Network ▸ Proxies, PAC files included), which
-/// is how other Mac apps behave, and a proxy the user sets only in a shell
-/// profile is for command-line tools.
-public enum ProxySettings {
-    public static let passedByBrew: Set<String> = [
-        "http_proxy", "https_proxy", "ftp_proxy", "all_proxy", "no_proxy",
-        "HTTPS_PROXY", "FTP_PROXY", "ALL_PROXY",
-    ]
-    public static let droppedByBrew: Set<String> = ["HTTP_PROXY", "NO_PROXY"]
-    public static let names: Set<String> = passedByBrew.union(droppedByBrew)
-    /// What bin/brew accepts from brew.env.
-    public static let brewEnvNames: Set<String> = ["http_proxy", "https_proxy", "ftp_proxy", "all_proxy", "no_proxy"]
-
-    public static let masked = "•••"
-
-    /// The value with each URL's user:password replaced by •••
-    /// (`http://user:pass@proxy:8080` -> `http://•••@proxy:8080`, also
-    /// without a scheme). Comma-separated lists are masked item by item.
-    public static func mask(_ value: String) -> String {
-        value.split(separator: ",", omittingEmptySubsequences: false).map { item -> String in
-            let s = String(item)
-            let start = s.range(of: "://")?.upperBound ?? s.startIndex
-            let hostEnd = s[start...].firstIndex(of: "/") ?? s.endIndex
-            guard let at = s[start..<hostEnd].lastIndex(of: "@") else { return s }
-            let lead = s[s.startIndex..<start].prefix { $0 == " " }
-            let scheme = start == s.startIndex ? String(lead) : String(s[..<start])
-            return scheme + masked + s[at...]
-        }.joined(separator: ",")
-    }
-
-    /// Text (brew config, brew doctor) with every `scheme://user:pass@`
-    /// masked: brew config prints proxy variables as they are. 0.9.12: the
-    /// shared `CredentialMask` (also token parameters, credential headers,
-    /// `-u user:pass`, bare tokens).
-    public static func maskText(_ text: String) -> String {
-        CredentialMask.text(text)
     }
 }
 

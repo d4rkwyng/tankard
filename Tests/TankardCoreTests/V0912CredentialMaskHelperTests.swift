@@ -17,7 +17,9 @@ struct V0912CredentialMaskHelperTests {
         p.standardOutput = output
         try p.run()
         let lines = V0912CredentialMaskCoreTests.cases.map { $0.0 }
-            + ["==> Upgrading xz 5.4.6 -> 5.6.2", "plain line", "https://github.com/Homebrew/brew", "sudo -u root /bin/rm -f /tmp/x"]
+            + ["==> Upgrading xz 5.4.6 -> 5.6.2", "plain line", "https://github.com/Homebrew/brew", "sudo -u root /bin/rm -f /tmp/x",
+               "Failed to connect to alice:s3cret@proxy.corp:8080",
+               "Using proxy http://bob:hunter2@[2001:db8::1]:8080"]
         input.fileHandleForWriting.write(Data((lines.joined(separator: "\n") + "\n").utf8))
         try input.fileHandleForWriting.close()
         let out = output.fileHandleForReading.readDataToEndOfFile()

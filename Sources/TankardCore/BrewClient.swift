@@ -11,7 +11,7 @@ public enum BrewClientError: Error, CustomStringConvertible {
             let list = searched.joined(separator: ", ")
             return String(localized: "brew not found (looked in \(list)). Set TANKARD_BREW or pass --brew.")
         case .commandFailed(let command, let code, let stderr):
-            let tail = stderr.split(separator: "\n").suffix(5).joined(separator: "\n")
+            let tail = ProxySettings.maskText(stderr.split(separator: "\n").suffix(5).joined(separator: "\n"))
             let exit = Int(code)
             return tail.isEmpty
                 ? String(localized: "\(command) exited \(exit)")
