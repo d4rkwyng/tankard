@@ -40,6 +40,7 @@ see [architecture.md](architecture.md). This guide describes Tankard 0.9.15.
   - [Privacy and network](#privacy-and-network)
   - [What Tankard runs](#what-tankard-runs)
   - [App Management](#app-management)
+  - [Standard user accounts](#standard-user-accounts)
   - [Troubleshooting](#troubleshooting) (error messages, one by one)
   - [Glossary: Homebrew words explained](#glossary-homebrew-words-explained)
 
@@ -73,7 +74,9 @@ close it. Click **Open System Settings** and turn on Tankard under **Privacy & S
 App Management**, so it can install, update and remove apps; then click **Check**. If
 Tankard found apps you installed yourself that Homebrew can manage, **Adopt Apps…** lists
 them. Click **Done** to close the sheet for good. If you quit, or the first Homebrew read
-fails, before that, the sheet comes back the next time Tankard opens.
+fails, before that, the sheet comes back the next time Tankard opens. On a standard
+(non-administrator) account, Tankard says at launch whether it can manage Homebrew here;
+see [Standard user accounts](#standard-user-accounts).
 
 ![The Welcome to Tankard sheet: Allow App Management with Open System Settings and Check, Adopt Apps, and Done](images/help/qs-2-welcome.png)
 
@@ -353,6 +356,8 @@ Homebrew 7.0.13 or newer.
     Management, then click **Check**. If it still says "Not allowed yet", click **Relaunch
     Tankard**. See [App Management](#app-management).
   - Some installs and upgrades may still ask for your administrator password; this sheet can't grant that ahead of time.
+  - On a **standard** (non-administrator) Mac account, the sheet says that Tankard cannot
+    ask for an administrator password. See [Standard user accounts](#standard-user-accounts).
   - **Adopt Apps.** Shown when Tankard finds apps you installed yourself that Homebrew can
     manage. See [Adopt apps you installed yourself](#adopt-apps-you-installed-yourself).
   - Click **Done** to close it for good. If you quit, or the first Homebrew read fails, before that, the sheet comes back the next time Tankard opens.
@@ -876,7 +881,9 @@ The **Services** tab (⌘3) lists `brew services`. Select one to see its details
 
 - **Homebrew ▸ Health…** runs `brew doctor`, `brew config` and `brew missing`. Known
   warnings are explained in plain English, with the command that fixes them. Tankard shows
-  the command; it never runs it. **Environment** lists your `HOMEBREW_*` settings, proxy
+  the command; it never runs it. Health also shows whether this Mac account is an
+  administrator or a standard user, and whether Homebrew's folder is writable. See
+  [Standard user accounts](#standard-user-accounts). **Environment** lists your `HOMEBREW_*` settings, proxy
   variables and `XDG_CONFIG_HOME`: where each comes from, whether Tankard's brew gets it,
   and why not when it doesn't. A proxy's user name and password show as `•••`
   (`http://•••@proxy:8080`), here and in the `brew config` output. A brew.env setting that
@@ -1317,6 +1324,29 @@ setting, **Refresh** works without a relaunch.
 Homebrew is older than 7.0.13, so `brew uninstall --dry-run` is missing. Uninstall does
 not start. Click **Update Homebrew**, or run `brew update` in Terminal, then try
 Uninstall again. See [Tankard says Homebrew is too old](#tankard-says-homebrew-is-too-old).
+
+### Standard user accounts
+
+A **standard** macOS account is not in the `admin` group. `sudo` then fails even with that
+account's password. At launch Tankard checks the current account and whether the active
+Homebrew prefix, Cellar, Caskroom and repository are writable. The result appears as a
+banner, in **Homebrew ▸ Health…**, and on the first-launch welcome sheet.
+
+- **Administrator account.** Tankard behaves as usual, including the password dialog when a
+  cask needs `sudo`.
+- **Standard account, Homebrew folder writable** (for example a prefix this account owns).
+  Formulae can still be installed, upgraded and removed. Apps and other steps that need an
+  administrator password cannot. Switch to an administrator account for those. Tankard does
+  not ask this account to set up a password helper for `sudo`.
+- **Standard account, Homebrew folder not writable** (often a prefix owned by an
+  administrator account). Tankard can still show installed packages when brew can run.
+  Install, upgrade, uninstall, pin and `brew update` stay off. Switch to the administrator
+  account that owns Homebrew, grant this account write access, or use a Homebrew prefix
+  this account owns.
+- **Standard account, Homebrew folder missing or unreadable.** Tankard says it cannot
+  manage Homebrew here and what to do next.
+
+Installing Homebrew itself needs an administrator account.
 
 ### "Homebrew not found"
 

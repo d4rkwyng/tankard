@@ -42,9 +42,14 @@ struct OnboardingSheet: View {
                     Button("Relaunch Tankard") { store.onboardingRelaunch() }
                         .disabled(!store.canRelaunch)
                 }
-                Text(OnboardingCopy.passwordNote)
+                Text(store.sudoOperationsBlocked ? AccountRunabilityCopy.onboardingPasswordNote : OnboardingCopy.passwordNote)
                     .font(.system(size: 11)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                if store.homebrewMutationsBlocked, let detail = store.accountRunability.flatMap(AccountRunabilityCopy.bannerDetail) {
+                    Text(detail)
+                        .font(.system(size: 11)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
 
             if state.showsAdopt, let n = state.adoptable {

@@ -63,6 +63,14 @@ struct WelcomeView: View {
                         .frame(maxWidth: 560)
                 }
 
+                if store.accountRunability?.user == .standard {
+                    Text(AccountRunabilityCopy.welcomeStandardUserNote)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: 560)
+                }
+
                 VStack(spacing: 12) {
                     ForEach(Array(options.enumerated()), id: \.element) { i, installer in
                         InstallerCard(installer: installer, primary: i == 0, isDemo: isDemo)

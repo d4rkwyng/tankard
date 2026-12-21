@@ -1044,7 +1044,8 @@ public final class AutoUpdater {
         return AutoUpdatePolicy.decide(enabled: settings.enabled, schedule: settings.schedule, since: settings.since,
                                 lastRun: settings.lastRun, launchedAt: launchedAt, now: now,
                                 onAC: conditions.onACPower(), idle: conditions.idleSeconds(),
-                                busy: isRunning || store.isBusy || store.isRefreshing || store.homebrewState.needsWelcome,
+                                busy: isRunning || store.isBusy || store.isRefreshing || store.homebrewState.needsWelcome
+                                    || store.homebrewMutationsBlocked,
                                 snoozed: rules.isSnoozed(now: now), snoozeEnds: rules.snoozeEnds,
                                 calendar: calendar)
     }

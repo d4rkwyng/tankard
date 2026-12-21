@@ -70,7 +70,7 @@ extension AppStore {
     /// (brew missing or broken) stops it.
     var backgroundUpdateBusy: Bool {
         isBusy || isRefreshing || backgroundUpdating || report == nil || homebrewState.needsWelcome
-            || insights.sizesState == .running
+            || insights.sizesState == .running || homebrewMutationsBlocked
     }
 
     /// The sheet's first step is queued behind the background `brew update`
@@ -102,7 +102,8 @@ extension AppStore {
     /// Returns whether the update succeeded and the list was re-read.
     @discardableResult
     public func runBackgroundUpdate() async -> Bool {
-        guard !backgroundUpdating, !isBusy, !selfReplaced, !lastSessionInstallBlocks, let client = try? resolvedClient() else { return false }
+        guard !backgroundUpdating, !isBusy, !selfReplaced, !lastSessionInstallBlocks, !homebrewMutationsBlocked,
+              let client = try? resolvedClient() else { return false }
         backgroundUpdating = true
         backgroundUpdateRuns += 1
         defer { backgroundUpdating = false }

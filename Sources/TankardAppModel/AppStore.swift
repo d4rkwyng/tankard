@@ -223,6 +223,9 @@ public final class AppStore {
         /// regular files only, capped (BrewfileSnapshot.read); brew runs a
         /// private copy of these bytes, never the user's path.
         public var readBrewfile: @Sendable (String) throws -> Data = { try BrewfileSnapshot.read($0) }
+        /// Standard-user and Homebrew-prefix check at launch. nil: not
+        /// checked (tests, demo); `live()` uses POSIX group and access calls.
+        public var accountRunability: AccountRunabilityProbe?
 
         public init(makeClient: @escaping @Sendable () throws -> BrewClient,
                     streamRunner: StreamingCommandRunning,
@@ -310,6 +313,7 @@ public final class AppStore {
             d.guiSession = { GUISession.allowsNoQuit(GUISession.current()) }
             d.reopenApp = { await RemoteSafeLive.open(bundleID: $0) }
             d.homebrewChangedAt = { HomebrewChanges.latest(client: $0) }
+            d.accountRunability = .live
             let times = BuildTimeSource.live()
             d.buildTimes = times
             d.classifier = CompileClassifier(estimator: times)
@@ -439,6 +443,12 @@ public final class AppStore {
     public internal(set) var selfReplaced = false
     /// Whether brew was found and runs (the welcome screen otherwise).
     public private(set) var homebrewState: HomebrewState = .checking
+    /// Launch check: administrator vs standard user, and whether the
+    /// Homebrew prefix is writable. nil until the check finishes, and
+    /// when no probe is set (tests, demo).
+    public internal(set) var accountRunability: AccountRunability?
+    /// The launch banner was closed. Health still shows the same result.
+    public internal(set) var accountRunabilityBannerDismissed = false
     /// The package the uninstall confirmation is open for.
     public var uninstallCandidate: Package?
     /// The packages the uninstall confirmation covers (one, or a multi-selection).
@@ -1032,6 +1042,9 @@ public final class AppStore {
             // failure saved with it, until the next update or Dismiss.
             if error == nil, let failure = updateFailure { error = Self.refreshFailure(failure) }
         }
+        // Standard-user and prefix access: POSIX checks off the main
+        // thread, after the cached list is on screen. Does not wait for brew.
+        await refreshAccountRunability()
         // 0.9.7 (round 3; 4c: after the cached list is on screen, so the
         // window can be browsed while it waits): Homebrew busy (an install
         // the last session left running, a Terminal brew): nothing that
@@ -1059,6 +1072,8 @@ public final class AppStore {
         // dropped, never attached to a later, unrelated run's read.
         if pendingRetry { resumeAppManagementRetry() }
         if let held { await finishLastSessionInstall(held) }
+        // Prefix folders may have been unknown before brew was located.
+        await refreshAccountRunability()
     }
 
     /// 0.8.6 (M4): brew's folders changed after the report on screen was
@@ -1099,6 +1114,7 @@ public final class AppStore {
     public func checkAgain() async {
         client = nil
         await refresh(manual: false)
+        await refreshAccountRunability()
     }
 
     /// `manual`: the refresh button. Runs `brew update` first.
@@ -1320,21 +1336,30 @@ public final class AppStore {
             } else {
                 homebrewState = .missing(searched: BrewInstallation.candidates)
             }
+            await refreshAccountRunability()
             return false
         }
 
         var updateError: StoreError?
         var updated = false
         if kind == .manual {
-            refreshPhase = String(localized: "Running brew update…")
-            updateError = await runUpdate(client)
-            updated = updateError == nil
+            if skipsBrewUpdateBecauseReadOnly {
+                refreshPhase = String(localized: "Reading installed packages…")
+            } else {
+                refreshPhase = String(localized: "Running brew update…")
+                updateError = await runUpdate(client)
+                updated = updateError == nil
+            }
         } else if kind == .scheduled {
-            refreshPhase = String(localized: "Running brew update…")
-            let r = await runScheduledUpdate(client)
-            lastScheduledUpdate = r
-            updateError = r.error
-            updated = r.succeeded
+            if skipsBrewUpdateBecauseReadOnly {
+                refreshPhase = String(localized: "Reading installed packages…")
+            } else {
+                refreshPhase = String(localized: "Running brew update…")
+                let r = await runScheduledUpdate(client)
+                lastScheduledUpdate = r
+                updateError = r.error
+                updated = r.succeeded
+            }
         }
         // 0.9.4 (bug hunt R4): brew update moved the metadata (versions,
         // bottles) the list on screen was read from. Until this read or a
@@ -1422,6 +1447,7 @@ public final class AppStore {
         // in one pass; then a lone selection that is gone, as before.
         reconcileSelectionWithVisibleRows()
         if let s = selection, !packages.contains(where: { $0.id == s }) { selection = nil }
+        await refreshAccountRunability()
         // First-time setup that never finished: offer it once brew is
         // usable, including after Check Again on the no-Homebrew screen.
         offerUnfinishedOnboarding()
@@ -2661,7 +2687,7 @@ public final class AppStore {
         // 0.9.10: one look at the session for this run. Class B casks never
         // start while remote (the plan offers them "when at this Mac").
         let policy = remotePolicyNow()
-        let targets = withoutRemoteBlocked(action, requested, policy: policy)
+        var targets = withoutRemoteBlocked(action, requested, policy: policy)
         if appManagementGrantCheck != nil, let first = targets.first {
             let command = BrewCommands.display(BrewCommands.arguments(action, for: first))
             showBusyNotice(String(localized: "App Management is being checked. Try \(command) again when the check finishes."))
@@ -2669,6 +2695,9 @@ public final class AppStore {
         }
         // An automatic run has the queue until its commands finish.
         guard !newRunBlocked, let client = try? resolvedClient() else { return }
+        if refuseIfAccountCannotMutate() { return }
+        guard let allowed = packagesAllowedOnThisAccount(targets) else { return }
+        targets = allowed
         guard !targets.isEmpty, let detection = report?.intelbrew else { return }
         // Fix R1 (hardening): Clean Up runs only with a keep list, checked
         // here before anything else happens; the run carries this one.
@@ -2955,6 +2984,10 @@ public final class AppStore {
                             skipCheck: ((Package) -> CommandQueue.SkipCheck?)? = nil,
                             failureCancels: ((_ failed: Package, _ later: Package) -> Bool)? = nil) {
         guard !isUpgrading, !autoUpdate.isRunning, !rows.isEmpty, !progressPanelBlocksNewRun() else { return }
+        if refuseIfAccountCannotMutate() { return }
+        guard let allowed = packagesAllowedOnThisAccount(rows) else { return }
+        let rows = allowed
+        guard !rows.isEmpty else { return }
         upgrade = UpgradeSession(packages: rows, intelbrewMode: intelbrewMode, action: action, queue: queue,
                                  makeCommand: makeCommand, logURL: deps.logURL, chainKey: chainKey,
                                  precondition: precondition,
