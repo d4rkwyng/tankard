@@ -543,7 +543,10 @@ struct HomebrewManagementTests {
     /// The uninstaller gets the prefix Tankard detected via uninstall.sh's
     /// --path, so a Mac with both /usr/local and /opt/homebrew loses only
     /// the one the sheet named. The quoting survives spaces and quotes.
-    @Test func uninstallPinsTheDetectedPrefix() throws {
+    /// The sheet's Open in Terminal action is covered through
+    /// `AppStore.uninstallSheetScript()`, which the view calls: a hardcoded
+    /// `/usr/local` or `/opt/homebrew` in that action fails this test.
+    @Test @MainActor func uninstallPinsTheDetectedPrefix() async throws {
         #expect(HomebrewManagement.uninstallCommand(prefix: "/usr/local")
                 == HomebrewManagement.officialUninstallCommand + " uninstall.sh --path='/usr/local'")
         #expect(HomebrewManagement.uninstallScript(prefix: "/usr/local").contains(" uninstall.sh --path='/usr/local'\n"))
@@ -569,6 +572,58 @@ struct HomebrewManagementTests {
             #expect(proc.terminationStatus == 0)
             #expect(String(decoding: data, as: UTF8.self) == "uninstall.sh\n--path=\(prefix)\n")
         }
+
+        // The sheet action reads the prefix from the started store, not a
+        // constant. Intelbrew is /usr/local, Apple silicon is /opt/homebrew,
+        // and a stand-in prefix is neither of those.
+        func started(variant: Demo.Variant, prefix: String? = nil) async throws -> AppStore {
+            let store = AppStore(deps: Demo.dependencies(variant, pace: 0, prefix: prefix))
+            await store.start()
+            return store
+        }
+        func pins(_ store: AppStore, _ prefix: String, not other: String) throws {
+            #expect(store.report?.host.prefix == prefix)
+            let command = try #require(store.uninstallSheetCommand())
+            let script = try #require(store.uninstallSheetScript())
+            #expect(command == HomebrewManagement.uninstallCommand(prefix: prefix))
+            #expect(script == HomebrewManagement.uninstallScript(prefix: prefix))
+            #expect(command.hasSuffix(" --path='\(prefix)'"))
+            #expect(script.contains(" uninstall.sh --path='\(prefix)'\n"))
+            #expect(!command.contains("--path='\(other)'"))
+            #expect(!script.contains("--path='\(other)'"))
+        }
+        try pins(try await started(variant: .intelbrew), "/usr/local", not: "/opt/homebrew")
+        try pins(try await started(variant: .arm64), "/opt/homebrew", not: "/usr/local")
+        let custom = "/Volumes/Stand-in/brew"
+        try pins(try await started(variant: .arm64, prefix: custom), custom, not: "/opt/homebrew")
+        try pins(try await started(variant: .intelbrew, prefix: custom), custom, not: "/usr/local")
+
+        let unread = AppStore(deps: Demo.dependencies(.arm64, pace: 0))
+        #expect(unread.report == nil)
+        #expect(unread.uninstallSheetCommand() == nil)
+        #expect(unread.uninstallSheetScript() == nil)
+
+        // TankardApp cannot be imported here, so the sheet source is read:
+        // Open in Terminal must call the store helper, and neither the
+        // displayed command nor the written script may hardcode a prefix.
+        let packageRoot = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let src = try String(contentsOf: packageRoot.appendingPathComponent("Sources/TankardApp/HomebrewManagementSheet.swift"),
+                             encoding: .utf8)
+        #expect(!src.contains("\"/usr/local\""))
+        #expect(!src.contains("\"/opt/homebrew\""))
+        let bodyBegin = try #require(src.range(of: "private func uninstallBody"))
+        let bodyEnd = try #require(src.range(of: "private var confirmation", range: bodyBegin.upperBound..<src.endIndex))
+        let body = String(src[bodyBegin.lowerBound..<bodyEnd.lowerBound])
+        #expect(body.contains("store.uninstallSheetCommand()"))
+        #expect(!body.contains("uninstallCommand(prefix:"))
+        let openBegin = try #require(src.range(of: "private func open()"))
+        let openEnd = try #require(src.range(of: "private func step(", range: openBegin.upperBound..<src.endIndex))
+        let open = String(src[openBegin.lowerBound..<openEnd.lowerBound])
+        #expect(open.contains("store.uninstallSheetScript()"))
+        #expect(!open.contains("uninstallScript(prefix:"))
+        #expect(!open.contains("/usr/local"))
+        #expect(!open.contains("/opt/homebrew"))
     }
 
     @Test func scriptsParseAsBash() throws {
