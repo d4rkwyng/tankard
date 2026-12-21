@@ -69,6 +69,8 @@
 "%@ is there but doesn't run. It said:" = "%@ 存在但无法运行。它的输出：";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ 尚未被信任。请在终端中运行 `%@`，或点按“信任 Tap…”，然后重试。";
 "%@ kilobytes per second" = "每秒 %@ 千字节";
+"%@ may have been removed from Applications during the failed upgrade. Look in Homebrew's Caskroom for the previous copy and move it back to Applications. To download a fresh copy, use Reinstall; brew reinstall --cask removes the Caskroom folder first. Retrying the upgrade will not put the app back until the app is restored." = "%@ 在升级失败过程中可能已从“应用程序”中移除。请在 Homebrew 的 Caskroom 中查找先前的副本，并将其移回“应用程序”。若要下载新副本，请使用“重新安装”；brew reinstall --cask 会先删除 Caskroom 文件夹。在应用恢复之前，重试升级不会把它放回去。";
+"%@ may have been removed from Applications during the failed upgrade. The previous copy is at %@. Move that app back to Applications to restore it. To download a fresh copy, use Reinstall; brew reinstall --cask removes the Caskroom folder first, so copy the backup aside before reinstalling. Retrying the upgrade will not put the app back while that backup is still in Caskroom." = "%@ 在升级失败过程中可能已从“应用程序”中移除。先前的副本位于 %@。请将该应用移回“应用程序”以恢复。若要下载新副本，请使用“重新安装”；brew reinstall --cask 会先删除 Caskroom 文件夹，因此请在重新安装前把备份复制到别处。只要该备份仍在 Caskroom 中，重试升级就不会把应用放回去。";
 "%@ megabytes per second" = "每秒 %@ 兆字节";
 "%@ needs your administrator password" = "%@ 需要你的管理员密码";
 "%@ of %@ %@" = "%@ / %@ %@";
@@ -730,6 +732,7 @@
 "More" = "更多";
 "More filters" = "更多筛选";
 "More filters: Vulnerable, Pinned (packages brew won't upgrade), Installed by you (packages you installed yourself, not ones pulled in as dependencies), Has notes, Deprecated" = "更多筛选：存在漏洞、已固定（brew 不会升级的软件包）、你安装的（你自己安装的软件包，而不是作为依赖项装入的）、有说明、已弃用";
+"Move the backed-up app from Caskroom back to Applications, or use Reinstall to download a fresh copy. Retrying the upgrade will not restore the app." = "请将 Caskroom 中备份的应用移回“应用程序”，或使用“重新安装”下载新副本。重试升级不会恢复该应用。";
 "Name" = "名称";
 "Name only: %@. Nothing but the name matches, so it may be a different app; if it is, brew upgrade would replace it and uninstalling the cask would delete it." = "仅名称匹配：%@。只有名称一致，可能是另一个 App；若是如此，brew upgrade 会替换它，卸载该 Cask 会删除它。";
 "Needed by other packages: %@" = "其他软件包需要：%@";
@@ -1272,6 +1275,7 @@
 "The URL must be https://, http://, ssh://, git:// or file://, or git@host:path, with no spaces." = "URL 必须是 https://、http://、ssh://、git:// 或 file://，或 git@host:path，且不含空格。";
 "The app at %@ isn't %@ %@, so Tankard kept the copy of the old version at %@." = "%1$@ 处的应用不是 %2$@ %3$@，因此 Tankard 在 %4$@ 保留了旧版本的副本。";
 "The app has no version brew can compare." = "该 App 没有 brew 可比较的版本。";
+"The app may have been removed from Applications" = "该应用可能已从“应用程序”中移除";
 "The app's ID (its bundle identifier) is one the cask names." = "应用的 ID(其 Bundle 标识符)是 cask 列出的 ID 之一。";
 "The apps in the password group run as one brew upgrade; the rest run one at a time." = "密码组中的应用作为一个 brew upgrade 运行；其余的依次运行。";
 "The build from source failed" = "从源码构建失败";

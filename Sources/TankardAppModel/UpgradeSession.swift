@@ -482,6 +482,12 @@ public final class UpgradeSession: Identifiable {
     public private(set) var upgradedOverAnotherPackage: Set<UUID> = []
     /// The output of each upgrade step brew exited non-zero for.
     @ObservationIgnored private var failedStepOutput: [UUID: [String]] = [:]
+    /// Full brew output of a failed cask upgrade, used to see whether an
+    /// App artifact was left in Caskroom. Group members share the group's log.
+    @ObservationIgnored private var caskUpgradeOutput: [UUID: [String]] = [:]
+    /// Failed cask upgrades whose log shows an App backup or removal with
+    /// no later `Reverting upgrade`.
+    public private(set) var missingAppBackups: [UUID: CaskUpgradeAppBackup] = [:]
 
     init(packages: [Package], intelbrewMode: Bool, action: SessionAction = .upgrade, queue: CommandQueue,
          makeCommand: (Package) -> QueuedCommand, logURL: URL?,
@@ -742,6 +748,7 @@ public final class UpgradeSession: Identifiable {
     /// no step done.
     public var passwordCancelledOnly: Bool {
         isFinished && sudoOutcome == .cancelled && failedItems.count == 1 && !items.contains { $0.state == .done }
+            && missingAppBackups.isEmpty
     }
 
     /// The finished sheet's subtitle when only the password was cancelled.
@@ -844,6 +851,7 @@ public final class UpgradeSession: Identifiable {
             packages = items.filter { $0.state == .done && !unchanged.contains($0.id) }.map(\.package)
             if packages.isEmpty {
                 if passwordCancelledOnly { return lockOrCancelSubtitle }
+                if !missingAppBackups.isEmpty { return CaskUpgradeAppBackup.subtitle }
                 return failureKinds.last?.title ?? String(localized: "The log below shows what brew printed")
             }
         }
@@ -1174,6 +1182,9 @@ public final class UpgradeSession: Identifiable {
                 }
                 note("brew exited with status \(code)")
                 if action == .upgrade { failedStepOutput[items[i].id] = commandLines }
+                if action == .upgrade, items[i].package.kind == .cask {
+                    caskUpgradeOutput[items[i].id] = commandLines
+                }
                 noteChainSkipped(after: i)
             }
         case .cancelled:
@@ -1335,6 +1346,8 @@ public final class UpgradeSession: Identifiable {
                 if other { upgradedOverAnotherPackage.insert(items[i].id) }
                 failureKindByItem[items[i].id] = nil
                 appManagementBlocked.removeAll { $0 == items[i].id }
+                missingAppBackups[items[i].id] = nil
+                caskUpgradeOutput[items[i].id] = nil
                 let state = !linkExpected ? "" : p.kind == .formula ? " and linked" : ""
                 note(other
                      ? "\(p.name) is now \(now.version)\(state): brew upgraded it, then exited with status \(code) over another package (the log above says which)."
@@ -1393,6 +1406,7 @@ public final class UpgradeSession: Identifiable {
             if startStopCheck() { return }
             if startUpgradeCheck() { return }
             if startReplaceCheck() { return }
+            recordMissingAppWarnings()
             isFinished = true
             logFile?.close()
             let done = onFinish
@@ -1603,6 +1617,7 @@ public final class UpgradeSession: Identifiable {
         replacedDespiteError.insert(id)
         failureKindByItem[id] = nil
         appManagementBlocked.removeAll { $0 == id }
+        missingAppBackups[id] = nil
         failureKinds = items.compactMap { failureKindByItem[$0.id] }
     }
 
@@ -1626,6 +1641,19 @@ public final class UpgradeSession: Identifiable {
     private func note(_ s: String) {
         log.feed("tankard: \(s)\n")
         logFile?.append(["tankard: \(s)"])
+    }
+
+    /// After the upgrade check: a failed cask whose log backed up or
+    /// removed an App and never reverted. The sheet shows the warning in
+    /// full; Retry is not offered for that step.
+    private func recordMissingAppWarnings() {
+        guard action == .upgrade else { return }
+        for item in failedItems where item.package.kind == .cask {
+            let lines = caskUpgradeOutput[item.id] ?? failedStepOutput[item.id] ?? []
+            guard let backup = CaskUpgradeAppBackupParser.leftover(in: lines, caskName: item.package.name) else { continue }
+            missingAppBackups[item.id] = backup
+            addNote(backup.warning(for: item.package.name))
+        }
     }
 }
 
@@ -1962,6 +1990,7 @@ extension UpgradeSession {
                 items[i].state = .failed(max(1, code ?? 1))
                 if let kind = BrewFailure.classify(named) ?? BrewFailure.classify(lines) { failureKindByItem[items[i].id] = kind }
                 failedStepOutput[items[i].id] = named
+                if items[i].package.kind == .cask { caskUpgradeOutput[items[i].id] = lines }
                 failedMembers.append(i)
                 continue
             }
@@ -1974,6 +2003,7 @@ extension UpgradeSession {
             // one at a time would be refused the same way.
             if sudo == .cancelled || sudo == .wrongPassword || sudo == .helperRefused || sudo == .tankardReplaced || cancelRose {
                 items[i].state = .failed(max(1, code ?? 1))
+                if items[i].package.kind == .cask { caskUpgradeOutput[items[i].id] = lines }
                 failedMembers.append(i)
                 passwordFailed.append(i)
                 continue

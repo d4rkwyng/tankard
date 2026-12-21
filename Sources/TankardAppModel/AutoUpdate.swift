@@ -1323,6 +1323,9 @@ public final class AutoUpdater {
                     record.appManagement = (record.appManagement ?? []) + [p.name]
                     store.settings.appManagementExplained = false
                 }
+                if p.kind == .cask, let backup = CaskUpgradeAppBackupParser.leftover(in: lines, caskName: p.name) {
+                    why = backup.warning(for: p.name)
+                }
                 record.failed.append(.init(name: p.name, isCask: p.kind == .cask, detail: why))
             }
         }
