@@ -182,23 +182,9 @@ public struct TapIndexer: Sendable {
     }
 
     /// 0.8.6 (VM test L3): a formula with no bottle block that downloads a
-    /// ready-made program for macOS (GoReleaser-style taps): a `url` whose
-    /// file name names macOS or a Mac CPU (darwin, macos, arm64, amd64…),
-    /// no build-only dependency, and no `system` call (nothing is built).
-    /// Conservative: anything else stays "compiles".
+    /// ready-made program for macOS. See `PrebuiltFormula.matches(source:)`.
     public static func prebuiltDownload(_ data: Data) -> Bool {
-        let text = String(decoding: data, as: UTF8.self)
-        if text.contains("\n  bottle do") || text.contains("=> :build") { return false }
-        var sawBinaryURL = false
-        for raw in text.split(separator: "\n", omittingEmptySubsequences: true) {
-            let line = raw.drop { $0 == " " || $0 == "\t" }
-            if line.hasPrefix("system ") || line.hasPrefix("system(") { return false }
-            guard line.hasPrefix("url "), let url = rubyStringArgument("url", in: String(line)) else { continue }
-            let file = (url.split(separator: "/").last.map(String.init) ?? url).lowercased()
-            if ["darwin", "macos", "mac_os", "osx", "apple", "arm64", "aarch64", "x86_64", "amd64", "universal"]
-                .contains(where: { file.contains($0) }) { sawBinaryURL = true }
-        }
-        return sawBinaryURL
+        PrebuiltFormula.matches(source: data)
     }
 
     static func rubyFiles(in dir: URL, recursive: Bool = true) -> [URL] {

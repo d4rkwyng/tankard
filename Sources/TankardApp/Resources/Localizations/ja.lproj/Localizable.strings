@@ -521,7 +521,9 @@
 "Formulae that build from source may fail. Software Update installs the new version." = "ソースからビルドするformulaeは失敗することがあります。ソフトウェア・アップデートで新しいバージョンをインストールしてください。";
 "Formulae that build from source may fail. The App Store updates Xcode." = "ソースからビルドするformulaeは失敗することがあります。XcodeはApp Storeで更新されます。";
 "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest compile from source when installed." = "このMac用のbottle(IntelbrewまたはHomebrewのもの)があるformulae。それ以外はインストール時にソースからコンパイルされます。";
+"Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest have no bottle here." = "このMac用のbottleがあるformula（IntelbrewまたはHomebrew）。それ以外はここでのbottleがありません。";
 "Formulae with a bottle for this Mac. The rest compile from source when installed." = "このMac用のbottleがあるformulae。それ以外はインストール時にソースからコンパイルされます。";
+"Formulae with a bottle for this Mac. The rest have no bottle here." = "このMac用のbottleがあるformula。それ以外はここでのbottleがありません。";
 "Free up some space (Clean Up helps), then retry." = "空き容量を増やしてから(クリーンアップが役立ちます)再試行してください。";
 "From Homebrew's security check (OSV.dev)." = "Homebrewのセキュリティチェック(OSV.dev)より。";
 "From brew vulns (OSV.dev)." = "brew vulns(OSV.dev)より。";
@@ -679,6 +681,7 @@
 "It's pinned. Unpin it first." = "ピン留めされています。先にピン留めを解除してください。";
 "Its dependencies stay installed (brew autoremove removes unused ones)" = "依存関係はインストールされたままです(brew autoremove で未使用のものを削除できます)";
 "Its tap has no bottle for this Mac, so reinstalling or upgrading builds it from source." = "この Tap にはこの Mac 用の bottle がないため、再インストールやアップグレードではソースからビルドします。";
+"Its tap has no bottle for this Mac. Reinstalling or upgrading downloads a ready-made program." = "このMac用のbottleがタップにありません。再インストールまたはアップグレードではビルド済みのプログラムをダウンロードします。";
 "KB" = "KB";
 "KB/s" = "KB/s";
 "Keep Old Versions" = "古いバージョンを残す";
@@ -762,8 +765,10 @@
 "No bottle" = "Bottle なし";
 "No bottle for this Mac yet. Reinstalling or upgrading compiles from source." = "このMac用のbottleはまだありません。再インストールまたはアップグレードするとソースからコンパイルされます。";
 "No bottle for this Mac." = "このMac用のbottleがありません。";
+"No bottle for this Mac. Reinstalling or upgrading downloads a ready-made program." = "このMac用のbottleがありません。再インストールまたはアップグレードではビルド済みのプログラムをダウンロードします。";
 "No bottle for this Mac: %@. Reinstalling builds from source." = "このMac向けのbottleがありません: %@。再インストールはソースからビルドします。";
 "No bottle for this Mac; reinstalling compiles" = "このMac用のbottleがありません。再インストールするとコンパイルされます";
+"No bottle for this Mac; reinstalling downloads a ready-made program" = "このMac用のbottleがありません。再インストールするとビルド済みのプログラムをダウンロードします";
 "No bottle yet" = "Bottleはまだありません";
 "No bottle: compiles" = "Bottleなし: コンパイル";
 "No bottle: will compile from source" = "Bottleなし: ソースからコンパイルされます";
@@ -1451,6 +1456,7 @@
 "Upgrade everything except what would build from source: %@. Shows the plan first." = "ソースからビルドが必要なもの以外をすべてアップグレード: %@。最初にプランを表示します。";
 "Upgrade finished" = "アップグレード完了";
 "Upgrade finished with problems" = "アップグレード完了 (問題あり)";
+"Upgrade installs without a bottle" = "アップグレードはbottleなしでインストールされます";
 "Upgrade only the %lld selected packages that have a newer version" = "選択したうち新しいバージョンがある%lld個のパッケージだけをアップグレードします";
 "Upgrade only what is selected, including rows the list does not show: %@" = "選択した項目のみをアップグレードします（リストに表示されていない行を含む）: %@";
 "Upgrade packages automatically" = "パッケージを自動でアップグレード";

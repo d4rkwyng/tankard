@@ -29,9 +29,10 @@ public enum TextReport {
         if p.kind == .formula && !p.requested { n.append("dep") }
         if p.pinned { n.append("pinned") }
         if p.upgradeAvailable {
-            switch (p.kind, p.upgradeHasBottle) {
-            case (.cask, _): n.append("upgrade")
-            case (_, true): n.append("upgrade (bottle)")
+            switch (p.kind, p.upgradeHasBottle, p.prebuiltDownload) {
+            case (.cask, _, _): n.append("upgrade")
+            case (_, true, _): n.append("upgrade (bottle)")
+            case (_, _, true): n.append("upgrade (no bottle)")
             default: n.append("upgrade (compiles)")
             }
         }

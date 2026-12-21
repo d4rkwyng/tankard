@@ -13,6 +13,8 @@ public enum BuildMethod: Sendable, Equatable {
     case unknown
     /// Casks, and packages with nothing to install (no upgrade pending).
     case notApplicable
+    /// No bottle, but the formula downloads a ready-made program.
+    case prebuilt
 
     public var compiles: Bool { self == .compile }
 }
@@ -87,14 +89,18 @@ public struct CompileClassifier: Sendable {
     /// `upgradeHasBottle` from the status report.
     public func upgradeMethod(_ p: Package) -> BuildMethod {
         guard p.kind == .formula, p.upgradeAvailable else { return .notApplicable }
-        guard p.upgradeHasBottle == true else { return .compile }
-        return .bottle(p.bottleURL.map { StatusClassifier.bottleOrigin(url: $0) })
+        if p.upgradeHasBottle == true {
+            return .bottle(p.bottleURL.map { StatusClassifier.bottleOrigin(url: $0) })
+        }
+        if p.prebuiltDownload == true { return .prebuilt }
+        return .compile
     }
 
     /// What `brew install` would do for a Discover entry.
     public func installMethod(_ e: CatalogEntry) -> BuildMethod {
         switch e.bottle {
-        case .cask, .prebuilt: return .notApplicable
+        case .cask: return .notApplicable
+        case .prebuilt: return .prebuilt
         case .unknown: return .unknown
         case .fromSource: return .compile
         case .intelbrew: return .bottle(.intelbrew)
