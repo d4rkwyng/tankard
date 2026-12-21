@@ -1619,7 +1619,6 @@
 "its dependency %@ is held by the upgrade rules" = "其依赖项 %@ 被升级规则拦住";
 "its dependency %@ is pinned" = "其依赖项 %@ 已固定";
 "its dependency %@ no longer supports macOS (its new version needs Linux)" = "其依赖项 %@ 不再支持 macOS（其新版本需要 Linux）";
-"its dependent %@ would compile from source" = "依赖它的 %@ 需要从源码编译";
 "its dependency %@ would compile from source" = "其依赖项 %@ 需要从源码编译";
 "just now" = "刚刚";
 "macOS already provides this software" = "macOS 已提供此软件";

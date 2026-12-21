@@ -50,27 +50,19 @@ public struct CompileWarning: Sendable, Equatable {
     /// Set when this package has a bottle, but upgrading it would install
     /// or upgrade this dependency from source.
     public var dependencyName: String?
-    /// Set when this package has a bottle, but brew's installed-dependents
-    /// check would also upgrade this dependent from source.
-    public var dependentName: String?
 
-    public init(context: Context, estimatedSeconds: Double? = nil,
-                dependencyName: String? = nil, dependentName: String? = nil) {
+    public init(context: Context, estimatedSeconds: Double? = nil, dependencyName: String? = nil) {
         self.context = context
         self.estimatedSeconds = estimatedSeconds
         self.dependencyName = dependencyName
-        self.dependentName = dependentName
     }
 
     /// "No bottle: will compile from source" (upgrades) or
     /// "No bottle: compiles" (Discover rows and badges). A bottled upgrade
-    /// that would still compile a dependency or dependent names that package.
+    /// that would still compile a dependency names that dependency.
     public var label: String {
         if context == .upgrade, let dependencyName {
             return String(localized: "its dependency \(dependencyName) would compile from source")
-        }
-        if context == .upgrade, let dependentName {
-            return String(localized: "its dependent \(dependentName) would compile from source")
         }
         return context == .upgrade ? String(localized: "No bottle: will compile from source") : String(localized: "No bottle: compiles")
     }
@@ -125,10 +117,10 @@ public struct CompileClassifier: Sendable {
     }
 
     /// The upgrade-plan and bottle-only warning: the formula's own missing
-    /// bottle, or a dependency or dependent `brew upgrade` would compile.
-    /// Casks never compile. `inventory` is every installed (or looked-up)
-    /// package, not only the ones being upgraded: a current mid-graph
-    /// formula still has to be followed to a compiling dependency.
+    /// bottle, or a dependency `brew upgrade` would install or upgrade from
+    /// source. Casks never compile. `inventory` is every installed (or
+    /// looked-up) package, not only the ones being upgraded: a current
+    /// mid-graph formula still has to be followed to a compiling dependency.
     public func upgradeWarning(_ p: Package, among inventory: [Package]) -> CompileWarning? {
         if let own = upgradeWarning(p) { return own }
         guard p.kind == .formula, p.upgradeAvailable, !p.upgradeUnsupportedHere else { return nil }
@@ -136,9 +128,6 @@ public struct CompileClassifier: Sendable {
         let compiles: (Package) -> Bool = { self.upgradeMethod($0).compiles }
         if let name = UpgradeCompileGraph.compilingDependency(of: p, graph: graph, compiles: compiles) {
             return CompileWarning(context: .upgrade, dependencyName: name)
-        }
-        if let d = UpgradeCompileGraph.dependentThatCompiles(p, graph: graph, compiles: compiles) {
-            return CompileWarning(context: .upgrade, dependentName: d.name)
         }
         return nil
     }
@@ -158,7 +147,7 @@ public struct CompileClassifier: Sendable {
 
     /// Splits an upgrade list using the full inventory so a bottled package
     /// is treated as compiling when `brew upgrade` would install or upgrade
-    /// an unbottled dependency, or would pull in a compiling dependent.
+    /// an unbottled dependency.
     public func partitionUpgrades(_ packages: [Package], among inventory: [Package]) -> (bottled: [Package], compiling: [Package]) {
         var a: [Package] = [], b: [Package] = []
         for p in packages {

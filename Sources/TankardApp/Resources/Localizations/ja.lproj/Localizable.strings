@@ -1619,7 +1619,6 @@
 "its dependency %@ is held by the upgrade rules" = "依存関係%@はアップグレード規則により保留されています";
 "its dependency %@ is pinned" = "依存関係%@がピン留めされています";
 "its dependency %@ no longer supports macOS (its new version needs Linux)" = "依存先の %@ がmacOSに対応しなくなりました（新しいバージョンはLinuxが必要です）";
-"its dependent %@ would compile from source" = "依存している%@がソースからコンパイルされることになります";
 "its dependency %@ would compile from source" = "依存関係%@がソースからコンパイルされることになります";
 "just now" = "たった今";
 "macOS already provides this software" = "macOSがすでにこのソフトウェアを提供しています";

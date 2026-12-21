@@ -91206,58 +91206,6 @@
         }
       }
     },
-    "its dependent %@ would compile from source": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "die Abhängigkeit %@, die darauf aufbaut, würde aus dem Quellcode kompilieren"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "le paquet %@ qui en dépend serait compilé depuis les sources"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "el paquete %@ que depende de él se compilaría desde el código fuente"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "依存している%@がソースからコンパイルされることになります"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "依赖它的 %@ 需要从源码编译"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "o pacote %@ que depende dele seria compilado da origem"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "il pacchetto %@ che dipende da esso verrebbe compilato da sorgente"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이에 의존하는 %@을(를) 소스에서 컴파일해야 함"
-          }
-        }
-      }
-    },
     "its dependency %@ would compile from source": {
       "localizations": {
         "de": {

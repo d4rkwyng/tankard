@@ -1619,7 +1619,6 @@
 "its dependency %@ is held by the upgrade rules" = "its dependency %@ is held by the upgrade rules";
 "its dependency %@ is pinned" = "its dependency %@ is pinned";
 "its dependency %@ no longer supports macOS (its new version needs Linux)" = "its dependency %@ no longer supports macOS (its new version needs Linux)";
-"its dependent %@ would compile from source" = "its dependent %@ would compile from source";
 "its dependency %@ would compile from source" = "its dependency %@ would compile from source";
 "just now" = "just now";
 "macOS already provides this software" = "macOS already provides this software";

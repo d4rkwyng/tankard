@@ -118,19 +118,6 @@ struct BottleOnlyUpgradeDependencyTests {
         #expect(classifier.upgradeWarning(app, among: [app])?.dependencyName == "ghost")
     }
 
-    /// brew's installed-dependents check would upgrade a compiling
-    /// dependent, so the bottled library stays out of the bottle-only plan.
-    @Test func bottledPackageWithCompilingDependentIsExcluded() {
-        let lib = formula("lib")
-        var app = formula("app", bottle: false, deps: ["lib"])
-        app.dependencies = ["lib"]
-        let inventory = [lib, app]
-        let split = partition([lib, app], among: inventory)
-        #expect(!split.bottled.contains("lib"))
-        #expect(classifier.upgradeWarning(lib, among: inventory)?.dependentName == "app")
-        #expect(classifier.upgradeWarning(lib, among: inventory)?.label == "its dependent app would compile from source")
-    }
-
     /// Casks never compile, and a formula whose own upgrade has no bottle
     /// is still compiling.
     @Test func casksAndOwnBottleChecksStayIntact() {
