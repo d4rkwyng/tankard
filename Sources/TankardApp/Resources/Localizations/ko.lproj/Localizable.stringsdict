@@ -572,6 +572,70 @@
 			<string>%lld개 %@ 패키지의 참고 사항</string>
 		</dict>
 	</dict>
+	<key>Pin %lld Selected</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>선택한 %lld개 고정</string>
+			<key>other</key>
+			<string>선택한 %lld개 고정</string>
+		</dict>
+	</dict>
+	<key>Reinstall %lld Selected</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>선택한 %lld개 다시 설치</string>
+			<key>other</key>
+			<string>선택한 %lld개 다시 설치</string>
+		</dict>
+	</dict>
+	<key>Reinstall %lld packages?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>패키지 %lld개를 다시 설치할까요?</string>
+			<key>other</key>
+			<string>패키지 %lld개를 다시 설치할까요?</string>
+		</dict>
+	</dict>
+	<key>Replace %lld with Bottle</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld개를 bottle로 바꾸기</string>
+			<key>other</key>
+			<string>%lld개를 bottle로 바꾸기</string>
+		</dict>
+	</dict>
 	<key>Restore %lld packages?</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -634,6 +698,54 @@
 			<string>Tankard가 패키지 %lld개를 업그레이드함</string>
 			<key>other</key>
 			<string>Tankard가 패키지 %lld개를 업그레이드함</string>
+		</dict>
+	</dict>
+	<key>Uninstall %lld Selected…</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>선택한 %lld개 제거…</string>
+			<key>other</key>
+			<string>선택한 %lld개 제거…</string>
+		</dict>
+	</dict>
+	<key>Uninstall %lld packages?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>패키지 %lld개를 제거할까요?</string>
+			<key>other</key>
+			<string>패키지 %lld개를 제거할까요?</string>
+		</dict>
+	</dict>
+	<key>Unpin %lld Selected</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>선택한 %lld개 고정 해제</string>
+			<key>other</key>
+			<string>선택한 %lld개 고정 해제</string>
 		</dict>
 	</dict>
 	<key>Upgrade %lld Selected</key>

@@ -69,7 +69,7 @@ public struct IntelbrewDetection: Codable, Sendable, Equatable {
 
     enum CodingKeys: String, CodingKey { case detected, reasons, env, found }
 
-    /// 0.9.12 (tank-astra-10 family): written out (status.json, `tankard
+    /// 0.9.12: written out (status.json, `tankard
     /// status --json`) with no credential in a value the user set, such as
     /// a private remote in HOMEBREW_BREW_GIT_REMOTE. In memory the values
     /// stay as they are. Rework 1: `env` too (the fork remote in the user's
@@ -275,20 +275,43 @@ public struct EnvironmentSources: Sendable {
     }
 
     /// brew.env files in bin/brew's order: system, prefix, user. `env` is
-    /// the environment brew gets: the user file is in XDG_CONFIG_HOME, else
+    /// the environment brew gets. bin/brew exports `/etc/homebrew/brew.env`
+    /// and `<prefix>/etc/homebrew/brew.env` first, so a
+    /// `HOMEBREW_XDG_CONFIG_HOME` line there (prefix over system, both over
+    /// `env`) moves the user file unless `XDG_CONFIG_HOME` is already set.
+    /// The user file is then in XDG_CONFIG_HOME, else
     /// HOMEBREW_XDG_CONFIG_HOME, else ~/.homebrew (bin/brew's rule). `load`
     /// passes `configHomeEnvironment()`, the same values BrewEnvironment
     /// gives brew, so Tankard reads the file brew will read.
-    public static func brewEnvPaths(prefix: String, home: String, env: [String: String]) -> [String] {
+    public static func brewEnvPaths(prefix: String, home: String, env: [String: String],
+                                    systemBrewEnv: [String: String] = [:],
+                                    prefixBrewEnv: [String: String] = [:]) -> [String] {
+        let config = configHomeAfterBrewEnv(env: env, systemBrewEnv: systemBrewEnv, prefixBrewEnv: prefixBrewEnv)
         let user: String
-        if let x = env["XDG_CONFIG_HOME"], !x.isEmpty {
+        if let x = config["XDG_CONFIG_HOME"], !x.isEmpty {
             user = "\(x)/homebrew/brew.env"
-        } else if let x = env["HOMEBREW_XDG_CONFIG_HOME"], !x.isEmpty {
+        } else if let x = config["HOMEBREW_XDG_CONFIG_HOME"], !x.isEmpty {
             user = "\(x)/homebrew/brew.env"
         } else {
             user = "\(home)/.homebrew/brew.env"
         }
-        return ["/etc/homebrew/brew.env", "\(prefix)/etc/homebrew/brew.env", user]
+        return [Self.systemBrewEnv, "\(prefix)/etc/homebrew/brew.env", user]
+    }
+
+    /// `env` after bin/brew has exported the system and prefix brew.env
+    /// files. Only `HOMEBREW_XDG_CONFIG_HOME` is taken from those files:
+    /// bin/brew does not load `XDG_CONFIG_HOME` from brew.env. An empty
+    /// line clears a value set earlier, matching `export NAME=`.
+    static func configHomeAfterBrewEnv(env: [String: String],
+                                       systemBrewEnv: [String: String],
+                                       prefixBrewEnv: [String: String]) -> [String: String] {
+        var out = env
+        for file in [systemBrewEnv, prefixBrewEnv] {
+            if let value = file["HOMEBREW_XDG_CONFIG_HOME"] {
+                out["HOMEBREW_XDG_CONFIG_HOME"] = value
+            }
+        }
+        return out
     }
 
     /// Reads the real files for a brew at `prefix`.
@@ -310,13 +333,22 @@ public struct EnvironmentSources: Sendable {
 
     /// 0.9.4 (QA hold R6): the brew.env files on disk now, for a brew that
     /// runs with `sources` (the client's, read at launch or by the last
-    /// Refresh): the user file is in the config home those give brew.
-    /// Reading the shell profiles again here followed a profile edited
-    /// since to a brew.env the running commands never read.
-    public static func brewEnvFilesNow(prefix: String, sources: EnvironmentSources) -> [(String, [String: String])] {
+    /// Refresh): the user file is in the config home those give brew,
+    /// after the system and prefix files have had their say on
+    /// HOMEBREW_XDG_CONFIG_HOME. Reading the shell profiles again here
+    /// followed a profile edited since to a brew.env the running commands
+    /// never read. `read` is the file text, or nil when the file is
+    /// missing or unreadable (tests supply a fake disk).
+    public static func brewEnvFilesNow(prefix: String, sources: EnvironmentSources,
+                                       read: (String) -> String? = { try? String(contentsOfFile: $0, encoding: .utf8) })
+        -> [(String, [String: String])] {
         let home = sources.process["HOME"] ?? NSHomeDirectory()
-        return brewEnvPaths(prefix: prefix, home: home, env: sources.configHomeEnvironment()).compactMap { p in
-            guard let text = try? String(contentsOfFile: p, encoding: .utf8) else { return nil }
+        let systemVars = read(systemBrewEnv).map(EnvFileParser.parseBrewEnv) ?? [:]
+        let prefixVars = read("\(prefix)/etc/homebrew/brew.env").map(EnvFileParser.parseBrewEnv) ?? [:]
+        let paths = brewEnvPaths(prefix: prefix, home: home, env: sources.configHomeEnvironment(),
+                                 systemBrewEnv: systemVars, prefixBrewEnv: prefixVars)
+        return paths.compactMap { p in
+            guard let text = read(p) else { return nil }
             return (p.hasPrefix(home + "/") ? "~" + p.dropFirst(home.count) : p, EnvFileParser.parseBrewEnv(text))
         }
     }

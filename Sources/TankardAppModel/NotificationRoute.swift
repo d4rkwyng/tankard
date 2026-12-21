@@ -35,7 +35,7 @@ public enum NotificationRoute: Equatable, Sendable {
     public static let showBottlesAction = "net.mindtricks.tankard.show-bottles"
     /// userInfo key holding `UpgradeNotificationDiff.Message.Kind.rawValue`.
     public static let kindKey = "tankardKind"
-    /// tank-astra-24: userInfo key holding the upgrade run's session ID
+    /// UserInfo key holding the upgrade run's session ID
     /// (`UpgradeSession.id.uuidString`) on a results notification.
     public static let sessionKey = "tankardSession"
     /// UNNotificationDismissActionIdentifier (only sent with
@@ -47,7 +47,7 @@ public enum NotificationRoute: Equatable, Sendable {
     /// upgrades). Anything else (the default action, a body click) opens
     /// what the notification was about.
     ///
-    /// tank-astra-24: `sessionID` is the results notification's run
+    /// `sessionID` is the results notification's run
     /// (`userInfo[sessionKey]`). A results click whose session ID is
     /// present and is no longer `currentSessionID` opens History, so a
     /// late click cannot show an unrelated newer run. A missing session
@@ -114,7 +114,7 @@ extension AppStore {
         showUpgradeSheet = true
     }
 
-    /// tank-astra-24: a click, with the results notification's session ID
+    /// A click, with the results notification's session ID
     /// (nil for legacy/untagged notifications). Routes against the run
     /// that is current now, then acts on that route.
     public func handleNotificationClick(action: String, kind: String?, sessionID: String? = nil,

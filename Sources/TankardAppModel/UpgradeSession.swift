@@ -7,6 +7,8 @@ import TankardCore
 /// What a sheet run does to its packages.
 public enum SessionAction: String, Sendable {
     case upgrade, install, uninstall
+    /// `brew reinstall` of an installed package (the context menu).
+    case reinstall
     /// 0.3: `brew reinstall --force-bottle` of a source build.
     case replaceBottle
     /// 0.3: `brew cleanup` (one command, no packages).
@@ -29,7 +31,7 @@ public enum SessionAction: String, Sendable {
         case .upgrade: return String(localized: "Upgrade")
         case .install: return String(localized: "Install")
         case .uninstall: return String(localized: "Uninstall")
-        case .replaceBottle: return String(localized: "Reinstall")
+        case .reinstall, .replaceBottle: return String(localized: "Reinstall")
         case .cleanup: return String(localized: "Cleanup")
         case .autoremove: return String(localized: "Remove unused")
         case .tap: return String(localized: "Add tap")
@@ -45,7 +47,7 @@ public enum SessionAction: String, Sendable {
         case .upgrade: return String(localized: "Upgrading")
         case .install: return String(localized: "Installing")
         case .uninstall: return String(localized: "Uninstalling")
-        case .replaceBottle: return String(localized: "Reinstalling")
+        case .reinstall, .replaceBottle: return String(localized: "Reinstalling")
         case .cleanup: return String(localized: "Cleaning up")
         case .autoremove: return String(localized: "Removing unused dependencies")
         case .tap: return String(localized: "Adding tap")
@@ -63,7 +65,7 @@ public enum SessionAction: String, Sendable {
         case .upgrade: return String(localized: "upgraded")
         case .install: return String(localized: "installed")
         case .uninstall: return String(localized: "uninstalled")
-        case .replaceBottle: return String(localized: "reinstalled")
+        case .reinstall, .replaceBottle: return String(localized: "reinstalled")
         case .cleanup: return String(localized: "done")
         case .autoremove: return String(localized: "done")
         case .tap: return String(localized: "tapped")
@@ -294,7 +296,7 @@ public final class UpgradeSession: Identifiable {
     public private(set) var untrustedTap: UntrustedTapRefusal?
     /// 0.3: this run is the one retry after the App Management sheet.
     public var isRetry = false
-    /// tank-astra-128: the plan this run came from. The blocked-retry prompt
+    /// The plan this run came from. The blocked-retry prompt
     /// carries it, so a skip or hold gained while that prompt is up still
     /// applies to an Upgrade All run. Hand-picked runs keep `handPicked`.
     var origin: PlanOrigin = .handPicked
@@ -344,6 +346,9 @@ public final class UpgradeSession: Identifiable {
     public private(set) var isFinished = false
     public let intelbrewMode: Bool
     public let action: SessionAction
+    /// The packages the user asked to uninstall (not the unused
+    /// dependencies that follow). Empty: treat every package as a root.
+    public var uninstallRootIDs: Set<String> = []
     public let logURL: URL?
     /// 0.8: what the running command is downloading now (nil: nothing, or
     /// not known). Watched from brew's downloads folder, not its output.
@@ -395,6 +400,12 @@ public final class UpgradeSession: Identifiable {
     /// its chain still waiting is skipped (a restore's link after a failed
     /// uninstall).
     @ObservationIgnored private var chainKey: ((Package) -> String?)?
+    /// 0.9.15: when a failed step should cancel a later
+    /// one that is not in the same chain (a restore's reinstall, then its
+    /// rollbacks).
+    @ObservationIgnored private var failureCancels: ((_ failed: Package, _ later: Package) -> Bool)?
+    /// 0.9.15: set when a failed reinstall cancelled later rollback steps.
+    public private(set) var blockedRestoreSteps: (failed: String, steps: [String])?
     @ObservationIgnored private let downloads: DownloadMonitor?
     @ObservationIgnored private var downloadTask: Task<Void, Never>?
     /// 0.8.3: the `brew fetch` steps queued before the packages (Prefetch.swift).
@@ -456,7 +467,7 @@ public final class UpgradeSession: Identifiable {
     /// so the signature read can be awaited without blocking the main actor.
     @ObservationIgnored private var replaceCheck: (@MainActor (UpgradeSession) async -> Void)?
     private var replaceCheckStarted = false
-    /// 0.8.6 (HK-47 review): called when that read starts. Every step has
+    /// 0.8.6: called when that read starts. Every step has
     /// run by then and no quit prompt stops a ⌘Q, so the app settles the
     /// run journal here rather than only at the end.
     @ObservationIgnored var onUpgradeCheckStarted: (@MainActor (UpgradeSession) -> Void)?
@@ -466,11 +477,17 @@ public final class UpgradeSession: Identifiable {
     /// path was already a whole bundle of the cask's version. Counted as
     /// replaced, with a warning. The failure kind is cleared.
     public private(set) var replacedDespiteError: Set<UUID> = []
-    /// 0.8.6 (HK-47 review): those of them whose output names another
+    /// 0.8.6: those of them whose output names another
     /// package as what failed.
     public private(set) var upgradedOverAnotherPackage: Set<UUID> = []
     /// The output of each upgrade step brew exited non-zero for.
     @ObservationIgnored private var failedStepOutput: [UUID: [String]] = [:]
+    /// Full brew output of a failed cask upgrade, used to see whether an
+    /// App artifact was left in Caskroom. Group members share the group's log.
+    @ObservationIgnored private var caskUpgradeOutput: [UUID: [String]] = [:]
+    /// Failed cask upgrades whose log shows an App backup or removal with
+    /// no later `Reverting upgrade`.
+    public private(set) var missingAppBackups: [UUID: CaskUpgradeAppBackup] = [:]
 
     init(packages: [Package], intelbrewMode: Bool, action: SessionAction = .upgrade, queue: CommandQueue,
          makeCommand: (Package) -> QueuedCommand, logURL: URL?,
@@ -478,6 +495,7 @@ public final class UpgradeSession: Identifiable {
          precondition: ((Package) -> (@Sendable () -> String?)?)? = nil,
          launchCheck: ((Package) -> CommandQueue.Precondition?)? = nil,
          skipCheck: ((Package) -> CommandQueue.SkipCheck?)? = nil,
+         failureCancels: ((_ failed: Package, _ later: Package) -> Bool)? = nil,
          downloads: DownloadMonitor? = nil,
          prefetch: [PrefetchStep] = [],
          lockWait: BrewLockWait? = nil,
@@ -489,6 +507,7 @@ public final class UpgradeSession: Identifiable {
          passwordFocus: AskpassFocus? = nil,
          onFinish: @escaping @MainActor (UpgradeSession) -> Void) {
         self.chainKey = chainKey
+        self.failureCancels = failureCancels
         self.stepPrecondition = precondition
         // 0.8.10: never for Replace (see below).
         self.stepLockWait = action == .replaceApp ? nil : lockWait
@@ -542,6 +561,19 @@ public final class UpgradeSession: Identifiable {
             for (i, item) in items.enumerated() {
                 guard let k = keys[i] else { continue }
                 chainRest[item.id] = items.indices.filter { $0 > i && keys[$0] == k }.map { items[$0].id }
+            }
+        }
+        // 0.9.15: a failed reinstall also cancels later
+        // rollback steps, on the queue's own thread, before they can start.
+        if let failureCancels {
+            for (i, item) in items.enumerated() {
+                let extra = items.indices.filter { j in
+                    j > i && failureCancels(item.package, items[j].package)
+                }.map { items[$0].id }
+                guard !extra.isEmpty else { continue }
+                var rest = chainRest[item.id] ?? []
+                for id in extra where !rest.contains(id) { rest.append(id) }
+                chainRest[item.id] = rest
             }
         }
         // 0.8.3: the downloads first, all at once; then each package's step
@@ -716,6 +748,7 @@ public final class UpgradeSession: Identifiable {
     /// no step done.
     public var passwordCancelledOnly: Bool {
         isFinished && sudoOutcome == .cancelled && failedItems.count == 1 && !items.contains { $0.state == .done }
+            && missingAppBackups.isEmpty
     }
 
     /// The finished sheet's subtitle when only the password was cancelled.
@@ -769,8 +802,18 @@ public final class UpgradeSession: Identifiable {
         if action == .uninstall {
             // 0.9.7 (gate nit): a cancelled password: say that, not the plan.
             if passwordCancelledOnly { return lockOrCancelSubtitle }
-            // 0.8: more than one item is the package and its no-longer-needed dependencies.
-            if packages.count > 1 { return String(localized: "With the dependencies nothing else needs") }
+            // 0.8: extra packages beyond the ones the user chose are the
+            // no-longer-needed dependencies. A multi-selection uninstall
+            // of several chosen packages is not that.
+            if uninstallRootIDs.isEmpty {
+                // 0.8: more than one item is the package and its no-longer-needed dependencies.
+                if packages.count > 1 { return String(localized: "With the dependencies nothing else needs") }
+            } else {
+                if packages.contains(where: { !uninstallRootIDs.contains($0.id) }) {
+                    return String(localized: "With the dependencies nothing else needs")
+                }
+                if uninstallRootIDs.count > 1 { return String(localized: "One brew uninstall each") }
+            }
             // 0.8.4: one step per installed version.
             if total > 1 { return String(localized: "Every installed version, one brew uninstall each") }
             // 0.9.7 (gate nit): a cask has no dependencies to keep.
@@ -781,6 +824,10 @@ public final class UpgradeSession: Identifiable {
             return String(localized: "Removes old versions, stale downloads and old logs")
         }
         if action == .restore {
+            if let blocked = blockedRestoreSteps {
+                let steps = blocked.steps.joined(separator: "; ")
+                return String(localized: "\(blocked.failed) could not be put back, so these steps did not run: \(steps). Restore again from Restore Points to retry.")
+            }
             return String(localized: "Back to a restore point, one brew command at a time")
         }
         if action == .replaceBottle {
@@ -789,7 +836,7 @@ public final class UpgradeSession: Identifiable {
             return intelbrewMode && ib == n ? String(localized: "Swaps installs without a bottle for Intelbrew bottles")
                 : (n == 1 ? String(localized: "Swaps an install without a bottle for a bottle") : String(localized: "Swaps installs without a bottle for bottles"))
         }
-        // 0.8.5 (HK-47 review): Remove Unused whose keep step failed
+        // 0.8.5: Remove Unused whose keep step failed
         // removed nothing (the autoremove was skipped).
         if action == .autoremove, let kept = keepStepFailed {
             return String(localized: "Nothing was removed because keeping \(kept) failed.")
@@ -804,6 +851,7 @@ public final class UpgradeSession: Identifiable {
             packages = items.filter { $0.state == .done && !unchanged.contains($0.id) }.map(\.package)
             if packages.isEmpty {
                 if passwordCancelledOnly { return lockOrCancelSubtitle }
+                if !missingAppBackups.isEmpty { return CaskUpgradeAppBackup.subtitle }
                 return failureKinds.last?.title ?? String(localized: "The log below shows what brew printed")
             }
         }
@@ -937,8 +985,26 @@ public final class UpgradeSession: Identifiable {
         // read at one instant: what it runs then finishes, nothing after
         // it starts. In two calls it could end the download and start a
         // step between them, and that step would be left to run too.
-        queue.cancelIfWaiting(prefetchIDs.filter { fetchStates[$0] == .waiting }
-            + items.filter { $0.state == .waiting }.map(\.id) + groupJobIDs)
+        let waiting = prefetchIDs.filter { fetchStates[$0] == .waiting }
+            + items.filter { $0.state == .waiting }.map(\.id) + groupJobIDs
+        // 0.9.15: a restore's rollback chain that has
+        // already begun finishes (uninstall, then link, then pin).
+        if action == .restore, let chainKey {
+            var chains: [[UUID]] = []
+            var index: [String: Int] = [:]
+            for item in items {
+                guard let key = chainKey(item.package) else { continue }
+                if let i = index[key] {
+                    chains[i].append(item.id)
+                } else {
+                    index[key] = chains.count
+                    chains.append([item.id])
+                }
+            }
+            queue.cancelIfWaiting(waiting, sparingBegun: chains)
+        } else {
+            queue.cancelIfWaiting(waiting)
+        }
     }
 
     /// Stops the running command too (its whole process group).
@@ -1116,6 +1182,9 @@ public final class UpgradeSession: Identifiable {
                 }
                 note("brew exited with status \(code)")
                 if action == .upgrade { failedStepOutput[items[i].id] = commandLines }
+                if action == .upgrade, items[i].package.kind == .cask {
+                    caskUpgradeOutput[items[i].id] = commandLines
+                }
                 noteChainSkipped(after: i)
             }
         case .cancelled:
@@ -1214,6 +1283,7 @@ public final class UpgradeSession: Identifiable {
         switch action {
         case .uninstall: verb = String(localized: "\(name) uninstalled")
         case .install: verb = String(localized: "\(name) installed")
+        case .reinstall, .replaceBottle: verb = String(localized: "\(name) reinstalled")
         default: verb = String(localized: "\(name) upgraded")
         }
         if services.isEmpty {
@@ -1247,7 +1317,7 @@ public final class UpgradeSession: Identifiable {
         return true
     }
 
-    /// 0.8.6 (HK-47 review): a step counts as upgraded only when the new
+    /// 0.8.6: a step counts as upgraded only when the new
     /// version is installed and linked (keg-only formulae, and formulae that
     /// weren't linked before, need no link), and its output shows no link
     /// or post-install failure of this package (or one it doesn't tie to a
@@ -1276,6 +1346,8 @@ public final class UpgradeSession: Identifiable {
                 if other { upgradedOverAnotherPackage.insert(items[i].id) }
                 failureKindByItem[items[i].id] = nil
                 appManagementBlocked.removeAll { $0 == items[i].id }
+                missingAppBackups[items[i].id] = nil
+                caskUpgradeOutput[items[i].id] = nil
                 let state = !linkExpected ? "" : p.kind == .formula ? " and linked" : ""
                 note(other
                      ? "\(p.name) is now \(now.version)\(state): brew upgraded it, then exited with status \(code) over another package (the log above says which)."
@@ -1334,6 +1406,7 @@ public final class UpgradeSession: Identifiable {
             if startStopCheck() { return }
             if startUpgradeCheck() { return }
             if startReplaceCheck() { return }
+            recordMissingAppWarnings()
             isFinished = true
             logFile?.close()
             let done = onFinish
@@ -1488,6 +1561,14 @@ public final class UpgradeSession: Identifiable {
     }
 
     private func noteChainSkipped(after i: Int) {
+        if let failureCancels {
+            let later = items.dropFirst(i + 1).filter { failureCancels(items[i].package, $0.package) }
+            if !later.isEmpty {
+                blockedRestoreSteps = (failed: items[i].package.name, steps: later.map(\.package.name))
+                note("Skipped the rollback steps: a package could not be put back first")
+                return
+            }
+        }
         guard let key = chainKey?(items[i].package),
               items.dropFirst(i + 1).contains(where: { chainKey?($0.package) == key }) else { return }
         if action == .autoremove, let kept = items[i].package.autoremoveKeptNames {
@@ -1497,7 +1578,7 @@ public final class UpgradeSession: Identifiable {
         note("Skipped the next steps for this package")
     }
 
-    /// 0.8.5 (HK-47 review): Remove Unused's keep step failed (or couldn't
+    /// 0.8.5: Remove Unused's keep step failed (or couldn't
     /// run): the formulae it was keeping ("python@3.14, libyaml"), else nil.
     var keepStepFailed: String? {
         guard isFinished, let keep = items.first(where: { $0.package.autoremoveKeptNames != nil }),
@@ -1536,6 +1617,7 @@ public final class UpgradeSession: Identifiable {
         replacedDespiteError.insert(id)
         failureKindByItem[id] = nil
         appManagementBlocked.removeAll { $0 == id }
+        missingAppBackups[id] = nil
         failureKinds = items.compactMap { failureKindByItem[$0.id] }
     }
 
@@ -1559,6 +1641,19 @@ public final class UpgradeSession: Identifiable {
     private func note(_ s: String) {
         log.feed("tankard: \(s)\n")
         logFile?.append(["tankard: \(s)"])
+    }
+
+    /// After the upgrade check: a failed cask whose log backed up or
+    /// removed an App and never reverted. The sheet shows the warning in
+    /// full; Retry is not offered for that step.
+    private func recordMissingAppWarnings() {
+        guard action == .upgrade else { return }
+        for item in failedItems where item.package.kind == .cask {
+            let lines = caskUpgradeOutput[item.id] ?? failedStepOutput[item.id] ?? []
+            guard let backup = CaskUpgradeAppBackupParser.leftover(in: lines, caskName: item.package.name) else { continue }
+            missingAppBackups[item.id] = backup
+            addNote(backup.warning(for: item.package.name))
+        }
     }
 }
 
@@ -1895,6 +1990,7 @@ extension UpgradeSession {
                 items[i].state = .failed(max(1, code ?? 1))
                 if let kind = BrewFailure.classify(named) ?? BrewFailure.classify(lines) { failureKindByItem[items[i].id] = kind }
                 failedStepOutput[items[i].id] = named
+                if items[i].package.kind == .cask { caskUpgradeOutput[items[i].id] = lines }
                 failedMembers.append(i)
                 continue
             }
@@ -1907,6 +2003,7 @@ extension UpgradeSession {
             // one at a time would be refused the same way.
             if sudo == .cancelled || sudo == .wrongPassword || sudo == .helperRefused || sudo == .tankardReplaced || cancelRose {
                 items[i].state = .failed(max(1, code ?? 1))
+                if items[i].package.kind == .cask { caskUpgradeOutput[items[i].id] = lines }
                 failedMembers.append(i)
                 passwordFailed.append(i)
                 continue

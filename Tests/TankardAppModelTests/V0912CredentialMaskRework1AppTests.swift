@@ -51,7 +51,7 @@ struct V0912CredentialMaskRework1AppTests {
         #expect(cmd.environment == client.environment(for: live, readOnly: false), "byte for byte what live detection gives")
     }
 
-    /// tank-astra-10 (rework, item 1): the status.json the app writes after
+    /// Rework, item 1: the status.json the app writes after
     /// a read holds no credential from an Intelbrew remote.
     @Test func statusCacheHoldsNoIntelbrewEnvCredential() async throws {
         let dir = try tempDir()

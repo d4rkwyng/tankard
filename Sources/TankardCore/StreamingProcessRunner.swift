@@ -279,7 +279,7 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
         return info.name == readerName(log: log)
     }
 
-    /// 0.9.12 (tank-astra-12): with a log, the reader is `/usr/bin/sed -E`
+    /// 0.9.12: with a log, the reader is `/usr/bin/sed -E`
     /// running `CredentialMask.sedArguments` (no in-place flag; stdin to
     /// stdout), so what brew prints after Tankard quits reaches upgrade.log
     /// masked, as LogFile masks it while Tankard runs. Like cat it starts
@@ -439,7 +439,7 @@ public struct StreamingProcessRunner: StreamingCommandRunning {
     /// terminal), so the SIGINT missed the build; brew waited for it, and
     /// Stop Now took ~16 s and ended in SIGTERM, cutting brew's rollback.
     ///
-    /// 0.8.6 (HK-47 review): those groups are found once, at the SIGINT
+    /// 0.8.6: those groups are found once, at the SIGINT
     /// (once brew has exited its build is launchd's child, and a later walk
     /// from brew's pid misses it), each with one member and that member's
     /// start time. Every later signal is sent under the run's lock and only

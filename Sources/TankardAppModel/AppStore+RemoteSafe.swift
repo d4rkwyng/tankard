@@ -85,6 +85,7 @@ extension AppStore {
             || ids(fresh.remoteLeftOutRunnable) != ids(plan.remoteLeftOutRunnable) else { return nil }
         fresh.id = plan.id
         fresh.skipCompiling = plan.skipCompiling
+        fresh.confirmedLeftOut = plan.confirmedLeftOut
         fresh.hiddenIDs = plan.hiddenIDs
         fresh.changedNote = plan.changedNote
         // makeUpgradePlan just read the flags on these packages. A skip that

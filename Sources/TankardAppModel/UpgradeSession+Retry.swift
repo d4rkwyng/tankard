@@ -12,7 +12,9 @@ extension UpgradeSession {
     /// The one thing to do next, for the last failure brew's output explains.
     /// Nil for App Management (its own explainer opens) and when not known.
     public var nextStep: String? {
-        guard isFinished, !failedItems.isEmpty, let kind = failureKinds.last else { return nil }
+        guard isFinished, !failedItems.isEmpty else { return nil }
+        if !missingAppBackups.isEmpty { return CaskUpgradeAppBackup.recoveryStep }
+        guard let kind = failureKinds.last else { return nil }
         if kind == .untrustedTap, let r = untrustedTap { return Self.trustStep(r) }
         return Self.nextStep(kind)
     }
@@ -42,7 +44,7 @@ extension UpgradeSession {
     /// Whether this action can be retried from the sheet.
     public nonisolated static func retriesInSheet(_ action: SessionAction) -> Bool {
         switch action {
-        case .upgrade, .install, .replaceBottle: return true
+        case .upgrade, .install, .reinstall, .replaceBottle: return true
         default: return false
         }
     }
@@ -54,7 +56,10 @@ extension UpgradeSession {
         // 0.8.6 (L1): not a 404: the same address fails the same way.
         return failedItems.filter { !appManagementBlocked.contains($0.id) && failureKindByItem[$0.id] != .notFound
             // 0.9.8: nor an update that needs Linux: a retry fails the same way.
-            && failureKindByItem[$0.id] != .unsupportedPlatform }
+            && failureKindByItem[$0.id] != .unsupportedPlatform
+            // A leftover Caskroom App backup makes `brew upgrade` fail with
+            // "already an App at …"; Retry would not restore Applications.
+            && missingAppBackups[$0.id] == nil }
     }
 }
 
@@ -80,13 +85,16 @@ extension AppStore {
                                    detail: String(localized: "\(pkgs.map(\.name).joined(separator: ", ")) has nothing left to upgrade."))
                 return
             }
-            requestUpgradeInActivity(targets)
+            let confirmedLeftOut = UpgradePlan.leftOutKeys(s.items.map(\.package))
+            requestUpgradeInActivity(targets, confirmedLeftOut: confirmedLeftOut)
         case .install:
             let left = pkgs.filter { !installedIDs.contains($0.id) }
             guard !left.isEmpty else { return }
             startSession(.install, packages: left, fromActivity: true)
         case .replaceBottle:
             startReplaceWithBottle(pkgs, fromActivity: true)
+        case .reinstall:
+            startReinstall(pkgs, fromActivity: true)
         default:
             return
         }

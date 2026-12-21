@@ -12,6 +12,15 @@ struct UninstallSheet: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
+        if store.uninstallPackages.count > 1 {
+            multiBody
+        } else {
+            singleBody
+        }
+    }
+
+    @ViewBuilder
+    private var singleBody: some View {
         let dependents = store.dependents(of: package)
         let pinned = dependents.isEmpty && package.pinned
         // 0.8: what nothing would need any more (only this package's own dependencies).
@@ -68,7 +77,7 @@ struct UninstallSheet: View {
             HStack {
                 Spacer()
                 if dependents.isEmpty {
-                    Button("Cancel") { store.uninstallCandidate = nil }
+                    Button("Cancel") { store.dismissUninstallSheet() }
                         .keyboardShortcut(.cancelAction)
                     if pinned {
                         Button("Unpin and Uninstall", role: .destructive) { store.unpinAndUninstall(package) }
@@ -80,7 +89,74 @@ struct UninstallSheet: View {
                             .disabled(store.windowBrewActionsBlocked)
                     }
                 } else {
-                    Button("OK") { store.uninstallCandidate = nil }
+                    Button("OK") { store.dismissUninstallSheet() }
+                        .keyboardShortcut(.defaultAction)
+                }
+            }
+        }
+        .padding(20)
+        .frame(width: 440)
+        .background(theme.window ?? .clear)
+    }
+
+    /// A multi-selection: the packages that can go, those that cannot, and
+    /// the same orphan toggle, commands, password note and dry-run path.
+    @ViewBuilder
+    private var multiBody: some View {
+        let plan = UninstallSelectionPlan.make(store.uninstallPackages, among: store.packages)
+        let orphans = plan.canUninstall ? plan.orphans : []
+        let command = AppStore.uninstallDisplay(plan.removable)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: plan.canUninstall ? "trash" : "link.badge.plus")
+                    .font(.system(size: 26))
+                    .foregroundStyle(plan.canUninstall ? Color.red : Color.orange)
+                    .frame(width: 40)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(plan.canUninstall
+                         ? String(localized: "Uninstall \(plan.removable.count) packages?")
+                         : String(localized: "These packages can't be uninstalled"))
+                        .font(.system(size: 14, weight: .bold))
+                    Text(plan.canUninstall
+                         ? String(localized: "Removes \(plan.removable.map(\.name).joined(separator: ", ")).")
+                         : String(localized: "Unpin pinned packages, or uninstall what needs them first."))
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if !plan.blocked.isEmpty {
+                Text(String(localized: "Needed by other packages: \(plan.blocked.map(\.name).joined(separator: ", "))"))
+                    .font(.system(size: 12))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !plan.pinned.isEmpty {
+                Text(String(localized: "Pinned, so they stay installed: \(plan.pinned.map(\.name).joined(separator: ", "))"))
+                    .font(.system(size: 12))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if plan.canUninstall {
+                if !orphans.isEmpty { orphanSection(orphans, named: plan.removable.map(\.name).joined(separator: ", ")) }
+                CommandDetails(commands: [command]
+                               + (store.uninstallRemovesOrphans && !orphans.isEmpty
+                                  ? [orphans.map { AppStore.uninstallDisplay($0) }.joined(separator: "\n")] : []))
+                let needingPassword = plan.removable.filter(AdminPassword.required)
+                if !needingPassword.isEmpty {
+                    AdminPasswordNote(names: needingPassword.map(\.name), helper: store.deps.askpassHelper != nil, uninstall: true,
+                                      foreign: store.foreignAskpass())
+                }
+            }
+            HStack {
+                Spacer()
+                if plan.canUninstall {
+                    Button("Cancel") { store.dismissUninstallSheet() }
+                        .keyboardShortcut(.cancelAction)
+                    Button("Uninstall", role: .destructive) { store.startUninstall(store.uninstallPackages) }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.red)
+                        .disabled(store.windowBrewActionsBlocked)
+                } else {
+                    Button("OK") { store.dismissUninstallSheet() }
                         .keyboardShortcut(.defaultAction)
                 }
             }
@@ -92,6 +168,10 @@ struct UninstallSheet: View {
 
     /// "No longer needed by anything: a, b" with "Also remove these".
     private func orphanSection(_ orphans: [Package]) -> some View {
+        orphanSection(orphans, named: package.name)
+    }
+
+    private func orphanSection(_ orphans: [Package], named: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(String(localized: "No longer needed by anything: \(orphans.map(\.name).sorted().joined(separator: ", "))"))
                 .font(.system(size: 12, weight: .medium))
@@ -99,7 +179,7 @@ struct UninstallSheet: View {
             Toggle("Also remove these", isOn: $store.uninstallRemovesOrphans)
                 .toggleStyle(.checkbox)
                 .font(.system(size: 12))
-            Text(String(localized: "Only what \(package.name) needed. Dependencies that were already unused stay installed."))
+            Text(String(localized: "Only what \(named) needed. Dependencies that were already unused stay installed."))
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

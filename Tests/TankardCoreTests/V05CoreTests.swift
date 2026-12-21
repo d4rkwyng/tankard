@@ -58,7 +58,7 @@ struct CaskArtifactTests {
             cask("a", artifacts: #"[{"app":["A.app"]}]"#),
             cask("b", artifacts: #"[{"app":["Original.app",{"target":"Renamed.app"}]}]"#),
             // CLI-only cask: artifacts, but no app.
-            cask("claude-code", artifacts: #"[{"binary":["claude"],"target":"/opt/homebrew/bin/claude"}]"#),
+            cask("swiftformat", artifacts: #"[{"binary":["swiftformat"],"target":"/opt/homebrew/bin/swiftformat"}]"#),
             // quit as a list; an odd stanza shape is ignored, not fatal.
             cask("d", artifacts: #"[{"uninstall":[{"quit":["x.one","x.two"]},"weird"]},42]"#),
             cask("e", artifacts: nil),

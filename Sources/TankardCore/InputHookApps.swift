@@ -4,8 +4,8 @@ import Foundation
 /// and key-remapping tools). Upgrading one while it runs replaces the app
 /// under macOS's Accessibility and Input Monitoring grants; the new build
 /// asks for them again while the old one's event tap is still live, and the
-/// system prompt can take focus while the keyboard is being rewritten (Derek's
-/// Mac, 2026-12-09, Wispr Flow). Tankard quits such an app itself, gracefully,
+/// system prompt can take focus while the keyboard is being rewritten (a Mac,
+/// 2026-12-09, Wispr Flow). Tankard quits such an app itself, gracefully,
 /// before its upgrade, and never reopens it.
 ///
 /// This list is curated, not derived: no cask field says "installs an
@@ -56,8 +56,8 @@ public enum InputHookApps {
 public enum QuitID {
     /// DELIBERATELY NARROWER than Homebrew's `expand_bundle_id` (a plain
     /// prefix glob, so `x.app*` also names `x.appfoo`): an unrelated ID that
-    /// merely starts the same way is never taken for the cask's app (HK-47,
-    /// 2026-12-09).
+    /// merely starts the same way is never taken for the cask's app
+    /// (2026-12-09).
     /// The boundary is a dot: `com.electron.wispr-flow*` matches the ID
     /// itself and `com.electron.wispr-flow.helper`, and not
     /// `com.electron.other`, `com.electron.wispr-flowx-unrelated` or

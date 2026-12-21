@@ -46,7 +46,7 @@ struct V0912RestoreHoldTests {
         #expect(store.busyNotice != nil)
     }
 
-    /// HK-47: casks must not run; a restore of formulae only is refused too.
+    /// Casks must not run; a restore of formulae only is refused too.
     @Test func aFormulaOnlyRestoreIsRefusedAfterTheSelfReplace() async throws {
         let runner = EnvRecordingRunner()
         let store = await store(runner)

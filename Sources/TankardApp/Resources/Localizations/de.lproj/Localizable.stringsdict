@@ -578,6 +578,70 @@
 			<string>Hinweise von %lld %@-Paketen</string>
 		</dict>
 	</dict>
+	<key>Pin %lld Selected</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld ausgewähltes anpinnen</string>
+			<key>other</key>
+			<string>%lld ausgewählte anpinnen</string>
+		</dict>
+	</dict>
+	<key>Reinstall %lld Selected</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld ausgewähltes neu installieren</string>
+			<key>other</key>
+			<string>%lld ausgewählte neu installieren</string>
+		</dict>
+	</dict>
+	<key>Reinstall %lld packages?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Paket neu installieren?</string>
+			<key>other</key>
+			<string>%lld Pakete neu installieren?</string>
+		</dict>
+	</dict>
+	<key>Replace %lld with Bottle</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld durch Bottle ersetzen</string>
+			<key>other</key>
+			<string>%lld durch Bottles ersetzen</string>
+		</dict>
+	</dict>
 	<key>Restore %lld packages?</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -640,6 +704,54 @@
 			<string>Tankard hat %lld Paket aktualisiert</string>
 			<key>other</key>
 			<string>Tankard hat %lld Pakete aktualisiert</string>
+		</dict>
+	</dict>
+	<key>Uninstall %lld Selected…</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld ausgewähltes deinstallieren…</string>
+			<key>other</key>
+			<string>%lld ausgewählte deinstallieren…</string>
+		</dict>
+	</dict>
+	<key>Uninstall %lld packages?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld Paket deinstallieren?</string>
+			<key>other</key>
+			<string>%lld Pakete deinstallieren?</string>
+		</dict>
+	</dict>
+	<key>Unpin %lld Selected</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld ausgewähltes lösen</string>
+			<key>other</key>
+			<string>%lld ausgewählte lösen</string>
 		</dict>
 	</dict>
 	<key>Upgrade %lld Selected</key>

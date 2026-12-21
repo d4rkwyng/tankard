@@ -13,7 +13,7 @@ root="$(cd "$(dirname "$0")/.." && pwd -P)"   # physical, to compare with pwd -P
 stamp_script="${STAMP_SCRIPT:-$root/Scripts/verify-stamp.sh}"
 hook="${HOOK:-$root/.githooks/pre-push}"
 # Fail closed: a failed or empty mktemp must stop here, before any git command, so
-# nothing below can ever run in the developer's real checkout (tank-astra-75).
+# nothing below can ever run in the developer's real checkout.
 tmp="$(mktemp -d)" || { echo "verify-stamp-check: mktemp -d failed; refusing to run" >&2; exit 1; }
 [ -n "$tmp" ] && [ -d "$tmp" ] || { echo "verify-stamp-check: mktemp -d gave no directory ('$tmp'); refusing to run" >&2; exit 1; }
 cd "$tmp" || exit 1

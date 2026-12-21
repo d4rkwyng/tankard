@@ -282,6 +282,11 @@ public enum BrewCommands {
         ["uninstall", p.kind == .cask ? "--cask" : "--formula"] + operand(p.qualifiedName)
     }
 
+    /// `brew reinstall --formula homebrew/core/vim` (or `--cask`).
+    public static func reinstallArguments(for p: Package) -> [String] {
+        ["reinstall", p.kind == .cask ? "--cask" : "--formula"] + operand(p.qualifiedName)
+    }
+
     /// `brew reinstall --force-bottle --formula homebrew/core/vim`.
     public static func replaceWithBottleArguments(for p: Package) -> [String] {
         BottleReplacement.arguments(qualifiedName: p.qualifiedName)
@@ -296,6 +301,7 @@ public enum BrewCommands {
         case .upgrade: return upgradeArguments(for: p)
         case .install: return installArguments(kind: p.kind, qualifiedName: p.qualifiedName)
         case .uninstall: return uninstallArguments(for: p)
+        case .reinstall: return reinstallArguments(for: p)
         case .replaceBottle: return replaceWithBottleArguments(for: p)
         case .cleanup: return cleanupArguments
         case .autoremove: return p.autoremoveKeptNames.map(AutoremovePlan.keepArguments) ?? AutoremovePlan.runArguments

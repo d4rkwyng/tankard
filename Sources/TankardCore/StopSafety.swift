@@ -2,7 +2,7 @@ import Foundation
 import os
 
 // 0.9.7: Stop Now at safe points only (scratch/tankard-stopnow-design.md,
-// "Addendum: safe points", HK-47's decisions of 2026-12-01, review round 2).
+// "Addendum: safe points", decisions of 2026-12-01, review round 2).
 //
 // A SIGINT to brew is an `Interrupt`, which is not a `StandardError`, so
 // a cask upgrade's `rescue => e` rollback (cask/upgrade.rb:527-534) never
@@ -18,7 +18,7 @@ import os
 //      `StopPolicy.safePoints`), only:
 //      a. the password dialog: Tankard's own askpass helper (the exact
 //         SUDO_ASKPASS path) runs under sudo, below brew, with no root
-//         worker. Gate S3/B5 (HK-47, option b): also after brew has started
+//         worker. Gate S3/B5 (option b): also after brew has started
 //         a package (on a pkg cask upgrade the first sudo is the uninstall
 //         step, after "==> Upgrading"). Stop Now asks the helper to CANCEL
 //         THE DIALOG (AskpassTicket.requestStop); the helper takes it
@@ -176,7 +176,7 @@ public enum StopDecision: Sendable, Equatable {
 public enum StopSafety {
     static let sudoPath = "/usr/bin/sudo"
 
-    /// HK-47 2026-12-01: a formula's build from source may be interrupted
+    /// 2026-12-01: a formula's build from source may be interrupted
     /// (brew removes the unfinished keg). The one switch: false makes every
     /// build wait like any other install ("Stop will wait for this build to
     /// finish"). The VM gate (G11) checks the keg and links after a real

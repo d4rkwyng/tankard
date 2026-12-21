@@ -19,7 +19,7 @@ ccache: blake3 ca-certificates fmt hiredis lz4 openssl@4 xxhash xz zstd
 cdrdao: lame libao libogg libvorbis mad
 certifi: ca-certificates
 cffi: pycparser
-claude-code: 
+swiftformat: 
 cmake: 
 coreutils: ca-certificates gmp openssl@4
 cowsay: 
@@ -57,7 +57,7 @@ google-chrome:
 gpgme: ca-certificates gettext gmp gnupg gnutls json-c libassuan libgcrypt libgpg-error libidn2 libksba libtasn1 libunistring libusb nettle npth pinentry readline
 gpgmepp: ca-certificates gettext gmp gnupg gnutls gpgme json-c libassuan libgcrypt libgpg-error libidn2 libksba libtasn1 libunistring libusb nettle npth pinentry readline
 graphite2: 
-grok-bot: 
+firefox: 
 harfbuzz: brotli cairo fontconfig freetype gettext glib graphite2 icu4c@79 json-c libpng libunistring libx11 libxau libxcb libxdmcp libxext libxrender lzo pcre2 pixman xorgproto
 hdrhistogram_c: 
 hfsutils: 

@@ -6,19 +6,50 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
-**Requires Homebrew 7.0.13 or newer.** Uninstall now previews with `brew uninstall --dry-run`, which older Homebrew does not have.
+### Upgrades & Auto-Update
+- Snoozing auto-update now stops an in-flight automatic run from starting further downloads or upgrades. The download or upgrade already underway finishes first.
+
+### Uninstall, Services & Brewfile
+- Installed packages can be multi-selected; the context menu offers **Reinstall** and **Uninstall** for one package or a selection, using the same confirmation, dry-run, password, and queue path as a single uninstall.
+
+### UI, Notifications & Reliability
+- If first-time setup never finished (quit, a failed Homebrew read, or Homebrew installed after the first launch), the Welcome sheet comes back on the next normal launch, including a relaunch that opens from the status cache. Completing setup still closes it for good.
 
 ### Added
 - Discover and package details now show Homebrew safety metadata that `brew info --json=v2` and formulae.brew.sh already publish: a warning before install when `conflicts_with` names an installed package (or another package in the same install), a notice when a formula or cask is Linux-only or unsupported on this macOS or CPU, a Rosetta 2 notice on Apple silicon, and a note when a formula defines a `post_install` step. Caveats appear in Discover details when Homebrew provides them.
 
 ### Fixed
-- **Auto-update no longer upgrades a formula whose dependency or installed dependent is held by skip-this-version or the bump rule.** `brew upgrade` also upgrades outdated dependencies and outdated installed dependents, and those packages' own dependencies and dependents. Safe mode already left out a direct target the rules held, and a new-version dependency the rules held. It still planned a formula whose installed dependent, or a package reached through that chain, was held, so an automatic run could upgrade a version the user had skipped. The plan now walks that same upgrade graph and skips the formula, naming the held package. The bottles-only dependents check uses that graph too, so a dependent whose new version adds a source-build dependency also keeps the parent out.
-- **Auto-update no longer compiles a dependency the new formula version added.** Safe mode's bottles-only check walked only the installed receipt, so a bottled upgrade whose new version needed a formula that has to build from source could still run unattended. Auto-update now resolves the new version's dependency closure, follows a dependency already named on the old receipt through that dependency's own receipt, and skips the upgrade when any of those formulae would compile or is held by skip-this-version or the bump rule.
-- **A refused `brew services stop` or `restart` is now a failure.** Homebrew can print `Warning: Unable to stop …` and still exit 0. Tankard treated that as success: History said succeeded, and the Services pane showed no error. It now records the command as failed (shown as "failed", not "failed (exit 0)"), shows brew's warning, and offers Retry. A later `stop` token, as in `brew services start -- stop`, is not treated as a stop. If the same output also says "Operation not permitted", Tankard does not report that as Homebrew being unable to write its folders.
-- **A registered service listed as `none` now gets Stop.** Homebrew reports `none` whenever a service is not loaded, including one whose plist is still in LaunchAgents (or LaunchDaemons). Tankard treated every `none` row as unregistered and offered only Start, so there was no way to unregister it. Stop is offered when the plist is registered, and the pane's note then says Stop also unregisters it from launching at login.
-- **Cancel while a Brewfile export is counting no longer hides a replace.** After `brew bundle dump` finished, Tankard renamed the new file into place and then ran `brew bundle list` while the sheet still said "Writing Brewfile…" and offered Cancel. Cancel during that count closed the sheet even though the Brewfile on disk had already been overwritten. Tankard now counts the dump first and only then replaces the destination, so Cancel during counting leaves the previous Brewfile as it was.
-- **Uninstall can no longer remove packages you didn't see.** Before an uninstall, Tankard asks Homebrew (`brew uninstall --dry-run`, with the same settings the real run gets) what would go with it. If Homebrew would also remove anything beyond what you selected, for example because `brew.env` turns autoremove on, a sheet lists those packages and Cancel is the default; "Uninstall and remove these" removes exactly that list. If the preview can't be read, the uninstall does not start. A restore point's rollback skips its uninstall step, and removes nothing, when Homebrew would also remove something not listed. On a Homebrew older than 7.0.13 the uninstall does not start: the window says "Homebrew is too old to preview what an uninstall removes. Update Homebrew first." and offers an Update Homebrew button (the same `brew update` as Refresh).
-- A formula installed without a bottle is no longer labeled "Built from source". Homebrew only records that it was not poured from a bottle, which is also true of a formula that downloads a prebuilt binary (such as mlx-serve). It now says "Installed without a bottle", the filter and counts say "Unbottled", and a HEAD install says "Installed from HEAD". Nothing is labeled "Built from source" any more, because no receipt field says a compile happened. The menu-bar bottle notice, the command-line summary and the guide use the same neutral wording.
+- **A failed cask upgrade that already moved the app out of Applications now says so.** Homebrew's `start_upgrade` copies the app into `Caskroom/<token>/<old-version>/` and removes it from Applications before the upgrade is marked started. If a later step then fails (for example a Binary unlink whose password dialog was cancelled), Homebrew skips its revert, and Tankard previously reported only a generic failure. The failure sheet now warns that the app may have been removed from Applications, shows the Caskroom backup path from the log, and tells you to move that copy back or use Reinstall. Retry is not offered for that step: `brew upgrade` fails while the backup is still in Caskroom.
+- **The foreign password-helper check now reads the same user `brew.env` Homebrew reads.** Homebrew loads `/etc/homebrew/brew.env` and `<prefix>/etc/homebrew/brew.env` before it chooses the user file, and a `HOMEBREW_XDG_CONFIG_HOME` line in either of those files can move that file when `XDG_CONFIG_HOME` is unset. Tankard previously ignored that redirect, so a `SUDO_ASKPASS` helper in the redirected file could be missed. Detection and the sudo preflights now follow Homebrew's order on both Apple silicon (`/opt/homebrew`) and Intel (`/usr/local`).
+
+## [0.9.15] - 2026-12-20
+
+**Requires Homebrew 7.0.13 or newer.** Uninstall now previews removals with `brew uninstall --dry-run`.
+
+### Upgrades & Auto-Update
+- Auto-update now respects skip-this-version and bump rules across the full dependency and installed-dependent graph, and checks new-version dependencies before running in bottles-only mode.
+- **Upgrade N Selected** now names skipped or self-updating packages that Upgrade All leaves out, warns in the plan sheet, and requires explicit confirmation before upgrading them (including on Resume/Retry).
+- Re-validating a stale remote upgrade plan on **Confirm** now re-splits the plan cleanly before running.
+- Hand-picked interrupted-run journals without package IDs no longer offer an ambiguous fallback upgrade.
+- Upgrading a package whose name starts with a digit (like `7zip` or `1password`) is now parsed accurately in upgrade results.
+- Formulae installed without a bottle are now labeled "Installed without a bottle" / "Unbottled" (and HEAD installs "Installed from HEAD") instead of "Built from source".
+
+### Restore Points & Rollback Safety
+- Rollback uninstalls now fail closed using kernel file-identity (`stat`/`lstat`) checks to ensure the kept keg, target keg, and `opt` symlink still match the confirmed plan before running `brew uninstall`.
+- A failed reinstall during a restore now cancels subsequent rollback steps and reports which steps were skipped.
+- **Stop After Current** during a restore now lets an in-progress rollback chain finish its link/pin steps instead of leaving a formula unlinked.
+- Changing or modifying restore points automatically closes any stale restore confirmation sheet, and demo mode now supports `brew link` during rollbacks.
+
+### Uninstall, Services & Brewfile
+- Uninstall now previews with `brew uninstall --dry-run` and asks for confirmation whenever Homebrew would remove extra packages (for example via `brew.env` autoremove); restore rollbacks skip uninstalling when extra removals would occur.
+- Registered `brew services` listed as `none` now offer **Stop** (unregistering their launch plist), and a refused `brew services stop`/`restart` that prints a warning while exiting 0 is now recorded as failed with Retry.
+- Canceling a Brewfile export while it is counting packages no longer overwrites the existing Brewfile on disk.
+
+### UI, Notifications & Reliability
+- Clicking an older upgrade-results notification no longer opens or interferes with a newer in-progress run.
+- Discover and Adopt recover cleanly from a damaged catalog cache instead of getting stuck.
+- Vulnerability-scan consent text now names the exact source repository URL and version tag.
+- History and Auto-update logs are preserved on read failures instead of being overwritten, Clean Up previews track `HOMEBREW_CACHE` and cleanup age, and `sudo -k` runs after password-authenticated Quit Anyway installs.
 
 ## [0.9.14] - 2026-12-15
 
@@ -359,7 +390,7 @@ are its section below (`Scripts/changelog-section.sh`).
 - **Adopt Apps picks the right release line and ticks less.** From a check of every Homebrew cask: Firefox ESR, Thunderbird ESR, Parallels Desktop 18, Beyond Compare 4, Little Snitch 5, Godot 3, LibreOffice (still), Blender LTS and beta builds were matched to the main cask, ticked, and would have moved to another version line (sometimes a paid upgrade) on the next brew upgrade. Tankard now picks the cask whose version fits the app, and an app that several casks install is never ticked for you: the row says which one fits, and the confirmation names the others. The copyable `brew install --cask --force` shows only when one cask fits.
 - **Apps that update themselves are adopted only on an app-ID match.** brew adopts them without comparing anything, so a name or developer match now shows under **Can't adopt** with the reason.
 - **Shared ID prefixes no longer count as the same developer** (com.electron, com.todesktop, uk.co, jp.co and others), and a renamed app found by its ID is no longer matched through another cask's cleanup list (Microsoft Word to Bookends).
-- **Hand-installed apps are no longer hidden as "already from Homebrew"** because another installed cask quits their ID (ChatGPT's cask quits Codex; Wondershare UniConverter's quits Chrome). A quit ID now counts only for an app with that cask's name.
+- **Hand-installed apps are no longer hidden as "already from Homebrew"** because another installed cask quits their ID (one cask's quit list named a different app; Wondershare UniConverter's quits Chrome). A quit ID now counts only for an app with that cask's name.
 - "Needs update first" on a name-only match says it may be a different app, not an older version.
 
 ## [0.8.5]
@@ -726,7 +757,8 @@ First release.
 - Opens instantly from a cache; no telemetry; runs brew with a clean environment.
 - `tankard status` command-line tool (table or JSON).
 
-[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.14...HEAD
+[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.15...HEAD
+[0.9.15]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.15
 [0.9.14]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.14
 [0.9.13]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.13
 [0.9.12]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.12

@@ -29,7 +29,7 @@ struct RestorePointStorageTests {
         for i in 0..<(RestorePointStore.maxPoints + 5) {
             store.save(RestorePoint.capture([at("xz", "5.8.\(i)")], at: t0.addingTimeInterval(Double(i)), reason: .upgrade))
         }
-        // tank-astra-43: the cap itself is pinned, not just derived from the constant.
+        // The cap itself is pinned, not just derived from the constant.
         #expect(RestorePointStore.maxPoints == 20)
         #expect(store.points.count == RestorePointStore.maxPoints)
         #expect(store.points.first?.createdAt == t0.addingTimeInterval(Double(RestorePointStore.maxPoints + 4)))
@@ -43,7 +43,7 @@ struct RestorePointStorageTests {
         #expect(RestorePointStore(directory: dir, settings: RollbackSettings(defaults: freshDefaults())).points.count == RestorePointStore.maxPoints - 1)
     }
 
-    /// tank-astra-41: deleting is checked by which point survives, in memory and on disk.
+    /// Deleting is checked by which point survives, in memory and on disk.
     @Test func deleteRemovesTheChosenPointAndKeepsTheOthers() throws {
         let dir = tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -63,7 +63,7 @@ struct RestorePointStorageTests {
         #expect(again.points.map(\.id) == expected)
     }
 
-    /// tank-astra-18: a failed write must not delete the points it was making room for.
+    /// A failed write must not delete the points it was making room for.
     @Test func failedWriteKeepsTheEvictedPointOnDisk() throws {
         let dir = tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -336,7 +336,7 @@ struct RestorePointStorageTests {
         #expect(RestorePointSkipLog.shared.emitCount(dir.resolvingSymlinksInPath().appendingPathComponent("stray.json")) == 1)
     }
 
-    /// tank-astra-42: Save Now through the app store (the real path) leaves a point a relaunch finds.
+    /// Save Now through the app store (the real path) leaves a point a relaunch finds.
     @Test func saveNowSurvivesARelaunch() async throws {
         let dir = tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -349,7 +349,7 @@ struct RestorePointStorageTests {
         #expect(relaunched.restorePoints.points.map(\.id) == [saved.id])
     }
 
-    /// tank-astra-42: the shipping dependencies keep restore points in a real directory.
+    /// The shipping dependencies keep restore points in a real directory.
     @Test func liveDependenciesStoreRestorePointsOnDisk() {
         let live = AppStore.Dependencies.live(environment: [:])
         #expect(live.restorePointsURL == RestorePointStore.defaultDirectory)
@@ -468,7 +468,9 @@ struct RestorePlanTests {
         #expect(plan.manual.map(\.block) == [.cleanedUp])
         // The uninstall knows the keg it brings back; nothing else needs one.
         #expect(uninstall.keg == RestoreStep.Keg(name: "xz", version: "5.8.2"))
+        #expect(uninstall.removing == "5.8.3")
         #expect(plan.steps.filter { $0.keg != nil }.count == 1)
+        #expect(plan.removalLines == ["xz 5.8.3 will be uninstalled; 5.8.2 stays."])
         // brew install's periodic cleanup must not remove that keg first.
         #expect(plan.steps.filter { $0.kind == .reinstall }.allSatisfy { $0.environment == ["HOMEBREW_NO_INSTALL_CLEANUP": "1"] })
         // Never --force, never --ignore-dependencies, never the dependents-check bypass.
@@ -605,7 +607,8 @@ struct RestoreStoreTests {
 
     @Test func restoreRunsThroughTheQueueChainsAndRecordsHistory() async throws {
         let log = CallLog()
-        let client = makeClient(FakeInfoRunner(log: log, info: demoIntelInfo()))
+        var wired = makeClient(FakeInfoRunner(log: log, info: demoIntelInfo()))
+        wired.fileExists = { path in path.contains("/Cellar/aaa/") || path.contains("/Cellar/bbb/") }
         // The first uninstall fails (as brew does when something needs it).
         let runner = FakeStreamRunner(log: log, behaviour: { args, out in
             if args.first == "uninstall", args.last == "homebrew/core/aaa" {
@@ -614,16 +617,24 @@ struct RestoreStoreTests {
             }
             return 0
         })
-        let store = AppStore(deps: AppStore.Dependencies(makeClient: { client }, streamRunner: runner, cache: nil, logURL: nil))
+        wireRollbackIdentities(&wired, exists: { path in
+            path.contains("/Cellar/aaa/") || path.contains("/Cellar/bbb/")
+        }, linkedVersion: { name in
+            name == "aaa" ? "2.0" : name == "bbb" ? "2.0" : nil
+        })
+        let ready = wired
+        let store = AppStore(deps: AppStore.Dependencies(makeClient: { ready }, streamRunner: runner, cache: nil, logURL: nil))
         await store.start()
-        func step(_ k: RestoreStep.Kind, _ pkg: String, _ args: [String]) -> RestoreStep {
-            RestoreStep(kind: k, package: pkg, arguments: args, environment: k == .rollbackUninstall ? ["HOMEBREW_NO_AUTOREMOVE": "1"] : [:])
+        func step(_ k: RestoreStep.Kind, _ pkg: String, _ name: String, _ args: [String]) -> RestoreStep {
+            RestoreStep(kind: k, package: pkg, arguments: args, environment: k == .rollbackUninstall ? ["HOMEBREW_NO_AUTOREMOVE": "1"] : [:],
+                        keg: k == .rollbackUninstall ? RestoreStep.Keg(name: name, version: "1.0") : nil,
+                        removing: k == .rollbackUninstall ? "2.0" : nil)
         }
         let plan = RestorePlan(steps: [
-            step(.rollbackUninstall, "a", ["uninstall", "--formula", "homebrew/core/aaa"]),
-            step(.rollbackLink, "a", ["link", "--formula", "homebrew/core/aaa"]),
-            step(.rollbackUninstall, "b", ["uninstall", "--formula", "homebrew/core/bbb"]),
-            step(.rollbackLink, "b", ["link", "--formula", "homebrew/core/bbb"]),
+            step(.rollbackUninstall, "a", "aaa", ["uninstall", "--formula", "homebrew/core/aaa"]),
+            step(.rollbackLink, "a", "aaa", ["link", "--formula", "homebrew/core/aaa"]),
+            step(.rollbackUninstall, "b", "bbb", ["uninstall", "--formula", "homebrew/core/bbb"]),
+            step(.rollbackLink, "b", "bbb", ["link", "--formula", "homebrew/core/bbb"]),
         ])
         store.restorePoints.pendingPlan = plan
         store.confirmRestore()
@@ -644,11 +655,14 @@ struct RestoreStoreTests {
     /// point from before.
     func rollbackStore(_ kegs: KegSet, runner: FakeStreamRunner) async throws -> (AppStore, RestorePoint, [Package]) {
         let log = CallLog()
-        let client = BrewClient(installation: intelInstall, platform: intelPlatform, runner: FakeInfoRunner(log: log, info: demoIntelInfo()),
+        var client = BrewClient(installation: intelInstall, platform: intelPlatform, runner: FakeInfoRunner(log: log, info: demoIntelInfo()),
                                 sources: EnvironmentSources(process: ["HOME": "/Users/test", "USER": "test",
                                                                       "HOMEBREW_CORE_GIT_REMOTE": Intelbrew.coreRemote]),
                                 fileExists: { kegs.contains($0) })
-        let store = AppStore(deps: AppStore.Dependencies(makeClient: { client }, streamRunner: runner, cache: nil, logURL: nil))
+        let linked = LinkedVersions()
+        wireRollbackIdentities(&client, exists: { kegs.contains($0) }, linkedVersion: { linked.version(of: $0) })
+        let ready = client
+        let store = AppStore(deps: AppStore.Dependencies(makeClient: { ready }, streamRunner: runner, cache: nil, logURL: nil))
         await store.start()
         var report = try #require(store.report)
         let pkgs = report.packages
@@ -662,6 +676,7 @@ struct RestoreStoreTests {
             report.packages[i].installedVersions = [Demo.olderVersion(l.installedVersion), l.installedVersion]
             kegs.insert("/usr/local/Cellar/\(l.name)/\(Demo.olderVersion(l.installedVersion))")
             kegs.insert("/usr/local/Cellar/\(l.name)/\(l.installedVersion)")
+            linked.set(l.name, l.installedVersion)
         }
         store.report = report
         var point = RestorePoint.capture(pkgs, at: t0, reason: .upgrade)
@@ -677,6 +692,8 @@ struct RestoreStoreTests {
         let log = CallLog()
         let runner = FakeStreamRunner(log: log, behaviour: { _, _ in 0 })
         let (store, point, leaves) = try await rollbackStore(kegs, runner: runner)
+        store.restorePoints.seed([point])
+        store.restorePoints.selection = point.id
         let (gone, kept) = (leaves[0], leaves[1])
         store.requestRestore(point, pinAfter: false)
         let shown = try #require(store.restorePoints.pendingPlan)
@@ -713,6 +730,8 @@ struct RestoreStoreTests {
             return 0
         })
         let (store, point, leaves) = try await rollbackStore(kegs, runner: runner)
+        store.restorePoints.seed([point])
+        store.restorePoints.selection = point.id
         store.requestRestore(point, pinAfter: true)
         let plan = try #require(store.restorePoints.pendingPlan)
         let order = plan.steps.filter { $0.kind == .rollbackUninstall }.map(\.package)
@@ -731,7 +750,7 @@ struct RestoreStoreTests {
         #expect(states == [.done, .done, .done, .failed(-1), .cancelled, .cancelled])
         let text = session.log.lines.joined(separator: "\n")
         #expect(text.contains("\(second.name) \(Demo.olderVersion(second.installedVersion)) is no longer in the Cellar"))
-        #expect(text.contains("Skipped the uninstall"))
+        #expect(text.contains("is gone or is not a keg folder"))
     }
 
     @Test func demoSeedsOneOfEachKind() async {
@@ -747,6 +766,33 @@ struct RestoreStoreTests {
         #expect(d.removed.map(\.name) == ["wget"])
         #expect(d.added.count == 1)
     }
+}
+
+/// Fake keg identities for rollback tests: a path that `exists` is a keg,
+/// and `opt/<name>` follows to `linkedVersion(name)`.
+func fakeKegIdentity(_ path: String) -> FileIdentity {
+    Demo.demoIdentity(path)
+}
+
+func wireRollbackIdentities(_ client: inout BrewClient, exists: @escaping @Sendable (String) -> Bool,
+                            linkedVersion: @escaping @Sendable (String) -> String?) {
+    let cellar = client.platform.cellar
+    let prefix = client.installation.prefix
+    client.kegIdentity = { path in exists(path) ? fakeKegIdentity(path) : nil }
+    client.followedIdentity = { path in
+        let name = (path as NSString).lastPathComponent
+        guard path == prefix + "/opt/" + name, let version = linkedVersion(name) else { return nil }
+        let keg = cellar + "/" + name + "/" + version
+        return exists(keg) ? fakeKegIdentity(keg) : nil
+    }
+}
+
+/// Current linked version of each formula, for `opt` identity in tests.
+final class LinkedVersions: @unchecked Sendable {
+    private let lock = NSLock()
+    private var versions: [String: String] = [:]
+    func set(_ name: String, _ version: String) { lock.withLock { versions[name] = version } }
+    func version(of name: String) -> String? { lock.withLock { versions[name] } }
 }
 
 /// The fake Cellar: paths that exist.

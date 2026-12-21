@@ -38,7 +38,7 @@ struct V086WalkLowsTests {
         #expect(s.subtitle == "The build from source failed")
     }
 
-    /// 0.8.6 (HK-47 review): a run that changed nothing on disk (brew said
+    /// 0.8.6: a run that changed nothing on disk (brew said
     /// "already installed" for each step, exit 0) keeps no restore point.
     @Test func aRunThatChangedNothingKeepsNoRestorePoint() async throws {
         var deps = Demo.dependencies(.intelbrew, pace: 0)
@@ -125,7 +125,7 @@ struct V086WalkLowsTests {
         return store.restorePoints.points.count == before + 1
     }
 
-    /// 0.8.6 (HK-47 review): brew poured a dependency, then the package
+    /// 0.8.6: brew poured a dependency, then the package
     /// asked for failed: the read shows the change, so the point stays
     /// (succeededCount was 0, and the point used to be deleted).
     @Test func aFailedRunThatPouredADependencyKeepsItsRestorePoint() async throws {
@@ -137,7 +137,7 @@ struct V086WalkLowsTests {
         #expect(try await pointKept(.changed, stop: true))
     }
 
-    /// HK-47's call: a failed run after which a fresh read provably matches
+    /// A failed run after which a fresh read provably matches
     /// the point changed nothing: the point goes.
     @Test func aFailedRunThatChangedNothingDropsItsRestorePoint() async throws {
         #expect(try await !pointKept(.same))

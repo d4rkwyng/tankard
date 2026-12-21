@@ -80,7 +80,7 @@ struct V086UnreadableTests {
         #expect(runner.calls.contains { $0.arguments == ["info", "--json=v2", "--formula", "--", "yakitrak/yakitrak/obsidian-cli"] })
     }
 
-    /// 0.8.6 (HK-47 review, item 5): the reason is asked for by full name.
+    /// 0.8.6: the reason is asked for by full name.
     /// By the bare name, brew resolves a core formula of the same name,
     /// exits 0, and the unreadable row was dropped again.
     @Test func theReasonIsAskedForByFullName() async throws {

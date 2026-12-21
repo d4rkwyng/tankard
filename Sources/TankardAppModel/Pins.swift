@@ -30,7 +30,7 @@ public struct QuickResult: Equatable, Sendable {
     public var lines: [String]
     /// brew's arguments, so a refused stop (exit 0) can be told from success.
     public var arguments: [String]
-    /// tank-astra-64: a non-zero exit, or `brew services stop` / `restart`
+    /// A non-zero exit, or `brew services stop` / `restart`
     /// that printed `Warning: Unable to stop ...` and still exited 0.
     public var failed: Bool {
         exitCode != 0 || BrewRefusal.refusedServiceStop(arguments: arguments, exitCode: exitCode, lines: lines)
@@ -82,7 +82,7 @@ public extension AppStore {
     /// DiscoverView and selfUpdateSheets attach), so it is modal and a menu
     /// item that opens another sheet or starts brew must wait.
     var isSheetPresented: Bool {
-        showUpgradeSheet || uninstallCandidate != nil || uninstallAutoremoveReview != nil || showCleanupSheet || managementSheet != nil
+        showUpgradeSheet || uninstallCandidate != nil || reinstallConfirmation != nil || uninstallAutoremoveReview != nil || showCleanupSheet || managementSheet != nil
             || brewfile.isPresented || showAutoUpdateLog || restorePoints.isShowing || toolSheet != nil
             || insights.postInstallNotes != nil || showSelfUpdate || discover?.confirmInstall != nil
     }
@@ -91,7 +91,7 @@ public extension AppStore {
     /// or open a sheet: off while a run is going (its sheet shown or
     /// hidden) or any sheet is up. The toolbar needs no such gate for
     /// sheets: AppKit disables a window's toolbar while a sheet is up.
-    /// 0.8.5 (HK-47 review): and while the progress panel holds the
+    /// 0.8.5: and while the progress panel holds the
     /// activity (a hidden, failed run nobody has read among them).
     var menuActionsBlocked: Bool { isBusy || isSheetPresented || progressPanelHoldsActivity }
 
@@ -136,6 +136,8 @@ public extension AppStore {
     /// error) if the unpin fails or brew still lists it as pinned.
     func unpinAndUninstall(_ p: Package) {
         uninstallCandidate = nil
+        uninstallPackages = []
+        reinstallConfirmation = nil
         guard p.pinned, dependents(of: p).isEmpty else { return }
         let args = PinCommands.arguments(pin: false, for: p)
         Task {

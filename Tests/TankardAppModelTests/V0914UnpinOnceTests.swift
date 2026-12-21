@@ -3,7 +3,7 @@ import Testing
 import TankardCore
 @testable import TankardAppModel
 
-// Derek's report against 0.9.13: Unpin needed two clicks. setPinned ended in
+// A report against 0.9.13: Unpin needed two clicks. setPinned ended in
 // `refresh(manual: false)`, which JOINS a status read already running; a read
 // that began before `brew unpin` landed still said pinned. setPinned now marks
 // the status stale and reads again after the change (`refreshAfterChange`),

@@ -441,13 +441,21 @@ public final class AppStore {
     public private(set) var homebrewState: HomebrewState = .checking
     /// The package the uninstall confirmation is open for.
     public var uninstallCandidate: Package?
+    /// The packages the uninstall confirmation covers (one, or a multi-selection).
+    public var uninstallPackages: [Package] = []
+    /// The packages the user asked to uninstall in the current run (not
+    /// the no-longer-needed dependencies that follow).
+    var uninstallRootIDs: Set<String> = []
+    /// The Reinstall confirmation, when a formula would compile or a cask
+    /// would ask for the password.
+    public var reinstallConfirmation: ReinstallPlan?
     /// 0.8: the uninstall sheet's "Also remove these" (its no-longer-needed dependencies).
     public var uninstallRemovesOrphans = true
-    /// 0.9.15 (tank-astra-55): what brew's autoremove would also remove with
+    /// 0.9.15: what brew's autoremove would also remove with
     /// this Uninstall (brew.env turns it on), for the user to confirm.
     public var uninstallAutoremoveReview: UninstallAutoremoveReview?
 
-    /// 0.9.15 (tank-astra-55): the Uninstall confirmation that lists what
+    /// 0.9.15: the Uninstall confirmation that lists what
     /// Homebrew would remove besides what the sheet named.
     public struct UninstallAutoremoveReview: Identifiable, Equatable, Sendable {
         public var id = UUID()
@@ -493,7 +501,7 @@ public final class AppStore {
     @ObservationIgnored var pendingUninstallReview: PendingUninstallReview?
     @ObservationIgnored var uninstallReviewTask: Task<Void, Never>?
 
-    /// 0.9.15 (tank-astra-55): an Uninstall whose brew.env may turn brew's
+    /// 0.9.15: an Uninstall whose brew.env may turn brew's
     /// autoremove on. brew does the autoremove itself, and no flag undoes it,
     /// so Tankard asks brew what it would also remove (`brew uninstall
     /// --dry-run`, which lists the autoremove set after the named packages
@@ -763,6 +771,9 @@ public final class AppStore {
     public var toolSheet: ToolSheet?
     /// 0.8.1: the first-launch welcome's state, while it shows.
     public internal(set) var onboarding: OnboardingState?
+    /// This launch may offer unfinished first-time setup (a real launch,
+    /// not demo, script, e2e or snapshot). Set by `showOnboardingIfFirstLaunch`.
+    @ObservationIgnored var onboardingLaunchAllowed = false
     public internal(set) var health: HealthStore?
     public internal(set) var autoremove: AutoremoveStore?
     /// 0.8: a background `brew update` is queued or running (the status
@@ -1221,7 +1232,7 @@ public final class AppStore {
     /// joined another, or didn't read).
     @discardableResult
     func refresh(_ kind: RefreshKind) async -> Bool {
-        // 0.8.5 (HK-47 review): a scheduled refresh's caller reads this
+        // 0.8.5: a scheduled refresh's caller reads this
         // run's result, never the last one's (brew not found returns early).
         if kind == .scheduled { lastScheduledUpdate = nil }
         // 0.8.3: the bundle was replaced: the new instance reads status.
@@ -1405,6 +1416,9 @@ public final class AppStore {
         // in one pass; then a lone selection that is gone, as before.
         reconcileSelectionWithVisibleRows()
         if let s = selection, !packages.contains(where: { $0.id == s }) { selection = nil }
+        // First-time setup that never finished: offer it once brew is
+        // usable, including after Check Again on the no-Homebrew screen.
+        offerUnfinishedOnboarding()
         return succeeded
     }
 
@@ -1530,12 +1544,19 @@ public final class AppStore {
         search = related.query
     }
 
+    /// Closes the uninstall confirmation without starting anything.
+    public func dismissUninstallSheet() {
+        uninstallCandidate = nil
+        uninstallPackages = []
+    }
+
     /// Opens the uninstall confirmation. "Also remove these" starts on,
     /// as brew's own uninstall would remove them (its autoremove).
     public func requestUninstall(_ p: Package) {
         // 0.8.5 (review): not while the progress panel holds the activity.
         guard !progressPanelHoldsActivity else { return }
         uninstallRemovesOrphans = true
+        uninstallPackages = [p]
         uninstallCandidate = p
     }
 
@@ -1592,6 +1613,7 @@ public final class AppStore {
     public func startUninstall(_ p: Package) {
         guard appManagementGrantCheck == nil else { return }
         uninstallCandidate = nil
+        uninstallPackages = []
         guard !progressPanelHoldsActivity else { return }
         guard dependents(of: p).isEmpty, !p.pinned else { return }
         let orphans = uninstallRemovesOrphans ? uninstallOrphans(of: p) : []
@@ -1607,7 +1629,9 @@ public final class AppStore {
                 return skip
             }
         }
+        uninstallRootIDs = [p.id]
         startSession(.uninstall, packages: Self.uninstallSteps([p] + orphans), skipCheck: skipCheck)
+        upgrade?.uninstallRootIDs = uninstallRootIDs
     }
 
     /// 0.8.4: plain `brew uninstall` removes one keg of a formula (the
@@ -1671,7 +1695,7 @@ public final class AppStore {
     /// installed version of each of those packages (a fresh `brew info
     /// --json=v2 --installed`), so a step brew upgraded before it failed
     /// over another package counts as upgraded. nil: the read failed.
-    /// 0.8.6 (HK-47 review): with the linked keg (`linked_keg`) and keg-only.
+    /// 0.8.6: with the linked keg (`linked_keg`) and keg-only.
     nonisolated func upgradedVersionsCheck(_ client: BrewClient, env: [String: String], intelbrewMode: Bool)
         -> @Sendable ([Package]) async -> [String: InstalledNow]? {
         let classifier = StatusClassifier(platform: client.platform, intelbrewMode: intelbrewMode,
@@ -1682,7 +1706,7 @@ public final class AppStore {
         }
     }
 
-    /// 0.8.6 (HK-47 review): deletes the restore point saved before
+    /// 0.8.6: deletes the restore point saved before
     /// `session` only when a fresh `brew info --installed` read matches the
     /// point, whatever the run's result (a failed or stopped run that poured
     /// a dependency shows up in the read). A run that upgraded something
@@ -1767,12 +1791,12 @@ public final class AppStore {
     /// The Upgrade buttons (0.3): when any upgrade would compile, the sheet
     /// first shows the plan with the compile warnings and "Skip packages
     /// that would compile"; otherwise it starts at once, as before.
-    public func requestUpgrade(_ packages: [Package]? = nil) {
+    public func requestUpgrade(_ packages: [Package]? = nil, confirmedLeftOut: Set<UpgradePlan.LeftOutKey> = []) {
         // 0.8.5 (review): not over the progress panel's plan or result
         // (the window's buttons say why); its own Retry goes through
         // `requestUpgradeInActivity`.
         guard !progressPanelHoldsActivity else { return }
-        requestUpgradeInActivity(packages)
+        requestUpgradeInActivity(packages, confirmedLeftOut: confirmedLeftOut)
     }
 
     /// `requestUpgrade`, from the activity itself (Retry): may replace the
@@ -1782,7 +1806,7 @@ public final class AppStore {
     /// `forceConfirmation` (0.9.10): the plan sheet always shows, whatever
     /// the password and running-app state (the deferred class B casks).
     func requestUpgradeInActivity(_ packages: [Package]? = nil, skipCompiling: Bool = false,
-                                  forceConfirmation: Bool = false) {
+                                  forceConfirmation: Bool = false, confirmedLeftOut: Set<UpgradePlan.LeftOutKey> = []) {
         // 0.9.4 (bug hunt): nor while an automatic update has the queue
         // (startSession refuses then; a plan opened now couldn't start).
         guard !newRunBlocked else { return }
@@ -1797,6 +1821,7 @@ public final class AppStore {
         // Upgrade All, and class B ones can't run (see RemoteUpgrade).
         var plan = makeUpgradePlan(targets, explicit: packages != nil)
         plan.skipCompiling = skipCompiling
+        plan.confirmedLeftOut = confirmedLeftOut
         // 0.8.5: and when brew would close an app that is open now.
         plan.runningApps = runningCaskApps(plan.rows.map(\.package))
         // 0.9.4 (QA hold, R3): the plan names the selected targets the
@@ -1848,7 +1873,7 @@ public final class AppStore {
     /// uninstalled meanwhile leaves it, and the rest carry brew's current
     /// versions and bottles. Returns whether what it runs changed (the plan
     /// then says so, and Upgrade shows it before running).
-    /// tank-astra-04: an Upgrade All plan also drops a package that became
+    /// An Upgrade All plan also drops a package that became
     /// skipped, or was left to its own updater, since the plan opened.
     /// The baseline is `skippedWhenOpened` and `heldWhenOpened`, not the
     /// copy in the row: revalidation replaces that copy. A hand-picked plan
@@ -1886,6 +1911,7 @@ public final class AppStore {
         let leftIDs = Set(fresh.remoteLeftOut.map(\.id))
         fresh.remoteLeftOutRunnable = plan.remoteLeftOutRunnable.filter { leftIDs.contains($0.id) }
         fresh.remoteExplicit = plan.remoteExplicit
+        fresh.confirmedLeftOut = plan.confirmedLeftOut
         fresh.isUpgradeAll = plan.isUpgradeAll
         fresh.skippedWhenOpened = plan.skippedWhenOpened
         fresh.heldWhenOpened = plan.heldWhenOpened
@@ -1985,7 +2011,7 @@ public final class AppStore {
         // that wasn't outdated then and isn't now changes nothing).
         let asked = UpgradePlan(packages: run.filter(\.isManualUpgradeTarget), classifier: deps.classifier)
         let now = Dictionary(packages.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        // tank-astra-128: the user's latest intent wins. Upgrade All lets a
+        // The user's latest intent wins. Upgrade All lets a
         // skipped version in (select-all) and the prompt copy was taken at
         // Confirm, so a skip or hold gained while the prompt (or the grant
         // check) was up is checked here, as revalidateUpgradePlan does.
@@ -2103,7 +2129,7 @@ public final class AppStore {
         /// 0.9.4 (R6): the config home brew gets (its brew.env is the one
         /// the dry run and the command read).
         var configHome: [String: String]
-        /// tank-astra-59: what decides the cache Clean Up cleans and which
+        /// What decides the cache Clean Up cleans and which
         /// downloads in it are old enough to go: HOMEBREW_CACHE and
         /// HOMEBREW_CLEANUP_MAX_AGE_DAYS, as a brew.env file sets them (its
         /// line wins) and as the environment Tankard gives brew has them.
@@ -2120,7 +2146,7 @@ public final class AppStore {
 
     @ObservationIgnored var cleanupInputs: CleanupInputs?
 
-    /// tank-astra-59: the variables that decide which cache `brew cleanup`
+    /// The variables that decide which cache `brew cleanup`
     /// cleans and how old a download must be (CleanupInputs).
     nonisolated static let cleanupCacheKeys = ["HOMEBREW_CACHE", "HOMEBREW_CLEANUP_MAX_AGE_DAYS"]
 
@@ -2183,7 +2209,7 @@ public final class AppStore {
                                                           resolve: @escaping @Sendable (String) -> String?,
                                                           read: @escaping @Sendable (String) -> BrewEnvFileRead)
         -> ((Package) -> (@Sendable () -> String?)?)? {
-        // 0.9.15 (tank-astra-55): Uninstall passes the same HOMEBREW_NO_AUTOREMOVE=1
+        // 0.9.15: Uninstall passes the same HOMEBREW_NO_AUTOREMOVE=1
         // and brew.env beats it the same way, so it gets the same last look.
         if action == .uninstall {
             let checked = environment.merging(uninstallEnvironment(action)) { $1 }
@@ -2200,7 +2226,7 @@ public final class AppStore {
         return { _ in { cleanupAutoremoveRefusal(environment: checked, installation: installation, resolve: resolve, read: read) } }
     }
 
-    /// 0.9.15 (tank-astra-55, tank-astra-97): the Clean Up proof for a
+    /// 0.9.15: the Clean Up proof for a
     /// `brew uninstall` Tankard starts with HOMEBREW_NO_AUTOREMOVE=1 (an
     /// Uninstall, a rollback's uninstall). brew's uninstall runs
     /// Cleanup.autoremove unless that variable is on (cmd/uninstall.rb), and
@@ -2256,7 +2282,7 @@ public final class AppStore {
               let inputs = currentCleanupInputs() else { return nil }
         // 0.8.5 (M1): the old versions kept for Restore Points stay.
         let keep = inputs.keepPrevious
-        // 0.8.5 (HK-47 review): brew.env's own list wins over Tankard's.
+        // 0.8.5: brew.env's own list wins over Tankard's.
         let c = CleanupStore(client: client, env: client.environment(for: detection),
                              kept: CleanupKeep.keptFormulae(packages, keepPrevious: keep), keepPrevious: keep,
                              brewEnvSetsKeep: inputs.brewEnvSetsKeep, autoremoveRefusal: inputs.autoremoveRefusal)
@@ -2487,6 +2513,7 @@ public final class AppStore {
         case .upgrade:
             let asked = UpgradePlan(packages: r.packages.filter(\.isManualUpgradeTarget), classifier: deps.classifier)
             let kept = r.packages.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget)
+            let confirmedLeftOut = UpgradePlan.leftOutKeys(r.packages)
             // Hand-picked, not Upgrade All: the relaunch offer has no origin,
             // so isUpgradeAll stays false.
             var fresh = UpgradePlan(packages: kept, classifier: deps.classifier)
@@ -2497,22 +2524,24 @@ public final class AppStore {
                 fresh.changedNote = kept.isEmpty
                     ? String(localized: "Everything in this plan was upgraded or removed meanwhile. Nothing is left to upgrade.")
                     : String(localized: "Homebrew's list changed while this was open. The plan now shows what is still outdated.")
+                fresh.remoteExplicit = true
+                fresh.confirmedLeftOut = confirmedLeftOut
                 upgradePlan = fresh
                 showUpgradeSheet = true
                 return
             }
             showUpgradeSheet = false
             // The plan (an app open now, a compile, a password) or the run.
-            requestUpgrade(kept)
+            requestUpgrade(kept, confirmedLeftOut: confirmedLeftOut)
         case .uninstall:
             showUpgradeSheet = false
-            // Single root: the uninstall sheet takes one package today; a future multi-select uninstall would need a loop here.
             // 0.9.4 (bug hunt R4): as the list shows it now (gone: nothing to remove).
-            guard let first = r.packages.first, let p = now[first.id] else { return }
+            let kept = r.packages.compactMap { now[$0.id] }
+            guard !kept.isEmpty else { return }
             Task { @MainActor in
                 // The activity sheet closes first; the confirmation follows.
                 try? await Task.sleep(for: .milliseconds(450))
-                self.requestUninstall(p)
+                self.requestUninstall(kept)
             }
         default:
             let run = r.packages.filter { !installedIDs.contains($0.id) }
@@ -2619,7 +2648,7 @@ public final class AppStore {
                       acknowledgedApps: Set<RunningCaskApp> = [], grantChecked: Bool = false,
                       passwordGroup: Bool = false, origin: PlanOrigin = .handPicked,
                       autoremoveVetted: Set<String>? = nil) {
-        // 0.8.5 (HK-47 review): nothing else replaces the progress panel's
+        // 0.8.5: nothing else replaces the progress panel's
         // run (a hidden, failed one nobody has read among them): Clean Up,
         // Remove Unused, Taps, Brewfile, Adopt, Turn On Apps say why.
         guard fromActivity || !progressPanelBlocksNewRun() else { return }
@@ -2648,7 +2677,7 @@ public final class AppStore {
         } else {
             cleanupKeepList = [:]
         }
-        // 0.9.15 (tank-astra-55): and an Uninstall only after brew was asked what
+        // 0.9.15: and an Uninstall only after brew was asked what
         // it would also remove (`brew uninstall --dry-run`, with the environment
         // the real run gets), always: no reading of brew.env decides whether to
         // ask. brew autoremoves unless HOMEBREW_NO_AUTOREMOVE is on by the time
@@ -2704,9 +2733,9 @@ public final class AppStore {
         // 0.9.6: N/M for the password dialog when several steps need it
         // (0.9.7: none when they are one group: one dialog).
         let passwordCounts = groupPlan == nil ? AdminPassword.passwordStepCounts(ordered) : [:]
-        let readsAfterStop = action == .upgrade || action == .install
+        let readsAfterStop = action == .upgrade || action == .install || action == .reinstall
         let receiptCheck = deps.receiptReader
-        // 0.9.15 (tank-astra-55): a confirmed Uninstall is not held by the proof it
+        // 0.9.15: a confirmed Uninstall is not held by the proof it
         // could not pass; its first step asks brew for the list again instead.
         let proofCheck: ((Package) -> (@Sendable () -> String?)?)? = action == .uninstall && autoremoveVetted != nil ? nil
             : Self.cleanupAutoremovePrecondition(action, environment: env, installation: client.installation,
@@ -2763,7 +2792,7 @@ public final class AppStore {
             },
             logURL: deps.logURL,
             // 0.8: an uninstall with its dependencies: if one step fails, the rest are skipped.
-            // 0.8.5 (HK-47 review): the same for Remove Unused: a failed keep
+            // 0.8.5: the same for Remove Unused: a failed keep
             // step skips the autoremove, which would remove what it kept.
             chainKey: (action == .uninstall || action == .autoremove) && targets.count > 1 ? { _ in action.rawValue } : nil,
             // 0.9.4 (QA hold A1): Clean Up's own last look at brew.env (it
@@ -2796,7 +2825,8 @@ public final class AppStore {
             })
         upgrade?.isRetry = isRetry
         upgrade?.origin = origin
-        // 0.8.6 (HK-47 review): ⌘Q during "Checking what brew upgraded…"
+        if action == .uninstall { upgrade?.uninstallRootIDs = uninstallRootIDs }
+        // 0.8.6: ⌘Q during "Checking what brew upgraded…"
         // quits without a prompt; the journal mustn't still list every target.
         upgrade?.onUpgradeCheckStarted = { [weak self] session in self?.runJournalSessionFinished(session) }
         if action == .replaceApp {
@@ -2903,12 +2933,14 @@ public final class AppStore {
     func startCustomSession(_ action: SessionAction, packages rows: [Package], intelbrewMode: Bool,
                             makeCommand: (Package) -> QueuedCommand, chainKey: ((Package) -> String?)?,
                             precondition: ((Package) -> (@Sendable () -> String?)?)? = nil,
-                            skipCheck: ((Package) -> CommandQueue.SkipCheck?)? = nil) {
+                            skipCheck: ((Package) -> CommandQueue.SkipCheck?)? = nil,
+                            failureCancels: ((_ failed: Package, _ later: Package) -> Bool)? = nil) {
         guard !isUpgrading, !autoUpdate.isRunning, !rows.isEmpty, !progressPanelBlocksNewRun() else { return }
         upgrade = UpgradeSession(packages: rows, intelbrewMode: intelbrewMode, action: action, queue: queue,
                                  makeCommand: makeCommand, logURL: deps.logURL, chainKey: chainKey,
                                  precondition: precondition,
                                  skipCheck: skipCheck,
+                                 failureCancels: failureCancels,
                                  downloads: downloadMonitorForCustomSession(),
                                  lockWait: deps.lockWait,
                                  passwordFocus: deps.askpassFocus,
@@ -2959,7 +2991,7 @@ public final class AppStore {
         recordBuilds(session)
         // 0.8.6 (walkthrough L7): a run that changed nothing keeps no
         // restore point: eight small runs left eight points, most identical.
-        // HK-47 review: "upgraded nothing" isn't "changed nothing" (brew may
+        // "upgraded nothing" isn't "changed nothing" (brew may
         // have poured dependencies before the package failed or was
         // stopped), so the point goes only when a fresh read matches it.
         if let pointID = sessionRestorePoints.removeValue(forKey: session.id) {

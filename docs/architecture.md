@@ -124,6 +124,9 @@ TankardAppModel  no SwiftUI; everything the app does, tested on its own
   AutoUpdate       0.5: AutoUpdateSchedule and AutoUpdatePolicy (pure: due, AC,
                    idle, one run per slot), AutoUpdateSafeMode (the plan),
                    AutoUpdateSettings, AutoUpdateLog, AutoUpdater (one run).
+                   Turning auto-update off or snoozing it stops an in-flight
+                   run at the next safe boundary: the download or upgrade
+                   already underway finishes, then no further ones start.
                    Hidden test hooks (defaults, no UI): autoUpdateDryRun (Bool:
                    plan and log, run no brew command) and autoUpdateOnly
                    ([String]: only these package names are in scope; the
@@ -171,7 +174,7 @@ TankardAppModel  no SwiftUI; everything the app does, tested on its own
   SingleInstance   0.8.3: the launch-time guard against a second or stale copy, and
                    RelaunchSequence (the self-upgrade and App Management relaunch)
   NotificationRoute  0.8.3: what a click on a notification or its actions opens
-                     (tank-astra-24: a results notification carries the run's
+                     (a results notification carries the run's
                      session ID; a click after that run is no longer current
                      opens History)
   ScheduledChecks  0.8.5: ScheduleConditions (sleep via NSWorkspace, network via
@@ -398,14 +401,19 @@ warns instead. No variable stops bin/brew reading brew.env (`HOMEBREW_USER_CONFI
 one it won't take), and pointing `XDG_CONFIG_HOME` somewhere empty would hide the user's
 file without saying so.
 
-**Which user brew.env (0.8.4).** bin/brew takes the user file from `XDG_CONFIG_HOME`, else
-`HOMEBREW_XDG_CONFIG_HOME`, else `~/.homebrew`. Before 0.8.4 Tankard looked it up with its
+**Which user brew.env (0.8.4).** bin/brew loads `/etc/homebrew/brew.env` and
+`<prefix>/etc/homebrew/brew.env` first, then takes the user file from `XDG_CONFIG_HOME`, else
+`HOMEBREW_XDG_CONFIG_HOME`, else `~/.homebrew`. Those two earlier files can set
+`HOMEBREW_XDG_CONFIG_HOME` (the prefix file wins over the system file, and both win over the
+environment Tankard passes); they cannot set `XDG_CONFIG_HOME`. When `XDG_CONFIG_HOME` is
+set, it still picks the user file. Before 0.8.4 Tankard looked it up with its
 own `XDG_CONFIG_HOME` but never passed that to brew, so a terminal launch could show one
 file while brew read another, and a profile's `XDG_CONFIG_HOME` was never seen at all. Now
 both come from one place: `EnvironmentSources.configHomeEnvironment()` (the same pass-through
 as the allowed settings), which `BrewEnvironment.build` hands to brew and `load` uses to
-pick the brew.env it reads, so Intelbrew detection, the auto-update pause check and Health
-read the file brew reads. `parseShell` expands a leading `$HOME`, `${HOME}` or `~` in
+pick the brew.env it reads, after applying a `HOMEBREW_XDG_CONFIG_HOME` redirect from the
+system or prefix file, so Intelbrew detection, the auto-update pause check, Health and the
+foreign-askpass check read the file brew reads. `parseShell` expands a leading `$HOME`, `${HOME}` or `~` in
 `XDG_CONFIG_HOME` (only there); anything else that needs the shell is skipped. bin/brew
 passes the value on to Ruby as `HOMEBREW_XDG_CONFIG_HOME` (and `HOMEBREW_USER_CONFIG_HOME`),
 so the other files brew keeps in that folder (`trust.json` for `brew trust`, the global
@@ -415,7 +423,9 @@ see it, as git in Terminal does.
 **brew.env files** are read by `bin/brew` itself and exported over the top of the
 environment Tankard passes, so anything there applies no matter who starts brew (and can
 override Tankard's own values): `/etc/homebrew/brew.env`, `<prefix>/etc/homebrew/brew.env`,
-then `~/.homebrew/brew.env` (or `$XDG_CONFIG_HOME/homebrew/brew.env`). Tankard doesn't copy
+then `~/.homebrew/brew.env` (or `$XDG_CONFIG_HOME/homebrew/brew.env`, or
+`$HOMEBREW_XDG_CONFIG_HOME/homebrew/brew.env` when that is set in the environment or in
+either of the first two files). Tankard doesn't copy
 them in, it only lists them in Health ▸ Environment (with the warnings above).
 
 **Mirrors and Tankard's own requests.** Discover and the tap index still fetch
@@ -1062,7 +1072,13 @@ what its members bring in.
 
 **Uninstall (0.8).** Runs with `HOMEBREW_NO_AUTOREMOVE=1` (brew 7 otherwise runs
 `brew autoremove` after every uninstall), then removes exactly the listed dependencies by
-name. "Needed by" comes from the receipts' runtime dependencies or a cask's `depends_on`.
+name. 0.9.15: after the confirmation sheet, Tankard asks `brew uninstall --dry-run`
+with the same environment the real uninstall gets. If Homebrew would also remove extra
+packages, they are listed; Cancel is the default, and "Uninstall and remove these"
+removes exactly that list. An unreadable preview refuses the uninstall. Homebrew older
+than 7.0.13 has no `uninstall --dry-run`; Uninstall does not start and the window offers
+Update Homebrew. A restore's rollback uninstall is skipped when the dry run lists
+anything the restore did not name. "Needed by" comes from the receipts' runtime dependencies or a cask's `depends_on`.
 Each listed dependency is checked again (`brew info`) right before it goes and kept if it
 has since been installed on request, pinned, or needed by something else. brew refuses a
 pinned package but still reports success, so a run whose output has brew's refusal is
@@ -1188,6 +1204,14 @@ retryable after an App Management relaunch (the copy and the running check belon
 sheet). Tests and the demo have no copy (`Dependencies.appReplaceSafety` nil). brew
 doesn't compare the download with the installed app for `auto_updates` casks. Not
 available with `HOMEBREW_NO_INSTALL_FROM_API` set.
+
+**First-launch welcome.** Shown on a real launch once brew is usable and the package list
+is on screen, including a relaunch that shows the status cache and leaves `homebrewState`
+at `.checking`. Setup counts as finished only when the sheet is closed (Done, Adopt Apps,
+or Relaunch Tankard). Quitting, a failed first read, or installing Homebrew after the
+no-brew screen leaves it unfinished, so the next normal launch (or Check Again in the same
+session) offers it again. Demo, script, e2e and snapshot runs skip it. After Done, later
+launches do not bring it back.
 
 **App Management (0.8.1).** The welcome sheet's **Check** does what Homebrew does before
 changing an app (cask/quarantine.rb): it creates an empty `.tankard-write-test` file at
@@ -1635,7 +1659,7 @@ repository, or the host gh uses. The clock is read with `/bin/date`. An operator
 Only then, from the repository root, it runs
 `gh release edit vX.Y.Z --repo github.com/d4rkwyng/tankard --draft=false`. A real date mismatch is never a reason to re-tag,
 rebuild or re-notarize: fix the date on main (a CHANGELOG-only commit), edit the draft's notes to match, then
-publish with `--date-mismatch-ok "<reason, quoting HK-47's OK>"`. That still prints the mismatch, appends one
+publish with `--date-mismatch-ok "<reason, quoting the maintainer's OK>"`. That still prints the mismatch, appends one
 line to `release-overrides.log` at the repo root (ISO time, version, tag date, today, reason, `git config user.name`),
 and publishes; commit the log with the next CHANGELOG commit. The reason is one non-empty line, contains no
 control character, does not start with `-`, and is not a version; the flag is given at most once. It overrides

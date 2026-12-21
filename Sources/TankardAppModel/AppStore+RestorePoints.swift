@@ -42,6 +42,12 @@ extension AppStore {
     /// the confirmation shows the new plan and why, to confirm again.
     public func confirmRestore() {
         guard let shown = restorePoints.pendingPlan else { return }
+        // 0.9.15: the confirmation is for the restore point
+        // that is selected now; a stale one is closed, nothing runs.
+        guard restorePoints.planBelongsToSelection(shown) else {
+            restorePoints.pendingPlan = nil
+            return
+        }
         // 0.9.12: not once Tankard replaced itself on disk: a cask reinstall
         // could fail its sudo after brew moved the old app aside.
         guard !refuseRestoreAfterSelfReplace() else { return }
@@ -107,7 +113,7 @@ extension AppStore {
             byID[p.id] = s
             return p
         }
-        // 0.9.15 (tank-astra-97): the rollback's uninstall is checked before any step
+        // 0.9.15: the rollback's uninstall is checked before any step
         // runs, so a refusal can't leave the reinstalls before it done and the rest
         // not (the step's own check below is the last look).
         if let uninstall = steps.first(where: { $0.kind == .rollbackUninstall }) {
@@ -130,7 +136,7 @@ extension AppStore {
                                guard let s = byID[p.id] else { return nil }
                                let base = Self.restorePrecondition(s, client: client, brew: brew, askpass: askpass,
                                                                    foreign: foreign, files: files, replaced: replaced)
-                               // 0.9.15 (tank-astra-97): a rollback's `brew uninstall` is
+                               // 0.9.15: a rollback's `brew uninstall` is
                                // started with HOMEBREW_NO_AUTOREMOVE=1, which a brew.env
                                // line beats: it runs only when autoremove is sure to stay off.
                                guard s.kind == .rollbackUninstall else { return base }
@@ -148,6 +154,13 @@ extension AppStore {
                                guard let s = byID[p.id] else { return nil }
                                let env = Self.restoreCommand(s, brew: brew, base: stepBase, askpass: askpass, foreign: foreign).environment
                                return Self.rollbackStepSkipCheck(s, brew: brew, runner: runner, env: env)
+                           },
+                           // 0.9.15: a failed reinstall
+                           // cancels the rollback steps after it, so a
+                           // restore never uninstalls while a package it
+                           // was putting back is still missing.
+                           failureCancels: { failed, later in
+                               byID[failed.id]?.kind == .reinstall && byID[later.id].map { $0.kind != .reinstall } == true
                            })
         upgrade?.foreignAskpass = foreign
     }
@@ -211,15 +224,48 @@ extension AppStore {
     }
 
     /// For a rollback's uninstall: checked by the queue right before it
-    /// runs. If the old keg has gone (a cleanup after the confirmation),
-    /// the uninstall doesn't run, and neither do the rest of its steps.
+    /// runs, and again before every lock-wait retry. Fail-closed: anything
+    /// the check cannot prove (no keg, no identity readers, a missing keg,
+    /// an `opt` link that does not point at the version being removed)
+    /// refuses the uninstall so the version being restored stays.
     nonisolated static func kegCheck(_ step: RestoreStep, client: BrewClient) -> (@Sendable () -> String?)? {
-        guard step.kind == .rollbackUninstall, let keg = step.keg else { return nil }
+        guard step.kind == .rollbackUninstall else { return nil }
+        let name = step.keg?.name ?? RestorePlan.shortName(step.package)
+        guard let keg = step.keg else {
+            return {
+                "The uninstall of \(name) does not say which version to keep, so it was not run. \(name) stays installed as it is."
+            }
+        }
         let path = client.kegPath(keg.name, keg.version)
-        let exists = client.fileExists
+        let stays = "\(keg.name) stays installed as it is."
+        let kegIdentity = client.kegIdentity
+        let followedIdentity = client.followedIdentity
+        let removingVersion = step.removing
+        let optLink = client.installation.prefix + "/opt/" + keg.name
         return {
-            exists(path) ? nil
-                : "\(keg.name) \(keg.version) is no longer in the Cellar (\(path) is gone; brew cleanup removed it). Skipped the uninstall, so \(keg.name) stays installed as it is."
+            guard let kegIdentity, let followedIdentity else {
+                return "Can't read the Cellar, so the uninstall might remove \(keg.name) \(keg.version). \(stays)"
+            }
+            guard let kept = kegIdentity(path) else {
+                return "\(keg.name) \(keg.version) is no longer in the Cellar (\(path) is gone or is not a keg folder; brew cleanup removed it). \(stays)"
+            }
+            guard let removingVersion else {
+                return "The plan does not say which \(keg.name) version the uninstall removes. \(stays)"
+            }
+            let removingPath = client.kegPath(keg.name, removingVersion)
+            guard let going = kegIdentity(removingPath), going != kept else {
+                return "\(keg.name) \(removingVersion) is no longer in the Cellar (\(removingPath) is gone or is not a keg folder), so \(keg.name) \(keg.version) is the only version left. \(stays)"
+            }
+            guard let linked = followedIdentity(optLink) else {
+                return "Can't read where \(optLink) points, so the uninstall might remove \(keg.name) \(keg.version). \(stays)"
+            }
+            guard linked == going else {
+                let where_ = linked == kept
+                    ? "\(keg.name) \(keg.version), the version being restored"
+                    : "a folder the plan did not show"
+                return "\(optLink) points at \(where_), so the uninstall might remove \(keg.name) \(keg.version). \(stays)"
+            }
+            return nil
         }
     }
 }

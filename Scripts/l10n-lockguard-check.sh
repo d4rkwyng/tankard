@@ -37,16 +37,16 @@ done
 case "$budget" in ''|*[!0-9]*) echo "l10n-lockguard-check: --grant-timeout needs whole seconds" >&2; exit 2 ;; esac
 root="$(cd "$(dirname "$0")/.." && pwd -P)"
 [ -n "$l10n" ] || l10n="$root/Scripts/l10n.py"
-real_lock="$HOME/Orchestrator/scratch/heavy-lock.sh"
-real_wrap="$HOME/Orchestrator/t3-m4/scripts/with-heavy-lock.sh"
+real_lock="$HOME/heavy-lock/scratch/heavy-lock.sh"
+real_wrap="$HOME/heavy-lock/scripts/with-heavy-lock.sh"
 tmp="$(mktemp -d)" || exit 1
 [ -n "$tmp" ] && [ -d "$tmp" ] || exit 1
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/bin" "$tmp/home"
 # Private fleet home: copies of the lane scripts, so the real lanes are never touched.
 fh="$tmp/fleet-home"
-lock="$fh/Orchestrator/scratch/heavy-lock.sh"
-wrap="$fh/Orchestrator/t3-m4/scripts/with-heavy-lock.sh"
+lock="$fh/heavy-lock/scratch/heavy-lock.sh"
+wrap="$fh/heavy-lock/scripts/with-heavy-lock.sh"
 printf '#!/bin/sh\ntouch "%s/build-started"\nexit 1\n' "$tmp" > "$tmp/bin/swift"
 chmod +x "$tmp/bin/swift"
 # Fake sysctl for heavy-lock.sh's load/swap caps (HL_SYSCTL): low load, or 99 with --deny-grants.

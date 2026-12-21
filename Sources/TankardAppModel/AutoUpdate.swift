@@ -464,7 +464,7 @@ public enum AutoUpdateSafeMode {
                 if let d = dependentThatCompiles(p, graph: graph, compiles: compiles) {
                     skipped.append((p, .dependentCompiles(package: p.name, dependent: d.name))); continue
                 }
-                // tank-astra-03: brew's installed-dependents check would
+                // Brew's installed-dependents check would
                 // also upgrade a dependent (or a package reached through
                 // one) that skip-this-version or the bump rule holds.
                 if let d = dependentHeldByRules(p, graph: graph, rules: rules) {
@@ -482,7 +482,7 @@ public enum AutoUpdateSafeMode {
 
     /// Names `brew upgrade <p>` may install or upgrade: the installed
     /// receipt plus, when known, the new formula version's declared
-    /// dependencies (tank-astra-70). The receipt alone misses a dependency
+    /// dependencies. The receipt alone misses a dependency
     /// the new version added.
     static func upgradeRootNames(_ p: Package) -> [String] {
         var names = p.dependencies ?? []
@@ -503,7 +503,7 @@ public enum AutoUpdateSafeMode {
     /// The new version's dependency closure: every installed (or looked-up)
     /// formula reachable from `p`'s receipt and current declared deps, each
     /// followed through its own receipt and, when it would be upgraded, its
-    /// own new declared deps (tank-astra-70b). Unresolved names are those
+    /// own new declared deps. Unresolved names are those
     /// brew would have to install and that this plan has no package for.
     static func upgradeDependencyClosure(_ p: Package, graph: DependencyGraph) -> (packages: [Package], unresolved: [String]) {
         var seenIDs: Set<String> = [p.id]
@@ -867,7 +867,7 @@ public struct AutoUpdateRun: Codable, Equatable, Identifiable, Sendable {
         self.dryRun = dryRun
     }
 
-    /// 0.9.12 (tank-astra-81): the run as it may be kept: no credential in
+    /// 0.9.12: the run as it may be kept: no credential in
     /// its note or an item's detail (brew's last line).
     public func masked() -> AutoUpdateRun {
         func m(_ items: [Item]) -> [Item] {
@@ -915,7 +915,7 @@ public struct AutoUpdateRun: Codable, Equatable, Identifiable, Sendable {
         }
         if !skipped.isEmpty { lines.append(String(localized: "\(skipped.count) skipped (see the Auto-update log)")) }
         if let note, n == 0, failed.isEmpty { lines.append(note) }
-        // 0.9.12 (tank-astra-81): never a credential in a notification.
+        // 0.9.12: never a credential in a notification.
         return UpgradeNotificationDiff.Message(title: title, body: CredentialMask.text(lines.joined(separator: "\n")),
                                                newKeys: ["auto-update@\(id.uuidString)"], kind: .autoUpdate)
     }
@@ -937,7 +937,7 @@ public final class AutoUpdateLog {
     }
 
     /// `url` nil: memory only (tests, demo).
-    /// 0.9.15 (tank-astra-84): the file was there and unreadable at launch.
+    /// 0.9.15: the file was there and unreadable at launch.
     @ObservationIgnored private var readFailed = false
 
     public init(url: URL?) {
@@ -974,14 +974,14 @@ public final class AutoUpdateLog {
 
     nonisolated static func load(_ url: URL) -> (runs: [AutoUpdateRun], readFailed: Bool) {
         // 0.8.5 (M2): run by run; a file it can't decode is set aside first.
-        // 0.9.15 (tank-astra-84): a file it can't read at all is flagged.
+        // 0.9.15: a file it can't read at all is flagged.
         let r = SafeJSONList.load(AutoUpdateRun.self, from: url)
         return (Array(r.items.prefix(maxRuns)), r.readFailed)
     }
 
     private func save() {
         guard let url else { return }
-        // 0.9.15 (tank-astra-84): as HistoryLog.save, for a log that could not be read at launch.
+        // 0.9.15: as HistoryLog.save, for a log that could not be read at launch.
         if readFailed {
             guard let disk = SafeJSONList.recover(AutoUpdateRun.self, from: url) else { return }
             readFailed = false
@@ -1218,7 +1218,7 @@ public final class AutoUpdater {
             $0.upgradeAvailable && (settings.only?.contains($0.name) ?? true)
                 && ConnectionCritical.classify($0, userTokens: criticalTokens) != nil
         }
-        // tank-astra-70: look up any dependency the new formula versions
+        // Look up any dependency the new formula versions
         // added that is not installed yet, so bottles-only can see whether
         // installing it would compile. Dry run runs no brew command.
         let planPackages = await packagesForPlan(store: store)
@@ -1243,10 +1243,17 @@ public final class AutoUpdater {
         logFile?.append(["", "=== \(ISO8601DateFormatter().string(from: started)) auto-update (safe mode): "
                          + "\(plan.run.count) to upgrade, \(plan.skipped.count) skipped"])
         for s in plan.skipped { logFile?.append(["tankard: skipped \(s.package.name): \(s.reason.text)"]) }
+        // Turning auto-update off or snoozing it stops further downloads
+        // and upgrades. The command already underway finishes first.
+        if let reason = stopReason(now: now()) {
+            record.note = reason
+            logFile?.close()
+            return finish(record, store: store, notifier: notifier, now: now)
+        }
         // 0.7: a restore point before the run upgrades anything.
         if !plan.run.isEmpty { store.saveRestorePoint(.autoUpdate, upgrading: plan.run) }
         // 0.8.3: the downloads first, in parallel (quietly: the log only).
-        await prefetch(plan.run, store: store, logFile: logFile)
+        await prefetch(plan.run, store: store, logFile: logFile, now: now)
         // 0.8.4: a step that finds brew's lock held waits for it, as the
         // sheet's steps do; after one wait runs out, the rest don't wait again
         // (whatever holds it is long-running: one bounded wait per run).
@@ -1256,8 +1263,8 @@ public final class AutoUpdater {
         // (a formula and a cask can share one).
         var upgradedIDs: [String] = []
         for (n, p) in plan.run.enumerated() {
-            guard settings.enabled else {
-                record.note = String(localized: "Stopped: auto-update was turned off during the run")
+            if let reason = stopReason(now: now()) {
+                record.note = reason
                 break
             }
             guard !quitRequested else { break }
@@ -1282,7 +1289,7 @@ public final class AutoUpdater {
             step = AutoUpdateStep(name: p.name, index: n + 1, total: plan.run.count)
             let result = await runUpgrade(p, store: store, logFile: logFile, lockWait: lockWait)
             let (code, lines) = (result.code, result.lines)
-            // 0.8.5 (HK-47 review): sleep first: a step the Mac slept
+            // 0.8.5: sleep first: a step the Mac slept
             // through was interrupted by sleep, even if the limit fired too.
             if result.slept && code != 0 && !quitRequested {
                 logFile?.append(["tankard: skipped \(p.name): \(AutoUpdateSkip.slept.text)"])
@@ -1315,6 +1322,9 @@ public final class AutoUpdater {
                     why = BrewFailureKind.appManagement.title
                     record.appManagement = (record.appManagement ?? []) + [p.name]
                     store.settings.appManagementExplained = false
+                }
+                if p.kind == .cask, let backup = CaskUpgradeAppBackupParser.leftover(in: lines, caskName: p.name) {
+                    why = backup.warning(for: p.name)
                 }
                 record.failed.append(.init(name: p.name, isCask: p.kind == .cask, detail: why))
             }
@@ -1409,10 +1419,23 @@ public final class AutoUpdater {
 
     static func versions(_ p: Package) -> String { "\(p.installedVersion) → \(p.currentVersion ?? "?")" }
 
+    /// Why an in-flight automatic run should start no further downloads or
+    /// upgrades, or nil. Disable and snooze both stop at the next safe
+    /// boundary: the download or upgrade already running finishes.
+    private func stopReason(now: Date) -> String? {
+        if !settings.enabled {
+            return String(localized: "Stopped: auto-update was turned off during the run")
+        }
+        if rules.isSnoozed(now: now) {
+            return String(localized: "Stopped: auto-update was snoozed during the run")
+        }
+        return nil
+    }
+
     /// 0.8.3: one `brew fetch` per kind with two or more packages (Prefetch.swift),
     /// through the queue, with safe mode's environment. A failure is only
     /// logged: each upgrade downloads what's missing itself.
-    private func prefetch(_ run: [Package], store: AppStore, logFile: LogFile?) async {
+    private func prefetch(_ run: [Package], store: AppStore, logFile: LogFile?, now: () -> Date) async {
         guard let client = try? store.resolvedClient(), let detection = store.report?.intelbrew else { return }
         let concurrency = Prefetch.environment(store.brewSources)
         let env = client.environment(for: detection, readOnly: false)
@@ -1423,7 +1446,7 @@ public final class AutoUpdater {
                           display: BrewCommands.display(args, environment: concurrency))
         }
         for step in steps {
-            guard settings.enabled else { return }
+            guard stopReason(now: now()) == nil else { return }
             activity = String(localized: "Auto-update: downloading \(step.targets.count) packages")
             logFile?.append(["$ \(step.command.display)"])
             let collector = OutputCollector()

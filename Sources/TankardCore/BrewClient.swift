@@ -45,6 +45,14 @@ public struct BrewClient: Sendable {
     /// load them), from the Cellar and Caskroom (`UnreadableKegs.find`).
     /// Demo mode sets nil: it never reads this Mac's disk.
     public var unreadableScan: (@Sendable (BrewInfoJSON) -> [Package])?
+    /// 0.9.15: identity of a real keg folder (`lstat`, not a symlink, not
+    /// empty). nil in `init`; `locate` sets `KegFiles.kegIdentity`. Tests
+    /// and demo mode inject their own.
+    public var kegIdentity: (@Sendable (String) -> FileIdentity?)?
+    /// 0.9.15: identity of the directory a path resolves to (`stat`,
+    /// follows symlinks). nil in `init`; `locate` sets
+    /// `KegFiles.followedIdentity`.
+    public var followedIdentity: (@Sendable (String) -> FileIdentity?)?
 
     public init(installation: BrewInstallation,
                 platform: BottlePlatform? = nil,
@@ -62,6 +70,8 @@ public struct BrewClient: Sendable {
         self.caskFolderTime = { CaskInstallTime.folderTime(caskroom: caskroom, token: $0, version: $1) }
         let cellar = self.platform.cellar
         self.unreadableScan = { UnreadableKegs.find(cellar: cellar, caskroom: caskroom, info: $0) }
+        self.kegIdentity = nil
+        self.followedIdentity = nil
     }
 
     /// Locates brew (override path, else the standard locations).
@@ -72,7 +82,10 @@ public struct BrewClient: Sendable {
             let searched = override.map { [$0] } ?? BrewInstallation.candidates
             throw BrewClientError.brewNotFound(searched: searched)
         }
-        return BrewClient(installation: installation)
+        var client = BrewClient(installation: installation)
+        client.kegIdentity = KegFiles.kegIdentity
+        client.followedIdentity = KegFiles.followedIdentity
+        return client
     }
 
     // MARK: git probes (no brew start-up cost)
@@ -188,7 +201,7 @@ public struct BrewClient: Sendable {
         if let tag = status.brewTag, let newest = status.brewNewestTag {
             status.brewAtNewestTag = tag == newest
         }
-        // 0.9.12 (tank-astra-10): the remotes are kept for display only
+        // 0.9.12: the remotes are kept for display only
         // (status.json, `tankard status`, the status bar's help): never a
         // credential in them. The fork checks and ls-remote above used the
         // real ones.
@@ -340,7 +353,7 @@ extension BrewClient {
         await withTaskGroup(of: (Int, ProcessResult?).self) { group in
             for (i, p) in rows.enumerated().prefix(limit) {
                 group.addTask {
-                    // 0.8.6 (HK-47 review): by full name: the bare name can
+                    // 0.8.6: by full name: the bare name can
                     // resolve to a core formula of the same name, which brew
                     // reads fine (exit 0), and the row would be dropped.
                     let args = Self.infoArguments([p.fullName.isEmpty ? p.name : p.fullName], kind: p.kind) // 0.8.8 (#5): with --

@@ -276,7 +276,7 @@ struct V094UpgradeSelectedNoFallthroughTests {
         #expect(!command.contains("store.selectedUpgradeTargets"), "the title, the state and the click share the snapshot")
         #expect(command.contains("Button(UpgradeMenu.selectedTitle(shown, hidden: store.hiddenSelectedUpgradeTargets(among: shown))) {"))
         #expect(command.contains("store.requestUpgrade(shown)"))
-        // tank-astra-49: not only that the call is there; it runs when the
+        // Not only that the call is there; it runs when the
         // snapshot is non-empty (an inverted condition still contains it).
         #expect(command.contains("if !shown.isEmpty { store.requestUpgrade(shown) }"), "the click acts only on a non-empty snapshot")
         #expect(!command.contains("if shown.isEmpty"))

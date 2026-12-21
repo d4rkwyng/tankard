@@ -69,7 +69,7 @@ public struct InterruptedRunOffer: Equatable, Sendable {
     public var packages: [Package]
     /// How many the run had in all.
     public var total: Int
-    /// tank-astra-135: which of `packages` were already skipped, or left to
+    /// Which of `packages` were already skipped, or left to
     /// their own updater, when the offer opened. Confirm drops only a
     /// package whose state changed since (the user's latest intent), not one
     /// that was already skipped and picked by hand.
@@ -252,7 +252,7 @@ extension AppStore {
 
     /// A run ended in Tankard: clear the journal, unless it ended because
     /// Tankard is quitting (then it keeps the packages not upgraded).
-    /// 0.8.6 (HK-47 review): also when its steps have all run and the
+    /// 0.8.6: also when its steps have all run and the
     /// check of what brew upgraded starts (⌘Q doesn't ask during it); the
     /// end of the run settles it again.
     func runJournalSessionFinished(_ session: UpgradeSession) {
@@ -303,7 +303,7 @@ extension AppStore {
         guard let offer = interruptedRun else { return }
         interruptedRun = nil
         showUpgradeSheet = false
-        // tank-astra-135: the offer was built when it opened. A package that
+        // The offer was built when it opened. A package that
         // is skipped or left to its own updater NOW but was not when the
         // offer opened gained it while the sheet was up: the latest intent
         // wins, so it is dropped. One that already had the flag then stays
@@ -316,7 +316,8 @@ extension AppStore {
             return true
         }
         guard !keep.isEmpty else { return }
-        requestUpgrade(keep)
+        let confirmedLeftOut = UpgradePlan.leftOutKeys(offer.packages)
+        requestUpgrade(keep, confirmedLeftOut: confirmedLeftOut)
     }
 
     public func interruptedRunDismiss() {

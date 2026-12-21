@@ -1,6 +1,6 @@
 import Foundation
 
-/// 0.9.12 (tank-astra-09/10/12/81/87/88): the one place that decides what a
+/// 0.9.12: the one place that decides what a
 /// credential looks like in text Tankard keeps: History (command, arguments,
 /// output tail), upgrade.log (the in-app writer and Quit Anyway's reader),
 /// status.json and `tankard status`, the Auto-update log, the saved refresh

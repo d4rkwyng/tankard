@@ -3,7 +3,7 @@ import os
 import Testing
 @testable import TankardCore
 
-// 0.9.7 gate, S3/B5 (HK-47, option b): Stop Now cancels Tankard's own
+// 0.9.7 gate, S3/B5 (option b): Stop Now cancels Tankard's own
 // password dialog whenever it is up for the step, also after brew has
 // started a package. One path, the lock-cancel's: the app's request goes
 // through the helper's one decision (first wins); the helper's cancel mark

@@ -3,7 +3,7 @@ import Testing
 @testable import TankardCore
 @testable import TankardAppModel
 
-// 0.8.6 (HK-47 review, item 2): a failed step whose package has a newer keg
+// 0.8.6: a failed step whose package has a newer keg
 // after the run was always counted as upgraded, "over another package". But
 // brew can pour the new keg and then fail on that same package: `brew link`
 // (a conflicting file) or its post-install step. Those stay failed; and the

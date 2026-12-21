@@ -31,7 +31,7 @@ public final class CleanupStore {
     /// brew's own variable for "don't touch these formulae", on the dry run
     /// and on the real `brew cleanup` alike (so the preview is what runs).
     public let extraEnvironment: [String: String]
-    /// 0.8.5 (HK-47 review): brew.env sets HOMEBREW_NO_CLEANUP_FORMULAE
+    /// 0.8.5: brew.env sets HOMEBREW_NO_CLEANUP_FORMULAE
     /// itself, and bin/brew exports it over Tankard's, so its list decides
     /// what is kept. Tankard then adds nothing and says so (only when it
     /// would have kept something).
@@ -167,7 +167,7 @@ public enum CleanupKeep {
     }
 }
 
-/// tank-astra-04: Upgrade All's flag and the skip/hold baseline, carried
+/// Upgrade All's flag and the skip/hold baseline, carried
 /// from Confirm through App Management. A rebuilt plan copies these, so a
 /// skip or hold gained after Upgrade All opened still leaves. A hand-picked
 /// request uses `handPicked` (not Upgrade All, empty baselines).
@@ -223,19 +223,25 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     /// 0.9.11: whether the plan was built for an explicit selection (else
     /// Upgrade All), so Confirm can split it again the same way.
     public var remoteExplicit = false
-    /// tank-astra-04: true only for Upgrade All (`makeUpgradePlan` with
+    /// True only for Upgrade All (`makeUpgradePlan` with
     /// `explicit == false`), and for a plan App Management rebuilt from
     /// that origin. A hand-picked plan stays false. `remoteExplicit` is
     /// separate and stays false on an App Management rebuild.
     /// Only an Upgrade All plan drops a package that gained a skip or a
     /// self-update hold after it opened.
     public var isUpgradeAll = false
-    /// tank-astra-04: ids already version-skipped when the plan opened.
+    /// Ids already version-skipped when the plan opened.
     /// Kept across revalidation and a remote resplit. Those replace the
     /// row's package, so the flag on that copy is not the baseline.
     public var skippedWhenOpened: Set<Package.ID> = []
-    /// tank-astra-04: ids already left to their own updater when the plan opened.
+    /// Ids already left to their own updater when the plan opened.
     public var heldWhenOpened: Set<Package.ID> = []
+    /// Resume and Retry only cover the versions in the original run.
+    public struct LeftOutKey: Hashable, Sendable {
+        let id: Package.ID
+        let targetVersion: String?
+    }
+    var confirmedLeftOut: Set<LeftOutKey> = []
 
     /// What Confirm passes into the run, so App Management can rebuild
     /// this plan as the same Upgrade All request.
@@ -264,6 +270,32 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     public var needsConfirmation: Bool {
         hasCompiling || !needingPassword.isEmpty || !runningAppsToRun.isEmpty || !inputHookCaskAppsToRun.isEmpty || selfUpgradeNote != nil
             || !remoteSafe.isEmpty || !remoteDeferred.isEmpty || !remoteLeftOut.isEmpty
+            || upgradeAllLeftOut.contains { !confirmedLeftOut.contains(Self.leftOutKey($0)) }
+    }
+
+    private static func isLeftOut(_ package: Package) -> Bool {
+        package.isManualUpgradeTarget && !package.isUpgradeTarget
+    }
+
+    static func leftOutKey(_ package: Package) -> LeftOutKey {
+        LeftOutKey(id: package.id, targetVersion: package.currentVersion)
+    }
+
+    static func leftOutKeys(_ packages: [Package]) -> Set<LeftOutKey> {
+        Set(packages.filter(isLeftOut).map(leftOutKey))
+    }
+
+    /// Explicit picks that Upgrade All skips, in the order Start will run them.
+    public var upgradeAllLeftOut: [Package] {
+        guard remoteExplicit else { return [] }
+        return toRun.filter(Self.isLeftOut)
+    }
+
+    public var upgradeAllLeftOutNote: String? {
+        let names = upgradeAllLeftOut.map(\.name)
+        guard !names.isEmpty else { return nil }
+        return String(localized: "Upgrade All leaves out skipped versions and self-updating apps. You selected \(UpgradeMenu.limitedNameList(names)) for this upgrade.",
+                      bundle: L10n.bundle)
     }
 
     /// The open apps among what Start runs (a skipped package's app isn't

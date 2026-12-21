@@ -718,7 +718,7 @@ struct AboutTests {
         let v = AboutInfo.panelVersions(bundle: ["CFBundleShortVersionString": "0.3.0", "CFBundleVersion": "12"])
         #expect(v.application == "0.3.0")
         #expect(v.build == "")
-        #expect(TankardVersion.string == "0.9.14")
+        #expect(TankardVersion.string == "0.9.15")
         #expect(AboutInfo.author == "Made by d4rkwyng")
         #expect(AboutInfo.copyright == "© 2026 d4rkwyng")
         #expect(AboutInfo.newIssue.absoluteString == "https://github.com/d4rkwyng/tankard/issues/new")
@@ -748,7 +748,7 @@ struct AboutTests {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let guide = try String(contentsOf: root.appendingPathComponent("docs/usage.md"), encoding: .utf8)
         #expect(guide.contains("\n## Glossary: Homebrew words explained\n"))
-        for word in ["Formula", "Cask (app)", "Bottle", "Tap", "Keg", "Pinned", "Poured", "Built from source", "Dependency", "Restore Point", "Intelbrew"] {
+        for word in ["Formula", "Cask (app)", "Bottle", "Tap", "Keg", "Pinned", "Poured", "Installed without a bottle", "Dependency", "Restore Point", "Intelbrew"] {
             #expect(guide.contains("| **\(word)"), "\(word)")
         }
     }

@@ -137,7 +137,7 @@ struct V089QuitAlertTests {
         #expect(n >= 5, "main-actor jobs during the nested loop: \(n)")
     }
 
-    /// tank-astra-48: the test above calls `RunLoopPerform.onMain` itself, so
+    /// The test above calls `RunLoopPerform.onMain` itself, so
     /// changing the quit event's call site back to a main-actor Task would
     /// still pass it. This one pins the call site: the alert and its modal
     /// loop start from inside the run-loop block, never from a Task.

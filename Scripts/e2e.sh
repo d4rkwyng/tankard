@@ -245,7 +245,7 @@ record() { RESULTS+=("$1"); echo "==> $1"; }
 fresh_state() { # scenario
     delete_suite
     rm -rf "${OUT:?}/$1"
-    # Fail closed (tank-astra-76): without the state dir the app cannot run; say so, and let the
+    # Fail closed: without the state dir the app cannot run; say so, and let the
     # scenario stop (callers: `fresh_state x || return`) instead of going on to record a pass.
     mkdir -p "$OUT/$1/state" || { record "$1: FAIL (cannot create $OUT/$1/state; is the output dir writable?)"; return 1; }
 }
@@ -280,7 +280,7 @@ run_phase() {
     local code=$?
     local line
     line=$(grep -h "^e2e: script" "$dir/app.log" | tail -1 | sed 's/^e2e: script [^:]*: //')
-    # Fail closed (tank-astra-51): exit 0 alone is not a pass. The app prints its completion line
+    # Fail closed: exit 0 alone is not a pass. The app prints its completion line
     # ("e2e: script <name>: N passed, 0 failed, M skipped", ScriptRunner.swift) as the last thing
     # the script does; an early normal exit or a run that never reached the steps has none.
     local done_re='^[0-9]+ passed, 0 failed, [0-9]+ skipped$'
@@ -439,7 +439,7 @@ STEPS
     done
 }
 
-# 0.9.15 (tank-astra-55): the Uninstall confirmation. NOT in `all`: it writes a
+# 0.9.15: the Uninstall confirmation. NOT in `all`: it writes a
 # brew.env (backed up and put back) and, for the refusal, swaps a wrapper in for
 # brew in the prefix's bin; so it runs only when E2E_AUTOREVIEW_OK=1 is set, meant
 # for a throwaway VM. Every Uninstall asks `brew uninstall --dry-run` (Tankard's
@@ -557,7 +557,7 @@ STEPS
     done
 }
 
-# 0.9.15 (tank-astra-124): the Uninstall alert on a Homebrew older than 7.0.13 (no
+# 0.9.15: the Uninstall alert on a Homebrew older than 7.0.13 (no
 # `uninstall --dry-run`). Not in `all`; E2E_OLDBREW_OK=1 and a brew < 7.0.13 (else SKIP).
 # It uninstalls nothing: the app asks `brew uninstall --dry-run`, brew answers "invalid option",
 # the alert offers Update Homebrew (not clicked), and the Cellar is the same before and after.
@@ -1057,7 +1057,7 @@ printf '  %s\n' "${RESULTS[@]}"
 # status 141 (SIGPIPE to printf) once grep -q exits on an early FAIL line and
 # the output is large, and the `&& exit 1` was skipped: a failing run exited 0.
 [ "${#RESULTS[@]}" -gt 0 ] || { echo "e2e: no results recorded: nothing ran" >&2; exit 1; }
-# tank-astra-76: the isolation check at the end passes whenever nothing touched the real defaults,
+# The isolation check at the end passes whenever nothing touched the real defaults,
 # including when the app never ran, and a scenario that only SKIPs never ran it either. At least one
 # scenario result must be a PASS besides the isolation check.
 scenario_passes=0

@@ -6,7 +6,7 @@ each time. New here? Start with the [Quick start](#quick-start), seven short ste
 pictures. Stuck? The [FAQ and troubleshooting](#faq-and-troubleshooting) answers the
 questions people ask most. Everything after that is the full reference, one section per
 part of the app. For what Tankard is, see the [README](../README.md); for how it is built,
-see [architecture.md](architecture.md). This guide describes Tankard 0.9.10.
+see [architecture.md](architecture.md). This guide describes Tankard 0.9.15.
 
 ## Contents
 
@@ -49,7 +49,9 @@ see [architecture.md](architecture.md). This guide describes Tankard 0.9.10.
 
 Install Tankard with Homebrew, or download `Tankard.zip` from
 [Releases](https://github.com/d4rkwyng/tankard/releases) and move Tankard.app to
-Applications. It needs macOS 14 Sonoma or later, on Intel or Apple silicon.
+Applications. It needs macOS 14 Sonoma or later, on Intel or Apple silicon, and
+Homebrew 7.0.13 or newer. Uninstall asks `brew uninstall --dry-run` first, and that
+option arrived in 7.0.13.
 
 ```sh
 brew trust --tap d4rkwyng/tap      # once: Homebrew 7 asks you to trust a third-party tap
@@ -66,11 +68,12 @@ More: [Install](#install), [First launch](#first-launch).
 
 ### 2. First launch
 
-With Homebrew installed, a **Welcome to Tankard** sheet appears once. Click **Open System
-Settings** and turn on Tankard under **Privacy & Security ▸ App Management**, so it can
-install, update and remove apps; then click **Check**. If Tankard found apps you installed
-yourself that Homebrew can manage, **Adopt Apps…** lists them. Click **Done** to close the
-sheet for good.
+With Homebrew installed, a **Welcome to Tankard** sheet appears over the list until you
+close it. Click **Open System Settings** and turn on Tankard under **Privacy & Security ▸
+App Management**, so it can install, update and remove apps; then click **Check**. If
+Tankard found apps you installed yourself that Homebrew can manage, **Adopt Apps…** lists
+them. Click **Done** to close the sheet for good. If you quit, or the first Homebrew read
+fails, before that, the sheet comes back the next time Tankard opens.
 
 ![The Welcome to Tankard sheet: Allow App Management with Open System Settings and Check, Adopt Apps, and Done](images/help/qs-2-welcome.png)
 
@@ -146,6 +149,7 @@ one under [Troubleshooting](#troubleshooting).
 - [Why did it ask for my password?](#why-did-it-ask-for-my-password)
 - [Why does Homebrew ask me to trust a tap?](#why-does-homebrew-ask-me-to-trust-a-tap)
 - [Why does a package say "Installed without a bottle"?](#why-does-a-package-say-installed-without-a-bottle)
+- [Tankard says Homebrew is too old](#tankard-says-homebrew-is-too-old)
 - [Upgrade All skipped a package](#upgrade-all-skipped-a-package)
 - [Tankard says "Another Homebrew command is running"](#tankard-says-another-homebrew-command-is-running)
 - [I'm offline, or behind a proxy](#im-offline-or-behind-a-proxy)
@@ -194,6 +198,14 @@ upgrade that would compile; tick **Skip packages that would compile** to leave t
 When a bottle appears later, **Replace with Bottle** swaps it in. On an older Intel Mac,
 Intelbrew provides bottles that standard Homebrew no longer builds. See
 [Skip compiling](#upgrade-packages) and the [source badges](#the-installed-list-at-a-glance).
+
+### Tankard says Homebrew is too old
+
+Tankard 0.9.15 needs Homebrew 7.0.13 or newer. Uninstall first asks
+`brew uninstall --dry-run` what else Homebrew would remove, and that option arrived in
+7.0.13. On an older Homebrew, Uninstall does not start: the window says "Homebrew is too
+old to preview what an uninstall removes. Update Homebrew first." and offers **Update
+Homebrew** (the same `brew update` as Refresh). See [Uninstall a package](#uninstall-a-package).
 
 ### Upgrade All skipped a package
 
@@ -326,7 +338,8 @@ brew install --cask d4rkwyng/tap/tankard
 
 Or download `Tankard.zip` from
 [Releases](https://github.com/d4rkwyng/tankard/releases), unzip it and move Tankard.app to
-Applications. Tankard needs macOS 14 Sonoma or later, on Intel or Apple silicon.
+Applications. Tankard needs macOS 14 Sonoma or later, on Intel or Apple silicon, and
+Homebrew 7.0.13 or newer.
 
 ### First launch
 
@@ -334,7 +347,7 @@ Applications. Tankard needs macOS 14 Sonoma or later, on Intel or Apple silicon.
   Intel Mac it offers Intelbrew first (Homebrew with prebuilt Intel bottles), then standard
   Homebrew. On Apple silicon it offers standard Homebrew. Click **Open in Terminal**, enter
   your password when the installer asks, then come back and click **Check Again**.
-- **Homebrew already installed?** A welcome sheet appears once, over the list:
+- **Homebrew already installed?** A welcome sheet appears over the list until you close it:
   - **Allow App Management.** macOS asks before Tankard can install, update or remove
     apps. Click **Open System Settings**, turn on Tankard under Privacy & Security ▸ App
     Management, then click **Check**. If it still says "Not allowed yet", click **Relaunch
@@ -342,7 +355,7 @@ Applications. Tankard needs macOS 14 Sonoma or later, on Intel or Apple silicon.
   - Some installs and upgrades may still ask for your administrator password; this sheet can't grant that ahead of time.
   - **Adopt Apps.** Shown when Tankard finds apps you installed yourself that Homebrew can
     manage. See [Adopt apps you installed yourself](#adopt-apps-you-installed-yourself).
-  - Click **Done** to close it for good.
+  - Click **Done** to close it for good. If you quit, or the first Homebrew read fails, before that, the sheet comes back the next time Tankard opens.
 
 Tankard runs `brew update` in the background so the upgrade counts stay current. It never
 installs or upgrades anything on its own unless you turn on
@@ -421,11 +434,15 @@ from it only when you open that app's details. On any other Mac it checks nothin
 **Upgrade some packages:** select one, ⌘-click (or ⇧-click) to add more, and the status
 bar's button reads **Upgrade N Selected** (**Upgrade 1 Selected** for one); it upgrades only
 those. Rows without an upgrade, and pinned ones, don't count. The detail pane still shows
-the last package you clicked. Right-click the selection for **Upgrade N Selected**, or
-press ⌘U. Esc clears the selection, and the button goes back to upgrading everything.
+the last package you clicked. Right-click the selection for **Upgrade N Selected**,
+**Reinstall N Selected**, or **Uninstall N Selected…**, or press ⌘U to upgrade. Esc
+clears the selection, and the button goes back to upgrading everything.
 A single selected package stays selected when a search hides its row; the button and ⌘U
 then name it, as in **Upgrade wget (hidden by filter)**, and so does the upgrade plan.
 Right-click a single package and choose **Upgrade <name>** to upgrade just that one.
+If the selection includes skipped versions or self-updating apps that Upgrade All
+leaves out, Tankard names them, warns in the plan sheet, and asks you to confirm
+before upgrading them. Resume and Retry ask again.
 
 The upgrade sheet shows each package, the exact command and brew's live output. Packages
 upgrade one at a time; a failure doesn't stop the rest.
@@ -574,7 +591,8 @@ default.
 - **Automatically upgrade:** **All versions**, **Minor and patch only** or **Patch only**.
   Versions that can't be compared (dates, letters) upgrade only under All versions.
 - **Snooze** pauses automatic updates for 1 day, 1 week, or until you turn them back on.
-  It is in Settings and in the menu-bar icon. Manual upgrades still work.
+  It is in Settings and in the menu-bar icon. Manual upgrades still work. If a run is
+  already going, the download or upgrade underway finishes, then no further ones start.
 - **Show Auto-update Log…** lists the last 20 runs: what was upgraded, what was skipped
   and why, and what failed. You also get a notification after a run that changed
   something.
@@ -608,9 +626,28 @@ font-inter… 25.4 of 33.7 MB (75%)". An install that can't reach the network sa
 ## Uninstall a package
 
 1. Select the package and click **Uninstall <name>…** in the detail pane, or right-click it
-   and choose **Uninstall…**.
+   and choose **Uninstall…**. To uninstall several, ⌘-click (or ⇧-click) to select them
+   and choose **Uninstall N Selected…**.
 2. Read the confirmation and click **Uninstall**.
+3. Tankard asks Homebrew (`brew uninstall --dry-run`, with the same settings the real
+   uninstall gets) what else would go with it. This needs Homebrew 7.0.13 or newer.
 
+Right-click a package and choose **Reinstall <name>** to run `brew reinstall` for it
+(or **Reinstall N Selected** for a selection). A formula with no bottle for this Mac
+asks first, because the reinstall compiles.
+
+- **Multi-select uninstall:** packages that something outside the selection still needs,
+  and pinned packages, stay. A selected package that a staying package still needs also
+  stays. Dependents in the selection are removed before what they need. The confirmation,
+  dry-run, password and queue are the same as for one package.
+- **Extra packages:** if Homebrew would also remove anything beyond what you selected
+  (for example because `brew.env` turns autoremove on), a sheet titled "Homebrew will
+  also remove other packages" lists those packages. **Cancel** is the default.
+  **Uninstall and remove these** removes exactly that list. If the preview can't be
+  read, the uninstall does not start.
+- **Homebrew older than 7.0.13:** Uninstall does not start. The window says "Homebrew
+  is too old to preview what an uninstall removes. Update Homebrew first." and offers
+  **Update Homebrew**.
 - **Dependencies:** the sheet lists dependencies that nothing else would need afterwards,
   under "No longer needed by anything". **Also remove these** is on by default. Tankard
   checks each one again right before removing it, and keeps it if something now needs it.
@@ -769,6 +806,14 @@ pinned formulae, HEAD builds, formulae other packages depend on and formulae wit
 those and shows the commands to do it by hand. A restore never uninstalls what was added
 since.
 
+A rollback's uninstall asks Homebrew (`brew uninstall --dry-run`) what else would go.
+If Homebrew would also remove something the restore does not list, that uninstall is
+skipped and the package stays as it is. On Homebrew older than 7.0.13 the uninstall
+step is skipped for the same reason. **Stop After Current** during a restore lets an
+in-progress rollback finish its link and pin steps. A failed reinstall cancels the
+rollback steps after it. Changing restore points closes a restore confirmation that is
+already open.
+
 ## Vulnerability scan
 
 Tankard can run `brew vulns` (Homebrew 7) to check your formulae against known
@@ -841,6 +886,9 @@ The **Services** tab (⌘3) lists `brew services`. Select one to see its details
 - **Homebrew ▸ Remove Unused Dependencies…** shows what `brew autoremove` would remove
   before it runs.
 - **File ▸ Export Brewfile…** saves a Brewfile of your taps, formulae and casks.
+  Tankard writes the new file first and keeps a backup of an existing Brewfile before
+  replacing it. Cancel while it is still counting packages leaves the previous Brewfile
+  as it was.
 - **File ▸ Check Brewfile…** first shows what the Brewfile lists, read from the file's
   text: its plain `tap`, `brew`, `cask`, `mas` and `vscode` lines. Nothing in it has run
   yet. Lines it can't read that way are listed as "Not read: needs brew to evaluate". A
@@ -1117,7 +1165,7 @@ cask's installer needs your administrator password, a Tankard dialog passes it s
 | Refresh (⌘R) or Check Now | `brew update` |
 | Upgrade | `brew upgrade --formula\|--cask <tap>/<name>`, one per package; first, one `brew fetch --formula\|--cask <tap>/<name>...` per kind for the bottled formulae and casks about to download (even a single package; not pinned formulae or `version :latest` casks) |
 | Install | `brew install --formula\|--cask <tap>/<name>`; an install from Discover or a Brewfile's missing packages fetches first, as Upgrade does |
-| Uninstall | `HOMEBREW_NO_AUTOREMOVE=1 brew uninstall --formula\|--cask <tap>/<name>` (once per installed version of a formula), then each dependency you chose to remove |
+| Uninstall | first `brew uninstall --dry-run --formula\|--cask <tap>/<name>` (preview only), then `HOMEBREW_NO_AUTOREMOVE=1 brew uninstall --formula\|--cask <tap>/<name>` (once per installed version of a formula), then each dependency you chose to remove |
 | Adopt | `brew install --cask --adopt <tap>/<name>`, one per app |
 | Replace with Homebrew's Version | `brew install --cask --force <tap>/<name>` |
 | Replace with Bottle | `brew reinstall --force-bottle --formula <tap>/<name>` |
@@ -1134,6 +1182,8 @@ commands that only read or preview, and one that marks a package:
 - `brew info`, `brew outdated` and the other status reads behind the lists.
 - `brew cleanup -n` and `brew autoremove --dry-run`, which show what Clean Up and Remove
   Unused Dependencies would remove, without removing it.
+- `brew uninstall --dry-run`, which shows what an Uninstall (or a restore's rollback
+  uninstall) would also remove, without removing it.
 - `brew doctor`, `brew config` and `brew missing`, for Health.
 - `brew vulns --json`, for the vulnerability scan (see [Privacy and network](#privacy-and-network)).
 - `brew bundle check`, `brew bundle list` and, when you save a Brewfile, `brew bundle dump`
@@ -1255,6 +1305,12 @@ it stays (also after a relaunch) until the next update succeeds or you click **D
 Tankard reads brew's settings again on each Refresh, so after fixing the network or a proxy
 setting, **Refresh** works without a relaunch.
 
+### "Homebrew is too old to preview what an uninstall removes"
+
+Homebrew is older than 7.0.13, so `brew uninstall --dry-run` is missing. Uninstall does
+not start. Click **Update Homebrew**, or run `brew update` in Terminal, then try
+Uninstall again. See [Tankard says Homebrew is too old](#tankard-says-homebrew-is-too-old).
+
 ### "Homebrew not found"
 
 Tankard looks for brew at `/usr/local/bin/brew` and `/opt/homebrew/bin/brew`, where Homebrew's
@@ -1299,8 +1355,9 @@ Health ▸ Environment warns about every brew.env setting that undoes one of Tan
   `HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS`: they override the self-updating apps setting;
 - in Intelbrew mode, a `HOMEBREW_CORE_GIT_REMOTE` or `HOMEBREW_BREW_GIT_REMOTE` that isn't
   the fork, or an empty `HOMEBREW_NO_INSTALL_FROM_API`;
-- `HOMEBREW_NO_AUTOREMOVE` set to `0` (or empty, `false`, `no`, `off`): Uninstall would
-  also remove every other unused dependency, not just what it lists;
+- `HOMEBREW_NO_AUTOREMOVE` set to `0` (or empty, `false`, `no`, `off`): Homebrew's
+  autoremove is on, so Uninstall previews the extra packages and asks before removing
+  them;
 - `HOMEBREW_COLOR`, `HOMEBREW_VERBOSE`, `HOMEBREW_DEBUG`, or an empty `HOMEBREW_NO_COLOR`:
   they change brew's output, which Tankard reads;
 - `SUDO_ASKPASS` set to anything but Tankard's own helper: brew would send the password
@@ -1337,10 +1394,13 @@ a password (`HOMEBREW_BREW_GIT_REMOTE=ssh://user:password@github.com/d4rkwyng/br
 masked in `status.json` and `tankard status --json`, and brew still gets it as set.
 
 **Which brew.env.** brew reads `$XDG_CONFIG_HOME/homebrew/brew.env` when
-`XDG_CONFIG_HOME` is set, otherwise `~/.homebrew/brew.env`. Tankard reads
+`XDG_CONFIG_HOME` is set. Otherwise it uses `HOMEBREW_XDG_CONFIG_HOME` from
+`/etc/homebrew/brew.env`, `<prefix>/etc/homebrew/brew.env`, Tankard's environment or your
+shell profile, and if that is unset too, `~/.homebrew/brew.env`. Tankard reads
 `XDG_CONFIG_HOME` (and `HOMEBREW_XDG_CONFIG_HOME`) from its environment or your shell
-profile (`export XDG_CONFIG_HOME="$HOME/.config"` and `~/.config` work), passes it to brew,
-and shows the same file brew reads. Details are in
+profile (`export XDG_CONFIG_HOME="$HOME/.config"` and `~/.config` work), follows a
+`HOMEBREW_XDG_CONFIG_HOME` line in the system or prefix `brew.env`, passes the environment
+values to brew, and shows the same file brew reads. Details are in
 [architecture.md](architecture.md#intelbrew-detection-and-brews-environment).
 
 ### "Check for new versions in the background" is grayed out
@@ -1396,7 +1456,8 @@ Help ▸ **Homebrew Words Explained** opens this section.
 | **Cask (app)** | A recipe for a regular Mac app (or font, driver, plug-in). Installing it puts the app in Applications. |
 | **Bottle** | A ready-made download of a formula, built for your kind of Mac. Installs in seconds. |
 | **Poured** | Installed from a bottle ("poured from a bottle"), not built on this Mac. |
-| **Built from source / compiles** | No bottle exists, so your Mac builds the program itself. It works, but can take minutes to hours. |
+| **Installed without a bottle** | Homebrew did not pour a bottle when the formula was installed. It may have been compiled on this Mac or installed from a prebuilt download; Homebrew's record does not say which. Filters and counts call these packages **Unbottled**. A HEAD install says **Installed from HEAD**. |
+| **Compiles** | No bottle exists for this Mac, so a reinstall or upgrade builds the program itself. It can take minutes to hours. |
 | **Dependency (dep)** | A package another package needs to work. Homebrew installs it automatically. |
 | **Installed by you (on request)** | A package you asked for, as opposed to one pulled in as a dependency. |
 | **Unused dependency** | A dependency nothing needs any more. Safe to remove, unless you use it directly yourself (`python3`, `node`). |

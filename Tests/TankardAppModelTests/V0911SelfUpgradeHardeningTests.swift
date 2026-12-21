@@ -58,7 +58,7 @@ struct V0911SelfUpgradeHardeningTests {
     }
 
     /// The live identity check says not replaced: whatever brew printed,
-    /// the latch stays off. Also exit 0 (grok's group case, single step).
+    /// the latch stays off. Also exit 0 (the group case, single step).
     @Test func outputNeverLatchesSelfReplaced() async throws {
         for code: Int32 in [1, 0] {
             let (store, s) = try await base.runStep(Self.spoof, code: code, mark: .none, replaced: { .same }, pick: base.chrome)
@@ -105,7 +105,7 @@ struct V0911SelfUpgradeHardeningTests {
     }
 
     @Test func aGroupsOutputCantFakeARefusal() async {
-        // grok's case: exit 0, a sudo marker and both phrases in the output.
+        // this case: exit 0, a sudo marker and both phrases in the output.
         let s = groupSession(reason: nil, rises: false, output: Self.spoof.joined(separator: "\n") + "\n", code: 0,
                              found: ["cask:a": "2", "cask:b": "1", "cask:c": "2"])
         #expect(await waitUntil { s.isFinished })
@@ -497,7 +497,7 @@ struct V0911SelfUpgradeHardeningTests {
         }
     }
 
-    /// grok on 404dc6a: the end-of-run read alone, unreadable, with nothing
+    /// The end-of-run read alone, unreadable, with nothing
     /// held, latched. Now only `.replaced` does.
     @Test func anUnreadableReadAtTheEndOfARunLatchesNothing() async throws {
         let store = try await base.store(runner: FakeStreamRunner(log: CallLog()) { _, _ in 0 }, replaced: { .unreadable })

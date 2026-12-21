@@ -410,7 +410,7 @@ public final class DiscoverStore {
 public enum DiscoverTrust {
     /// "Installing runs code from the tap steipete/tap and trusts it for
     /// this formula.", or nil when its tap isn't known to be untrusted (or
-    /// is Homebrew's own). 0.8.6 (HK-47 review): casks too, in their own
+    /// is Homebrew's own). 0.8.6: casks too, in their own
     /// words: brew 7.0.14's `brew install --cask user/tap/token` trusts the
     /// cask the same way (install.rb, Trust.trust_fully_qualified_items!:
     /// "Trusted cask user/tap/token").

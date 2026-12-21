@@ -39,7 +39,7 @@ public enum AppManagement {
     /// "I've done this", or after a relaunch). A restore's commands come
     /// from its plan, so it is run again from Restore Points instead.
     public static func retryable(_ action: SessionAction) -> Bool {
-        [.upgrade, .install, .uninstall, .adopt].contains(action)
+        [.upgrade, .install, .reinstall, .uninstall, .adopt].contains(action)
     }
 
     /// Whether the cask installs an app, a suite or a pkg. Unknown counts
@@ -263,7 +263,7 @@ public struct AppManagementPendingRetry: Codable, Equatable, Sendable {
                 } else {
                     dropped.append(saved.name)
                 }
-            case .uninstall:
+            case .uninstall, .reinstall:
                 if let live { run.append(live) } else { dropped.append(saved.name) }
             default:
                 if live == nil { run.append(saved) } else { dropped.append(saved.name) }
@@ -368,8 +368,8 @@ public struct AppManagementPrompt: Equatable, Sendable, Identifiable {
     /// 0.9.7 (re-gate N1): the run was started as a password group (the
     /// plan page promised one dialog); a first-use restart keeps that.
     public var passwordGroup = false
-    /// tank-astra-04: the plan Confirm started. A hand-picked run stays
-    /// `handPicked`, so a later skip is not dropped. tank-astra-128: a
+    /// The plan Confirm started. A hand-picked run stays
+    /// `handPicked`, so a later skip is not dropped. A
     /// blocked retry carries the origin of the run that was blocked (Upgrade
     /// All keeps its baselines; a hand-picked run stays `handPicked`).
     var origin: PlanOrigin = .handPicked

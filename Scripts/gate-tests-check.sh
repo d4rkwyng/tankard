@@ -7,7 +7,7 @@ req="snapshot-gates-check launch-check-stub-check e2e-exit-check verify-stamp-ch
 bad=0
 run() { # $1 = label, $2 = expected exit (0 or nonzero), $3.. = required names to leave out
     local label=$1 want=$2; shift 2
-    # Fail closed (tank-astra-109): an empty dir would make GATE_TESTS_DIR="" and the case
+    # Fail closed: an empty dir would make GATE_TESTS_DIR="" and the case
     # would run against the real scripts dir, a meaningless verdict.
     local d; d=$(mktemp -d) || { echo "FAIL gate-tests-check: mktemp -d failed" >&2; exit 1; }
     [ -n "$d" ] && [ -d "$d" ] || { echo "FAIL gate-tests-check: mktemp -d gave no directory ('$d')" >&2; exit 1; }

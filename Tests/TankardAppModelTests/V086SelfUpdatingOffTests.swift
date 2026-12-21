@@ -7,7 +7,7 @@ import TankardCore
 // as outdated by default whenever the app bundle is older than the cask
 // (HOMEBREW_UPGRADE_AUTO_UPDATES_CASKS defaults on; checked on brew
 // 7.0.14: `brew outdated --cask` listed cursor, github, google-chrome,
-// grok-bot, obsidian and visual-studio-code; with
+// obsidian and visual-studio-code, among other self-updating casks; with
 // HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS=1, none). With "Include
 // self-updating apps" off, the setting said they were left out, yet
 // Upgrade All replaced them. Off now means off: they stay visible, but out
@@ -77,7 +77,7 @@ struct V086SelfUpdatingOffTests {
         #expect(await waitUntil { store.packages.first { $0.name == "tailscale-app" }?.isUpgradeTarget == true })
     }
 
-    // 0.9.1 (HK-47 NO-GO on rc1): recovered info versions keep
+    // 0.9.1: recovered info versions keep
     // tailscale-app's upgrade visible (upgradeAvailable, selfUpdateHeld).
     // Auto-update must still leave it to the app's own updater, with
     // "Don't quit running apps" on or off, and say why in the log. Once the

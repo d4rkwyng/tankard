@@ -279,7 +279,7 @@ struct ScheduledAutoUpdateTests {
     }
 }
 
-// HK-47 review (0.8.5), item 3: a step the Mac slept through is "interrupted
+// 0.8.5: a step the Mac slept through is "interrupted
 // by sleep", even when its time limit fired too (on the wake), never "took
 // too long".
 @MainActor
@@ -310,7 +310,7 @@ struct ScheduledStepSleepTests {
     }
 }
 
-// HK-47 review (0.8.5), item 5: a scheduled refresh that can't even find
+// 0.8.5: a scheduled refresh that can't even find
 // brew doesn't leave the last scheduled check's quiet result behind (auto-
 // update read it and postponed itself again and again).
 @MainActor
@@ -327,7 +327,7 @@ struct ScheduledRefreshResultTests {
     }
 }
 
-// HK-47 review (0.8.5), item 6: a willSleep whose didWake never came
+// 0.8.5: a willSleep whose didWake never came
 // doesn't hold scheduled checks off for good.
 @MainActor
 struct ScheduleConditionsMissedWakeTests {
