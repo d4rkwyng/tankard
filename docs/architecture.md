@@ -741,6 +741,8 @@ is brew's rule. `upgradeHasBottle` is whether the current version has a pourable
 **Replace with Bottle** is offered for a formula installed without a bottle (`poured_from_bottle:
 false`) whose installed version is the current one, with no upgrade pending, not HEAD, and
 a bottle this Mac can pour. brew fails cleanly if there turns out to be no bottle.
+pkgconf is left out when that bottle was built for another macOS major: Homebrew rebuilds
+pkgconf on this macOS after upgrades, so Tankard keeps it unbottled and says why.
 
 ## Version comparison
 

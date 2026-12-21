@@ -504,6 +504,9 @@ min)", the middle of the last three builds, rounded.
 now has a bottle says **Bottle available** under its name and gets a **Replace with Bottle**
 button.
 The Bottle available filter has **Replace all**.
+pkgconf is an exception when its bottle is for another macOS version (Intelbrew's is
+sonoma / macOS 14): Homebrew rebuilds pkgconf on this macOS after upgrades, so Tankard
+leaves it unbottled and does not offer the swap. It still appears under **Unbottled**.
 
 When one of those gains a bottle after `brew update` (Refresh, Check Now, a background
 check or Auto-update), Tankard says so once: a banner at the top of the window ("A bottle is available

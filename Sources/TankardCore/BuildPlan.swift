@@ -241,9 +241,9 @@ public enum BottleReplacement {
     /// ("sonoma" = 14), because a poured keg's `built_on` is the builder's
     /// OS. `brew info --json=v2` carries no `built_on` for the installed
     /// keg (checked in brew's formula.rb), and the currently installed
-    /// source build was built here, so it always matches; the question is
-    /// only what the swap would install. Tags with no macOS ("all", or
-    /// none) never mismatch.
+    /// keg was produced on this Mac, so its `built_on` matches; the
+    /// question is only what the swap would install. Tags with no macOS
+    /// ("all", or none) never mismatch.
     ///
     /// Brew's early return: `macos_sdk_mismatch` does nothing on an outdated
     /// release (`self < HOMEBREW_MACOS_OLDEST_SUPPORTED`, 15 in brew 7.0.14)
@@ -265,11 +265,23 @@ public enum BottleReplacement {
 
     /// The one line the build list and detail pane show instead of an offer:
     /// set only when the swap would otherwise have been offered.
+    /// 0.9.15: the receipt does not say the keg was built from source, so
+    /// the note names the bottle's macOS and why Tankard leaves pkgconf
+    /// unbottled.
     public static func stayBuiltNote(_ p: Package) -> String? { stayBuiltNote(p, runningMacOSMajor: currentMacOSMajor) }
 
     public static func stayBuiltNote(_ p: Package, runningMacOSMajor: Int) -> String? {
         guard baseEligible(p), pkgconfSwapWouldLoop(p, runningMacOSMajor: runningMacOSMajor) else { return nil }
-        return String(localized: "Homebrew rebuilds pkgconf for this macOS, so it stays built from source")
+        guard let tag = p.bottleTag, let (_, version) = BottlePlatform.parse(tag: tag) else { return nil }
+        let osName = bottleOSName(tag)
+        return String(localized: "The available bottle is for another macOS version (\(osName), macOS \(version)). Homebrew rebuilds pkgconf on this macOS after upgrades, so Tankard leaves it unbottled.")
+    }
+
+    /// "sonoma" from "sonoma" or "arm64_sonoma".
+    static func bottleOSName(_ tag: String) -> String {
+        if tag.hasPrefix("arm64_") { return String(tag.dropFirst("arm64_".count)) }
+        if tag.hasPrefix("x86_64_") { return String(tag.dropFirst("x86_64_".count)) }
+        return tag
     }
 
     /// True when the bottle's tag names a macOS whose major differs from

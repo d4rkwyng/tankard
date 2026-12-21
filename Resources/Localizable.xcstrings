@@ -35227,7 +35227,8 @@
             "value": "Homebrew가 이 macOS용으로 pkgconf를 다시 빌드하므로 소스에서 빌드된 상태로 유지됩니다"
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Homebrew records it as %@; brew doesn't compare versions for apps that update themselves.": {
       "localizations": {
@@ -73296,6 +73297,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "암호 그룹의 앱은 하나의 brew upgrade로 실행되고, 나머지는 하나씩 실행됩니다."
+          }
+        }
+      }
+    },
+    "The available bottle is for another macOS version (%@, macOS %@). Homebrew rebuilds pkgconf on this macOS after upgrades, so Tankard leaves it unbottled.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die verfügbare Bottle ist für eine andere macOS-Version (%@, macOS %@). Homebrew baut pkgconf nach Upgrades auf diesem macOS neu, deshalb lässt Tankard es ohne Bottle."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La bottle disponible est destinée à une autre version de macOS (%@, macOS %@). Homebrew recompile pkgconf sur ce macOS après les mises à niveau, donc Tankard le laisse sans bottle."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El bottle disponible es para otra versión de macOS (%@, macOS %@). Homebrew recompila pkgconf en este macOS después de las actualizaciones, así que Tankard lo deja sin bottle."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "利用できるbottleは別のmacOSバージョン向けです（%@、macOS %@）。Homebrewはアップグレード後にこのmacOS向けにpkgconfをビルドし直すため、Tankardはbottleなしのままにします。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可用的 bottle 适用于其他 macOS 版本（%@，macOS %@）。Homebrew 会在升级后于这个 macOS 上重新构建 pkgconf，因此 Tankard 将其保持为未使用 bottle。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O bottle disponível é para outra versão do macOS (%@, macOS %@). O Homebrew recompila o pkgconf neste macOS após as atualizações, então o Tankard o deixa sem bottle."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La bottle disponibile è per un'altra versione di macOS (%@, macOS %@). Homebrew ricompila pkgconf su questo macOS dopo gli aggiornamenti, quindi Tankard lo lascia senza bottle."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용 가능한 bottle은 다른 macOS 버전용입니다(%@, macOS %@). Homebrew가 업그레이드 후 이 macOS에서 pkgconf를 다시 빌드하므로 Tankard는 bottle 없이 둡니다."
           }
         }
       }

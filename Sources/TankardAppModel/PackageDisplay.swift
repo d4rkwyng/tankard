@@ -160,8 +160,16 @@ public extension Package {
 
     /// The detail pane's line for a `.source` install (the one in `sourceLine`).
     var sourceDetailText: String {
+        sourceDetailText(runningMacOSMajor: BottleReplacement.currentMacOSMajor)
+    }
+
+    /// When pkgconf's bottle is for another macOS, Homebrew would rebuild it
+    /// after a swap, so the line must not say a bottle exists for this Mac.
+    func sourceDetailText(runningMacOSMajor: Int) -> String {
         if isHeadInstall { return String(localized: "Installed from HEAD") }
-        return currentHasBottle == true
+        let bottleForThisMac = currentHasBottle == true
+            && !BottleReplacement.pkgconfSwapWouldLoop(self, runningMacOSMajor: runningMacOSMajor)
+        return bottleForThisMac
             ? String(localized: "Installed without a bottle; a bottle exists for the current version")
             : String(localized: "Installed without a bottle")
     }

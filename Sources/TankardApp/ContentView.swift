@@ -805,7 +805,7 @@ struct PackageTable: View {
             TableColumn("Package", value: \Package.name, comparator: .localizedStandard) { p in
                 PackageNameCell(store: store, package: p, intelbrew: intelbrew)
             }
-            .width(min: 150, ideal: 200)
+            .width(min: 150, ideal: 180)
 
             TableColumn("Installed", value: \Package.installedVersion, comparator: .localizedStandard) { p in
                 VersionText(text: p.installedVersionDisplay)
@@ -819,8 +819,14 @@ struct PackageTable: View {
 
             TableColumn("Source", value: \Package.statusLabel) { p in
                 SourceBadge(kind: p.badgeKind, label: p.badgeLabel(intelbrewMode: intelbrew))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .clipped()
             }
-            .width(min: 120, ideal: 130)
+            // "Installed without a bottle" is ~162 pt. 168 pt fits that label
+            // at the default window width. Package gives up 20 pt of unused
+            // ideal width so Size stays fully visible. min 130 still fits
+            // beside the detail pane at the 820 pt minimum window.
+            .width(min: 130, ideal: 168)
 
             TableColumn("Size", value: \Package.sizeSortKey) { p in
                 SizeCell(package: p)
