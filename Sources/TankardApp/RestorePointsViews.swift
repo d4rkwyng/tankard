@@ -28,7 +28,11 @@ struct RestorePointsSheet: View {
     }
 
     private var selection: Binding<RestorePoint.ID?> {
-        Binding(get: { points.selected?.id }, set: { v in if points.selection != v { points.selection = v } })
+        Binding(get: { points.pendingPointID ?? points.selected?.id }, set: { v in
+            // A confirmation stays on the restore point that opened it.
+            if points.pendingPointID != nil { return }
+            if points.selection != v { points.selection = v }
+        })
     }
 
     var body: some View {
@@ -69,6 +73,7 @@ struct RestorePointsSheet: View {
                     .frame(width: 220)
                     if let plan = points.pendingPlan {
                         RestoreConfirmView(store: store, plan: plan)
+                            .id(plan.source?.point.id)
                     } else if let p = points.selected {
                         RestoreDiffView(store: store, point: p, diff: store.restoreDiff(p), pinAfter: pinAfterState.projectedValue)
                     }
@@ -292,7 +297,7 @@ struct RestoreConfirmView: View {
             HStack {
                 Spacer()
                 Button("Back") { store.cancelRestore() }
-                Button("Restore") { store.confirmRestore() }
+                Button("Restore") { store.confirmRestore(shown: plan) }
                     .buttonStyle(.primaryAction)
                     .keyboardShortcut(.defaultAction)
                     .disabled(store.isBusy || plan.steps.isEmpty)

@@ -270,36 +270,41 @@ struct StaleRestoreConfirmationTests {
         return (store, a, b)
     }
 
-    @Test func explicitSelectionChangeClosesTheConfirmation() async throws {
-        let (store, _, b) = try await store()
+    @Test func explicitSelectionChangeKeepsThePinnedConfirmation() async throws {
+        let (store, a, b) = try await store()
         store.restorePoints.selection = b.id
-        #expect(store.restorePoints.pendingPlan == nil)
+        #expect(store.restorePoints.pendingPlan?.source?.point.id == a.id)
+        #expect(store.restorePoints.selection == a.id)
     }
 
-    @Test func implicitSelectionChangeClosesTheConfirmation() async throws {
+    @Test func implicitSelectionChangeKeepsThePinnedConfirmation() async throws {
         let (store, a, _) = try await store()
         store.restorePoints.selection = nil
         store.requestRestore(a, pinAfter: false)
         #expect(store.restorePoints.pendingPlan != nil)
         let newer = RestorePoint.capture(store.packages, at: t0.addingTimeInterval(10), reason: .manual)
         store.restorePoints.seed([newer] + store.restorePoints.points)
-        #expect(store.restorePoints.selected?.id == newer.id)
-        #expect(store.restorePoints.pendingPlan == nil)
+        #expect(store.restorePoints.pendingPlan?.source?.point.id == a.id)
+        #expect(store.restorePoints.selection == a.id)
+        #expect(store.restorePoints.selected?.id == a.id)
     }
 
-    @Test func saveNowClosesAConfirmationForThePreviousImplicitSelection() async throws {
+    @Test func saveNowKeepsAConfirmationPinnedToTheInitiatingPoint() async throws {
         var deps = Demo.dependencies(.intelbrew, pace: 0)
         deps.restorePointsURL = safetyTempDir("rp")
         defer { try? FileManager.default.removeItem(at: deps.restorePointsURL!) }
         let store = AppStore(deps: deps, settings: testSettings())
         await store.start()
         Demo.seedRestorePoints(store, now: t0)
+        for point in store.restorePoints.points { store.restorePoints.save(point) }
         store.restorePoints.selection = nil
         let first = try #require(store.restorePoints.selected)
         store.requestRestore(first, pinAfter: false)
         #expect(store.restorePoints.pendingPlan != nil)
         store.saveRestorePoint(.manual)
-        #expect(store.restorePoints.pendingPlan == nil)
+        #expect(store.restorePoints.points.contains { $0.id == first.id })
+        #expect(store.restorePoints.pendingPlan?.source?.point.id == first.id)
+        #expect(store.restorePoints.selection == first.id)
     }
 
     @Test func deleteOfTheSelectedPointClosesTheConfirmation() async throws {
@@ -349,15 +354,17 @@ struct StaleRestoreConfirmationTests {
         #expect(reloaded.points.map(\.id) == [b.id])
     }
 
-    @Test func confirmRestoreClosesAStalePlanAndRunsNothing() async throws {
+    @Test func confirmRestoreRunsThePinnedPlanAfterASelectionChange() async throws {
         let (store, a, b) = try await store()
         var plan = try #require(store.restorePoints.pendingPlan)
         plan.source = RestorePlan.Source(point: a, pinAfter: false, keepPrevious: false)
         store.restorePoints.selection = b.id
         store.restorePoints.pendingPlan = plan
+        #expect(store.restorePoints.selection == a.id)
         store.confirmRestore()
         #expect(store.restorePoints.pendingPlan == nil)
-        #expect(store.upgrade == nil)
+        #expect(store.upgrade?.action == .restore)
+        #expect(store.restorePoints.pendingPlan?.source?.point.id != b.id)
     }
 }
 
