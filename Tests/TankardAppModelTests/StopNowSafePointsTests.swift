@@ -268,7 +268,7 @@ struct StopNowSafePointsTests {
         store.autoUpdate.settings.enabled = true
         let updater = store.autoUpdate
         let task = Task { await updater.run(store: store, notifier: nil) }
-        #expect(await waitUntil { updater.activity == "Auto-update: brew update" })
+        #expect(await waitUntil { updater.activity == "Auto-update: brew update" && calls.calls.contains { $0.first == "update" } })
         #expect(updater.canStopNow)
         store.stopAutoUpdateNow()
         store.stopAutoUpdateNow()
@@ -295,7 +295,7 @@ struct StopNowSafePointsTests {
         store.autoUpdate.settings.enabled = true
         let updater = store.autoUpdate
         let task = Task { await updater.run(store: store, notifier: nil) }
-        #expect(await waitUntil { updater.activity?.hasPrefix("Auto-update: downloading") == true })
+        #expect(await waitUntil { updater.activity?.hasPrefix("Auto-update: downloading") == true && calls.calls.contains { $0.first == "fetch" } })
         store.stopAutoUpdateNow()
         let run = try #require(await task.value)
         #expect(calls.calls.filter { $0.first == "upgrade" }.isEmpty)

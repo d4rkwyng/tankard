@@ -1534,6 +1534,7 @@ public final class AutoUpdater {
             let collector = OutputCollector()
             let id = UUID()
             fetchCommand = id
+            if stopNowRequested { store.queue.cancel(id) }
             let event: CommandEvent = await withCheckedContinuation { cont in
                 store.queue.enqueue(step.command, id: id) { event in
                     switch event {
@@ -1611,6 +1612,10 @@ public final class AutoUpdater {
         let id = UUID()
         stepCommand = id
         defer { stepCommand = nil }
+        if stopNowRequested {
+            finishingBeforeStop = true
+            store.queue.cancel(id)
+        }
         let name = p.name
         let flags = ScheduledRunFlags()
         let timeout = stepTimeoutOverride ?? Self.stepTimeout
