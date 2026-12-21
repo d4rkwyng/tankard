@@ -223,6 +223,7 @@
 "Added (%lld)" = "已添加（%lld）";
 "Adding tap" = "正在添加 tap";
 "Admin password" = "管理员密码";
+"Administrator account" = "管理员账户";
 "Adopt" = "接管";
 "Adopt %@" = "接管 %@";
 "Adopt %@?" = "接管“%@”？";
@@ -572,6 +573,10 @@
 "Homebrew doesn't list Tankard %@ yet: the tap can take a little while after a release. Try again later, or download it." = "Homebrew 尚未列出 Tankard %@：发布后 tap 可能需要一点时间更新。请稍后重试，或直接下载。";
 "Homebrew doesn't uninstall pinned packages. Unpin %@ first, or keep it." = "Homebrew 不会卸载已固定的软件包。请先取消固定 %@，或保留它。";
 "Homebrew downloads %@ %@ and puts it in place of the app at %@." = "Homebrew 会下载 %1$@ %2$@，并用它替换位于 %3$@ 的 App。";
+"Homebrew folder cannot be read" = "无法读取 Homebrew 文件夹";
+"Homebrew folder is missing" = "找不到 Homebrew 文件夹";
+"Homebrew folder is not writable" = "Homebrew 文件夹不可写";
+"Homebrew folder is writable" = "Homebrew 文件夹可写";
 "Homebrew has a cask for these apps and the installed version matches (or the app updates itself, so brew doesn't compare)." = "Homebrew 有这些 App 的 cask，且已安装的版本一致（或 App 会自行更新，因此 brew 不做比较）。";
 "Homebrew has disabled this cask." = "Homebrew 已停用此 cask。";
 "Homebrew has finished. Quit Tankard?" = "Homebrew 已完成。要退出 Tankard 吗?";
@@ -612,6 +617,7 @@
 "Homebrew's anonymous install analytics (formulae.brew.sh), to %@" = "Homebrew 匿名安装统计（formulae.brew.sh），截至 %@";
 "Homebrew's check-up found %lld things to look at" = "Homebrew 的检查发现 %lld 个需要留意的问题";
 "Homebrew's check-up has %lld notes" = "Homebrew 的检查有 %lld 条说明";
+"Homebrew's folder isn't writable by this standard user account" = "此标准用户账户无法写入 Homebrew 文件夹";
 "Homebrew's list changed while this was open. The plan now shows what is still outdated." = "此窗口打开期间 Homebrew 的列表发生了变化。计划现在显示仍然过时的项目。";
 "Homebrew's official uninstaller" = "Homebrew 官方卸载程序";
 "Homebrew's own check-up. Looking changes nothing." = "Homebrew 自带的检查。查看不会更改任何内容。";
@@ -663,6 +669,7 @@
 "Installed without a bottle, but %@ has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same." = "未使用 bottle 安装，但 %@ 有适用于这台 Mac 的 bottle。替换后将改用 bottle 安装；版本保持不变。";
 "Installed without a bottle; a bottle exists for the current version" = "未使用 bottle 安装；当前版本有可用的 bottle";
 "Installing" = "正在安装";
+"Installing Homebrew needs an administrator account. This account is a standard user, so the installer will fail unless an administrator runs it." = "安装 Homebrew 需要管理员账户。此账户是标准用户，除非由管理员运行，否则安装程序会失败。";
 "Installing compiles from source, which can take a long time on older Macs." = "安装时会从源码编译，这在较旧的 Mac 上可能需要很长时间。";
 "Installing runs code from the tap %@ and trusts it for this cask." = "安装会运行来自 tap %@ 的代码，并为此 cask 信任该 tap。";
 "Installing runs code from the tap %@ and trusts it for this formula." = "安装会运行来自 tap %@ 的代码，并为此 formula 信任该 tap。";
@@ -1174,6 +1181,7 @@
 "Some taps aren't trusted" = "部分 tap 不受信任";
 "Source" = "来源";
 "Space used by Homebrew's downloaded files" = "Homebrew 下载的文件所占用的空间";
+"Standard user account" = "标准用户账户";
 "Start" = "启动";
 "Start also registers it to launch at login." = "启动时也会将其注册为登录时启动。";
 "Starts now without the permission. macOS may stop the steps that change apps; Tankard then says so." = "立即开始，不授予该权限。macOS 可能会阻止更改 App 的步骤；届时 Tankard 会告诉你。";
@@ -1222,9 +1230,12 @@
 "Tankard Help" = "Tankard 帮助";
 "Tankard Updates" = "Tankard 更新";
 "Tankard asks for the password in a dialog and passes it only to sudo; it never stores it. If you cancel, the sheet shows the command for Terminal." = "Tankard 会在对话框中询问密码，并只把它交给 sudo；从不存储。如果取消，表单会显示用于“终端”的命令。";
+"Tankard can manage Homebrew formulae on this account, but not administrator operations" = "Tankard 可以在此账户上管理 Homebrew formula，但不能执行管理员操作";
+"Tankard can only browse Homebrew on this account" = "在此账户上 Tankard 只能浏览 Homebrew";
 "Tankard can only replace a regular Brewfile that you own. Nothing was changed." = "Tankard 只能替换你拥有的普通 Brewfile。未做任何更改。";
 "Tankard can't ask for it here, so the sheet will show the command for Terminal." = "Tankard 无法在这里询问密码，因此表单会显示用于“终端”的命令。";
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard 无法在这里询问密码。请在“详细信息”中查看替代做法。";
+"Tankard cannot manage Homebrew on this account" = "Tankard 无法在此账户上管理 Homebrew";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard 会将每个 App 的版本与 Homebrew 的版本对比。版本一致时，Homebrew 会接管更新，而不移动该 App。";
 "Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed." = "Tankard 无法备份现有的 Brewfile，因此没有替换它。未做任何更改。";
 "Tankard couldn't check %@ after the stop. Run it again if it misbehaves." = "停止后 Tankard 无法检查 %@。如有异常请再运行一次。";
@@ -1356,6 +1367,15 @@
 "This Brewfile loads other files. Tankard runs a private copy, so files it loads by a path relative to the Brewfile won't be found." = "此 Brewfile 会加载其他文件。Tankard 运行的是一份私有副本，因此通过相对 Brewfile 的路径加载的文件将无法找到。";
 "This Brewfile was downloaded from the internet. A downloaded Brewfile can run any program on this Mac as soon as brew reads it." = "此 Brewfile 是从互联网下载的。下载的 Brewfile 在 brew 读取它时即可在这台 Mac 上运行任何程序。";
 "This Homebrew can install command-line tools but not apps like Firefox or VLC. Turning apps on is a one-time download of about 620 MB." = "此 Homebrew 可以安装命令行工具，但不能安装 Firefox 或 VLC 等应用。开启应用需要一次性下载约 620 MB。";
+"This Mac account is not an administrator, and Homebrew's folder (%@) is missing or cannot be read. Switch to the administrator account that owns Homebrew, or install Homebrew in a prefix this account owns." = "此 Mac 账户不是管理员，并且 Homebrew 文件夹（%@）缺失或无法读取。请切换到拥有 Homebrew 的管理员账户，或在此账户拥有的 prefix 中安装 Homebrew。";
+"This Mac account is not an administrator, and Homebrew's folder (%@) is not writable by this user. Tankard can still show installed packages if Homebrew can run. To install, upgrade or remove packages, switch to the administrator account that owns Homebrew, grant this account write access, or use a Homebrew prefix this account owns." = "此 Mac 账户不是管理员，并且此用户无法写入 Homebrew 文件夹（%@）。如果 Homebrew 可以运行，Tankard 仍可显示已安装的软件包。若要安装、升级或移除软件包，请切换到拥有 Homebrew 的管理员账户，授予此账户写入权限，或使用此账户拥有的 Homebrew prefix。";
+"This Mac account is not an administrator, so Tankard cannot ask for an administrator password. Apps and other steps that need sudo cannot be installed, upgraded or removed here." = "此 Mac 账户不是管理员，因此 Tankard 无法请求管理员密码。需要 sudo 的 App 和其他步骤无法在此安装、升级或移除。";
+"This Mac account is not an administrator, so sudo cannot run even with this account's password. Homebrew's folder is writable, so formulae can still be installed, upgraded and removed. Apps and other steps that need an administrator password cannot. Switch to an administrator account for those." = "此 Mac 账户不是管理员，因此即使使用此账户的密码也无法运行 sudo。Homebrew 文件夹可写，因此仍可安装、升级和移除 formula。需要管理员密码的 App 和其他步骤则不行。这些操作请切换到管理员账户。";
+"This Mac account is not an administrator." = "此 Mac 账户不是管理员。";
+"This account can browse installed packages. Switch to the administrator account that owns Homebrew, or use a Homebrew prefix this account owns, to install, upgrade or remove packages." = "此账户可以浏览已安装的软件包。若要安装、升级或移除软件包，请切换到拥有 Homebrew 的管理员账户，或使用此账户拥有的 Homebrew prefix。";
+"This account cannot use sudo" = "此账户无法使用 sudo";
+"This account is an administrator. Tankard can ask for the administrator password when a Homebrew step needs it." = "此账户是管理员。当 Homebrew 步骤需要时，Tankard 可以请求管理员密码。";
+"This account is not an administrator, so Tankard cannot ask for an administrator password. Formulae can still be managed when Homebrew's folder is writable. Apps that need sudo cannot be changed from this account." = "此账户不是管理员，因此 Tankard 无法请求管理员密码。当 Homebrew 文件夹可写时，仍可管理 formula。需要 sudo 的 App 无法从此账户更改。";
 "This app is built with Electron. On this Mac's graphics card, with a newer macOS installed by OpenCore Legacy Patcher, apps like it may draw incorrectly: blank, black or flickering windows, or garbled text. Tankard doesn't change the app." = "此 App 基于 Electron 构建。在这台 Mac 的显卡上，若使用 OpenCore Legacy Patcher 安装的较新 macOS，这类 App 可能显示不正常：窗口空白、发黑或闪烁，或文字错乱。Tankard 不会修改此 App。";
 "This app will be closed during the upgrade and opened again afterwards: %@. Save your work in it first." = "此 App 会在升级期间关闭，并在之后重新打开：%@。请先存储其中的工作。";
 "This brew has no `brew vulns` (it is new in Homebrew 7). Run `brew update` to get it." = "此 brew 没有 `brew vulns`（它是 Homebrew 7 的新增功能）。请运行 `brew update` 获取。";

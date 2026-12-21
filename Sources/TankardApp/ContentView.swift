@@ -153,6 +153,11 @@ struct ContentView: View {
                 LastSessionInstallBanner(store: store, state: last)
                 Divider()
             }
+            if let banner = store.accountRunabilityBanner {
+                AccountRunabilityBanner(store: store, title: banner.title, detail: banner.detail,
+                                        warning: store.homebrewMutationsBlocked)
+                Divider()
+            }
             if let notice = store.replaceLeftoverNotice {
                 ReplaceLeftoverBanner(store: store, notice: notice)
                 Divider()
@@ -504,6 +509,39 @@ struct SummaryStrip: View {
             second += " " + String(localized: "· \(DiskSizes.format(total)) on disk (brew info --sizes: kegs and Caskroom folders, apps through their links)")
         }
         return SummaryText.line(report.summary, intelbrewMode: store.intelbrewMode) + "\n" + second
+    }
+}
+
+/// Standard-user launch notice: limited (no sudo) or read-only / blocked.
+struct AccountRunabilityBanner: View {
+    var store: AppStore
+    var title: String
+    var detail: String
+    var warning: Bool
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: warning ? "exclamationmark.triangle.fill" : "person.crop.circle")
+                .foregroundStyle(warning ? Color.orange : Color.secondary)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.system(size: 12, weight: .semibold))
+                Text(detail).font(.system(size: 12)).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            Button {
+                store.dismissAccountRunabilityBanner()
+            } label: {
+                Image(systemName: "xmark").font(.system(size: 10, weight: .semibold))
+            }
+            .buttonStyle(.borderless)
+            .help(String(localized: "Hide this message"))
+            .accessibilityLabel(Text("Hide this message"))
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(warning ? Color.orange.opacity(0.08) : Color.secondary.opacity(0.08))
+        .accessibilityElement(children: .contain)
     }
 }
 

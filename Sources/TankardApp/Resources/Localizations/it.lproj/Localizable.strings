@@ -223,6 +223,7 @@
 "Added (%lld)" = "Aggiunti (%lld)";
 "Adding tap" = "Aggiunta del tap";
 "Admin password" = "Password amministratore";
+"Administrator account" = "Account amministratore";
 "Adopt" = "Adotta";
 "Adopt %@" = "Adotta %@";
 "Adopt %@?" = "Adottare %@?";
@@ -572,6 +573,10 @@
 "Homebrew doesn't list Tankard %@ yet: the tap can take a little while after a release. Try again later, or download it." = "Homebrew non elenca ancora Tankard %@: il tap può richiedere un po’ di tempo dopo una versione. Riprova più tardi o scaricalo.";
 "Homebrew doesn't uninstall pinned packages. Unpin %@ first, or keep it." = "Homebrew non disinstalla i pacchetti bloccati. Sblocca prima %@ o tienilo.";
 "Homebrew downloads %@ %@ and puts it in place of the app at %@." = "Homebrew scarica %@ %@ e lo mette al posto dell'app in %@.";
+"Homebrew folder cannot be read" = "Impossibile leggere la cartella di Homebrew";
+"Homebrew folder is missing" = "Manca la cartella di Homebrew";
+"Homebrew folder is not writable" = "La cartella di Homebrew non è scrivibile";
+"Homebrew folder is writable" = "La cartella di Homebrew è scrivibile";
 "Homebrew has a cask for these apps and the installed version matches (or the app updates itself, so brew doesn't compare)." = "Homebrew ha un cask per queste app e la versione installata corrisponde (oppure l'app si aggiorna da sola, quindi brew non confronta).";
 "Homebrew has disabled this cask." = "Homebrew ha disattivato questo cask.";
 "Homebrew has finished. Quit Tankard?" = "Homebrew ha finito. Uscire da Tankard?";
@@ -612,6 +617,7 @@
 "Homebrew's anonymous install analytics (formulae.brew.sh), to %@" = "Statistiche anonime di installazione di Homebrew (formulae.brew.sh), fino al %@";
 "Homebrew's check-up found %lld things to look at" = "Il controllo di Homebrew ha trovato %lld cose da guardare";
 "Homebrew's check-up has %lld notes" = "Il controllo di Homebrew ha %lld note";
+"Homebrew's folder isn't writable by this standard user account" = "La cartella di Homebrew non è scrivibile da questo account utente standard";
 "Homebrew's list changed while this was open. The plan now shows what is still outdated." = "L’elenco di Homebrew è cambiato mentre questo era aperto. Il piano ora mostra ciò che è ancora da aggiornare.";
 "Homebrew's official uninstaller" = "Disinstallatore ufficiale di Homebrew";
 "Homebrew's own check-up. Looking changes nothing." = "Il controllo integrato di Homebrew. Consultarlo non cambia nulla.";
@@ -663,6 +669,7 @@
 "Installed without a bottle, but %@ has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same." = "Installato senza bottle, ma %@ ha una bottle per questo Mac. Sostituirlo installa la bottle; la versione resta la stessa.";
 "Installed without a bottle; a bottle exists for the current version" = "Installato senza bottle; esiste una bottle per la versione attuale";
 "Installing" = "Installazione";
+"Installing Homebrew needs an administrator account. This account is a standard user, so the installer will fail unless an administrator runs it." = "Per installare Homebrew serve un account amministratore. Questo account è un utente standard, quindi il programma di installazione non riuscirà a meno che non lo esegua un amministratore.";
 "Installing compiles from source, which can take a long time on older Macs." = "L'installazione compila dai sorgenti, il che può richiedere molto tempo sui Mac meno recenti.";
 "Installing runs code from the tap %@ and trusts it for this cask." = "L’installazione esegue codice dal tap %@ e lo considera attendibile per questo cask.";
 "Installing runs code from the tap %@ and trusts it for this formula." = "L’installazione esegue codice dal tap %@ e lo considera attendibile per questa formula.";
@@ -1174,6 +1181,7 @@
 "Some taps aren't trusted" = "Alcuni tap non sono attendibili";
 "Source" = "Origine";
 "Space used by Homebrew's downloaded files" = "Spazio occupato dai file scaricati da Homebrew";
+"Standard user account" = "Account utente standard";
 "Start" = "Avvia";
 "Start also registers it to launch at login." = "Avvia lo registra anche per l'apertura al login.";
 "Starts now without the permission. macOS may stop the steps that change apps; Tankard then says so." = "Avvia ora senza il permesso. macOS potrebbe bloccare i passaggi che modificano le app; in quel caso Tankard lo segnala.";
@@ -1222,9 +1230,12 @@
 "Tankard Help" = "Aiuto Tankard";
 "Tankard Updates" = "Aggiornamenti di Tankard";
 "Tankard asks for the password in a dialog and passes it only to sudo; it never stores it. If you cancel, the sheet shows the command for Terminal." = "Tankard la chiede in una finestra e la passa solo a sudo; non la memorizza mai. Se annulli, il foglio mostra il comando per il Terminale.";
+"Tankard can manage Homebrew formulae on this account, but not administrator operations" = "Tankard può gestire le formule di Homebrew su questo account, ma non le operazioni da amministratore";
+"Tankard can only browse Homebrew on this account" = "Su questo account Tankard può solo consultare Homebrew";
 "Tankard can only replace a regular Brewfile that you own. Nothing was changed." = "Tankard può sostituire solo un Brewfile normale di cui sei il proprietario. Non è stato modificato nulla.";
 "Tankard can't ask for it here, so the sheet will show the command for Terminal." = "Tankard non può chiederla qui, quindi il foglio mostrerà il comando per il Terminale.";
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard non può chiederla qui. In Dettagli trovi cosa fare.";
+"Tankard cannot manage Homebrew on this account" = "Tankard non può gestire Homebrew su questo account";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard confronta la versione di ogni app con quella di Homebrew. Quando corrispondono, Homebrew si occupa degli aggiornamenti senza spostare l'app.";
 "Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed." = "Tankard non è riuscito a fare una copia del Brewfile esistente, quindi non l'ha sostituito. Non è stato modificato nulla.";
 "Tankard couldn't check %@ after the stop. Run it again if it misbehaves." = "Tankard non ha potuto controllare %@ dopo l’arresto. Eseguilo di nuovo se dà problemi.";
@@ -1356,6 +1367,15 @@
 "This Brewfile loads other files. Tankard runs a private copy, so files it loads by a path relative to the Brewfile won't be found." = "Questo Brewfile carica altri file. Tankard ne esegue una copia privata, quindi i file caricati con un percorso relativo al Brewfile non saranno trovati.";
 "This Brewfile was downloaded from the internet. A downloaded Brewfile can run any program on this Mac as soon as brew reads it." = "Questo Brewfile è stato scaricato da internet. Un Brewfile scaricato può eseguire qualsiasi programma su questo Mac appena brew lo legge.";
 "This Homebrew can install command-line tools but not apps like Firefox or VLC. Turning apps on is a one-time download of about 620 MB." = "Questo Homebrew può installare strumenti da riga di comando, ma non app come Firefox o VLC. Attivare le app richiede un unico download di circa 620 MB.";
+"This Mac account is not an administrator, and Homebrew's folder (%@) is missing or cannot be read. Switch to the administrator account that owns Homebrew, or install Homebrew in a prefix this account owns." = "Questo account del Mac non è amministratore e la cartella di Homebrew (%@) manca o non può essere letta. Passa all’account amministratore che possiede Homebrew, oppure installa Homebrew in un prefix di questo account.";
+"This Mac account is not an administrator, and Homebrew's folder (%@) is not writable by this user. Tankard can still show installed packages if Homebrew can run. To install, upgrade or remove packages, switch to the administrator account that owns Homebrew, grant this account write access, or use a Homebrew prefix this account owns." = "Questo account del Mac non è amministratore e questo utente non può scrivere nella cartella di Homebrew (%@). Tankard può comunque mostrare i pacchetti installati se Homebrew può essere eseguito. Per installare, aggiornare o rimuovere pacchetti, passa all’account amministratore che possiede Homebrew, concedi a questo account l’accesso in scrittura oppure usa un prefix di Homebrew di questo account.";
+"This Mac account is not an administrator, so Tankard cannot ask for an administrator password. Apps and other steps that need sudo cannot be installed, upgraded or removed here." = "Questo account del Mac non è amministratore, quindi Tankard non può chiedere una password di amministratore. Le app e gli altri passaggi che richiedono sudo non possono essere installati, aggiornati o rimossi qui.";
+"This Mac account is not an administrator, so sudo cannot run even with this account's password. Homebrew's folder is writable, so formulae can still be installed, upgraded and removed. Apps and other steps that need an administrator password cannot. Switch to an administrator account for those." = "Questo account del Mac non è amministratore, quindi sudo non può essere eseguito nemmeno con la password di questo account. La cartella di Homebrew è scrivibile, quindi le formule possono ancora essere installate, aggiornate e rimosse. Le app e gli altri passaggi che richiedono una password di amministratore no. Per quelli passa a un account amministratore.";
+"This Mac account is not an administrator." = "Questo account del Mac non è amministratore.";
+"This account can browse installed packages. Switch to the administrator account that owns Homebrew, or use a Homebrew prefix this account owns, to install, upgrade or remove packages." = "Questo account può consultare i pacchetti installati. Passa all’account amministratore che possiede Homebrew, oppure usa un prefix di Homebrew di questo account, per installare, aggiornare o rimuovere pacchetti.";
+"This account cannot use sudo" = "Questo account non può usare sudo";
+"This account is an administrator. Tankard can ask for the administrator password when a Homebrew step needs it." = "Questo account è amministratore. Tankard può chiedere la password di amministratore quando un passaggio di Homebrew la richiede.";
+"This account is not an administrator, so Tankard cannot ask for an administrator password. Formulae can still be managed when Homebrew's folder is writable. Apps that need sudo cannot be changed from this account." = "Questo account non è amministratore, quindi Tankard non può chiedere una password di amministratore. Le formule possono ancora essere gestite quando la cartella di Homebrew è scrivibile. Le app che richiedono sudo non possono essere modificate da questo account.";
 "This app is built with Electron. On this Mac's graphics card, with a newer macOS installed by OpenCore Legacy Patcher, apps like it may draw incorrectly: blank, black or flickering windows, or garbled text. Tankard doesn't change the app." = "Questa app è fatta con Electron. Con la scheda grafica di questo Mac e un macOS più recente installato con OpenCore Legacy Patcher, le app di questo tipo potrebbero essere visualizzate male: finestre vuote, nere o che sfarfallano, o testo illeggibile. Tankard non modifica l’app.";
 "This app will be closed during the upgrade and opened again afterwards: %@. Save your work in it first." = "Questa app verrà chiusa durante l'aggiornamento e riaperta dopo: %@. Salva prima il tuo lavoro.";
 "This brew has no `brew vulns` (it is new in Homebrew 7). Run `brew update` to get it." = "Questo brew non ha `brew vulns` (è nuovo in Homebrew 7). Esegui `brew update` per ottenerlo.";

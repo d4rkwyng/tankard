@@ -165,6 +165,7 @@ public extension AppStore {
     /// not found, no status yet, or something else is already running;
     /// then `busyNotice` says so, so the click isn't silently lost.
     func runQuick(_ args: [String]) async -> QuickResult? {
+        if refuseIfAccountCannotMutate() { return nil }
         guard !isBusy, let client = try? resolvedClient(), let detection = report?.intelbrew else {
             showBusyNotice(Self.notStartedNotice(BrewCommands.display(args), running: quickAction, upgrading: isUpgrading))
             return nil

@@ -1223,6 +1223,17 @@ sheet). Tests and the demo have no copy (`Dependencies.appReplaceSafety` nil). b
 doesn't compare the download with the installed app for `auto_updates` casks. Not
 available with `HOMEBREW_NO_INSTALL_FROM_API` set.
 
+**Standard-user launch check.** After the cached list is on screen, `start()` runs
+`AccountRunabilityProbe` off the main thread: whether the current user is in the `admin`
+group (`getgrnam("admin")`, `getgroups`; gid 80 if the name is missing) and POSIX
+`access` on the active prefix, Cellar, Caskroom and repository. An administrator is
+`.full`. A standard user with a writable tree is `.limitedNoSudo` (formulae allowed;
+packages `AdminPassword.required` are refused). A readable but unwritable tree is
+`.readOnly`; a missing or unreadable prefix is `.blocked`. Those two modes refuse
+mutating brew actions and skip `brew update`. Tests and demo leave the probe unset.
+The live app sets `.live`. Health, the window banner, Welcome and the first-launch
+sheet show the same result.
+
 **First-launch welcome.** Shown on a real launch once brew is usable and the package list
 is on screen, including a relaunch that shows the status cache and leaves `homebrewState`
 at `.checking`. Setup counts as finished only when the sheet is closed (Done, Adopt Apps,

@@ -275,7 +275,10 @@ public extension AppStore {
                                                                    ownAskpass: deps.askpassHelper))
         health = h
         toolSheet = .health
-        Task { await h.load() }
+        Task {
+            await refreshAccountRunability()
+            await h.load()
+        }
     }
 
     /// Homebrew ▸ Remove Unused Dependencies…: the dry run first.

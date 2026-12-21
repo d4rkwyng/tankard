@@ -223,6 +223,7 @@
 "Added (%lld)" = "추가됨(%lld)";
 "Adding tap" = "tap 추가 중";
 "Admin password" = "관리자 암호";
+"Administrator account" = "관리자 계정";
 "Adopt" = "가져오기";
 "Adopt %@" = "%@ 가져오기";
 "Adopt %@?" = "%@ 앱을 가져오겠습니까?";
@@ -572,6 +573,10 @@
 "Homebrew doesn't list Tankard %@ yet: the tap can take a little while after a release. Try again later, or download it." = "Homebrew에 아직 Tankard %@이(가) 없습니다. 릴리스 후 tap에 반영되기까지 시간이 걸릴 수 있습니다. 나중에 다시 시도하거나 다운로드하세요.";
 "Homebrew doesn't uninstall pinned packages. Unpin %@ first, or keep it." = "Homebrew는 고정된 패키지를 제거하지 않습니다. 먼저 %@의 고정을 해제하거나 그대로 두십시오.";
 "Homebrew downloads %@ %@ and puts it in place of the app at %@." = "Homebrew가 %1$@ %2$@을(를) 다운로드하여 %3$@에 있는 앱 대신 설치합니다.";
+"Homebrew folder cannot be read" = "Homebrew 폴더를 읽을 수 없습니다";
+"Homebrew folder is missing" = "Homebrew 폴더가 없습니다";
+"Homebrew folder is not writable" = "Homebrew 폴더에 쓸 수 없습니다";
+"Homebrew folder is writable" = "Homebrew 폴더에 쓸 수 있습니다";
 "Homebrew has a cask for these apps and the installed version matches (or the app updates itself, so brew doesn't compare)." = "Homebrew에 이 앱들의 cask가 있고 설치된 버전이 일치합니다(또는 앱이 자체 업데이트하므로 brew가 비교하지 않습니다).";
 "Homebrew has disabled this cask." = "Homebrew가 이 cask를 비활성화했습니다.";
 "Homebrew has finished. Quit Tankard?" = "Homebrew 작업이 끝났습니다. Tankard를 종료하시겠습니까?";
@@ -612,6 +617,7 @@
 "Homebrew's anonymous install analytics (formulae.brew.sh), to %@" = "Homebrew 익명 설치 통계(formulae.brew.sh), %@까지";
 "Homebrew's check-up found %lld things to look at" = "Homebrew 점검에서 살펴볼 항목 %lld개를 찾았습니다";
 "Homebrew's check-up has %lld notes" = "Homebrew 점검 노트 %lld개";
+"Homebrew's folder isn't writable by this standard user account" = "이 표준 사용자 계정으로는 Homebrew 폴더에 쓸 수 없습니다";
 "Homebrew's list changed while this was open. The plan now shows what is still outdated." = "이 창이 열려 있는 동안 Homebrew 목록이 바뀌었습니다. 이제 계획에는 아직 오래된 항목이 표시됩니다.";
 "Homebrew's official uninstaller" = "Homebrew 공식 제거 프로그램";
 "Homebrew's own check-up. Looking changes nothing." = "Homebrew 자체 점검입니다. 살펴보기만 하며 아무것도 바꾸지 않습니다.";
@@ -663,6 +669,7 @@
 "Installed without a bottle, but %@ has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same." = "bottle 없이 설치되었지만 %@에는 이 Mac용 bottle이 있습니다. 교체하면 대신 bottle을 사용하며 버전은 그대로입니다.";
 "Installed without a bottle; a bottle exists for the current version" = "bottle 없이 설치됨; 현재 버전의 bottle이 있음";
 "Installing" = "설치 중";
+"Installing Homebrew needs an administrator account. This account is a standard user, so the installer will fail unless an administrator runs it." = "Homebrew를 설치하려면 관리자 계정이 필요합니다. 이 계정은 표준 사용자이므로 관리자가 실행하지 않으면 설치 프로그램이 실패합니다.";
 "Installing compiles from source, which can take a long time on older Macs." = "설치하면 소스에서 컴파일되며 오래된 Mac에서는 오래 걸릴 수 있습니다.";
 "Installing runs code from the tap %@ and trusts it for this cask." = "설치하면 탭 %@의 코드가 실행되고, 이 cask에 대해 그 탭을 신뢰하게 됩니다.";
 "Installing runs code from the tap %@ and trusts it for this formula." = "설치하면 탭 %@의 코드가 실행되고, 이 포뮬러에 대해 그 탭을 신뢰하게 됩니다.";
@@ -1174,6 +1181,7 @@
 "Some taps aren't trusted" = "일부 tap을 신뢰하지 않음";
 "Source" = "소스";
 "Space used by Homebrew's downloaded files" = "Homebrew가 다운로드한 파일이 차지하는 공간";
+"Standard user account" = "표준 사용자 계정";
 "Start" = "시작";
 "Start also registers it to launch at login." = "시작하면 로그인 시 실행되도록 등록도 합니다.";
 "Starts now without the permission. macOS may stop the steps that change apps; Tankard then says so." = "권한 없이 지금 시작합니다. macOS가 앱을 변경하는 단계를 막을 수 있으며, 그러면 Tankard가 알려 줍니다.";
@@ -1222,9 +1230,12 @@
 "Tankard Help" = "Tankard 도움말";
 "Tankard Updates" = "Tankard 업데이트";
 "Tankard asks for the password in a dialog and passes it only to sudo; it never stores it. If you cancel, the sheet shows the command for Terminal." = "Tankard는 대화상자에서 암호를 묻고 sudo에만 전달하며, 절대 저장하지 않습니다. 취소하면 시트에 터미널용 명령이 표시됩니다.";
+"Tankard can manage Homebrew formulae on this account, but not administrator operations" = "이 계정에서 Tankard는 Homebrew formula는 관리할 수 있지만 관리자 작업은 할 수 없습니다";
+"Tankard can only browse Homebrew on this account" = "이 계정에서 Tankard는 Homebrew를 살펴보기만 할 수 있습니다";
 "Tankard can only replace a regular Brewfile that you own. Nothing was changed." = "Tankard는 본인이 소유한 일반 Brewfile만 교체할 수 있습니다. 변경된 내용은 없습니다.";
 "Tankard can't ask for it here, so the sheet will show the command for Terminal." = "여기서는 암호를 물을 수 없으므로 시트에 터미널용 명령이 표시됩니다.";
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard는 여기서 암호를 물을 수 없습니다. 대신 할 일은 세부사항을 참고하세요.";
+"Tankard cannot manage Homebrew on this account" = "이 계정에서 Tankard는 Homebrew를 관리할 수 없습니다";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard는 각 앱의 버전을 Homebrew의 버전과 비교합니다. 일치하면 앱을 옮기지 않고 Homebrew가 업데이트를 맡습니다.";
 "Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed." = "Tankard가 기존 Brewfile을 백업하지 못해 교체하지 않았습니다. 변경된 내용은 없습니다.";
 "Tankard couldn't check %@ after the stop. Run it again if it misbehaves." = "중지 후 Tankard가 %@을(를) 확인할 수 없었습니다. 문제가 있으면 다시 실행하세요.";
@@ -1356,6 +1367,15 @@
 "This Brewfile loads other files. Tankard runs a private copy, so files it loads by a path relative to the Brewfile won't be found." = "이 Brewfile은 다른 파일을 불러옵니다. Tankard는 비공개 사본을 실행하므로, Brewfile 기준의 상대 경로로 불러오는 파일은 찾지 못합니다.";
 "This Brewfile was downloaded from the internet. A downloaded Brewfile can run any program on this Mac as soon as brew reads it." = "이 Brewfile은 인터넷에서 다운로드되었습니다. 다운로드한 Brewfile은 brew가 읽는 즉시 이 Mac에서 어떤 프로그램이든 실행할 수 있습니다.";
 "This Homebrew can install command-line tools but not apps like Firefox or VLC. Turning apps on is a one-time download of about 620 MB." = "이 Homebrew는 명령줄 도구는 설치할 수 있지만 Firefox나 VLC 같은 앱은 설치할 수 없습니다. 앱을 켜려면 약 620MB를 한 번 다운로드해야 합니다.";
+"This Mac account is not an administrator, and Homebrew's folder (%@) is missing or cannot be read. Switch to the administrator account that owns Homebrew, or install Homebrew in a prefix this account owns." = "이 Mac 계정은 관리자가 아니며 Homebrew 폴더(%@)가 없거나 읽을 수 없습니다. Homebrew를 소유한 관리자 계정으로 전환하거나, 이 계정이 소유한 prefix에 Homebrew를 설치하세요.";
+"This Mac account is not an administrator, and Homebrew's folder (%@) is not writable by this user. Tankard can still show installed packages if Homebrew can run. To install, upgrade or remove packages, switch to the administrator account that owns Homebrew, grant this account write access, or use a Homebrew prefix this account owns." = "이 Mac 계정은 관리자가 아니며 이 사용자는 Homebrew 폴더(%@)에 쓸 수 없습니다. Homebrew를 실행할 수 있으면 Tankard는 설치된 패키지를 계속 보여 줄 수 있습니다. 패키지를 설치, 업그레이드 또는 제거하려면 Homebrew를 소유한 관리자 계정으로 전환하거나, 이 계정에 쓰기 권한을 주거나, 이 계정이 소유한 Homebrew prefix를 사용하세요.";
+"This Mac account is not an administrator, so Tankard cannot ask for an administrator password. Apps and other steps that need sudo cannot be installed, upgraded or removed here." = "이 Mac 계정은 관리자가 아니므로 Tankard는 관리자 암호를 요청할 수 없습니다. sudo가 필요한 앱과 기타 단계는 여기에서 설치, 업그레이드 또는 제거할 수 없습니다.";
+"This Mac account is not an administrator, so sudo cannot run even with this account's password. Homebrew's folder is writable, so formulae can still be installed, upgraded and removed. Apps and other steps that need an administrator password cannot. Switch to an administrator account for those." = "이 Mac 계정은 관리자가 아니므로 이 계정의 암호로도 sudo를 실행할 수 없습니다. Homebrew 폴더에는 쓸 수 있으므로 formula는 계속 설치, 업그레이드, 제거할 수 있습니다. 관리자 암호가 필요한 앱과 기타 단계는 할 수 없습니다. 그런 작업은 관리자 계정으로 전환하세요.";
+"This Mac account is not an administrator." = "이 Mac 계정은 관리자가 아닙니다.";
+"This account can browse installed packages. Switch to the administrator account that owns Homebrew, or use a Homebrew prefix this account owns, to install, upgrade or remove packages." = "이 계정은 설치된 패키지를 살펴볼 수 있습니다. 패키지를 설치, 업그레이드 또는 제거하려면 Homebrew를 소유한 관리자 계정으로 전환하거나 이 계정이 소유한 Homebrew prefix를 사용하세요.";
+"This account cannot use sudo" = "이 계정은 sudo를 사용할 수 없습니다";
+"This account is an administrator. Tankard can ask for the administrator password when a Homebrew step needs it." = "이 계정은 관리자입니다. Homebrew 단계에 필요할 때 Tankard는 관리자 암호를 요청할 수 있습니다.";
+"This account is not an administrator, so Tankard cannot ask for an administrator password. Formulae can still be managed when Homebrew's folder is writable. Apps that need sudo cannot be changed from this account." = "이 계정은 관리자가 아니므로 Tankard는 관리자 암호를 요청할 수 없습니다. Homebrew 폴더에 쓸 수 있으면 formula는 계속 관리할 수 있습니다. sudo가 필요한 앱은 이 계정에서 변경할 수 없습니다.";
 "This app is built with Electron. On this Mac's graphics card, with a newer macOS installed by OpenCore Legacy Patcher, apps like it may draw incorrectly: blank, black or flickering windows, or garbled text. Tankard doesn't change the app." = "이 앱은 Electron으로 만들어졌습니다. 이 Mac의 그래픽 카드에서 OpenCore Legacy Patcher로 설치한 최신 macOS를 사용하면 이런 앱이 제대로 표시되지 않을 수 있습니다(빈 창, 검은 창, 깜박이는 창 또는 깨진 글자). Tankard는 앱을 변경하지 않습니다.";
 "This app will be closed during the upgrade and opened again afterwards: %@. Save your work in it first." = "이 앱은 업그레이드하는 동안 닫혔다가 다시 열립니다: %@. 먼저 작업을 저장하세요.";
 "This brew has no `brew vulns` (it is new in Homebrew 7). Run `brew update` to get it." = "이 brew에는 `brew vulns`가 없습니다(Homebrew 7에서 새로 추가됨). `brew update`를 실행하여 받으세요.";

@@ -15135,6 +15135,58 @@
         }
       }
     },
+    "Administrator account": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administratorkonto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compte administrateur"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta de administrador"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理者アカウント"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理员账户"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conta de administrador"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account amministratore"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "관리자 계정"
+          }
+        }
+      }
+    },
     "Adopt": {
       "localizations": {
         "de": {
@@ -33617,6 +33669,214 @@
         }
       }
     },
+    "Homebrew folder cannot be read": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Homebrew-Ordner kann nicht gelesen werden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le dossier Homebrew ne peut pas être lu"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede leer la carpeta de Homebrew"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewのフォルダを読み取れません"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取 Homebrew 文件夹"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é possível ler a pasta do Homebrew"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile leggere la cartella di Homebrew"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 폴더를 읽을 수 없습니다"
+          }
+        }
+      }
+    },
+    "Homebrew folder is missing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Homebrew-Ordner fehlt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le dossier Homebrew est manquant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falta la carpeta de Homebrew"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewのフォルダがありません"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到 Homebrew 文件夹"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A pasta do Homebrew está ausente"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manca la cartella di Homebrew"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 폴더가 없습니다"
+          }
+        }
+      }
+    },
+    "Homebrew folder is not writable": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Homebrew-Ordner ist nicht beschreibbar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le dossier Homebrew n’est pas accessible en écriture"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carpeta de Homebrew no se puede escribir"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewのフォルダに書き込めません"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 文件夹不可写"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A pasta do Homebrew não permite gravação"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cartella di Homebrew non è scrivibile"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 폴더에 쓸 수 없습니다"
+          }
+        }
+      }
+    },
+    "Homebrew folder is writable": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Homebrew-Ordner ist beschreibbar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le dossier Homebrew est accessible en écriture"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carpeta de Homebrew se puede escribir"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewのフォルダに書き込めます"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 文件夹可写"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A pasta do Homebrew permite gravação"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cartella di Homebrew è scrivibile"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 폴더에 쓸 수 있습니다"
+          }
+        }
+      }
+    },
     "Homebrew has a cask for these apps and the installed version matches (or the app updates itself, so brew doesn't compare).": {
       "localizations": {
         "de": {
@@ -35921,6 +36181,58 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Homebrew's folder isn't writable by this standard user account": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Homebrew-Ordner ist für dieses Standardbenutzerkonto nicht beschreibbar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le dossier de Homebrew n’est pas accessible en écriture pour ce compte utilisateur standard"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carpeta de Homebrew no se puede escribir con esta cuenta de usuario estándar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この標準ユーザアカウントではHomebrewのフォルダに書き込めません"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此标准用户账户无法写入 Homebrew 文件夹"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A pasta do Homebrew não permite gravação nesta conta de usuário padrão"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cartella di Homebrew non è scrivibile da questo account utente standard"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 표준 사용자 계정으로는 Homebrew 폴더에 쓸 수 없습니다"
           }
         }
       }
@@ -38573,6 +38885,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "설치 중"
+          }
+        }
+      }
+    },
+    "Installing Homebrew needs an administrator account. This account is a standard user, so the installer will fail unless an administrator runs it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Installieren von Homebrew ist ein Administratorkonto nötig. Dieses Konto ist ein Standardbenutzer, daher schlägt das Installationsprogramm fehl, sofern es kein Administrator ausführt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’installation de Homebrew nécessite un compte administrateur. Ce compte est un utilisateur standard, donc le programme d’installation échouera sauf si un administrateur l’exécute."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalar Homebrew requiere una cuenta de administrador. Esta cuenta es de usuario estándar, así que el instalador fallará a menos que lo ejecute un administrador."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewのインストールには管理者アカウントが必要です。このアカウントは標準ユーザなので、管理者が実行しない限りインストーラは失敗します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装 Homebrew 需要管理员账户。此账户是标准用户，除非由管理员运行，否则安装程序会失败。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalar o Homebrew exige uma conta de administrador. Esta conta é de usuário padrão, então o instalador falhará a menos que um administrador o execute."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per installare Homebrew serve un account amministratore. Questo account è un utente standard, quindi il programma di installazione non riuscirà a meno che non lo esegua un amministratore."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew를 설치하려면 관리자 계정이 필요합니다. 이 계정은 표준 사용자이므로 관리자가 실행하지 않으면 설치 프로그램이 실패합니다."
           }
         }
       }
@@ -66061,6 +66425,58 @@
         }
       }
     },
+    "Standard user account": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standardbenutzerkonto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compte utilisateur standard"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta de usuario estándar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標準ユーザアカウント"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标准用户账户"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conta de usuário padrão"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account utente standard"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "표준 사용자 계정"
+          }
+        }
+      }
+    },
     "Start": {
       "localizations": {
         "de": {
@@ -68610,6 +69026,110 @@
         }
       }
     },
+    "Tankard can manage Homebrew formulae on this account, but not administrator operations": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard kann Homebrew-Formeln auf diesem Konto verwalten, aber keine Administratorvorgänge"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard peut gérer les formules Homebrew sur ce compte, mais pas les opérations d’administrateur"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard puede gestionar fórmulas de Homebrew en esta cuenta, pero no operaciones de administrador"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントではHomebrewのformulaは管理できますが、管理者操作はできません"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 可以在此账户上管理 Homebrew formula，但不能执行管理员操作"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard pode gerenciar fórmulas do Homebrew nesta conta, mas não operações de administrador"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard può gestire le formule di Homebrew su questo account, ma non le operazioni da amministratore"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정에서 Tankard는 Homebrew formula는 관리할 수 있지만 관리자 작업은 할 수 없습니다"
+          }
+        }
+      }
+    },
+    "Tankard can only browse Homebrew on this account": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard kann Homebrew auf diesem Konto nur durchsehen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard peut seulement consulter Homebrew sur ce compte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard solo puede consultar Homebrew en esta cuenta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントではTankardはHomebrewを閲覧できるだけです"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在此账户上 Tankard 只能浏览 Homebrew"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard só pode consultar o Homebrew nesta conta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su questo account Tankard può solo consultare Homebrew"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정에서 Tankard는 Homebrew를 살펴보기만 할 수 있습니다"
+          }
+        }
+      }
+    },
     "Tankard can only replace a regular Brewfile that you own. Nothing was changed.": {
       "localizations": {
         "de": {
@@ -68762,6 +69282,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tankard는 여기서 암호를 물을 수 없습니다. 대신 할 일은 세부사항을 참고하세요."
+          }
+        }
+      }
+    },
+    "Tankard cannot manage Homebrew on this account": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard kann Homebrew auf diesem Konto nicht verwalten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard ne peut pas gérer Homebrew sur ce compte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard no puede gestionar Homebrew en esta cuenta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントではTankardはHomebrewを管理できません"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 无法在此账户上管理 Homebrew"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard não pode gerenciar o Homebrew nesta conta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard non può gestire Homebrew su questo account"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정에서 Tankard는 Homebrew를 관리할 수 없습니다"
           }
         }
       }
@@ -75688,6 +76260,474 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 Homebrew는 명령줄 도구는 설치할 수 있지만 Firefox나 VLC 같은 앱은 설치할 수 없습니다. 앱을 켜려면 약 620MB를 한 번 다운로드해야 합니다."
+          }
+        }
+      }
+    },
+    "This Mac account is not an administrator, and Homebrew's folder (%@) is missing or cannot be read. Switch to the administrator account that owns Homebrew, or install Homebrew in a prefix this account owns.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Mac-Konto ist kein Administrator, und der Homebrew-Ordner (%@) fehlt oder kann nicht gelesen werden. Wechseln Sie zum Administratorkonto, dem Homebrew gehört, oder installieren Sie Homebrew in einem Prefix, das diesem Konto gehört."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce compte Mac n’est pas administrateur, et le dossier de Homebrew (%@) est manquant ou illisible. Passez au compte administrateur qui possède Homebrew, ou installez Homebrew dans un préfixe appartenant à ce compte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta cuenta del Mac no es de administrador, y la carpeta de Homebrew (%@) falta o no se puede leer. Cambia a la cuenta de administrador que posee Homebrew, o instala Homebrew en un prefijo que pertenezca a esta cuenta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacアカウントは管理者ではなく、Homebrewのフォルダ（%@）がないか読み取れません。Homebrewを所有する管理者アカウントに切り替えるか、このアカウントが所有するprefixにHomebrewをインストールしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Mac 账户不是管理员，并且 Homebrew 文件夹（%@）缺失或无法读取。请切换到拥有 Homebrew 的管理员账户，或在此账户拥有的 prefix 中安装 Homebrew。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta conta do Mac não é de administrador, e a pasta do Homebrew (%@) está ausente ou não pode ser lida. Mude para a conta de administrador que possui o Homebrew, ou instale o Homebrew em um prefixo desta conta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo account del Mac non è amministratore e la cartella di Homebrew (%@) manca o non può essere letta. Passa all’account amministratore che possiede Homebrew, oppure installa Homebrew in un prefix di questo account."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac 계정은 관리자가 아니며 Homebrew 폴더(%@)가 없거나 읽을 수 없습니다. Homebrew를 소유한 관리자 계정으로 전환하거나, 이 계정이 소유한 prefix에 Homebrew를 설치하세요."
+          }
+        }
+      }
+    },
+    "This Mac account is not an administrator, and Homebrew's folder (%@) is not writable by this user. Tankard can still show installed packages if Homebrew can run. To install, upgrade or remove packages, switch to the administrator account that owns Homebrew, grant this account write access, or use a Homebrew prefix this account owns.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Mac-Konto ist kein Administrator, und der Homebrew-Ordner (%@) ist für diesen Benutzer nicht beschreibbar. Tankard kann installierte Pakete weiterhin anzeigen, wenn Homebrew ausgeführt werden kann. Zum Installieren, Aktualisieren oder Entfernen von Paketen wechseln Sie zum Administratorkonto, dem Homebrew gehört, gewähren Sie diesem Konto Schreibzugriff oder verwenden Sie ein Homebrew-Prefix, das diesem Konto gehört."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce compte Mac n’est pas administrateur, et le dossier de Homebrew (%@) n’est pas accessible en écriture pour cet utilisateur. Tankard peut encore afficher les paquets installés si Homebrew peut s’exécuter. Pour installer, mettre à jour ou supprimer des paquets, passez au compte administrateur qui possède Homebrew, accordez l’écriture à ce compte, ou utilisez un préfixe Homebrew appartenant à ce compte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta cuenta del Mac no es de administrador, y este usuario no puede escribir en la carpeta de Homebrew (%@). Tankard aún puede mostrar los paquetes instalados si Homebrew puede ejecutarse. Para instalar, actualizar o quitar paquetes, cambia a la cuenta de administrador que posee Homebrew, concede acceso de escritura a esta cuenta o usa un prefijo de Homebrew que pertenezca a esta cuenta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacアカウントは管理者ではなく、このユーザはHomebrewのフォルダ（%@）に書き込めません。Homebrewが実行できれば、Tankardはインストール済みパッケージを表示できます。パッケージのインストール、アップグレード、削除には、Homebrewを所有する管理者アカウントに切り替えるか、このアカウントに書き込み権限を与えるか、このアカウントが所有するHomebrew prefixを使ってください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Mac 账户不是管理员，并且此用户无法写入 Homebrew 文件夹（%@）。如果 Homebrew 可以运行，Tankard 仍可显示已安装的软件包。若要安装、升级或移除软件包，请切换到拥有 Homebrew 的管理员账户，授予此账户写入权限，或使用此账户拥有的 Homebrew prefix。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta conta do Mac não é de administrador, e este usuário não pode gravar na pasta do Homebrew (%@). O Tankard ainda pode mostrar os pacotes instalados se o Homebrew puder ser executado. Para instalar, atualizar ou remover pacotes, mude para a conta de administrador que possui o Homebrew, conceda acesso de gravação a esta conta ou use um prefixo do Homebrew desta conta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo account del Mac non è amministratore e questo utente non può scrivere nella cartella di Homebrew (%@). Tankard può comunque mostrare i pacchetti installati se Homebrew può essere eseguito. Per installare, aggiornare o rimuovere pacchetti, passa all’account amministratore che possiede Homebrew, concedi a questo account l’accesso in scrittura oppure usa un prefix di Homebrew di questo account."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac 계정은 관리자가 아니며 이 사용자는 Homebrew 폴더(%@)에 쓸 수 없습니다. Homebrew를 실행할 수 있으면 Tankard는 설치된 패키지를 계속 보여 줄 수 있습니다. 패키지를 설치, 업그레이드 또는 제거하려면 Homebrew를 소유한 관리자 계정으로 전환하거나, 이 계정에 쓰기 권한을 주거나, 이 계정이 소유한 Homebrew prefix를 사용하세요."
+          }
+        }
+      }
+    },
+    "This Mac account is not an administrator, so Tankard cannot ask for an administrator password. Apps and other steps that need sudo cannot be installed, upgraded or removed here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Mac-Konto ist kein Administrator, daher kann Tankard nicht nach einem Administratorkennwort fragen. Apps und andere Schritte, die sudo benötigen, können hier nicht installiert, aktualisiert oder entfernt werden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce compte Mac n’est pas administrateur, donc Tankard ne peut pas demander de mot de passe administrateur. Les apps et les autres étapes qui nécessitent sudo ne peuvent pas être installées, mises à jour ou supprimées ici."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta cuenta del Mac no es de administrador, así que Tankard no puede pedir una contraseña de administrador. Las apps y otros pasos que necesitan sudo no se pueden instalar, actualizar ni quitar aquí."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacアカウントは管理者ではないため、Tankardは管理者パスワードを求められません。sudoが必要なアプリやその他の手順は、ここではインストール、アップグレード、削除できません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Mac 账户不是管理员，因此 Tankard 无法请求管理员密码。需要 sudo 的 App 和其他步骤无法在此安装、升级或移除。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta conta do Mac não é de administrador, então o Tankard não pode pedir uma senha de administrador. Apps e outras etapas que precisam de sudo não podem ser instalados, atualizados ou removidos aqui."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo account del Mac non è amministratore, quindi Tankard non può chiedere una password di amministratore. Le app e gli altri passaggi che richiedono sudo non possono essere installati, aggiornati o rimossi qui."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac 계정은 관리자가 아니므로 Tankard는 관리자 암호를 요청할 수 없습니다. sudo가 필요한 앱과 기타 단계는 여기에서 설치, 업그레이드 또는 제거할 수 없습니다."
+          }
+        }
+      }
+    },
+    "This Mac account is not an administrator, so sudo cannot run even with this account's password. Homebrew's folder is writable, so formulae can still be installed, upgraded and removed. Apps and other steps that need an administrator password cannot. Switch to an administrator account for those.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Mac-Konto ist kein Administrator, daher kann sudo auch mit dem Kennwort dieses Kontos nicht ausgeführt werden. Der Homebrew-Ordner ist beschreibbar, daher können Formeln weiterhin installiert, aktualisiert und entfernt werden. Apps und andere Schritte, die ein Administratorkennwort benötigen, gehen nicht. Wechseln Sie dafür zu einem Administratorkonto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce compte Mac n’est pas administrateur, donc sudo ne peut pas s’exécuter même avec le mot de passe de ce compte. Le dossier de Homebrew est accessible en écriture, donc les formules peuvent encore être installées, mises à jour et supprimées. Les apps et les autres étapes qui nécessitent un mot de passe administrateur ne le peuvent pas. Passez à un compte administrateur pour celles-ci."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta cuenta del Mac no es de administrador, así que sudo no puede ejecutarse ni con la contraseña de esta cuenta. La carpeta de Homebrew se puede escribir, así que las fórmulas aún se pueden instalar, actualizar y quitar. Las apps y otros pasos que necesitan una contraseña de administrador no pueden. Cambia a una cuenta de administrador para esos casos."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacアカウントは管理者ではないため、このアカウントのパスワードでもsudoは実行できません。Homebrewのフォルダには書き込めるので、formulaのインストール、アップグレード、削除はできます。管理者パスワードが必要なアプリやその他の手順はできません。それらには管理者アカウントに切り替えてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Mac 账户不是管理员，因此即使使用此账户的密码也无法运行 sudo。Homebrew 文件夹可写，因此仍可安装、升级和移除 formula。需要管理员密码的 App 和其他步骤则不行。这些操作请切换到管理员账户。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta conta do Mac não é de administrador, então o sudo não pode ser executado nem com a senha desta conta. A pasta do Homebrew permite gravação, então as fórmulas ainda podem ser instaladas, atualizadas e removidas. Apps e outras etapas que precisam de senha de administrador não podem. Mude para uma conta de administrador nesses casos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo account del Mac non è amministratore, quindi sudo non può essere eseguito nemmeno con la password di questo account. La cartella di Homebrew è scrivibile, quindi le formule possono ancora essere installate, aggiornate e rimosse. Le app e gli altri passaggi che richiedono una password di amministratore no. Per quelli passa a un account amministratore."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac 계정은 관리자가 아니므로 이 계정의 암호로도 sudo를 실행할 수 없습니다. Homebrew 폴더에는 쓸 수 있으므로 formula는 계속 설치, 업그레이드, 제거할 수 있습니다. 관리자 암호가 필요한 앱과 기타 단계는 할 수 없습니다. 그런 작업은 관리자 계정으로 전환하세요."
+          }
+        }
+      }
+    },
+    "This Mac account is not an administrator.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Mac-Konto ist kein Administrator."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce compte Mac n’est pas administrateur."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta cuenta del Mac no es de administrador."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacアカウントは管理者ではありません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Mac 账户不是管理员。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta conta do Mac não é de administrador."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo account del Mac non è amministratore."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac 계정은 관리자가 아닙니다."
+          }
+        }
+      }
+    },
+    "This account can browse installed packages. Switch to the administrator account that owns Homebrew, or use a Homebrew prefix this account owns, to install, upgrade or remove packages.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Konto kann installierte Pakete durchsehen. Wechseln Sie zum Administratorkonto, dem Homebrew gehört, oder verwenden Sie ein Homebrew-Prefix, das diesem Konto gehört, um Pakete zu installieren, zu aktualisieren oder zu entfernen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce compte peut consulter les paquets installés. Passez au compte administrateur qui possède Homebrew, ou utilisez un préfixe Homebrew appartenant à ce compte, pour installer, mettre à jour ou supprimer des paquets."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta cuenta puede consultar los paquetes instalados. Cambia a la cuenta de administrador que posee Homebrew, o usa un prefijo de Homebrew que pertenezca a esta cuenta, para instalar, actualizar o quitar paquetes."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントはインストール済みパッケージを閲覧できます。パッケージのインストール、アップグレード、削除には、Homebrewを所有する管理者アカウントに切り替えるか、このアカウントが所有するHomebrew prefixを使ってください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此账户可以浏览已安装的软件包。若要安装、升级或移除软件包，请切换到拥有 Homebrew 的管理员账户，或使用此账户拥有的 Homebrew prefix。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta conta pode consultar os pacotes instalados. Mude para a conta de administrador que possui o Homebrew, ou use um prefixo do Homebrew desta conta, para instalar, atualizar ou remover pacotes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo account può consultare i pacchetti installati. Passa all’account amministratore che possiede Homebrew, oppure usa un prefix di Homebrew di questo account, per installare, aggiornare o rimuovere pacchetti."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정은 설치된 패키지를 살펴볼 수 있습니다. 패키지를 설치, 업그레이드 또는 제거하려면 Homebrew를 소유한 관리자 계정으로 전환하거나 이 계정이 소유한 Homebrew prefix를 사용하세요."
+          }
+        }
+      }
+    },
+    "This account cannot use sudo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Konto kann sudo nicht verwenden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce compte ne peut pas utiliser sudo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta cuenta no puede usar sudo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントはsudoを使えません"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此账户无法使用 sudo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta conta não pode usar o sudo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo account non può usare sudo"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정은 sudo를 사용할 수 없습니다"
+          }
+        }
+      }
+    },
+    "This account is an administrator. Tankard can ask for the administrator password when a Homebrew step needs it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Konto ist ein Administrator. Tankard kann nach dem Administratorkennwort fragen, wenn ein Homebrew-Schritt es benötigt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce compte est administrateur. Tankard peut demander le mot de passe administrateur lorsqu’une étape Homebrew en a besoin."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta cuenta es de administrador. Tankard puede pedir la contraseña de administrador cuando un paso de Homebrew la necesita."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントは管理者です。Homebrewの手順が必要なとき、Tankardは管理者パスワードを求められます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此账户是管理员。当 Homebrew 步骤需要时，Tankard 可以请求管理员密码。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta conta é de administrador. O Tankard pode pedir a senha de administrador quando uma etapa do Homebrew precisar dela."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo account è amministratore. Tankard può chiedere la password di amministratore quando un passaggio di Homebrew la richiede."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정은 관리자입니다. Homebrew 단계에 필요할 때 Tankard는 관리자 암호를 요청할 수 있습니다."
+          }
+        }
+      }
+    },
+    "This account is not an administrator, so Tankard cannot ask for an administrator password. Formulae can still be managed when Homebrew's folder is writable. Apps that need sudo cannot be changed from this account.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Konto ist kein Administrator, daher kann Tankard nicht nach einem Administratorkennwort fragen. Formeln können weiterhin verwaltet werden, wenn der Homebrew-Ordner beschreibbar ist. Apps, die sudo benötigen, können von diesem Konto aus nicht geändert werden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce compte n’est pas administrateur, donc Tankard ne peut pas demander de mot de passe administrateur. Les formules peuvent encore être gérées lorsque le dossier de Homebrew est accessible en écriture. Les apps qui nécessitent sudo ne peuvent pas être modifiées depuis ce compte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta cuenta no es de administrador, así que Tankard no puede pedir una contraseña de administrador. Las fórmulas aún se pueden gestionar cuando la carpeta de Homebrew se puede escribir. Las apps que necesitan sudo no se pueden cambiar desde esta cuenta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントは管理者ではないため、Tankardは管理者パスワードを求められません。Homebrewのフォルダに書き込める場合、formulaは引き続き管理できます。sudoが必要なアプリは、このアカウントからは変更できません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此账户不是管理员，因此 Tankard 无法请求管理员密码。当 Homebrew 文件夹可写时，仍可管理 formula。需要 sudo 的 App 无法从此账户更改。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta conta não é de administrador, então o Tankard não pode pedir uma senha de administrador. As fórmulas ainda podem ser gerenciadas quando a pasta do Homebrew permite gravação. Apps que precisam de sudo não podem ser alterados nesta conta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo account non è amministratore, quindi Tankard non può chiedere una password di amministratore. Le formule possono ancora essere gestite quando la cartella di Homebrew è scrivibile. Le app che richiedono sudo non possono essere modificate da questo account."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정은 관리자가 아니므로 Tankard는 관리자 암호를 요청할 수 없습니다. Homebrew 폴더에 쓸 수 있으면 formula는 계속 관리할 수 있습니다. sudo가 필요한 앱은 이 계정에서 변경할 수 없습니다."
           }
         }
       }

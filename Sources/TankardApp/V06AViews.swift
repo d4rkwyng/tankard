@@ -247,6 +247,18 @@ struct HealthSheet: View {
 
     @ViewBuilder
     private var results: some View {
+        if let access = store.accountRunability {
+            VStack(alignment: .leading, spacing: 4) {
+                Label(AccountRunabilityCopy.healthTitle(access), systemImage: access.user == .administrator ? "person.badge.key" : "person")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(access.mode == .full ? Color.primary : (access.mode == .limitedNoSudo ? Color.primary : Color.orange))
+                Text(AccountRunabilityCopy.folderStatus(access))
+                    .font(.system(size: 11.5)).foregroundStyle(.secondary)
+                Text(AccountRunabilityCopy.healthDetail(access))
+                    .font(.system(size: 11.5)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
         if let d = health.doctor {
             Text(health.summary).font(.system(size: 16, weight: .bold))
                 .foregroundStyle(d.warnings.isEmpty ? theme.accent : health.onlyHarmless ? Color.primary : Color.orange)
