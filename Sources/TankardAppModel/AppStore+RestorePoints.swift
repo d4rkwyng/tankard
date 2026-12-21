@@ -25,12 +25,18 @@ extension AppStore {
         RestoreDiff.between(point, packages)
     }
 
-    /// Opens the confirmation for restoring `point`.
+    /// Opens the confirmation for restoring `point`. The confirmation is
+    /// pinned to that restore point until it is cancelled, confirmed, or
+    /// the point is removed from the saved list.
     public func requestRestore(_ point: RestorePoint, pinAfter: Bool) {
+        if !restorePoints.points.isEmpty, !restorePoints.points.contains(where: { $0.id == point.id }) {
+            return
+        }
         let keep = restorePoints.settings.keepPreviousVersion
         var plan = RestorePlan.make(restoreDiff(point), installed: packages, pinAfter: pinAfter, keepPrevious: keep)
         plan.source = RestorePlan.Source(point: point, pinAfter: pinAfter, keepPrevious: keep)
         restorePoints.pendingPlan = plan
+        restorePoints.selection = point.id
     }
 
     /// Runs the confirmed plan through the queue, as one sheet session.
@@ -41,10 +47,18 @@ extension AppStore {
     /// from what is in the Cellar now. If that changed it, nothing runs:
     /// the confirmation shows the new plan and why, to confirm again.
     public func confirmRestore() {
-        guard let shown = restorePoints.pendingPlan else { return }
-        // 0.9.15: the confirmation is for the restore point
-        // that is selected now; a stale one is closed, nothing runs.
-        guard restorePoints.planBelongsToSelection(shown) else {
+        confirmRestore(shown: nil)
+    }
+
+    /// Confirms the pending restore. `shown` is the plan the confirmation
+    /// view is displaying; a click from a stale view whose source is not
+    /// the pending restore point is ignored.
+    public func confirmRestore(shown: RestorePlan?) {
+        guard let pending = restorePoints.pendingPlan else { return }
+        if let shown, shown.source?.point.id != pending.source?.point.id { return }
+        let shown = pending
+        if let id = shown.source?.point.id, !restorePoints.points.isEmpty,
+           !restorePoints.points.contains(where: { $0.id == id }) {
             restorePoints.pendingPlan = nil
             return
         }
