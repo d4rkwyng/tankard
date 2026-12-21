@@ -35,32 +35,79 @@ import TankardCore
 /// The upgrade run a quit interrupted (JSON in the settings' defaults).
 public struct RunJournal: Codable, Equatable, Sendable {
     /// Full names (tap-qualified where brew gives one) of the run's packages.
+    /// Kept for the offer's total and for journals written before `targetIDs`.
     public var targets: [String]
     /// How many of them had finished when Tankard quit (nil: unknown, a crash).
     public var finished: Int?
     public var savedAt: Date
     /// Older journals omit this flag and follow Upgrade All's rules.
     public var handPicked: Bool? = nil
-    /// Hand-picked package ids. A short name can also belong to a skipped or
-    /// held package in another tap or kind. A hand-picked journal without
-    /// ids offers nothing.
+    /// Package ids (`formula:<tap>/<name>` or `cask:<tap>/<token>`). A short
+    /// name, and even `fullName`, can belong to a formula and a cask at once.
+    /// A hand-picked journal without ids offers nothing. Older Upgrade All
+    /// journals omit this field and match by `fullName` only.
     public var targetIDs: [Package.ID]? = nil
 
     static let key = "interruptedRunJournal"
+
+    enum CodingKeys: String, CodingKey {
+        case targets, finished, savedAt, handPicked, targetIDs
+    }
+
+    public init(targets: [String], finished: Int?, savedAt: Date, handPicked: Bool? = nil, targetIDs: [Package.ID]? = nil) {
+        self.targets = targets
+        self.finished = finished
+        self.savedAt = savedAt
+        self.handPicked = handPicked
+        self.targetIDs = targetIDs
+    }
+
+    /// Journals on disk may omit later fields. A missing or mistyped optional
+    /// field is treated as absent so a damaged value cannot crash the launch
+    /// read; `targets` and `savedAt` stay required.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        targets = try c.decode([String].self, forKey: .targets)
+        finished = (try? c.decodeIfPresent(Int.self, forKey: .finished)) ?? nil
+        savedAt = try c.decode(Date.self, forKey: .savedAt)
+        handPicked = (try? c.decodeIfPresent(Bool.self, forKey: .handPicked)) ?? nil
+        targetIDs = (try? c.decodeIfPresent([Package.ID].self, forKey: .targetIDs)) ?? nil
+    }
 
     func encoded() -> Data? { try? JSONEncoder().encode(self) }
     static func decode(_ data: Data) -> RunJournal? { try? JSONDecoder().decode(RunJournal.self, from: data) }
 
     /// The journal's packages that `upgradable` still lists, in its order.
-    /// A hand-picked journal without package ids matches nothing.
+    /// Matching uses package ids when the journal has them, so a formula
+    /// never matches a same-named cask. A hand-picked journal without
+    /// package ids matches nothing. A journal that recorded only `fullName`
+    /// matches that full name, never the short `name`.
     func remaining(in upgradable: [Package]) -> [Package] {
-        if handPicked == true {
-            guard let targetIDs else { return [] }
+        if let targetIDs {
             let ids = Set(targetIDs)
             return upgradable.filter { ids.contains($0.id) }
         }
-        let names = Set(targets)
-        return upgradable.filter { names.contains($0.fullName) || names.contains($0.name) }
+        if handPicked == true { return [] }
+        return remainingByLegacyFullName(in: upgradable)
+    }
+
+    /// Older journals stored only `fullName`. Match that, not the short name.
+    /// A formula and a cask can share a full name: if both are still listed
+    /// and the journal named that full name once, the kind is unknown, so
+    /// neither is offered. Upgrade All of both wrote the name twice.
+    private func remainingByLegacyFullName(in upgradable: [Package]) -> [Package] {
+        var listed: [String: Int] = [:]
+        for name in targets { listed[name, default: 0] += 1 }
+        var kindsByFullName: [String: Set<PackageKind>] = [:]
+        for p in upgradable where listed[p.fullName] != nil {
+            kindsByFullName[p.fullName, default: []].insert(p.kind)
+        }
+        return upgradable.filter { p in
+            guard let count = listed[p.fullName], count > 0 else { return false }
+            let kinds = kindsByFullName[p.fullName] ?? []
+            if kinds.count > 1 && count < 2 { return false }
+            return true
+        }
     }
 }
 
@@ -246,7 +293,7 @@ extension AppStore {
 
     private func writeRunJournal(_ targets: [Package], finished: Int?, origin: PlanOrigin) {
         let j = RunJournal(targets: targets.map(\.fullName), finished: finished, savedAt: deps.now(),
-                           handPicked: !origin.isUpgradeAll, targetIDs: origin.isUpgradeAll ? nil : targets.map(\.id))
+                           handPicked: !origin.isUpgradeAll, targetIDs: targets.map(\.id))
         settings.defaults.set(j.encoded(), forKey: RunJournal.key)
     }
 

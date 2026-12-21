@@ -403,4 +403,19 @@ public extension AppStore {
         if kind == .revert && !intelbrewMode { return }
         managementSheet = kind
     }
+
+    /// The uninstall command the Homebrew menu sheet shows, pinned to the
+    /// prefix Tankard detected. nil when the prefix is not known yet.
+    func uninstallSheetCommand() -> String? {
+        guard let prefix = report?.host.prefix, !prefix.isEmpty else { return nil }
+        return HomebrewManagement.uninstallCommand(prefix: prefix)
+    }
+
+    /// The uninstall `.command` script the sheet's Open in Terminal writes,
+    /// pinned to the prefix Tankard detected. nil when the prefix is not
+    /// known yet.
+    func uninstallSheetScript() -> String? {
+        guard let prefix = report?.host.prefix, !prefix.isEmpty else { return nil }
+        return HomebrewManagement.uninstallScript(prefix: prefix)
+    }
 }

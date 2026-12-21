@@ -181,12 +181,16 @@ struct V0810ReplaceAppTests {
         try FakeBundle.make(app, version: "1.0")
         let live = AppReplaceSafety.live(root: root)
 
+        func listed(_ path: String) throws -> [String] {
+            try fm.contentsOfDirectory(atPath: path).sorted()
+        }
+
         // brew failed after removing the app: the copy goes back.
         var copy = try live.backup(app.path)
         try fm.removeItem(at: app)
         #expect(await live.finish(app.path, copy, false, "2.0") == .restored)
         #expect(FakeBundle.version(app) == "1.0")
-        #expect((try? fm.contentsOfDirectory(atPath: root.path))?.isEmpty ?? true)
+        #expect(try listed(root.path).isEmpty)
 
         // brew failed before touching it: the app stays, the copy too
         // (0.8.10: a failed run never deletes the copy unless it is back).
@@ -195,16 +199,41 @@ struct V0810ReplaceAppTests {
         #expect(FakeBundle.version(app) == "1.0" && FakeBundle.version(URL(fileURLWithPath: copy)) == "1.0")
         try fm.removeItem(atPath: (copy as NSString).deletingLastPathComponent)
 
+        // Sibling safety copies sit next to the target copy. Success
+        // cleanup must delete only the target's folder: deleting the
+        // parent of that folder would erase the siblings too.
+        let siblingBar = apps.appendingPathComponent("Bar.app")
+        let siblingBaz = apps.appendingPathComponent("Baz.app")
+        try FakeBundle.make(siblingBar, version: "1.0")
+        try FakeBundle.make(siblingBaz, version: "3.0")
+        let siblingBarCopy = try live.backup(siblingBar.path)
+        let siblingBazCopy = try live.backup(siblingBaz.path)
+        let siblingBarDir = (siblingBarCopy as NSString).deletingLastPathComponent
+        let siblingBazDir = (siblingBazCopy as NSString).deletingLastPathComponent
+
         // brew succeeded: the copy is deleted, the new app stays.
         copy = try live.backup(app.path)
+        let targetDir = (copy as NSString).deletingLastPathComponent
         try FakeBundle.make(app, version: "2.0")
         #expect(await live.finish(app.path, copy, true, "2.0") == .discarded)
         #expect(FakeBundle.version(app) == "2.0")
-        #expect((try? fm.contentsOfDirectory(atPath: root.path))?.isEmpty ?? true)
+        #expect(fm.fileExists(atPath: root.path))
+        let remaining = try listed(root.path)
+        #expect(!remaining.contains((targetDir as NSString).lastPathComponent))
+        #expect(remaining.contains((siblingBarDir as NSString).lastPathComponent))
+        #expect(remaining.contains((siblingBazDir as NSString).lastPathComponent))
+        #expect(!fm.fileExists(atPath: copy))
+        #expect(!fm.fileExists(atPath: targetDir))
+        #expect(fm.fileExists(atPath: siblingBarCopy))
+        #expect(fm.fileExists(atPath: siblingBazCopy))
+        #expect(FakeBundle.version(URL(fileURLWithPath: siblingBarCopy)) == "1.0")
+        #expect(FakeBundle.version(URL(fileURLWithPath: siblingBazCopy)) == "3.0")
+        try fm.removeItem(atPath: siblingBarDir)
+        try fm.removeItem(atPath: siblingBazDir)
 
         // No app to copy: an error, nothing left behind.
         #expect(throws: (any Error).self) { try live.backup(apps.appendingPathComponent("Missing.app").path) }
-        #expect((try? fm.contentsOfDirectory(atPath: root.path))?.isEmpty ?? true)
+        #expect(try listed(root.path).isEmpty)
     }
 }
 
