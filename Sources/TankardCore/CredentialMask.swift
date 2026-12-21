@@ -15,6 +15,8 @@ import Foundation
 /// Rules, in order:
 /// 1. A URL's userinfo: `https://user:token@host` -> `https://•••@host`
 ///    (any scheme; a user name alone too, as 0.8.4's proxy masking did).
+///    Scheme-less `user:password@host` is masked too (`•••@host`); a
+///    `git@github.com:…` remote has no `:` before `@` and is left alone.
 /// 2. Token query or fragment parameters: `?access_token=…`, `&token=…`,
 ///    `sig`, `signature`, `X-Amz-Signature`, `X-Amz-Credential`, `api_key`,
 ///    `key`, `secret`, `password`, … -> `?access_token=•••`. The value
@@ -47,6 +49,8 @@ public enum CredentialMask {
 
     public static let rules: [Rule] = [
         Rule(pattern: "([A-Za-z][A-Za-z0-9+.-]*://)[^/[:space:]@]*(@[^/[:space:]@]*)*@",
+             template: "$1" + marker + "@", caseInsensitive: false),
+        Rule(pattern: "(^|[^A-Za-z0-9+.-])([^/[:space:]@]+:[^/[:space:]@]*(@[^/[:space:]@]*)*@)",
              template: "$1" + marker + "@", caseInsensitive: false),
         Rule(pattern: "([?&;#](\(tokenParams))=)[^&;#[:space:]]+",
              template: "$1" + marker, caseInsensitive: true),

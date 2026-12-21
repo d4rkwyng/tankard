@@ -295,8 +295,12 @@ too) and `NO_PROXY`. Tankard reads all ten from its environment and the shell st
 unset) and passes the eight bin/brew keeps; the other two show in Health as dropped by brew.
 `EnvFileParser.parseShell` reads them, plus one expansion: a proxy set to another proxy
 assigned earlier in the same file (`export https_proxy=$http_proxy`). The git probes get the
-proxies too (`git ls-remote` for the fork status). Health masks a proxy URL's user:password
-(`http://•••@proxy:8080`, `ProxySettings.mask`) and the same in the `brew config` and
+proxies too (`git ls-remote` for the fork status). Empty or whitespace-only values are
+treated as unset. `ProxySettings.parse` reads scheme, userinfo, host (including bracketed
+IPv6), and port; a missing scheme is allowed, as curl accepts it. Names stay case-sensitive.
+Health masks a proxy URL's user:password
+(`http://•••@proxy:8080`, `ProxySettings.mask`), including passwords with `@`, `:`, or `/`,
+and the same in the `brew config` and
 `brew doctor` text it shows (`maskText`: brew config prints proxy values as they are);
 Tankard never logs the environment it passes. Checked on 7.0.14 with a throwaway HOME
 (`EnvironmentRealCanary`): a profile's `http_proxy=http://u:p@127.0.0.1:9` gives
