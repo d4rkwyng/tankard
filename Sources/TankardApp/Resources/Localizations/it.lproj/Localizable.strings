@@ -521,7 +521,9 @@
 "Formulae that build from source may fail. Software Update installs the new version." = "Le formulae che si compilano dai sorgenti potrebbero non riuscire. Aggiornamento Software installa la nuova versione.";
 "Formulae that build from source may fail. The App Store updates Xcode." = "Le formulae che si compilano dai sorgenti potrebbero non riuscire. L'App Store aggiorna Xcode.";
 "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest compile from source when installed." = "Formulae con una bottle per questo Mac (di Intelbrew o di Homebrew). Le altre si compilano dai sorgenti all'installazione.";
+"Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest have no bottle here." = "Formule con una bottle per questo Mac (Intelbrew o Homebrew). Le altre non hanno una bottle qui.";
 "Formulae with a bottle for this Mac. The rest compile from source when installed." = "Formulae con una bottle per questo Mac. Le altre si compilano dai sorgenti all'installazione.";
+"Formulae with a bottle for this Mac. The rest have no bottle here." = "Formule con una bottle per questo Mac. Le altre non hanno una bottle qui.";
 "Free up some space (Clean Up helps), then retry." = "Libera spazio (Pulisci aiuta), poi riprova.";
 "From Homebrew's security check (OSV.dev)." = "Dal controllo di sicurezza di Homebrew (OSV.dev).";
 "From brew vulns (OSV.dev)." = "Da brew vulns (OSV.dev).";
@@ -679,6 +681,7 @@
 "It's pinned. Unpin it first." = "È bloccato. Sbloccalo prima.";
 "Its dependencies stay installed (brew autoremove removes unused ones)" = "Le sue dipendenze restano installate (brew autoremove rimuove quelle inutilizzate)";
 "Its tap has no bottle for this Mac, so reinstalling or upgrading builds it from source." = "Il suo tap non ha una bottle per questo Mac, quindi reinstallarlo o aggiornarlo lo compila dai sorgenti.";
+"Its tap has no bottle for this Mac. Reinstalling or upgrading downloads a ready-made program." = "Il tap non ha una bottle per questo Mac. Reinstallare o aggiornare scarica un programma già pronto.";
 "KB" = "KB";
 "KB/s" = "KB/s";
 "Keep Old Versions" = "Conserva le versioni precedenti";
@@ -762,8 +765,10 @@
 "No bottle" = "Nessuna bottle";
 "No bottle for this Mac yet. Reinstalling or upgrading compiles from source." = "Ancora nessuna bottle per questo Mac. Reinstallare o aggiornare compila dai sorgenti.";
 "No bottle for this Mac." = "Nessuna bottle per questo Mac.";
+"No bottle for this Mac. Reinstalling or upgrading downloads a ready-made program." = "Nessuna bottle per questo Mac. Reinstallare o aggiornare scarica un programma già pronto.";
 "No bottle for this Mac: %@. Reinstalling builds from source." = "Nessuna bottle per questo Mac: %@. La reinstallazione compila dal sorgente.";
 "No bottle for this Mac; reinstalling compiles" = "Nessuna bottle per questo Mac; reinstallare compila";
+"No bottle for this Mac; reinstalling downloads a ready-made program" = "Nessuna bottle per questo Mac; reinstallare scarica un programma già pronto";
 "No bottle yet" = "Ancora nessuna bottle";
 "No bottle: compiles" = "Nessuna bottle: compila";
 "No bottle: will compile from source" = "Nessuna bottle: verrà compilato dai sorgenti";
@@ -1449,6 +1454,7 @@
 "Upgrade everything except what would build from source: %@. Shows the plan first." = "Aggiorna tutto tranne ciò che verrebbe compilato dai sorgenti: %@. Mostra prima il piano.";
 "Upgrade finished" = "Aggiornamento terminato";
 "Upgrade finished with problems" = "Aggiornamento terminato con problemi";
+"Upgrade installs without a bottle" = "L’aggiornamento si installa senza bottle";
 "Upgrade only the %lld selected packages that have a newer version" = "Aggiorna solo i %lld pacchetti selezionati che hanno una versione più recente";
 "Upgrade only what is selected, including rows the list does not show: %@" = "Aggiorna solo la selezione, incluse le righe che l’elenco non mostra: %@";
 "Upgrade packages automatically" = "Aggiorna i pacchetti automaticamente";

@@ -183,6 +183,11 @@ public extension Package {
     var noBottleDetail: String {
         // 0.9.8: its update can't be built here, so don't promise a compile.
         if upgradeUnsupportedHere { return String(localized: "No bottle for this Mac.") }
+        if prebuiltDownload == true {
+            return isThirdPartyTap
+                ? String(localized: "Its tap has no bottle for this Mac. Reinstalling or upgrading downloads a ready-made program.")
+                : String(localized: "No bottle for this Mac. Reinstalling or upgrading downloads a ready-made program.")
+        }
         return isThirdPartyTap
             ? String(localized: "Its tap has no bottle for this Mac, so reinstalling or upgrading builds it from source.")
             : String(localized: "No bottle for this Mac yet. Reinstalling or upgrading compiles from source.")
@@ -197,13 +202,17 @@ public extension Package {
         if upgradeUnsupportedHere {
             parts.append(String(localized: "Update needs Linux"))
         } else if upgradeAvailable && kind == .formula && upgradeHasBottle != true {
-            parts.append(String(localized: "Upgrade builds from source"))
+            parts.append(prebuiltDownload == true
+                         ? String(localized: "Upgrade installs without a bottle")
+                         : String(localized: "Upgrade builds from source"))
         } else if BottleReplacement.isEligible(self) {
             parts.append(bottleOrigin(of: bottleURL) == .intelbrew ? String(localized: "Bottle available (Intelbrew)") : String(localized: "Bottle available"))
         } else if let stays = BottleReplacement.stayBuiltNote(self) {
             parts.append(stays)
         } else if status == .noBottle {
-            parts.append(String(localized: "No bottle for this Mac; reinstalling compiles"))
+            parts.append(prebuiltDownload == true
+                         ? String(localized: "No bottle for this Mac; reinstalling downloads a ready-made program")
+                         : String(localized: "No bottle for this Mac; reinstalling compiles"))
         }
         if status == .newer, let current = currentVersion {
             parts.append(String(localized: "Tap has \(current)"))

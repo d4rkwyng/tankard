@@ -521,7 +521,9 @@
 "Formulae that build from source may fail. Software Update installs the new version." = "Les formules compilées depuis les sources peuvent échouer. Mise à jour de logiciels installe la nouvelle version.";
 "Formulae that build from source may fail. The App Store updates Xcode." = "Les formules compilées depuis les sources peuvent échouer. L’App Store met à jour Xcode.";
 "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest compile from source when installed." = "Formules avec une bottle pour ce Mac (d’Intelbrew ou de Homebrew). Les autres sont compilées depuis les sources à l’installation.";
+"Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest have no bottle here." = "Formules avec une bottle pour ce Mac (Intelbrew ou Homebrew). Les autres n’ont pas de bottle ici.";
 "Formulae with a bottle for this Mac. The rest compile from source when installed." = "Formules avec une bottle pour ce Mac. Les autres sont compilées depuis les sources à l’installation.";
+"Formulae with a bottle for this Mac. The rest have no bottle here." = "Formules avec une bottle pour ce Mac. Les autres n’ont pas de bottle ici.";
 "Free up some space (Clean Up helps), then retry." = "Libérez de l'espace (Nettoyer aide), puis réessayez.";
 "From Homebrew's security check (OSV.dev)." = "Issu de la vérification de sécurité de Homebrew (OSV.dev).";
 "From brew vulns (OSV.dev)." = "Depuis brew vulns (OSV.dev).";
@@ -679,6 +681,7 @@
 "It's pinned. Unpin it first." = "Il est épinglé. Désépinglez-le d’abord.";
 "Its dependencies stay installed (brew autoremove removes unused ones)" = "Ses dépendances restent installées (brew autoremove supprime celles inutilisées)";
 "Its tap has no bottle for this Mac, so reinstalling or upgrading builds it from source." = "Son tap n’a pas de bottle pour ce Mac : le réinstaller ou le mettre à jour le compile depuis les sources.";
+"Its tap has no bottle for this Mac. Reinstalling or upgrading downloads a ready-made program." = "Son tap n’a pas de bottle pour ce Mac. La réinstallation ou la mise à niveau télécharge un programme prêt à l’emploi.";
 "KB" = "Ko";
 "KB/s" = "Ko/s";
 "Keep Old Versions" = "Conserver les anciennes versions";
@@ -762,8 +765,10 @@
 "No bottle" = "Pas de bottle";
 "No bottle for this Mac yet. Reinstalling or upgrading compiles from source." = "Pas encore de bottle pour ce Mac. Réinstaller ou mettre à niveau compile depuis les sources.";
 "No bottle for this Mac." = "Pas de bottle pour ce Mac.";
+"No bottle for this Mac. Reinstalling or upgrading downloads a ready-made program." = "Pas de bottle pour ce Mac. La réinstallation ou la mise à niveau télécharge un programme prêt à l’emploi.";
 "No bottle for this Mac: %@. Reinstalling builds from source." = "Pas de bottle pour ce Mac : %@. La réinstallation compile à partir des sources.";
 "No bottle for this Mac; reinstalling compiles" = "Pas de bottle pour ce Mac ; la réinstallation compile";
+"No bottle for this Mac; reinstalling downloads a ready-made program" = "Pas de bottle pour ce Mac ; la réinstallation télécharge un programme prêt à l’emploi";
 "No bottle yet" = "Pas encore de bottle";
 "No bottle: compiles" = "Pas de bottle : compile";
 "No bottle: will compile from source" = "Pas de bottle : sera compilé depuis les sources";
@@ -1449,6 +1454,7 @@
 "Upgrade everything except what would build from source: %@. Shows the plan first." = "Tout mettre à jour sauf ce qui serait compilé depuis les sources : %@. Affiche d’abord le plan.";
 "Upgrade finished" = "Mise à jour terminée";
 "Upgrade finished with problems" = "Mise à jour terminée avec des problèmes";
+"Upgrade installs without a bottle" = "La mise à niveau s’installe sans bottle";
 "Upgrade only the %lld selected packages that have a newer version" = "Mettre à niveau uniquement les %lld paquets sélectionnés qui ont une version plus récente";
 "Upgrade only what is selected, including rows the list does not show: %@" = "Mettre à niveau uniquement la sélection, y compris les lignes que la liste n’affiche pas : %@";
 "Upgrade packages automatically" = "Mettre à niveau les paquets automatiquement";

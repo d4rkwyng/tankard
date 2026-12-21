@@ -521,7 +521,9 @@
 "Formulae that build from source may fail. Software Update installs the new version." = "소스에서 빌드하는 formula가 실패할 수 있습니다. 소프트웨어 업데이트가 새 버전을 설치합니다.";
 "Formulae that build from source may fail. The App Store updates Xcode." = "소스에서 빌드하는 formula가 실패할 수 있습니다. App Store가 Xcode를 업데이트합니다.";
 "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest compile from source when installed." = "이 Mac용 bottle이 있는 formula(Intelbrew 또는 Homebrew). 나머지는 설치할 때 소스에서 컴파일됩니다.";
+"Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest have no bottle here." = "이 Mac용 bottle이 있는 formula(Intelbrew 또는 Homebrew). 나머지는 여기에 bottle이 없습니다.";
 "Formulae with a bottle for this Mac. The rest compile from source when installed." = "이 Mac용 bottle이 있는 formula. 나머지는 설치할 때 소스에서 컴파일됩니다.";
+"Formulae with a bottle for this Mac. The rest have no bottle here." = "이 Mac용 bottle이 있는 formula. 나머지는 여기에 bottle이 없습니다.";
 "Free up some space (Clean Up helps), then retry." = "공간을 확보한 뒤(정리하기가 도움이 됩니다) 다시 시도하세요.";
 "From Homebrew's security check (OSV.dev)." = "Homebrew의 보안 검사(OSV.dev) 기준.";
 "From brew vulns (OSV.dev)." = "brew vulns(OSV.dev) 기준.";
@@ -679,6 +681,7 @@
 "It's pinned. Unpin it first." = "고정되어 있습니다. 먼저 고정을 해제하세요.";
 "Its dependencies stay installed (brew autoremove removes unused ones)" = "종속 항목은 설치된 채로 남습니다(brew autoremove가 사용하지 않는 항목을 제거)";
 "Its tap has no bottle for this Mac, so reinstalling or upgrading builds it from source." = "이 Tap에는 이 Mac용 bottle이 없어 다시 설치하거나 업그레이드하면 소스에서 빌드합니다.";
+"Its tap has no bottle for this Mac. Reinstalling or upgrading downloads a ready-made program." = "이 Mac용 bottle이 탭에 없습니다. 재설치하거나 업그레이드하면 미리 빌드된 프로그램을 내려받습니다.";
 "KB" = "KB";
 "KB/s" = "KB/s";
 "Keep Old Versions" = "이전 버전 유지";
@@ -762,8 +765,10 @@
 "No bottle" = "bottle 없음";
 "No bottle for this Mac yet. Reinstalling or upgrading compiles from source." = "아직 이 Mac용 bottle이 없습니다. 재설치나 업그레이드 시 소스에서 컴파일됩니다.";
 "No bottle for this Mac." = "이 Mac용 bottle이 없습니다.";
+"No bottle for this Mac. Reinstalling or upgrading downloads a ready-made program." = "이 Mac용 bottle이 없습니다. 재설치하거나 업그레이드하면 미리 빌드된 프로그램을 내려받습니다.";
 "No bottle for this Mac: %@. Reinstalling builds from source." = "이 Mac용 bottle이 없습니다: %@. 다시 설치하면 소스에서 빌드합니다.";
 "No bottle for this Mac; reinstalling compiles" = "이 Mac용 bottle 없음; 재설치하면 컴파일";
+"No bottle for this Mac; reinstalling downloads a ready-made program" = "이 Mac용 bottle 없음; 재설치하면 미리 빌드된 프로그램을 내려받습니다";
 "No bottle yet" = "아직 bottle 없음";
 "No bottle: compiles" = "bottle 없음: 컴파일";
 "No bottle: will compile from source" = "bottle 없음: 소스에서 컴파일됨";
@@ -1449,6 +1454,7 @@
 "Upgrade everything except what would build from source: %@. Shows the plan first." = "소스에서 빌드해야 하는 것을 제외하고 모두 업그레이드: %@. 먼저 계획을 보여 줍니다.";
 "Upgrade finished" = "업그레이드 완료";
 "Upgrade finished with problems" = "업그레이드 완료 (문제 있음)";
+"Upgrade installs without a bottle" = "업그레이드가 bottle 없이 설치됩니다";
 "Upgrade only the %lld selected packages that have a newer version" = "선택한 패키지 중 새 버전이 있는 %lld개만 업그레이드";
 "Upgrade only what is selected, including rows the list does not show: %@" = "선택한 항목만 업그레이드합니다(목록에 표시되지 않는 행 포함): %@";
 "Upgrade packages automatically" = "패키지 자동 업그레이드";

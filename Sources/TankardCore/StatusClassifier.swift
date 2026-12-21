@@ -127,7 +127,8 @@ public struct StatusClassifier: Sendable {
             lifecycle: f.lifecycle,
             kegOnlyReason: f.kegOnlyReason,
             linked: f.linkedKeg != nil,
-            upgradeNeedsOS: outdated && f.requiresLinux ? "Linux" : nil
+            upgradeNeedsOS: outdated && f.requiresLinux ? "Linux" : nil,
+            prebuiltDownload: PrebuiltFormula.matches(info: f, hasBottle: currentHasBottle) ? true : nil
         )
     }
 

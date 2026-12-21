@@ -30859,6 +30859,58 @@
         }
       }
     },
+    "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest have no bottle here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formeln mit einer Bottle für diesen Mac (Intelbrew oder Homebrew). Der Rest hat hier keine Bottle."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formules avec une bottle pour ce Mac (Intelbrew ou Homebrew). Les autres n’ont pas de bottle ici."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fórmulas con bottle para este Mac (de Intelbrew o Homebrew). El resto no tiene bottle aquí."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMac用のbottleがあるformula（IntelbrewまたはHomebrew）。それ以外はここでのbottleがありません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有适用于这台 Mac 的 bottle 的 formula（Intelbrew 或 Homebrew）。其余在此没有 bottle。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fórmulas com bottle para este Mac (do Intelbrew ou do Homebrew). O restante não tem bottle aqui."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formule con una bottle per questo Mac (Intelbrew o Homebrew). Le altre non hanno una bottle qui."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac용 bottle이 있는 formula(Intelbrew 또는 Homebrew). 나머지는 여기에 bottle이 없습니다."
+          }
+        }
+      }
+    },
     "Formulae with a bottle for this Mac. The rest compile from source when installed.": {
       "localizations": {
         "de": {
@@ -30907,6 +30959,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 Mac용 bottle이 있는 formula. 나머지는 설치할 때 소스에서 컴파일됩니다."
+          }
+        }
+      }
+    },
+    "Formulae with a bottle for this Mac. The rest have no bottle here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formeln mit einer Bottle für diesen Mac. Der Rest hat hier keine Bottle."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formules avec une bottle pour ce Mac. Les autres n’ont pas de bottle ici."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fórmulas con bottle para este Mac. El resto no tiene bottle aquí."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMac用のbottleがあるformula。それ以外はここでのbottleがありません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有适用于这台 Mac 的 bottle 的 formula。其余在此没有 bottle。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fórmulas com bottle para este Mac. O restante não tem bottle aqui."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formule con una bottle per questo Mac. Le altre non hanno una bottle qui."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac용 bottle이 있는 formula. 나머지는 여기에 bottle이 없습니다."
           }
         }
       }
@@ -39303,6 +39407,58 @@
         }
       }
     },
+    "Its tap has no bottle for this Mac. Reinstalling or upgrading downloads a ready-made program.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Tap hat keine Bottle für diesen Mac. Neuinstallation oder Upgrade lädt ein fertiges Programm."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son tap n’a pas de bottle pour ce Mac. La réinstallation ou la mise à niveau télécharge un programme prêt à l’emploi."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su tap no tiene bottle para este Mac. Reinstalar o actualizar descarga un programa ya compilado."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMac用のbottleがタップにありません。再インストールまたはアップグレードではビルド済みのプログラムをダウンロードします。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其 tap 没有适用于这台 Mac 的 bottle。重新安装或升级会下载现成的程序。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tap não tem bottle para este Mac. Reinstalar ou atualizar baixa um programa pronto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tap non ha una bottle per questo Mac. Reinstallare o aggiornare scarica un programma già pronto."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac용 bottle이 탭에 없습니다. 재설치하거나 업그레이드하면 미리 빌드된 프로그램을 내려받습니다."
+          }
+        }
+      }
+    },
     "KB": {
       "localizations": {
         "de": {
@@ -43619,6 +43775,58 @@
         }
       }
     },
+    "No bottle for this Mac. Reinstalling or upgrading downloads a ready-made program.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Bottle für diesen Mac. Neuinstallation oder Upgrade lädt ein fertiges Programm."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de bottle pour ce Mac. La réinstallation ou la mise à niveau télécharge un programme prêt à l’emploi."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay bottle para este Mac. Reinstalar o actualizar descarga un programa ya compilado."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMac用のbottleがありません。再インストールまたはアップグレードではビルド済みのプログラムをダウンロードします。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 Mac 没有 bottle。重新安装或升级会下载现成的程序。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem bottle para este Mac. Reinstalar ou atualizar baixa um programa pronto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna bottle per questo Mac. Reinstallare o aggiornare scarica un programma già pronto."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac용 bottle이 없습니다. 재설치하거나 업그레이드하면 미리 빌드된 프로그램을 내려받습니다."
+          }
+        }
+      }
+    },
     "No bottle for this Mac: %@. Reinstalling builds from source.": {
       "localizations": {
         "de": {
@@ -43719,6 +43927,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 Mac용 bottle 없음; 재설치하면 컴파일"
+          }
+        }
+      }
+    },
+    "No bottle for this Mac; reinstalling downloads a ready-made program": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Bottle für diesen Mac; Neuinstallation lädt ein fertiges Programm"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de bottle pour ce Mac ; la réinstallation télécharge un programme prêt à l’emploi"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay bottle para este Mac; reinstalar descarga un programa ya compilado"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMac用のbottleがありません。再インストールするとビルド済みのプログラムをダウンロードします"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 Mac 没有 bottle；重新安装会下载现成的程序"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem bottle para este Mac; reinstalar baixa um programa pronto"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna bottle per questo Mac; reinstallare scarica un programma già pronto"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac용 bottle 없음; 재설치하면 미리 빌드된 프로그램을 내려받습니다"
           }
         }
       }
@@ -81108,6 +81368,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "업그레이드 완료 (문제 있음)"
+          }
+        }
+      }
+    },
+    "Upgrade installs without a bottle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upgrade installiert ohne Bottle"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mise à niveau s’installe sans bottle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La actualización se instala sin bottle"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップグレードはbottleなしでインストールされます"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升级将在没有 bottle 的情况下安装"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A atualização instala sem bottle"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’aggiornamento si installa senza bottle"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업그레이드가 bottle 없이 설치됩니다"
           }
         }
       }
