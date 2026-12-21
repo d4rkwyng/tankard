@@ -273,7 +273,7 @@ public struct StatusSummary: Codable, Sendable, Equatable {
         // not counted (the banner and row menu still say why).
         upgrades = count { $0.upgradeAvailable && !$0.upgradeUnsupportedHere }
         upgradesWithBottle = count { $0.upgradeAvailable && !$0.upgradeUnsupportedHere && $0.kind == .formula && $0.upgradeHasBottle == true }
-        upgradesFromSource = count { $0.upgradeAvailable && !$0.upgradeUnsupportedHere && $0.kind == .formula && $0.upgradeHasBottle != true }
+        upgradesFromSource = count { $0.upgradeAvailable && !$0.upgradeUnsupportedHere && $0.kind == .formula && $0.upgradeHasBottle != true && $0.prebuiltDownload != true }
         caskUpgrades = count { $0.upgradeAvailable && !$0.upgradeUnsupportedHere && $0.kind == .cask }
         requested = count { $0.requested }
         dependencies = count { !$0.requested }

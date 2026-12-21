@@ -128,6 +128,7 @@ public struct StatusClassifier: Sendable {
             kegOnlyReason: f.kegOnlyReason,
             linked: f.linkedKeg != nil,
             upgradeNeedsOS: outdated && f.requiresLinux ? "Linux" : nil,
+            prebuiltDownload: PrebuiltFormula.matches(info: f, hasBottle: currentHasBottle) ? true : nil,
             conflictsWith: f.conflictsWith,
             conflictsWithReasons: f.conflictsWithReasons,
             requiresLinux: f.requiresLinux,

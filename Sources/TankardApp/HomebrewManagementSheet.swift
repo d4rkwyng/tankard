@@ -130,8 +130,8 @@ struct HomebrewManagementSheet: View {
     @ViewBuilder
     private func uninstallBody(_ plan: RevertPlan?) -> some View {
         step(String(localized: "Homebrew's official uninstaller"), String(localized: "From the Homebrew/install README (\"Uninstall Homebrew\"), with its --path option so it removes only the Homebrew Tankard is showing. It runs in Terminal and asks once more before removing anything."))
-        if let prefix = store.report?.host.prefix {
-            CommandBox(command: HomebrewManagement.uninstallCommand(prefix: prefix))
+        if let prefix = store.report?.host.prefix, let command = store.uninstallSheetCommand() {
+            CommandBox(command: command)
             note(String(localized: "It deletes \(prefix)'s Homebrew files and every installed formula and cask, including apps installed as casks in /Applications. Another Homebrew on this Mac (in a different prefix) is left alone. It may ask for your password."))
         } else {
             note(String(localized: "Tankard hasn't read this Mac's Homebrew prefix yet. Refresh first."))
@@ -183,8 +183,8 @@ struct HomebrewManagementSheet: View {
             guard let plan = planState.wrappedValue else { return }
             script = plan.script
         case .uninstall:
-            guard let prefix = store.report?.host.prefix else { return }
-            script = HomebrewManagement.uninstallScript(prefix: prefix)
+            guard let built = store.uninstallSheetScript() else { return }
+            script = built
         }
         if isDemo {
             failureState.wrappedValue = String(localized: "Demo mode: Terminal not opened.")

@@ -525,7 +525,9 @@
 "Formulae that build from source may fail. Software Update installs the new version." = "从源码构建的 formula 可能失败。“软件更新”会安装新版本。";
 "Formulae that build from source may fail. The App Store updates Xcode." = "从源码构建的 formula 可能失败。App Store 会更新 Xcode。";
 "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest compile from source when installed." = "有适用于这台 Mac 的 bottle 的 formula（Intelbrew 或 Homebrew 的）。其余的在安装时从源码编译。";
+"Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest have no bottle here." = "有适用于这台 Mac 的 bottle 的 formula（Intelbrew 或 Homebrew）。其余在此没有 bottle。";
 "Formulae with a bottle for this Mac. The rest compile from source when installed." = "有适用于这台 Mac 的 bottle 的 formula。其余的在安装时从源码编译。";
+"Formulae with a bottle for this Mac. The rest have no bottle here." = "有适用于这台 Mac 的 bottle 的 formula。其余在此没有 bottle。";
 "Free up some space (Clean Up helps), then retry." = "请释放一些空间(“清理”会有帮助),然后重试。";
 "From Homebrew's security check (OSV.dev)." = "来自 Homebrew 的安全检查（OSV.dev）。";
 "From brew vulns (OSV.dev)." = "来自 brew vulns（OSV.dev）。";
@@ -689,6 +691,7 @@
 "It's pinned. Unpin it first." = "它已固定。请先取消固定。";
 "Its dependencies stay installed (brew autoremove removes unused ones)" = "它的依赖项仍保持安装（brew autoremove 会移除未使用的）";
 "Its tap has no bottle for this Mac, so reinstalling or upgrading builds it from source." = "它的 Tap 没有适用于这台 Mac 的 bottle，因此重新安装或升级都会从源码构建。";
+"Its tap has no bottle for this Mac. Reinstalling or upgrading downloads a ready-made program." = "其 tap 没有适用于这台 Mac 的 bottle。重新安装或升级会下载现成的程序。";
 "KB" = "KB";
 "KB/s" = "KB/s";
 "Keep Old Versions" = "保留旧版本";
@@ -772,8 +775,10 @@
 "No bottle" = "无 bottle";
 "No bottle for this Mac yet. Reinstalling or upgrading compiles from source." = "这台 Mac 暂无 bottle。重新安装或升级会从源码编译。";
 "No bottle for this Mac." = "这台 Mac 没有 bottle。";
+"No bottle for this Mac. Reinstalling or upgrading downloads a ready-made program." = "这台 Mac 没有 bottle。重新安装或升级会下载现成的程序。";
 "No bottle for this Mac: %@. Reinstalling builds from source." = "此 Mac 没有 bottle：%@。重新安装会从源代码编译。";
 "No bottle for this Mac; reinstalling compiles" = "这台 Mac 没有 bottle；重新安装会编译";
+"No bottle for this Mac; reinstalling downloads a ready-made program" = "这台 Mac 没有 bottle；重新安装会下载现成的程序";
 "No bottle yet" = "暂无 bottle";
 "No bottle: compiles" = "无 bottle：需编译";
 "No bottle: will compile from source" = "无 bottle：将从源码编译";
@@ -1409,9 +1414,11 @@
 "Uninstall Homebrew…" = "卸载 Homebrew…";
 "Uninstall again from the package's details; it asks first." = "请从软件包详情中再次卸载；会先询问。";
 "Uninstall and remove these" = "卸载并移除这些";
+"Uninstall did not start. %@ is not installed." = "卸载没有开始。%@ 尚未安装。";
 "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "卸载没有开始。Tankard 无法确定 Homebrew 在卸载 %@ 时还会移除什么：%@ 可能开启了 autoremove，而且预览没有成功。请在 brew.env 中设置 HOMEBREW_NO_AUTOREMOVE=1（在终端中设置的变量无效，因为 brew.env 优先），或在终端运行 brew uninstall --dry-run %@ 查看还会移除什么。";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go." = "卸载未开始。Tankard 无法向 Homebrew 询问卸载 %@ 还会移除什么,因此无法判断 Homebrew 的 autoremove 是否会卸载其他软件包。请在终端运行 brew uninstall --dry-run %@,查看还会移除哪些内容。";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@" = "卸载未开始。Tankard 无法向 Homebrew 查询 %@ 还会一并移除什么。Homebrew 的回复：%@";
+"Uninstall did not start. Tankard does not run a pasted uninstall with extra options. Use Uninstall… so the confirmation and Homebrew's dry-run list stay in front of the removal." = "卸载没有开始。Tankard 不会运行带额外选项的粘贴卸载。请使用“卸载…”，以便确认和 Homebrew 的 dry-run 列表出现在移除之前。";
 "Uninstall incomplete" = "卸载未完成";
 "Uninstalling" = "正在卸载";
 "Uninstall…" = "卸载…";
@@ -1464,6 +1471,7 @@
 "Upgrade everything except what would build from source: %@. Shows the plan first." = "升级除需从源码构建之外的全部：%@。会先显示计划。";
 "Upgrade finished" = "升级已完成";
 "Upgrade finished with problems" = "升级已完成，但有问题";
+"Upgrade installs without a bottle" = "升级将在没有 bottle 的情况下安装";
 "Upgrade only the %lld selected packages that have a newer version" = "仅升级所选的、有新版本的 %lld 个软件包";
 "Upgrade only what is selected, including rows the list does not show: %@" = "仅升级所选项目，包括列表未显示的行：%@";
 "Upgrade packages automatically" = "自动升级软件包";

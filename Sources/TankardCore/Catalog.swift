@@ -184,7 +184,10 @@ public struct CatalogBuilder: Sendable {
     }
 
     public func entry(_ f: BrewInfoJSON.Formula) -> CatalogEntry {
-        let (badge, tag, url) = bottle(for: f)
+        var (badge, tag, url) = bottle(for: f)
+        if badge == .fromSource, PrebuiltFormula.matches(info: f, hasBottle: false) {
+            badge = .prebuilt
+        }
         var e = CatalogEntry(kind: .formula, name: f.name, fullName: f.fullName, tap: f.tap, desc: f.desc,
                             version: f.currentPkgVersion ?? f.versions.head.map { "HEAD (\($0))" },
                             homepage: f.homepage, license: f.license, dependencies: f.dependencies ?? [],

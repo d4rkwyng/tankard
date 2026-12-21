@@ -111,8 +111,8 @@ struct DiscoverStrip: View {
                     scope == .bottled ? "\(discover.bottledChipTitle) (\(discover.bottledCountText))" : String(localized: "All")
                 }
                 .help(discover.isLocalTaps
-                      ? String(localized: "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest compile from source when installed.")
-                      : String(localized: "Formulae with a bottle for this Mac. The rest compile from source when installed."))
+                      ? String(localized: "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest have no bottle here.")
+                      : String(localized: "Formulae with a bottle for this Mac. The rest have no bottle here."))
             }
 
             ThemedSegmentedPicker(title: String(localized: "Kind"), selection: $discover.kind, options: CatalogKindFilter.allCases, label: \.title)

@@ -59,6 +59,19 @@ public struct BrewInfoJSON: Decodable, Sendable {
         /// True when the formula defines a Ruby `post_install` method or
         /// declarative `post_install_steps`.
         public var hasPostInstall: Bool
+        /// Download URLs (`urls.stable.url`). Used to tell a prebuilt
+        /// release archive from a source tarball when there is no bottle.
+        public var urls: URLs?
+
+        public struct URLs: Decodable, Sendable {
+            public var stable: Spec?
+            public struct Spec: Decodable, Sendable {
+                public var url: String?
+            }
+        }
+
+        /// The stable spec's download URL, if brew gave one.
+        public var stableURL: String? { urls?.stable?.url }
 
         public struct Requirement: Decodable, Sendable, Equatable {
             public var name: String
@@ -123,7 +136,7 @@ public struct BrewInfoJSON: Decodable, Sendable {
         enum CodingKeys: String, CodingKey {
             case kegOnlyReason = "keg_only_reason"
             case name, tap, desc, versions, revision, bottle, installed, pinned, outdated, deprecated, disabled
-            case dependencies, homepage, license, aliases, oldnames, caveats, requirements
+            case dependencies, homepage, license, aliases, oldnames, caveats, requirements, urls
             case conflictsWith = "conflicts_with"
             case conflictsWithReasons = "conflicts_with_reasons"
             case postInstallDefined = "post_install_defined"
@@ -166,6 +179,7 @@ public struct BrewInfoJSON: Decodable, Sendable {
             let defined = (try? c.decodeIfPresent(Bool.self, forKey: .postInstallDefined)) ?? false
             let steps = (try? c.decodeIfPresent([IgnoredJSON].self, forKey: .postInstallSteps)) ?? []
             hasPostInstall = defined || !steps.isEmpty
+            urls = try? c.decodeIfPresent(URLs.self, forKey: .urls)
             if kegOnly, let r = (try? c.decodeIfPresent(KegOnlyReason.self, forKey: .kegOnlyReason)) ?? nil {
                 kegOnlyReason = Self.kegOnlyText(reason: r.reason, explanation: r.explanation)
             }

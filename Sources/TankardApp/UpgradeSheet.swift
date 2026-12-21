@@ -393,7 +393,7 @@ struct Chip: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        let compiles = (action == .upgrade || action == .install) && item.package.kind == .formula && item.package.upgradeHasBottle != true
+        let compiles = (action == .upgrade || action == .install) && item.package.kind == .formula && item.package.upgradeHasBottle != true && item.package.prebuiltDownload != true
         let name = (title ?? item.package.name) + (compiles ? String(localized: " · source") : "")
         HStack(spacing: 4) {
             switch item.state {
