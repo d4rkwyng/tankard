@@ -219,6 +219,80 @@ struct V0914SkipPruneTests {
         reads.releaseAll()
     }
 
+    /// Homebrew can still list an untrusted tap's cask from the installed
+    /// cask file: the row stays readable, reports the installed version as
+    /// current, and is not outdated. The skip must survive that read, and
+    /// come back with the offer when the tap is trusted again.
+    @Test func tapTrustLossKeepsACaskSkipListedFromItsInstalledSnapshot() async throws {
+        let trust = V094TrustFreshReadTests.Trust()
+        trust.on = true
+        let tap = "steipete/tap"
+        var deps = Demo.dependencies(.arm64, pace: 0)
+        let reads = try v094WrapStatus(&deps)
+        reads.transform = { Self.caskInfo($0, trusted: trust.on) }
+        let demo = deps.streamRunner
+        deps.streamRunner = FakeStreamRunner(log: CallLog()) { args, out in
+            if args.first == "trust" || args.first == "untrust", args.last == tap { trust.on = args.first == "trust" }
+            return try await demo.stream("/opt/homebrew/bin/brew", args, environment: [:], output: out)
+        }
+        let store = AppStore(deps: deps, settings: testSettings())
+        await store.start()
+        store.openTaps()
+        #expect(await waitUntil { store.taps.phase == .ready })
+
+        func setTrust(_ trusted: Bool) async throws {
+            let row = try #require(store.taps.taps.first { $0.name == tap })
+            try #require((row.trusted ?? false) != trusted)
+            let done = store.refreshesCompleted
+            store.taps.requestTrust(row)
+            store.confirmTrustTap()
+            #expect(await waitUntil { store.refreshesCompleted > done && !store.isRefreshing })
+        }
+
+        let offered = try #require(store.packages.first { $0.name == "codexbar" })
+        try #require(offered.unreadable == nil && offered.upgradeAvailable)
+        store.setVersionSkipped(offered, true)
+        let skips = store.upgradeRules.skippedVersions
+        try #require(skips[offered.id] == offered.currentVersion)
+
+        try await setTrust(false)
+        let snapshot = try #require(store.packages.first { $0.name == "codexbar" })
+        #expect(snapshot.unreadable == nil, "brew listed the installed cask file")
+        #expect(snapshot.upgradeAvailable == false)
+        #expect(snapshot.currentVersion == snapshot.installedVersion)
+        #expect(store.upgradeRules.skippedVersions == skips, "trust lost: the skip stays")
+
+        store.setVersionSkipped(snapshot, false)
+        #expect(store.upgradeRules.skippedVersions[offered.id] == nil, "Don't Skip still clears")
+        store.upgradeRules.skippedVersions = skips
+
+        try await setTrust(true)
+        #expect(store.upgradeRules.skippedVersions == skips)
+        let back = try #require(store.packages.first { $0.name == "codexbar" })
+        #expect(back.versionSkipped == true)
+        #expect(!store.upgradable.contains { $0.id == offered.id })
+        reads.releaseAll()
+    }
+
+    /// brew's answer with a third-party cask outdated while the tap is
+    /// trusted, or listed from the installed snapshot (current == installed,
+    /// not outdated) when the tap is untrusted.
+    nonisolated static func caskInfo(_ base: Data, trusted: Bool) -> Data {
+        guard var root = try? JSONSerialization.jsonObject(with: base) as? [String: Any],
+              var casks = root["casks"] as? [[String: Any]], var sample = casks.first else { return base }
+        sample["token"] = "codexbar"
+        sample["full_token"] = "codexbar"
+        sample["name"] = ["CodexBar"]
+        sample["tap"] = "steipete/tap"
+        sample["installed"] = "1.0"
+        sample["auto_updates"] = false
+        sample["outdated"] = trusted
+        sample["version"] = trusted ? "2.0" : "1.0"
+        casks.append(sample)
+        root["casks"] = casks
+        return (try? JSONSerialization.data(withJSONObject: root)) ?? base
+    }
+
     /// brew's answer with mull readable (trusted) and outdated, or left out.
     nonisolated static func info(_ base: Data, trusted: Bool) -> Data {
         guard trusted, var root = try? JSONSerialization.jsonObject(with: base) as? [String: Any],

@@ -1388,8 +1388,9 @@ public final class AppStore {
             let greedyTrusted = !wantsGreedy || (greedyRead?.exitedCleanly == true && greedyCasks >= plainCasks)
             if readID > staleBeforeRead, readID > unsettledBeforeRead, greedyTrusted {
                 let greedyComplete = insights.settings.includeSelfUpdatingApps && greedyRead?.exitedCleanly == true
+                let untrustedTaps = Set(taps.taps.compactMap { $0.trusted == false ? $0.name.lowercased() : nil })
                 upgradeRules.prune(SelfUpdatingCasks.recoverFromInfoVersions(fresh).packages, greedyComplete: greedyComplete,
-                                   inventoryComplete: fresh.inventoryComplete, notify: false)
+                                   inventoryComplete: fresh.inventoryComplete, notify: false, untrustedTaps: untrustedTaps)
             }
             report = insights.decorate(fresh)
             reportFromCache = false
