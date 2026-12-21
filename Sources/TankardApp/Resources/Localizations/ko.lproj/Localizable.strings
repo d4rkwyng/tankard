@@ -1619,6 +1619,7 @@
 "its dependency %@ is held by the upgrade rules" = "의존성 %@이(가) 업그레이드 규칙에 의해 보류됨";
 "its dependency %@ is pinned" = "의존성 %@이(가) 고정되어 있음";
 "its dependency %@ no longer supports macOS (its new version needs Linux)" = "종속 항목 %@이(가) 더 이상 macOS를 지원하지 않습니다(새 버전에 Linux 필요)";
+"its dependent %@ would compile from source" = "이에 의존하는 %@을(를) 소스에서 컴파일해야 함";
 "its dependency %@ would compile from source" = "의존성 %@을(를) 소스에서 컴파일해야 함";
 "just now" = "방금";
 "macOS already provides this software" = "macOS가 이미 이 소프트웨어를 제공함";

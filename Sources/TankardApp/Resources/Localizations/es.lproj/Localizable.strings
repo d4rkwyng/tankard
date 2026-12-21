@@ -1619,6 +1619,7 @@
 "its dependency %@ is held by the upgrade rules" = "su dependencia %@ queda retenida por las reglas de actualización";
 "its dependency %@ is pinned" = "su dependencia %@ está fijada";
 "its dependency %@ no longer supports macOS (its new version needs Linux)" = "su dependencia %@ ya no es compatible con macOS (su nueva versión requiere Linux)";
+"its dependent %@ would compile from source" = "el paquete %@ que depende de él se compilaría desde el código fuente";
 "its dependency %@ would compile from source" = "su dependencia %@ se compilaría desde el código fuente";
 "just now" = "ahora mismo";
 "macOS already provides this software" = "macOS ya proporciona este software";

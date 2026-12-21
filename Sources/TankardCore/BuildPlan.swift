@@ -47,16 +47,32 @@ public struct CompileWarning: Sendable, Equatable {
     public var context: Context
     /// Present only when an estimator knew this formula.
     public var estimatedSeconds: Double?
+    /// Set when this package has a bottle, but upgrading it would install
+    /// or upgrade this dependency from source.
+    public var dependencyName: String?
+    /// Set when this package has a bottle, but brew's installed-dependents
+    /// check would also upgrade this dependent from source.
+    public var dependentName: String?
 
-    public init(context: Context, estimatedSeconds: Double? = nil) {
+    public init(context: Context, estimatedSeconds: Double? = nil,
+                dependencyName: String? = nil, dependentName: String? = nil) {
         self.context = context
         self.estimatedSeconds = estimatedSeconds
+        self.dependencyName = dependencyName
+        self.dependentName = dependentName
     }
 
     /// "No bottle: will compile from source" (upgrades) or
-    /// "No bottle: compiles" (Discover rows and badges).
+    /// "No bottle: compiles" (Discover rows and badges). A bottled upgrade
+    /// that would still compile a dependency or dependent names that package.
     public var label: String {
-        context == .upgrade ? String(localized: "No bottle: will compile from source") : String(localized: "No bottle: compiles")
+        if context == .upgrade, let dependencyName {
+            return String(localized: "its dependency \(dependencyName) would compile from source")
+        }
+        if context == .upgrade, let dependentName {
+            return String(localized: "its dependent \(dependentName) would compile from source")
+        }
+        return context == .upgrade ? String(localized: "No bottle: will compile from source") : String(localized: "No bottle: compiles")
     }
 
     /// "at least ~25 min on the Intelbrew builder", or nil without an
@@ -108,15 +124,53 @@ public struct CompileClassifier: Sendable {
         return CompileWarning(context: .upgrade, estimatedSeconds: estimator.estimatedSeconds(forFormula: p.name))
     }
 
+    /// The upgrade-plan and bottle-only warning: the formula's own missing
+    /// bottle, or a dependency or dependent `brew upgrade` would compile.
+    /// Casks never compile. `inventory` is every installed (or looked-up)
+    /// package, not only the ones being upgraded: a current mid-graph
+    /// formula still has to be followed to a compiling dependency.
+    public func upgradeWarning(_ p: Package, among inventory: [Package]) -> CompileWarning? {
+        if let own = upgradeWarning(p) { return own }
+        guard p.kind == .formula, p.upgradeAvailable, !p.upgradeUnsupportedHere else { return nil }
+        let graph = DependencyGraph(inventory)
+        let compiles: (Package) -> Bool = { self.upgradeMethod($0).compiles }
+        if let name = UpgradeCompileGraph.compilingDependency(of: p, graph: graph, compiles: compiles) {
+            return CompileWarning(context: .upgrade, dependencyName: name)
+        }
+        if let d = UpgradeCompileGraph.dependentThatCompiles(p, graph: graph, compiles: compiles) {
+            return CompileWarning(context: .upgrade, dependentName: d.name)
+        }
+        return nil
+    }
+
     public func installWarning(_ e: CatalogEntry) -> CompileWarning? {
         guard installMethod(e).compiles else { return nil }
         return CompileWarning(context: .install, estimatedSeconds: estimator.estimatedSeconds(forFormula: e.name))
     }
 
     /// Splits an upgrade list into (pours a bottle or is a cask, compiles).
+    /// Uses each package's own bottle only. Prefer `partitionUpgrades(_:among:)`
+    /// for the bottle-only plan: a bottled formula whose upgrade would
+    /// compile a dependency belongs on the compiling side.
     public func partitionUpgrades(_ packages: [Package]) -> (bottled: [Package], compiling: [Package]) {
+        partitionUpgrades(packages, among: packages)
+    }
+
+    /// Splits an upgrade list using the full inventory so a bottled package
+    /// is treated as compiling when `brew upgrade` would install or upgrade
+    /// an unbottled dependency, or would pull in a compiling dependent.
+    public func partitionUpgrades(_ packages: [Package], among inventory: [Package]) -> (bottled: [Package], compiling: [Package]) {
         var a: [Package] = [], b: [Package] = []
-        for p in packages { if upgradeMethod(p).compiles { b.append(p) } else { a.append(p) } }
+        for p in packages {
+            // Own missing bottle stays on the compiling side even when the
+            // plan warning is hidden (an upgrade that needs Linux). A
+            // bottled formula joins it when the graph would compile.
+            if upgradeMethod(p).compiles || upgradeWarning(p, among: inventory) != nil {
+                b.append(p)
+            } else {
+                a.append(p)
+            }
+        }
         return (a, b)
     }
 

@@ -485,9 +485,7 @@ public enum AutoUpdateSafeMode {
     /// dependencies. The receipt alone misses a dependency
     /// the new version added.
     static func upgradeRootNames(_ p: Package) -> [String] {
-        var names = p.dependencies ?? []
-        if let current = p.currentDependencies { names.append(contentsOf: current) }
-        return names
+        UpgradeCompileGraph.rootNames(p)
     }
 
     /// Direct names to follow from one package in the upgrade closure.
@@ -495,9 +493,7 @@ public enum AutoUpdateSafeMode {
     /// every formula also follows its receipt, which is already recursive
     /// in a real report and is the only list older reports have.
     static func closureChildNames(_ p: Package) -> [String] {
-        var names = p.dependencies ?? []
-        if let current = p.currentDependencies { names.append(contentsOf: current) }
-        return names
+        UpgradeCompileGraph.childNames(p)
     }
 
     /// The new version's dependency closure: every installed (or looked-up)
@@ -506,51 +502,19 @@ public enum AutoUpdateSafeMode {
     /// own new declared deps. Unresolved names are those
     /// brew would have to install and that this plan has no package for.
     static func upgradeDependencyClosure(_ p: Package, graph: DependencyGraph) -> (packages: [Package], unresolved: [String]) {
-        var seenIDs: Set<String> = [p.id]
-        var seenNames = Set<String>()
-        var currentNames = Set(p.currentDependencies ?? [])
-        var queue = upgradeRootNames(p)
-        var out: [Package] = []
-        var unresolved: [String] = []
-        while !queue.isEmpty {
-            let name = queue.removeFirst()
-            guard seenNames.insert(name).inserted else { continue }
-            guard let d = graph.formula(named: name) else {
-                // A receipt name that is not installed was already ignored.
-                // A name the new formula version declares must be resolved:
-                // brew would install it, bottle or not.
-                if currentNames.contains(name) { unresolved.append(name) }
-                continue
-            }
-            guard seenIDs.insert(d.id).inserted else { continue }
-            out.append(d)
-            if let current = d.currentDependencies { currentNames.formUnion(current) }
-            queue.append(contentsOf: closureChildNames(d))
-        }
-        return (out, unresolved)
+        UpgradeCompileGraph.dependencyClosure(p, graph: graph)
     }
 
     /// Whether bringing `d` in for this upgrade would compile: an outdated
     /// install with no bottle, or a formula that is not installed yet and
     /// has no bottle for this Mac.
     static func dependencyNeedsSourceBuild(_ d: Package, compiles: (Package) -> Bool) -> Bool {
-        if d.upgradeAvailable { return compiles(d) }
-        guard d.kind == .formula, d.installedVersion.isEmpty, d.installedVersions.isEmpty else { return false }
-        if d.prebuiltDownload == true { return false }
-        return d.currentHasBottle != true && d.upgradeHasBottle != true
+        UpgradeCompileGraph.dependencyNeedsSourceBuild(d, compiles: compiles)
     }
 
     /// Installed-or-looked-up formulae the closure still cannot name.
     public static func missingUpgradeDependencyNames(_ packages: [Package]) -> [String] {
-        let graph = DependencyGraph(packages)
-        var seen = Set<String>()
-        var missing: [String] = []
-        for p in packages where p.kind == .formula && p.upgradeAvailable {
-            for name in upgradeDependencyClosure(p, graph: graph).unresolved where seen.insert(name).inserted {
-                missing.append(name)
-            }
-        }
-        return missing
+        UpgradeCompileGraph.missingDependencyNames(packages)
     }
 
     /// `brew upgrade <p>` also upgrades p's outdated dependencies and
@@ -602,20 +566,7 @@ public enum AutoUpdateSafeMode {
     /// outdated, and installed dependents. Pinned and current packages
     /// are left out: brew does not upgrade them.
     static func upgradeChainNeighbors(_ x: Package, graph: DependencyGraph) -> [Package] {
-        var out: [Package] = []
-        var seen = Set<String>()
-        func add(_ p: Package) {
-            guard p.kind == .formula, seen.insert(p.id).inserted else { return }
-            out.append(p)
-        }
-        for d in graph.dependencies(of: x) { add(d) }
-        if x.upgradeAvailable {
-            for name in x.currentDependencies ?? [] {
-                if let d = graph.formula(named: name) { add(d) }
-            }
-        }
-        for d in graph.dependents(of: x) { add(d) }
-        return out.filter { $0.upgradeAvailable && !$0.isHeld }
+        UpgradeCompileGraph.chainNeighbors(x, graph: graph)
     }
 
     /// After an upgrade, brew's installed-dependents check upgrades the
@@ -627,16 +578,7 @@ public enum AutoUpdateSafeMode {
     /// library after a library bump, breaking it overnight. p stays in the
     /// Upgrades list to upgrade by hand.
     static func dependentThatCompiles(_ p: Package, graph: DependencyGraph, compiles: (Package) -> Bool) -> Package? {
-        var seen: Set<String> = [p.id]
-        var queue = [p]
-        while !queue.isEmpty {
-            let x = queue.removeFirst()
-            for y in upgradeChainNeighbors(x, graph: graph) where seen.insert(y.id).inserted {
-                if compiles(y) { return y }
-                queue.append(y)
-            }
-        }
-        return nil
+        UpgradeCompileGraph.dependentThatCompiles(p, graph: graph, compiles: compiles)
     }
 
     /// The environment for an automatic run's commands, on top of brew's

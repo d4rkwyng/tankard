@@ -52,7 +52,7 @@ extension AppStore {
             (run, left) = (filtered.kept, filtered.leftOut)
             leftRunnable = left.filter { policy.effectiveClass($0) == .a }
         }
-        var plan = UpgradePlan(packages: run, classifier: deps.classifier)
+        var plan = UpgradePlan(packages: run, classifier: deps.classifier, among: packages)
         plan.remoteSafe = safe
         plan.remoteDeferred = deferred
         plan.remoteLeftOut = left
