@@ -69,6 +69,8 @@
 "%@ is there but doesn't run. It said:" = "%@ existe, mas não executa. Ele disse:";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ ainda não é confiável. Execute `%@` no Terminal ou clique em Confiar no tap… e tente novamente.";
 "%@ kilobytes per second" = "%@ kilobytes por segundo";
+"%@ may have been removed from Applications during the failed upgrade. Look in Homebrew's Caskroom for the previous copy and move it back to Applications. To download a fresh copy, use Reinstall; brew reinstall --cask removes the Caskroom folder first. Retrying the upgrade will not put the app back until the app is restored." = "%@ pode ter sido removido de Aplicativos durante a atualização que falhou. Procure a cópia anterior no Caskroom do Homebrew e mova-a de volta para Aplicativos. Para baixar uma cópia nova, use Reinstalar; brew reinstall --cask remove primeiro a pasta do Caskroom. Tentar a atualização de novo não devolve o app até que ele seja restaurado.";
+"%@ may have been removed from Applications during the failed upgrade. The previous copy is at %@. Move that app back to Applications to restore it. To download a fresh copy, use Reinstall; brew reinstall --cask removes the Caskroom folder first, so copy the backup aside before reinstalling. Retrying the upgrade will not put the app back while that backup is still in Caskroom." = "%@ pode ter sido removido de Aplicativos durante a atualização que falhou. A cópia anterior está em %@. Mova esse app de volta para Aplicativos para restaurá-lo. Para baixar uma cópia nova, use Reinstalar; brew reinstall --cask remove primeiro a pasta do Caskroom, então copie o backup para outro lugar antes de reinstalar. Tentar a atualização de novo não devolve o app enquanto esse backup ainda estiver no Caskroom.";
 "%@ megabytes per second" = "%@ megabytes por segundo";
 "%@ needs your administrator password" = "%@ precisa da sua senha de administrador";
 "%@ of %@ %@" = "%@ de %@ %@";
@@ -730,6 +732,7 @@
 "More" = "Mais";
 "More filters" = "Mais filtros";
 "More filters: Vulnerable, Pinned (packages brew won't upgrade), Installed by you (packages you installed yourself, not ones pulled in as dependencies), Has notes, Deprecated" = "Mais filtros: Vulneráveis, Fixados (pacotes que o brew não atualiza), Instalados por você (pacotes que você instalou, não os que vieram como dependências), Com notas, Obsoletos";
+"Move the backed-up app from Caskroom back to Applications, or use Reinstall to download a fresh copy. Retrying the upgrade will not restore the app." = "Mova o app em backup do Caskroom de volta para Aplicativos, ou use Reinstalar para baixar uma cópia nova. Tentar a atualização de novo não restaura o app.";
 "Name" = "Nome";
 "Name only: %@. Nothing but the name matches, so it may be a different app; if it is, brew upgrade would replace it and uninstalling the cask would delete it." = "Só o nome: %@. Só o nome confere, então pode ser outro app; se for, o brew upgrade o substituiria e desinstalar o cask o apagaria.";
 "Needed by other packages: %@" = "Necessário para outros pacotes: %@";
@@ -1272,6 +1275,7 @@
 "The URL must be https://, http://, ssh://, git:// or file://, or git@host:path, with no spaces." = "A URL deve ser https://, http://, ssh://, git:// ou file://, ou git@host:path, sem espaços.";
 "The app at %@ isn't %@ %@, so Tankard kept the copy of the old version at %@." = "O app em %1$@ não é %2$@ %3$@, então o Tankard guardou a cópia da versão antiga em %4$@.";
 "The app has no version brew can compare." = "O app não tem uma versão que o brew possa comparar.";
+"The app may have been removed from Applications" = "O app pode ter sido removido de Aplicativos";
 "The app's ID (its bundle identifier) is one the cask names." = "O ID do app (seu identificador de pacote) é um dos que o cask cita.";
 "The apps in the password group run as one brew upgrade; the rest run one at a time." = "Os apps do grupo da senha são executados como um único brew upgrade; o restante, um por vez.";
 "The build from source failed" = "A compilação do código-fonte falhou";

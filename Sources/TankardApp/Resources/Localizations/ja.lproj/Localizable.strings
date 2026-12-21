@@ -69,6 +69,8 @@
 "%@ is there but doesn't run. It said:" = "%@ はありますが、実行できません。出力:";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ はまだ信頼されていません。ターミナルで `%@` を実行するか、「Tapを信頼…」をクリックしてから、もう一度お試しください。";
 "%@ kilobytes per second" = "毎秒%@キロバイト";
+"%@ may have been removed from Applications during the failed upgrade. Look in Homebrew's Caskroom for the previous copy and move it back to Applications. To download a fresh copy, use Reinstall; brew reinstall --cask removes the Caskroom folder first. Retrying the upgrade will not put the app back until the app is restored." = "%@ は失敗したアップグレード中にアプリケーションフォルダから削除された可能性があります。Homebrew の Caskroom にある以前のコピーを探し、アプリケーションフォルダに戻してください。新しいコピーをダウンロードするには再インストールを使います。brew reinstall --cask は先に Caskroom フォルダを削除します。アプリを戻すまで、アップグレードの再試行では復元されません。";
+"%@ may have been removed from Applications during the failed upgrade. The previous copy is at %@. Move that app back to Applications to restore it. To download a fresh copy, use Reinstall; brew reinstall --cask removes the Caskroom folder first, so copy the backup aside before reinstalling. Retrying the upgrade will not put the app back while that backup is still in Caskroom." = "%@ は失敗したアップグレード中にアプリケーションフォルダから削除された可能性があります。以前のコピーは %@ にあります。そのアプリをアプリケーションフォルダに戻して復元してください。新しいコピーをダウンロードするには再インストールを使います。brew reinstall --cask は先に Caskroom フォルダを削除するため、再インストールする前にバックアップを別の場所へコピーしてください。そのバックアップが Caskroom に残っている間は、アップグレードを再試行してもアプリは戻りません。";
 "%@ megabytes per second" = "毎秒%@メガバイト";
 "%@ needs your administrator password" = "%@には管理者パスワードが必要です";
 "%@ of %@ %@" = "%@ / %@ %@";
@@ -730,6 +732,7 @@
 "More" = "その他";
 "More filters" = "その他のフィルタ";
 "More filters: Vulnerable, Pinned (packages brew won't upgrade), Installed by you (packages you installed yourself, not ones pulled in as dependencies), Has notes, Deprecated" = "その他のフィルタ: 脆弱性あり、ピン留め(brewがアップグレードしないパッケージ)、自分でインストール(依存関係ではなく自分でインストールしたパッケージ)、メモあり、非推奨";
+"Move the backed-up app from Caskroom back to Applications, or use Reinstall to download a fresh copy. Retrying the upgrade will not restore the app." = "Caskroom にあるバックアップのアプリをアプリケーションフォルダに戻すか、再インストールして新しいコピーをダウンロードしてください。アップグレードを再試行してもアプリは復元されません。";
 "Name" = "名前";
 "Name only: %@. Nothing but the name matches, so it may be a different app; if it is, brew upgrade would replace it and uninstalling the cask would delete it." = "名前のみ: %@。一致しているのは名前だけなので、別のアプリかもしれません。その場合、brew upgrade はそれを置き換え、Cask をアンインストールすると削除されます。";
 "Needed by other packages: %@" = "他のパッケージが必要としています: %@";
@@ -1272,6 +1275,7 @@
 "The URL must be https://, http://, ssh://, git:// or file://, or git@host:path, with no spaces." = "URLは https://、http://、ssh://、git:// または file://、もしくは git@host:path 形式で、スペースを含められません。";
 "The app at %@ isn't %@ %@, so Tankard kept the copy of the old version at %@." = "%1$@ のアプリは %2$@ %3$@ ではないため、Tankard は古いバージョンのコピーを %4$@ に残しました。";
 "The app has no version brew can compare." = "このアプリには brew が比較できるバージョンがありません。";
+"The app may have been removed from Applications" = "アプリがアプリケーションフォルダから削除された可能性があります";
 "The app's ID (its bundle identifier) is one the cask names." = "アプリのID(バンドル識別子)が cask に記載されたものと同じです。";
 "The apps in the password group run as one brew upgrade; the rest run one at a time." = "パスワードグループのアプリは 1 つの brew upgrade として実行され、残りは 1 つずつ実行されます。";
 "The build from source failed" = "ソースからのビルドに失敗しました";

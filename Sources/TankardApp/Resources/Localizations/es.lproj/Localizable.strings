@@ -69,6 +69,8 @@
 "%@ is there but doesn't run. It said:" = "%@ está ahí pero no se ejecuta. Dijo:";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ aún no es de confianza. Ejecuta `%@` en Terminal o haz clic en Confiar en el tap… y vuelve a intentarlo.";
 "%@ kilobytes per second" = "%@ kilobytes por segundo";
+"%@ may have been removed from Applications during the failed upgrade. Look in Homebrew's Caskroom for the previous copy and move it back to Applications. To download a fresh copy, use Reinstall; brew reinstall --cask removes the Caskroom folder first. Retrying the upgrade will not put the app back until the app is restored." = "Es posible que %@ se haya eliminado de Aplicaciones durante la actualización fallida. Busca la copia anterior en el Caskroom de Homebrew y muévela de nuevo a Aplicaciones. Para descargar una copia nueva, usa Reinstalar; brew reinstall --cask borra primero la carpeta del Caskroom. Reintentar la actualización no devolverá la app hasta que se restaure.";
+"%@ may have been removed from Applications during the failed upgrade. The previous copy is at %@. Move that app back to Applications to restore it. To download a fresh copy, use Reinstall; brew reinstall --cask removes the Caskroom folder first, so copy the backup aside before reinstalling. Retrying the upgrade will not put the app back while that backup is still in Caskroom." = "Es posible que %@ se haya eliminado de Aplicaciones durante la actualización fallida. La copia anterior está en %@. Mueve esa app de nuevo a Aplicaciones para restaurarla. Para descargar una copia nueva, usa Reinstalar; brew reinstall --cask borra primero la carpeta del Caskroom, así que copia el respaldo a otro sitio antes de reinstalar. Reintentar la actualización no devolverá la app mientras ese respaldo siga en el Caskroom.";
 "%@ megabytes per second" = "%@ megabytes por segundo";
 "%@ needs your administrator password" = "%@ necesita tu contraseña de administrador";
 "%@ of %@ %@" = "%@ de %@ %@";
@@ -730,6 +732,7 @@
 "More" = "Más";
 "More filters" = "Más filtros";
 "More filters: Vulnerable, Pinned (packages brew won't upgrade), Installed by you (packages you installed yourself, not ones pulled in as dependencies), Has notes, Deprecated" = "Más filtros: Vulnerables, Fijados (paquetes que brew no actualizará), Instalados por ti (paquetes que instalaste tú, no los que llegaron como dependencias), Con notas, Obsoletos";
+"Move the backed-up app from Caskroom back to Applications, or use Reinstall to download a fresh copy. Retrying the upgrade will not restore the app." = "Mueve la app de respaldo del Caskroom de nuevo a Aplicaciones, o usa Reinstalar para descargar una copia nueva. Reintentar la actualización no restaurará la app.";
 "Name" = "Nombre";
 "Name only: %@. Nothing but the name matches, so it may be a different app; if it is, brew upgrade would replace it and uninstalling the cask would delete it." = "Solo el nombre: %@. Solo coincide el nombre, así que puede ser otra app; si lo es, brew upgrade la reemplazaría y desinstalar el cask la eliminaría.";
 "Needed by other packages: %@" = "Lo necesitan otros paquetes: %@";
@@ -1272,6 +1275,7 @@
 "The URL must be https://, http://, ssh://, git:// or file://, or git@host:path, with no spaces." = "La URL debe ser https://, http://, ssh://, git:// o file://, o git@host:ruta, sin espacios.";
 "The app at %@ isn't %@ %@, so Tankard kept the copy of the old version at %@." = "La app en %1$@ no es %2$@ %3$@, así que Tankard guardó la copia de la versión anterior en %4$@.";
 "The app has no version brew can compare." = "La app no tiene una versión que brew pueda comparar.";
+"The app may have been removed from Applications" = "Es posible que la app se haya eliminado de Aplicaciones";
 "The app's ID (its bundle identifier) is one the cask names." = "El ID de la app (su identificador de paquete) es uno de los que nombra el cask.";
 "The apps in the password group run as one brew upgrade; the rest run one at a time." = "Las apps del grupo de la contraseña se ejecutan como un solo brew upgrade; el resto, una a la vez.";
 "The build from source failed" = "La compilación desde el código fuente falló";
