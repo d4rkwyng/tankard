@@ -1899,7 +1899,7 @@ public final class AppStore {
             return current
         }
         let kept = plan.rows.compactMap { stillPlanned($0.package) }
-        var fresh = UpgradePlan(packages: kept, classifier: deps.classifier)
+        var fresh = UpgradePlan(packages: kept, classifier: deps.classifier, among: packages)
         fresh.id = plan.id
         // 0.9.10: the remote lists follow the same read. remoteSafe and
         // remoteLeftOutRunnable are taken from what the rows and the
@@ -2009,7 +2009,7 @@ public final class AppStore {
         }
         // What it asked to upgrade, against the same packages now (one
         // that wasn't outdated then and isn't now changes nothing).
-        let asked = UpgradePlan(packages: run.filter(\.isManualUpgradeTarget), classifier: deps.classifier)
+        let asked = UpgradePlan(packages: run.filter(\.isManualUpgradeTarget), classifier: deps.classifier, among: packages)
         let now = Dictionary(packages.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         // The user's latest intent wins. Upgrade All lets a
         // skipped version in (select-all) and the prompt copy was taken at
@@ -2027,7 +2027,7 @@ public final class AppStore {
         // baselines, so a later skip still leaves. A hand-picked request
         // passes the default, so isUpgradeAll stays false. remoteExplicit
         // stays false here too.
-        var fresh = UpgradePlan(packages: kept, classifier: deps.classifier)
+        var fresh = UpgradePlan(packages: kept, classifier: deps.classifier, among: packages)
         fresh.isUpgradeAll = origin.isUpgradeAll
         fresh.skippedWhenOpened = origin.skippedWhenOpened
         fresh.heldWhenOpened = origin.heldWhenOpened
@@ -2075,7 +2075,7 @@ public final class AppStore {
     }
 
     public var skipCompilesButton: SkipCompilesButton? {
-        let (rest, compiling) = deps.classifier.partitionUpgrades(upgradable)
+        let (rest, compiling) = deps.classifier.partitionUpgrades(upgradable, among: packages)
         guard !rest.isEmpty, !compiling.isEmpty else { return nil }
         let names = ListFormatter.localizedString(byJoining: compiling.map(\.name))
         return SkipCompilesButton(
@@ -2511,12 +2511,12 @@ public final class AppStore {
         let now = Dictionary(packages.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         switch r.action {
         case .upgrade:
-            let asked = UpgradePlan(packages: r.packages.filter(\.isManualUpgradeTarget), classifier: deps.classifier)
+            let asked = UpgradePlan(packages: r.packages.filter(\.isManualUpgradeTarget), classifier: deps.classifier, among: packages)
             let kept = r.packages.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget)
             let confirmedLeftOut = UpgradePlan.leftOutKeys(r.packages)
             // Hand-picked, not Upgrade All: the relaunch offer has no origin,
             // so isUpgradeAll stays false.
-            var fresh = UpgradePlan(packages: kept, classifier: deps.classifier)
+            var fresh = UpgradePlan(packages: kept, classifier: deps.classifier, among: packages)
             guard fresh.sameTargets(as: asked) else {
                 // What changed shows first, with the apps open now; its
                 // Upgrade runs it.

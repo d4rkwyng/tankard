@@ -35,7 +35,7 @@ struct V085SkipCompilesPlanTests {
     @Test func filterButtonOpensThePlanWithCompilesSkipped() async throws {
         let store = await rig(.arm64)
         store.demoRequirePassword("google-chrome")
-        let (bottled, compiling) = store.deps.classifier.partitionUpgrades(store.upgradable)
+        let (bottled, compiling) = store.deps.classifier.partitionUpgrades(store.upgradable, among: store.packages)
         try #require(!compiling.isEmpty && bottled.contains { $0.name == "google-chrome" })
 
         store.startUpgradeSkippingCompiles()
@@ -71,7 +71,7 @@ struct V085SkipCompilesPlanTests {
     @Test func buttonTitleSaysWhatItSkips() async throws {
         let store = await rig(.arm64, running: [])
         let button = try #require(store.skipCompilesButton)
-        let (bottled, compiling) = store.deps.classifier.partitionUpgrades(store.upgradable)
+        let (bottled, compiling) = store.deps.classifier.partitionUpgrades(store.upgradable, among: store.packages)
         #expect(bottled.contains { $0.kind == .cask })
         #expect(button.count == bottled.count)
         #expect(button.title == "Upgrade \(bottled.count) without building from source")

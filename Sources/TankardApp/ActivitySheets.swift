@@ -68,7 +68,7 @@ struct UpgradePlanView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(plan.rows) { r in
-                        let row = UpgradePlan.Row(package: r.package, warning: store.deps.classifier.upgradeWarning(r.package))
+                        let row = UpgradePlan.Row(package: r.package, warning: store.deps.classifier.upgradeWarning(r.package, among: store.packages))
                         PlanRow(row: row, skipped: plan.skipCompiling && row.warning != nil, intelbrew: store.intelbrewMode)
                         Divider().opacity(0.5)
                     }

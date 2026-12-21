@@ -255,10 +255,13 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     /// nothing to confirm, so the sheet only explains and offers OK.
     public var nothingFromHere: Bool { rows.isEmpty && remoteDeferred.isEmpty && !remoteLeftOut.isEmpty }
 
-    public init(packages: [Package], classifier: CompileClassifier) {
+    public init(packages: [Package], classifier: CompileClassifier, among inventory: [Package]? = nil) {
         // 0.8.5: in the order the run takes (password casks last).
         // 0.9.11: and Tankard's own cask after them (`runOrder`).
-        rows = AdminPassword.runOrder(packages).map { Row(package: $0, warning: classifier.upgradeWarning($0)) }
+        // The inventory is every installed package, so a bottled upgrade
+        // that would compile a dependency is marked like one with no bottle.
+        let graph = inventory ?? packages
+        rows = AdminPassword.runOrder(packages).map { Row(package: $0, warning: classifier.upgradeWarning($0, among: graph)) }
     }
 
     public var compiling: [Package] { rows.filter { $0.warning != nil }.map(\.package) }
