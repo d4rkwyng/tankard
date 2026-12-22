@@ -580,7 +580,9 @@ default.
   keyboard or mouse input, and never while brew is busy. Keep the menu-bar icon on, so
   Tankard keeps running after you close the window.
 - **Safe mode, always on:**
-  - `brew update` first, then one upgrade per package.
+  - `brew update` first, then one upgrade per package. A download or an
+    upgrade step that hangs is stopped after an hour, so it cannot hold
+    the automatic run.
   - Bottles only. A package that would compile, or would make brew rebuild something
     from source, is skipped and stays in the Upgrades list for you to do by hand.
     That includes a dependency the new formula version added, even when the installed

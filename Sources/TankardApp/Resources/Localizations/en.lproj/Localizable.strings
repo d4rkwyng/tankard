@@ -1329,6 +1329,7 @@
 "The cask says this app updates itself (auto_updates)." = "The cask says this app updates itself (auto_updates).";
 "The disk is full" = "The disk is full";
 "The download isn't on the server" = "The download isn't on the server";
+"The download took too long and was stopped; each upgrade downloads what's missing itself" = "The download took too long and was stopped; each upgrade downloads what's missing itself";
 "The file brew downloaded isn't the one it expected: often an interrupted download, or a package that changed since brew last updated. Refresh (it runs brew update), then retry." = "The file brew downloaded isn't the one it expected: often an interrupted download, or a package that changed since brew last updated. Refresh (it runs brew update), then retry.";
 "The install from your last session has ended" = "The install from your last session has ended";
 "The install keeps running, and Tankard checks it next launch." = "The install keeps running, and Tankard checks it next launch.";

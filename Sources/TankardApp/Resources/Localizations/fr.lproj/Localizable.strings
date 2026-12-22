@@ -1329,6 +1329,7 @@
 "The cask says this app updates itself (auto_updates)." = "Le cask indique que cette app se met à jour seule (auto_updates).";
 "The disk is full" = "Le disque est plein";
 "The download isn't on the server" = "Le téléchargement n’est pas sur le serveur";
+"The download took too long and was stopped; each upgrade downloads what's missing itself" = "Le téléchargement a pris trop de temps et a été arrêté ; chaque mise à niveau télécharge elle-même ce qui manque";
 "The file brew downloaded isn't the one it expected: often an interrupted download, or a package that changed since brew last updated. Refresh (it runs brew update), then retry." = "Le fichier téléchargé par brew n'est pas celui attendu : souvent un téléchargement interrompu, ou un paquet modifié depuis le dernier brew update. Actualisez (cela lance brew update), puis réessayez.";
 "The install from your last session has ended" = "L’installation de votre dernière session est terminée";
 "The install keeps running, and Tankard checks it next launch." = "L’installation continue, et Tankard la vérifiera au prochain lancement.";
