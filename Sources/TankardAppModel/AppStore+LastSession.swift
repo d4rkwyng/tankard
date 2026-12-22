@@ -1,4 +1,3 @@
-import AskpassSupport
 import Foundation
 import TankardCore
 
@@ -255,23 +254,11 @@ extension AppStore {
         insights.settings.askPasswordOnce && deps.askpassHelper != nil ? AdminPassword.passwordGroup(plan.toRun) : []
     }
 
-    /// The plan page: this upgrade will reuse one password across casks
-    /// that need it, even when they are not one brew group.
-    public func planPasswordBatched(_ plan: UpgradePlan) -> Bool {
-        let ordered = AdminPassword.runOrder(plan.toRun)
-        let caskSteps = ordered.filter { AdminPassword.mayNeedSudo(BrewCommands.arguments(.upgrade, for: $0)) }.count
-        return SudoBatch.shouldStart(action: "upgrade", caskSteps: caskSteps,
-                                     helper: deps.askpassHelper != nil, foreign: foreignAskpass() != nil,
-                                     askOnce: insights.settings.askPasswordOnce)
-            && planPasswordGroup(plan).count < 2
-    }
-
     /// The group for a session: every cask that needs the password, when
     /// at least two do, they get the same environment, and Tankard's own
     /// dialog can ask (no foreign helper). nil: steps as before.
     func passwordGroupPlan(_ action: SessionAction, _ ordered: [Package], env: [String: String], brew: String,
-                           foreign: ForeignAskpass?, remote: RemotePolicy = .off,
-                           batchSession: String? = nil) -> PasswordGroupPlan? {
+                           foreign: ForeignAskpass?, remote: RemotePolicy = .off) -> PasswordGroupPlan? {
         guard action == .upgrade, insights.settings.askPasswordOnce, foreign == nil,
               let helper = deps.askpassHelper else { return nil }
         let members = AdminPassword.passwordGroup(ordered)
@@ -288,8 +275,7 @@ extension AppStore {
         guard let extra = extras.first, extras.allSatisfy({ $0 == extra }) else { return nil }
         let args = AdminPassword.groupArguments(members)
         let display = BrewCommands.display(args, environment: extra)
-        let password = AdminPassword.environment(helper: helper, arguments: args, display: display,
-                                                 batchSession: batchSession)
+        let password = AdminPassword.environment(helper: helper, arguments: args, display: display)
         return PasswordGroupPlan(packageIDs: Set(members.map(\.id)),
                                  command: QueuedCommand(executable: brew, arguments: args,
                                                         environment: env.merging(extra) { $1 }.merging(password) { $1 },

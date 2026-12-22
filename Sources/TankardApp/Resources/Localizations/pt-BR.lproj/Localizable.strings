@@ -906,7 +906,6 @@
 "On disk" = "No disco";
 "One brew uninstall each" = "Um brew uninstall para cada";
 "One password dialog for these apps, after the other upgrades: %@. Once started, this group can't be stopped partway: Stop Now lets it finish, and Tankard then checks each app." = "Uma única caixa de senha para estes apps, depois das outras atualizações: %@. Depois de iniciado, este grupo não pode ser interrompido no meio: Parar Agora deixa terminar, e então o Tankard verifica cada app.";
-"One password dialog for this run. Later apps that need it reuse that password until the run ends." = "Um único pedido de senha para esta execução. Os apps seguintes que precisarem dela reutilizam essa senha até o fim.";
 "Online" = "Online";
 "Only available in Tankard.app." = "Disponível apenas no Tankard.app.";
 "Only if you really need this version. It downloads Homebrew's full package history, and you look after the old version yourself from then on." = "Só se você realmente precisar desta versão. Isso baixa todo o histórico de pacotes do Homebrew, e a partir daí você mesmo cuida da versão antiga.";

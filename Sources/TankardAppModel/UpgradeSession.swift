@@ -354,10 +354,6 @@ public final class UpgradeSession: Identifiable {
     /// The group's brew has ended and its members are being read again.
     public private(set) var checkingGroup = false
     @ObservationIgnored private let sudoReset: (@Sendable () async -> Bool)?
-    /// Run-scoped askpass session: later sudo calls reuse the password
-    /// already typed. Invalidated when the run ends.
-    @ObservationIgnored let sudoBatch: SudoBatch.Session?
-    @ObservationIgnored private var batchResetDone = false
     @ObservationIgnored private var sendEvent: (@Sendable (UUID, CommandEvent) -> Void)?
     @ObservationIgnored private var groupCancelsAtStart: Int?
     /// 0.8.3: the running step waits for another brew to release brew's
@@ -529,7 +525,6 @@ public final class UpgradeSession: Identifiable {
          passwordGroup: PasswordGroupPlan? = nil,
          groupPrecondition: ((QueuedCommand, [Package]) -> CommandQueue.Precondition?)? = nil,
          sudoReset: (@Sendable () async -> Bool)? = nil,
-         sudoBatch: SudoBatch.Session? = nil,
          passwordFocus: AskpassFocus? = nil,
          onFinish: @escaping @MainActor (UpgradeSession) -> Void) {
         self.chainKey = chainKey
@@ -540,7 +535,6 @@ public final class UpgradeSession: Identifiable {
         self.upgradeCheck = upgradeCheck
         self.receiptCheck = receiptCheck
         self.sudoReset = sudoReset
-        self.sudoBatch = sudoBatch
         self.prefetch = prefetch
         let prefetchIDs = prefetch.map { _ in UUID() }
         self.prefetchIDs = prefetchIDs
@@ -566,13 +560,7 @@ public final class UpgradeSession: Identifiable {
         cancelCounter.withLock { $0 = passwordFocus?.cancelCount }
         let (stream, continuation) = AsyncStream.makeStream(of: (UUID, CommandEvent, Int?).self, bufferingPolicy: .unbounded)
         let counter = cancelCounter
-        let batch = sudoBatch
         let send: @Sendable (UUID, CommandEvent) -> Void = { id, event in
-            // Drop a rejected or unused secret before the queue starts the
-            // next cask: apply() on the main actor can run after that start.
-            if case .finished(let code) = event, code != 0 { batch?.forgetSecret() }
-            if case .failed = event { batch?.forgetSecret() }
-            if case .cancelled = event { batch?.forgetSecret() }
             let count: Int?
             switch event {
             case .started, .finished: count = counter.withLock { $0 }?()
@@ -1058,9 +1046,6 @@ public final class UpgradeSession: Identifiable {
         stopNowRequested = true
         stopRequested = true
         stoppingNow = true
-        // Remaining steps are skipped; the current brew already has sudo's
-        // timestamp if the password was given. Wipe the run's cache now.
-        sudoBatch?.invalidate()
         // 0.9.4: one call for the downloads and the steps. In two calls the
         // queue could start a step between them, after the download's stop.
         queue.cancel(prefetchIDs.filter { fetchStates[$0]?.isTerminal == false }
@@ -1204,9 +1189,7 @@ public final class UpgradeSession: Identifiable {
                     case .cancelled:
                         cancelledByScreenLock = lockCancelReason(since: cancelsAtStart)
                         note(cancelledByScreenLock ? "The password request was cancelled because the screen locked; sudo didn't run." : "The password dialog was cancelled; sudo didn't run.")
-                    case .wrongPassword:
-                        sudoBatch?.forgetSecret()
-                        note("macOS didn't accept the password.")
+                    case .wrongPassword: note("macOS didn't accept the password.")
                     case .helperRefused: note("Tankard's password dialog refused the request (no dialog was shown); sudo didn't run.")
                     case .tankardReplaced: note("Tankard was replaced on disk during this run, so its password dialog refused the request; sudo didn't run. Relaunch Tankard, then retry.")
                     default: break
@@ -1508,13 +1491,11 @@ public final class UpgradeSession: Identifiable {
     private func finishIfDone() {
         if !isFinished && !checkingGroup && items.allSatisfy({ $0.state.isTerminal }) && fetchStates.values.allSatisfy(\.isTerminal) {
             if startGroupReset() { return }
-            if startBatchReset() { return }
             if startStopCheck() { return }
             if startUpgradeCheck() { return }
             if startReplaceCheck() { return }
             if startStaleChecks() { return }
             recordMissingAppWarnings()
-            sudoBatch?.invalidate()
             isFinished = true
             logFile?.close()
             let done = onFinish
@@ -2206,30 +2187,11 @@ extension UpgradeSession {
         g.resetPending = false
         g.resetDone = true
         group = g
-        sudoBatch?.invalidate()
         checkingGroup = true
         Task { @MainActor [weak self] in
             let ok = await reset()
             guard let self else { return }
             self.note(ok ? "sudo -k: the password's sudo access ended with the group."
-                      : "sudo -k failed; the password's sudo access ends with brew's exit or after 5 minutes.")
-            self.checkingGroup = false
-            self.finishIfDone()
-        }
-        return true
-    }
-
-    /// After a batched run with no password group: wipe the in-memory
-    /// password, then `sudo -k`.
-    fileprivate func startBatchReset() -> Bool {
-        guard group == nil, sudoBatch != nil, !batchResetDone, let reset = sudoReset else { return false }
-        batchResetDone = true
-        sudoBatch?.invalidate()
-        checkingGroup = true
-        Task { @MainActor [weak self] in
-            let ok = await reset()
-            guard let self else { return }
-            self.note(ok ? "sudo -k: the password's sudo access ended with the run."
                       : "sudo -k failed; the password's sudo access ends with brew's exit or after 5 minutes.")
             self.checkingGroup = false
             self.finishIfDone()
