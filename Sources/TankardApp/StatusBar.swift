@@ -57,6 +57,14 @@ struct StatusBar: View {
                     .accessibilityHidden(true) // 0.9.3: decoration; the notice says it
                 Text(notice).lineLimit(1).truncationMode(.middle).help(notice)
             }
+            if let running = store.quickAction {
+                separator
+                ProgressView().controlSize(.mini)
+                Text(running).lineLimit(1).truncationMode(.middle).help(running)
+                Button("Stop") { store.stopQuickAction() }
+                    .controlSize(.small)
+                    .help(String(localized: "Stop this command"))
+            }
             Spacer()
             // 0.8.5: also while it is in the progress panel: a click
             // moves it to this window's sheet.

@@ -15,6 +15,7 @@
 "%@ %@ needs administrator rights" = "%@ %@ richiede i diritti di amministratore";
 "%@ %@ so far" = "%@ %@ finora";
 "%@ %@ still installed" = "%1$@ %2$@ ancora installato";
+"%@ %@ timed out" = "%@ %@ ha superato il tempo limite";
 "%@ %@ will be uninstalled; %@ stays." = "%@ %@ verrà disinstallato; %@ resta.";
 "%@ %@: %@" = "%@ %@: %@";
 "%@ %@…" = "%@ %@…";
@@ -85,6 +86,7 @@
 "%@ runs as %@: %@ needs sudo" = "%@ viene eseguito come %@: %@ richiede sudo";
 "%@ s" = "%@ s";
 "%@ stopped" = "%@ interrotto";
+"%@ timed out. Tankard stopped it so other Homebrew commands can run." = "%@ ha superato il tempo limite. Tankard lo ha interrotto così possono essere eseguiti altri comandi di Homebrew.";
 "%@ uninstalled" = "%@ disinstallato";
 "%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@" = "Aggiornamento di %@ sospeso: Tankard non riesce a stabilire con certezza se l’app è in esecuzione. Chiudila, poi esegui: brew upgrade --cask %@";
 "%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@" = "Aggiornamento di %@ sospeso: l’app è in esecuzione. Chiudila, poi esegui: brew upgrade --cask %@";
@@ -1205,9 +1207,11 @@
 "Stop came too late: %@ was updated to %@. Tankard kept a copy of the old version at %@." = "L'interruzione è arrivata troppo tardi: l'app %1$@ è stata aggiornata alla versione %2$@. Tankard ha tenuto una copia della vecchia versione in %3$@.";
 "Stop now?" = "Fermare ora?";
 "Stop the security check. The last result is kept." = "Interrompi il controllo di sicurezza. L'ultimo risultato viene conservato.";
+"Stop this command" = "Arresta questo comando";
 "Stop trusting %@?" = "Smettere di considerare attendibile %@?";
 "Stop will wait for this build of %@ to finish, then nothing after it starts. Tankard then checks what is installed." = "L’arresto attenderà la fine di questa compilazione di %@, poi non partirà nient’altro. Tankard controlla quindi cosa è installato.";
 "Stopped" = "Arrestato";
+"Stopped %@." = "%@ interrotto.";
 "Stopped before anything changed. %@ is still %@." = "Arrestato prima di qualsiasi modifica. %@ è ancora alla versione %@.";
 "Stopped before anything changed. %@ isn't installed." = "Arrestato prima di qualsiasi modifica. %@ non è installato.";
 "Stopped: Stop Now ended the automatic run" = "Interrotto: Arresta ora ha terminato l'esecuzione automatica";
@@ -1722,6 +1726,7 @@
 "tap removed" = "tap rimosso";
 "tapped" = "aggiunto come tap";
 "the new version no longer supports macOS (it needs %@)" = "la nuova versione non supporta più macOS (richiede %@)";
+"timed out" = "tempo scaduto";
 "today %@" = "oggi %@";
 "tomorrow %@" = "domani %@";
 "took too long and was stopped; the next automatic run tries again" = "ha richiesto troppo tempo ed è stato interrotto; la prossima esecuzione automatica riproverà";

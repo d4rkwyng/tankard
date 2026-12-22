@@ -112,6 +112,11 @@ public final class AppStore {
         /// 0.8.5: a scheduled `brew update` (background update, the
         /// notification check, auto-update's) is stopped after this long.
         public var scheduledUpdateTimeout: TimeInterval = 15 * 60
+        /// A pin, unpin, service action, or other `runQuick` command is
+        /// stopped after this long so a hung brew (for example
+        /// `brew services restart` of a service with `ExitTimeOut 0`)
+        /// cannot hold the command queue. Tests set a short value.
+        public var quickActionTimeout: TimeInterval = 60
         /// 0.8: download progress in the sheet: builds the watcher for a
         /// session's brew (nil: none, as in demo mode). `live()` sets
         /// `DownloadMonitor.live`.
@@ -746,6 +751,13 @@ public final class AppStore {
     /// 0.4a: a pin, unpin or service command running through the queue
     /// (its display form). See Pins.swift and ServicesStore.swift.
     public internal(set) var quickAction: String?
+    /// The queued id of the `runQuick` command running now, so Stop and
+    /// the timeout can cancel it.
+    @ObservationIgnored var quickActionCommand: UUID?
+    /// Stop was clicked before `runQuick` stored `quickActionCommand`.
+    @ObservationIgnored var quickActionStopRequested = false
+    /// History entries to mark timed out once they arrive from the queue.
+    @ObservationIgnored var pendingTimedOut: [UUID: String] = [:]
     /// 0.4: why a click on Pin, Unpin, Start, Stop or Restart did nothing
     /// (brew was busy, or not ready). Shown in the status bar for a few
     /// seconds. See `runQuick`.

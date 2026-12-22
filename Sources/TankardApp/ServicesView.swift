@@ -236,6 +236,9 @@ struct ServiceDetail: View {
                     }
                     if let running = store.quickAction, running.hasPrefix("brew services") {
                         ProgressView().controlSize(.small).help(running)
+                        Button("Stop") { store.stopQuickAction() }
+                            .controlSize(.small)
+                            .help(String(localized: "Stop this command"))
                     }
                 }
                 Text(available.contains(.stop)

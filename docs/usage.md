@@ -682,7 +682,8 @@ asks first, because the reinstall compiles.
 **Pin:** select the package and click **Pin** in the detail pane, or use the right-click
 menu. A pinned package is never upgraded by Upgrade All, Upgrade Selected, automatic
 updates, or by `brew upgrade`. **Unpin** undoes it. The **Pinned** filter (in **More**)
-lists them.
+lists them. Pin, Unpin, and the other one-off Homebrew commands stop after 60 seconds,
+or when you click **Stop**, so a hung command cannot block later actions.
 
 When a pinned package has an upgrade, the detail pane and the right-click menu offer
 **Upgrade Anyway…**. Tankard asks first, then unpins the package, upgrades it, and pins
@@ -888,7 +889,9 @@ The **Services** tab (⌘3) lists `brew services`. Select one to see its details
   its plist is registered (it is set to start at login even though it is not running).
   If Homebrew cannot stop the service, it may print `Warning: Unable to stop …` and still
   exit 0. Tankard treats that as a failure, shows the warning, and records it in History
-  as failed so you can Retry.
+  as failed so you can Retry. Start, Stop, and Restart stop after 60 seconds if Homebrew
+  never finishes (for example a service with `ExitTimeOut 0`). Click **Stop** next to the
+  running command to end it sooner. History records a timeout as timed out, with Retry.
 - Services that run as root (started with `sudo`) get no buttons. Tankard shows the `sudo`
   command to run in Terminal instead.
 

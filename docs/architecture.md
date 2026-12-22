@@ -147,7 +147,8 @@ TankardAppModel  no SwiftUI; everything the app does, tested on its own
   InsightColors    the vulnerability warning's colours per theme, AA-checked (0.4)
   Demo             fake runners and the bundled fixture copies
   Pins             pin/unpin commands, the one-command queue runner pin and services
-                   share, Upgrade All's pinned note, dependency links (0.4)
+                   share (60 s timeout and Stop), Upgrade All's pinned note,
+                   dependency links (0.4)
   ServicesStore    the Services tab: list and info reads, actions through the queue,
                    root services and brew's sudo advice (0.4)
   HomebrewManagement  the Homebrew menu: typed confirmation, the revert plan (profile

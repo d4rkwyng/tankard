@@ -15,6 +15,7 @@
 "%@ %@ needs administrator rights" = "%@ %@에는 관리자 권한이 필요합니다";
 "%@ %@ so far" = "%@ %@ 받음";
 "%@ %@ still installed" = "%1$@ %2$@ 아직 설치됨";
+"%@ %@ timed out" = "%@ %@ 시간 초과";
 "%@ %@ will be uninstalled; %@ stays." = "%@ %@이(가) 제거됩니다. %@은(는) 유지됩니다.";
 "%@ %@: %@" = "%@ %@: %@";
 "%@ %@…" = "%@ %@…";
@@ -85,6 +86,7 @@
 "%@ runs as %@: %@ needs sudo" = "%@은(는) %@ 권한으로 실행됩니다: %@에는 sudo가 필요합니다";
 "%@ s" = "%@초";
 "%@ stopped" = "%@ 중지됨";
+"%@ timed out. Tankard stopped it so other Homebrew commands can run." = "%@이(가) 시간 초과되었습니다. 다른 Homebrew 명령을 실행할 수 있도록 Tankard가 중지했습니다.";
 "%@ uninstalled" = "%@ 제거됨";
 "%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@" = "%@ 업그레이드를 보류했습니다. 앱이 실행 중인지 Tankard가 확실하게 확인할 수 없습니다. 종료한 후 다음 명령을 실행하세요: brew upgrade --cask %@";
 "%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@" = "%@ 업그레이드를 보류했습니다. 앱이 실행 중입니다. 종료한 후 다음 명령을 실행하세요: brew upgrade --cask %@";
@@ -1205,9 +1207,11 @@
 "Stop came too late: %@ was updated to %@. Tankard kept a copy of the old version at %@." = "중지가 너무 늦었습니다. %1$@이(가) %2$@(으)로 업데이트되었습니다. Tankard가 이전 버전의 사본을 %3$@에 보관했습니다.";
 "Stop now?" = "지금 중지하시겠습니까?";
 "Stop the security check. The last result is kept." = "보안 검사를 중지합니다. 마지막 결과는 유지됩니다.";
+"Stop this command" = "이 명령 중지";
 "Stop trusting %@?" = "%@ 신뢰를 중단할까요?";
 "Stop will wait for this build of %@ to finish, then nothing after it starts. Tankard then checks what is installed." = "중지는 %@의 이 빌드가 끝날 때까지 기다린 후, 이후에는 아무것도 시작되지 않습니다. 그런 다음 Tankard가 설치 상태를 확인합니다.";
 "Stopped" = "중지됨";
+"Stopped %@." = "%@을(를) 중지했습니다.";
 "Stopped before anything changed. %@ is still %@." = "변경되기 전에 중지했습니다. %@은(는) 여전히 %@입니다.";
 "Stopped before anything changed. %@ isn't installed." = "변경되기 전에 중지했습니다. %@은(는) 설치되어 있지 않습니다.";
 "Stopped: Stop Now ended the automatic run" = "중지됨: 지금 중지가 자동 실행을 끝냈습니다";
@@ -1722,6 +1726,7 @@
 "tap removed" = "tap 제거됨";
 "tapped" = "탭됨";
 "the new version no longer supports macOS (it needs %@)" = "새 버전은 더 이상 macOS를 지원하지 않습니다(%@ 필요)";
+"timed out" = "시간 초과";
 "today %@" = "오늘 %@";
 "tomorrow %@" = "내일 %@";
 "took too long and was stopped; the next automatic run tries again" = "너무 오래 걸려 중지됨. 다음 자동 실행에서 다시 시도합니다";
