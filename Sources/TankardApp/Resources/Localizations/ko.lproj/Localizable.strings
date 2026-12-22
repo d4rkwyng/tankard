@@ -1265,6 +1265,8 @@
 "Tankard couldn't replace the Brewfile. The old one is unchanged." = "Tankard가 Brewfile을 교체하지 못했습니다. 기존 파일은 그대로입니다.";
 "Tankard does these one at a time. Each is recorded in History." = "Tankard는 이 작업을 하나씩 수행합니다. 각 작업은 기록에 남습니다.";
 "Tankard hasn't read this Mac's Homebrew prefix yet. Refresh first." = "Tankard가 아직 이 Mac의 Homebrew 접두사를 읽지 않았습니다. 먼저 새로 고치세요.";
+"Tankard is downloading %lld packages automatically." = "Tankard가 패키지 %lld개를 자동으로 다운로드하고 있습니다.";
+"Tankard is downloading a package automatically." = "Tankard가 패키지를 자동으로 다운로드하고 있습니다.";
 "Tankard is upgrading %@ automatically (%lld of %lld)." = "Tankard가 %@을(를) 자동으로 업그레이드하고 있습니다(%lld/%lld).";
 "Tankard is upgrading %@ automatically." = "Tankard가 %@을(를) 자동으로 업그레이드하고 있습니다.";
 "Tankard itself is never upgraded automatically: use brew upgrade --cask tankard." = "Tankard 자체는 자동으로 업그레이드되지 않습니다. brew upgrade --cask tankard를 사용하세요.";

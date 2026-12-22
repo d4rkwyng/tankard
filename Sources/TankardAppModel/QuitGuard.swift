@@ -24,13 +24,14 @@ import TankardCore
 // ends in Tankard, even stopped, clears it.
 //
 // 0.8.4: an automatic run (AutoUpdate.swift) asks the same way while it is
-// on an upgrade step. It writes no run journal and the next launch offers
-// nothing: the automatic run is unattended, so a sheet at the next launch
-// would ask about a run nobody started. Its own log records the stop
-// (each step not run: "Tankard quit; the next automatic run upgrades it"),
-// and the interrupted slot opens again, so the scheduler runs it at the
-// next launch once its conditions hold (startup delay, AC power, idle),
-// with a fresh brew update and safe-mode plan.
+// on an upgrade step. The download/prefetch phase asks too: Cmd-Q during
+// `brew fetch` used to terminate at once. It writes no run journal and the
+// next launch offers nothing: the automatic run is unattended, so a sheet
+// at the next launch would ask about a run nobody started. Its own log
+// records the stop (each step not run: "Tankard quit; the next automatic
+// run upgrades it"), and the interrupted slot opens again, so the
+// scheduler runs it at the next launch once its conditions hold (startup
+// delay, AC power, idle), with a fresh brew update and safe-mode plan.
 
 /// The upgrade run a quit interrupted (JSON in the settings' defaults).
 public struct RunJournal: Codable, Equatable, Sendable {
@@ -141,9 +142,16 @@ public struct QuitPrompt: Equatable, Sendable {
     public var isUpgrade: Bool
     /// 0.8.4: an automatic update's step.
     public var isAutomatic = false
+    /// An automatic run's download/prefetch (`brew fetch`), before any
+    /// upgrade step. `total` is the number of packages being downloaded.
+    public var isAutomaticDownload = false
     /// 0.9.7 (round 3): Stop Now holds now: the alert offers Quit Anyway.
     public var held = false
     public var message: String {
+        if isAutomaticDownload {
+            return total > 1 ? String(localized: "Tankard is downloading \(total) packages automatically.")
+                : String(localized: "Tankard is downloading a package automatically.")
+        }
         if isAutomatic {
             return total > 1 ? String(localized: "Tankard is upgrading \(name) automatically (\(index) of \(total)).")
                 : String(localized: "Tankard is upgrading \(name) automatically.")
@@ -213,11 +221,16 @@ public enum QuitChoice: Sendable {
 
 extension AppStore {
     /// Non-nil when quitting would interrupt brew: the sheet's run is going,
-    /// or (0.8.4) an automatic run is on an upgrade step.
+    /// an automatic run is on an upgrade step (0.8.4), or an automatic run
+    /// is downloading packages.
     public var quitPrompt: QuitPrompt? {
         if autoUpdate.isRunning, !autoUpdate.quitRequested, let step = autoUpdate.step {
             return QuitPrompt(name: step.name, index: step.index, total: step.total, isUpgrade: true, isAutomatic: true,
                               held: queue.isHoldingStop)
+        }
+        if autoUpdate.isRunning, !autoUpdate.quitRequested, autoUpdate.isDownloading {
+            return QuitPrompt(name: "", index: 1, total: max(autoUpdate.downloadCount, 1), isUpgrade: false,
+                              isAutomatic: true, isAutomaticDownload: true)
         }
         guard let s = upgrade, !s.isFinished else { return nil }
         let c = s.current ?? s.items.first { $0.state == .waiting }
@@ -257,7 +270,8 @@ extension AppStore {
         }
         let deadline: ContinuousClock.Instant? = choice == .now ? .now + stopLimit : nil
         // 0.8.4: an automatic run: no journal (see the top of this file).
-        if autoUpdate.isRunning, autoUpdate.step != nil {
+        // The download phase counts too: Quit Now cancels `brew fetch`.
+        if autoUpdate.isRunning, autoUpdate.step != nil || autoUpdate.isDownloading {
             autoUpdate.stopForQuit(choice, queue: queue)
             Task { @MainActor in
                 while self.autoUpdate.isRunning {

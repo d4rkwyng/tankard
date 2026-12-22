@@ -727,6 +727,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// With the menu-bar icon on, closing the window keeps Tankard running
     /// (the icon and background checks stay); otherwise it quits as before.
     /// 0.8.3: quitting while brew runs asks first (QuitGuardViews.swift).
+    /// An automatic run's download counts: `quitPrompt` is set then too.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         MainActor.assumeIsolated { QuitGuard.shouldTerminate() }
     }

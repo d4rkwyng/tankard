@@ -1265,6 +1265,8 @@
 "Tankard couldn't replace the Brewfile. The old one is unchanged." = "Tankard n'a pas pu remplacer le Brewfile. L'ancien est inchangé.";
 "Tankard does these one at a time. Each is recorded in History." = "Tankard les traite une à la fois. Chacune est enregistrée dans l’Historique.";
 "Tankard hasn't read this Mac's Homebrew prefix yet. Refresh first." = "Tankard n’a pas encore lu le préfixe Homebrew de ce Mac. Actualisez d’abord.";
+"Tankard is downloading %lld packages automatically." = "Tankard télécharge %lld paquets automatiquement.";
+"Tankard is downloading a package automatically." = "Tankard télécharge un paquet automatiquement.";
 "Tankard is upgrading %@ automatically (%lld of %lld)." = "Tankard met à jour %@ automatiquement (%lld sur %lld).";
 "Tankard is upgrading %@ automatically." = "Tankard met à jour %@ automatiquement.";
 "Tankard itself is never upgraded automatically: use brew upgrade --cask tankard." = "Tankard n’est jamais mis à niveau automatiquement : utilisez brew upgrade --cask tankard.";

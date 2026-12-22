@@ -186,8 +186,8 @@ struct V084AutoUpdateQueueTests {
         #expect(u.settings.lastRun == nil, "the slot runs again")
     }
 
-    @Test func noPromptOutsideTheUpgradeSteps() async throws {
-        // brew update and the downloads aren't steps that change a package.
+    @Test func promptDuringTheDownloadPhase() async throws {
+        // The download/prefetch phase is active work: quitting asks first.
         let gate = Latch()
         var deps = Demo.dependencies(.intelbrew, pace: 0, pinned: ["ruby"])
         let demo = deps.streamRunner
@@ -201,7 +201,10 @@ struct V084AutoUpdateQueueTests {
         let u = store.autoUpdate
         let task = Task { await u.run(store: store, notifier: nil) }
         #expect(await waitUntil { u.activity?.hasPrefix("Auto-update: downloading") == true })
-        #expect(u.isRunning && store.quitPrompt == nil)
+        #expect(u.isRunning && u.isDownloading)
+        let prompt = try #require(store.quitPrompt)
+        #expect(prompt.isAutomaticDownload)
+        #expect(store.quitStep == .ask(prompt))
         gate.release()
         _ = await task.value
         #expect(store.quitPrompt == nil)

@@ -1002,6 +1002,11 @@ public final class AutoUpdater {
     /// 0.8.4: the upgrade step the run is on (the quit guard's alert), nil
     /// outside the upgrade steps (brew update, the downloads, the re-read).
     public private(set) var step: AutoUpdateStep?
+    /// The run is in its download/prefetch phase (`brew fetch`). The quit
+    /// guard asks while this is true, as it does for an upgrade step.
+    public private(set) var isDownloading = false
+    /// How many packages the current download phase is fetching.
+    public private(set) var downloadCount = 0
     /// 0.8.4: the quit guard stopped the run (QuitGuard.swift).
     @ObservationIgnored public private(set) var quitRequested = false
     /// Stop Now was clicked: safe phases cancel at once; an upgrade holds
@@ -1125,6 +1130,8 @@ public final class AutoUpdater {
             stepCommand = nil
             fetchCommand = nil
             finishingBeforeStop = false
+            isDownloading = false
+            downloadCount = 0
         }
         let started = now()
         // Recorded first, so a slot never runs twice, even if this one fails
@@ -1470,14 +1477,21 @@ public final class AutoUpdater {
             QueuedCommand(executable: client.installation.brewPath, arguments: args, environment: env,
                           display: BrewCommands.display(args, environment: concurrency))
         }
+        guard !steps.isEmpty else { return }
+        isDownloading = true
+        downloadCount = steps.reduce(0) { $0 + $1.targets.count }
+        defer {
+            isDownloading = false
+            downloadCount = 0
+        }
         for step in steps {
-            guard !stopNowRequested, stopReason(now: now()) == nil else { return }
+            guard !stopNowRequested, !quitRequested, stopReason(now: now()) == nil else { return }
             activity = String(localized: "Auto-update: downloading \(step.targets.count) packages")
             logFile?.append(["$ \(step.command.display)"])
             let collector = OutputCollector()
             let id = UUID()
             fetchCommand = id
-            if stopNowRequested { store.queue.cancel(id) }
+            if stopNowRequested || quitRequested { store.queue.cancel(id) }
             let event: CommandEvent = await withCheckedContinuation { cont in
                 store.queue.enqueue(step.command, id: id) { event in
                     switch event {
@@ -1504,11 +1518,15 @@ public final class AutoUpdater {
 
     /// 0.8.4: the quit guard's choice for a running automatic run. After
     /// Current: no step starts after the running one. Now: the running step
-    /// is stopped too (its process group, as the sheet's Stop Now).
+    /// is stopped too (its process group, as the sheet's Stop Now). A
+    /// download (`brew fetch`) cancels at once on Quit Now, as Stop Now does.
     public func stopForQuit(_ choice: QuitChoice, queue: CommandQueue) {
         guard isRunning else { return }
         quitRequested = true
-        if choice == .now, let id = stepCommand { queue.cancel(id) }
+        if choice == .now {
+            if let id = fetchCommand { queue.cancel(id) }
+            if let id = stepCommand { queue.cancel(id) }
+        }
     }
 
     struct StepResult {
