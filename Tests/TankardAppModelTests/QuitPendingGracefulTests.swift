@@ -107,7 +107,7 @@ struct QuitPendingGracefulTests {
         let store = AppStore(deps: deps(hold: hold), settings: testSettings())
         await store.start()
         let p = try plain(store)
-        store.startUpgrade([p])
+        await store.startUpgrade([p])
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.current != nil })
         guard case .ask = store.quitStep else {
