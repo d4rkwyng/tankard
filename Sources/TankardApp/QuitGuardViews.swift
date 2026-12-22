@@ -36,9 +36,10 @@ enum QuitGuard {
     /// plain quit got anywhere over a sheet.
     /// 0.8.8 (gauntlets 15 and 26): ⌘Q over a run's sheet, or over a
     /// finished "Install complete" or Post-install notes sheet, did
-    /// nothing. With brew running, the guard asks here (`AppStore.quitStep`);
-    /// then, or with nothing running, every sheet is closed in the store
-    /// (so SwiftUI doesn't put it back) and in AppKit, and Tankard quits.
+    /// nothing. With brew running, including an automatic run's download,
+    /// the guard asks here (`AppStore.quitStep`); then, or with nothing
+    /// running, every sheet is closed in the store (so SwiftUI doesn't put
+    /// it back) and in AppKit, and Tankard quits.
     static func quitFromMenu() { quit(.menu) }
 
     /// 0.8.8 (final gauntlet, bug 1): every quit, from the menu or from

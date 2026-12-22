@@ -1015,7 +1015,9 @@ for one step) it fails as locked. The rest of the queue waits behind it.
 Quitting mid-step doesn't leave brew finishing in the background: brew writes into
 Tankard's pipe, and once Tankard is gone its next write fails (EPIPE) and brew rolls the
 step back. So the quit alert (`QuitPrompt`) offers to wait for the current step or to
-stop it as Stop Now does (Quit Now waits up to 35 s for brew to wind down). Since 0.9.7
+stop it as Stop Now does (Quit Now waits up to 35 s for brew to wind down).
+An automatic run asks during an upgrade step and during its download
+(`brew fetch`); Quit Now cancels that download at once. Since 0.9.7
 a third choice, Quit Anyway, quits while a held install keeps running; the next launch
 checks it. An upgrade session saves a `RunJournal` (the packages, in the settings'
 defaults) when it starts and clears it when the run ends in Tankard, even stopped; one

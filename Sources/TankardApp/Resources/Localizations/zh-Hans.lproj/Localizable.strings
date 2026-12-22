@@ -1282,6 +1282,8 @@
 "Tankard couldn't replace the Brewfile. The old one is unchanged." = "Tankard 无法替换 Brewfile。旧文件保持不变。";
 "Tankard does these one at a time. Each is recorded in History." = "Tankard 会逐个执行这些操作。每一项都会记录在“历史记录”中。";
 "Tankard hasn't read this Mac's Homebrew prefix yet. Refresh first." = "Tankard 尚未读取这台 Mac 的 Homebrew 前缀。请先刷新。";
+"Tankard is downloading %lld packages automatically." = "Tankard 正在自动下载 %lld 个软件包。";
+"Tankard is downloading a package automatically." = "Tankard 正在自动下载一个软件包。";
 "Tankard is upgrading %@ automatically (%lld of %lld)." = "Tankard 正在自动升级 %@(第 %lld 个,共 %lld 个)。";
 "Tankard is upgrading %@ automatically." = "Tankard 正在自动升级 %@。";
 "Tankard itself is never upgraded automatically: use brew upgrade --cask tankard." = "Tankard 本身不会被自动升级：请使用 brew upgrade --cask tankard。";
