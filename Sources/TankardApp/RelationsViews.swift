@@ -45,7 +45,8 @@ struct PackageRelationsSection: View {
             VStack(alignment: .leading, spacing: 12) {
                 // 0.8.6 (VM test L2): not for a package brew can't read.
                 if PinCommands.offered(for: package) {
-                    PinBox(package: package, busy: store.isBusy, running: store.quickAction) { pin in
+                    PinBox(package: package, busy: store.isBusy, running: store.quickAction,
+                           stop: { store.stopQuickAction() }) { pin in
                         store.setPinned(package, pin)
                     }
                 }
@@ -72,6 +73,7 @@ struct PinBox: View {
     var package: Package
     var busy: Bool
     var running: String?
+    var stop: () -> Void
     var setPinned: (Bool) -> Void
     @Environment(\.theme) private var theme
 
@@ -99,6 +101,9 @@ struct PinBox: View {
                     .help(command)
                     if let running, running.hasPrefix("brew unpin") || running.hasPrefix("brew pin") {
                         ProgressView().controlSize(.small)
+                        Button("Stop", action: stop)
+                            .controlSize(.small)
+                            .help(String(localized: "Stop this command"))
                     }
                 }
             }
@@ -125,6 +130,9 @@ struct PinBox: View {
                     .help("Keeps \(p.installedVersion); upgrades skip it")
                 if let running, running.hasPrefix("brew pin") {
                     ProgressView().controlSize(.small)
+                    Button("Stop", action: stop)
+                        .controlSize(.small)
+                        .help(String(localized: "Stop this command"))
                 }
             }
         }

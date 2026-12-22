@@ -15,6 +15,7 @@
 "%@ %@ needs administrator rights" = "%@ %@ 需要管理员权限";
 "%@ %@ so far" = "已下载 %@ %@";
 "%@ %@ still installed" = "%1$@ %2$@ 仍已安装";
+"%@ %@ timed out" = "%@ %@ 已超时";
 "%@ %@ will be uninstalled; %@ stays." = "将卸载 %@ %@；%@ 会保留。";
 "%@ %@: %@" = "%@ %@：%@";
 "%@ %@…" = "%@ %@…";
@@ -85,6 +86,7 @@
 "%@ runs as %@: %@ needs sudo" = "%@ 以 %@ 身份运行：%@ 需要 sudo";
 "%@ s" = "%@ 秒";
 "%@ stopped" = "%@ 已停止";
+"%@ timed out. Tankard stopped it so other Homebrew commands can run." = "%@ 已超时。Tankard 已将其停止，以便其他 Homebrew 命令可以运行。";
 "%@ uninstalled" = "已卸载 %@";
 "%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@" = "%@ 的升级已暂缓：Tankard 无法确定它是否正在运行。请退出它，然后运行：brew upgrade --cask %@";
 "%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@" = "%@ 的升级已暂缓：它正在运行。请退出它，然后运行：brew upgrade --cask %@";
@@ -1205,9 +1207,11 @@
 "Stop came too late: %@ was updated to %@. Tankard kept a copy of the old version at %@." = "停止得太晚了：%1$@ 已更新到 %2$@。Tankard 在 %3$@ 保留了旧版本的副本。";
 "Stop now?" = "立即停止?";
 "Stop the security check. The last result is kept." = "停止安全检查。保留上次的结果。";
+"Stop this command" = "停止此命令";
 "Stop trusting %@?" = "停止信任 %@？";
 "Stop will wait for this build of %@ to finish, then nothing after it starts. Tankard then checks what is installed." = "停止会等待 %@ 的这次构建完成，之后不会再开始任何操作。随后 Tankard 会检查安装情况。";
 "Stopped" = "已停止";
+"Stopped %@." = "已停止 %@。";
 "Stopped before anything changed. %@ is still %@." = "在任何更改之前已停止。%@ 仍为 %@。";
 "Stopped before anything changed. %@ isn't installed." = "在任何更改之前已停止。%@ 未安装。";
 "Stopped: Stop Now ended the automatic run" = "已停止：立即停止结束了自动运行";
@@ -1722,6 +1726,7 @@
 "tap removed" = "已移除 tap";
 "tapped" = "已添加 tap";
 "the new version no longer supports macOS (it needs %@)" = "新版本不再支持 macOS（需要 %@）";
+"timed out" = "已超时";
 "today %@" = "今天 %@";
 "tomorrow %@" = "明天 %@";
 "took too long and was stopped; the next automatic run tries again" = "耗时过长，已停止；下次自动运行时会重试";

@@ -79,6 +79,9 @@ public struct HistoryEntry: Codable, Equatable, Identifiable, Sendable {
     /// casks), each with its own outcome from the read after the group.
     /// nil for every other command.
     public var members: [Member]?
+    /// A pin, service, or other quick action that ran past its time
+    /// limit and was stopped so the command queue could continue.
+    public var timedOut: Bool?
 
     /// 0.9.7 (gate): one member of a password group and what became of it.
     public struct Member: Codable, Equatable, Sendable {
@@ -105,12 +108,13 @@ public struct HistoryEntry: Codable, Equatable, Identifiable, Sendable {
         self.origin = origin
         self.failure = failure
         self.outputTail = outputTail
+        self.timedOut = nil
     }
 
     enum CodingKeys: String, CodingKey {
         case id, startedAt, duration, command, arguments, outcome, exitCode, origin, failure, outputTail
         case quietReason, quietCount, quietSince, builtFromSource, upgradedDespiteExit, exitOverAnotherPackage
-        case upgradedEarlierBy, members
+        case upgradedEarlierBy, members, timedOut
     }
 
     /// 0.8.5 (M2): the fields this entry can't do without must be there;
@@ -136,6 +140,7 @@ public struct HistoryEntry: Codable, Equatable, Identifiable, Sendable {
         exitOverAnotherPackage = try? c.decodeIfPresent(Bool.self, forKey: .exitOverAnotherPackage)
         upgradedEarlierBy = try? c.decodeIfPresent(String.self, forKey: .upgradedEarlierBy)
         members = try? c.decodeIfPresent([Member].self, forKey: .members)
+        timedOut = try? c.decodeIfPresent(Bool.self, forKey: .timedOut)
     }
 
     public var category: HistoryCategory { HistoryCategory(arguments: arguments) }
@@ -155,7 +160,7 @@ public struct HistoryEntry: Codable, Equatable, Identifiable, Sendable {
     /// An argument the mask replaced: not the command that ran.
     var hasMaskedArgument: Bool { arguments.contains { $0.contains(CredentialMask.marker) } }
     public var failureKind: BrewFailureKind? { failure.flatMap(BrewFailureKind.init(rawValue:)) }
-    public var isFailure: Bool { quietReason == nil && (outcome == .failed || outcome == .notStarted) }
+    public var isFailure: Bool { quietReason == nil && (timedOut == true || outcome == .failed || outcome == .notStarted) }
 
     /// Retry runs the same brew arguments again, through the queue.
     /// Retry is offered only where it goes back through the normal gated
@@ -195,6 +200,7 @@ public struct HistoryEntry: Codable, Equatable, Identifiable, Sendable {
             guard let n = quietCount, n > 1 else { return quietReason.text }
             return quietReason.text + " " + String(localized: "(\(n) times)")
         }
+        if timedOut == true { return String(localized: "timed out") }
         if outcome == .succeeded, upgradedDespiteExit == true, let code = exitCode {
             return exitOverAnotherPackage == true
                 ? String(localized: "upgraded (brew then exited \(code) over another package)")
@@ -641,6 +647,7 @@ public extension AppStore {
         if let by = pendingUpgradedEarlier.removeValue(forKey: e.id) { history.markUpgradedEarlier(e.id, by: by) }
         if let members = pendingGroupMembers.removeValue(forKey: e.id) { history.markMembers(e.id, members) }
         if pendingStopped.remove(e.id) != nil { history.markStopped(e.id) }
+        if let message = pendingTimedOut.removeValue(forKey: e.id) { history.markTimedOut(e.id, message: message) }
     }
 
     /// Runs a failed entry's brew arguments again through the queue (a
@@ -691,6 +698,20 @@ public extension HistoryLog {
         e.upgradedDespiteExit = true
         e.exitOverAnotherPackage = overAnotherPackage
         e.failure = nil
+        replace(removing: [id], with: e)
+        return true
+    }
+
+    /// A quick action that ran past its time limit: "timed out", a
+    /// failure History can Retry. false: no such entry (yet).
+    @discardableResult
+    func markTimedOut(_ id: UUID, message: String) -> Bool {
+        guard var e = entries.first(where: { $0.id == id }) else { return false }
+        e.outcome = .failed
+        e.timedOut = true
+        e.exitCode = nil
+        e.failure = nil
+        e.outputTail = [message]
         replace(removing: [id], with: e)
         return true
     }

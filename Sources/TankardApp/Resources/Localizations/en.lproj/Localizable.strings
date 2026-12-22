@@ -15,6 +15,7 @@
 "%@ %@ needs administrator rights" = "%@ %@ needs administrator rights";
 "%@ %@ so far" = "%@ %@ so far";
 "%@ %@ still installed" = "%@ %@ still installed";
+"%@ %@ timed out" = "%@ %@ timed out";
 "%@ %@ will be uninstalled; %@ stays." = "%@ %@ will be uninstalled; %@ stays.";
 "%@ %@: %@" = "%@ %@: %@";
 "%@ %@…" = "%@ %@…";
@@ -85,6 +86,7 @@
 "%@ runs as %@: %@ needs sudo" = "%@ runs as %@: %@ needs sudo";
 "%@ s" = "%@ s";
 "%@ stopped" = "%@ stopped";
+"%@ timed out. Tankard stopped it so other Homebrew commands can run." = "%@ timed out. Tankard stopped it so other Homebrew commands can run.";
 "%@ uninstalled" = "%@ uninstalled";
 "%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@" = "%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@";
 "%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@" = "%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@";
@@ -1205,9 +1207,11 @@
 "Stop came too late: %@ was updated to %@. Tankard kept a copy of the old version at %@." = "Stop came too late: %@ was updated to %@. Tankard kept a copy of the old version at %@.";
 "Stop now?" = "Stop now?";
 "Stop the security check. The last result is kept." = "Stop the security check. The last result is kept.";
+"Stop this command" = "Stop this command";
 "Stop trusting %@?" = "Stop trusting %@?";
 "Stop will wait for this build of %@ to finish, then nothing after it starts. Tankard then checks what is installed." = "Stop will wait for this build of %@ to finish, then nothing after it starts. Tankard then checks what is installed.";
 "Stopped" = "Stopped";
+"Stopped %@." = "Stopped %@.";
 "Stopped before anything changed. %@ is still %@." = "Stopped before anything changed. %@ is still %@.";
 "Stopped before anything changed. %@ isn't installed." = "Stopped before anything changed. %@ isn't installed.";
 "Stopped: Stop Now ended the automatic run" = "Stopped: Stop Now ended the automatic run";
@@ -1722,6 +1726,7 @@
 "tap removed" = "tap removed";
 "tapped" = "tapped";
 "the new version no longer supports macOS (it needs %@)" = "the new version no longer supports macOS (it needs %@)";
+"timed out" = "timed out";
 "today %@" = "today %@";
 "tomorrow %@" = "tomorrow %@";
 "took too long and was stopped; the next automatic run tries again" = "took too long and was stopped; the next automatic run tries again";

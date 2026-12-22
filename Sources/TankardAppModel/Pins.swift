@@ -67,17 +67,65 @@ public struct QuickResult: Equatable, Sendable {
     public var lines: [String]
     /// brew's arguments, so a refused stop (exit 0) can be told from success.
     public var arguments: [String]
-    /// A non-zero exit, or `brew services stop` / `restart`
+    /// Tankard stopped the command because it ran past `quickActionTimeout`.
+    public var timedOut: Bool
+    /// The user clicked Stop while the command was queued or running.
+    public var stopped: Bool
+    /// A non-zero exit, a timeout, or `brew services stop` / `restart`
     /// that printed `Warning: Unable to stop ...` and still exited 0.
+    /// A user Stop is not a failure.
     public var failed: Bool {
-        exitCode != 0 || BrewRefusal.refusedServiceStop(arguments: arguments, exitCode: exitCode, lines: lines)
+        if stopped { return false }
+        if timedOut { return true }
+        return exitCode != 0 || BrewRefusal.refusedServiceStop(arguments: arguments, exitCode: exitCode, lines: lines)
     }
 
-    public init(exitCode: Int32, lines: [String], arguments: [String] = []) {
+    public init(exitCode: Int32, lines: [String], arguments: [String] = [], timedOut: Bool = false, stopped: Bool = false) {
         self.exitCode = exitCode
         self.lines = lines
         self.arguments = arguments
+        self.timedOut = timedOut
+        self.stopped = stopped
     }
+}
+
+/// The running quick action's time limit, from the queue's thread.
+final class QuickActionFlags: @unchecked Sendable {
+    private let lock = NSLock()
+    private var finished = false
+    private var _timedOut = false
+    private var timer: Task<Void, Never>?
+
+    /// Starts the limit when brew starts, not while the command waits in
+    /// the queue. Uses the suspending clock so a sleeping Mac does not
+    /// consume the limit.
+    func startTimer(_ seconds: TimeInterval, onTimeout: @escaping @Sendable () -> Void) {
+        guard seconds > 0 else { return }
+        let t = Task {
+            try? await Task.sleep(for: .seconds(seconds), tolerance: nil, clock: .suspending)
+            guard !Task.isCancelled, self.markTimedOut() else { return }
+            onTimeout()
+        }
+        lock.withLock { timer = t }
+    }
+
+    private func markTimedOut() -> Bool {
+        lock.withLock {
+            guard !finished else { return false }
+            _timedOut = true
+            return true
+        }
+    }
+
+    func finish() {
+        let t: Task<Void, Never>? = lock.withLock {
+            finished = true
+            return timer
+        }
+        t?.cancel()
+    }
+
+    var timedOut: Bool { lock.withLock { _timedOut } }
 }
 
 public extension Package {
@@ -201,6 +249,11 @@ public extension AppStore {
     /// upgrades, so it waits its turn). nil when it couldn't start: brew
     /// not found, no status yet, or something else is already running;
     /// then `busyNotice` says so, so the click isn't silently lost.
+    ///
+    /// The command is stopped after `deps.quickActionTimeout` (the queue's
+    /// cancel: SIGINT to brew's process group, then SIGTERM, then SIGKILL)
+    /// or when the user clicks Stop, so a hung `brew services restart`
+    /// cannot hold the queue.
     func runQuick(_ args: [String]) async -> QuickResult? {
         if refuseIfAccountCannotMutate() { return nil }
         guard !isBusy, let client = try? resolvedClient(), let detection = report?.intelbrew else {
@@ -211,16 +264,77 @@ public extension AppStore {
         env["HOMEBREW_NO_AUTO_UPDATE"] = "1"
         let cmd = QueuedCommand(executable: client.installation.brewPath, arguments: args,
                                 environment: env, display: BrewCommands.display(args))
-        quickAction = cmd.display
-        defer { quickAction = nil }
+        let id = UUID()
+        let flags = QuickActionFlags()
         let collector = OutputCollector()
-        do {
-            let code = try await queue.run(cmd) { collector.add($0) }
-            return QuickResult(exitCode: code, lines: collector.lines(), arguments: args)
-        } catch {
-            return QuickResult(exitCode: -1, lines: [String(localized: "Couldn't run brew: \(String(describing: error))")],
+        let timeout = deps.quickActionTimeout
+        let queue = self.queue
+        quickAction = cmd.display
+        quickActionCommand = id
+        defer {
+            flags.finish()
+            if quickActionCommand == id {
+                quickAction = nil
+                quickActionCommand = nil
+                quickActionStopRequested = false
+            }
+        }
+        // Stop can land after `quickAction` is set and before the id is stored.
+        if quickActionStopRequested { queue.cancel(id) }
+        let event: CommandEvent = await withCheckedContinuation { cont in
+            queue.enqueue(cmd, id: id) { event in
+                switch event {
+                case .started:
+                    flags.startTimer(timeout) { queue.cancel(id) }
+                case .output(let d):
+                    collector.add(d)
+                case .lockWait, .stopProgress:
+                    break
+                case .finished, .cancelled, .failed, .skipped:
+                    flags.finish()
+                    cont.resume(returning: event)
+                }
+            }
+        }
+        let lines = collector.lines()
+        switch event {
+        case .finished(let code):
+            return QuickResult(exitCode: code, lines: lines, arguments: args)
+        case .cancelled, .skipped:
+            if flags.timedOut {
+                let message = Self.quickTimeoutMessage(cmd.display)
+                markQuickTimedOut(id, message: message)
+                return QuickResult(exitCode: -1, lines: [message], arguments: args, timedOut: true)
+            }
+            showBusyNotice(String(localized: "Stopped \(cmd.display)."))
+            return QuickResult(exitCode: -1, lines: lines, arguments: args, stopped: true)
+        case .failed(let message):
+            return QuickResult(exitCode: -1, lines: [String(localized: "Couldn't run brew: \(message)")],
+                               arguments: args)
+        default:
+            return QuickResult(exitCode: -1, lines: [String(localized: "Couldn't run brew: \(String(describing: event))")],
                                arguments: args)
         }
+    }
+
+    /// Stops the pin, service, or other quick action that is queued or
+    /// running, so the command queue can take the next Homebrew command.
+    func stopQuickAction() {
+        guard quickAction != nil else { return }
+        quickActionStopRequested = true
+        if let id = quickActionCommand { queue.cancel(id) }
+    }
+
+    /// Records a timed-out quick action in History as a failure the user
+    /// can Retry, once the queue's observer has stored the entry.
+    func markQuickTimedOut(_ id: UUID, message: String) {
+        if !history.markTimedOut(id, message: message) { pendingTimedOut[id] = message }
+    }
+
+    /// "brew services restart -- php timed out. Tankard stopped it so
+    /// other Homebrew commands can run."
+    nonisolated static func quickTimeoutMessage(_ command: String) -> String {
+        String(localized: "\(command) timed out. Tankard stopped it so other Homebrew commands can run.")
     }
 
     /// "brew pin --formula homebrew/core/xz didn't start: brew services stop
@@ -252,6 +366,11 @@ public extension AppStore {
             return StoreError(title: String(localized: "\(verb) \(name) needs administrator rights"),
                               detail: String(localized: "Tankard never runs sudo. Run this in Terminal:"),
                               terminalCommand: sudoCommand ?? "sudo " + display)
+        }
+        if result.timedOut {
+            return StoreError(title: String(localized: "\(verb) \(name) timed out"),
+                              detail: result.lines.isEmpty ? Self.quickTimeoutMessage(display) : result.lines.joined(separator: "\n"),
+                              terminalCommand: display)
         }
         let tail = result.lines.suffix(6).joined(separator: "\n")
         // 0.6: brew's lock, no network, a full disk, permissions.
