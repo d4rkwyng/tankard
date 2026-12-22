@@ -156,7 +156,10 @@ TankardAppModel  no SwiftUI; everything the app does, tested on its own
   History          0.6: HistoryLog (Application Support history.json, last 500,
                    the auto-update log's JSON format), HistoryRecorder (the
                    queue's observer: every queued command, its result and
-                   duration), filters and Retry (through the queue)
+                   duration), filters and Retry (through the queue). A missing
+                   file starts empty; a read error other than a missing file
+                   leaves the stored log in place, and corrupt JSON is set
+                   aside before a new file is written.
   TapsStore        0.7: the Taps sheet (`brew tap-info --installed --json`,
                    read-only), Add/Remove (`brew tap`/`untap` through the queue
                    and the activity sheet), Trust (`brew trust --tap`, one queued
@@ -1055,7 +1058,10 @@ names the held package. A direct hold on the formula itself still reports its ow
 reason. A running cask app is
 matched by the app path and the bundle ids from `brew info`'s artifacts; every automatic
 cask upgrade runs with `HOMEBREW_NO_UPGRADE_QUIT_CASKS=1`. The log is
-`~/Library/Application Support/net.mindtricks.tankard/auto-update-log.json`. Test hooks:
+`~/Library/Application Support/net.mindtricks.tankard/auto-update-log.json`.
+A missing log starts empty; a read error other than a missing file leaves
+the stored runs in place, and corrupt JSON is set aside before a new file
+is written. Test hooks:
 `defaults write net.mindtricks.tankard autoUpdateDryRun -bool true` (plan and log, run no
 brew command) and `defaults write net.mindtricks.tankard autoUpdateOnly -array xz` (limit
 a run to the named packages; `defaults delete … autoUpdateOnly` removes the limit).
