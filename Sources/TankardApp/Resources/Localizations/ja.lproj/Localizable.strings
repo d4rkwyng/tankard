@@ -1346,6 +1346,7 @@
 "The cask says this app updates itself (auto_updates)." = "cask によると、このアプリは自己更新します（auto_updates）。";
 "The disk is full" = "ディスクがいっぱいです";
 "The download isn't on the server" = "ダウンロードがサーバ上にありません";
+"The download took too long and was stopped; each upgrade downloads what's missing itself" = "ダウンロードに時間がかかりすぎたため停止しました。各アップグレードが不足分を自分でダウンロードします";
 "The file brew downloaded isn't the one it expected: often an interrupted download, or a package that changed since brew last updated. Refresh (it runs brew update), then retry." = "brew がダウンロードしたファイルが想定と異なります。ダウンロードの中断や、前回の brew update 以降のパッケージ変更が主な原因です。再読み込み(brew update を実行)してから再試行してください。";
 "The install from your last session has ended" = "前回のセッションのインストールが終了しました";
 "The install keeps running, and Tankard checks it next launch." = "インストールは続行され、次回起動時に Tankard が確認します。";

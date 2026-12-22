@@ -75278,6 +75278,58 @@
         }
       }
     },
+    "The download took too long and was stopped; each upgrade downloads what's missing itself": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Download hat zu lange gedauert und wurde gestoppt; jedes Upgrade lädt Fehlendes selbst herunter"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le téléchargement a pris trop de temps et a été arrêté ; chaque mise à niveau télécharge elle-même ce qui manque"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La descarga tardó demasiado y se detuvo; cada actualización descarga por sí misma lo que falte"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロードに時間がかかりすぎたため停止しました。各アップグレードが不足分を自分でダウンロードします"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载耗时过长，已停止；每次升级会自行下载缺少的内容"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O download demorou demais e foi interrompido; cada atualização baixa o que estiver faltando"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il download ha richiesto troppo tempo ed è stato interrotto; ogni aggiornamento scarica da sé ciò che manca"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드가 너무 오래 걸려 중지되었습니다. 각 업그레이드가 부족한 항목을 직접 다운로드합니다"
+          }
+        }
+      }
+    },
     "The file brew downloaded isn't the one it expected: often an interrupted download, or a package that changed since brew last updated. Refresh (it runs brew update), then retry.": {
       "localizations": {
         "de": {

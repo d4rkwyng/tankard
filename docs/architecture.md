@@ -992,7 +992,9 @@ formula that compiles is left to its own step. The user's `HOMEBREW_DOWNLOAD_CON
 (brew.env, the environment or a shell profile) is passed on. Progress counts brew's
 "✔︎ Bottle x" / "✔︎ Cask x" / "✘ …" lines (or "Downloaded to:" with concurrency 1;
 `FetchOutput`). A download that fails fails no package: that package's own step
-downloads it again and fails with brew's own error if it still can't.
+downloads it again and fails with brew's own error if it still can't. An automatic
+run's `brew fetch` is also stopped after an hour if it hangs, so a stalled download
+cannot hold the run.
 
 **Stop Now, the lock wait and quitting (0.8.3).** Stop Now cancels the queue item. A download-only step
 (`brew fetch`) and `brew update` get the runner's SIGINT, SIGTERM, SIGKILL sequence at once (see *Why the
@@ -1085,7 +1087,10 @@ is written. Test hooks:
 brew command) and `defaults write net.mindtricks.tankard autoUpdateOnly -array xz` (limit
 a run to the named packages; `defaults delete … autoUpdateOnly` removes the limit).
 Before the upgrades, one `brew fetch` per kind downloads them (see *Parallel downloads*).
-Every automatic command runs with `HOMEBREW_NO_SUDO=1` and no `SUDO_ASKPASS`, and a
+That fetch is stopped after an hour if it hangs (the same queue cancel as an upgrade
+step's time limit): the timeout is logged, the Auto-update log notes it, and each
+upgrade still downloads what's missing itself. Every automatic command runs with
+`HOMEBREW_NO_SUDO=1` and no `SUDO_ASKPASS`, and a
 brew.env `HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK` pauses the runs (see *The user's
 settings*).
 

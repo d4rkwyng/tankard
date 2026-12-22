@@ -1346,6 +1346,7 @@
 "The cask says this app updates itself (auto_updates)." = "此 cask 声明该 App 会自行更新（auto_updates）。";
 "The disk is full" = "磁盘已满";
 "The download isn't on the server" = "服务器上没有该下载";
+"The download took too long and was stopped; each upgrade downloads what's missing itself" = "下载耗时过长，已停止；每次升级会自行下载缺少的内容";
 "The file brew downloaded isn't the one it expected: often an interrupted download, or a package that changed since brew last updated. Refresh (it runs brew update), then retry." = "brew 下载的文件不是预期的文件:通常是下载中断,或软件包在上次 brew update 后有变化。请刷新(会运行 brew update),然后重试。";
 "The install from your last session has ended" = "上次会话中的安装已结束";
 "The install keeps running, and Tankard checks it next launch." = "安装会继续运行，Tankard 会在下次启动时检查。";

@@ -1237,12 +1237,13 @@ public final class AutoUpdater {
         // 0.7: a restore point before the run upgrades anything.
         if !plan.run.isEmpty { store.saveRestorePoint(.autoUpdate, upgrading: plan.run) }
         // 0.8.3: the downloads first, in parallel (quietly: the log only).
-        await prefetch(plan.run, store: store, logFile: logFile, now: now)
+        let fetchTimedOut = await prefetch(plan.run, store: store, logFile: logFile, now: now)
         if stopNowRequested {
             record.note = Self.stopNowText
             logFile?.close()
             return finish(record, store: store, notifier: notifier, now: now)
         }
+        if fetchTimedOut { record.note = Self.fetchTimedOutText }
         // 0.8.4: a step that finds brew's lock held waits for it, as the
         // sheet's steps do; after one wait runs out, the rest don't wait again
         // (whatever holds it is long-running: one bounded wait per run).
@@ -1428,6 +1429,12 @@ public final class AutoUpdater {
         String(localized: "Stopped: Stop Now ended the automatic run")
     }
 
+    /// Shown on the Auto-update log when prefetch `brew fetch` hit its
+    /// time limit. Each upgrade still downloads what's missing itself.
+    public static var fetchTimedOutText: String {
+        String(localized: "The download took too long and was stopped; each upgrade downloads what's missing itself")
+    }
+
     /// Stop Now for an in-flight automatic run. `brew update` and
     /// `brew fetch` cancel at once. An upgrade holds until the package
     /// finishes, then nothing further starts. A second click is a no-op.
@@ -1475,9 +1482,12 @@ public final class AutoUpdater {
 
     /// 0.8.3: one `brew fetch` per kind with two or more packages (Prefetch.swift),
     /// through the queue, with safe mode's environment. A failure is only
-    /// logged: each upgrade downloads what's missing itself.
-    private func prefetch(_ run: [Package], store: AppStore, logFile: LogFile?, now: () -> Date) async {
-        guard let client = try? store.resolvedClient(), let detection = store.report?.intelbrew else { return }
+    /// logged: each upgrade downloads what's missing itself. A hung fetch
+    /// is stopped at `fetchTimeout` (the queue's cancel: SIGINT to brew's
+    /// process group, then SIGTERM, then SIGKILL) so it cannot hold the
+    /// automatic run. Returns whether any fetch hit that limit.
+    private func prefetch(_ run: [Package], store: AppStore, logFile: LogFile?, now: () -> Date) async -> Bool {
+        guard let client = try? store.resolvedClient(), let detection = store.report?.intelbrew else { return false }
         let concurrency = Prefetch.environment(store.brewSources)
         let env = client.environment(for: detection, readOnly: false)
             .merging(["HOMEBREW_NO_AUTO_UPDATE": "1", "HOMEBREW_NO_ASK": "1"]) { $1 }
@@ -1486,19 +1496,25 @@ public final class AutoUpdater {
             QueuedCommand(executable: client.installation.brewPath, arguments: args, environment: env,
                           display: BrewCommands.display(args, environment: concurrency))
         }
+        var timedOut = false
+        let timeout = fetchTimeoutOverride ?? Self.fetchTimeout
+        let queue = store.queue
         for step in steps {
-            guard !stopNowRequested, stopReason(now: now()) == nil else { return }
+            guard !stopNowRequested, stopReason(now: now()) == nil else { return timedOut }
             activity = String(localized: "Auto-update: downloading \(step.targets.count) packages")
             logFile?.append(["$ \(step.command.display)"])
             let collector = OutputCollector()
+            let flags = ScheduledRunFlags()
             let id = UUID()
             fetchCommand = id
             if stopNowRequested { store.queue.cancel(id) }
             let event: CommandEvent = await withCheckedContinuation { cont in
                 store.queue.enqueue(step.command, id: id) { event in
                     switch event {
+                    case .started: flags.startTimer(timeout) { queue.cancel(id) }
                     case .output(let d): collector.add(d)
                     case .finished, .cancelled, .failed, .skipped:
+                        flags.finish()
                         cont.resume(returning: event)
                     default: break
                     }
@@ -1510,12 +1526,18 @@ public final class AutoUpdater {
             case .finished(let code):
                 if code != 0 { logFile?.append(["tankard: brew fetch exited with status \(code); each upgrade downloads what's missing itself"]) }
             case .cancelled:
+                if flags.timedOut, !stopNowRequested {
+                    timedOut = true
+                    logFile?.append(["tankard: brew fetch took too long and was stopped; each upgrade downloads what's missing itself"])
+                    continue
+                }
                 logFile?.append(["tankard: brew fetch stopped"])
-                return
+                return timedOut
             default:
                 logFile?.append(["tankard: could not run brew fetch"])
             }
         }
+        return timedOut
     }
 
     /// 0.8.4: the quit guard's choice for a running automatic run. After
@@ -1546,6 +1568,12 @@ public final class AutoUpdater {
     public nonisolated static let stepTimeout: TimeInterval = 60 * 60
     /// Tests shorten it.
     @ObservationIgnored public var stepTimeoutOverride: TimeInterval?
+    /// An automatic run's `brew fetch` is stopped after this long (from
+    /// when brew starts). A download this long is stuck, usually on a
+    /// network that went away; each upgrade still downloads what's missing.
+    public nonisolated static let fetchTimeout: TimeInterval = 60 * 60
+    /// Tests shorten it.
+    @ObservationIgnored public var fetchTimeoutOverride: TimeInterval?
 
     /// `brew upgrade` for one package through the queue (the same strict
     /// FIFO as every other brew command), with safe mode's environment.
