@@ -1100,7 +1100,7 @@ public final class AutoUpdater {
     /// skipping only postpones a cask to the next run, while a wrong
     /// "nobody" can cut off someone's only way in.
     func remoteState(store: AppStore) -> AutoRemoteState {
-        guard let session = store.deps.autoRemoteProbe() else { return .unreadable }
+        guard let session = AppStore.probeOffMain(store.deps.autoRemoteProbe) else { return .unreadable }
         return session.isRemote ? .connected : .clear
     }
 

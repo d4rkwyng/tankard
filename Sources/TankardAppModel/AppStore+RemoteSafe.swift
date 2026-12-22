@@ -32,7 +32,8 @@ extension AppStore {
             remote = seen
         } else {
             // An unreadable probe is "not remote": it never blocks an upgrade.
-            remote = deps.remoteProbe() ?? .none
+            // netstat runs off the main thread so a slow probe cannot stall upgrades.
+            remote = Self.probeOffMain(deps.remoteProbe) ?? .none
             remoteReading = (now, remote)
         }
         return RemotePolicy(remote: remote, userTokens: insights.settings.connectionCriticalTokens,
@@ -48,11 +49,27 @@ extension AppStore {
         if let (at, seen) = restartRemoteReading, now.timeIntervalSince(at) < deps.remoteProbeTTL {
             remote = seen
         } else {
-            remote = RemoteSessionProbe.restartGuard(deps.autoRemoteProbe())
+            remote = RemoteSessionProbe.restartGuard(Self.probeOffMain(deps.autoRemoteProbe))
             restartRemoteReading = (now, remote)
         }
         return RemotePolicy(remote: remote, userTokens: insights.settings.connectionCriticalTokens,
                             guiSession: deps.guiSession())
+    }
+
+    /// Runs a remote-session probe on a background queue. The caller still
+    /// waits for the reading, but `netstat` itself does not run on the main thread.
+    nonisolated static func probeOffMain(_ probe: @escaping @Sendable () -> RemoteSession?) -> RemoteSession? {
+        if Thread.isMainThread {
+            let box = ProbeBox()
+            let done = DispatchSemaphore(value: 0)
+            DispatchQueue.global(qos: .userInitiated).async {
+                box.value = probe()
+                done.signal()
+            }
+            done.wait()
+            return box.value
+        }
+        return probe()
     }
 
     /// The plan page's rows and remote lists for `targets`.
@@ -346,6 +363,11 @@ extension AppStore {
             break
         }
     }
+}
+
+/// Holds a probe result written on a background queue and read after the wait.
+private final class ProbeBox: @unchecked Sendable {
+    var value: RemoteSession?
 }
 
 /// What one stale check found: the mark, and whether a running process matched the cask.

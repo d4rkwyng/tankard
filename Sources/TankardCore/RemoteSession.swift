@@ -189,7 +189,12 @@ public enum RemoteSessionProbe {
     }
 
     private final class NetstatRead: @unchecked Sendable {
-        var data: Data?
+        private let lock = NSLock()
+        private var stored: Data?
+        var data: Data? {
+            get { lock.lock(); defer { lock.unlock() }; return stored }
+            set { lock.lock(); stored = newValue; lock.unlock() }
+        }
         var done: Bool { data != nil }
     }
 }

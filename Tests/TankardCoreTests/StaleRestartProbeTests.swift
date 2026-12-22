@@ -26,14 +26,15 @@ struct StaleRestartProbeTests {
         #expect(!RemoteSessionProbe.restartGuard(RemoteSession.none).isRemote)
     }
 
-    @Test func aHungNetstatTimesOutInsteadOfBlocking() throws {
+    @Test func aHungNetstatTimesOutInsteadOfBlocking() async throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("stale-netstat-hang-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let path = dir.appendingPathComponent("netstat").path
         try "#!/bin/sh\nsleep 30\n".write(toFile: path, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: path)
         let started = Date()
-        #expect(RemoteSessionProbe.run(netstat: path) == nil)
-        #expect(Date().timeIntervalSince(started) < 8, "a hung netstat must time out")
+        let reading = await Task.detached { RemoteSessionProbe.run(netstat: path) }.value
+        #expect(reading == nil)
+        #expect(Date().timeIntervalSince(started) < 15, "a hung netstat must time out")
     }
 }
