@@ -2816,11 +2816,9 @@ public final class AppStore {
             // 0.9.4: go by the probe, not only by what was clicked before.
             if !grantChecked, let path = appManagementRefreshTarget() {
                 return refreshAppManagementGrant(path, before: action, targets: targets) { [weak self] in
-                    Task { @MainActor in
-                        await self?.startSession(action, packages: targets, skipCheck: skipCheck, fromActivity: fromActivity,
-                                           acknowledgedApps: acknowledgedApps, grantChecked: true, passwordGroup: passwordGroup,
-                                           origin: origin, autoremoveVetted: autoremoveVetted)
-                    }
+                    await self?.startSession(action, packages: targets, skipCheck: skipCheck, fromActivity: fromActivity,
+                                       acknowledgedApps: acknowledgedApps, grantChecked: true, passwordGroup: passwordGroup,
+                                       origin: origin, autoremoveVetted: autoremoveVetted)
                 }
             }
             if !settings.appManagementExplained {
