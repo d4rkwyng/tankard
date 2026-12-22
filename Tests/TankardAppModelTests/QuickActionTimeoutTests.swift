@@ -10,23 +10,31 @@ import TankardCore
 @MainActor
 struct QuickActionTimeoutTests {
     func rig(timeout: TimeInterval,
-             hang: @escaping @Sendable ([String]) -> Bool) -> (AppStore, CallLog) {
+             hang: @escaping @Sendable ([String]) -> Bool) -> (AppStore, CallLog, Latch) {
         let log = CallLog()
+        let started = Latch()
         let client = makeClient(FakeInfoRunner(log: log, info: demoIntelInfo()))
         let runner = FakeStreamRunner(log: log) { args, output in
-            if hang(args) { try await sleepUntilCancelled() }
+            if hang(args) {
+                started.release()
+                try await sleepUntilCancelled()
+            }
             output(Data("ok\n".utf8))
             return 0
         }
         var deps = AppStore.Dependencies(makeClient: { client }, streamRunner: runner, cache: nil, logURL: nil)
         deps.quickActionTimeout = timeout
-        return (AppStore(deps: deps), log)
+        return (AppStore(deps: deps), log, started)
     }
 
     @Test func hungQuickActionTimesOutAndUnlocksTheQueue() async throws {
-        let (store, log) = rig(timeout: 0.3) { $0.starts(with: ["services", "restart"]) }
+        // Long enough that a loaded CI runner can observe `quickAction`
+        // before the limit fires. 0.3 s timed out on GitHub's macos-15
+        // runner while the rest of the suite was still running.
+        let (store, log, started) = rig(timeout: 8) { $0.starts(with: ["services", "restart"]) }
         await store.start()
         let hung = Task { await store.runQuick(["services", "restart", "--", "php"]) }
+        await started.wait()
         try #require(await waitUntil { store.quickAction?.hasPrefix("brew services restart") == true })
         #expect(store.isBusy)
         let blocked = await store.runQuick(["pin", "--formula", "homebrew/core/xz"])
@@ -57,9 +65,10 @@ struct QuickActionTimeoutTests {
     }
 
     @Test func stopCancelsAHungQuickActionAndUnlocksTheQueue() async throws {
-        let (store, log) = rig(timeout: 30) { $0.starts(with: ["services", "restart"]) }
+        let (store, log, started) = rig(timeout: 30) { $0.starts(with: ["services", "restart"]) }
         await store.start()
         let hung = Task { await store.runQuick(["services", "restart", "--", "php"]) }
+        await started.wait()
         try #require(await waitUntil { store.quickAction?.hasPrefix("brew services restart") == true })
         store.stopQuickAction()
 
@@ -83,7 +92,7 @@ struct QuickActionTimeoutTests {
     }
 
     @Test func aQuickActionThatFinishesInTimeIsNotTimedOut() async throws {
-        let (store, _) = rig(timeout: 5) { _ in false }
+        let (store, _, _) = rig(timeout: 5) { _ in false }
         await store.start()
         let result = try #require(await store.runQuick(["services", "restart", "--", "php"]))
         #expect(!result.timedOut)
