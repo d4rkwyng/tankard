@@ -87,9 +87,15 @@ struct BottleOnlyUpgradeDependencyTests {
         let mid = formula("mid", outdated: false, deps: ["deep"])
         let deep = formula("deep", bottle: false)
         let inventory = [app, mid, deep]
-        let split = partition([app, deep], among: inventory)
-        #expect(!split.bottled.contains("app"), "a transitive source build under a current dep must leave the bottle-only plan")
-        #expect(split.compiling.contains("app"))
+        #expect(app.dependencies?.contains("deep") != true, "the parent receipt must not already list deep")
+        let graph = DependencyGraph(inventory)
+        let closure = UpgradeCompileGraph.dependencyClosure(app, graph: graph)
+        #expect(Set(closure.packages.map(\.name)) == ["mid", "deep"],
+                "mid is on both lists, so the walk must still open mid and find deep")
+        // Plan only `app`: `deep` compiling on its own must not hide a miss.
+        let split = partition([app], among: inventory)
+        #expect(split.bottled.isEmpty, "a transitive source build under a current dep must leave the bottle-only plan")
+        #expect(split.compiling == ["app"])
         #expect(classifier.upgradeWarning(app, among: inventory)?.dependencyName == "deep")
     }
 

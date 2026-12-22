@@ -583,7 +583,8 @@ default.
   - Bottles only. A package that would compile, or would make brew rebuild something
     from source, is skipped and stays in the Upgrades list for you to do by hand.
     That includes a dependency the new formula version added, even when the installed
-    receipt did not list it.
+    receipt did not list it, and a compiling formula reached through a dependency that
+    is already installed at a satisfied version.
   - Pinned packages are skipped.
   - Skip Version and the version-bump rule also skip a formula whose upgrade would
     upgrade a dependency or installed dependent those rules hold. The Auto-update log

@@ -31,23 +31,36 @@ public enum UpgradeCompileGraph {
     /// followed through its own receipt and, when it would be upgraded, its
     /// own new declared deps. Unresolved names are those brew would have to
     /// install and that this inventory has no package for.
+    ///
+    /// A name listed on both the receipt and the new version is expanded
+    /// once, on the first visit of that formula. That visit always walks
+    /// the formula's own receipt, including when the formula is already up
+    /// to date: a current mid-graph dependency can hide an outdated child
+    /// that would compile. Older reports with a null `runtime_dependencies`
+    /// fall back to declared names, which are not recursive, so the parent
+    /// receipt cannot be trusted to already list the grandchild. Cycles
+    /// stop at a package ID that was already expanded.
     public static func dependencyClosure(_ p: Package, graph: DependencyGraph) -> (packages: [Package], unresolved: [String]) {
         var seenIDs: Set<String> = [p.id]
-        var seenNames = Set<String>()
+        var unresolvedNames = Set<String>()
         var currentNames = Set(p.currentDependencies ?? [])
         var queue = rootNames(p)
         var out: [Package] = []
         var unresolved: [String] = []
         while !queue.isEmpty {
             let name = queue.removeFirst()
-            guard seenNames.insert(name).inserted else { continue }
             guard let d = graph.formula(named: name) else {
                 // A receipt name that is not installed was already ignored.
                 // A name the new formula version declares must be resolved:
                 // brew would install it, bottle or not.
-                if currentNames.contains(name) { unresolved.append(name) }
+                if currentNames.contains(name), unresolvedNames.insert(name).inserted {
+                    unresolved.append(name)
+                }
                 continue
             }
+            // Seeing the same formula again (receipt name, declared name,
+            // or a cycle) must not skip the first visit's expansion, and
+            // must not walk it a second time.
             guard seenIDs.insert(d.id).inserted else { continue }
             out.append(d)
             if let current = d.currentDependencies { currentNames.formUnion(current) }
