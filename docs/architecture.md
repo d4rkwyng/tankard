@@ -1588,6 +1588,7 @@ leaves` / `brew leaves -r` on both; Depends on contains `brew deps --installed` 
 VM, 19 supersets on the arm64 Mac); the tree equals `brew deps --tree`; services decoding
 (every status symbol, the empty outputs). With fake runners and demo mode: pin and unpin
 through the queue, failures, pinned packages left out of Upgrade All and the menu bar,
+Upgrade Anyway (unpin, upgrade, pin again) for one pinned package,
 Requested only, links, services through the queue, root services never reaching brew,
 brew's sudo message, the typed confirmations, the revert plan, and its `cp`/`sed` lines run
 for real on a temp file. The intel demo also lays the fresh receipts over its fixture, so

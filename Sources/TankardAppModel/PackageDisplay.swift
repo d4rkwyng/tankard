@@ -472,7 +472,7 @@ public enum PinnedNote {
             return String(localized: "\(p.currentVersion ?? String(localized: "A newer version")) is available, but it no longer supports macOS (it needs \(p.upgradeNeedsOS ?? "another system")). Unpinning won't make it upgrade.")
         }
         return p.upgradeAvailable
-            ? String(localized: "\(p.currentVersion ?? String(localized: "A newer version")) is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade.")
+            ? String(localized: "\(p.currentVersion ?? String(localized: "A newer version")) is available, but this package is pinned: brew upgrade and Upgrade All skip it. Use Upgrade Anyway to unpin, upgrade, and pin it again, or unpin it to upgrade.")
             : String(localized: "brew won't upgrade it, and Upgrade All leaves it out.")
     }
 }

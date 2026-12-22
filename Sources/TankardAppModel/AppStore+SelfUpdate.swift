@@ -107,6 +107,7 @@ extension AppStore {
         showSelfUpdate = false
         uninstallCandidate = nil
         uninstallPackages = []
+        pinnedUpgradeConfirmation = nil
         reinstallConfirmation = nil
         cancelUninstallAutoremoveReview()
         showCleanupSheet = false

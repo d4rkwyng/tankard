@@ -79,6 +79,11 @@ extension AppStore {
         case .upgrade:
             // 0.9.4 (bug hunt R5): only what the list has now, by ID (a
             // package removed meanwhile isn't run from the step's copy).
+            if pkgs.count == 1, let p = pkgs.first, p.id == lastPinnedAnywayID,
+               p.pinned, PinnedUpgradeAnyway.offered(for: p) {
+                retryPinnedUpgradeAnyway(p)
+                return
+            }
             let targets = upgradeTargets(pkgs)
             guard !targets.isEmpty else {
                 error = StoreError(title: String(localized: "Nothing to retry"),

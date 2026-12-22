@@ -195,6 +195,9 @@ struct PackageDetail: View {
                         // 0.9.4: no Upgrade button here: the status bar's
                         // (with this row selected) and the row menu upgrade it.
                         CommandBox(command: command)
+                        if PinnedUpgradeAnyway.offered(for: p) {
+                            PinnedUpgradeAnywayButton(package: p, enabled: canUpgrade)
+                        }
                         if let skipVersion, !p.isHeld, let v = p.currentVersion {
                             SkipVersionRow(skipped: p.versionSkipped == true, version: v, toggle: skipVersion)
                         }
@@ -335,6 +338,26 @@ struct ReplaceWithBottleBox: View {
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 8).fill(theme.badge(.bottle).background.opacity(0.6)))
+    }
+}
+
+/// Detail pane: one-shot upgrade of a pinned package.
+struct PinnedUpgradeAnywayButton: View {
+    var package: Package
+    var enabled: Bool
+    @Environment(AppStore.self) private var store: AppStore?
+
+    var body: some View {
+        if let store, PinnedUpgradeAnyway.visible(for: package, store: store) {
+            Button {
+                store.requestPinnedUpgradeAnyway(package)
+            } label: {
+                Label(PinnedUpgradeAnyway.actionTitle, systemImage: "arrow.up.circle")
+            }
+            .buttonStyle(.primaryAction)
+            .disabled(!enabled)
+            .help(PinnedUpgradeAnyway.confirmationBody(for: package))
+        }
     }
 }
 

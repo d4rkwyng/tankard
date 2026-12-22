@@ -679,8 +679,14 @@ asks first, because the reinstall compiles.
 ## Pin a package or skip a version
 
 **Pin:** select the package and click **Pin** in the detail pane, or use the right-click
-menu. A pinned package is never upgraded, by Tankard or by `brew upgrade`. **Unpin**
-undoes it. The **Pinned** filter (in **More**) lists them.
+menu. A pinned package is never upgraded by Upgrade All, Upgrade Selected, automatic
+updates, or by `brew upgrade`. **Unpin** undoes it. The **Pinned** filter (in **More**)
+lists them.
+
+When a pinned package has an upgrade, the detail pane and the right-click menu offer
+**Upgrade Anyway…**. Tankard asks first, then unpins the package, upgrades it, and pins
+it again at the new version. If the upgrade fails or is stopped, Tankard still pins it
+again. If that pin fails, the result and History say so.
 
 **Skip one version:** click **Skip Version X** in the detail pane or the right-click
 menu. Upgrade N, the menu-bar count and automatic updates

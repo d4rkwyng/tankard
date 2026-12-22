@@ -660,6 +660,11 @@ public extension AppStore {
                 error = StoreError(title: String(localized: "Nothing to retry"), detail: String(localized: "\(BrewCommands.display(args)) has nothing left to upgrade."))
                 return
             }
+            if targets.count == 1, let p = targets.first, p.pinned, p.id == lastPinnedAnywayID,
+               PinnedUpgradeAnyway.offered(for: p) {
+                retryPinnedUpgradeAnyway(p)
+                return
+            }
             requestUpgrade(targets)
             return
         }

@@ -7,6 +7,7 @@ are its section below (`Scripts/changelog-section.sh`).
 ## [Unreleased]
 
 ### Upgrades & Auto-Update
+- A pinned formula or cask with an upgrade can be upgraded once from the detail pane or the right-click menu with **Upgrade Anyway…**. Tankard unpins it, runs the normal upgrade, and pins it again at the new version, including when the upgrade fails or is stopped. Upgrade All, Upgrade Selected, and automatic updates still leave pinned packages out.
 - A multi-package upgrade, install, reinstall, or uninstall now asks for the administrator password at most once. Later casks in the same run reuse that password from memory; Tankard wipes it when the run finishes, fails, or Stop Now is pressed. The password is never written to disk, logs, or the environment.
 - Snoozing auto-update now stops an in-flight automatic run from starting further downloads or upgrades. The download or upgrade already underway finishes first.
 - **Stop Now** stops at safe points. `brew update` and a download stop at once and skip the rest of the queue. While a package is being installed, upgraded, reinstalled, or uninstalled, Stop Now lets that package finish and starts nothing after it. The sheet, log, and interrupted-run journal show which packages finished and which were stopped. Automatic updates offer the same Stop Now.

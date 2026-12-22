@@ -29,6 +29,7 @@ struct V084MenuGateTests {
             ("history", { store.openHistory() }, { store.toolSheet = nil }),
             ("health", { store.openHealth() }, { store.toolSheet = nil }),
             ("uninstall", { store.requestUninstall(leaf) }, { store.uninstallCandidate = nil }),
+            ("upgrade anyway", { store.pinnedUpgradeConfirmation = leaf }, { store.pinnedUpgradeConfirmation = nil }),
             ("cleanup", { store.showCleanupSheet = true }, { store.showCleanupSheet = false }),
             ("management", { store.requestManagement(.uninstall) }, { store.managementSheet = nil }),
             ("restore points", { store.openRestorePoints() }, { store.restorePoints.isShowing = false }),

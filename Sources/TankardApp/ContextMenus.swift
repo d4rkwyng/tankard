@@ -65,9 +65,10 @@ enum ContextMenuActions {
                 dependents: store.dependents(of: p),
                 dependencies: Dependents.dependencies(of: p, among: store.packages),
                 compileWarning: store.deps.classifier.upgradeWarning(p),
-                busy: store.isBusy || store.progressPanelHoldsActivity,
+                busy: store.isBusy || store.progressPanelHoldsActivity || store.homebrewMutationsBlocked,
                 kegPath: existingKegPath(p, store: store),
-                upgradeCommand: store.insights.upgradeDisplay(for: p))) { action in
+                upgradeCommand: store.insights.upgradeDisplay(for: p),
+                upgradeAnywayAllowed: PinnedUpgradeAnyway.visible(for: p, store: store))) { action in
                     perform(action, on: p, store: store)
                 }
         }
@@ -82,6 +83,7 @@ enum ContextMenuActions {
     static func perform(_ action: MenuItemModel.Action, on p: Package, store: AppStore) {
         switch action {
         case .upgrade: store.requestUpgrade([p])
+        case .upgradeAnyway: store.requestPinnedUpgradeAnyway(p)
         case .replaceWithBottle: store.startReplaceWithBottle([p])
         case .reinstall: store.requestReinstall([p])
         case .uninstall:

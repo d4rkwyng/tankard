@@ -24,6 +24,43 @@ public enum PinCommands {
     public static func offered(for p: Package) -> Bool { !p.isUnreadable }
 }
 
+/// One-shot upgrade of a pinned formula or cask: unpin, run the normal
+/// upgrade, then pin again. Upgrade All, Upgrade Selected and automatic
+/// updates still leave pinned packages out (`Package.isHeld`).
+public enum PinnedUpgradeAnyway {
+    /// A pinned package with an upgrade this Mac can install, that brew
+    /// can pin. A Linux-only update is not offered: unpinning would not
+    /// make it installable.
+    public static func offered(for p: Package) -> Bool {
+        p.pinned && p.upgradeAvailable && !p.upgradeUnsupportedHere
+            && (p.kind == .formula || p.kind == .cask) && PinCommands.offered(for: p)
+    }
+
+    /// Whether the row menu and the detail pane show **Upgrade Anyway…**.
+    /// Hidden when this account cannot change Homebrew, or when a standard
+    /// user cannot run the `sudo` a cask upgrade needs.
+    @MainActor
+    public static func visible(for p: Package, store: AppStore) -> Bool {
+        guard offered(for: p), !store.homebrewMutationsBlocked else { return false }
+        if store.sudoOperationsBlocked && AdminPassword.required(p) { return false }
+        return true
+    }
+
+    public static var actionTitle: String { String(localized: "Upgrade Anyway…") }
+
+    public static func confirmationTitle(for p: Package) -> String {
+        String(localized: "Upgrade \(p.name) anyway?")
+    }
+
+    public static func confirmationBody(for p: Package) -> String {
+        String(localized: "Tankard will unpin \(p.name), upgrade it, and pin it again at the new version. Upgrade All, Upgrade Selected, and automatic updates will keep leaving it out.")
+    }
+
+    public static func commands(for p: Package, upgrade: String) -> [String] {
+        [PinCommands.display(pin: false, for: p), upgrade, PinCommands.display(pin: true, for: p)]
+    }
+}
+
 /// What a queued one-off command (pin, unpin, a service action) did.
 public struct QuickResult: Equatable, Sendable {
     public var exitCode: Int32
@@ -82,7 +119,7 @@ public extension AppStore {
     /// DiscoverView and selfUpdateSheets attach), so it is modal and a menu
     /// item that opens another sheet or starts brew must wait.
     var isSheetPresented: Bool {
-        showUpgradeSheet || uninstallCandidate != nil || reinstallConfirmation != nil || uninstallAutoremoveReview != nil || showCleanupSheet || managementSheet != nil
+        showUpgradeSheet || uninstallCandidate != nil || pinnedUpgradeConfirmation != nil || reinstallConfirmation != nil || uninstallAutoremoveReview != nil || showCleanupSheet || managementSheet != nil
             || brewfile.isPresented || showAutoUpdateLog || restorePoints.isShowing || toolSheet != nil
             || insights.postInstallNotes != nil || showSelfUpdate || discover?.confirmInstall != nil
     }
