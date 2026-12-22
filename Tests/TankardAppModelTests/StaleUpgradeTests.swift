@@ -280,6 +280,7 @@ struct AppRestartTests {
 
     @Test func anUnverifiedRecheckIsNotARestartedApp() async {
         let spy = StaleQuitSpy(apps: [RunningApp(path: "/Applications/Maccy.app", bundleID: "org.p0deje.Maccy", loadedVersion: "62")])
+        let clock = FakeClock()
         let outcome = await AppRestart.run(
             requestQuit: { spy.apps.forEach { spy.requestQuit($0) } },
             isRunning: { !spy.apps.isEmpty },
@@ -288,14 +289,16 @@ struct AppRestartTests {
                 return true
             },
             recheck: { .unverified },
-            sleep: { _ in },
+            sleep: { clock.advance($0) },
             timeout: .seconds(20),
-            poll: .milliseconds(500))
+            poll: .milliseconds(500),
+            now: { clock.now() })
         #expect(outcome == .unverified)
     }
 
     @Test func aStaleRecheckIsStillStale() async {
         let spy = StaleQuitSpy(apps: [RunningApp(path: "/Applications/Maccy.app", bundleID: "org.p0deje.Maccy", loadedVersion: "62")])
+        let clock = FakeClock()
         let outcome = await AppRestart.run(
             requestQuit: { spy.apps.forEach { spy.requestQuit($0) } },
             isRunning: { !spy.apps.isEmpty },
@@ -304,9 +307,10 @@ struct AppRestartTests {
                 return true
             },
             recheck: { .stale },
-            sleep: { _ in },
+            sleep: { clock.advance($0) },
             timeout: .seconds(20),
-            poll: .milliseconds(500))
+            poll: .milliseconds(500),
+            now: { clock.now() })
         #expect(outcome == .stillStale)
     }
 
