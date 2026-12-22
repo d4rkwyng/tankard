@@ -80,10 +80,10 @@ public enum StaleRunningApp {
     public static func verdict(appPaths: [String], quitBundleIDs: [String], running: [RunningApp],
                                bundles: [InstalledBundleFacts]) -> StaleAppVerdict {
         let paths = Set(appPaths.map { ($0 as NSString).standardizingPath })
-        let matches = running.filter { matches($0, paths: paths, quitBundleIDs: quitBundleIDs) }
-        guard !matches.isEmpty else { return .notRunning }
+        let matchedApps = running.filter { matches($0, paths: paths, quitBundleIDs: quitBundleIDs) }
+        guard !matchedApps.isEmpty else { return .notRunning }
         var current = false
-        for app in matches {
+        for app in matchedApps {
             switch one(app, paths: paths, bundles: bundles) {
             case .stale: return .stale
             case .current: current = true
@@ -91,7 +91,7 @@ public enum StaleRunningApp {
             }
         }
         // One process proved current while another of the same app couldn't be read: unknown.
-        if current && matches.allSatisfy({ one($0, paths: paths, bundles: bundles) == .current }) { return .current }
+        if current && matchedApps.allSatisfy({ one($0, paths: paths, bundles: bundles) == .current }) { return .current }
         return .unknown
     }
 
