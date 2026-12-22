@@ -52,7 +52,7 @@
 "%@ has nothing left to upgrade." = "%@ にはアップグレードするものがありません。";
 "%@ installed" = "%@をインストールしました";
 "%@ is available, but it no longer supports macOS (it needs %@). Unpinning won't make it upgrade." = "%@ は利用可能ですが、macOSには対応しなくなりました（%@が必要）。ピン留めを外しても更新されません。";
-"%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade." = "%@ は利用可能ですが、このパッケージはピン留めされているため、brew upgradeと「すべてアップグレード」ではスキップされます。アップグレードするにはピン留めを解除してください。";
+"%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Use Upgrade Anyway to unpin, upgrade, and pin it again, or unpin it to upgrade." = "%@ が利用可能ですが、このパッケージはピン留めされています。brew upgrade と「すべてアップグレード」は対象外です。「それでもアップグレード」でピン留めを外してアップグレードし、再度ピン留めするか、ピン留めを外してアップグレードしてください。";
 "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed." = "%@ は現在変更中のため、安全に中断できません。停止すると、まずこれが完了し、その後は何も開始されません。そのあと Tankard がインストール状態を確認します。";
 "%@ is being changed now and can't be interrupted safely. The password group is one Homebrew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Tankard then checks each app." = "%@ は現在変更中のため、安全に中断できません。パスワードグループは 1 つの Homebrew コマンドなので、グループのほかのアプリへ進むことがあります。表示されるパスワードダイアログは Tankard が閉じます。そのあと Tankard が各アプリを確認します。";
 "%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts." = "%@ はソースからビルド中です。今停止するとビルドが中断され、Homebrew が未完了のビルドを削除し、その後は何も開始されません。";
@@ -412,6 +412,8 @@
 "Couldn't load the catalog" = "カタログを読み込めませんでした";
 "Couldn't open Terminal. Copy the command instead." = "ターミナルを開けませんでした。代わりにコマンドをコピーしてください。";
 "Couldn't open Terminal. Copy the commands instead." = "ターミナルを開けませんでした。代わりにコマンドをコピーしてください。";
+"Couldn't pin %@ again" = "%@ を再度ピン留めできませんでした";
+"Couldn't pin %@ again. Pin it so Upgrade All and automatic updates leave it out." = "%@ を再度ピン留めできませんでした。「すべてアップグレード」と自動アップデートの対象外にするには、ピン留めしてください。";
 "Couldn't reach GitHub. Check the connection and try again." = "GitHubに接続できませんでした。接続を確認して、もう一度お試しください。";
 "Couldn't read Homebrew's cask list: %@" = "Homebrew の cask 一覧を読み込めませんでした: %@";
 "Couldn't read the casks' details, so admin passwords aren't marked." = "caskの詳細を読み取れなかったため、管理者パスワードの表示がありません。";
@@ -606,6 +608,8 @@
 "Homebrew reported an error and %@ may be incomplete. Tankard kept a copy of the old version at %@." = "Homebrew がエラーを報告し、%1$@ は不完全な可能性があります。Tankard は古いバージョンのコピーを %2$@ に残しました。";
 "Homebrew runs a post-install step after installing this formula." = "Homebrew はこの formula のインストール後に post-install 手順を実行します。";
 "Homebrew still has it, but will disable it later." = "Homebrewにはまだありますが、後で無効化されます。";
+"Homebrew still lists %@ as pinned, so it was not upgraded." = "Homebrew は %@ をまだピン留めとして表示しているため、アップグレードしませんでした。";
+"Homebrew still lists %@ as unpinned. Pin it so Upgrade All and automatic updates leave it out." = "Homebrew は %@ をまだピン留め解除のまま表示しています。「すべてアップグレード」と自動アップデートの対象外にするには、ピン留めしてください。";
 "Homebrew updates it" = "Homebrew が更新";
 "Homebrew was busy" = "Homebrew が使用中でした";
 "Homebrew will also remove other packages" = "Homebrew は他のパッケージも削除します";
@@ -928,6 +932,7 @@
 "Pause automatic updates. Manual upgrades still work." = "自動アップデートを一時停止します。手動のアップグレードは引き続き使えます。";
 "Pin" = "ピン留め";
 "Pin %@" = "%@ をピン留め";
+"Pin %@ again so Upgrade All and automatic updates leave it out." = "%@ を再度ピン留めして、「すべてアップグレード」と自動アップデートの対象外にしてください。";
 "Pin %lld Selected" = "選択した%lld件をピン留め";
 "Pin it (right-click ▸ Pin) so Tankard stops offering this update. The version you have keeps working." = "Tankardがこのアップデートを提案しないよう、ピン留めしてください（右クリック ▸ ピン留め）。現在のバージョンはそのまま使えます。";
 "Pin rolled-back formulae" = "ロールバックしたformulaをピン留め";
@@ -1287,6 +1292,7 @@
 "Tankard will ask for it in a dialog while removing it. It never stores it." = "削除中にTankardがダイアログでパスワードを尋ねます。保存することはありません。";
 "Tankard will quit %@ before upgrading it, because it watches your keyboard, and won't reopen it. Save your work in it first. macOS may ask you to allow it again in Privacy & Security." = "%@はキーボードを監視しているため、Tankardはアップグレード前に終了し、再び開くことはしません。先に作業を保存してください。macOSが「プライバシーとセキュリティ」で再度許可を求めることがあります。";
 "Tankard will quit %@ before upgrading them, because they watch your keyboard, and won't reopen them. Save your work in them first. macOS may ask you to allow them again in Privacy & Security." = "%@はキーボードを監視しているため、Tankardはアップグレード前にそれらを終了し、再び開くことはしません。先に作業を保存してください。macOSが「プライバシーとセキュリティ」で再度許可を求めることがあります。";
+"Tankard will unpin %@, upgrade it, and pin it again at the new version. Upgrade All, Upgrade Selected, and automatic updates will keep leaving it out." = "Tankard は %@ のピン留めを外し、アップグレードして、新しいバージョンで再度ピン留めします。「すべてアップグレード」「選択項目をアップグレード」および自動アップデートは引き続き対象外です。";
 "Tankard's own downloads (Discover, install counts, update check) use the proxy in System Settings, not these." = "Tankard 自身のダウンロード（見つける、インストール数、アップデート確認）は、これらではなくシステム設定のプロキシを使います。";
 "Tankard's password dialog refused this request, so no dialog was shown and this step didn't run. To run it yourself, use Terminal:" = "Tankardのパスワードダイアログがこの要求を拒否したため、ダイアログは表示されず、このステップは実行されませんでした。自分で実行するには、ターミナルを使用してください:";
 "Tankard: upgrades ready" = "Tankard: アップグレードの準備完了";
@@ -1345,6 +1351,7 @@
 "The password dialog was cancelled, so this step didn't run. To run it yourself, use Terminal:" = "パスワードダイアログがキャンセルされたため、このステップは実行されませんでした。自分で実行するには、ターミナルを使用してください:";
 "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready." = "画面がロックされたため、パスワードの要求はキャンセルされました。何も変更されていません。準備ができたらもう一度実行してください。";
 "The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "画面がロックされたため、パスワードの要求はキャンセルされました。何も変更されていません。「再試行」を使ってください。";
+"The pin command didn't start. Pin %@ so Upgrade All and automatic updates leave it out." = "ピン留めコマンドを開始できませんでした。「すべてアップグレード」と自動アップデートの対象外にするには、%@ をピン留めしてください。";
 "The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "ロールバックのアンインストールは開始されませんでした。Tankard は Homebrew の autoremove がオフのままであることを確認できないため、brew が復元の一覧にない formula も削除する可能性があります。%@ を確認してください。読み取り可能で、HOMEBREW_NO_AUTOREMOVE=1 があるか、その行がないこと、HOMEBREW_XDG_CONFIG_HOME の行はフルパスであることが必要です。";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "パッケージのダウンロードに対してサーバが 404（見つかりません）を返しました。同じアドレスで再試行しても同じく失敗します。brew update で新しいアドレスが得られることがあります。";
 "The upgrade finished" = "アップグレードが完了しました";
@@ -1455,6 +1462,7 @@
 "Unknown outcome" = "結果不明";
 "Unknown severity" = "重大度不明";
 "Unpin" = "ピン留めを解除";
+"Unpin %@ failed (exit %d)" = "%@ のピン留め解除が失敗しました(終了コード %d)";
 "Unpin %lld Selected" = "選択した%lld件のピン留めを外す";
 "Unpin and Uninstall" = "ピン留めを解除してアンインストール";
 "Unpin pinned packages, or uninstall what needs them first." = "ピン留めを外すか、それらを必要とするものを先にアンインストールしてください。";
@@ -1475,6 +1483,7 @@
 "Upgrade %@ (compiles)…" = "%@をアップグレード（コンパイルあり）…";
 "Upgrade %@ (no longer supports macOS)" = "%@ をアップグレード（macOSに対応しなくなりました）";
 "Upgrade %@ (pinned)" = "%@をアップグレード（ピン留め済み）";
+"Upgrade %@ anyway?" = "%@ をそれでもアップグレードしますか?";
 "Upgrade %@." = "%@をアップグレードします。";
 "Upgrade %@…" = "%@をアップグレード…";
 "Upgrade %lld" = "%lld件をアップグレード";
@@ -1485,6 +1494,8 @@
 "Upgrade All" = "すべてアップグレード";
 "Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade." = "「すべてアップグレード」では、スキップしたバージョンや独自の更新機能を持つアプリは対象外です。今回はアップグレードの対象に%@を選択しました。";
 "Upgrade All…" = "すべてアップグレード…";
+"Upgrade Anyway" = "それでもアップグレード";
+"Upgrade Anyway…" = "それでもアップグレード…";
 "Upgrade Now" = "今すぐアップグレード";
 "Upgrade Package" = "パッケージをアップグレード";
 "Upgrade Plan" = "アップグレードの計画";

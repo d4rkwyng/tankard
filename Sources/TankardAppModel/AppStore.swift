@@ -449,6 +449,12 @@ public final class AppStore {
     public internal(set) var accountRunability: AccountRunability?
     /// The launch banner was closed. Health still shows the same result.
     public internal(set) var accountRunabilityBannerDismissed = false
+    /// The pinned package the Upgrade Anyway confirmation is open for.
+    public var pinnedUpgradeConfirmation: Package?
+    /// Package Upgrade Anyway unpinned, until it is pinned again.
+    var pendingPinRestoreID: Package.ID?
+    /// The last package upgraded through Upgrade Anyway, for Retry.
+    var lastPinnedAnywayID: Package.ID?
     /// The package the uninstall confirmation is open for.
     public var uninstallCandidate: Package?
     /// The packages the uninstall confirmation covers (one, or a multi-selection).
@@ -920,6 +926,7 @@ public final class AppStore {
         updateFailure = UpdateFailureRecord.load(self.settings)
         wireInsights()
         recorder.setSink { [weak self] e in self?.historyRecorded(e) }
+        loadPendingPinRestore()
         wireUpgradeRules()
         system.onWillSleep = { [weak self] in self?.stopScheduledUpdate() }
     }
@@ -1074,6 +1081,7 @@ public final class AppStore {
         if let held { await finishLastSessionInstall(held) }
         // Prefix folders may have been unknown before brew was located.
         await refreshAccountRunability()
+        await restorePendingPinAfterLaunch()
     }
 
     /// 0.8.6 (M4): brew's folders changed after the report on screen was
@@ -2011,6 +2019,7 @@ public final class AppStore {
         let run = plan.toRun
         if run.isEmpty {
             showUpgradeSheet = false
+            Task { await settlePinnedUpgradeIfIdle() }
             return
         }
         let ids = Set(run.map(\.id))
@@ -2019,6 +2028,7 @@ public final class AppStore {
         // the consent to run it as one.
         startSession(.upgrade, packages: run, fromActivity: true, acknowledgedApps: acknowledged,
                      passwordGroup: insights.settings.askPasswordOnce, origin: plan.origin)
+        Task { await settlePinnedUpgradeIfIdle() }
     }
 
     /// 0.9.4 (bug hunt R3): the App Management prompt's run-now buttons
@@ -2085,6 +2095,7 @@ public final class AppStore {
     public func cancelUpgradePlan() {
         upgradePlan = nil
         showUpgradeSheet = false
+        Task { await settlePinnedUpgradeIfIdle() }
     }
 
     /// The Upgrades filter's "Upgrade N without building from source":
@@ -2481,6 +2492,7 @@ public final class AppStore {
         if p.stage == .relaunch || p.reason == .blocked { settings.appManagementExplained = true }
         appManagementPrompt = nil
         if upgrade == nil || upgrade?.isFinished == true { showUpgradeSheet = false }
+        Task { await settlePinnedUpgradeIfIdle() }
     }
 
     /// 0.8.6 (M2): "Skip Apps": run only the targets that don't change
@@ -3071,6 +3083,10 @@ public final class AppStore {
         // read ends; Clean Up has waited since the change boundary above.
         Task {
             await self.refreshAfterChange()
+            // Upgrade Anyway: pin again after success, failure, or Stop Now.
+            if session.action == .upgrade, self.appManagementPrompt == nil {
+                await self.restorePendingPin()
+            }
             self.offerPostInstallNotes(for: session)
             // 0.8.5 (review): a progress-panel run closes, or notifies,
             // only now that its notes are known.

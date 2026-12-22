@@ -32,6 +32,8 @@ public struct MenuItemModel: Equatable, Sendable, Identifiable {
         case pin
         /// 0.4: `AppStore.setPinned(p, false)`: `brew unpin` through the queue.
         case unpin
+        /// One-shot pinned upgrade: `AppStore.requestPinnedUpgradeAnyway(p)`.
+        case upgradeAnyway
         /// 0.6: `AppStore.setVersionSkipped(p, true/false)`. No brew command.
         case skipVersion(Bool)
         /// 0.9.4: a multi-selection's Upgrade: `AppStore.requestUpgrade` with
@@ -93,12 +95,19 @@ public enum ContextMenus {
     ///   "Don't quit running apps" is on).
     public static func installed(_ p: Package, dependents: [Package], dependencies: [Package],
                                  compileWarning: CompileWarning?, busy: Bool, kegPath: String?,
-                                 upgradeCommand: String? = nil) -> [MenuEntry] {
+                                 upgradeCommand: String? = nil, upgradeAnywayAllowed: Bool = true) -> [MenuEntry] {
         var actions: [MenuItemModel] = []
         if p.upgradeAvailable && p.isHeld {
-            // brew won't upgrade a pinned package; unpin first.
-            actions.append(MenuItemModel(id: "upgrade", title: String(localized: "Upgrade \(p.name) (pinned)"), systemImage: "pin",
-                                         action: .upgrade, isEnabled: false))
+            if PinnedUpgradeAnyway.offered(for: p) {
+                // One-shot: unpin, upgrade, pin again. Upgrade All still skips it.
+                actions.append(MenuItemModel(id: "upgrade-anyway", title: PinnedUpgradeAnyway.actionTitle,
+                                             systemImage: "arrow.up.circle", action: .upgradeAnyway,
+                                             isEnabled: !busy && upgradeAnywayAllowed))
+            } else {
+                // brew won't upgrade a pinned package; unpin first.
+                actions.append(MenuItemModel(id: "upgrade", title: String(localized: "Upgrade \(p.name) (pinned)"), systemImage: "pin",
+                                             action: .upgrade, isEnabled: false))
+            }
         } else if p.upgradeUnsupportedHere {
             // 0.9.8: the new version needs Linux; Pin (below) stops the offer.
             actions.append(MenuItemModel(id: "upgrade", title: String(localized: "Upgrade \(p.name) (no longer supports macOS)"),

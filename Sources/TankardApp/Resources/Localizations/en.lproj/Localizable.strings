@@ -52,7 +52,7 @@
 "%@ has nothing left to upgrade." = "%@ has nothing left to upgrade.";
 "%@ installed" = "%@ installed";
 "%@ is available, but it no longer supports macOS (it needs %@). Unpinning won't make it upgrade." = "%@ is available, but it no longer supports macOS (it needs %@). Unpinning won't make it upgrade.";
-"%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade." = "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade.";
+"%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Use Upgrade Anyway to unpin, upgrade, and pin it again, or unpin it to upgrade." = "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Use Upgrade Anyway to unpin, upgrade, and pin it again, or unpin it to upgrade.";
 "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed." = "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed.";
 "%@ is being changed now and can't be interrupted safely. The password group is one Homebrew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Tankard then checks each app." = "%@ is being changed now and can't be interrupted safely. The password group is one Homebrew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Tankard then checks each app.";
 "%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts." = "%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts.";
@@ -412,6 +412,8 @@
 "Couldn't load the catalog" = "Couldn't load the catalog";
 "Couldn't open Terminal. Copy the command instead." = "Couldn't open Terminal. Copy the command instead.";
 "Couldn't open Terminal. Copy the commands instead." = "Couldn't open Terminal. Copy the commands instead.";
+"Couldn't pin %@ again" = "Couldn't pin %@ again";
+"Couldn't pin %@ again. Pin it so Upgrade All and automatic updates leave it out." = "Couldn't pin %@ again. Pin it so Upgrade All and automatic updates leave it out.";
 "Couldn't reach GitHub. Check the connection and try again." = "Couldn't reach GitHub. Check the connection and try again.";
 "Couldn't read Homebrew's cask list: %@" = "Couldn't read Homebrew's cask list: %@";
 "Couldn't read the casks' details, so admin passwords aren't marked." = "Couldn't read the casks' details, so admin passwords aren't marked.";
@@ -606,6 +608,8 @@
 "Homebrew reported an error and %@ may be incomplete. Tankard kept a copy of the old version at %@." = "Homebrew reported an error and %@ may be incomplete. Tankard kept a copy of the old version at %@.";
 "Homebrew runs a post-install step after installing this formula." = "Homebrew runs a post-install step after installing this formula.";
 "Homebrew still has it, but will disable it later." = "Homebrew still has it, but will disable it later.";
+"Homebrew still lists %@ as pinned, so it was not upgraded." = "Homebrew still lists %@ as pinned, so it was not upgraded.";
+"Homebrew still lists %@ as unpinned. Pin it so Upgrade All and automatic updates leave it out." = "Homebrew still lists %@ as unpinned. Pin it so Upgrade All and automatic updates leave it out.";
 "Homebrew updates it" = "Homebrew updates it";
 "Homebrew was busy" = "Homebrew was busy";
 "Homebrew will also remove other packages" = "Homebrew will also remove other packages";
@@ -928,6 +932,7 @@
 "Pause automatic updates. Manual upgrades still work." = "Pause automatic updates. Manual upgrades still work.";
 "Pin" = "Pin";
 "Pin %@" = "Pin %@";
+"Pin %@ again so Upgrade All and automatic updates leave it out." = "Pin %@ again so Upgrade All and automatic updates leave it out.";
 "Pin %lld Selected" = "Pin %lld Selected";
 "Pin it (right-click ▸ Pin) so Tankard stops offering this update. The version you have keeps working." = "Pin it (right-click ▸ Pin) so Tankard stops offering this update. The version you have keeps working.";
 "Pin rolled-back formulae" = "Pin rolled-back formulae";
@@ -1287,6 +1292,7 @@
 "Tankard will ask for it in a dialog while removing it. It never stores it." = "Tankard will ask for it in a dialog while removing it. It never stores it.";
 "Tankard will quit %@ before upgrading it, because it watches your keyboard, and won't reopen it. Save your work in it first. macOS may ask you to allow it again in Privacy & Security." = "Tankard will quit %@ before upgrading it, because it watches your keyboard, and won't reopen it. Save your work in it first. macOS may ask you to allow it again in Privacy & Security.";
 "Tankard will quit %@ before upgrading them, because they watch your keyboard, and won't reopen them. Save your work in them first. macOS may ask you to allow them again in Privacy & Security." = "Tankard will quit %@ before upgrading them, because they watch your keyboard, and won't reopen them. Save your work in them first. macOS may ask you to allow them again in Privacy & Security.";
+"Tankard will unpin %@, upgrade it, and pin it again at the new version. Upgrade All, Upgrade Selected, and automatic updates will keep leaving it out." = "Tankard will unpin %@, upgrade it, and pin it again at the new version. Upgrade All, Upgrade Selected, and automatic updates will keep leaving it out.";
 "Tankard's own downloads (Discover, install counts, update check) use the proxy in System Settings, not these." = "Tankard's own downloads (Discover, install counts, update check) use the proxy in System Settings, not these.";
 "Tankard's password dialog refused this request, so no dialog was shown and this step didn't run. To run it yourself, use Terminal:" = "Tankard's password dialog refused this request, so no dialog was shown and this step didn't run. To run it yourself, use Terminal:";
 "Tankard: upgrades ready" = "Tankard: upgrades ready";
@@ -1345,6 +1351,7 @@
 "The password dialog was cancelled, so this step didn't run. To run it yourself, use Terminal:" = "The password dialog was cancelled, so this step didn't run. To run it yourself, use Terminal:";
 "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready." = "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready.";
 "The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "The password request was cancelled because the screen locked. Nothing was changed; use Retry.";
+"The pin command didn't start. Pin %@ so Upgrade All and automatic updates leave it out." = "The pin command didn't start. Pin %@ so Upgrade All and automatic updates leave it out.";
 "The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path.";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one.";
 "The upgrade finished" = "The upgrade finished";
@@ -1455,6 +1462,7 @@
 "Unknown outcome" = "Unknown outcome";
 "Unknown severity" = "Unknown severity";
 "Unpin" = "Unpin";
+"Unpin %@ failed (exit %d)" = "Unpin %@ failed (exit %d)";
 "Unpin %lld Selected" = "Unpin %lld Selected";
 "Unpin and Uninstall" = "Unpin and Uninstall";
 "Unpin pinned packages, or uninstall what needs them first." = "Unpin pinned packages, or uninstall what needs them first.";
@@ -1475,6 +1483,7 @@
 "Upgrade %@ (compiles)…" = "Upgrade %@ (compiles)…";
 "Upgrade %@ (no longer supports macOS)" = "Upgrade %@ (no longer supports macOS)";
 "Upgrade %@ (pinned)" = "Upgrade %@ (pinned)";
+"Upgrade %@ anyway?" = "Upgrade %@ anyway?";
 "Upgrade %@." = "Upgrade %@.";
 "Upgrade %@…" = "Upgrade %@…";
 "Upgrade %lld" = "Upgrade %lld";
@@ -1485,6 +1494,8 @@
 "Upgrade All" = "Upgrade All";
 "Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade." = "Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade.";
 "Upgrade All…" = "Upgrade All…";
+"Upgrade Anyway" = "Upgrade Anyway";
+"Upgrade Anyway…" = "Upgrade Anyway…";
 "Upgrade Now" = "Upgrade Now";
 "Upgrade Package" = "Upgrade Package";
 "Upgrade Plan" = "Upgrade Plan";

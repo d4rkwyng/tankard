@@ -342,7 +342,10 @@ extension AppStore {
         // skipped or held package the user did not choose.
         if j.handPicked == true, j.targetIDs == nil { return false }
         let left = j.remaining(in: j.handPicked == true ? packages.filter(\.isManualUpgradeTarget) : upgradable)
-        guard !left.isEmpty else { return false }
+        guard !left.isEmpty else {
+            Task { await self.restorePendingPinAfterLaunch() }
+            return false
+        }
         interruptedRun = InterruptedRunOffer(
             packages: left, total: j.targets.count + (j.finished ?? 0),
             skippedWhenOpened: Set(left.filter { $0.versionSkipped == true }.map(\.id)),
@@ -373,13 +376,18 @@ extension AppStore {
             if c.selfUpdateHeld == true, !offer.heldWhenOpened.contains(p.id) { return false }
             return true
         }
-        guard !keep.isEmpty else { return }
+        guard !keep.isEmpty else {
+            Task { await settlePinnedUpgradeIfIdle() }
+            return
+        }
         let confirmedLeftOut = UpgradePlan.leftOutKeys(offer.packages)
         requestUpgrade(keep, confirmedLeftOut: confirmedLeftOut)
+        Task { await settlePinnedUpgradeIfIdle() }
     }
 
     public func interruptedRunDismiss() {
         interruptedRun = nil
         if upgrade == nil || upgrade?.isFinished == true { showUpgradeSheet = false }
+        Task { await settlePinnedUpgradeIfIdle() }
     }
 }

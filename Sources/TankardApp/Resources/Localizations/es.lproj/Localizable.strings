@@ -52,7 +52,7 @@
 "%@ has nothing left to upgrade." = "%@ no tiene nada más que actualizar.";
 "%@ installed" = "%@ instalado";
 "%@ is available, but it no longer supports macOS (it needs %@). Unpinning won't make it upgrade." = "%@ está disponible, pero ya no es compatible con macOS (requiere %@). Quitar la fijación no hará que se actualice.";
-"%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade." = "%@ está disponible, pero este paquete está fijado: brew upgrade y Actualizar todo lo omiten. Desfíjalo para actualizarlo.";
+"%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Use Upgrade Anyway to unpin, upgrade, and pin it again, or unpin it to upgrade." = "%@ está disponible, pero este paquete está fijado: brew upgrade y Actualizar todo lo omiten. Use Actualizar de todos modos para quitar el fijado, actualizarlo y volver a fijarlo, o quite el fijado para actualizarlo.";
 "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed." = "%@ se está modificando ahora y no se puede interrumpir de forma segura. Si lo detienes, primero termina y luego no empieza nada más. Después Tankard comprueba qué está instalado.";
 "%@ is being changed now and can't be interrupted safely. The password group is one Homebrew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Tankard then checks each app." = "%@ se está modificando ahora y no se puede interrumpir de forma segura. El grupo de la contraseña es un solo comando de Homebrew, así que puede seguir con las demás apps del grupo; Tankard cierra cualquier cuadro de contraseña que muestre. Después Tankard comprueba cada app.";
 "%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts." = "%@ se está compilando desde el código fuente. Detener ahora interrumpe la compilación, Homebrew elimina la compilación sin terminar, y no empieza nada más después.";
@@ -412,6 +412,8 @@
 "Couldn't load the catalog" = "No se pudo cargar el catálogo";
 "Couldn't open Terminal. Copy the command instead." = "No se pudo abrir Terminal. Copia el comando en su lugar.";
 "Couldn't open Terminal. Copy the commands instead." = "No se pudo abrir Terminal. Copia los comandos en su lugar.";
+"Couldn't pin %@ again" = "No se pudo volver a fijar %@";
+"Couldn't pin %@ again. Pin it so Upgrade All and automatic updates leave it out." = "No se pudo volver a fijar %@. Fíjelo para que Actualizar todo y las actualizaciones automáticas lo omitan.";
 "Couldn't reach GitHub. Check the connection and try again." = "No se pudo conectar con GitHub. Comprueba la conexión e inténtalo de nuevo.";
 "Couldn't read Homebrew's cask list: %@" = "No se pudo leer la lista de casks de Homebrew: %@";
 "Couldn't read the casks' details, so admin passwords aren't marked." = "No se pudieron leer los detalles de los casks, así que no se marcan las contraseñas de administrador.";
@@ -606,6 +608,8 @@
 "Homebrew reported an error and %@ may be incomplete. Tankard kept a copy of the old version at %@." = "Homebrew informó un error y la app %1$@ puede estar incompleta. Tankard guardó una copia de la versión anterior en %2$@.";
 "Homebrew runs a post-install step after installing this formula." = "Homebrew ejecuta un paso posterior a la instalación después de instalar esta fórmula.";
 "Homebrew still has it, but will disable it later." = "Homebrew aún lo tiene, pero lo deshabilitará más adelante.";
+"Homebrew still lists %@ as pinned, so it was not upgraded." = "Homebrew sigue mostrando %@ como fijado, así que no se actualizó.";
+"Homebrew still lists %@ as unpinned. Pin it so Upgrade All and automatic updates leave it out." = "Homebrew sigue mostrando %@ como no fijado. Fíjelo para que Actualizar todo y las actualizaciones automáticas lo omitan.";
 "Homebrew updates it" = "Homebrew";
 "Homebrew was busy" = "Homebrew estaba ocupado";
 "Homebrew will also remove other packages" = "Homebrew también eliminará otros paquetes";
@@ -928,6 +932,7 @@
 "Pause automatic updates. Manual upgrades still work." = "Pausa las actualizaciones automáticas. Las actualizaciones manuales siguen funcionando.";
 "Pin" = "Fijar";
 "Pin %@" = "Fijar %@";
+"Pin %@ again so Upgrade All and automatic updates leave it out." = "Vuelva a fijar %@ para que Actualizar todo y las actualizaciones automáticas lo omitan.";
 "Pin %lld Selected" = "Fijar %lld seleccionados";
 "Pin it (right-click ▸ Pin) so Tankard stops offering this update. The version you have keeps working." = "Fíjalo (clic derecho ▸ Fijar) para que Tankard deje de ofrecer esta actualización. La versión que tienes sigue funcionando.";
 "Pin rolled-back formulae" = "Fijar formulae revertidas";
@@ -1287,6 +1292,7 @@
 "Tankard will ask for it in a dialog while removing it. It never stores it." = "Tankard la pedirá en un cuadro de diálogo durante la eliminación. Nunca la guarda.";
 "Tankard will quit %@ before upgrading it, because it watches your keyboard, and won't reopen it. Save your work in it first. macOS may ask you to allow it again in Privacy & Security." = "Tankard cerrará %@ antes de actualizarla, porque vigila el teclado, y no la volverá a abrir. Guarda antes tu trabajo en ella. macOS puede pedirte que la permitas de nuevo en Privacidad y seguridad.";
 "Tankard will quit %@ before upgrading them, because they watch your keyboard, and won't reopen them. Save your work in them first. macOS may ask you to allow them again in Privacy & Security." = "Tankard cerrará %@ antes de actualizarlas, porque vigilan el teclado, y no las volverá a abrir. Guarda antes tu trabajo en ellas. macOS puede pedirte que las permitas de nuevo en Privacidad y seguridad.";
+"Tankard will unpin %@, upgrade it, and pin it again at the new version. Upgrade All, Upgrade Selected, and automatic updates will keep leaving it out." = "Tankard quitará el fijado de %@, lo actualizará y lo volverá a fijar en la nueva versión. Actualizar todo, Actualizar seleccionados y las actualizaciones automáticas seguirán omitiéndolo.";
 "Tankard's own downloads (Discover, install counts, update check) use the proxy in System Settings, not these." = "Las descargas propias de Tankard (Descubrir, número de instalaciones, comprobación de actualizaciones) usan el proxy de Ajustes del Sistema, no estos.";
 "Tankard's password dialog refused this request, so no dialog was shown and this step didn't run. To run it yourself, use Terminal:" = "El cuadro de la contraseña de Tankard rechazó esta solicitud, así que no se mostró ningún cuadro y este paso no se ejecutó. Para ejecutarlo tú, usa Terminal:";
 "Tankard: upgrades ready" = "Tankard: actualizaciones listas";
@@ -1345,6 +1351,7 @@
 "The password dialog was cancelled, so this step didn't run. To run it yourself, use Terminal:" = "Se canceló el cuadro de la contraseña, así que este paso no se ejecutó. Para ejecutarlo tú, usa Terminal:";
 "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready." = "Se canceló la solicitud de contraseña porque la pantalla se bloqueó. No se cambió nada; vuelve a ejecutarlo cuando quieras.";
 "The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "Se canceló la solicitud de contraseña porque la pantalla se bloqueó. No se cambió nada; usa Reintentar.";
+"The pin command didn't start. Pin %@ so Upgrade All and automatic updates leave it out." = "El comando de fijado no se inició. Fije %@ para que Actualizar todo y las actualizaciones automáticas lo omitan.";
 "The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "La desinstalación de la reversión no se inició. Tankard no puede confirmar que el autoremove de Homebrew siga desactivado, así que brew también podría desinstalar fórmulas que la restauración no indica. Revisa %@: debe poder leerse, con HOMEBREW_NO_AUTOREMOVE=1 o sin esa línea, y cualquier línea HOMEBREW_XDG_CONFIG_HOME debe ser una ruta completa.";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "El servidor respondió 404 (no encontrado) a la descarga del paquete. Volver a intentar la misma dirección falla igual; brew update puede traer una nueva.";
 "The upgrade finished" = "La actualización terminó";
@@ -1455,6 +1462,7 @@
 "Unknown outcome" = "Resultado desconocido";
 "Unknown severity" = "Gravedad desconocida";
 "Unpin" = "Desfijar";
+"Unpin %@ failed (exit %d)" = "No se pudo quitar el fijado de %@ (código %d)";
 "Unpin %lld Selected" = "Quitar fijado de %lld seleccionados";
 "Unpin and Uninstall" = "Desfijar y desinstalar";
 "Unpin pinned packages, or uninstall what needs them first." = "Quite el fijado de los paquetes fijados, o desinstale primero lo que los necesita.";
@@ -1475,6 +1483,7 @@
 "Upgrade %@ (compiles)…" = "Actualizar %@ (compila)…";
 "Upgrade %@ (no longer supports macOS)" = "Actualizar %@ (ya no es compatible con macOS)";
 "Upgrade %@ (pinned)" = "Actualizar %@ (fijado)";
+"Upgrade %@ anyway?" = "¿Actualizar %@ de todos modos?";
 "Upgrade %@." = "Actualizar %@.";
 "Upgrade %@…" = "Actualizar %@…";
 "Upgrade %lld" = "Actualizar %lld";
@@ -1485,6 +1494,8 @@
 "Upgrade All" = "Actualizar todo";
 "Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade." = "«Actualizar todo» excluye las versiones omitidas y las apps que se actualizan solas. Seleccionaste %@ para esta actualización.";
 "Upgrade All…" = "Actualizar todo…";
+"Upgrade Anyway" = "Actualizar de todos modos";
+"Upgrade Anyway…" = "Actualizar de todos modos…";
 "Upgrade Now" = "Actualizar ahora";
 "Upgrade Package" = "Actualizar paquete";
 "Upgrade Plan" = "Plan de actualización";

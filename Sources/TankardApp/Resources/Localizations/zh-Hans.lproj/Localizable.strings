@@ -52,7 +52,7 @@
 "%@ has nothing left to upgrade." = "%@ 已无可升级内容。";
 "%@ installed" = "已安装 %@";
 "%@ is available, but it no longer supports macOS (it needs %@). Unpinning won't make it upgrade." = "%@ 有新版本，但不再支持 macOS（需要 %@）。取消固定也不会使其升级。";
-"%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Unpin it to upgrade." = "%@ 已可用，但此软件包已固定：brew upgrade 和“全部升级”会跳过它。取消固定后即可升级。";
+"%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Use Upgrade Anyway to unpin, upgrade, and pin it again, or unpin it to upgrade." = "%@ 可用，但此软件包已固定：brew upgrade 和“全部升级”会跳过它。请使用“仍然升级”以取消固定、升级并再次固定，或取消固定后再升级。";
 "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed." = "%@ 正在被更改，无法安全中断。如果停止，它会先完成，之后不会再开始任何操作。随后 Tankard 会检查安装情况。";
 "%@ is being changed now and can't be interrupted safely. The password group is one Homebrew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Tankard then checks each app." = "%@ 正在被更改，无法安全中断。密码组是一条 Homebrew 命令，因此它可能会继续处理该组的其他应用；它显示的任何密码对话框都会被 Tankard 关闭。随后 Tankard 会逐个检查这些应用。";
 "%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts." = "%@ 正在从源代码构建。现在停止会中断构建，Homebrew 会移除未完成的构建，之后不会再开始任何操作。";
@@ -412,6 +412,8 @@
 "Couldn't load the catalog" = "无法载入目录";
 "Couldn't open Terminal. Copy the command instead." = "无法打开“终端”。请改为拷贝该命令。";
 "Couldn't open Terminal. Copy the commands instead." = "无法打开“终端”。请改为拷贝这些命令。";
+"Couldn't pin %@ again" = "无法再次固定 %@";
+"Couldn't pin %@ again. Pin it so Upgrade All and automatic updates leave it out." = "无法再次固定 %@。请固定它，以便“全部升级”和自动更新继续跳过它。";
 "Couldn't reach GitHub. Check the connection and try again." = "无法连接 GitHub。请检查网络连接后重试。";
 "Couldn't read Homebrew's cask list: %@" = "无法读取 Homebrew 的 cask 列表：%@";
 "Couldn't read the casks' details, so admin passwords aren't marked." = "无法读取 cask 的详细信息，因此不会标记管理员密码。";
@@ -606,6 +608,8 @@
 "Homebrew reported an error and %@ may be incomplete. Tankard kept a copy of the old version at %@." = "Homebrew 报告了错误，%1$@ 可能不完整。Tankard 在 %2$@ 保留了旧版本的副本。";
 "Homebrew runs a post-install step after installing this formula." = "Homebrew 会在安装此 formula 后运行 post-install 步骤。";
 "Homebrew still has it, but will disable it later." = "Homebrew 仍保留它，但之后会将其停用。";
+"Homebrew still lists %@ as pinned, so it was not upgraded." = "Homebrew 仍将 %@ 列为已固定，因此未升级。";
+"Homebrew still lists %@ as unpinned. Pin it so Upgrade All and automatic updates leave it out." = "Homebrew 仍将 %@ 列为未固定。请固定它，以便“全部升级”和自动更新继续跳过它。";
 "Homebrew updates it" = "由 Homebrew 更新";
 "Homebrew was busy" = "Homebrew 正忙";
 "Homebrew will also remove other packages" = "Homebrew 还会移除其他软件包";
@@ -928,6 +932,7 @@
 "Pause automatic updates. Manual upgrades still work." = "暂停自动更新。手动升级仍然可用。";
 "Pin" = "固定";
 "Pin %@" = "固定 %@";
+"Pin %@ again so Upgrade All and automatic updates leave it out." = "请再次固定 %@，以便“全部升级”和自动更新继续跳过它。";
 "Pin %lld Selected" = "锁定 %lld 个所选项目";
 "Pin it (right-click ▸ Pin) so Tankard stops offering this update. The version you have keeps working." = "固定它（右键 ▸ 固定），Tankard 就不再提供此更新。你现有的版本可继续使用。";
 "Pin rolled-back formulae" = "固定已回滚的 formula";
@@ -1287,6 +1292,7 @@
 "Tankard will ask for it in a dialog while removing it. It never stores it." = "删除时，Tankard 会在对话框中询问密码。从不存储。";
 "Tankard will quit %@ before upgrading it, because it watches your keyboard, and won't reopen it. Save your work in it first. macOS may ask you to allow it again in Privacy & Security." = "Tankard 会在升级前退出 %@，因为它会监视键盘，并且不会重新打开它。请先保存其中的工作。macOS 可能会在“隐私与安全性”中再次请求你允许它。";
 "Tankard will quit %@ before upgrading them, because they watch your keyboard, and won't reopen them. Save your work in them first. macOS may ask you to allow them again in Privacy & Security." = "Tankard 会在升级前退出 %@，因为它们会监视键盘，并且不会重新打开它们。请先保存其中的工作。macOS 可能会在“隐私与安全性”中再次请求你允许它们。";
+"Tankard will unpin %@, upgrade it, and pin it again at the new version. Upgrade All, Upgrade Selected, and automatic updates will keep leaving it out." = "Tankard 将取消固定 %@、进行升级，并在新版本上再次固定。“全部升级”、“升级所选”和自动更新仍会跳过它。";
 "Tankard's own downloads (Discover, install counts, update check) use the proxy in System Settings, not these." = "Tankard 自己的下载（探索、安装次数、更新检查）使用“系统设置”中的代理，而不是这些。";
 "Tankard's password dialog refused this request, so no dialog was shown and this step didn't run. To run it yourself, use Terminal:" = "Tankard 的密码对话框拒绝了此请求，因此没有显示对话框，这一步也没有运行。要自己运行，请使用“终端”：";
 "Tankard: upgrades ready" = "Tankard：升级已就绪";
@@ -1345,6 +1351,7 @@
 "The password dialog was cancelled, so this step didn't run. To run it yourself, use Terminal:" = "密码对话框已取消，所以这一步没有运行。要自己运行，请使用“终端”：";
 "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready." = "由于屏幕已锁定，密码请求已取消。未做任何更改；准备好后请再运行一次。";
 "The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "由于屏幕已锁定，密码请求已取消。未做任何更改；请使用“重试”。";
+"The pin command didn't start. Pin %@ so Upgrade All and automatic updates leave it out." = "固定命令未能启动。请固定 %@，以便“全部升级”和自动更新继续跳过它。";
 "The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "回滚的卸载没有开始。Tankard 无法确认 Homebrew 的 autoremove 保持关闭，因此 brew 还可能卸载恢复列表中没有的 formula。请检查 %@：它必须可读，包含 HOMEBREW_NO_AUTOREMOVE=1 或没有这一行，并且任何 HOMEBREW_XDG_CONFIG_HOME 行都必须是完整路径。";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "服务器对该软件包的下载返回了 404（未找到）。用同一地址重试会以同样方式失败；brew update 可能会带来新的地址。";
 "The upgrade finished" = "升级已完成";
@@ -1455,6 +1462,7 @@
 "Unknown outcome" = "结果未知";
 "Unknown severity" = "严重程度未知";
 "Unpin" = "取消固定";
+"Unpin %@ failed (exit %d)" = "取消固定 %@ 失败（退出码 %d）";
 "Unpin %lld Selected" = "取消锁定 %lld 个所选项目";
 "Unpin and Uninstall" = "取消固定并卸载";
 "Unpin pinned packages, or uninstall what needs them first." = "请先取消锁定，或先卸载需要它们的软件包。";
@@ -1475,6 +1483,7 @@
 "Upgrade %@ (compiles)…" = "升级 %@（需编译）…";
 "Upgrade %@ (no longer supports macOS)" = "升级 %@（不再支持 macOS）";
 "Upgrade %@ (pinned)" = "升级 %@（已固定）";
+"Upgrade %@ anyway?" = "仍要升级 %@ 吗？";
 "Upgrade %@." = "升级 %@。";
 "Upgrade %@…" = "升级 %@…";
 "Upgrade %lld" = "升级 %lld";
@@ -1485,6 +1494,8 @@
 "Upgrade All" = "全部升级";
 "Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade." = "“全部升级”会排除已跳过的版本和自行更新的 App。你这次选择了升级 %@。";
 "Upgrade All…" = "全部升级…";
+"Upgrade Anyway" = "仍然升级";
+"Upgrade Anyway…" = "仍然升级…";
 "Upgrade Now" = "立即升级";
 "Upgrade Package" = "升级软件包";
 "Upgrade Plan" = "升级计划";

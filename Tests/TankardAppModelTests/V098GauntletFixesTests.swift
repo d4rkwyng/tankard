@@ -39,7 +39,8 @@ struct V098GauntletFixesTests {
         #expect(t.contains("no longer supports macOS") && !t.contains("Unpin it to upgrade"))
         var q = try hcx(pinned: true)
         q.upgradeNeedsOS = nil
-        #expect(PinnedNote.text(q).contains("Unpin it to upgrade"))
+        #expect(PinnedNote.text(q).contains("Upgrade Anyway"))
+        #expect(PinnedNote.text(q).contains("unpin it to upgrade"))
     }
 
     // F5

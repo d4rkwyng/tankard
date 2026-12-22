@@ -150,11 +150,14 @@ struct PinTests {
         let items = m.compactMap(\.item)
         #expect(items.first { $0.id == "unpin" }?.action == .unpin)
         #expect(items.first { $0.id == "pin" } == nil)
-        let upgrade = try #require(items.first { $0.id == "upgrade" })
-        #expect(upgrade.title == "Upgrade xz (pinned)")
-        #expect(!upgrade.isEnabled)
+        let upgrade = try #require(items.first { $0.id == "upgrade-anyway" })
+        #expect(upgrade.title == "Upgrade Anyway…")
+        #expect(upgrade.action == .upgradeAnyway)
+        #expect(upgrade.isEnabled)
+        #expect(items.first { $0.id == "upgrade" } == nil)
         let busy = ContextMenus.installed(p, dependents: [], dependencies: [], compileWarning: nil, busy: true, kegPath: nil)
         #expect(busy.compactMap(\.item).first { $0.id == "unpin" }?.isEnabled == false)
+        #expect(busy.compactMap(\.item).first { $0.id == "upgrade-anyway" }?.isEnabled == false)
     }
 }
 

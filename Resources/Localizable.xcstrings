@@ -2807,6 +2807,59 @@
             "value": "%@ 업그레이드가 가능하지만 이 패키지는 고정되어 있어 brew upgrade와 모두 업그레이드에서 건너뜁니다. 업그레이드하려면 고정을 해제하세요."
           }
         }
+      },
+      "extractionState": "stale"
+    },
+    "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Use Upgrade Anyway to unpin, upgrade, and pin it again, or unpin it to upgrade.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist verfügbar, aber dieses Paket ist angepinnt: brew upgrade und Alle upgraden überspringen es. Verwenden Sie Trotzdem upgraden, um es zu lösen, zu upgraden und wieder anzupinnen, oder lösen Sie es, um es zu upgraden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est disponible, mais ce paquet est épinglé : brew upgrade et Tout mettre à niveau l’ignorent. Utilisez Mettre à niveau quand même pour le désépingler, le mettre à niveau et l’épingler à nouveau, ou désépinglez-le pour le mettre à niveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está disponible, pero este paquete está fijado: brew upgrade y Actualizar todo lo omiten. Use Actualizar de todos modos para quitar el fijado, actualizarlo y volver a fijarlo, o quite el fijado para actualizarlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ が利用可能ですが、このパッケージはピン留めされています。brew upgrade と「すべてアップグレード」は対象外です。「それでもアップグレード」でピン留めを外してアップグレードし、再度ピン留めするか、ピン留めを外してアップグレードしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 可用，但此软件包已固定：brew upgrade 和“全部升级”会跳过它。请使用“仍然升级”以取消固定、升级并再次固定，或取消固定后再升级。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está disponível, mas este pacote está fixado: brew upgrade e Atualizar tudo o ignoram. Use Atualizar mesmo assim para desafixar, atualizar e fixar de novo, ou desafixe para atualizar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è disponibile, ma questo pacchetto è bloccato: brew upgrade e Aggiorna tutto lo saltano. Usa Aggiorna comunque per sbloccarlo, aggiornarlo e bloccarlo di nuovo, oppure sbloccalo per aggiornarlo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@을(를) 사용할 수 있지만 이 패키지는 고정되어 있습니다. brew upgrade와 모두 업그레이드는 건너뜁니다. 그래도 업그레이드를 사용해 고정을 해제하고 업그레이드한 뒤 다시 고정하거나, 고정을 해제한 다음 업그레이드하세요."
+          }
+        }
       }
     },
     "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed.": {
@@ -25191,6 +25244,110 @@
         }
       }
     },
+    "Couldn't pin %@ again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ konnte nicht erneut angepinnt werden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’épingler à nouveau %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo volver a fijar %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を再度ピン留めできませんでした"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法再次固定 %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível fixar %@ de novo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile bloccare di nuovo %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@을(를) 다시 고정하지 못했습니다"
+          }
+        }
+      }
+    },
+    "Couldn't pin %@ again. Pin it so Upgrade All and automatic updates leave it out.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ konnte nicht erneut angepinnt werden. Pinnen Sie es, damit Alle upgraden und automatische Updates es auslassen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’épingler à nouveau %@. Épinglez-le pour que Tout mettre à niveau et les mises à jour automatiques l’ignorent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo volver a fijar %@. Fíjelo para que Actualizar todo y las actualizaciones automáticas lo omitan."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を再度ピン留めできませんでした。「すべてアップグレード」と自動アップデートの対象外にするには、ピン留めしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法再次固定 %@。请固定它，以便“全部升级”和自动更新继续跳过它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível fixar %@ de novo. Fixe-o para que Atualizar tudo e as atualizações automáticas o ignorem."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile bloccare di nuovo %@. Bloccalo affinché Aggiorna tutto e gli aggiornamenti automatici lo saltino."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@을(를) 다시 고정하지 못했습니다. 모두 업그레이드와 자동 업데이트가 건너뛰도록 고정하세요."
+          }
+        }
+      }
+    },
     "Couldn't reach GitHub. Check the connection and try again.": {
       "localizations": {
         "de": {
@@ -35434,6 +35591,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homebrew에는 아직 있지만 나중에 비활성화할 예정입니다."
+          }
+        }
+      }
+    },
+    "Homebrew still lists %@ as pinned, so it was not upgraded.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew führt %@ weiterhin als angepinnt, daher wurde es nicht upgegradet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew indique toujours %@ comme épinglé, il n’a donc pas été mis à niveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew sigue mostrando %@ como fijado, así que no se actualizó."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew は %@ をまだピン留めとして表示しているため、アップグレードしませんでした。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 仍将 %@ 列为已固定，因此未升级。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew ainda lista %@ como fixado, então ele não foi atualizado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew indica ancora %@ come bloccato, quindi non è stato aggiornato."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew가 %@을(를) 여전히 고정된 것으로 표시하므로 업그레이드하지 않았습니다."
+          }
+        }
+      }
+    },
+    "Homebrew still lists %@ as unpinned. Pin it so Upgrade All and automatic updates leave it out.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew führt %@ weiterhin als nicht angepinnt. Pinnen Sie es, damit Alle upgraden und automatische Updates es auslassen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew indique toujours %@ comme non épinglé. Épinglez-le pour que Tout mettre à niveau et les mises à jour automatiques l’ignorent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew sigue mostrando %@ como no fijado. Fíjelo para que Actualizar todo y las actualizaciones automáticas lo omitan."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew は %@ をまだピン留め解除のまま表示しています。「すべてアップグレード」と自動アップデートの対象外にするには、ピン留めしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 仍将 %@ 列为未固定。请固定它，以便“全部升级”和自动更新继续跳过它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew ainda lista %@ como não fixado. Fixe-o para que Atualizar tudo e as atualizações automáticas o ignorem."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew indica ancora %@ come non bloccato. Bloccalo affinché Aggiorna tutto e gli aggiornamenti automatici lo saltino."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew가 %@을(를) 여전히 고정 해제된 것으로 표시합니다. 모두 업그레이드와 자동 업데이트가 건너뛰도록 고정하세요."
           }
         }
       }
@@ -52520,6 +52781,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fixar %@"
+          }
+        }
+      }
+    },
+    "Pin %@ again so Upgrade All and automatic updates leave it out.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinnen Sie %@ erneut, damit Alle upgraden und automatische Updates es auslassen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Épinglez à nouveau %@ pour que Tout mettre à niveau et les mises à jour automatiques l’ignorent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelva a fijar %@ para que Actualizar todo y las actualizaciones automáticas lo omitan."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を再度ピン留めして、「すべてアップグレード」と自動アップデートの対象外にしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请再次固定 %@，以便“全部升级”和自动更新继续跳过它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fixe %@ de novo para que Atualizar tudo e as atualizações automáticas o ignorem."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocca di nuovo %@ affinché Aggiorna tutto e gli aggiornamenti automatici lo saltino."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@을(를) 다시 고정해 모두 업그레이드와 자동 업데이트가 건너뛰게 하세요."
           }
         }
       }
@@ -72157,6 +72470,58 @@
         }
       }
     },
+    "Tankard will unpin %@, upgrade it, and pin it again at the new version. Upgrade All, Upgrade Selected, and automatic updates will keep leaving it out.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard löst %@, upgradet es und pinnt es in der neuen Version wieder an. Alle upgraden, Ausgewählte upgraden und automatische Updates lassen es weiterhin aus."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard va désépingler %@, le mettre à niveau et l’épingler à nouveau à la nouvelle version. Tout mettre à niveau, Mettre à niveau la sélection et les mises à jour automatiques continueront de l’ignorer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard quitará el fijado de %@, lo actualizará y lo volverá a fijar en la nueva versión. Actualizar todo, Actualizar seleccionados y las actualizaciones automáticas seguirán omitiéndolo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard は %@ のピン留めを外し、アップグレードして、新しいバージョンで再度ピン留めします。「すべてアップグレード」「選択項目をアップグレード」および自動アップデートは引き続き対象外です。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 将取消固定 %@、进行升级，并在新版本上再次固定。“全部升级”、“升级所选”和自动更新仍会跳过它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard vai desafixar %@, atualizá-lo e fixá-lo de novo na nova versão. Atualizar tudo, Atualizar selecionados e as atualizações automáticas continuarão a ignorá-lo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard sbloccherà %@, lo aggiornerà e lo bloccherà di nuovo alla nuova versione. Aggiorna tutto, Aggiorna selezionati e gli aggiornamenti automatici continueranno a saltarlo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 %@의 고정을 해제하고 업그레이드한 뒤 새 버전에서 다시 고정합니다. 모두 업그레이드, 선택 항목 업그레이드, 자동 업데이트는 계속 건너뜁니다."
+          }
+        }
+      }
+    },
     "Tankard's own downloads (Discover, install counts, update check) use the proxy in System Settings, not these.": {
       "localizations": {
         "de": {
@@ -75169,6 +75534,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "화면이 잠겨서 암호 요청이 취소되었습니다. 변경된 내용은 없습니다. ‘다시 시도’를 사용하세요."
+          }
+        }
+      }
+    },
+    "The pin command didn't start. Pin %@ so Upgrade All and automatic updates leave it out.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Pin-Befehl wurde nicht gestartet. Pinnen Sie %@, damit Alle upgraden und automatische Updates es auslassen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La commande d’épinglage n’a pas démarré. Épinglez %@ pour que Tout mettre à niveau et les mises à jour automatiques l’ignorent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El comando de fijado no se inició. Fije %@ para que Actualizar todo y las actualizaciones automáticas lo omitan."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ピン留めコマンドを開始できませんでした。「すべてアップグレード」と自動アップデートの対象外にするには、%@ をピン留めしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "固定命令未能启动。请固定 %@，以便“全部升级”和自动更新继续跳过它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O comando de fixação não foi iniciado. Fixe %@ para que Atualizar tudo e as atualizações automáticas o ignorem."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il comando di blocco non è partito. Blocca %@ affinché Aggiorna tutto e gli aggiornamenti automatici lo saltino."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "고정 명령이 시작되지 않았습니다. 모두 업그레이드와 자동 업데이트가 건너뛰도록 %@을(를) 고정하세요."
           }
         }
       }
@@ -81174,6 +81591,58 @@
         }
       }
     },
+    "Unpin %@ failed (exit %d)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lösen von %@ fehlgeschlagen (Exit %d)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec du désépinglage de %@ (code %d)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo quitar el fijado de %@ (código %d)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ のピン留め解除が失敗しました(終了コード %d)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消固定 %@ 失败（退出码 %d）"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falha ao desafixar %@ (saída %d)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sblocco di %@ non riuscito (uscita %d)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 고정 해제 실패(종료 코드 %d)"
+          }
+        }
+      }
+    },
     "Unpin %lld Selected": {
       "localizations": {
         "en": {
@@ -82328,6 +82797,58 @@
         }
       }
     },
+    "Upgrade %@ anyway?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ trotzdem upgraden?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à niveau %@ quand même ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Actualizar %@ de todos modos?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ をそれでもアップグレードしますか?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍要升级 %@ 吗？"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualizar %@ mesmo assim?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiornare comunque %@?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@을(를) 그래도 업그레이드할까요?"
+          }
+        }
+      }
+    },
     "Upgrade %@.": {
       "localizations": {
         "de": {
@@ -83078,6 +83599,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "모두 업그레이드…"
+          }
+        }
+      }
+    },
+    "Upgrade Anyway": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trotzdem upgraden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à niveau quand même"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar de todos modos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "それでもアップグレード"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍然升级"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualizar mesmo assim"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna comunque"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그래도 업그레이드"
+          }
+        }
+      }
+    },
+    "Upgrade Anyway…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trotzdem upgraden …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à niveau quand même…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar de todos modos…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "それでもアップグレード…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍然升级…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualizar mesmo assim…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna comunque…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그래도 업그레이드…"
           }
         }
       }
