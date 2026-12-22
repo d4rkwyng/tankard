@@ -134,7 +134,7 @@ struct V094AutoUpdateBlocksUpgradeTests {
         // The plan was open before the automatic run started.
         store.upgradePlan = UpgradePlan(packages: targets, classifier: store.deps.classifier)
         store.showUpgradeSheet = true
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         #expect(store.upgrade == nil)
         // Not an empty sheet: the plan is still what it shows.
         #expect(store.upgradePlan != nil)
@@ -153,7 +153,7 @@ struct V094AutoUpdateBlocksUpgradeTests {
         #expect(plan.rows.map(\.package.id) == UpgradePlan(packages: still, classifier: store.deps.classifier).rows.map(\.package.id))
         if still.count < targets.count { #expect(plan.changedNote != nil) }
         // Once it's done, the same plan starts.
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         #expect(store.upgradePlan == nil)
         #expect(store.upgrade != nil)
         // (R1 review) with what is still outdated now, not the snapshots
@@ -174,7 +174,7 @@ struct V094AutoUpdateBlocksUpgradeTests {
         #expect(!store.isUpgrading)
         #expect(store.windowBrewActionsBlocked)
         // A click that got through anyway opens nothing it can't start.
-        store.requestUpgrade()
+        await store.requestUpgrade()
         #expect(store.upgradePlan == nil && store.upgrade == nil && !store.showUpgradeSheet)
         gate.release()
         _ = await task.value
@@ -213,7 +213,7 @@ struct V094LockWaitTimeoutTests {
         let store = AppStore(deps: deps)
         await store.start()
         let pkg = try #require(store.upgradable.first)
-        store.startUpgrade([pkg])
+        await store.startUpgrade([pkg])
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished })
         // It waited: the holder was looked up, and the log says so.
@@ -390,7 +390,7 @@ struct V094StalePlanTests {
         #expect(plan.changedNote != nil)
         #expect(!plan.sameTargets(as: shown))
 
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         let s = try #require(store.upgrade)
         #expect(Set(s.items.map(\.package.id)) == [targets[1].id, targets[2].id])
         #expect(s.items.first { $0.package.id == targets[1].id }?.package.currentVersion == "99.0")
@@ -408,13 +408,13 @@ struct V094StalePlanTests {
         stale[0].currentVersion = "0.0.1-old"
         store.upgradePlan = UpgradePlan(packages: stale, classifier: store.deps.classifier)
         store.showUpgradeSheet = true
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         #expect(store.upgrade == nil)
         let plan = try #require(store.upgradePlan)
         #expect(plan.changedNote != nil)
         #expect(plan.rows.first { $0.package.id == targets[0].id }?.package.currentVersion == targets[0].currentVersion)
         #expect(store.showUpgradeSheet)
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         let s = try #require(store.upgrade)
         #expect(s.items.map(\.package.currentVersion) == plan.toRun.map(\.currentVersion))
         #expect(await waitUntil { s.isFinished })
@@ -434,7 +434,7 @@ struct V094StalePlanTests {
         let plan = try #require(store.upgradePlan)
         #expect(plan.rows.isEmpty && plan.toRun.isEmpty)
         #expect(plan.changedNote?.contains("Nothing is left") == true)
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         #expect(store.upgrade == nil)
         #expect(!store.showUpgradeSheet)
     }
@@ -543,12 +543,12 @@ struct V094AppManagementWaitsTests {
         defer { gate.release() }
         store.showAppManagementExplainer(packages: targets)
         #expect(store.appManagementRunsBlocked)
-        store.appManagementNotNow()
+        await store.appManagementNotNow()
         expectPromptKept(store, stage: .explain)
         #expect(!store.settings.appManagementExplained)
         await finish(store, gate, task)
         #expect(!store.appManagementRunsBlocked)
-        store.appManagementNotNow()
+        await store.appManagementNotNow()
         #expect(store.appManagementPrompt == nil)
         #expect(store.upgrade != nil)
     }
@@ -558,10 +558,10 @@ struct V094AppManagementWaitsTests {
         defer { gate.release() }
         store.showAppManagementExplainer(packages: targets)
         try #require(store.appManagementPrompt?.others.isEmpty == false)
-        store.appManagementSkipApps()
+        await store.appManagementSkipApps()
         expectPromptKept(store, stage: .explain)
         await finish(store, gate, task)
-        store.appManagementSkipApps()
+        await store.appManagementSkipApps()
         #expect(store.appManagementPrompt == nil)
         #expect(store.upgrade?.items.map(\.package.id) == [targets[1].id])
     }
@@ -571,10 +571,10 @@ struct V094AppManagementWaitsTests {
         let (store, gate, task, targets) = try await rig()
         defer { gate.release() }
         store.showAppManagementExplainer(packages: targets)
-        store.appManagementDone()
+        await store.appManagementDone()
         expectPromptKept(store, stage: .explain)
         await finish(store, gate, task)
-        store.appManagementDone()
+        await store.appManagementDone()
         #expect(store.appManagementPrompt == nil)
         #expect(store.upgrade != nil)
     }
@@ -585,13 +585,13 @@ struct V094AppManagementWaitsTests {
         let (store, gate, task, targets) = try await rig(relaunch: { true })
         defer { gate.release() }
         store.showAppManagementExplainer(packages: targets)
-        store.appManagementDone()
+        await store.appManagementDone()
         #expect(store.appManagementPrompt?.stage == .relaunch)
         #expect(!store.canRelaunch)
-        store.appManagementContinue()
+        await store.appManagementContinue()
         expectPromptKept(store, stage: .relaunch)
         await finish(store, gate, task)
-        store.appManagementContinue()
+        await store.appManagementContinue()
         #expect(store.appManagementPrompt == nil)
         #expect(store.upgrade != nil)
     }
@@ -601,7 +601,7 @@ struct V094AppManagementWaitsTests {
         let (store, gate, task, _) = try await rig()
         defer { gate.release() }
         store.showAppManagementExplainer(packages: [], reason: .blocked)
-        store.appManagementNotNow()
+        await store.appManagementNotNow()
         #expect(store.appManagementPrompt == nil)
         #expect(!store.showUpgradeSheet)
         await finish(store, gate, task)
@@ -614,11 +614,11 @@ struct V094AppManagementWaitsTests {
         let cask = try #require(store.packages.first { $0.kind == .cask && $0.upgradeAvailable }, "an outdated cask")
         store.appManagementResume = AppManagementResume(action: .upgrade, packages: [cask], dropped: [])
         store.showUpgradeSheet = true
-        store.appManagementResumeConfirm()
+        await store.appManagementResumeConfirm()
         #expect(store.appManagementResume != nil)
         #expect(store.showUpgradeSheet)
         await finish(store, gate, task)
-        store.appManagementResumeConfirm()
+        await store.appManagementResumeConfirm()
         #expect(store.appManagementResume == nil)
     }
 }
@@ -666,7 +666,7 @@ struct V094RunButtonsWaitTests {
             name = p.name
             failing.set([name])
             let reads = store.refreshesCompleted
-            store.startUpgrade([p])
+            await store.startUpgrade([p])
             let s = try #require(store.upgrade)
             #expect(await waitUntil { s.isFinished })
             // (R3 review) the session's own read, not a moment before it began.
@@ -677,12 +677,12 @@ struct V094RunButtonsWaitTests {
         defer { gate.release() }
         let s = try #require(first)
         #expect(store.newRunBlocked)
-        store.retryInSheet()
+        await store.retryInSheet()
         #expect(store.upgrade === s)
         #expect(store.upgradePlan == nil)
         await finish(store, gate, task)
         failing.set([])
-        store.retryInSheet()
+        await store.retryInSheet()
         let again = try #require(store.upgrade)
         #expect(again !== s)
         #expect(again.items.map(\.package.name) == [name])
@@ -697,14 +697,14 @@ struct V094RunButtonsWaitTests {
         }
         defer { gate.release() }
         #expect(store.showCleanupSheet)
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.showCleanupSheet, "the dry run stays on screen")
         #expect(store.upgrade == nil)
         await finish(store, gate, task)
         // 0.9.4 (bug hunt R4): the upgrades changed the inventory, so the
         // open preview was worked out again; Clean Up runs once it is in.
         #expect(await waitUntil { store.cleanup?.phase == .ready })
-        store.startCleanup()
+        await store.startCleanup()
         #expect(!store.showCleanupSheet)
         #expect(store.upgrade?.action == .cleanup)
     }
@@ -716,11 +716,11 @@ struct V094RunButtonsWaitTests {
         let e = CatalogEntry(kind: .formula, name: "node-red", fullName: "node-red", tap: "homebrew/core", desc: nil, bottle: .fromSource)
         try #require(!store.installedIDs.contains(e.id))
         d.confirmInstall = e.id
-        store.confirmCompileInstall(e)
+        await store.confirmCompileInstall(e)
         #expect(d.confirmInstall == e.id)
         #expect(store.upgrade == nil)
         await finish(store, gate, task)
-        store.confirmCompileInstall(e)
+        await store.confirmCompileInstall(e)
         #expect(d.confirmInstall == nil)
         #expect(store.upgrade?.action == .install)
     }
@@ -734,12 +734,12 @@ struct V094RunButtonsWaitTests {
         let menu = try src("MenuBarExtra.swift")
         #expect(menu.contains("busy: store.menuBarRowBusy"))
         let sheet = try src("UpgradeSheet.swift")
-        #expect(sheet.components(separatedBy: "store.retryInSheet(").count - 1 == 2)
+        #expect(sheet.components(separatedBy: "await store.retryInSheet(").count - 1 == 2)
         #expect(sheet.components(separatedBy: ".disabled(store.newRunBlocked)").count - 1 >= 2)
         let activity = try src("ActivitySheets.swift")
         #expect(activity.components(separatedBy: "(cleanup.dryRun?.items.isEmpty ?? true) || store.newRunBlocked)").count - 1 == 2)
-        #expect(activity.contains("store.confirmCompileInstall(entry)"))
-        #expect(!activity.contains("discover.confirmInstall = nil\n                    store.startInstall(entry)"))
+        #expect(activity.contains("await store.confirmCompileInstall(entry)"))
+        #expect(!activity.contains("discover.confirmInstall = nil\n                    await store.startInstall(entry)"))
         #expect(activity.contains(".disabled(store.appManagementRunsBlocked)"))
         #expect(activity.components(separatedBy: ".disabled(runBlocked)").count - 1 == 2)
     }

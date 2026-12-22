@@ -26,17 +26,37 @@ extension AppStore {
     /// is `netstat`, run when a plan or a run is built (never at launch, no
     /// polling); one reading serves calls within `remoteProbeTTL`.
     func remotePolicyNow() -> RemotePolicy {
-        let now = deps.now()
-        let remote: RemoteSession
-        if let (at, seen) = remoteReading, now.timeIntervalSince(at) < deps.remoteProbeTTL {
-            remote = seen
-        } else {
-            // An unreadable probe is "not remote": it never blocks an upgrade.
-            remote = deps.remoteProbe() ?? .none
-            remoteReading = (now, remote)
-        }
+        let remote = remoteReading?.1 ?? .none
         return RemotePolicy(remote: remote, userTokens: insights.settings.connectionCriticalTokens,
                             guiSession: deps.guiSession())
+    }
+
+    /// Fresh plan reading. The probe runs off the main actor.
+    public func refreshRemotePolicy() async {
+        let now = deps.now()
+        if let (at, _) = remoteReading, now.timeIntervalSince(at) < deps.remoteProbeTTL { return }
+        let probe = deps.remoteProbe
+        // An unreadable probe is "not remote": it never blocks an upgrade.
+        let remote = await OffPool.run { probe() } ?? .none
+        remoteReading = (deps.now(), remote)
+    }
+
+    /// 0.9.16: the policy a Restart acts on. The FULL reading (an SSH peer
+    /// counts, unlike the console-filtered plan policy), and a reading that
+    /// can't be taken counts as remote for connection-critical casks.
+    func restartPolicyNow() -> RemotePolicy {
+        let remote = restartRemoteReading?.1 ?? RemoteSessionProbe.restartGuard(nil)
+        return RemotePolicy(remote: remote, userTokens: insights.settings.connectionCriticalTokens,
+                            guiSession: deps.guiSession())
+    }
+
+    /// Fresh Restart reading. The probe runs off the main actor.
+    public func refreshRestartPolicy() async {
+        let now = deps.now()
+        if let (at, _) = restartRemoteReading, now.timeIntervalSince(at) < deps.remoteProbeTTL { return }
+        let probe = deps.autoRemoteProbe
+        let remote = RemoteSessionProbe.restartGuard(await OffPool.run { probe() })
+        restartRemoteReading = (deps.now(), remote)
     }
 
     /// The plan page's rows and remote lists for `targets`.
@@ -73,8 +93,9 @@ extension AppStore {
     /// way `makeUpgradePlan` did. Returns the plan to show instead when the
     /// split differs (nothing runs; the page shows the same remote wording as
     /// the original split), nil when it still holds.
-    func resplitPlanForRemote(_ plan: UpgradePlan) -> UpgradePlan? {
+    func resplitPlanForRemote(_ plan: UpgradePlan) async -> UpgradePlan? {
         remoteReading = nil
+        await refreshRemotePolicy()
         let targets = plan.rows.map(\.package) + plan.remoteDeferred + plan.remoteLeftOut
         var fresh = makeUpgradePlan(targets, explicit: plan.remoteExplicit)
         func ids(_ ps: [Package]) -> Set<Package.ID> { Set(ps.map(\.id)) }
@@ -95,6 +116,7 @@ extension AppStore {
         fresh.skippedWhenOpened = plan.skippedWhenOpened
         fresh.heldWhenOpened = plan.heldWhenOpened
         fresh.runningApps = runningCaskApps(fresh.rows.map(\.package))
+        noteAppsThatStayOpen(&fresh)
         return fresh
     }
 
@@ -133,14 +155,15 @@ extension AppStore {
     /// forced, whatever the password and running-app state), and nothing
     /// runs until Confirm. Cancel leaves them cleared: they were offered
     /// once, and Upgrade offers them again like any outdated cask.
-    func offerDeferredUpgradesIfLocal() {
+    func offerDeferredUpgradesIfLocal() async {
         guard !deferredUpgrades.isEmpty, !isSheetPresented, !isUpgrading, !progressPanelHoldsActivity else { return }
         remoteReading = nil
+        await refreshRemotePolicy()
         guard !remotePolicyNow().isRemote else { return }
         let ids = Set(deferredUpgrades.keys)
         let packages = self.packages.filter { ids.contains($0.id) && $0.isManualUpgradeTarget }
         guard !packages.isEmpty else { deferredUpgrades = [:]; return }
-        requestUpgradeInActivity(packages, forceConfirmation: true)
+        await requestUpgradeInActivity(packages, forceConfirmation: true)
         // Only a plan that is up ends the wait; a blocked or stale-list
         // request leaves the casks deferred for the next time Tankard comes forward.
         if showUpgradeSheet, upgradePlan != nil { deferredUpgrades = [:] }
@@ -160,12 +183,12 @@ extension AppStore {
     /// sheet (always, and nothing runs until Confirm). With nothing waiting
     /// it does nothing, so there is no `netstat` at launch or on every
     /// switch to the app.
-    public func appDidBecomeActive() {
+    public func appDidBecomeActive() async {
         guard !deferredUpgrades.isEmpty else { return }
         let now = deps.now()
         guard Self.activationOfferDue(last: lastActivationOffer, now: now, gap: deps.activationOfferGap) else { return }
         lastActivationOffer = now
-        offerDeferredUpgradesIfLocal()
+        await offerDeferredUpgradesIfLocal()
     }
 
     // MARK: reopen safety net
@@ -200,4 +223,148 @@ extension AppStore {
             }
         }
     }
+
+    // MARK: stale running app (0.9.16)
+
+    /// Whether this cask's app or system extension is still the old one.
+    /// nil: nothing to say (not running, current, or unknown).
+    func staleUpgradeMark(_ package: Package) async -> StaleUpgradeMark? {
+        await staleReading(package).mark
+    }
+
+    /// One look at a cask: the mark, and whether any running process matched
+    /// the cask by the stale check's own rule. `cache` keeps the bundle read
+    /// across the passes of one restart: the files on disk do not change
+    /// between them.
+    func staleReading(_ package: Package, cache: RestartFactsCache? = nil) async -> StaleReading {
+        var running = autoUpdate.conditions.runningApps()
+        let paths = Set((package.appPaths ?? []).map { ($0 as NSString).standardizingPath })
+        let ids = package.quitBundleIDs ?? []
+        // Only this cask's processes, and only the pids we hold. A pkg cask
+        // (tailscale-app) has no appPaths: the running app's own path stands in.
+        var extra: [String] = []
+        var matched = false
+        let read = deps.loadedVersion
+        for i in running.indices where StaleRunningApp.matches(running[i], paths: paths, quitBundleIDs: ids) {
+            matched = true
+            if running[i].loadedVersion == nil, let pid = running[i].pid, pid > 0 {
+                // lsappinfo runs for seconds at worst: not on the main actor, not on the cooperative pool.
+                running[i].loadedVersion = await OffPool.run { read(pid) }
+            }
+            if let path = running[i].path, !paths.contains((path as NSString).standardizingPath) { extra.append(path) }
+        }
+        var withPaths = package
+        withPaths.appPaths = Array(Set((package.appPaths ?? []) + extra))
+        let target = withPaths
+        let key = (target.appPaths ?? []).sorted()
+        let bundles: [InstalledBundleFacts]
+        if let cache, let hit = cache.bundles, cache.key == key {
+            bundles = hit
+        } else {
+            let facts = deps.bundleFacts
+            bundles = await OffPool.run { facts(target) }
+            cache?.key = key
+            cache?.bundles = bundles
+        }
+        let extensions = await deps.systemExtensionList()
+        return StaleReading(mark: StaleUpgrade.mark(package: package, running: running, bundles: bundles, extensions: extensions),
+                            matched: matched)
+    }
+
+    /// What the finished sheet offers for this step. Reads the remote
+    /// session the way a plan does (the click itself reads it again).
+    public func restartOffer(for item: UpgradeSession.Item) async -> RestartOffer {
+        guard let session = upgrade else { return .none }
+        await refreshRestartPolicy()
+        let name = session.restartName(for: item.id) ?? StaleRunningApp.displayName(item.package)
+        return RestartOffer.offer(appName: name, package: item.package, policy: restartPolicyNow(),
+                                  needsRestart: session.needsRestart.contains(item.id))
+    }
+
+    /// Quit the old process the way Quit does, then open it again.
+    /// A remote session at click time refuses a connection-critical cask
+    /// and leaves it running. A quit that does not happen within
+    /// `restartTimeout` leaves the app running and keeps the marker.
+    public func restartStaleApp(_ id: UUID) async {
+        guard let session = upgrade, session.needsRestart.contains(id),
+              let item = session.items.first(where: { $0.id == id }) else { return }
+        let name = session.restartName(for: id) ?? StaleRunningApp.displayName(item.package)
+        let package = item.package
+        // Click time, not the reading the sheet was built with.
+        remoteReading = nil
+        restartRemoteReading = nil
+        await refreshRestartPolicy()
+        let offer = RestartOffer.offer(appName: name, package: package, policy: restartPolicyNow(), needsRestart: true)
+        if case .remote(let text) = offer {
+            session.setRestartNote(text, for: id)
+            return
+        }
+        guard case .button = offer else { return }
+        let bundleID = session.restartBundleID(for: id)
+        let cache = RestartFactsCache()
+        // The sentence the last stale answer carried: the app, or only its system extension.
+        var staleNote: String?
+        let outcome = await AppRestart.run(
+            requestQuit: { [weak self] in
+                guard let self else { return }
+                let running = self.autoUpdate.conditions.runningApps()
+                for app in AutoUpdateSafeMode.matchingRunningApps(package, running: running) {
+                    self.autoUpdate.conditions.requestQuit(app)
+                }
+            },
+            isRunning: { [weak self] in
+                guard let self else { return false }
+                return !AutoUpdateSafeMode.matchingRunningApps(package, running: self.autoUpdate.conditions.runningApps()).isEmpty
+            },
+            reopen: { [deps] in
+                guard let bundleID, !bundleID.isEmpty else { return false }
+                return await deps.reopenApp(bundleID)
+            },
+            recheck: { [weak self] in
+                guard let self else { return .unverified }
+                let reading = await self.staleReading(package, cache: cache)
+                // Running by the quit check but found by no process this check can read: unknown, never current.
+                guard reading.matched else { return .unverified }
+                guard let mark = reading.mark else { return .current }
+                if mark.stale {
+                    staleNote = mark.note
+                    return .stale
+                }
+                return mark.unverified ? .unverified : .current
+            },
+            sleep: { try? await Task.sleep(for: $0) },
+            timeout: deps.restartTimeout,
+            poll: deps.restartPoll,
+            recheckWindow: deps.restartRecheckWindow)
+        switch outcome {
+        case .restarted:
+            session.clearNeedsRestart(id)
+            session.setRestartNote(RestartCopy.restarted(name), for: id)
+        case .didntQuit:
+            session.setRestartNote(RestartCopy.didntQuit(name), for: id)
+        case .reopenFailed:
+            session.setRestartNote(RemoteUpgrade.reopenFailedNote(name), for: id)
+        case .stillStale:
+            session.setRestartNote(staleNote.flatMap { $0.isEmpty ? nil : $0 } ?? RestartCopy.stillRunning(name), for: id)
+        case .unverified:
+            session.setRestartNote(RestartCopy.cantCheck(name), for: id)
+        case .notRunning:
+            session.setRestartNote(RestartCopy.notRunning(name), for: id)
+        case .cancelled:
+            break
+        }
+    }
+}
+
+/// What one stale check found: the mark, and whether a running process matched the cask.
+struct StaleReading {
+    var mark: StaleUpgradeMark?
+    var matched: Bool
+}
+
+/// The installed bundle's facts, read once for a restart's passes.
+@MainActor
+final class RestartFactsCache {
+    var key: [String] = []
+    var bundles: [InstalledBundleFacts]?
 }

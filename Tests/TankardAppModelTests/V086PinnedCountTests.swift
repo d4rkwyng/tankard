@@ -91,7 +91,7 @@ struct V086UpgradeMenuTests {
         let current = try #require(store.packages.first { !$0.upgradeAvailable })
         store.selection = current.id
         #expect(store.selectedUpgradeTarget == nil)
-        store.requestUpgradeAllPlan()
+        await store.requestUpgradeAllPlan()
         #expect(store.upgradePlan != nil)
     }
 }

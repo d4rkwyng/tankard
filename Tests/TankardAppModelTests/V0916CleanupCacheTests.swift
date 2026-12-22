@@ -44,7 +44,7 @@ struct V0916CleanupCacheTests {
         #expect(before.inventory == after.inventory && before.autoremoveRefusal == after.autoremoveRefusal)
         #expect(before != after, "the cache the preview was made for is an input")
 
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade == nil, "the click made a new preview, not a Clean Up of another cache")
         #expect(log.count("cleanup") == 0)
         #expect(store.showCleanupSheet)
@@ -53,7 +53,7 @@ struct V0916CleanupCacheTests {
         #expect(await waitUntil { second.phase == .ready && !second.measuringCache })
 
         // Unchanged since the new preview: it runs.
-        store.startCleanup()
+        await store.startCleanup()
         let session = try #require(store.upgrade)
         #expect(session.action == .cleanup)
         #expect(await waitUntil { session.isFinished })
@@ -70,7 +70,7 @@ struct V0916CleanupCacheTests {
         let first = try #require(store.cleanup)
         #expect(await waitUntil { first.phase == .ready && !first.measuringCache })
         box.files = [(userFile, ["HOMEBREW_CLEANUP_MAX_AGE_DAYS": "1"])]
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade == nil && log.count("cleanup") == 0, "a new preview first")
         #expect(try #require(store.cleanup) !== first)
     }

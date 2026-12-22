@@ -36,7 +36,7 @@ extension AppStore {
     /// Opens Reinstall for `packages` (nil: the current selection, or the
     /// primary package). Confirms first when a formula would compile or a
     /// cask would ask for the password; otherwise starts at once.
-    public func requestReinstall(_ packages: [Package]? = nil) {
+    public func requestReinstall(_ packages: [Package]? = nil) async {
         guard !progressPanelHoldsActivity else { return }
         guard !newRunBlocked else { return }
         let chosen = packages ?? (selectedReinstallTargets.isEmpty
@@ -47,17 +47,17 @@ extension AppStore {
         if ReinstallPlan.needsConfirmation(targets) {
             reinstallConfirmation = ReinstallPlan(packages: targets)
         } else {
-            startReinstall(targets)
+            await startReinstall(targets)
         }
     }
 
     /// The confirmation's Reinstall button, and the path that starts
     /// without a confirmation.
-    public func startReinstall(_ packages: [Package]? = nil, fromActivity: Bool = false) {
+    public func startReinstall(_ packages: [Package]? = nil, fromActivity: Bool = false) async {
         reinstallConfirmation = nil
         let targets = reinstallTargets(Set((packages ?? []).map(\.id)))
         guard !targets.isEmpty else { return }
-        startSession(.reinstall, packages: targets, fromActivity: fromActivity)
+        await startSession(.reinstall, packages: targets, fromActivity: fromActivity)
     }
 
     /// The confirmation's command list.

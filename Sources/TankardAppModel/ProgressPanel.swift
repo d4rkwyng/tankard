@@ -29,7 +29,7 @@ public extension AppStore {
     /// where it shows: the caller opens the main window for
     /// `.mainWindowSheet` (as 0.8.4 did), nothing for `.progressPanel`.
     @discardableResult
-    func requestUpgradeFromMenuBar(_ packages: [Package]? = nil, windowInFront: Bool) -> ActivityPresentation {
+    func requestUpgradeFromMenuBar(_ packages: [Package]? = nil, windowInFront: Bool) async -> ActivityPresentation {
         // 0.8.5 (review): the panel's plan or unread result, or the run
         // going, first; nothing new starts.
         if progressPanelHoldsActivity || isUpgrading { return showActivity(windowInFront: windowInFront) }
@@ -38,11 +38,11 @@ public extension AppStore {
         // window, where it is; nothing starts behind it.
         if isSheetPresented { return .mainWindowSheet }
         guard !windowInFront else {
-            requestUpgrade(packages)
+            await requestUpgrade(packages)
             return .mainWindowSheet
         }
         activityPresentation = .progressPanel
-        requestUpgrade(packages)
+        await requestUpgrade(packages)
         // Nothing started (nothing to upgrade, brew not ready): no panel.
         if !showUpgradeSheet { activityPresentation = .mainWindowSheet }
         return activityPresentation
@@ -88,6 +88,14 @@ public extension AppStore {
         if appManagementPrompt != nil || appManagementResume != nil || interruptedRun != nil { return app }
         if let u = upgrade {
             guard u.action == .upgrade, u.isFinished, !u.stopRequested else { return u.title }
+            // 0.9.16: brew exited 0 and the app is still the old one. Not a
+            // failure, and not a clean "Upgrade finished".
+            if !u.needsRestart.isEmpty && !u.hasProblems {
+                return String(localized: "Upgrade finished; restart needed")
+            }
+            if !u.restartUnverified.isEmpty && !u.hasProblems {
+                return String(localized: "Upgrade finished; couldn't check restart")
+            }
             return u.hasProblems || !u.finishedCleanly
                 ? String(localized: "Upgrade finished with problems") : String(localized: "Upgrade finished")
         }
@@ -239,7 +247,7 @@ public extension UpgradeSession {
     /// 0.8.5: every step done, nothing failed, stopped, skipped or left
     /// for Terminal.
     var finishedCleanly: Bool {
-        isFinished && !hasProblems && sudoCommand == nil && !items.isEmpty && items.allSatisfy { $0.state == .done }
+        isFinished && !hasProblems && needsRestart.isEmpty && restartUnverified.isEmpty && sudoCommand == nil && !items.isEmpty && items.allSatisfy { $0.state == .done }
     }
 
     /// 0.8.5: what a progress panel that closed itself posts: "Tankard
@@ -261,9 +269,16 @@ public extension UpgradeSession {
     /// A click shows the results (`NotificationRoute.showUpgradeResults`).
     var resultsNotification: UpgradeNotificationDiff.Message? {
         guard isFinished else { return nil }
-        let title = hasProblems || !finishedCleanly
-            ? String(localized: "The upgrade finished with problems")
-            : String(localized: "The upgrade finished")
+        // 0.9.16: a restart is not a problem. finishedCleanly is false so the
+        // panel doesn't claim a clean upgrade; the words stay specific.
+        let needsRestartOnly = !needsRestart.isEmpty && !hasProblems
+        let title = needsRestartOnly
+            ? String(localized: "Upgrade finished; restart needed")
+            : (!hasProblems && !restartUnverified.isEmpty
+                ? String(localized: "Upgrade finished; couldn't check restart")
+                : (hasProblems || !finishedCleanly)
+                ? String(localized: "The upgrade finished with problems")
+                : String(localized: "The upgrade finished"))
         let body = hasProblems || !finishedCleanly
             ? String(localized: "Click to see what happened.")
             : String(localized: "Click to read the notes Homebrew printed.")
@@ -319,12 +334,12 @@ public extension AppStore {
         let plain = upgradable.filter { $0.kind == .formula && $0.caveats == nil }
         switch page {
         case "plan":
-            requestUpgradeAllPlan()
+            Task { await requestUpgradeAllPlan() }
         case "notes":
             progressPanelAutoClose = .zero
-            startUpgrade(Array(upgradable.filter { $0.caveats != nil }.prefix(1)))
+            Task { await startUpgrade(Array(upgradable.filter { $0.caveats != nil }.prefix(1))) }
         default:
-            startUpgrade(Array(plain.prefix(3)))
+            Task { await startUpgrade(Array(plain.prefix(3))) }
         }
         if !showUpgradeSheet { activityPresentation = .mainWindowSheet }
     }

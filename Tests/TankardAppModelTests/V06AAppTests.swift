@@ -19,7 +19,7 @@ struct V06ARetiredTests {
         #expect(p.retiredDetail == "Deprecated since 2026-09-01: json-c has an archived upstream repository.")
         #expect(p.replacement == PackageReplacement(name: "cjson", kind: .formula))
         #expect(store.installedReplacement(p.replacement!) == nil)
-        store.installReplacement(for: p)
+        await store.installReplacement(for: p)
         let session = try #require(store.upgrade)
         #expect(session.action == .install)
         #expect(session.items.first?.command.arguments == ["install", "--formula", "cjson"])
@@ -84,7 +84,7 @@ struct V06AHistoryTests {
         // The banner says it in words too.
         #expect(await waitUntil { store.error?.title.contains(BrewFailureKind.locked.title) == true })
         #expect(await waitUntil { !store.isBusy && !store.isRefreshing })
-        store.retry(failed)
+        await store.retry(failed)
         #expect(await waitUntil { store.history.entries.filter { $0.arguments.first == "pin" }.count == 2 })
         #expect(store.history.entries.first { $0.arguments.first == "pin" }?.outcome == .succeeded)
     }
@@ -200,7 +200,7 @@ struct V06AHealthTests {
         let store = AppStore(deps: AppStore.Dependencies(makeClient: { client }, streamRunner: runner, cache: nil, logURL: nil))
         await store.start()
         let xz = try #require(store.packages.first { $0.name == "xz" })
-        store.startUpgrade([xz])
+        await store.startUpgrade([xz])
         #expect(await waitUntil { store.upgrade?.isFinished == true })
         #expect(store.upgrade?.failureKinds == [.network])
         #expect(store.upgrade?.log.lines.contains { $0.contains(BrewFailureKind.network.title) } == true)

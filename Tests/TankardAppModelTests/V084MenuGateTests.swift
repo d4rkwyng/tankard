@@ -56,7 +56,7 @@ struct V084MenuGateTests {
         let store = AppStore(deps: Demo.dependencies(.intelbrew, pace: 5), settings: testSettings())
         await store.start()
         let p = try #require(store.packages.first { $0.isManualUpgradeTarget })
-        store.startSession(.upgrade, packages: [p], skipGate: true)
+        await store.startSession(.upgrade, packages: [p], skipGate: true)
         #expect(store.isUpgrading)
         #expect(store.menuActionsBlocked)
         store.showUpgradeSheet = false // Hide

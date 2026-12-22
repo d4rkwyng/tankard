@@ -17,7 +17,7 @@ struct UninstallAlwaysAskDryRunTests {
     /// NO_AUTOREMOVE line brew autoremoves all the same. The detector missed it.
     @Test func autoremoveSetWithoutANoAutoremoveLineStillGetsTheSheet() async throws {
         let (store, log, stub, p) = try await confirm.rig([.ok(extras: ["extra-a"])], brewEnv: "HOMEBREW_AUTOREMOVE=1\n")
-        store.startSession(.uninstall, packages: [p])
+        await store.startSession(.uninstall, packages: [p])
         #expect(await waitUntil { store.uninstallAutoremoveReview != nil || store.upgrade != nil || store.busyNotice != nil })
         let review = try #require(store.uninstallAutoremoveReview, "no sheet: upgrade=\(store.upgrade != nil) notice=\(store.busyNotice ?? "none")")
         #expect(review.extras == ["extra-a"])
@@ -29,7 +29,7 @@ struct UninstallAlwaysAskDryRunTests {
     /// spelling the detector does not read): the dry run is asked every time.
     @Test func aMachineWithNoBrewEnvIsAskedToo() async throws {
         let (store, log, stub, p) = try await confirm.rig([.ok(extras: ["extra-a"])], brewEnv: nil)
-        store.startSession(.uninstall, packages: [p])
+        await store.startSession(.uninstall, packages: [p])
         #expect(await waitUntil { store.uninstallAutoremoveReview != nil || store.upgrade != nil || store.busyNotice != nil })
         #expect(store.uninstallAutoremoveReview?.extras == ["extra-a"], "no sheet: upgrade=\(store.upgrade != nil)")
         #expect(log.count("uninstall") == 0)
@@ -39,7 +39,7 @@ struct UninstallAlwaysAskDryRunTests {
     /// Nothing beyond the selection: no sheet, one list for the start and one before the step.
     @Test func nothingBeyondTheSelectionStartsWithoutASheetAfterAskingTwice() async throws {
         let (store, log, stub, p) = try await confirm.rig([.ok(extras: [])], brewEnv: nil)
-        store.startSession(.uninstall, packages: [p])
+        await store.startSession(.uninstall, packages: [p])
         #expect(await waitUntil { store.upgrade?.isFinished == true || store.busyNotice != nil })
         #expect(store.uninstallAutoremoveReview == nil)
         #expect(log.count("uninstall") == 1)
@@ -48,7 +48,7 @@ struct UninstallAlwaysAskDryRunTests {
 
     @Test func theDryRunHasTheEnvironmentOfTheRealRun() async throws {
         let (store, _, stub, p) = try await confirm.rig([.ok(extras: ["extra-a"])], brewEnv: nil)
-        store.startSession(.uninstall, packages: [p])
+        await store.startSession(.uninstall, packages: [p])
         #expect(await waitUntil { store.uninstallAutoremoveReview != nil })
         #expect(stub.dryRunEnvironments.first?["HOMEBREW_NO_AUTOREMOVE"] == "1", "\(stub.dryRunEnvironments)")
         #expect(stub.dryRunEnvironments.first?["HOMEBREW_NO_AUTO_UPDATE"] == "1")
@@ -59,7 +59,7 @@ struct UninstallAlwaysAskDryRunTests {
     /// `brew update`.
     @Test func aBrewWithoutDryRunLeadsToTheUpdateOfferAndTheUpdateAction() async throws {
         let (store, log, _, p) = try await confirm.rig([.tooOld], brewEnv: nil)
-        store.startSession(.uninstall, packages: [p])
+        await store.startSession(.uninstall, packages: [p])
         #expect(await waitUntil { store.brewTooOldForUninstall })
         #expect(store.uninstallAutoremoveReview == nil)
         #expect(store.upgrade == nil)
@@ -77,7 +77,7 @@ struct UninstallAlwaysAskDryRunTests {
     @Test func aBusyBrewIsRefusedWithItsOwnErrorAndNotCalledTooOld() async throws {
         let busy = "Error: Another active Homebrew process is already in progress.\nPlease wait for it to finish or terminate it to continue."
         let (store, log, _, p) = try await confirm.rig([.failedWith(busy)], brewEnv: nil)
-        store.startSession(.uninstall, packages: [p])
+        await store.startSession(.uninstall, packages: [p])
         #expect(await waitUntil { store.busyNotice != nil || store.brewTooOldForUninstall })
         #expect(!store.brewTooOldForUninstall, "a busy brew was called too old")
         let notice = try #require(store.busyNotice)
@@ -92,7 +92,7 @@ struct UninstallAlwaysAskDryRunTests {
     @Test func anOtherInvalidOptionErrorIsNotTooOld() async throws {
         let text = "Error: invalid option: --force-hide-flag\nSee brew help uninstall; --dry-run is not the problem."
         let (store, log, _, p) = try await confirm.rig([.failedWith(text)], brewEnv: nil)
-        store.startSession(.uninstall, packages: [p])
+        await store.startSession(.uninstall, packages: [p])
         #expect(await waitUntil { store.busyNotice != nil || store.brewTooOldForUninstall })
         #expect(!store.brewTooOldForUninstall, "another invalid option was called too old")
         let notice = try #require(store.busyNotice)
@@ -103,7 +103,7 @@ struct UninstallAlwaysAskDryRunTests {
     /// Guard: brew's exact too-old error still leads to the update offer.
     @Test func guardTheExactOldBrewErrorIsTooOld() async throws {
         let (store, _, _, p) = try await confirm.rig([.failedWith("Error: invalid option: --dry-run\n")], brewEnv: nil)
-        store.startSession(.uninstall, packages: [p])
+        await store.startSession(.uninstall, packages: [p])
         #expect(await waitUntil { store.brewTooOldForUninstall })
         #expect(store.busyNotice == nil)
     }

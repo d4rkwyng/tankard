@@ -54,10 +54,10 @@ struct V088QuitTests {
     @Test func relaunchLeavesNoSheetToPutBack() async throws {
         let settings = testSettings()
         let store = await store(deps(relaunch: { true }), settings: settings)
-        store.startInstall(Self.anybar)
+        await store.startInstall(Self.anybar)
         #expect(store.appManagementPrompt?.reason == .firstUse)
         #expect(store.showUpgradeSheet)
-        store.appManagementDone()
+        await store.appManagementDone()
         #expect(store.appManagementPrompt?.stage == .relaunch)
         store.appManagementRelaunch()
         #expect(store.appManagementPrompt == nil)
@@ -118,7 +118,7 @@ struct V088QuitTests {
             action: .install, packages: [Self.anybar.asPackage()], savedAt: Date()).encoded()
         let p = try plain(store)
         let reads = store.refreshesCompleted
-        store.startUpgrade([p])
+        await store.startUpgrade([p])
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished })
         #expect(await waitUntil { store.refreshesCompleted > reads && !store.isRefreshing })
@@ -132,7 +132,7 @@ struct V088QuitTests {
     @Test func quitWithNothingRunningClosesTheSheets() async throws {
         let store = await store(deps())
         let p = try plain(store)
-        store.startUpgrade([p])
+        await store.startUpgrade([p])
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished && !store.isRefreshing })
         // The finished "Upgrade complete" sheet, and notes over it.
@@ -156,7 +156,7 @@ struct V088QuitTests {
         let hold = Latch()
         let store = await store(deps(hold: hold))
         let p = try plain(store)
-        store.startUpgrade([p])
+        await store.startUpgrade([p])
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.current != nil })
         guard case .ask(let prompt) = store.quitStep else {

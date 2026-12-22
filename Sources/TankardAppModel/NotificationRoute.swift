@@ -101,12 +101,13 @@ extension AppStore {
         return p
     }
 
-    public func requestUpgradeAllPlan() {
+    public func requestUpgradeAllPlan() async {
         if isUpgrading {
             showUpgradeSheet = true
             return
         }
         guard upgradePlan == nil, !upgradable.isEmpty else { return }
+        await refreshRemotePolicy()
         var plan = makeUpgradePlan(upgradable, explicit: false)
         // 0.8.5 (newbie review H2): this plan names open apps too.
         plan.runningApps = runningCaskApps(plan.rows.map(\.package))
@@ -149,7 +150,7 @@ extension AppStore {
             while report == nil || isRefreshing, clock.now < deadline {
                 try? await Task.sleep(for: .milliseconds(100))
             }
-            requestUpgradeAllPlan()
+            await requestUpgradeAllPlan()
         }
     }
 }

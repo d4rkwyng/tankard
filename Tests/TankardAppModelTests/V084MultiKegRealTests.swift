@@ -146,7 +146,7 @@ struct V084MultiKegRealTests {
         #expect(Set(p.installedVersions) == ["1.0", "1.1"])
         #expect(AppStore.uninstallSummary(p, dependenciesStay: true).contains("all installed versions"))
         store.requestUninstall(p)
-        store.startUninstall(p)
+        await store.startUninstall(p)
         let s1 = try await finishedUninstall(store)
         #expect(s1.items.count == 2)
         #expect(s1.title == "Uninstall complete")

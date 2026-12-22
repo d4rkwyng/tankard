@@ -149,7 +149,7 @@ extension ScriptRunner {
                     d.confirmInstall = entry.id
                     d.confirmInstall = nil
                 }
-                c.store.startInstall(entry)
+                await c.store.startInstall(entry)
             }
             c.store.tab = .installed
             let p = c.package(name, kind: kind)
@@ -181,7 +181,7 @@ extension ScriptRunner {
             let needs = c.store.dependents(of: p).map(\.name)
             guard needs.isEmpty else { throw ScriptFailure("uninstall is blocked: \(needs.joined(separator: ", ")) need \(name)") }
             guard !p.pinned else { throw ScriptFailure("uninstall is blocked: \(name) is pinned (the sheet offers Unpin and Uninstall)") }
-            let session = try await c.runSession("uninstall \(name)") { c.store.startUninstall(p) }
+            let session = try await c.runSession("uninstall \(name)") { await c.store.startUninstall(p) }
             c.check("\(name) gone", c.package(name, kind: kind) == nil)
             // 0.8.4 runs one step per installed version: each name once.
             var seen = Set<String>()
@@ -208,7 +208,7 @@ extension ScriptRunner {
             await c.snapshot("sheet")
             // What a stray Uninstall would do now: nothing starts.
             let before = c.store.upgrade?.id
-            c.store.startUninstall(p)
+            await c.store.startUninstall(p)
             try await Task.sleep(for: .milliseconds(500))
             c.check("no uninstall session started", c.store.upgrade?.id == before && !c.store.isUpgrading)
             c.check("\(name) still installed", c.package(name, kind: kind) != nil)
@@ -236,8 +236,8 @@ extension ScriptRunner {
             let before = c.store.restorePoints.points.count
             let names = ps.map(\.name).joined(separator: " ")
             let session = try await c.runSession("upgrade \(names)") {
-                c.store.requestUpgrade(ps)
-                if c.store.upgradePlan != nil { c.store.confirmUpgradePlan() }
+                await c.store.requestUpgrade(ps)
+                if c.store.upgradePlan != nil { await c.store.confirmUpgradePlan() }
             }
             c.check("a restore point was saved before the upgrade", c.store.restorePoints.points.count == before + 1,
                     "\(before) → \(c.store.restorePoints.points.count)")

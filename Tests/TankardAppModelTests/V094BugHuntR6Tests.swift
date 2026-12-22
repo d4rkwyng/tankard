@@ -79,7 +79,7 @@ struct V094R6CleanupWaitsForFollowUpReadTests {
     @Test func aDirectStartWaitsForThePendingRead() async throws {
         let (store, reads, log, f, box) = try await v094R6HeldReadAfterUpgrade()
         defer { reads.releaseAll() }
-        store.startUpgrade([f])
+        await store.startUpgrade([f])
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished && reads.held == 1 && store.isRefreshing })
         #expect(s.succeededCount == 1)
@@ -89,7 +89,7 @@ struct V094R6CleanupWaitsForFollowUpReadTests {
                      "the list on screen is still the pre-upgrade one")
         store.closeUpgrade()
         try #require(store.cleanup == nil)
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade?.action != .cleanup, "no Clean Up against the pre-upgrade list")
         #expect(!ranCleanup(log))
 
@@ -98,7 +98,7 @@ struct V094R6CleanupWaitsForFollowUpReadTests {
         #expect(await waitUntil { store.refreshesCompleted > completed && !store.isRefreshing })
         #expect(store.packages.first { $0.id == f.id }.map { Set($0.installedVersions).count } == 2)
         #expect(!ranCleanup(log), "the held try didn't queue a command for later")
-        store.startCleanup()
+        await store.startCleanup()
         let c = try #require(store.upgrade)
         #expect(c.action == .cleanup)
         let keep = c.items.first?.command.environment[CleanupKeep.key] ?? ""
@@ -112,7 +112,7 @@ struct V094R6CleanupWaitsForFollowUpReadTests {
     @Test func aReadyPreviewWaitsForThePendingRead() async throws {
         let (store, reads, log, f, box) = try await v094R6HeldReadAfterUpgrade()
         defer { reads.releaseAll() }
-        store.startUpgrade([f])
+        await store.startUpgrade([f])
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished && reads.held == 1 && store.isRefreshing })
         let hold = try #require(box.hold)
@@ -121,7 +121,7 @@ struct V094R6CleanupWaitsForFollowUpReadTests {
         let preview = try #require(store.cleanup)
         #expect(await waitUntil { preview.phase == .ready })
         #expect(!(preview.extraEnvironment[CleanupKeep.key] ?? "").contains(f.name), "the old list's preview")
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade?.action != .cleanup, "the old list's preview doesn't run")
         #expect(!ranCleanup(log))
 
@@ -129,11 +129,11 @@ struct V094R6CleanupWaitsForFollowUpReadTests {
         hold.gate.release()
         #expect(await waitUntil { store.refreshesCompleted > completed && !store.isRefreshing })
         // The first try after the read works the preview out again.
-        store.startCleanup()
+        await store.startCleanup()
         if store.upgrade?.action != .cleanup {
             let fresh = try #require(store.cleanup)
             #expect(await waitUntil { fresh.phase == .ready })
-            store.startCleanup()
+            await store.startCleanup()
         }
         let c = try #require(store.upgrade)
         #expect(c.action == .cleanup)
@@ -145,7 +145,7 @@ struct V094R6CleanupWaitsForFollowUpReadTests {
     @Test func noChangeNoWait() async throws {
         let (store, reads, _, _, _) = try await v094R6HeldReadAfterUpgrade()
         defer { reads.releaseAll() }
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade?.action == .cleanup)
     }
 }

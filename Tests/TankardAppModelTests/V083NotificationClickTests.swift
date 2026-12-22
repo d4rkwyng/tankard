@@ -68,7 +68,7 @@ struct NotificationClickTests {
 
     @Test func upgradeAllPlanEvenWhenNothingCompiles() async throws {
         let (store, log) = await rig()
-        store.requestUpgradeAllPlan()
+        await store.requestUpgradeAllPlan()
         // requestUpgrade() would start at once without compiles; the
         // notification path always asks first.
         let plan = try #require(store.upgradePlan)
@@ -78,9 +78,9 @@ struct NotificationClickTests {
 
     @Test func upgradeAllWhileRunningShowsTheSession() async throws {
         let (store, _) = await rig()
-        store.startUpgrade()
+        await store.startUpgrade()
         store.showUpgradeSheet = false
-        store.requestUpgradeAllPlan()
+        await store.requestUpgradeAllPlan()
         #expect(store.showUpgradeSheet)
         #expect(store.upgradePlan == nil)
     }

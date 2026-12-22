@@ -116,7 +116,7 @@ struct AppSelfUpdatedTests {
         #expect(before.selfUpdateHeld == true && !before.isUpgradeTarget && before.isManualUpgradeTarget)
         #expect(PackageFilter.upgrades.includes(before))
 
-        store.startUpgrade([before])
+        await store.startUpgrade([before])
         let session = try #require(store.upgrade)
         #expect(await waitUntil {
             session.isFinished && !store.isRefreshing

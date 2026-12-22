@@ -82,10 +82,10 @@ enum ContextMenuActions {
 
     static func perform(_ action: MenuItemModel.Action, on p: Package, store: AppStore) {
         switch action {
-        case .upgrade: store.requestUpgrade([p])
+        case .upgrade: Task { await store.requestUpgrade([p]) }
         case .upgradeAnyway: store.requestPinnedUpgradeAnyway(p)
-        case .replaceWithBottle: store.startReplaceWithBottle([p])
-        case .reinstall: store.requestReinstall([p])
+        case .replaceWithBottle: Task { await store.startReplaceWithBottle([p]) }
+        case .reinstall: Task { await store.requestReinstall([p]) }
         case .uninstall:
             store.selection = p.id
             store.requestUninstall(p)
@@ -107,13 +107,13 @@ enum ContextMenuActions {
                                  upgrade: [Package], reinstall: [Package], store: AppStore) {
         switch action {
         case .upgradeSelected:
-            if !upgrade.isEmpty { store.requestUpgrade(upgrade) }
+            if !upgrade.isEmpty { Task { await store.requestUpgrade(upgrade) } }
         case .reinstallSelected:
-            if !reinstall.isEmpty { store.requestReinstall(reinstall) }
+            if !reinstall.isEmpty { Task { await store.requestReinstall(reinstall) } }
         case .uninstallSelected:
             store.requestUninstall(store.packages.filter { ids.contains($0.id) })
         case .replaceSelected:
-            store.startReplaceWithBottle(store.packages.filter { ids.contains($0.id) && BottleReplacement.isEligible($0) })
+            Task { await store.startReplaceWithBottle(store.packages.filter { ids.contains($0.id) && BottleReplacement.isEligible($0) }) }
         case .pinSelected:
             for p in store.packages where ids.contains(p.id) && PinCommands.offered(for: p) && !p.pinned {
                 store.setPinned(p, true)
@@ -145,7 +145,7 @@ enum ContextMenuActions {
                             discover.selection = e.id
                             discover.confirmInstall = e.id
                         } else {
-                            store.startInstall(e)
+                            Task { await store.startInstall(e) }
                         }
                     case .showInInstalled:
                         store.showInInstalled(e.id)

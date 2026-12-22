@@ -34,7 +34,7 @@ extension ScriptRunner {
             if c.store.showSelfUpdate, case .failed(let m)? = c.store.selfUpdate { throw ScriptFailure("upgrade-self: \(m)") }
             if c.store.appManagementPrompt?.reason == .firstUse {
                 await c.snapshot("app-management")
-                c.store.appManagementNotNow()
+                await c.store.appManagementNotNow()
                 try await c.waitUntil("the self-upgrade to start after Not now", timeout: 15) { c.store.upgrade != nil && c.store.upgrade?.id != before }
             }
             guard let session = c.store.upgrade else { throw ScriptFailure("the self-upgrade did not start") }

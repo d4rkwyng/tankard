@@ -45,7 +45,7 @@ struct AppManagementArtifactTests {
         font.suitePaths = []
         font.installsPkg = false
         let reads = store.refreshesCompleted
-        store.startUninstall(font)
+        await store.startUninstall(font)
         #expect(await waitUntil { store.upgrade != nil })
         #expect(store.appManagementPrompt == nil)
         #expect(store.upgrade != nil)
@@ -59,7 +59,7 @@ struct AppManagementArtifactTests {
         withApp.appPaths = ["/Applications/\(app.name).app"]
         withApp.suitePaths = []
         withApp.installsPkg = false
-        store.startUninstall(withApp)
+        await store.startUninstall(withApp)
         #expect(await waitUntil { store.appManagementPrompt != nil })
         #expect(store.appManagementPrompt?.reason == .firstUse)
     }

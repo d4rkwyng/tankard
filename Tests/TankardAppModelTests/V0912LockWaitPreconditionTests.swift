@@ -55,11 +55,11 @@ struct V0912LockWaitPreconditionTests {
     }
 
     /// One password cask on its own (google-chrome, its pkg needs sudo).
-    func upgradeChrome(_ store: AppStore) throws -> UpgradeSession {
+    func upgradeChrome(_ store: AppStore) async throws -> UpgradeSession {
         store.demoRequirePassword("google-chrome")
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.startUpgrade([chrome])
-        if store.upgradePlan != nil { store.confirmUpgradePlan() }
+        await store.startUpgrade([chrome])
+        if store.upgradePlan != nil { await store.confirmUpgradePlan() }
         return try #require(store.upgrade)
     }
 
@@ -87,7 +87,7 @@ struct V0912LockWaitPreconditionTests {
         let box = BrewEnvBox()
         let runner = EnvRecordingRunner(Self.lockedOnce("/opt/homebrew/Caskroom/google-chrome"))
         let store = await store(box, runner: runner, lockWait: Self.wait { box.files = Self.foreignFiles })
-        let s = try upgradeChrome(store)
+        let s = try await upgradeChrome(store)
         #expect(await waitUntil { s.isFinished })
         #expect(caskCalls(runner).count == 1, "brew not started again: \(caskCalls(runner))")
         #expect(s.items.first?.state == .failed(-1))
@@ -101,7 +101,7 @@ struct V0912LockWaitPreconditionTests {
         let box = BrewEnvBox()
         let runner = EnvRecordingRunner(Self.lockedOnce("/opt/homebrew/Caskroom/whatever"))
         let store = await store(box, runner: runner, lockWait: Self.wait { box.files = Self.foreignFiles })
-        let s = try V0912GroupPreconditionTests().groupRun(store)
+        let s = try await V0912GroupPreconditionTests().groupRun(store)
         let g = try #require(s.group)
         #expect(await waitUntil { s.isFinished })
         #expect(caskCalls(runner) == [g.command.arguments], "the group's brew once, no retry, no member alone: \(caskCalls(runner))")
@@ -157,7 +157,7 @@ struct V0912LockWaitPreconditionTests {
         let runner = EnvRecordingRunner(Self.lockedOnce("/opt/homebrew/Caskroom/google-chrome"))
         let store = await store(BrewEnvBox(), runner: runner, lockWait: Self.wait { replaced.release() },
                                 replaced: { replaced.isOpen ? .replaced : .same })
-        let s = try upgradeChrome(store)
+        let s = try await upgradeChrome(store)
         #expect(await waitUntil { s.isFinished })
         #expect(caskCalls(runner).count == 1, "brew not started again: \(caskCalls(runner))")
         #expect(s.items.first?.state == .failed(-1))
@@ -202,7 +202,7 @@ struct V0912LockWaitPreconditionTests {
     @Test func singleRetryRunsWhenNothingChangedDuringTheWait() async throws {
         let runner = EnvRecordingRunner(Self.lockedOnce("/opt/homebrew/Caskroom/google-chrome"))
         let store = await store(BrewEnvBox(), runner: runner, lockWait: Self.wait())
-        let s = try upgradeChrome(store)
+        let s = try await upgradeChrome(store)
         #expect(await waitUntil { s.isFinished })
         #expect(caskCalls(runner).count == 2, "ran again once the lock was free")
         #expect(s.items.first?.state == .done)

@@ -252,7 +252,7 @@ struct VulnerableFilterActions: View {
         HStack(spacing: 8) {
             if store.count(.vulnerable) > 0 {
                 Button {
-                    store.upgradeVulnerable()
+                    Task { await store.upgradeVulnerable() }
                 } label: {
                     Label("Upgrade \(targets.count)", systemImage: "arrow.up")
                         .lineLimit(1)

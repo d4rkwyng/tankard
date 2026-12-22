@@ -126,7 +126,7 @@ extension AppStore {
 
     /// The confirmation's Uninstall for a multi-selection: the same
     /// dry-run, password and queue as a single uninstall.
-    public func startUninstall(_ packages: [Package]) {
+    public func startUninstall(_ packages: [Package]) async {
         guard appManagementGrantCheck == nil else { return }
         uninstallCandidate = nil
         uninstallPackages = []
@@ -146,7 +146,7 @@ extension AppStore {
             }
         }
         uninstallRootIDs = Set(plan.removable.map(\.id))
-        startSession(.uninstall, packages: Self.uninstallSteps(plan.removable + orphans), skipCheck: skipCheck)
+        await startSession(.uninstall, packages: Self.uninstallSteps(plan.removable + orphans), skipCheck: skipCheck)
         upgrade?.uninstallRootIDs = uninstallRootIDs
     }
 

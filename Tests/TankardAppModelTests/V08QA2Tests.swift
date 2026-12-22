@@ -63,7 +63,7 @@ struct WaitingForBrewUpdateTests {
         let bg = Task { await r.store.runBackgroundUpdate() }
         #expect(await waitUntil { r.stream.count("update") == 1 })
         let target = try #require(r.store.upgradable.first)
-        r.store.startUpgrade([target])
+        await r.store.startUpgrade([target])
         let session = try #require(r.store.upgrade)
         #expect(r.store.sessionWaitsForBrewUpdate)
         #expect(session.statusLine(behindBrewUpdate: r.store.sessionWaitsForBrewUpdate) == "Waiting for brew update to finish…")
@@ -91,7 +91,7 @@ struct WaitingForBrewUpdateTests {
         await r.store.start()
         await r.store.insights.waitForIdle()
         let target = try #require(r.store.upgradable.first)
-        r.store.startUpgrade([target])
+        await r.store.startUpgrade([target])
         #expect(!r.store.sessionWaitsForBrewUpdate)
         gate.release()
         #expect(await waitUntil { !r.store.isUpgrading })

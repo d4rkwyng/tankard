@@ -141,7 +141,7 @@ struct MultiSelectActionsTests {
     @Test func reinstallingOneBottledFormulaStartsTheQueue() async throws {
         let s = try await store()
         let p = try bottledFormulae(s, count: 1)[0]
-        s.requestReinstall([p])
+        await s.requestReinstall([p])
         #expect(s.reinstallConfirmation == nil)
         #expect(await waitUntil { s.upgrade != nil })
         let session = try #require(s.upgrade)
@@ -156,7 +156,7 @@ struct MultiSelectActionsTests {
         let s = try await store()
         let rows = try bottledFormulae(s, count: 2)
         cmdClick(s, rows)
-        s.requestReinstall()
+        await s.requestReinstall()
         #expect(s.reinstallConfirmation == nil)
         #expect(await waitUntil { s.upgrade != nil })
         let session = try #require(s.upgrade)
@@ -177,7 +177,7 @@ struct MultiSelectActionsTests {
         #expect(plan.title == "Reinstall \(p.name) (compiles)…")
         s.reinstallConfirmation = plan
         #expect(s.upgrade == nil)
-        s.startReinstall(plan.packages)
+        await s.startReinstall(plan.packages)
         #expect(s.reinstallConfirmation == nil)
         #expect(await waitUntil { s.upgrade != nil })
         #expect(s.upgrade?.action == .reinstall)
@@ -189,7 +189,7 @@ struct MultiSelectActionsTests {
         let i = try #require(s.report?.packages.firstIndex { $0.id == p.id })
         s.report?.packages[i].pinned = true
         let pinned = try #require(s.packages.first { $0.id == p.id })
-        s.requestReinstall([pinned])
+        await s.requestReinstall([pinned])
         #expect(s.upgrade == nil)
         #expect(s.reinstallConfirmation == nil)
     }
@@ -217,7 +217,7 @@ struct MultiSelectActionsTests {
         s.requestUninstall(leaves)
         s.uninstallRemovesOrphans = false
         let reads = s.refreshesCompleted
-        s.startUninstall(leaves)
+        await s.startUninstall(leaves)
         #expect(s.uninstallCandidate == nil)
         #expect(await waitUntil { s.upgrade != nil || s.uninstallAutoremoveReview != nil || s.brewTooOldForUninstall })
         if s.uninstallAutoremoveReview != nil {

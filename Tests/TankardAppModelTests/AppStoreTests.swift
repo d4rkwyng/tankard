@@ -161,7 +161,7 @@ struct AppStoreTests {
         defer { try? FileManager.default.removeItem(at: r.dir) }
         await r.store.start()
         let infoCalls = r.log.count("info")
-        r.store.startUpgrade()
+        await r.store.startUpgrade()
         let session = try #require(r.store.upgrade)
         #expect(r.store.showUpgradeSheet)
         #expect(await waitUntil { session.isFinished })
@@ -208,7 +208,7 @@ struct AppStoreTests {
         }
         defer { try? FileManager.default.removeItem(at: r.dir) }
         await r.store.start()
-        r.store.startUpgrade()
+        await r.store.startUpgrade()
         let session = try #require(r.store.upgrade)
         #expect(await waitUntil { session.current != nil })
         session.stopAfterCurrent()
@@ -227,7 +227,7 @@ struct AppStoreTests {
         }
         defer { try? FileManager.default.removeItem(at: r.dir) }
         await r.store.start()
-        r.store.startUpgrade()
+        await r.store.startUpgrade()
         let session = try #require(r.store.upgrade)
         #expect(await waitUntil { session.current != nil })
         session.stopNow()
@@ -246,7 +246,7 @@ struct AppStoreTests {
         }
         defer { try? FileManager.default.removeItem(at: r.dir) }
         await r.store.start()
-        r.store.startUpgrade()
+        await r.store.startUpgrade()
         let session = try #require(r.store.upgrade)
         #expect(await waitUntil { session.isFinished })
         #expect(session.sudoCommand == "brew upgrade --formula homebrew/core/python@3.15")
@@ -264,7 +264,7 @@ struct AppStoreTests {
         }
         defer { try? FileManager.default.removeItem(at: r.dir) }
         await r.store.start()
-        r.store.startUpgrade([r.store.upgradable[0]])
+        await r.store.startUpgrade([r.store.upgradable[0]])
         let session = try #require(r.store.upgrade)
         #expect(await waitUntil { session.current != nil })
         let refresh = Task { await r.store.refresh(manual: true) }

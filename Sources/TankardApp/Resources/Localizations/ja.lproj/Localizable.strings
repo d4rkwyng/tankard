@@ -35,6 +35,7 @@
 "%@ conflicts with %@, which is also in this install. Homebrew won't install both." = "%@ は、このインストールに含まれる %@ と競合します。Homebrew は両方をインストールしません。";
 "%@ could not be put back, so these steps did not run: %@. Restore again from Restore Points to retry." = "%@ を元に戻せなかったため、次の手順は実行されませんでした: %@。再試行するには「復元ポイント」からもう一度復元してください。";
 "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@が終了しなかったため、アップグレードを保留しました。ご自身で終了してから、もう一度アップグレードしてください。";
+"%@ didn't quit; restart it yourself." = "%@が終了しなかったため、ご自身で再起動してください。";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ を開始できませんでした: %@ がまだ実行中です。終了してからもう一度お試しください。";
 "%@ didn't start: Homebrew isn't ready yet. Refresh, then try again." = "%@ を開始できませんでした: Homebrewの準備ができていません。更新してからもう一度お試しください。";
 "%@ didn't start: an upgrade is still running. Try again when it finishes." = "%@ を開始できませんでした: アップグレードがまだ実行中です。終了してからもう一度お試しください。";
@@ -70,11 +71,15 @@
 "%@ is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it" = "%@は実行中でキーボードを監視しているため、自動実行では手を付けません。終了すると、次回の実行でアップグレードされます";
 "%@ is running, but Tankard can't tell which app to quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@は実行中ですが、Tankardが終了すべきアプリを特定できないため、アップグレードを保留しました。ご自身で終了してから、もう一度アップグレードしてください。";
 "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@ は10分経ってもまだ実行中です。Tankard は中断しておらず、終了したら結果を報告します。";
+"%@ is still running the old version." = "%@はまだ古いバージョンで動作しています。";
 "%@ is there but doesn't run. It said:" = "%@ はありますが、実行できません。出力:";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ はまだ信頼されていません。ターミナルで `%@` を実行するか、「Tapを信頼…」をクリックしてから、もう一度お試しください。";
+"%@ keep running during the upgrade and will keep running the old version until you restart them." = "%@はアップグレード中も起動したままで、再起動するまで古いバージョンのままです。";
+"%@ keeps running during the upgrade and will keep running the old version until you restart it." = "%@はアップグレード中も起動したままで、再起動するまで古いバージョンのままです。";
 "%@ kilobytes per second" = "毎秒%@キロバイト";
 "%@ may have been removed from Applications during the failed upgrade. Look in Homebrew's Caskroom for the previous copy and move it back to Applications. To download a fresh copy, use Reinstall; brew reinstall --cask removes the Caskroom folder first. Retrying the upgrade will not put the app back until the app is restored." = "%@ は失敗したアップグレード中にアプリケーションフォルダから削除された可能性があります。Homebrew の Caskroom にある以前のコピーを探し、アプリケーションフォルダに戻してください。新しいコピーをダウンロードするには再インストールを使います。brew reinstall --cask は先に Caskroom フォルダを削除します。アプリを戻すまで、アップグレードの再試行では復元されません。";
 "%@ may have been removed from Applications during the failed upgrade. The previous copy is at %@. Move that app back to Applications to restore it. To download a fresh copy, use Reinstall; brew reinstall --cask removes the Caskroom folder first, so copy the backup aside before reinstalling. Retrying the upgrade will not put the app back while that backup is still in Caskroom." = "%@ は失敗したアップグレード中にアプリケーションフォルダから削除された可能性があります。以前のコピーは %@ にあります。そのアプリをアプリケーションフォルダに戻して復元してください。新しいコピーをダウンロードするには再インストールを使います。brew reinstall --cask は先に Caskroom フォルダを削除するため、再インストールする前にバックアップを別の場所へコピーしてください。そのバックアップが Caskroom に残っている間は、アップグレードを再試行してもアプリは戻りません。";
+"%@ may need a restart afterward." = "%@は、あとで再起動が必要になる場合があります。";
 "%@ megabytes per second" = "毎秒%@メガバイト";
 "%@ needs your administrator password" = "%@には管理者パスワードが必要です";
 "%@ of %@ %@" = "%@ / %@ %@";
@@ -82,7 +87,9 @@
 "%@ of %@ bottled" = "%@ / %@ がbottle済み";
 "%@ on disk" = "ディスク上 %@";
 "%@ printed JSON Tankard couldn't read: %@" = "%@ がTankardで読み取れないJSONを出力しました: %@";
+"%@ quit before Tankard could confirm the update. Open it again." = "Tankardがアップデートを確認する前に%@が終了しました。もう一度開いてください。";
 "%@ reinstalled" = "%@を再インストールしました";
+"%@ restarted." = "%@を再起動しました。";
 "%@ runs as %@: %@ needs sudo" = "%@ は %@ として実行されます: %@ にはsudoが必要です";
 "%@ s" = "%@ 秒";
 "%@ stopped" = "%@ は停止しました";
@@ -103,6 +110,7 @@
 "%@ · %lld" = "%@ · %lld";
 "%@ → %@: %@ version; upgrade by hand" = "%@ → %@: %@バージョン。手動でアップグレードしてください";
 "%@ → %@: versions can't be compared, so only \"All versions\" upgrades it; upgrade by hand" = "%@ → %@: バージョンを比較できないため、「すべてのバージョン」でのみアップグレードされます。手動でアップグレードしてください";
+"%@'s system extension is still the old version." = "%@のシステム機能拡張はまだ古いバージョンです。";
 "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled." = "%@。ただしパスワードダイアログがキャンセルされたため、brewはバックグラウンドサービス(%@)を削除できませんでした。";
 "%@, but brew skipped a step that needed your password (the password dialog was cancelled)." = "%@。ただしパスワードが必要な手順をbrewがスキップしました(パスワードダイアログがキャンセルされました)。";
 "%@, including %@" = "%@（%@を含む）";
@@ -155,10 +163,12 @@
 "%lld minutes" = "%lld分";
 "%lld missing from this Mac" = "%lld個がこのMacにありません";
 "%lld more" = "ほか%lld件";
+"%lld need a restart" = "%lld件で再起動が必要です";
 "%lld new upgrades" = "新しいアップグレード %lld 件";
 "%lld newer" = "%lld個が新しい";
 "%lld no bottle" = "%lld個はbottleなし";
 "%lld not checked" = "%lld個は未確認";
+"%lld not checked for a restart" = "%lld件は再起動の確認ができていません";
 "%lld not included" = "%lld 個は対象外";
 "%lld of %lld" = "%lld / %lld";
 "%lld of %lld versions" = "%lld/%lld バージョン";
@@ -193,6 +203,7 @@
 ", after you confirm" = "。確認後に実行";
 ". From brew vulns (OSV.dev)." = "。brew vulns(OSV.dev)より。";
 ". brew printed these; they are also in each package's details." = "。brewが出力した内容です。各パッケージの詳細にも表示されます。";
+"1 needs a restart" = "1件で再起動が必要です";
 "1 new upgrade" = "新しいアップグレード 1 件";
 "1 upgrade not included" = "1件のアップグレードは含まれません";
 "1. Remove the Intelbrew lines from your shell profile" = "1. シェルプロファイルからIntelbrewの行を削除する";
@@ -261,6 +272,7 @@
 "An app that watches your keyboard (a dictation, launcher or key-remapping app) is never upgraded while it is open, even with \"Don't quit running apps\" on." = "キーボードを監視するアプリ(音声入力、ランチャー、キー割り当てアプリ)は、「実行中のアプリを終了しない」がオンでも、開いている間はアップグレードされません。";
 "An independent app for Homebrew (brew.sh)." = "Homebrew(brew.sh)の独立したアプリ。";
 "An install from your last session is still running" = "前回のセッションのインストールがまだ実行中です";
+"An older %@ (%@) is waiting to be removed on reboot." = "古い%@(%@)が、再起動時に削除されるのを待っています。";
 "An older copy of Tankard is still running. Quit it to finish updating." = "古いTankardがまだ実行中です。アップデートを完了するには終了してください。";
 "Another Homebrew command is running" = "別のHomebrewコマンドが実行中です";
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "別の Homebrew コマンドが brew のロックを保持していました。終了後に再試行してください。";
@@ -356,6 +368,7 @@
 "Checking Brewfile…" = "Brewfileを確認中…";
 "Checking for updates…" = "アップデートを確認中…";
 "Checking the new app…" = "新しいアプリを確認中…";
+"Checking the running app…" = "実行中のアプリを確認しています…";
 "Checking what brew upgraded…" = "brewがアップグレードしたものを確認中…";
 "Checking what can be removed…" = "削除できるものを確認中…";
 "Checking what is still installed…" = "まだインストールされているものを確認中…";
@@ -411,6 +424,7 @@
 "Core: not the Intelbrew fork" = "Core: Intelbrewフォークではありません";
 "Couldn't check for updates" = "アップデートを確認できませんでした";
 "Couldn't check for upgrades" = "アップグレードを確認できませんでした";
+"Couldn't check whether %@ restarted after the update." = "アップデート後に%@が再起動したか確認できませんでした。";
 "Couldn't load the catalog" = "カタログを読み込めませんでした";
 "Couldn't open Terminal. Copy the command instead." = "ターミナルを開けませんでした。代わりにコマンドをコピーしてください。";
 "Couldn't open Terminal. Copy the commands instead." = "ターミナルを開けませんでした。代わりにコマンドをコピーしてください。";
@@ -887,6 +901,7 @@
 "Old version removed by cleanup" = "クリーンアップで古いバージョンが削除されました";
 "Old versions" = "古いバージョン";
 "Old versions, stale downloads and old logs. The versions you use now stay installed." = "古いバージョン、不要なダウンロード、古いログ。いま使っているバージョンはインストールされたままです。";
+"Older %@ extensions (%@) are waiting to be removed on reboot." = "古い%@拡張機能(%@)が、再起動時に削除されるのを待っています。";
 "Older now (%lld)" = "以前のバージョン (%lld)";
 "On disk" = "ディスク上";
 "One brew uninstall each" = "それぞれ1回のbrew uninstall";
@@ -1034,6 +1049,8 @@
 "Report an Issue…" = "問題を報告…";
 "Requested" = "リクエスト済み";
 "Restart" = "再起動";
+"Restart %@" = "%@を再起動";
+"Restart %@ when you're at this Mac." = "このMacの前に戻ったら、%@を再起動してください。";
 "Restore" = "復元";
 "Restore %lld packages?" = "%lld個のパッケージを復元しますか?";
 "Restore Plan…" = "復元プラン…";
@@ -1331,6 +1348,7 @@
 "The cask says this app updates itself (auto_updates)." = "cask によると、このアプリは自己更新します（auto_updates）。";
 "The disk is full" = "ディスクがいっぱいです";
 "The download isn't on the server" = "ダウンロードがサーバ上にありません";
+"The download took too long and was stopped; each upgrade downloads what's missing itself" = "ダウンロードに時間がかかりすぎたため停止しました。各アップグレードが不足分を自分でダウンロードします";
 "The file brew downloaded isn't the one it expected: often an interrupted download, or a package that changed since brew last updated. Refresh (it runs brew update), then retry." = "brew がダウンロードしたファイルが想定と異なります。ダウンロードの中断や、前回の brew update 以降のパッケージ変更が主な原因です。再読み込み(brew update を実行)してから再試行してください。";
 "The install from your last session has ended" = "前回のセッションのインストールが終了しました";
 "The install keeps running, and Tankard checks it next launch." = "インストールは続行され、次回起動時に Tankard が確認します。";
@@ -1480,6 +1498,7 @@
 "Update Homebrew" = "Homebrew をアップデート";
 "Update needs Linux" = "アップデートにはLinuxが必要です";
 "Updated %@" = "更新: %@";
+"Updated. Restart %@ to finish updating." = "アップデートしました。%@を再起動して更新を完了してください。";
 "Updates" = "アップデート";
 "Updates and notifications" = "アップデートと通知";
 "Updates itself" = "自己アップデート";
@@ -1514,6 +1533,8 @@
 "Upgrade everything except what would build from source: %@. Shows the plan first." = "ソースからビルドが必要なもの以外をすべてアップグレード: %@。最初にプランを表示します。";
 "Upgrade finished" = "アップグレード完了";
 "Upgrade finished with problems" = "アップグレード完了 (問題あり)";
+"Upgrade finished; couldn't check restart" = "アップグレードが完了しました。再起動を確認できませんでした";
+"Upgrade finished; restart needed" = "アップグレードが完了しました。再起動が必要です";
 "Upgrade installs without a bottle" = "アップグレードはbottleなしでインストールされます";
 "Upgrade only the %lld selected packages that have a newer version" = "選択したうち新しいバージョンがある%lld個のパッケージだけをアップグレードします";
 "Upgrade only what is selected, including rows the list does not show: %@" = "選択した項目のみをアップグレードします（リストに表示されていない行を含む）: %@";

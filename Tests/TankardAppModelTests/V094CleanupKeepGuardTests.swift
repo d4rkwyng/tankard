@@ -51,12 +51,12 @@ struct V094CleanupKeepGuardTests {
         #expect(!store.showUpgradeSheet, what)
     }
 
-    func expectNothingStartsAnyWay(_ store: AppStore, _ log: CallLog) {
-        store.startCleanup()
+    func expectNothingStartsAnyWay(_ store: AppStore, _ log: CallLog) async {
+        await store.startCleanup()
         expectNothingStarted(store, log, "startCleanup")
-        store.startSession(.cleanup, packages: [Package.command("brew cleanup")])
+        await store.startSession(.cleanup, packages: [Package.command("brew cleanup")])
         expectNothingStarted(store, log, "startSession")
-        store.startSession(.cleanup, packages: [Package.command("brew cleanup")], isRetry: true, skipGate: true,
+        await store.startSession(.cleanup, packages: [Package.command("brew cleanup")], isRetry: true, skipGate: true,
                            fromActivity: true)
         expectNothingStarted(store, log, "startSession (retry)")
     }
@@ -74,7 +74,7 @@ struct V094CleanupKeepGuardTests {
         store.report = nil
         let keep: [String: String]? = store.cleanupKeepForRun()
         #expect(keep == nil, "no keep list, not an empty one")
-        expectNothingStartsAnyWay(store, log)
+        await expectNothingStartsAnyWay(store, log)
     }
 
     /// The client is lost (Check Again found no brew): no keep list, nothing runs.
@@ -85,7 +85,7 @@ struct V094CleanupKeepGuardTests {
         try #require(store.currentCleanupInputs() == nil)
         let keep: [String: String]? = store.cleanupKeepForRun()
         #expect(keep == nil, "no keep list, not an empty one")
-        expectNothingStartsAnyWay(store, log)
+        await expectNothingStartsAnyWay(store, log)
     }
 
     // MARK: controls
@@ -98,7 +98,7 @@ struct V094CleanupKeepGuardTests {
         let preview = try #require(store.cleanup)
         #expect(await waitUntil { preview.phase == .ready })
         #expect(store.cleanupKeepForRun() == preview.extraEnvironment)
-        store.startCleanup()
+        await store.startCleanup()
         let s = try #require(store.upgrade)
         #expect(s.action == .cleanup)
         #expect(store.cleanup === preview, "the preview was not rebuilt")
@@ -114,7 +114,7 @@ struct V094CleanupKeepGuardTests {
         let computed: [String: String]? = store.cleanupKeepForRun()
         let worked = try #require(computed)
         #expect(worked[CleanupKeep.key]?.split(separator: ",").map(String.init).contains(name) == true)
-        store.startCleanup()
+        await store.startCleanup()
         let s = try #require(store.upgrade)
         #expect(s.action == .cleanup)
         #expect(s.items.first?.command.environment[CleanupKeep.key] == worked[CleanupKeep.key])
@@ -126,7 +126,7 @@ struct V094CleanupKeepGuardTests {
     @Test func anEmptyKeepListStillRuns() async throws {
         let (store, log, _, _) = try await rig(oldVersion: false)
         #expect(store.cleanupKeepForRun() == [:])
-        store.startCleanup()
+        await store.startCleanup()
         let s = try #require(store.upgrade, "a legitimately empty keep list runs")
         #expect(s.action == .cleanup)
         #expect(s.items.first?.command.environment[CleanupKeep.key] == nil)
@@ -140,7 +140,7 @@ struct V094CleanupKeepGuardTests {
         let (store, log, _, _) = try await rig()
         store.restorePoints.settings.keepPreviousVersion = false
         #expect(store.cleanupKeepForRun() == [:])
-        store.startCleanup()
+        await store.startCleanup()
         let s = try #require(store.upgrade)
         #expect(s.action == .cleanup)
         #expect(s.items.first?.command.environment[CleanupKeep.key] == nil)

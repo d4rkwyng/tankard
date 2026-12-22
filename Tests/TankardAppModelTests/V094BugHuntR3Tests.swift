@@ -113,7 +113,7 @@ struct V094StaleAfterAutoUpdateTests {
         // The plan, against the list on screen (from before the upgrades).
         store.upgradePlan = UpgradePlan(packages: before, classifier: store.deps.classifier)
         store.showUpgradeSheet = true
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         #expect(store.upgrade == nil, "nothing runs against the old list")
         #expect(store.upgradePlan != nil)
         #expect(await waitUntil { !store.isRefreshing })
@@ -126,7 +126,7 @@ struct V094StaleAfterAutoUpdateTests {
         let plan = try #require(store.upgradePlan)
         #expect(plan.rows.map(\.package.name) == [left], "what Auto-update upgraded left the plan")
         #expect(plan.changedNote != nil)
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         let s = try #require(store.upgrade)
         #expect(s.items.map(\.package.name) == [left])
         #expect(await waitUntil { s.isFinished })
@@ -203,13 +203,13 @@ struct V094AppManagementHandoffTests {
         let store = try await rig(running: [V085RunningAppsTests.chrome])
         let c = try chrome(store)
         store.showAppManagementExplainer(packages: [c])
-        store.appManagementNotNow()
+        await store.appManagementNotNow()
         #expect(store.upgrade == nil, "the open app shows first")
         #expect(store.appManagementPrompt == nil)
         let plan = try #require(store.upgradePlan)
         #expect(plan.runningAppsToRun == ["Google Chrome"])
         #expect(plan.changedNote == nil)
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         let s = try #require(store.upgrade)
         #expect(s.items.map(\.package.id) == [c.id])
         #expect(await waitUntil { s.isFinished })
@@ -225,10 +225,10 @@ struct V094AppManagementHandoffTests {
         try #require(plan.runningAppsToRun == ["Google Chrome"])
         store.upgradePlan = plan
         store.showUpgradeSheet = true
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         let prompt = try #require(store.appManagementPrompt, "the explainer took over")
         #expect(prompt.acknowledgedRunningApps == [c.id])
-        store.appManagementContinue()
+        await store.appManagementContinue()
         #expect(store.appManagementPrompt == nil)
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished })
@@ -248,7 +248,7 @@ struct V094AppManagementHandoffTests {
         r.packages[i].installedVersions = [r.packages[i].installedVersion]
         r.packages[i].upgradeAvailable = false
         store.report = r
-        store.appManagementSkipApps()
+        await store.appManagementSkipApps()
         #expect(store.upgrade == nil, "nothing it captured runs")
         let plan = try #require(store.upgradePlan)
         #expect(plan.rows.isEmpty)
@@ -265,10 +265,10 @@ struct V094AppManagementHandoffTests {
         let i = try #require(r.packages.firstIndex { $0.id == fs[0].id })
         r.packages[i].upgradeAvailable = false
         store.report = r
-        store.appManagementContinue()
+        await store.appManagementContinue()
         #expect(store.upgrade == nil)
         #expect(store.upgradePlan?.rows.map(\.package.id) == [fs[1].id])
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         #expect(store.upgrade?.items.map(\.package.id) == [fs[1].id])
     }
 
@@ -278,11 +278,11 @@ struct V094AppManagementHandoffTests {
         let f = try #require(store.upgradable.first { $0.kind == .formula })
         store.showAppManagementExplainer(packages: [f])
         store.markStatusStale()
-        store.appManagementContinue()
+        await store.appManagementContinue()
         #expect(store.appManagementPrompt != nil)
         #expect(store.upgrade == nil)
         #expect(await waitUntil { !store.statusStale && !store.isRefreshing })
-        store.appManagementContinue()
+        await store.appManagementContinue()
         #expect(store.upgrade != nil)
     }
 }
@@ -376,7 +376,7 @@ struct V094CleanupFollowsInventoryTests {
         #expect(fresh.kept.contains(f.name))
         #expect(fresh.extraEnvironment[CleanupKeep.key]?.contains(f.name) == true)
         #expect(await waitUntil { fresh.phase == .ready })
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade?.action == .cleanup)
     }
 
@@ -389,26 +389,26 @@ struct V094CleanupFollowsInventoryTests {
         try secondKeg(store, f)
         #expect(store.cleanup === old, "nothing on screen to rebuild")
         store.showCleanupSheet = true
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade == nil)
         #expect(store.showCleanupSheet)
         let fresh = try #require(store.cleanup)
         #expect(fresh !== old && fresh.kept.contains(f.name))
         #expect(await waitUntil { fresh.phase == .ready })
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade?.action == .cleanup)
     }
 
     @Test func aStaleStatusWaits() async throws {
         let (store, _) = try await rig()
         store.markStatusStale()
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade == nil)
         #expect(store.showCleanupSheet)
         #expect(await waitUntil { !store.statusStale && !store.isRefreshing })
         let c = try #require(store.cleanup)
         #expect(await waitUntil { c.phase == .ready })
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade?.action == .cleanup)
     }
 

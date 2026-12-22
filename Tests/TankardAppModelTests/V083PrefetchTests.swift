@@ -149,7 +149,7 @@ struct PrefetchTests {
         }
         defer { try? FileManager.default.removeItem(at: r.dir) }
         await r.store.start()
-        r.store.startUpgrade()
+        await r.store.startUpgrade()
         let s = try #require(r.store.upgrade)
         #expect(await waitUntil { s.isFinished })
         let brew = r.log.calls.filter { $0.first == "fetch" || $0.first == "upgrade" }
@@ -175,7 +175,7 @@ struct PrefetchTests {
         let r = try rig { _, _ in 0 }
         defer { try? FileManager.default.removeItem(at: r.dir) }
         await r.store.start()
-        r.store.startUpgrade(r.store.upgradable.filter { $0.name == "xz" })
+        await r.store.startUpgrade(r.store.upgradable.filter { $0.name == "xz" })
         let s = try #require(r.store.upgrade)
         #expect(await waitUntil { s.isFinished })
         #expect(r.log.count("fetch") == 1)
@@ -198,7 +198,7 @@ struct PrefetchTests {
         }
         defer { try? FileManager.default.removeItem(at: r.dir) }
         await r.store.start()
-        r.store.startUpgrade()
+        await r.store.startUpgrade()
         let s = try #require(r.store.upgrade)
         #expect(await waitUntil { s.isFinished })
         #expect(r.log.count("upgrade") == 5)
@@ -222,7 +222,7 @@ struct PrefetchTests {
         }
         defer { try? FileManager.default.removeItem(at: r.dir) }
         await r.store.start()
-        r.store.startUpgrade()
+        await r.store.startUpgrade()
         let s = try #require(r.store.upgrade)
         #expect(await waitUntil { s.isFetching })
         #expect(s.current == nil)
@@ -245,7 +245,7 @@ struct PrefetchTests {
         }
         defer { try? FileManager.default.removeItem(at: r.dir) }
         await r.store.start()
-        r.store.startUpgrade()
+        await r.store.startUpgrade()
         let s = try #require(r.store.upgrade)
         #expect(await waitUntil { s.isFetching })
         s.stopAfterCurrent()

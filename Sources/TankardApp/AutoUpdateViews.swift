@@ -40,7 +40,13 @@ final class SystemConditions: AutoUpdateConditions {
     }
 
     func runningApps() -> [RunningApp] {
-        NSWorkspace.shared.runningApplications.map { RunningApp(path: $0.bundleURL?.path, bundleID: $0.bundleIdentifier) }
+        // launchDate and pid are the process's. loadedVersion stays nil here:
+        // no public API reports the CFBundleVersion a process loaded, so the
+        // store reads it with LaunchServicesVersion for the matching apps only.
+        NSWorkspace.shared.runningApplications.map {
+            RunningApp(path: $0.bundleURL?.path, bundleID: $0.bundleIdentifier, launchDate: $0.launchDate,
+                       loadedVersion: nil, pid: $0.processIdentifier)
+        }
     }
 
     /// 0.9.12: asks the app to quit, as the Quit menu item does; the app may

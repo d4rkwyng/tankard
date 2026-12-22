@@ -220,7 +220,7 @@ struct V083SelfUpdateTests {
         let store = await demoStore()
         let read = store.lastUpdated
         let cask = AppStore.demoTankardCask(bundlePath: "/Applications/Tankard.app")
-        store.startSession(.upgrade, packages: [cask])
+        await store.startSession(.upgrade, packages: [cask])
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished })
         #expect(store.selfReplaced)
@@ -238,7 +238,7 @@ struct V083SelfUpdateTests {
         store.closeUpgrade()
         #expect(store.upgrade == nil)
         let other = try #require(store.packages.first { $0.kind == .formula })
-        store.startSession(.upgrade, packages: [other])
+        await store.startSession(.upgrade, packages: [other])
         #expect(store.upgrade == nil)
         store.checkForTankardUpdates()
         #expect(store.selfUpdate == nil && !store.showSelfUpdate)
@@ -248,7 +248,7 @@ struct V083SelfUpdateTests {
     @Test func anotherCaskUpgradeStillReconciles() async throws {
         let store = await demoStore()
         let cask = try #require(store.packages.first { $0.kind == .cask && $0.upgradeAvailable })
-        store.startSession(.upgrade, packages: [cask])
+        await store.startSession(.upgrade, packages: [cask])
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished })
         #expect(!store.selfReplaced && !store.offerRelaunch)

@@ -27,7 +27,7 @@ struct V084PasswordNoteTests {
         let store = await store()
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
         #expect(!AdminPassword.required(chrome))
-        store.startUpgrade([chrome])
+        await store.startUpgrade([chrome])
         let s = try #require(store.upgrade)
         #expect(s.items.first?.command.environment["SUDO_ASKPASS"] != nil) // the helper is still there
         await #expect(waitUntil { s.isFinished })
@@ -38,7 +38,7 @@ struct V084PasswordNoteTests {
         let store = await store()
         store.demoRequirePassword("google-chrome")
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.startUpgrade([chrome])
+        await store.startUpgrade([chrome])
         let s = try #require(store.upgrade)
         await #expect(waitUntil { s.isFinished })
         #expect(notes(s) == ["tankard: brew runs this installer with sudo: Tankard will ask for your administrator password in a dialog (SUDO_ASKPASS)."])
@@ -53,7 +53,7 @@ struct V084PasswordNoteTests {
         }
         let store = await store(runner: runner)
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.startUpgrade([chrome])
+        await store.startUpgrade([chrome])
         let s = try #require(store.upgrade)
         await #expect(waitUntil { s.isFinished })
         #expect(notes(s) == ["tankard: brew runs sudo for this step: Tankard will ask for your administrator password in a dialog (SUDO_ASKPASS)."])

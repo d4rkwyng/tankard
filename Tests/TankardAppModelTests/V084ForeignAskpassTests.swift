@@ -133,11 +133,11 @@ struct ForeignAskpassSessionTests {
         return store
     }
 
-    func upgradeChrome(_ store: AppStore, pkg: Bool) throws {
+    func upgradeChrome(_ store: AppStore, pkg: Bool) async throws {
         if pkg { store.demoRequirePassword("google-chrome") }
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.startUpgrade([chrome])
-        if store.upgradePlan != nil { store.confirmUpgradePlan() }
+        await store.startUpgrade([chrome])
+        if store.upgradePlan != nil { await store.confirmUpgradePlan() }
     }
 
     func upgrades(_ r: EnvRecordingRunner) -> [(args: [String], env: [String: String])] {
@@ -149,7 +149,7 @@ struct ForeignAskpassSessionTests {
         let runner = EnvRecordingRunner()
         let store = await store(box, runner: runner)
         #expect(store.foreignAskpass()?.helper == Self.helper)
-        try upgradeChrome(store, pkg: true)
+        try await upgradeChrome(store, pkg: true)
         await #expect(waitUntil { store.upgrade?.isFinished == true })
         let session = try #require(store.upgrade)
         #expect(upgrades(runner).isEmpty)   // brew never started
@@ -171,7 +171,7 @@ struct ForeignAskpassSessionTests {
             return 1
         }
         let store = await store(box, runner: runner)
-        try upgradeChrome(store, pkg: false)
+        try await upgradeChrome(store, pkg: false)
         await #expect(waitUntil { store.upgrade?.isFinished == true })
         let session = try #require(store.upgrade)
         let call = try #require(upgrades(runner).first)
@@ -186,7 +186,7 @@ struct ForeignAskpassSessionTests {
         let box = BrewEnvBox([("~/.homebrew/brew.env", ["SUDO_ASKPASS": Self.helper, "HOMEBREW_NO_SUDO": ""])])
         let runner = EnvRecordingRunner()
         let store = await store(box, runner: runner)
-        try upgradeChrome(store, pkg: false)
+        try await upgradeChrome(store, pkg: false)
         await #expect(waitUntil { store.upgrade?.isFinished == true })
         #expect(upgrades(runner).isEmpty)
         #expect(store.upgrade?.sudoOutcome == .foreignHelper(Self.helper))
@@ -203,8 +203,8 @@ struct ForeignAskpassSessionTests {
         let store = await store(box, runner: runner)
         let xz = try #require(store.packages.first { $0.kind == .formula && $0.upgradeAvailable && $0.upgradeHasBottle != false })
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.startUpgrade([xz, chrome])
-        if store.upgradePlan != nil { store.confirmUpgradePlan() }
+        await store.startUpgrade([xz, chrome])
+        if store.upgradePlan != nil { await store.confirmUpgradePlan() }
         let session = try #require(store.upgrade)
         #expect(session.items.last?.command.environment[Askpass.askpassKey] == Self.own)   // built with our dialog
         box.files = [("~/.homebrew/brew.env", ["SUDO_ASKPASS": Self.helper])]
@@ -224,7 +224,7 @@ struct ForeignAskpassSessionTests {
         let runner = EnvRecordingRunner()
         let store = await store(box, runner: runner)
         #expect(store.foreignAskpass() == nil)
-        try upgradeChrome(store, pkg: true)
+        try await upgradeChrome(store, pkg: true)
         await #expect(waitUntil { store.upgrade?.isFinished == true })
         let call = try #require(upgrades(runner).first)
         #expect(call.env[Askpass.askpassKey] == Self.own)
@@ -235,7 +235,7 @@ struct ForeignAskpassSessionTests {
     @Test func unsetIsAllowed() async throws {
         let runner = EnvRecordingRunner()
         let store = await store(BrewEnvBox(), runner: runner)
-        try upgradeChrome(store, pkg: true)
+        try await upgradeChrome(store, pkg: true)
         await #expect(waitUntil { store.upgrade?.isFinished == true })
         let call = try #require(upgrades(runner).first)
         #expect(call.env[Askpass.askpassKey] == Self.own)
@@ -309,8 +309,8 @@ struct ProxyCredentialLoggingTests {
         let store = AppStore(deps: deps, settings: testSettings())
         await store.start()
         let xz = try #require(store.packages.first { $0.kind == .formula && $0.upgradeAvailable && $0.upgradeHasBottle != false })
-        store.startUpgrade([xz])
-        if store.upgradePlan != nil { store.confirmUpgradePlan() }
+        await store.startUpgrade([xz])
+        if store.upgradePlan != nil { await store.confirmUpgradePlan() }
         await #expect(waitUntil { store.upgrade?.isFinished == true })
         let session = try #require(store.upgrade)
         let call = try #require(runner.calls.first { $0.args.first == "upgrade" })

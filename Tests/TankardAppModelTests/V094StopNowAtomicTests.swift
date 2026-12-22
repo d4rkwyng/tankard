@@ -292,7 +292,7 @@ extension AppStoreTests {
         await r.store.start()
         let pkgs = Array(r.store.upgradable.filter(\.isManualUpgradeTarget).prefix(3))
         try #require(pkgs.count == 3)
-        r.store.startUpgrade(pkgs)
+        await r.store.startUpgrade(pkgs)
         let session = try #require(r.store.upgrade)
         try enqueueSentinel(r.store.queue, after: session.items.map(\.id))
         // `.started` applied: the step's task is running.
@@ -322,7 +322,7 @@ extension AppStoreTests {
         defer { try? FileManager.default.removeItem(at: r.dir) }
         window.install(on: r.store.queue)
         await r.store.start()
-        r.store.startUpgrade()
+        await r.store.startUpgrade()
         let session = try #require(r.store.upgrade)
         let fetchIDs = Set(session.fetchStates.keys)
         try #require(fetchIDs.count == 1)

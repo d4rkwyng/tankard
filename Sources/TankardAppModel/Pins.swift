@@ -234,7 +234,7 @@ public extension AppStore {
                 return
             }
             guard let now = packages.first(where: { $0.id == p.id }), !now.pinned else { return }
-            startUninstall(now)
+            await startUninstall(now)
         }
     }
 

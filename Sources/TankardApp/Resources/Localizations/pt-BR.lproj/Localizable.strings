@@ -35,6 +35,7 @@
 "%@ conflicts with %@, which is also in this install. Homebrew won't install both." = "%@ entra em conflito com %@, que também faz parte desta instalação. O Homebrew não instalará os dois.";
 "%@ could not be put back, so these steps did not run: %@. Restore again from Restore Points to retry." = "%@ não pôde ser restaurado, então estas etapas não foram executadas: %@. Restaure novamente em Pontos de restauração para tentar de novo.";
 "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ não foi encerrado, então a atualização ficou em espera. Encerre-o você mesmo e atualize de novo.";
+"%@ didn't quit; restart it yourself." = "%@ não foi encerrado; reinicie você mesmo.";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ não iniciou: %@ ainda está em execução. Tente novamente quando terminar.";
 "%@ didn't start: Homebrew isn't ready yet. Refresh, then try again." = "%@ não iniciou: o Homebrew ainda não está pronto. Atualize e tente novamente.";
 "%@ didn't start: an upgrade is still running. Try again when it finishes." = "%@ não iniciou: uma atualização ainda está em execução. Tente novamente quando terminar.";
@@ -70,11 +71,15 @@
 "%@ is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it" = "%@ está em execução e monitora o teclado, então uma execução automática não mexe nele; feche-o e a próxima execução o atualizará";
 "%@ is running, but Tankard can't tell which app to quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ está em execução, mas o Tankard não consegue saber qual app encerrar, então a atualização ficou em espera. Encerre-o você mesmo e atualize de novo.";
 "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@ ainda está em execução após 10 minutos. O Tankard não o interrompeu e informará o que ficou quando terminar.";
+"%@ is still running the old version." = "%@ ainda está na versão antiga.";
 "%@ is there but doesn't run. It said:" = "%@ existe, mas não executa. Ele disse:";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ ainda não é confiável. Execute `%@` no Terminal ou clique em Confiar no tap… e tente novamente.";
+"%@ keep running during the upgrade and will keep running the old version until you restart them." = "%@ continuam abertos durante a atualização e seguirão na versão antiga até você reiniciá-los.";
+"%@ keeps running during the upgrade and will keep running the old version until you restart it." = "%@ continua aberto durante a atualização e seguirá na versão antiga até você reiniciá-lo.";
 "%@ kilobytes per second" = "%@ kilobytes por segundo";
 "%@ may have been removed from Applications during the failed upgrade. Look in Homebrew's Caskroom for the previous copy and move it back to Applications. To download a fresh copy, use Reinstall; brew reinstall --cask removes the Caskroom folder first. Retrying the upgrade will not put the app back until the app is restored." = "%@ pode ter sido removido de Aplicativos durante a atualização que falhou. Procure a cópia anterior no Caskroom do Homebrew e mova-a de volta para Aplicativos. Para baixar uma cópia nova, use Reinstalar; brew reinstall --cask remove primeiro a pasta do Caskroom. Tentar a atualização de novo não devolve o app até que ele seja restaurado.";
 "%@ may have been removed from Applications during the failed upgrade. The previous copy is at %@. Move that app back to Applications to restore it. To download a fresh copy, use Reinstall; brew reinstall --cask removes the Caskroom folder first, so copy the backup aside before reinstalling. Retrying the upgrade will not put the app back while that backup is still in Caskroom." = "%@ pode ter sido removido de Aplicativos durante a atualização que falhou. A cópia anterior está em %@. Mova esse app de volta para Aplicativos para restaurá-lo. Para baixar uma cópia nova, use Reinstalar; brew reinstall --cask remove primeiro a pasta do Caskroom, então copie o backup para outro lugar antes de reinstalar. Tentar a atualização de novo não devolve o app enquanto esse backup ainda estiver no Caskroom.";
+"%@ may need a restart afterward." = "%@ pode precisar ser reiniciado depois.";
 "%@ megabytes per second" = "%@ megabytes por segundo";
 "%@ needs your administrator password" = "%@ precisa da sua senha de administrador";
 "%@ of %@ %@" = "%@ de %@ %@";
@@ -82,7 +87,9 @@
 "%@ of %@ bottled" = "%@ de %@ com bottle";
 "%@ on disk" = "%@ no disco";
 "%@ printed JSON Tankard couldn't read: %@" = "%@ exibiu JSON que o Tankard não conseguiu ler: %@";
+"%@ quit before Tankard could confirm the update. Open it again." = "%@ foi encerrado antes de o Tankard confirmar a atualização. Abra-o novamente.";
 "%@ reinstalled" = "%@ reinstalado";
+"%@ restarted." = "%@ reiniciou.";
 "%@ runs as %@: %@ needs sudo" = "%@ é executado como %@: %@ precisa de sudo";
 "%@ s" = "%@ s";
 "%@ stopped" = "%@ parou";
@@ -103,6 +110,7 @@
 "%@ · %lld" = "%@ · %lld";
 "%@ → %@: %@ version; upgrade by hand" = "%@ → %@: versão %@; atualize manualmente";
 "%@ → %@: versions can't be compared, so only \"All versions\" upgrades it; upgrade by hand" = "%@ → %@: as versões não podem ser comparadas, então só \"Todas as versões\" o atualiza; atualize manualmente";
+"%@'s system extension is still the old version." = "A extensão de sistema de %@ ainda é a versão antiga.";
 "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled." = "%@, mas o brew não conseguiu remover o serviço em segundo plano (%@) porque a janela de senha foi cancelada.";
 "%@, but brew skipped a step that needed your password (the password dialog was cancelled)." = "%@, mas o brew pulou uma etapa que precisava da sua senha (a janela de senha foi cancelada).";
 "%@, including %@" = "%@, incluindo %@";
@@ -155,10 +163,12 @@
 "%lld minutes" = "%lld minutos";
 "%lld missing from this Mac" = "%lld ausentes neste Mac";
 "%lld more" = "mais %lld";
+"%lld need a restart" = "%lld precisam de reinício";
 "%lld new upgrades" = "%lld atualizações novas";
 "%lld newer" = "%lld mais recentes";
 "%lld no bottle" = "%lld sem bottle";
 "%lld not checked" = "%lld não verificados";
+"%lld not checked for a restart" = "%lld sem verificação de reinício";
 "%lld not included" = "%lld não incluídos";
 "%lld of %lld" = "%lld de %lld";
 "%lld of %lld versions" = "%lld de %lld versões";
@@ -193,6 +203,7 @@
 ", after you confirm" = ", após você confirmar";
 ". From brew vulns (OSV.dev)." = ". Do brew vulns (OSV.dev).";
 ". brew printed these; they are also in each package's details." = ". O brew exibiu isto; também estão nos detalhes de cada pacote.";
+"1 needs a restart" = "1 precisa de reinício";
 "1 new upgrade" = "1 atualização nova";
 "1 upgrade not included" = "1 atualização não incluída";
 "1. Remove the Intelbrew lines from your shell profile" = "1. Remova as linhas do Intelbrew do perfil do shell";
@@ -261,6 +272,7 @@
 "An app that watches your keyboard (a dictation, launcher or key-remapping app) is never upgraded while it is open, even with \"Don't quit running apps\" on." = "Um app que monitora o teclado (ditado, lançador ou remapeamento de teclas) nunca é atualizado enquanto está aberto, mesmo com \"Não encerrar apps em execução\" ativado.";
 "An independent app for Homebrew (brew.sh)." = "Um app independente para o Homebrew (brew.sh).";
 "An install from your last session is still running" = "Uma instalação da sua última sessão ainda está em execução";
+"An older %@ (%@) is waiting to be removed on reboot." = "Uma versão anterior de %@ (%@) está aguardando remoção na reinicialização.";
 "An older copy of Tankard is still running. Quit it to finish updating." = "Uma cópia mais antiga do Tankard ainda está aberta. Encerre-a para concluir a atualização.";
 "Another Homebrew command is running" = "Outro comando do Homebrew está em execução";
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "Outro comando do Homebrew manteve o bloqueio do brew. Tente de novo quando ele terminar.";
@@ -356,6 +368,7 @@
 "Checking Brewfile…" = "Verificando o Brewfile…";
 "Checking for updates…" = "Procurando atualizações…";
 "Checking the new app…" = "Verificando o novo app…";
+"Checking the running app…" = "Verificando o app em execução…";
 "Checking what brew upgraded…" = "Verificando o que o brew atualizou…";
 "Checking what can be removed…" = "Verificando o que pode ser removido…";
 "Checking what is still installed…" = "Verificando o que ainda está instalado…";
@@ -411,6 +424,7 @@
 "Core: not the Intelbrew fork" = "Core: não é o fork do Intelbrew";
 "Couldn't check for updates" = "Não foi possível buscar atualizações";
 "Couldn't check for upgrades" = "Não foi possível procurar atualizações";
+"Couldn't check whether %@ restarted after the update." = "Não foi possível verificar se %@ reiniciou após a atualização.";
 "Couldn't load the catalog" = "Não foi possível carregar o catálogo";
 "Couldn't open Terminal. Copy the command instead." = "Não foi possível abrir o Terminal. Copie o comando.";
 "Couldn't open Terminal. Copy the commands instead." = "Não foi possível abrir o Terminal. Copie os comandos.";
@@ -887,6 +901,7 @@
 "Old version removed by cleanup" = "Versão antiga removida pela limpeza";
 "Old versions" = "Versões antigas";
 "Old versions, stale downloads and old logs. The versions you use now stay installed." = "Versões antigas, downloads obsoletos e logs antigos. As versões que você usa agora continuam instaladas.";
+"Older %@ extensions (%@) are waiting to be removed on reboot." = "Versões anteriores das extensões de %@ (%@) aguardam remoção na reinicialização.";
 "Older now (%lld)" = "Mais antigo agora (%lld)";
 "On disk" = "No disco";
 "One brew uninstall each" = "Um brew uninstall para cada";
@@ -1034,6 +1049,8 @@
 "Report an Issue…" = "Relatar um Problema…";
 "Requested" = "Solicitado";
 "Restart" = "Reiniciar";
+"Restart %@" = "Reiniciar %@";
+"Restart %@ when you're at this Mac." = "Reinicie %@ quando estiver neste Mac.";
 "Restore" = "Restaurar";
 "Restore %lld packages?" = "Restaurar %lld pacotes?";
 "Restore Plan…" = "Plano de Restauração…";
@@ -1331,6 +1348,7 @@
 "The cask says this app updates itself (auto_updates)." = "O cask diz que este app se atualiza sozinho (auto_updates).";
 "The disk is full" = "O disco está cheio";
 "The download isn't on the server" = "O download não está no servidor";
+"The download took too long and was stopped; each upgrade downloads what's missing itself" = "O download demorou demais e foi interrompido; cada atualização baixa o que estiver faltando";
 "The file brew downloaded isn't the one it expected: often an interrupted download, or a package that changed since brew last updated. Refresh (it runs brew update), then retry." = "O arquivo baixado pelo brew não é o esperado: muitas vezes um download interrompido, ou um pacote que mudou desde o último brew update. Atualize a lista (executa brew update) e tente de novo.";
 "The install from your last session has ended" = "A instalação da sua última sessão terminou";
 "The install keeps running, and Tankard checks it next launch." = "A instalação continua em execução, e o Tankard a verifica na próxima abertura.";
@@ -1480,6 +1498,7 @@
 "Update Homebrew" = "Atualizar o Homebrew";
 "Update needs Linux" = "A atualização requer Linux";
 "Updated %@" = "Atualizado %@";
+"Updated. Restart %@ to finish updating." = "Atualizado. Reinicie %@ para concluir a atualização.";
 "Updates" = "Atualizações";
 "Updates and notifications" = "Atualizações e notificações";
 "Updates itself" = "Atualiza sozinho";
@@ -1514,6 +1533,8 @@
 "Upgrade everything except what would build from source: %@. Shows the plan first." = "Atualizar tudo, exceto o que seria compilado do código-fonte: %@. Mostra o plano primeiro.";
 "Upgrade finished" = "Atualização concluída";
 "Upgrade finished with problems" = "Atualização concluída com problemas";
+"Upgrade finished; couldn't check restart" = "Atualização concluída; não foi possível verificar o reinício";
+"Upgrade finished; restart needed" = "Atualização concluída; reinício necessário";
 "Upgrade installs without a bottle" = "A atualização instala sem bottle";
 "Upgrade only the %lld selected packages that have a newer version" = "Atualizar só os %lld pacotes selecionados que têm versão mais nova";
 "Upgrade only what is selected, including rows the list does not show: %@" = "Atualizar somente a seleção, incluindo as linhas que a lista não mostra: %@";

@@ -132,7 +132,7 @@ struct RetiredDetail: View {
                         if installed != nil {
                             Text("installed").font(.system(size: 11)).foregroundStyle(.secondary)
                         } else {
-                            Button("Install \(r.name)") { store.installReplacement(for: p) }
+                            Button("Install \(r.name)") { Task { await store.installReplacement(for: p) } }
                                 .controlSize(.small)
                                 .disabled(store.isBusy || store.report == nil)
                                 .help(BrewCommands.display(BrewCommands.installArguments(kind: r.kind, qualifiedName: r.name)))
@@ -593,7 +593,7 @@ struct HistoryRow: View {
                         .padding(.horizontal, 4).overlay(RoundedRectangle(cornerRadius: 3).stroke(.tertiary, lineWidth: 0.5))
                 }
                 if e.canRetry {
-                    Button("Retry") { store.retry(e) }
+                    Button("Retry") { Task { await store.retry(e) } }
                         .controlSize(.small)
                         .disabled(store.isBusy)
                         .help(e.category == .upgrade

@@ -107,7 +107,7 @@ struct V094AppManagementGrantTests {
         try? await Task.sleep(for: .milliseconds(100))
         #expect(probe.calls == 0)
         #expect(!settings.appManagementExplained)
-        store.startInstall(appCask)
+        await store.startInstall(appCask)
         #expect(await waitUntil { store.upgrade != nil })
         #expect(store.appManagementPrompt == nil)
         #expect(settings.appManagementExplained)
@@ -124,7 +124,7 @@ struct V094AppManagementGrantTests {
         #expect(await waitUntil { state.check != nil && !state.isChecking })
         store.finishOnboarding()
         #expect(settings.appManagementExplained)
-        store.startInstall(appCask)
+        await store.startInstall(appCask)
         #expect(store.appManagementPrompt == nil)
         #expect(store.upgrade != nil)
         #expect(probe.calls == 1) // the Check only
@@ -148,7 +148,7 @@ struct V094AppManagementGrantTests {
         settings.appManagementExplained = explained
         let probe = FakeProbe(explained ? .blocked : .allowed)
         let store = await store(probe, settings: settings)
-        store.startInstall(appCask)
+        await store.startInstall(appCask)
         #expect((store.appManagementPrompt == nil) == explained)
         #expect((store.upgrade != nil) == explained)
         #expect(store.appManagementGrantCheck == nil)
@@ -160,13 +160,13 @@ struct V094AppManagementGrantTests {
         let store = await store(probe)
         let package = try #require(store.packages.first { $0.name == "google-chrome" })
         store.requestUninstall(package)
-        store.startInstall(appCask)
+        await store.startInstall(appCask)
         await probe.waitForFirstCall()
 
         #expect(store.isBusy)
         #expect(store.newRunBlocked)
         #expect(store.windowBrewActionsBlocked)
-        store.startUninstall(package)
+        await store.startUninstall(package)
         #expect(store.uninstallCandidate?.id == package.id)
         #expect(store.upgrade == nil)
 
@@ -187,10 +187,10 @@ struct V094AppManagementGrantTests {
         let index = try #require(report.packages.firstIndex { $0.name == "google-chrome" && $0.isManualUpgradeTarget })
         report.packages[index].appPaths = ["/Applications/Google Chrome.app", "/Applications/Google Chrome Canary.app"]
         store.report = report
-        store.requestUpgrade([report.packages[index]])
+        await store.requestUpgrade([report.packages[index]])
         try #require(store.upgradePlan?.runningAppsToRun == ["Google Chrome"])
 
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         await probe.waitForFirstCall()
         conditions.apps.append(canary)
         await probe.answer(.allowed)
@@ -210,7 +210,7 @@ struct V094AppManagementGrantTests {
         try? await Task.sleep(for: .milliseconds(100))
         #expect(await probe.calls == 0) // 0.9.8: nothing at launch
 
-        store.startInstall(appCask)
+        await store.startInstall(appCask)
         await probe.waitForFirstCall()
         #expect(store.newRunBlocked)
         #expect(store.appManagementPrompt == nil)
@@ -239,7 +239,7 @@ struct V094AppManagementGrantTests {
         let settings = closedSettings()
         let probe = FakeProbe(.allowed)
         let store = await store(probe, settings: settings)
-        store.startInstall(appCask)
+        await store.startInstall(appCask)
         #expect(await waitUntil { store.upgrade != nil })
         #expect(probe.calls == 1)
         #expect(store.appManagementPrompt == nil)
@@ -256,7 +256,7 @@ struct V094AppManagementGrantTests {
         try? await Task.sleep(for: .milliseconds(100))
         #expect(probe.calls == 0)
         expectWelcomeClosed(store)
-        store.startInstall(appCask)
+        await store.startInstall(appCask)
         #expect(await waitUntil { store.appManagementPrompt != nil })
         #expect(probe.calls == 1)
         #expect(store.appManagementPrompt?.reason == .firstUse)
@@ -282,7 +282,7 @@ struct V094AppManagementGrantTests {
         try? await Task.sleep(for: .milliseconds(100))
         #expect(probe.calls == 0) // 0.9.8: not at launch
         expectWelcomeClosed(next)
-        next.startInstall(appCask)
+        await next.startInstall(appCask)
         #expect(await waitUntil { !settings.appManagementExplained })
         #expect(await waitUntil { next.appManagementPrompt != nil })
         #expect(next.appManagementPrompt?.reason == .firstUse)
@@ -294,13 +294,13 @@ struct V094AppManagementGrantTests {
         let settings = closedSettings(explained: true)
         let probe = FakeProbe(.blocked)
         let store = await store(probe, settings: settings)
-        store.startInstall(appCask)
+        await store.startInstall(appCask)
         #expect(await waitUntil { store.appManagementPrompt != nil })
         #expect(store.appManagementPrompt?.reason == .firstUse)
         #expect(!settings.appManagementExplained)
         #expect(store.upgrade == nil)
         // "Continue Without It" runs it, without another probe.
-        store.appManagementNotNow()
+        await store.appManagementNotNow()
         #expect(store.upgrade != nil)
         #expect(probe.calls == 1)
         expectWelcomeClosed(store)
@@ -310,7 +310,7 @@ struct V094AppManagementGrantTests {
         let settings = closedSettings(explained: true)
         let probe = FakeProbe(.unknown) // the probe can't tell: the flag stays
         let store = await store(probe, settings: settings, fail: true)
-        store.startInstall(appCask)
+        await store.startInstall(appCask)
         #expect(await waitUntil { store.upgrade != nil })
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished && store.appManagementPrompt != nil })
@@ -329,7 +329,7 @@ struct V094AppManagementGrantTests {
         try? await Task.sleep(for: .milliseconds(100))
         #expect(probe.calls == 0) // 0.9.8: not at launch
         #expect(settings.appManagementExplained == explained)
-        store.startInstall(appCask) // the gate probes; "unknown" leaves the flag
+        await store.startInstall(appCask) // the gate probes; "unknown" leaves the flag
         #expect(await waitUntil { probe.calls == 1 })
         try? await Task.sleep(for: .milliseconds(100))
         #expect(settings.appManagementExplained == explained)
@@ -341,7 +341,7 @@ struct V094AppManagementGrantTests {
         let probe = FakeProbe(explained ? .blocked : .allowed)
         let store = await store(probe, settings: settings, exists: false)
         store.showOnboardingIfFirstLaunch(allowed: true)
-        store.startInstall(appCask) // at once, as before
+        await store.startInstall(appCask) // at once, as before
         #expect((store.appManagementPrompt == nil) == explained)
         #expect((store.upgrade != nil) == explained)
         #expect(probe.calls == 0)
@@ -364,7 +364,7 @@ struct V094AppManagementGrantTests {
         let settings = closedSettings(explained: explained)
         let off = await store(probe, settings: settings, refreshes: false)
         off.showOnboardingIfFirstLaunch(allowed: false)
-        off.startInstall(appCask)
+        await off.startInstall(appCask)
         #expect((off.appManagementPrompt == nil) == explained)
         #expect((off.upgrade != nil) == explained)
         try? await Task.sleep(for: .milliseconds(100))
@@ -376,8 +376,8 @@ struct V094AppManagementGrantTests {
         let settings = closedSettings()
         let probe = FakeProbe(.allowed)
         let store = await store(probe, settings: settings)
-        store.startInstall(appCask)
-        store.startInstall(appCask)
+        await store.startInstall(appCask)
+        await store.startInstall(appCask)
         #expect(store.upgrade == nil)
         #expect(await waitUntil { store.upgrade != nil })
         #expect(store.upgrade?.items.count == 1)
@@ -390,9 +390,9 @@ struct V094AppManagementGrantTests {
         let store = await store(probe, settings: settings)
         let item = AdoptPlanItem(token: "anybar", qualifiedName: "homebrew/cask/anybar", appPath: "/Applications/AnyBar.app",
                                  appVersion: "1.0", caskVersion: "1.0", autoUpdates: true, policy: .app)
-        #expect(store.startAdopt([item])) // not "didn't start"
+        #expect(await store.startAdopt([item])) // not "didn't start"
         #expect(store.adopt.policiesToSave["homebrew/cask/anybar"] == .app)
-        #expect(!store.startAdopt([item])) // one at a time
+        #expect(!(await store.startAdopt([item]))) // one at a time
         #expect(await waitUntil { store.upgrade != nil })
         #expect(store.upgrade?.action == .adopt)
         #expect(store.appManagementPrompt == nil)

@@ -297,7 +297,7 @@ struct AdminPasswordTests {
         let store = await store()
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
         let reads = store.refreshesCompleted
-        store.startUpgrade([chrome])
+        await store.startUpgrade([chrome])
         let cmd = try #require(store.upgrade?.items.first?.command)
         #expect(cmd.environment["SUDO_ASKPASS"] == Self.helper)
         // 0.8.4: the command as shown; the dialog words it ("To upgrade google-chrome.").
@@ -310,7 +310,7 @@ struct AdminPasswordTests {
         #expect(await waitForRead(store, after: reads))
 
         let formula = try #require(store.packages.first { $0.kind == .formula && $0.isManualUpgradeTarget })
-        store.startUpgrade([formula])
+        await store.startUpgrade([formula])
         let fcmd = try #require(store.upgrade?.items.first?.command)
         #expect(fcmd.environment["SUDO_ASKPASS"] == nil)
         #expect(fcmd.environment["HOMEBREW_TANKARD_ASKPASS_CONTEXT"] == nil)
@@ -319,7 +319,7 @@ struct AdminPasswordTests {
     @Test func noHelperNoVariable() async throws {
         let store = await store(helper: nil)
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.startUpgrade([chrome])
+        await store.startUpgrade([chrome])
         #expect(store.upgrade?.items.first?.command.environment["SUDO_ASKPASS"] == nil)
     }
 
@@ -328,12 +328,12 @@ struct AdminPasswordTests {
         store.demoRequirePassword("google-chrome")
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
         #expect(chrome.installsPkg == true)
-        store.requestUpgrade([chrome])
+        await store.requestUpgrade([chrome])
         let plan = try #require(store.upgradePlan)
         #expect(plan.needingPassword.map(\.name) == ["google-chrome"])
         #expect(plan.needsConfirmation)
         #expect(store.upgrade == nil)
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         let cmd = try #require(store.upgrade?.items.first?.command)
         #expect(cmd.environment["HOMEBREW_TANKARD_ASKPASS_CONTEXT"] == cmd.display)
     }
@@ -375,7 +375,7 @@ struct AdminPasswordTests {
         }
         let store = await store(runner: runner)
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.startUpgrade([chrome])
+        await store.startUpgrade([chrome])
         await #expect(waitUntil { store.upgrade?.isFinished == true })
         let session = try #require(store.upgrade)
         #expect(session.sudoOutcome == outcome)
@@ -477,7 +477,7 @@ struct AwaitingPasswordTests {
         var yielded: [pid_t] = []
         let (store, latch) = await rig(box) { yielded.append($0) }
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.startUpgrade([chrome])
+        await store.startUpgrade([chrome])
         let session = try #require(store.upgrade)
         await #expect(waitUntil { session.current != nil && box.finds > 1 })
         #expect(!session.awaitingPassword)
@@ -504,7 +504,7 @@ struct AwaitingPasswordTests {
         var yielded: [pid_t] = []
         let (store, latch) = await rig(box) { yielded.append($0) }
         let formula = try #require(store.packages.first { $0.kind == .formula && $0.isManualUpgradeTarget })
-        store.startUpgrade([formula])
+        await store.startUpgrade([formula])
         let session = try #require(store.upgrade)
         await #expect(waitUntil { session.current != nil })
         try await Task.sleep(for: .milliseconds(100))

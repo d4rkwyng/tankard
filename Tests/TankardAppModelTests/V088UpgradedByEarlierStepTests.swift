@@ -145,7 +145,7 @@ struct V088UpgradedEarlierHistoryTests {
         let store = AppStore(deps: deps, settings: testSettings())
         await store.start()
         let names = ["aws-c-auth", "s2n", "cmake"]
-        store.startUpgrade(names.map { var p = Package.command($0); p.upgradeAvailable = true; p.upgradeHasBottle = true; return p })
+        await store.startUpgrade(names.map { var p = Package.command($0); p.upgradeAvailable = true; p.upgradeHasBottle = true; return p })
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished })
         #expect(await waitUntil { store.history.entries.contains { $0.upgradedEarlierBy != nil } })

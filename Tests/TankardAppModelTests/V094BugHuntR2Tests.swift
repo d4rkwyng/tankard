@@ -222,18 +222,18 @@ struct V094PlanRunningAppsTests {
         await store.start()
         try #require(store.packages.contains { $0.name == "google-chrome" && $0.isManualUpgradeTarget })
         store.insights.settings.dontQuitAppsDuringUpgrade = true
-        store.requestUpgradeAllPlan()
+        await store.requestUpgradeAllPlan()
         let opened = try #require(store.upgradePlan)
         #expect(opened.runningAppsToRun.isEmpty)
 
         store.insights.settings.dontQuitAppsDuringUpgrade = false
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         #expect(store.upgrade == nil, "shows the open app first")
         let plan = try #require(store.upgradePlan)
         #expect(plan.runningAppsToRun == ["Google Chrome"])
         #expect(plan.runningAppsNote?.contains("Google Chrome") == true)
         #expect(plan.changedNote == nil, "the packages didn't change")
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished })
     }
@@ -248,10 +248,10 @@ struct V094PlanRunningAppsTests {
         let store = AppStore(deps: deps, settings: settings)
         store.autoUpdate.conditions = FixedConditions(ac: nil, idle: nil, apps: [V085RunningAppsTests.chrome])
         await store.start()
-        store.requestUpgradeAllPlan()
+        await store.requestUpgradeAllPlan()
         #expect(store.upgradePlan?.runningAppsToRun == ["Google Chrome"])
         store.insights.settings.dontQuitAppsDuringUpgrade = true
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished })
     }

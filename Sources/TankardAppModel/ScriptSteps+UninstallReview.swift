@@ -17,7 +17,7 @@ extension ScriptRunner {
             c.store.reveal(p.id)
             c.store.requestUninstall(p)
             c.store.uninstallRemovesOrphans = false
-            c.store.startUninstall(p)
+            await c.store.startUninstall(p)
             try await c.waitUntil("the confirmation or a notice", timeout: 120) {
                 c.store.uninstallAutoremoveReview != nil || c.store.busyNotice != nil || c.store.upgrade != nil
             }
@@ -53,7 +53,7 @@ extension ScriptRunner {
             c.store.reveal(p.id)
             c.store.requestUninstall(p)
             c.store.uninstallRemovesOrphans = false
-            c.store.startUninstall(p)
+            await c.store.startUninstall(p)
             try await c.waitUntil("the too-old alert or a notice", timeout: 120) {
                 c.store.brewTooOldForUninstall || c.store.uninstallAutoremoveReview != nil || c.store.busyNotice != nil || c.store.upgrade != nil
             }
@@ -71,7 +71,7 @@ extension ScriptRunner {
             c.store.reveal(p.id)
             c.store.requestUninstall(p)
             c.store.uninstallRemovesOrphans = false
-            c.store.startUninstall(p)
+            await c.store.startUninstall(p)
             try await c.waitUntil("the refusal or a confirmation", timeout: 120) {
                 c.store.uninstallAutoremoveReview != nil || c.store.busyNotice != nil || c.store.upgrade != nil
             }

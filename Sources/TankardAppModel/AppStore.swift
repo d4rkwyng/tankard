@@ -224,6 +224,22 @@ public final class AppStore {
         public var reopenGrace: Duration = .seconds(15)
         public var reopenPoll: Duration = .seconds(1)
         public var reopenVerify: Duration = .seconds(5)
+        /// 0.9.16: the bundle on disk for a cask (versions and creation
+        /// time). Default reads nothing (tests, demo). `live()` reads the
+        /// app's Info.plist and executable.
+        public var bundleFacts: @Sendable (Package) -> [InstalledBundleFacts] = { _ in [] }
+        /// 0.9.16: `systemextensionsctl list`. Default is a readable, empty list
+        /// (tests, demo): the tool never runs and nothing is stale or unverified.
+        /// An unreadable list (`.unknown`) is "couldn't check", never clean.
+        public var systemExtensionList: @Sendable () async -> SystemExtensionList.Parsed = { .entries([]) }
+        /// 0.9.16: the CFBundleVersion a running process loaded, by pid.
+        /// Default nil (tests, demo): unknown, never "current".
+        public var loadedVersion: @Sendable (Int32) -> String? = { _ in nil }
+        /// 0.9.16: how long Restart waits for a normal quit, and how often it looks.
+        public var restartTimeout: Duration = .seconds(20)
+        public var restartPoll: Duration = .milliseconds(500)
+        /// How long Restart keeps re-reading the loaded version while it is not yet readable or not yet new.
+        public var restartRecheckWindow: Duration = .seconds(10)
         /// A Brewfile's bytes (demo: a fixed one). 0.9.0 (F4): read once,
         /// regular files only, capped (BrewfileSnapshot.read); brew runs a
         /// private copy of these bytes, never the user's path.
@@ -317,6 +333,9 @@ public final class AppStore {
             d.autoRemoteProbe = { RemoteSessionProbe.run() }
             d.guiSession = { GUISession.allowsNoQuit(GUISession.current()) }
             d.reopenApp = { await RemoteSafeLive.open(bundleID: $0) }
+            d.bundleFacts = { package in (package.appPaths ?? []).map(InstalledBundleFacts.read) }
+            d.systemExtensionList = { await SystemExtensionCtl.list() }
+            d.loadedVersion = { LaunchServicesVersion.read(pid: $0) }
             d.homebrewChangedAt = { HomebrewChanges.latest(client: $0) }
             d.accountRunability = .live
             let times = BuildTimeSource.live()
@@ -384,6 +403,8 @@ public final class AppStore {
     /// What the reopen safety net found for each app, by package id (tests read it).
     @ObservationIgnored var reopenOutcomes: [String: ReopenWatch.Outcome] = [:]
     @ObservationIgnored var remoteReading: (Date, RemoteSession)?
+    /// 0.9.16: the full reading a Restart acts on (SSH included), same TTL.
+    @ObservationIgnored var restartRemoteReading: (Date, RemoteSession)?
     /// 0.9.10: when the app last came forward and looked at the deferred casks.
     @ObservationIgnored var lastActivationOffer: Date?
     /// The activity (plan, session, App Management pages) is showing:
@@ -496,9 +517,11 @@ public final class AppStore {
         }
         uninstallAutoremoveReview = nil
         pendingUninstallReview = nil
-        startSession(.uninstall, packages: pending.targets, isRetry: pending.isRetry, skipGate: pending.skipGate,
-                     skipCheck: pending.skipCheck, fromActivity: pending.fromActivity,
-                     autoremoveVetted: Set(review.extras))
+        Task {
+            await startSession(.uninstall, packages: pending.targets, isRetry: pending.isRetry, skipGate: pending.skipGate,
+                               skipCheck: pending.skipCheck, fromActivity: pending.fromActivity,
+                               autoremoveVetted: Set(review.extras))
+        }
     }
 
     /// Cancel: nothing is uninstalled.
@@ -558,7 +581,7 @@ public final class AppStore {
             }
             if extras.isEmpty {
                 // Nothing beyond what was named: no confirmation to ask for.
-                self.startSession(.uninstall, packages: targets, isRetry: isRetry, skipGate: skipGate, skipCheck: skipCheck,
+                await self.startSession(.uninstall, packages: targets, isRetry: isRetry, skipGate: skipGate, skipCheck: skipCheck,
                                   fromActivity: fromActivity, autoremoveVetted: [])
                 return
             }
@@ -1558,19 +1581,19 @@ public final class AppStore {
     }
 
     /// Installs one package from Discover through the queue and the sheet.
-    public func startInstall(_ entry: CatalogEntry) {
+    public func startInstall(_ entry: CatalogEntry) async {
         guard !installedIDs.contains(entry.id) else { return }
-        startSession(.install, packages: [entry.asPackage()])
+        await startSession(.install, packages: [entry.asPackage()])
     }
 
     /// The "Install (compiles)" confirmation's button. 0.9.4 (bug hunt R1
     /// review): while an automatic update runs it waits (the button is
     /// off); the confirmation used to close first, then startSession
     /// refused, so the user had to find the package and click again.
-    public func confirmCompileInstall(_ entry: CatalogEntry) {
+    public func confirmCompileInstall(_ entry: CatalogEntry) async {
         guard !newRunBlocked else { return }
         discover?.confirmInstall = nil
-        startInstall(entry)
+        await startInstall(entry)
     }
 
     /// Installed packages that need `p` (uninstall is blocked while any do).
@@ -1662,7 +1685,7 @@ public final class AppStore {
     /// on, its no-longer-needed dependencies follow, each by name (brew's
     /// autoremove stays off, so nothing else goes), and are skipped if an
     /// earlier step fails.
-    public func startUninstall(_ p: Package) {
+    public func startUninstall(_ p: Package) async {
         guard appManagementGrantCheck == nil else { return }
         uninstallCandidate = nil
         uninstallPackages = []
@@ -1682,7 +1705,7 @@ public final class AppStore {
             }
         }
         uninstallRootIDs = [p.id]
-        startSession(.uninstall, packages: Self.uninstallSteps([p] + orphans), skipCheck: skipCheck)
+        await startSession(.uninstall, packages: Self.uninstallSteps([p] + orphans), skipCheck: skipCheck)
         upgrade?.uninstallRootIDs = uninstallRootIDs
     }
 
@@ -1813,19 +1836,20 @@ public final class AppStore {
 
     /// Queues `brew upgrade` for each package, in order, and opens the sheet.
     /// `fromActivity`: started from the activity itself (startSession).
-    public func startUpgrade(_ packages: [Package]? = nil, fromActivity: Bool = false) {
+    public func startUpgrade(_ packages: [Package]? = nil, fromActivity: Bool = false) async {
         let origin = PlanOrigin(isUpgradeAll: packages == nil, skippedWhenOpened: [], heldWhenOpened: [])
-        startUpgrade(packages, fromActivity: fromActivity, origin: origin)
+        await startUpgrade(packages, fromActivity: fromActivity, origin: origin)
     }
 
     /// `origin`: the plan the run came from. A plan that needed no
     /// confirmation still hands its origin on, so an App Management prompt
     /// that rebuilds the plan keeps Upgrade All's baselines.
-    func startUpgrade(_ packages: [Package]?, fromActivity: Bool, origin: PlanOrigin) {
+    func startUpgrade(_ packages: [Package]?, fromActivity: Bool, origin: PlanOrigin) async {
         // 0.9.10: Upgrade All leaves connection-critical casks out while remote.
+        await refreshRemotePolicy()
         let targets = packages?.filter(\.isManualUpgradeTarget)
             ?? RemoteUpgrade.filterUpgradeAll(upgradable, policy: remotePolicyNow()).kept
-        startSession(.upgrade, packages: targets, fromActivity: fromActivity, origin: origin)
+        await startSession(.upgrade, packages: targets, fromActivity: fromActivity, origin: origin)
     }
 
     /// 0.9.4 (bug hunt R5): explicit upgrade targets as the list on screen
@@ -1843,12 +1867,12 @@ public final class AppStore {
     /// The Upgrade buttons (0.3): when any upgrade would compile, the sheet
     /// first shows the plan with the compile warnings and "Skip packages
     /// that would compile"; otherwise it starts at once, as before.
-    public func requestUpgrade(_ packages: [Package]? = nil, confirmedLeftOut: Set<UpgradePlan.LeftOutKey> = []) {
+    public func requestUpgrade(_ packages: [Package]? = nil, confirmedLeftOut: Set<UpgradePlan.LeftOutKey> = []) async {
         // 0.8.5 (review): not over the progress panel's plan or result
         // (the window's buttons say why); its own Retry goes through
         // `requestUpgradeInActivity`.
         guard !progressPanelHoldsActivity else { return }
-        requestUpgradeInActivity(packages, confirmedLeftOut: confirmedLeftOut)
+        await requestUpgradeInActivity(packages, confirmedLeftOut: confirmedLeftOut)
     }
 
     /// `requestUpgrade`, from the activity itself (Retry): may replace the
@@ -1858,7 +1882,7 @@ public final class AppStore {
     /// `forceConfirmation` (0.9.10): the plan sheet always shows, whatever
     /// the password and running-app state (the deferred class B casks).
     func requestUpgradeInActivity(_ packages: [Package]? = nil, skipCompiling: Bool = false,
-                                  forceConfirmation: Bool = false, confirmedLeftOut: Set<UpgradePlan.LeftOutKey> = []) {
+                                  forceConfirmation: Bool = false, confirmedLeftOut: Set<UpgradePlan.LeftOutKey> = []) async {
         // 0.9.4 (bug hunt): nor while an automatic update has the queue
         // (startSession refuses then; a plan opened now couldn't start).
         guard !newRunBlocked else { return }
@@ -1869,6 +1893,7 @@ public final class AppStore {
         guard !statusStale else { return rereadStaleStatus() }
         let targets = upgradeTargets(packages)
         guard !targets.isEmpty else { return }
+        await refreshRemotePolicy()
         // 0.9.10: while remote, connection-critical casks are left out of
         // Upgrade All, and class B ones can't run (see RemoteUpgrade).
         var plan = makeUpgradePlan(targets, explicit: packages != nil)
@@ -1876,6 +1901,7 @@ public final class AppStore {
         plan.confirmedLeftOut = confirmedLeftOut
         // 0.8.5: and when brew would close an app that is open now.
         plan.runningApps = runningCaskApps(plan.rows.map(\.package))
+        noteAppsThatStayOpen(&plan)
         // 0.9.4 (QA hold, R3): the plan names the selected targets the
         // filter or the search hides (a label only: whether the plan shows
         // and what it runs are as before). Not for Upgrade All.
@@ -1885,7 +1911,7 @@ public final class AppStore {
             upgradePlan = plan
             showUpgradeSheet = true
         } else {
-            startUpgrade(targets, fromActivity: true, origin: plan.origin)
+            await startUpgrade(targets, fromActivity: true, origin: plan.origin)
         }
     }
 
@@ -1912,6 +1938,44 @@ public final class AppStore {
             AutoUpdateSafeMode.runningApps(p, running: running, resolved: Self.isInputHook(p) ? resolvedBundleIDs(p) : []).map {
                 RunningCaskApp(packageID: p.id, name: $0.name.hasSuffix(".app") ? String($0.name.dropLast(4)) : p.name,
                                identity: $0.identity, held: dontQuit)
+            }
+        }
+    }
+
+    /// 0.9.16: casks whose app stays open because "Don't quit running apps"
+    /// is on. Class A while remote is named by `classARestartNote` instead
+    /// (that upgrade already passes `--no-quit`). Input-hook casks and
+    /// Tankard itself are named by their own notes.
+    func keepsRunningCaskApps(_ targets: [Package]) -> [RunningCaskApp] {
+        guard insights.settings.dontQuitAppsDuringUpgrade else { return [] }
+        let policy = remotePolicyNow()
+        let casks = targets.filter { p in
+            p.kind == .cask && !Self.isInputHook(p) && !SelfInstall.isTankardCask(p)
+                && RemoteUpgrade.environment(.upgrade, p, policy: policy).isEmpty
+        }
+        return openCaskApps(casks, held: true)
+    }
+
+    /// 0.9.16: class A casks in a remote plan whose app is open now. The
+    /// upgrade does not quit them, so the old process may still be running
+    /// when brew exits.
+    func classARunningNames(_ safe: [Package]) -> [String] {
+        openCaskApps(safe, held: false).map(\.name)
+    }
+
+    func noteAppsThatStayOpen(_ plan: inout UpgradePlan) {
+        plan.keepsRunningApps = keepsRunningCaskApps(plan.rows.map(\.package))
+        plan.classARunningNames = classARunningNames(plan.remoteSafe)
+    }
+
+    private func openCaskApps(_ casks: [Package], held: Bool) -> [RunningCaskApp] {
+        guard !casks.isEmpty else { return [] }
+        let running = autoUpdate.conditions.runningApps()
+        guard !running.isEmpty else { return [] }
+        return casks.flatMap { p in
+            AutoUpdateSafeMode.runningApps(p, running: running).map {
+                RunningCaskApp(packageID: p.id, name: $0.name.hasSuffix(".app") ? String($0.name.dropLast(4)) : p.name,
+                               identity: $0.identity, held: held)
             }
         }
     }
@@ -1977,6 +2041,7 @@ public final class AppStore {
         // the plan names, opened since, is named too.
         let known = Set(fresh.runningApps)
         fresh.runningApps += runningCaskApps(kept).filter { !known.contains($0) }
+        noteAppsThatStayOpen(&fresh)
         fresh.changedNote = plan.changedNote
         let targetsChanged = !fresh.sameTargets(as: plan)
         let newlyOpen = !Set(fresh.runningCaskAppsToRun + fresh.inputHookCaskAppsToRun)
@@ -1998,7 +2063,7 @@ public final class AppStore {
     }
 
     /// Start on the plan page.
-    public func confirmUpgradePlan() {
+    public func confirmUpgradePlan() async {
         guard upgradePlan != nil else { return }
         // 0.9.4 (bug hunt): an automatic update started while the plan
         // was open. startSession would refuse, leaving an empty sheet with
@@ -2022,7 +2087,9 @@ public final class AppStore {
         // Screen Sharing started, or ended). A fresh reading splits the plan
         // again; if that differs, the page shows the new split and nothing
         // runs until the next Confirm.
-        if let resplit = resplitPlanForRemote(plan) {
+        remoteReading = nil
+        await refreshRemotePolicy()
+        if let resplit = await resplitPlanForRemote(plan) {
             upgradePlan = resplit
             return
         }
@@ -2038,7 +2105,7 @@ public final class AppStore {
         let acknowledged = Set(plan.runningApps.filter { ids.contains($0.packageID) })
         // 0.9.7 (option A): the plan page named the password group; Start is
         // the consent to run it as one.
-        startSession(.upgrade, packages: run, fromActivity: true, acknowledgedApps: acknowledged,
+        await startSession(.upgrade, packages: run, fromActivity: true, acknowledgedApps: acknowledged,
                      passwordGroup: insights.settings.askPasswordOnce, origin: plan.origin)
         Task { await settlePinnedUpgradeIfIdle() }
     }
@@ -2086,6 +2153,7 @@ public final class AppStore {
         fresh.skippedWhenOpened = origin.skippedWhenOpened
         fresh.heldWhenOpened = origin.heldWhenOpened
         fresh.runningApps = runningCaskApps(kept)
+        noteAppsThatStayOpen(&fresh)
         let targetsChanged = !fresh.sameTargets(as: asked)
         // 0.9.4 (bug hunt R4): each open app by identity: a second app of
         // a cask whose first app was acknowledged isn't covered by it.
@@ -2115,9 +2183,9 @@ public final class AppStore {
     /// opens the plan like the other Upgrade buttons, with the compiling
     /// ones already skipped, so the open-apps note and the password lock
     /// and order show first; it no longer starts at once.
-    public func startUpgradeSkippingCompiles() {
+    public func startUpgradeSkippingCompiles() async {
         guard !progressPanelBlocksNewRun() else { return }
-        requestUpgradeInActivity(nil, skipCompiling: true)
+        await requestUpgradeInActivity(nil, skipCompiling: true)
     }
 
     /// The Upgrades filter's button: shown when some upgrades would
@@ -2146,10 +2214,10 @@ public final class AppStore {
 
     /// `brew reinstall --force-bottle --formula <qualified>` for each
     /// eligible package, through the queue and the sheet.
-    public func startReplaceWithBottle(_ targets: [Package]? = nil, fromActivity: Bool = false) {
+    public func startReplaceWithBottle(_ targets: [Package]? = nil, fromActivity: Bool = false) async {
         let chosen = (targets ?? bottleReplaceable).filter(BottleReplacement.isEligible)
         let prior = upgrade
-        startSession(.replaceBottle, packages: chosen, fromActivity: fromActivity)
+        await startSession(.replaceBottle, packages: chosen, fromActivity: fromActivity)
         // Being replaced: the new-bottle banner stops naming them.
         if let started = upgrade, started !== prior, var notice = bottleNotice {
             notice.keys.subtract(chosen.map(BottleAvailableNotificationDiff.key))
@@ -2358,7 +2426,7 @@ public final class AppStore {
     }
 
     /// The real `brew cleanup`, through the queue and the live log.
-    public func startCleanup() {
+    public func startCleanup() async {
         // 0.9.4 (bug hunt R1 review): the sheet (and its dry run) stays
         // while an automatic update runs; startSession would refuse.
         guard !newRunBlocked else { return }
@@ -2394,7 +2462,7 @@ public final class AppStore {
         // made a new one above). The sheet stays and says why.
         guard currentCleanupInputs()?.autoremoveRefusal == nil else { return }
         showCleanupSheet = false
-        startSession(.cleanup, packages: [Package.command("brew cleanup")])
+        await startSession(.cleanup, packages: [Package.command("brew cleanup")])
     }
 
     // MARK: build times (0.3)
@@ -2416,7 +2484,7 @@ public final class AppStore {
     /// Tankard can relaunch itself, the sheet turns to the relaunch offer
     /// (macOS applies the grant to a process started after it); otherwise
     /// run the pending operation (first use) or retry the blocked one once.
-    public func appManagementDone() {
+    public func appManagementDone() async {
         guard var p = appManagementPrompt else { return }
         if deps.relaunch != nil, p.stage == .explain {
             settings.appManagementExplained = true
@@ -2427,7 +2495,7 @@ public final class AppStore {
         // 0.9.4 (bug hunt R1 review): it would run now; it waits instead.
         guard !appManagementRunBlocked(p) else { return }
         settings.appManagementExplained = true
-        appManagementContinue()
+        await appManagementContinue()
     }
 
     /// 0.9.4 (bug hunt R1 review): the prompt's buttons that start brew
@@ -2443,7 +2511,7 @@ public final class AppStore {
 
     /// 0.8.1: carry on in this process ("Continue without relaunching"):
     /// first use runs what was asked for; a block is retried once.
-    public func appManagementContinue() {
+    public func appManagementContinue() async {
         guard let p = appManagementPrompt, !appManagementRunBlocked(p) else { return }
         settings.appManagementExplained = true
         guard !p.canRetry || appManagementUpgradeStillHolds(p, run: p.packages) else { return }
@@ -2452,7 +2520,7 @@ public final class AppStore {
             if upgrade == nil || upgrade?.isFinished == true { showUpgradeSheet = false }
             return
         }
-        startSession(p.action, packages: p.packages, isRetry: p.reason == .blocked, skipGate: true, fromActivity: true,
+        await startSession(p.action, packages: p.packages, isRetry: p.reason == .blocked, skipGate: true, fromActivity: true,
                      passwordGroup: p.reason == .firstUse && p.passwordGroup, origin: p.origin)
     }
 
@@ -2510,14 +2578,14 @@ public final class AppStore {
     /// 0.8.6 (M2): "Skip Apps": run only the targets that don't change
     /// apps (formulae, fonts…); with none, the same as Cancel. The
     /// explainer shows again before the next app change.
-    public func appManagementSkipApps() {
+    public func appManagementSkipApps() async {
         guard let p = appManagementPrompt, p.reason == .firstUse, p.canRetry else { return appManagementCancel() }
         let rest = p.others
         guard !rest.isEmpty else { return appManagementCancel() }
         guard !appManagementRunsBlocked else { return }
         guard appManagementUpgradeStillHolds(p, run: rest) else { return }
         appManagementPrompt = nil
-        startSession(p.action, packages: rest, skipGate: true, fromActivity: true, passwordGroup: p.passwordGroup,
+        await startSession(p.action, packages: rest, skipGate: true, fromActivity: true, passwordGroup: p.passwordGroup,
                      origin: p.origin)
     }
 
@@ -2554,7 +2622,7 @@ public final class AppStore {
     /// uninstall through its confirmation (which works out the unused
     /// dependencies again and rechecks each before it runs), an install or
     /// adopt through startSession's own checks.
-    public func appManagementResumeConfirm() {
+    public func appManagementResumeConfirm() async {
         // 0.9.4 (bug hunt R1 review): the offer stays while brew runs.
         guard let r = appManagementResume, !appManagementRunsBlocked else { return }
         // 0.9.4 (bug hunt R4): the offer resolved its targets at launch.
@@ -2588,7 +2656,7 @@ public final class AppStore {
             }
             showUpgradeSheet = false
             // The plan (an app open now, a compile, a password) or the run.
-            requestUpgrade(kept, confirmedLeftOut: confirmedLeftOut)
+            await requestUpgrade(kept, confirmedLeftOut: confirmedLeftOut)
         case .uninstall:
             showUpgradeSheet = false
             // 0.9.4 (bug hunt R4): as the list shows it now (gone: nothing to remove).
@@ -2602,7 +2670,7 @@ public final class AppStore {
         default:
             let run = r.packages.filter { !installedIDs.contains($0.id) }
             guard !run.isEmpty else { showUpgradeSheet = false; return }
-            startSession(r.action, packages: run, fromActivity: true)
+            await startSession(r.action, packages: run, fromActivity: true)
             if r.action == .adopt, isUpgrading || appManagementPrompt != nil || appManagementGrantCheck?.action == .adopt {
                 adopt.policiesToSave = r.policies.compactMapValues(SelfUpdatePolicy.init(rawValue:))
             }
@@ -2626,7 +2694,7 @@ public final class AppStore {
     /// "Continue Without It" (0.8.5: "Not now"): first use still runs what
     /// the user asked for (it may already be allowed); after a block
     /// ("Close"), just closes.
-    public func appManagementNotNow() {
+    public func appManagementNotNow() async {
         guard let p = appManagementPrompt else { return }
         if p.reason == .firstUse, appManagementRunBlocked(p) { return }
         settings.appManagementExplained = true
@@ -2634,7 +2702,7 @@ public final class AppStore {
         appManagementPrompt = nil
         if p.reason == .firstUse, p.canRetry {
             // 0.9.7 (re-gate N1): the plan's password group goes with it.
-            startSession(p.action, packages: p.packages, skipGate: true, fromActivity: true, passwordGroup: p.passwordGroup,
+            await startSession(p.action, packages: p.packages, skipGate: true, fromActivity: true, passwordGroup: p.passwordGroup,
                          origin: p.origin)
         } else if upgrade == nil {
             showUpgradeSheet = false
@@ -2703,13 +2771,14 @@ public final class AppStore {
                       skipCheck: ((Package) -> CommandQueue.SkipCheck?)? = nil, fromActivity: Bool = false,
                       acknowledgedApps: Set<RunningCaskApp> = [], grantChecked: Bool = false,
                       passwordGroup: Bool = false, origin: PlanOrigin = .handPicked,
-                      autoremoveVetted: Set<String>? = nil) {
+                      autoremoveVetted: Set<String>? = nil) async {
         // 0.8.5: nothing else replaces the progress panel's
         // run (a hidden, failed one nobody has read among them): Clean Up,
         // Remove Unused, Taps, Brewfile, Adopt, Turn On Apps say why.
         guard fromActivity || !progressPanelBlocksNewRun() else { return }
         // 0.9.10: one look at the session for this run. Class B casks never
         // start while remote (the plan offers them "when at this Mac").
+        await refreshRemotePolicy()
         let policy = remotePolicyNow()
         var targets = withoutRemoteBlocked(action, requested, policy: policy)
         if appManagementGrantCheck != nil, let first = targets.first {
@@ -2759,7 +2828,7 @@ public final class AppStore {
             // 0.9.4: go by the probe, not only by what was clicked before.
             if !grantChecked, let path = appManagementRefreshTarget() {
                 return refreshAppManagementGrant(path, before: action, targets: targets) { [weak self] in
-                    self?.startSession(action, packages: targets, skipCheck: skipCheck, fromActivity: fromActivity,
+                    await self?.startSession(action, packages: targets, skipCheck: skipCheck, fromActivity: fromActivity,
                                        acknowledgedApps: acknowledgedApps, grantChecked: true, passwordGroup: passwordGroup,
                                        origin: origin, autoremoveVetted: autoremoveVetted)
                 }
@@ -2916,6 +2985,13 @@ public final class AppStore {
         }
         upgrade?.foreignAskpass = foreign
         upgrade?.appNoticeAfter = { [weak self] p, succeeded in self?.inputHookNotice(p, succeeded: succeeded) }
+        // 0.9.16: a cask brew exited 0 for may still be the old process.
+        if action == .upgrade {
+            upgrade?.staleAfterStep = { [weak self] package in
+                guard let self else { return nil }
+                return await self.staleUpgradeMark(package)
+            }
+        }
         upgrade?.selfReplacedCheck = deps.selfBundleReplaced
         // 0.8.5: time so far and an estimate for builds from source.
         if let u = upgrade {

@@ -78,7 +78,7 @@ struct V098GauntletFixesTests {
         }
         defer { try? FileManager.default.removeItem(at: r.dir) }
         await r.store.start()
-        r.store.startUpgrade()
+        await r.store.startUpgrade()
         let session = try #require(r.store.upgrade)
         #expect(await waitUntil { session.isFinished })
         let names = session.failedItems.map(\.package.name)

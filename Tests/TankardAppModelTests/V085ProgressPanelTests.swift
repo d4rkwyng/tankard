@@ -47,7 +47,7 @@ struct V085ProgressPanelTests {
         let hold = Latch()
         let store = await rig(hold: hold)
         #expect(!store.upgradable.isEmpty)
-        let shown = store.requestUpgradeFromMenuBar(nil, windowInFront: false)
+        let shown = await store.requestUpgradeFromMenuBar(nil, windowInFront: false)
         #expect(shown == .progressPanel)
         #expect(store.activityPresentation == .progressPanel)
         #expect(store.showsProgressPanel)
@@ -55,7 +55,7 @@ struct V085ProgressPanelTests {
         // The plan page (something compiles or asks for the password)
         // shows in the panel too, and confirming keeps the run there.
         if store.upgradePlan != nil {
-            store.confirmUpgradePlan()
+            await store.confirmUpgradePlan()
         }
         let session = try #require(store.upgrade)
         #expect(!session.isFinished)
@@ -68,7 +68,7 @@ struct V085ProgressPanelTests {
         let hold = Latch()
         let store = await rig(hold: hold)
         let p = try plain(store)[0]
-        #expect(store.requestUpgradeFromMenuBar([p], windowInFront: false) == .progressPanel)
+        #expect(await store.requestUpgradeFromMenuBar([p], windowInFront: false) == .progressPanel)
         let session = try #require(store.upgrade)
         #expect(session.packages.map(\.id) == [p.id])
         #expect(store.showsProgressPanel)
@@ -80,23 +80,23 @@ struct V085ProgressPanelTests {
         // Main window in front: today's sheet.
         let front = await rig()
         let q = try plain(front)[0]
-        #expect(front.requestUpgradeFromMenuBar([q], windowInFront: true) == .mainWindowSheet)
+        #expect(await front.requestUpgradeFromMenuBar([q], windowInFront: true) == .mainWindowSheet)
         #expect(front.showsActivitySheet && !front.showsProgressPanel)
     }
 
     @Test func somethingAlreadyInTheSheetStaysThere() async throws {
         let store = await rig()
         // An earlier plan left open in the window.
-        store.requestUpgradeAllPlan()
+        await store.requestUpgradeAllPlan()
         #expect(store.showsActivitySheet)
-        #expect(store.requestUpgradeFromMenuBar(nil, windowInFront: false) == .mainWindowSheet)
+        #expect(await store.requestUpgradeFromMenuBar(nil, windowInFront: false) == .mainWindowSheet)
         #expect(store.showsActivitySheet && !store.showsProgressPanel)
     }
 
     @Test func nothingToUpgradeOpensNoPanel() async throws {
         let store = await rig()
         let none: [Package] = []
-        #expect(store.requestUpgradeFromMenuBar(none, windowInFront: false) == .mainWindowSheet)
+        #expect(await store.requestUpgradeFromMenuBar(none, windowInFront: false) == .mainWindowSheet)
         #expect(!store.showUpgradeSheet && store.activityPresentation == .mainWindowSheet)
     }
 
@@ -105,7 +105,7 @@ struct V085ProgressPanelTests {
         let calls = CallLog()
         let store = await rig(hold: hold, calls: calls)
         let ps = try plain(store, count: 2)
-        store.requestUpgradeFromMenuBar(ps, windowInFront: false)
+        await store.requestUpgradeFromMenuBar(ps, windowInFront: false)
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.current != nil })
         store.moveActivityToMainWindow()
@@ -134,7 +134,7 @@ struct V085ProgressPanelTests {
         store.notifier = notifier
         store.settings.notifyNewUpgrades = true
         let ps = try plain(store, count: 2)
-        store.requestUpgradeFromMenuBar(ps, windowInFront: false)
+        await store.requestUpgradeFromMenuBar(ps, windowInFront: false)
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished })
         #expect(session.finishedCleanly)
@@ -153,7 +153,7 @@ struct V085ProgressPanelTests {
         let quiet = await rig()
         let n2 = FakeNotifier()
         quiet.notifier = n2
-        quiet.requestUpgradeFromMenuBar(try plain(quiet), windowInFront: false)
+        _ = await quiet.requestUpgradeFromMenuBar(try plain(quiet), windowInFront: false)
         #expect(await waitUntil { quiet.upgrade == nil && !quiet.showUpgradeSheet })
         #expect(n2.posted.count == 1)
     }
@@ -165,7 +165,7 @@ struct V085ProgressPanelTests {
         let notifier = FakeNotifier()
         failingStore.notifier = notifier
         failingStore.settings.notifyNewUpgrades = true
-        failingStore.requestUpgradeFromMenuBar(ps, windowInFront: false)
+        _ = await failingStore.requestUpgradeFromMenuBar(ps, windowInFront: false)
         let session = try #require(failingStore.upgrade)
         #expect(await waitUntil { session.isFinished })
         #expect(session.hasProblems && !session.finishedCleanly)
@@ -182,7 +182,7 @@ struct V085ProgressPanelTests {
         let hold = Latch()
         let store = await rig(hold: hold)
         let ps = try plain(store, count: 2)
-        store.requestUpgradeFromMenuBar(ps, windowInFront: false)
+        await store.requestUpgradeFromMenuBar(ps, windowInFront: false)
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.current != nil })
         session.stopAfterCurrent()
@@ -196,7 +196,7 @@ struct V085ProgressPanelTests {
     @Test func closingWhileRunningHidesAndTheRunGoesOn() async throws {
         let hold = Latch()
         let store = await rig(hold: hold)
-        store.requestUpgradeFromMenuBar(try plain(store), windowInFront: false)
+        await store.requestUpgradeFromMenuBar(try plain(store), windowInFront: false)
         let session = try #require(store.upgrade)
         store.closeProgressPanel()
         // 0.8.5 review: the first time in a launch it asks.
@@ -213,7 +213,7 @@ struct V085ProgressPanelTests {
     @Test func theMenuGateCountsThePanel() async throws {
         let hold = Latch()
         let store = await rig(hold: hold)
-        store.requestUpgradeFromMenuBar(try plain(store), windowInFront: false)
+        await store.requestUpgradeFromMenuBar(try plain(store), windowInFront: false)
         #expect(store.showsProgressPanel)
         #expect(store.isSheetPresented)
         #expect(store.menuActionsBlocked)
@@ -234,7 +234,7 @@ struct V085ProgressPanelTests {
         let calls = CallLog()
         let ps = try plain(await rig(), count: 2)
         let failing = await rig(failing: [ps[0].name], relaunch: { calls.add(["relaunch"]); return true })
-        failing.requestUpgradeFromMenuBar(ps, windowInFront: false)
+        _ = await failing.requestUpgradeFromMenuBar(ps, windowInFront: false)
         let session = try #require(failing.upgrade)
         #expect(await waitUntil { session.isFinished })
         #expect(failing.showsProgressPanel)
@@ -249,7 +249,7 @@ struct V085ProgressPanelTests {
         let store = await rig()
         let cask = AppStore.demoTankardCask(bundlePath: "/Applications/Tankard.app")
         store.activityPresentation = .progressPanel
-        store.startSession(.upgrade, packages: [cask])
+        await store.startSession(.upgrade, packages: [cask])
         #expect(store.showsProgressPanel)
         let requests = store.mainWindowRequests
         let session = try #require(store.upgrade)

@@ -332,7 +332,7 @@ struct UpgradePlanTests {
 
     @Test func planShowsCompilesAndCanSkipThem() async throws {
         let (store, log) = try await rig()
-        store.requestUpgrade()
+        await store.requestUpgrade()
         let plan = try #require(store.upgradePlan)
         #expect(store.showUpgradeSheet)
         #expect(store.upgrade == nil) // nothing started yet
@@ -343,7 +343,7 @@ struct UpgradePlanTests {
         #expect(plan.startTitle == "Upgrade 5")
         store.setPlanSkipCompiling(true)
         #expect(store.upgradePlan?.startTitle == "Upgrade 4 (skip 1)")
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         #expect(store.upgradePlan == nil)
         let session = try #require(store.upgrade)
         #expect(session.items.map(\.package.name).sorted() == ["openssl@4", "python@3.15", "sqlite", "xz"])
@@ -354,26 +354,26 @@ struct UpgradePlanTests {
     @Test func nothingCompilingStartsAtOnce() async throws {
         let (store, _) = try await rig()
         let xz = try #require(store.packages.first { $0.name == "xz" })
-        store.requestUpgrade([xz])
+        await store.requestUpgrade([xz])
         #expect(store.upgradePlan == nil)
         #expect(store.upgrade?.items.count == 1)
     }
 
     @Test func skipCompilingFromTheFilter() async throws {
         let (store, _) = try await rig()
-        store.startUpgradeSkippingCompiles()
+        await store.startUpgradeSkippingCompiles()
         // 0.8.5 (F1): the plan first, with ruby already skipped.
         #expect(store.upgrade == nil)
         #expect(store.upgradePlan?.skipCompiling == true)
         #expect(store.upgradePlan?.startTitle == "Upgrade 4 (skip 1)")
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         #expect(store.upgrade?.items.count == 4)
         #expect(store.upgrade?.items.contains { $0.package.name == "ruby" } == false)
     }
 
     @Test func cancelLeavesNothingRunning() async throws {
         let (store, log) = try await rig()
-        store.requestUpgrade()
+        await store.requestUpgrade()
         store.cancelUpgradePlan()
         #expect(store.upgradePlan == nil)
         #expect(!store.showUpgradeSheet)
@@ -400,9 +400,9 @@ struct ReplaceWithBottleTests {
         #expect(BrewCommands.replaceWithBottleArguments(for: vim) == ["reinstall", "--force-bottle", "--formula", "homebrew/core/vim"])
         // A package that isn't eligible is dropped, not run.
         let xz = try #require(store.packages.first { $0.name == "xz" })
-        store.startReplaceWithBottle([xz])
+        await store.startReplaceWithBottle([xz])
         #expect(store.upgrade == nil)
-        store.startReplaceWithBottle()
+        await store.startReplaceWithBottle()
         let session = try #require(store.upgrade)
         #expect(session.action == .replaceBottle)
         #expect(session.title == "Reinstalling vim from a bottle")
@@ -418,7 +418,7 @@ struct ReplaceWithBottleTests {
     @Test func demoEndToEnd() async throws {
         let store = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0.01))
         await store.start()
-        store.startReplaceWithBottle()
+        await store.startReplaceWithBottle()
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished })
         #expect(await waitUntil { !store.isRefreshing && store.bottleReplaceable.isEmpty })
@@ -446,7 +446,7 @@ struct CleanupStoreTests {
         #expect(c.cacheBytes == Int64(412_388) * 1024)
         #expect(c.extraEnvironment == [:])
         #expect(c.problem == nil)
-        store.startCleanup()
+        await store.startCleanup()
         #expect(!store.showCleanupSheet)
         let session = try #require(store.upgrade)
         #expect(session.action == .cleanup)
@@ -537,21 +537,21 @@ struct AppManagementTests {
         // Formulae never trigger it.
         let formula = try #require(store.packages.first { $0.kind == .formula && $0.upgradeAvailable })
         var reads = store.refreshesCompleted
-        store.startUpgrade([formula])
+        await store.startUpgrade([formula])
         #expect(store.appManagementPrompt == nil)
         let first = try #require(store.upgrade)
         #expect(await waitUntil { first.isFinished })
         #expect(await waitForRead(store, after: reads))
         store.closeUpgrade()
 
-        store.startUpgrade([chrome])
+        await store.startUpgrade([chrome])
         let prompt = try #require(store.appManagementPrompt)
         #expect(prompt.reason == .firstUse)
         #expect(prompt.packages.map(\.name) == ["google-chrome"])
         #expect(store.upgrade == nil) // waits for the user
         #expect(store.showUpgradeSheet)
         reads = store.refreshesCompleted
-        store.appManagementDone()
+        await store.appManagementDone()
         #expect(settings.appManagementExplained)
         #expect(store.appManagementPrompt == nil)
         let session = try #require(store.upgrade)
@@ -563,7 +563,7 @@ struct AppManagementTests {
         // Remembered: the next cask change starts straight away.
         let other = try #require(store.packages.first { $0.kind == .cask })
         store.requestUninstall(other)
-        store.startUninstall(other)
+        await store.startUninstall(other)
         #expect(await waitUntil { store.upgrade != nil })
         #expect(store.appManagementPrompt == nil)
         #expect(store.upgrade != nil)
@@ -573,9 +573,9 @@ struct AppManagementTests {
         let settings = testSettings()
         let store = await arm64Store(fail: false, settings: settings)
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.startUpgrade([chrome])
+        await store.startUpgrade([chrome])
         #expect(store.appManagementPrompt?.reason == .firstUse)
-        store.appManagementNotNow()
+        await store.appManagementNotNow()
         #expect(settings.appManagementExplained)
         #expect(store.upgrade?.items.first?.package.name == "google-chrome")
     }
@@ -585,7 +585,7 @@ struct AppManagementTests {
         settings.appManagementExplained = true
         let store = await arm64Store(fail: true, settings: settings)
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.startUpgrade([chrome])
+        await store.startUpgrade([chrome])
         let first = try #require(store.upgrade)
         #expect(await waitUntil { first.isFinished })
         #expect(first.failedItems.count == 1)
@@ -594,7 +594,7 @@ struct AppManagementTests {
         #expect(prompt.reason == .blocked)
         #expect(store.showUpgradeSheet)
 
-        store.appManagementDone()
+        await store.appManagementDone()
         let retry = try #require(store.upgrade)
         #expect(retry !== first)
         #expect(retry.isRetry)
@@ -619,10 +619,10 @@ struct AppManagementTests {
         let store = AppStore(deps: AppStore.Dependencies(makeClient: { client }, streamRunner: runner, cache: nil, logURL: nil), settings: settings)
         await store.start()
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.startUpgrade([chrome])
+        await store.startUpgrade([chrome])
         #expect(await waitUntil { store.upgrade?.isFinished == true })
         #expect(store.appManagementPrompt?.reason == .blocked)
-        store.appManagementDone()
+        await store.appManagementDone()
         #expect(await waitUntil { store.upgrade?.isRetry == true && store.upgrade?.isFinished == true })
         #expect(store.appManagementPrompt == nil) // once only
         #expect(log.calls.filter { $0 == ["upgrade", "--cask", "homebrew/cask/google-chrome"] }.count == 2)
@@ -631,7 +631,7 @@ struct AppManagementTests {
         store.closeUpgrade()
         #expect(await waitUntil { !store.isRefreshing })
         let formula = try #require(store.packages.first { $0.kind == .formula && $0.upgradeAvailable })
-        store.startUpgrade([formula])
+        await store.startUpgrade([formula])
         #expect(await waitUntil { store.upgrade?.isFinished == true })
         #expect(store.upgrade?.blockedPackages.isEmpty == true)
         #expect(store.appManagementPrompt == nil)

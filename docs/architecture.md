@@ -156,7 +156,10 @@ TankardAppModel  no SwiftUI; everything the app does, tested on its own
   History          0.6: HistoryLog (Application Support history.json, last 500,
                    the auto-update log's JSON format), HistoryRecorder (the
                    queue's observer: every queued command, its result and
-                   duration), filters and Retry (through the queue)
+                   duration), filters and Retry (through the queue). A missing
+                   file starts empty; a read error other than a missing file
+                   leaves the stored log in place, and corrupt JSON is set
+                   aside before a new file is written.
   TapsStore        0.7: the Taps sheet (`brew tap-info --installed --json`,
                    read-only), Add/Remove (`brew tap`/`untap` through the queue
                    and the activity sheet), Trust (`brew trust --tap`, one queued
@@ -699,6 +702,25 @@ and Tankard never runs sudo), so it changes what it runs while a session is remo
   ("... Tankard opened it again" / "... could not open it again. Open it from the
   Applications folder when you are at this Mac."). It covers a cancelled or timed-out
   password dialog after brew quit the app. An app that wasn't open isn't opened.
+- **Stale running app** (0.9.16, `StaleRunningApp`): brew can exit 0 while the
+  app that was already open keeps the old code (`--no-quit`, or a package whose
+  quit step does nothing). No public API reports the CFBundleVersion the process
+  loaded, so Tankard reads it with `/usr/bin/lsappinfo` for the matching pids
+  and compares it with the bundle on disk. Equal is current, different is stale,
+  and either side missing is unknown; unknown is never reported as a clean
+  upgrade. `systemextensionsctl list` (no privileges; an unreadable list is
+  unknown and never stale) catches an extension still on the old version. The
+  finished sheet then says "Upgrade finished; restart needed" and
+  "Updated. Restart <App> to finish updating." History stays succeeded. Restart
+  calls the existing `requestQuit` (`NSRunningApplication.terminate`) and never
+  force-kills. If the app is still running after about 20 seconds, Tankard says
+  "<App> didn't quit; restart it yourself." and leaves it running, marker kept.
+  After a quit it reopens the app and checks again, for up to 10 seconds, until
+  the loaded version is the new one. A connection-critical cask
+  (class A or B, including Tailscale) gets no Restart button while any remote
+  session is detected: "Restart <App> when you're at this Mac.", checked again
+  at click time. With "Don't quit running apps" on, the plan warns that an open
+  target keeps running the old version until you restart it.
 
 ### Hand check before every release that touches upgrades
 
@@ -970,7 +992,9 @@ formula that compiles is left to its own step. The user's `HOMEBREW_DOWNLOAD_CON
 (brew.env, the environment or a shell profile) is passed on. Progress counts brew's
 "✔︎ Bottle x" / "✔︎ Cask x" / "✘ …" lines (or "Downloaded to:" with concurrency 1;
 `FetchOutput`). A download that fails fails no package: that package's own step
-downloads it again and fails with brew's own error if it still can't.
+downloads it again and fails with brew's own error if it still can't. An automatic
+run's `brew fetch` is also stopped after an hour if it hangs, so a stalled download
+cannot hold the run.
 
 **Stop Now, the lock wait and quitting (0.8.3).** Stop Now cancels the queue item. A download-only step
 (`brew fetch`) and `brew update` get the runner's SIGINT, SIGTERM, SIGKILL sequence at once (see *Why the
@@ -1057,12 +1081,18 @@ names the held package. A direct hold on the formula itself still reports its ow
 reason. A running cask app is
 matched by the app path and the bundle ids from `brew info`'s artifacts; every automatic
 cask upgrade runs with `HOMEBREW_NO_UPGRADE_QUIT_CASKS=1`. The log is
-`~/Library/Application Support/net.mindtricks.tankard/auto-update-log.json`. Test hooks:
+`~/Library/Application Support/net.mindtricks.tankard/auto-update-log.json`.
+A missing log starts empty; a read error other than a missing file leaves
+the stored runs in place, and corrupt JSON is set aside before a new file
+is written. Test hooks:
 `defaults write net.mindtricks.tankard autoUpdateDryRun -bool true` (plan and log, run no
 brew command) and `defaults write net.mindtricks.tankard autoUpdateOnly -array xz` (limit
 a run to the named packages; `defaults delete … autoUpdateOnly` removes the limit).
 Before the upgrades, one `brew fetch` per kind downloads them (see *Parallel downloads*).
-Every automatic command runs with `HOMEBREW_NO_SUDO=1` and no `SUDO_ASKPASS`, and a
+That fetch is stopped after an hour if it hangs (the same queue cancel as an upgrade
+step's time limit): the timeout is logged, the Auto-update log notes it, and each
+upgrade still downloads what's missing itself. Every automatic command runs with
+`HOMEBREW_NO_SUDO=1` and no `SUDO_ASKPASS`, and a
 brew.env `HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK` pauses the runs (see *The user's
 settings*).
 

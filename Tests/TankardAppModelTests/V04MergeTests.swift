@@ -27,7 +27,7 @@ struct V04HeldUpgradeTests {
         #expect(!summary.rows.contains { $0.id == openssl.id })
         #expect(!UpgradeNotificationDiff.keys(store.packages).contains { $0.hasPrefix(openssl.id + "@") })
         #expect(store.pinnedUpgrades.map(\.name) == ["openssl@4"])
-        store.upgradeVulnerable()
+        await store.upgradeVulnerable()
         #expect(store.upgrade == nil)
     }
 

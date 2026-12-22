@@ -79,7 +79,7 @@ struct UninstallConfirmListMatchTests {
         let (store2, log2, _, first2) = try await confirm.rig([.ok(extras: []), .ok(extras: [second.name]), .ok(extras: [])])
         _ = (store, log)
         let second2 = try #require(store2.packages.first { $0.name == second.name })
-        store2.startSession(.uninstall, packages: [first2, second2])
+        await store2.startSession(.uninstall, packages: [first2, second2])
         #expect(await waitUntil { store2.upgrade?.isFinished == true || store2.uninstallAutoremoveReview != nil })
         #expect(store2.uninstallAutoremoveReview == nil)
         #expect(await waitUntil { store2.upgrade?.isFinished == true })
@@ -93,7 +93,7 @@ struct UninstallConfirmListMatchTests {
         let second = try #require(store.packages.first {
             $0.kind == .formula && !$0.pinned && Set($0.installedVersions).count <= 1 && $0.qualifiedName != first.qualifiedName
         })
-        store.startSession(.uninstall, packages: [first, second])
+        await store.startSession(.uninstall, packages: [first, second])
         #expect(await waitUntil { store.uninstallAutoremoveReview != nil })
         store.confirmUninstallAutoremoveReview()
         #expect(await waitUntil { store.upgrade?.isFinished == true })
@@ -122,7 +122,7 @@ struct UninstallConfirmListMatchTests {
         store.demoRequirePassword("google-chrome")
         let xz = try #require(store.packages.first { $0.kind == .formula && $0.name == "xz" })
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.startSession(.uninstall, packages: [xz, chrome])
+        await store.startSession(.uninstall, packages: [xz, chrome])
         #expect(await waitUntil { store.upgrade != nil })
         let session = try #require(store.upgrade, "the uninstall did not start: \(store.busyNotice ?? "no notice")")
         box.files = [("~/.homebrew/brew.env", ["SUDO_ASKPASS": helper])]

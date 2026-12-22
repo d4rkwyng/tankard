@@ -86,7 +86,7 @@ struct V087UntrustedTapTests {
         let store = AppStore(deps: AppStore.Dependencies(makeClient: { client }, streamRunner: runner, cache: nil, logURL: nil))
         await store.start()
         let xz = try #require(store.packages.first { $0.name == "xz" })
-        store.startUpgrade([xz])
+        await store.startUpgrade([xz])
         #expect(await waitUntil { store.upgrade?.isFinished == true })
         let s = try #require(store.upgrade)
         #expect(s.failureKinds == [.untrustedTap])

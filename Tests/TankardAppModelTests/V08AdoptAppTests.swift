@@ -323,7 +323,7 @@ struct V08AdoptAppTests {
         // The demo's brew has no such cask: the adopt fails.
         let bad = AdoptPlanItem(token: "no-such-cask", qualifiedName: "homebrew/cask/no-such-cask", appPath: "/Applications/Nope.app",
                                 appVersion: "1.0", caskVersion: "1.0", autoUpdates: true, policy: .app)
-        #expect(store.startAdopt([bad]))
+        #expect(await store.startAdopt([bad]))
         // Not saved before the run.
         #expect(store.upgradeRules.selfUpdatePolicy("homebrew/cask/no-such-cask") == .automatic)
         #expect(await waitUntil { store.upgrade?.isFinished == true })
@@ -357,7 +357,7 @@ struct V08AdoptAppTests {
         store.closeToolSheet()
         store.settings.appManagementExplained = true // no first-use explainer in between
         store.requestUninstall(ob)
-        store.startUninstall(ob)
+        await store.startUninstall(ob)
         #expect(await waitUntil { store.upgrade?.isFinished == true })
         #expect(store.upgrade?.succeededCount == 1)
         #expect(store.upgradeRules.selfUpdatePolicies[SelfUpdateRule.key(ob)] == nil)
@@ -380,7 +380,7 @@ struct V08AdoptAppTests {
         store.adopt.requestAdopt()
         #expect(store.adopt.pendingConfirm != nil)
         store.confirmAdopt()
-        store.startUpgrade([target])
+        await store.startUpgrade([target])
         #expect(store.upgrade?.action == .upgrade)
         #expect(await waitUntil { store.busyNotice != nil })
         #expect(store.busyNotice?.contains("didn't start: an upgrade is still running") == true)

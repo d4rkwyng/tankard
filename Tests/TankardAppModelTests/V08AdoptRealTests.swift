@@ -64,7 +64,7 @@ struct V08AdoptRealTests {
         // Uninstall through Tankard's own uninstall session.
         let pkg = try #require(store.packages.first { $0.kind == .cask && $0.name == token })
         #expect(await waitUntil(timeout: .seconds(30)) { !store.isUpgrading && !store.isRefreshing })
-        store.startSession(.uninstall, packages: [pkg], skipGate: true)
+        await store.startSession(.uninstall, packages: [pkg], skipGate: true)
         #expect(await waitUntil { store.upgrade?.action == .uninstall })
         #expect(await waitUntil(timeout: .seconds(120)) { store.upgrade?.isFinished == true })
         print("adopt-real uninstall log:\n" + (store.upgrade?.log.lines.joined(separator: "\n") ?? ""))

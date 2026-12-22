@@ -76,9 +76,21 @@ public struct AutoUpdateSchedule: Equatable, Sendable {
 public struct RunningApp: Equatable, Sendable {
     public var path: String?
     public var bundleID: String?
-    public init(path: String?, bundleID: String?) {
+    /// When the process launched. The stale-app check uses the loaded
+    /// CFBundleVersion, not this date (see `StaleRunningApp`).
+    public var launchDate: Date?
+    /// CFBundleVersion the process loaded, when the caller knows it. The
+    /// live app leaves this nil: no public API reports it.
+    public var loadedVersion: String?
+    /// The process id, so the loaded version can be read for exactly the
+    /// processes the check is about.
+    public var pid: Int32?
+    public init(path: String?, bundleID: String?, launchDate: Date? = nil, loadedVersion: String? = nil, pid: Int32? = nil) {
         self.path = path
         self.bundleID = bundleID
+        self.launchDate = launchDate
+        self.loadedVersion = loadedVersion
+        self.pid = pid
     }
 }
 
@@ -883,7 +895,8 @@ public final class AutoUpdateLog {
     }
 
     /// `url` nil: memory only (tests, demo).
-    /// 0.9.15: the file was there and unreadable at launch.
+    /// The file was there and unreadable at launch, or a corrupt file
+    /// could not be set aside.
     @ObservationIgnored private var readFailed = false
 
     public init(url: URL?) {
@@ -920,14 +933,15 @@ public final class AutoUpdateLog {
 
     nonisolated static func load(_ url: URL) -> (runs: [AutoUpdateRun], readFailed: Bool) {
         // 0.8.5 (M2): run by run; a file it can't decode is set aside first.
-        // 0.9.15: a file it can't read at all is flagged.
+        // A file it can't read at all is flagged.
         let r = SafeJSONList.load(AutoUpdateRun.self, from: url)
         return (Array(r.items.prefix(maxRuns)), r.readFailed)
     }
 
     private func save() {
         guard let url else { return }
-        // 0.9.15: as HistoryLog.save, for a log that could not be read at launch.
+        // As HistoryLog.save, for a log that could not be read at launch
+        // or a corrupt file that could not be set aside.
         if readFailed {
             guard let disk = SafeJSONList.recover(AutoUpdateRun.self, from: url) else { return }
             readFailed = false
@@ -1092,8 +1106,9 @@ public final class AutoUpdater {
     /// probe is its own state, and an unattended run waits on it too:
     /// skipping only postpones a cask to the next run, while a wrong
     /// "nobody" can cut off someone's only way in.
-    func remoteState(store: AppStore) -> AutoRemoteState {
-        guard let session = store.deps.autoRemoteProbe() else { return .unreadable }
+    func remoteState(store: AppStore) async -> AutoRemoteState {
+        let probe = store.deps.autoRemoteProbe
+        guard let session = await OffPool.run({ probe() }) else { return .unreadable }
         return session.isRemote ? .connected : .clear
     }
 
@@ -1191,11 +1206,12 @@ public final class AutoUpdater {
         // added that is not installed yet, so bottles-only can see whether
         // installing it would compile. Dry run runs no brew command.
         let planPackages = await packagesForPlan(store: store)
+        let remote: AutoRemoteState = criticalWaiting ? await remoteState(store: store) : .clear
         let plan = AutoUpdateSafeMode.plan(planPackages, classifier: store.deps.classifier,
                                            running: conditions.runningApps(),
                                            dontQuitApps: store.insights.settings.dontQuitAppsDuringUpgrade,
                                            only: settings.only, rules: rules.snapshot,
-                                           remote: criticalWaiting ? remoteState(store: store) : .clear,
+                                           remote: remote,
                                            criticalTokens: criticalTokens,
                                            resolveBundleID: store.bundleIDResolver)
         record.skipped = plan.skipped.map {
@@ -1228,12 +1244,13 @@ public final class AutoUpdater {
         // 0.7: a restore point before the run upgrades anything.
         if !plan.run.isEmpty { store.saveRestorePoint(.autoUpdate, upgrading: plan.run) }
         // 0.8.3: the downloads first, in parallel (quietly: the log only).
-        await prefetch(plan.run, store: store, logFile: logFile, now: now)
+        let fetchTimedOut = await prefetch(plan.run, store: store, logFile: logFile, now: now)
         if stopNowRequested {
             record.note = Self.stopNowText
             logFile?.close()
             return finish(record, store: store, notifier: notifier, now: now)
         }
+        if fetchTimedOut, !quitRequested { record.note = Self.fetchTimedOutText }
         // 0.8.4: a step that finds brew's lock held waits for it, as the
         // sheet's steps do; after one wait runs out, the rest don't wait again
         // (whatever holds it is long-running: one bounded wait per run).
@@ -1263,7 +1280,7 @@ public final class AutoUpdater {
             // 0.9.12: a connection-critical step looks again right before it
             // starts: a run can be long (downloads, lock waits), and someone
             // may have connected since the plan was made.
-            if ConnectionCritical.classify(p, userTokens: criticalTokens) != nil, let skip = remoteState(store: store).skip {
+            if ConnectionCritical.classify(p, userTokens: criticalTokens) != nil, let skip = await remoteState(store: store).skip {
                 record.skipped.append(.init(name: p.name, isCask: p.kind == .cask, detail: skip.text))
                 logFile?.append(["tankard: skipped \(p.name): \(skip.text)"])
                 continue
@@ -1419,6 +1436,12 @@ public final class AutoUpdater {
         String(localized: "Stopped: Stop Now ended the automatic run")
     }
 
+    /// Shown on the Auto-update log when prefetch `brew fetch` hit its
+    /// time limit. Each upgrade still downloads what's missing itself.
+    public static var fetchTimedOutText: String {
+        String(localized: "The download took too long and was stopped; each upgrade downloads what's missing itself")
+    }
+
     /// Stop Now for an in-flight automatic run. `brew update` and
     /// `brew fetch` cancel at once. An upgrade holds until the package
     /// finishes, then nothing further starts. A second click is a no-op.
@@ -1466,9 +1489,12 @@ public final class AutoUpdater {
 
     /// 0.8.3: one `brew fetch` per kind with two or more packages (Prefetch.swift),
     /// through the queue, with safe mode's environment. A failure is only
-    /// logged: each upgrade downloads what's missing itself.
-    private func prefetch(_ run: [Package], store: AppStore, logFile: LogFile?, now: () -> Date) async {
-        guard let client = try? store.resolvedClient(), let detection = store.report?.intelbrew else { return }
+    /// logged: each upgrade downloads what's missing itself. A hung fetch
+    /// is stopped at `fetchTimeout` (the queue's cancel: SIGINT to brew's
+    /// process group, then SIGTERM, then SIGKILL) so it cannot hold the
+    /// automatic run. Returns whether any fetch hit that limit.
+    private func prefetch(_ run: [Package], store: AppStore, logFile: LogFile?, now: () -> Date) async -> Bool {
+        guard let client = try? store.resolvedClient(), let detection = store.report?.intelbrew else { return false }
         let concurrency = Prefetch.environment(store.brewSources)
         let env = client.environment(for: detection, readOnly: false)
             .merging(["HOMEBREW_NO_AUTO_UPDATE": "1", "HOMEBREW_NO_ASK": "1"]) { $1 }
@@ -1477,26 +1503,32 @@ public final class AutoUpdater {
             QueuedCommand(executable: client.installation.brewPath, arguments: args, environment: env,
                           display: BrewCommands.display(args, environment: concurrency))
         }
-        guard !steps.isEmpty else { return }
+        guard !steps.isEmpty else { return false }
         isDownloading = true
         downloadCount = steps.reduce(0) { $0 + $1.targets.count }
         defer {
             isDownloading = false
             downloadCount = 0
         }
+        var timedOut = false
+        let timeout = fetchTimeoutOverride ?? Self.fetchTimeout
+        let queue = store.queue
         for step in steps {
-            guard !stopNowRequested, !quitRequested, stopReason(now: now()) == nil else { return }
+            guard !stopNowRequested, !quitRequested, stopReason(now: now()) == nil else { return timedOut }
             activity = String(localized: "Auto-update: downloading \(step.targets.count) packages")
             logFile?.append(["$ \(step.command.display)"])
             let collector = OutputCollector()
+            let flags = ScheduledRunFlags()
             let id = UUID()
             fetchCommand = id
             if stopNowRequested || quitRequested { store.queue.cancel(id) }
             let event: CommandEvent = await withCheckedContinuation { cont in
                 store.queue.enqueue(step.command, id: id) { event in
                     switch event {
+                    case .started: flags.startTimer(timeout) { queue.cancel(id) }
                     case .output(let d): collector.add(d)
                     case .finished, .cancelled, .failed, .skipped:
+                        flags.finish()
                         cont.resume(returning: event)
                     default: break
                     }
@@ -1508,12 +1540,18 @@ public final class AutoUpdater {
             case .finished(let code):
                 if code != 0 { logFile?.append(["tankard: brew fetch exited with status \(code); each upgrade downloads what's missing itself"]) }
             case .cancelled:
+                if flags.timedOut, !stopNowRequested, !quitRequested {
+                    timedOut = true
+                    logFile?.append(["tankard: brew fetch took too long and was stopped; each upgrade downloads what's missing itself"])
+                    continue
+                }
                 logFile?.append(["tankard: brew fetch stopped"])
-                return
+                return timedOut
             default:
                 logFile?.append(["tankard: could not run brew fetch"])
             }
         }
+        return timedOut
     }
 
     /// 0.8.4: the quit guard's choice for a running automatic run. After
@@ -1548,6 +1586,12 @@ public final class AutoUpdater {
     public nonisolated static let stepTimeout: TimeInterval = 60 * 60
     /// Tests shorten it.
     @ObservationIgnored public var stepTimeoutOverride: TimeInterval?
+    /// An automatic run's `brew fetch` is stopped after this long (from
+    /// when brew starts). A download this long is stuck, usually on a
+    /// network that went away; each upgrade still downloads what's missing.
+    public nonisolated static let fetchTimeout: TimeInterval = 60 * 60
+    /// Tests shorten it.
+    @ObservationIgnored public var fetchTimeoutOverride: TimeInterval?
 
     /// `brew upgrade` for one package through the queue (the same strict
     /// FIFO as every other brew command), with safe mode's environment.

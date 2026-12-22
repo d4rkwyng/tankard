@@ -335,7 +335,8 @@ public final class HistoryLog {
         AutoUpdateLog.defaultURL.deletingLastPathComponent().appendingPathComponent("history.json")
     }
 
-    /// 0.9.15: the file was there and unreadable at launch.
+    /// The file was there and unreadable at launch, or a corrupt file
+    /// could not be set aside.
     @ObservationIgnored private var readFailed = false
 
     public init(url: URL?) {
@@ -390,10 +391,10 @@ public final class HistoryLog {
 
     private func save() {
         guard let url else { return }
-        // 0.9.15: the file could not be read at launch. Its
-        // entries are merged in if it reads now; if not, nothing is written
-        // (the entries recorded meanwhile stay in memory), never a file that
-        // replaces the stored log.
+        // The file could not be read at launch, or a corrupt file could not
+        // be set aside. Stored entries are merged in if the file reads now;
+        // if not, nothing is written (the entries recorded meanwhile stay in
+        // memory), never a file that replaces the stored log.
         if readFailed {
             guard let disk = SafeJSONList.recover(HistoryEntry.self, from: url) else { return }
             readFailed = false
@@ -439,52 +440,96 @@ enum SafeJSONList {
         }
     }
 
-    /// 0.9.15: what reading the file's bytes found. A file
-    /// that is there and cannot be read now (a permission or I/O error, a
-    /// volume that is busy) is not the same as no file: the first is
-    /// somebody's log.
+    /// What reading the file's bytes found. A file that is
+    /// there and cannot be read now (a permission or I/O error, a volume
+    /// that is busy) is not the same as no file: the first is somebody's log.
     enum Bytes {
         case absent
         case failed
         case data(Data)
     }
 
-    static func readBytes(_ url: URL) -> Bytes {
-        if let data = try? Data(contentsOf: url) { return .data(data) }
+    /// Cocoa `NSFileReadNoSuchFileError` (and POSIX `ENOENT` / `ENOTDIR`)
+    /// mean the path is missing. Any other read error is a failed read.
+    static func isMissingFileError(_ error: Error) -> Bool {
+        let ns = error as NSError
+        if ns.domain == NSCocoaErrorDomain,
+           ns.code == NSFileReadNoSuchFileError || ns.code == NSFileNoSuchFileError {
+            return true
+        }
+        if ns.domain == NSPOSIXErrorDomain, ns.code == Int(ENOENT) || ns.code == Int(ENOTDIR) {
+            return true
+        }
+        if let underlying = ns.userInfo[NSUnderlyingErrorKey] as? NSError {
+            return isMissingFileError(underlying)
+        }
+        return false
+    }
+
+    static func fileIsAbsent(_ url: URL) -> Bool {
         var info = stat()
-        if lstat(url.path, &info) != 0 { return errno == ENOENT || errno == ENOTDIR ? .absent : .failed }
-        return .failed
+        if lstat(url.path, &info) != 0 { return errno == ENOENT || errno == ENOTDIR }
+        return false
+    }
+
+    static func readBytes(_ url: URL) -> Bytes {
+        do {
+            return .data(try Data(contentsOf: url))
+        } catch {
+            // NSFileReadNoSuchFileError / ENOENT is a missing file only when
+            // the path is still gone. A permission, lock, or I/O error, or a
+            // missing-file error while the path still exists, is a failed
+            // read: the stored log stays on disk.
+            if isMissingFileError(error) || fileIsAbsent(url) {
+                return fileIsAbsent(url) ? .absent : .failed
+            }
+            return .failed
+        }
+    }
+
+    private struct Decoded<T> {
+        var items: [T]
+        /// false: the original could not be copied or moved aside, so a
+        /// later write must not replace it.
+        var preserved: Bool
     }
 
     /// The entries the bytes hold, set aside as `load` does.
-    private static func decode<T: Decodable>(_ type: T.Type, _ data: Data, url: URL, now: Date) -> [T] {
+    private static func decode<T: Decodable>(_ type: T.Type, _ data: Data, url: URL, now: Date) -> Decoded<T> {
         guard let list = try? StatusReport.jsonDecoder().decode(Lossy<T>.self, from: data) else {
-            setAside(url, now: now, move: true)
-            return []
+            return Decoded(items: [], preserved: setAside(url, now: now, move: true))
         }
-        if list.dropped > 0 { setAside(url, now: now, move: false) }
-        return list.items
+        if list.dropped > 0 {
+            return Decoded(items: list.items, preserved: setAside(url, now: now, move: false))
+        }
+        return Decoded(items: list.items, preserved: true)
     }
 
     /// `items` empty and no file: nothing to read. `readFailed`: the file is
-    /// there and could not be read, so the caller must not write over it
-    /// (`recover` tries again before its next write).
+    /// there and could not be read, or a corrupt file could not be set
+    /// aside, so the caller must not write over it (`recover` tries again
+    /// before its next write).
     static func load<T: Decodable>(_ type: T.Type, from url: URL, now: Date = Date()) -> (items: [T], readFailed: Bool) {
         switch readBytes(url) {
         case .absent: return ([], false)
         case .failed: return ([], true)
-        case .data(let data): return (decode(type, data, url: url, now: now), false)
+        case .data(let data):
+            let decoded = decode(type, data, url: url, now: now)
+            return (decoded.items, !decoded.preserved)
         }
     }
 
     /// Before a write that follows a failed read: the file's entries if it
-    /// reads now (or [] if it is gone), nil if it still cannot be read, in
-    /// which case nothing is written.
+    /// reads now (or [] if it is gone), nil if it still cannot be read or
+    /// a corrupt file still cannot be set aside, in which case nothing is
+    /// written.
     static func recover<T: Decodable>(_ type: T.Type, from url: URL, now: Date = Date()) -> [T]? {
         switch readBytes(url) {
         case .absent: return []
         case .failed: return nil
-        case .data(let data): return decode(type, data, url: url, now: now)
+        case .data(let data):
+            let decoded = decode(type, data, url: url, now: now)
+            return decoded.preserved ? decoded.items : nil
         }
     }
 
@@ -503,17 +548,19 @@ enum SafeJSONList {
         return candidate
     }
 
-    private static func setAside(_ url: URL, now: Date, move: Bool) {
+    /// true: the original bytes are still on disk, either at `url` or in
+    /// the aside copy. false: neither move nor copy succeeded.
+    @discardableResult
+    private static func setAside(_ url: URL, now: Date, move: Bool) -> Bool {
         let dest = asideURL(for: url, now: now)
         let fm = FileManager.default
         if move {
-            if (try? fm.moveItem(at: url, to: dest)) == nil {
-                // Couldn't move it: at least don't lose it when it's replaced.
-                try? fm.copyItem(at: url, to: dest)
-            }
-        } else {
-            try? fm.copyItem(at: url, to: dest)
+            if (try? fm.moveItem(at: url, to: dest)) != nil { return true }
+            // Couldn't move it: keep a copy so a later write cannot lose it.
+            if (try? fm.copyItem(at: url, to: dest)) != nil { return true }
+            return false
         }
+        return (try? fm.copyItem(at: url, to: dest)) != nil
     }
 }
 
@@ -652,7 +699,7 @@ public extension AppStore {
 
     /// Runs a failed entry's brew arguments again through the queue (a
     /// fresh environment, as any action), then re-reads status.
-    func retry(_ e: HistoryEntry) {
+    func retry(_ e: HistoryEntry) async {
         guard e.canRetry else { return }
         let args = e.arguments
         if e.category == .upgrade {
@@ -672,7 +719,7 @@ public extension AppStore {
                 retryPinnedUpgradeAnyway(p)
                 return
             }
-            requestUpgrade(targets)
+            await requestUpgrade(targets)
             return
         }
         Task {

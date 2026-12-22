@@ -213,7 +213,7 @@ struct V094MultiSelectTests {
         let s = try await store()
         let ups = Array(s.upgradable.prefix(2))
         cmdClick(s, ups)
-        s.requestUpgradeAllPlan()
+        await s.requestUpgradeAllPlan()
         #expect(s.upgradePlan != nil)
         #expect(!s.clearSelection())
         #expect(s.selectedIDs.count == 2)
@@ -226,14 +226,14 @@ struct V094MultiSelectTests {
         let ups = Array(s.upgradable.prefix(2))
         #expect(s.upgradable.count > ups.count)
         cmdClick(s, ups)
-        s.upgradeFromBar()
+        await s.upgradeFromBar()
         let queued = s.upgradePlan.map { $0.rows.map(\.package.id) } ?? s.upgrade?.packages.map(\.id)
         #expect(queued.map(Set.init) == Set(ups.map(\.id)))
     }
 
     @Test func upgradingWithNothingSelectedQueuesEverything() async throws {
         let s = try await store()
-        s.upgradeFromBar()
+        await s.upgradeFromBar()
         let queued = s.upgradePlan.map { $0.rows.map(\.package.id) } ?? s.upgrade?.packages.map(\.id)
         #expect(queued.map(Set.init) == Set(s.upgradable.map(\.id)))
     }
@@ -282,8 +282,8 @@ struct V094MultiSelectTests {
 
     @Test func theStatusBarHasOneAdaptiveUpgradeButton() throws {
         let bar = try source("StatusBar.swift", from: "struct StatusBar: View")
-        #expect(bar.contains("store.upgradeFromBar(button)"))
-        #expect(!bar.contains("store.requestUpgrade()"))
+        #expect(bar.contains("await store.upgradeFromBar(button)"))
+        #expect(!bar.contains("await store.requestUpgrade()"))
         #expect(bar.components(separatedBy: ".buttonStyle(.primaryAction)").count == 2)
         #expect(bar.contains(".accessibilityLabel(Text(button.accessibilityLabel))"))
         #expect(bar.contains(".help(button.help)"))
@@ -305,7 +305,7 @@ struct V094MultiSelectTests {
         #expect(depth == 0)
         let gated = bar[opening.upperBound..<end]
         let outside = String(bar[..<opening.lowerBound]) + String(bar[end...])
-        for wiring in ["store.upgradeBarButton", "store.pinnedUpgradeNote", "store.upgradeFromBar(button)",
+        for wiring in ["store.upgradeBarButton", "store.pinnedUpgradeNote", "await store.upgradeFromBar(button)",
                        ".accessibilityIdentifier(AccessibilityText.ID.upgradeBar)"] {
             #expect(gated.contains(wiring), "\(wiring)")
             #expect(!outside.contains(wiring), "\(wiring)")

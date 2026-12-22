@@ -886,7 +886,7 @@ public extension AppStore {
             return false
         }
         let package = plan.asPackage()
-        startSession(.replaceApp, packages: [package])
+        await startSession(.replaceApp, packages: [package])
         guard isUpgrading, upgrade?.action == .replaceApp else {
             if let backup, let safety = deps.appReplaceSafety { safety.discard(backup) }
             showBusyNotice(Self.notStartedNotice(plan.command, running: quickAction, upgrading: false))

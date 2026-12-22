@@ -106,7 +106,7 @@ struct UninstallDryRunPreviewTests {
 
     @Test func theConfirmationListsWhatBrewWouldAlsoRemove() async throws {
         let (store, log, stub, p) = try await rig([.ok(extras: ["extra-a", "extra-b"])])
-        store.startSession(.uninstall, packages: [p])
+        await store.startSession(.uninstall, packages: [p])
         #expect(store.upgrade == nil)
         #expect(await waitUntil { store.uninstallAutoremoveReview != nil || store.busyNotice != nil })
         let review = try #require(store.uninstallAutoremoveReview, "no confirmation: \(store.busyNotice ?? "no notice")")
@@ -120,7 +120,7 @@ struct UninstallDryRunPreviewTests {
 
     @Test func cancelUninstallsNothing() async throws {
         let (store, log, _, p) = try await rig([.ok(extras: ["extra-a"])])
-        store.startSession(.uninstall, packages: [p])
+        await store.startSession(.uninstall, packages: [p])
         #expect(await waitUntil { store.uninstallAutoremoveReview != nil })
         store.cancelUninstallAutoremoveReview()
         try await Task.sleep(for: .milliseconds(300))
@@ -131,7 +131,7 @@ struct UninstallDryRunPreviewTests {
 
     @Test func confirmRunsTheUninstall() async throws {
         let (store, log, stub, p) = try await rig([.ok(extras: ["extra-a"])])
-        store.startSession(.uninstall, packages: [p])
+        await store.startSession(.uninstall, packages: [p])
         #expect(await waitUntil { store.uninstallAutoremoveReview != nil })
         store.confirmUninstallAutoremoveReview()
         #expect(await waitUntil { store.upgrade?.isFinished == true })
@@ -145,7 +145,7 @@ struct UninstallDryRunPreviewTests {
     /// holds by then) on a list nobody looked at.
     @Test func aConfirmedUninstallIsNotStartedAgainAfterALockWait() async throws {
         let (store, log, _, p) = try await rig([.ok(extras: ["extra-a"])], lockedFirstUninstall: true)
-        store.startSession(.uninstall, packages: [p])
+        await store.startSession(.uninstall, packages: [p])
         #expect(await waitUntil { store.uninstallAutoremoveReview != nil })
         store.confirmUninstallAutoremoveReview()
         #expect(await waitUntil { store.upgrade?.isFinished == true })
@@ -154,7 +154,7 @@ struct UninstallDryRunPreviewTests {
 
     @Test func aListThatChangedAfterTheConfirmationStopsTheUninstall() async throws {
         let (store, log, _, p) = try await rig([.ok(extras: ["extra-a"]), .ok(extras: ["extra-a", "surprise"])])
-        store.startSession(.uninstall, packages: [p])
+        await store.startSession(.uninstall, packages: [p])
         #expect(await waitUntil { store.uninstallAutoremoveReview != nil })
         store.confirmUninstallAutoremoveReview()
         #expect(await waitUntil { store.upgrade?.isFinished == true })
@@ -164,7 +164,7 @@ struct UninstallDryRunPreviewTests {
     @Test func aListBrewCannotGiveIsTheRefusal() async throws {
         for answer in [UninstallDryRunStub.Answer.failed, .blank, .noUninstallLines(extras: ["x"])] {
             let (store, log, _, p) = try await rig([answer])
-            store.startSession(.uninstall, packages: [p])
+            await store.startSession(.uninstall, packages: [p])
             #expect(await waitUntil { store.uninstallAutoremoveReview != nil || store.busyNotice != nil })
             #expect(store.uninstallAutoremoveReview == nil)
             #expect(store.busyNotice?.contains("Uninstall did not start") == true, "\(answer): \(store.busyNotice ?? "no notice")")
@@ -180,7 +180,7 @@ struct UninstallDryRunPreviewTests {
 
     @Test func nothingExtraNeedsNoConfirmation() async throws {
         let (store, log, _, p) = try await rig([.ok(extras: [])])
-        store.startSession(.uninstall, packages: [p])
+        await store.startSession(.uninstall, packages: [p])
         #expect(await waitUntil { store.upgrade?.isFinished == true })
         #expect(store.uninstallAutoremoveReview == nil)
         #expect(log.count("uninstall") == 1)
