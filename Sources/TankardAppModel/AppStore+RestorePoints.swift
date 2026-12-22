@@ -66,7 +66,8 @@ extension AppStore {
         // could fail its sudo after brew moved the old app aside.
         guard !refuseRestoreAfterSelfReplace() else { return }
         guard let client = try? resolvedClient() else { return }
-        let plan = shown.rechecked(installed: packages) { client.fileExists(client.kegPath($0.name, $0.version)) }
+        let live = Self.packagesWithLiveKegs(packages, client: client)
+        let plan = shown.rechecked(installed: live) { client.fileExists(client.kegPath($0.name, $0.version)) }
         if plan.steps != shown.steps {
             restorePoints.pendingPlan = plan
             return
@@ -147,19 +148,19 @@ extension AppStore {
                            },
                            chainKey: { p in byID[p.id].flatMap { $0.kind == .reinstall ? nil : $0.package } },
                            precondition: { p in
-                               guard let s = byID[p.id] else { return nil }
-                               let base = Self.restorePrecondition(s, client: client, brew: brew, askpass: askpass,
-                                                                   foreign: foreign, files: files, replaced: replaced)
-                               // 0.9.15: a rollback's `brew uninstall` is
-                               // started with HOMEBREW_NO_AUTOREMOVE=1, which a brew.env
-                               // line beats: it runs only when autoremove is sure to stay off.
-                               guard s.kind == .rollbackUninstall else { return base }
-                               let env = Self.restoreCommand(s, brew: brew, base: stepBase, askpass: askpass, foreign: foreign).environment
-                               return {
-                                   if let refusal = base?() { return refusal }
-                                   return Self.rollbackAutoremoveRefusal(environment: env, installation: installation,
-                                                                         resolve: resolve, read: read)
-                               }
+                               Self.restoreStepCheck(p, byID: byID, client: client, brew: brew, askpass: askpass,
+                                                     foreign: foreign, files: files, replaced: replaced,
+                                                     stepBase: stepBase, installation: installation,
+                                                     resolve: resolve, read: read)
+                           },
+                           // Same live look immediately before every start of
+                           // brew, including the first start after the dry run
+                           // and every retry after a Homebrew lock wait.
+                           launchCheck: { p in
+                               Self.restoreStepCheck(p, byID: byID, client: client, brew: brew, askpass: askpass,
+                                                     foreign: foreign, files: files, replaced: replaced,
+                                                     stepBase: stepBase, installation: installation,
+                                                     resolve: resolve, read: read)
                            },
                            // 0.9.15: and brew is asked, right before the uninstall, what it would also
                            // remove (`--dry-run`, the step's own environment): the proof above reads
@@ -211,6 +212,59 @@ extension AppStore {
         }
     }
 
+    /// The live check for one restore step: kegs, autoremove, and sudo.
+    /// Used as both the queue precondition and the launch check, so a
+    /// delayed retry after a lock wait cannot uninstall from a Cellar
+    /// that changed while the step was waiting.
+    nonisolated static func restoreStepCheck(_ p: Package, byID: [String: RestoreStep], client: BrewClient,
+                                             brew: String, askpass: String?, foreign: ForeignAskpass?,
+                                             files: @escaping @Sendable (BrewClient) -> [(String, [String: String])],
+                                             replaced: (@Sendable () -> SelfBundleIdentity.State)?,
+                                             stepBase: [String: String], installation: BrewInstallation,
+                                             resolve: @escaping @Sendable (String) -> String?,
+                                             read: @escaping @Sendable (String) -> BrewEnvFileRead)
+        -> CommandQueue.Precondition? {
+        guard let s = byID[p.id] else { return nil }
+        let base = restorePrecondition(s, client: client, brew: brew, askpass: askpass,
+                                       foreign: foreign, files: files, replaced: replaced)
+        // 0.9.15: a rollback's `brew uninstall` is
+        // started with HOMEBREW_NO_AUTOREMOVE=1, which a brew.env
+        // line beats: it runs only when autoremove is sure to stay off.
+        guard s.kind == .rollbackUninstall else { return base }
+        let env = restoreCommand(s, brew: brew, base: stepBase, askpass: askpass, foreign: foreign).environment
+        return {
+            if let refusal = base?() { return refusal }
+            return rollbackAutoremoveRefusal(environment: env, installation: installation,
+                                             resolve: resolve, read: read)
+        }
+    }
+
+    /// Overlay live Cellar kegs and the `opt` link onto the last refresh,
+    /// so a confirmation made from a stale package list still sees kegs
+    /// that appeared or disappeared since.
+    nonisolated static func packagesWithLiveKegs(_ packages: [Package], client: BrewClient) -> [Package] {
+        guard let listKegs = client.listKegs else { return packages }
+        return packages.map { p in
+            guard p.kind == .formula, let versions = listKegs(p.name) else { return p }
+            var q = p
+            q.installedVersions = versions
+            if let linked = linkedKegVersion(p.name, versions: versions, client: client) {
+                q.installedVersion = linked
+            } else if !versions.contains(q.installedVersion), let newest = versions.max(by: { RollbackPolicy.isOlder($0, than: $1) }) {
+                q.installedVersion = newest
+            }
+            return q
+        }
+    }
+
+    /// The keg `opt/<name>` points at, when that keg is one of `versions`.
+    nonisolated static func linkedKegVersion(_ name: String, versions: [String], client: BrewClient) -> String? {
+        guard let kegIdentity = client.kegIdentity, let followedIdentity = client.followedIdentity else { return nil }
+        let optLink = client.installation.prefix + "/opt/" + name
+        guard let linked = followedIdentity(optLink) else { return nil }
+        return versions.first { kegIdentity(client.kegPath(name, $0)) == linked }
+    }
+
     /// A restore step's precondition: its keg check (a rollback's
     /// uninstall), and for a step that may run sudo, brew.env read again
     /// right before it starts (0.8.4, AdminPassword.refusal). nil: none.
@@ -238,10 +292,13 @@ extension AppStore {
     }
 
     /// For a rollback's uninstall: checked by the queue right before it
-    /// runs, and again before every lock-wait retry. Fail-closed: anything
-    /// the check cannot prove (no keg, no identity readers, a missing keg,
-    /// an `opt` link that does not point at the version being removed)
-    /// refuses the uninstall so the version being restored stays.
+    /// runs, immediately before every start of brew, and again before
+    /// every lock-wait retry. Fail-closed: anything the check cannot prove
+    /// (no keg, no identity readers, an unreadable Cellar rack, a missing
+    /// keg, the target as the only or active keg, an `opt` link that does
+    /// not point at the version being removed, or a keg that would be
+    /// linked instead of the restore target) refuses the uninstall so the
+    /// version being restored stays.
     nonisolated static func kegCheck(_ step: RestoreStep, client: BrewClient) -> (@Sendable () -> String?)? {
         guard step.kind == .rollbackUninstall else { return nil }
         let name = step.keg?.name ?? RestorePlan.shortName(step.package)
@@ -254,21 +311,31 @@ extension AppStore {
         let stays = "\(keg.name) stays installed as it is."
         let kegIdentity = client.kegIdentity
         let followedIdentity = client.followedIdentity
+        let listKegs = client.listKegs
         let removingVersion = step.removing
         let optLink = client.installation.prefix + "/opt/" + keg.name
+        let removingPath = removingVersion.map { client.kegPath(keg.name, $0) }
         return {
-            guard let kegIdentity, let followedIdentity else {
+            guard let kegIdentity, let followedIdentity, let listKegs else {
                 return "Can't read the Cellar, so the uninstall might remove \(keg.name) \(keg.version). \(stays)"
+            }
+            guard let live = listKegs(keg.name) else {
+                return "Can't list the kegs of \(keg.name) in the Cellar, so the uninstall might remove \(keg.name) \(keg.version). \(stays)"
             }
             guard let kept = kegIdentity(path) else {
                 return "\(keg.name) \(keg.version) is no longer in the Cellar (\(path) is gone or is not a keg folder; brew cleanup removed it). \(stays)"
             }
-            guard let removingVersion else {
+            guard live.contains(keg.version) else {
+                return "\(keg.name) \(keg.version) is no longer in the Cellar (\(path) is gone or is not a keg folder; brew cleanup removed it). \(stays)"
+            }
+            guard let removingVersion, let removingPath else {
                 return "The plan does not say which \(keg.name) version the uninstall removes. \(stays)"
             }
-            let removingPath = client.kegPath(keg.name, removingVersion)
-            guard let going = kegIdentity(removingPath), going != kept else {
+            guard let going = kegIdentity(removingPath), going != kept, live.contains(removingVersion) else {
                 return "\(keg.name) \(removingVersion) is no longer in the Cellar (\(removingPath) is gone or is not a keg folder), so \(keg.name) \(keg.version) is the only version left. \(stays)"
+            }
+            guard live.count >= 2 else {
+                return "\(keg.name) \(keg.version) is the only version left in the Cellar. \(stays)"
             }
             guard let linked = followedIdentity(optLink) else {
                 return "Can't read where \(optLink) points, so the uninstall might remove \(keg.name) \(keg.version). \(stays)"
@@ -278,6 +345,14 @@ extension AppStore {
                     ? "\(keg.name) \(keg.version), the version being restored"
                     : "a folder the plan did not show"
                 return "\(optLink) points at \(where_), so the uninstall might remove \(keg.name) \(keg.version). \(stays)"
+            }
+            // `brew uninstall` removes the linked keg; `brew link` then
+            // picks the newest keg left. That keg must be the restore target.
+            let left = live.filter { $0 != removingVersion }
+            let newestLeft = left.max { RollbackPolicy.isOlder($0, than: $1) }
+            guard newestLeft == keg.version else {
+                let other = newestLeft ?? "another version"
+                return "Another \(keg.name) keg (\(other)) is in the Cellar, so linking after the uninstall would not restore \(keg.name) \(keg.version). \(stays)"
             }
             return nil
         }

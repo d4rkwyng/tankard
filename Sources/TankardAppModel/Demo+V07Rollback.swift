@@ -18,6 +18,23 @@ extension Demo {
         return FileIdentity(device: 1, inode: hash == 0 ? 1 : hash)
     }
 
+    /// Installed keg versions for `name` in demo `brew info` JSON, plus the
+    /// older keg a demo rollback restores. Empty when the formula is absent.
+    nonisolated static func demoKegVersions(_ info: Data, name: String) -> [String] {
+        guard let root = (try? JSONSerialization.jsonObject(with: info)) as? [String: Any],
+              let formulae = root["formulae"] as? [[String: Any]] else { return [] }
+        for f in formulae {
+            guard f["name"] as? String == name else { continue }
+            var versions = (f["installed"] as? [[String: Any]] ?? []).compactMap { $0["version"] as? String }
+            if let newest = versions.max(by: { RollbackPolicy.isOlder($0, than: $1) }) {
+                let older = olderVersion(newest)
+                if older != newest, !versions.contains(older) { versions.append(older) }
+            }
+            return versions.sorted { RollbackPolicy.isOlder($0, than: $1) }
+        }
+        return []
+    }
+
     /// Formula name → newest installed version, from demo `brew info` JSON.
     nonisolated static func demoNewestVersions(_ info: Data) -> [String: String] {
         guard let root = (try? JSONSerialization.jsonObject(with: info)) as? [String: Any],

@@ -160,6 +160,13 @@ public enum Demo {
             guard let version = newest[name] else { return nil }
             return Demo.demoIdentity(cellar + "/" + name + "/" + version)
         }
+        // Demo rollbacks keep the previous keg (seedRestorePoints). The
+        // fixture JSON still lists only the current version, so the live
+        // Cellar listing includes that older keg too. Identities stay
+        // hashes of the paths; this Mac's Cellar is never read.
+        client.listKegs = { name in
+            Demo.demoKegVersions(state.info(variant, base: info), name: name)
+        }
         let demoClient = client
         var deps = AppStore.Dependencies(
             makeClient: { demoClient },

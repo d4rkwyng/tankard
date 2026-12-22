@@ -621,6 +621,8 @@ struct RestoreStoreTests {
             path.contains("/Cellar/aaa/") || path.contains("/Cellar/bbb/")
         }, linkedVersion: { name in
             name == "aaa" ? "2.0" : name == "bbb" ? "2.0" : nil
+        }, versions: { name in
+            name == "aaa" || name == "bbb" ? ["1.0", "2.0"] : []
         })
         let ready = wired
         let store = AppStore(deps: AppStore.Dependencies(makeClient: { ready }, streamRunner: runner, cache: nil, logURL: nil))
@@ -660,7 +662,11 @@ struct RestoreStoreTests {
                                                                       "HOMEBREW_CORE_GIT_REMOTE": Intelbrew.coreRemote]),
                                 fileExists: { kegs.contains($0) })
         let linked = LinkedVersions()
-        wireRollbackIdentities(&client, exists: { kegs.contains($0) }, linkedVersion: { linked.version(of: $0) })
+        wireRollbackIdentities(&client, exists: { kegs.contains($0) }, linkedVersion: { linked.version(of: $0) },
+                               versions: { name in
+                                   let listed = kegs.versions(of: name)
+                                   return listed.isEmpty ? nil : listed
+                               })
         let ready = client
         let store = AppStore(deps: AppStore.Dependencies(makeClient: { ready }, streamRunner: runner, cache: nil, logURL: nil))
         await store.start()
@@ -775,7 +781,8 @@ func fakeKegIdentity(_ path: String) -> FileIdentity {
 }
 
 func wireRollbackIdentities(_ client: inout BrewClient, exists: @escaping @Sendable (String) -> Bool,
-                            linkedVersion: @escaping @Sendable (String) -> String?) {
+                            linkedVersion: @escaping @Sendable (String) -> String?,
+                            versions: (@Sendable (String) -> [String]?)? = nil) {
     let cellar = client.platform.cellar
     let prefix = client.installation.prefix
     client.kegIdentity = { path in exists(path) ? fakeKegIdentity(path) : nil }
@@ -784,6 +791,11 @@ func wireRollbackIdentities(_ client: inout BrewClient, exists: @escaping @Senda
         guard path == prefix + "/opt/" + name, let version = linkedVersion(name) else { return nil }
         let keg = cellar + "/" + name + "/" + version
         return exists(keg) ? fakeKegIdentity(keg) : nil
+    }
+    client.listKegs = { name in
+        if let versions { return versions(name) }
+        let found = ["1.0", "2.0", "5.8.2", "5.8.3"].filter { exists(cellar + "/" + name + "/" + $0) }
+        return found.isEmpty ? nil : found
     }
 }
 
@@ -802,6 +814,17 @@ final class KegSet: @unchecked Sendable {
     func insert(_ p: String) { _ = lock.withLock { paths.insert(p) } }
     func remove(_ p: String) { _ = lock.withLock { paths.remove(p) } }
     func contains(_ p: String) -> Bool { lock.withLock { paths.contains(p) } }
+    /// Version folder names under `<cellar>/<name>/`.
+    func versions(of name: String, cellar: String = "/usr/local/Cellar") -> [String] {
+        let prefix = cellar + "/" + name + "/"
+        return lock.withLock {
+            paths.compactMap { path in
+                guard path.hasPrefix(prefix) else { return nil }
+                let rest = String(path.dropFirst(prefix.count))
+                return rest.contains("/") ? nil : rest
+            }.sorted()
+        }
+    }
 }
 
 final class LockedBox<T: Sendable>: @unchecked Sendable {

@@ -34,4 +34,17 @@ public enum KegFiles {
         return FileIdentity(device: UInt64(truncatingIfNeeded: st.st_dev),
                             inode: UInt64(truncatingIfNeeded: st.st_ino))
     }
+
+    /// Version folder names of real kegs in `<cellar>/<name>`. An empty
+    /// list means the rack is missing. nil means the rack exists but
+    /// cannot be read (fail closed: the caller must not guess).
+    public static func kegVersions(cellar: String, name: String) -> [String]? {
+        let rack = cellar + "/" + name
+        var st = stat()
+        if lstat(rack, &st) != 0 { return [] }
+        guard st.st_mode & S_IFMT == S_IFDIR else { return nil }
+        guard let names = try? FileManager.default.contentsOfDirectory(atPath: rack) else { return nil }
+        return names.filter { !$0.hasPrefix(".") && kegIdentity(rack + "/" + $0) != nil }
+            .sorted { PkgVersion(parsing: $0) < PkgVersion(parsing: $1) }
+    }
 }

@@ -53,6 +53,11 @@ public struct BrewClient: Sendable {
     /// follows symlinks). nil in `init`; `locate` sets
     /// `KegFiles.followedIdentity`.
     public var followedIdentity: (@Sendable (String) -> FileIdentity?)?
+    /// Live keg versions in the Cellar rack for a formula name. An empty
+    /// list means none are installed. nil means the rack cannot be read.
+    /// nil in `init`; `locate` sets `KegFiles.kegVersions`. Tests and demo
+    /// mode inject their own.
+    public var listKegs: (@Sendable (String) -> [String]?)?
 
     public init(installation: BrewInstallation,
                 platform: BottlePlatform? = nil,
@@ -72,6 +77,7 @@ public struct BrewClient: Sendable {
         self.unreadableScan = { UnreadableKegs.find(cellar: cellar, caskroom: caskroom, info: $0) }
         self.kegIdentity = nil
         self.followedIdentity = nil
+        self.listKegs = nil
     }
 
     /// Locates brew (override path, else the standard locations).
@@ -85,6 +91,8 @@ public struct BrewClient: Sendable {
         var client = BrewClient(installation: installation)
         client.kegIdentity = KegFiles.kegIdentity
         client.followedIdentity = KegFiles.followedIdentity
+        let cellar = client.cellar
+        client.listKegs = { KegFiles.kegVersions(cellar: cellar, name: $0) }
         return client
     }
 
