@@ -860,6 +860,9 @@ struct StaleRestartAndPlanTests {
         deps.guiSession = { true }
         deps.bundleFacts = { p in p.name == "tailscale-app" ? facts : [] }
         deps.systemExtensionList = { .entries([]) }
+        deps.restartTimeout = .milliseconds(30)
+        deps.restartPoll = .milliseconds(5)
+        deps.restartRecheckWindow = .milliseconds(30)
         deps.reopenApp = { _ in false }
         let settings = testSettings()
         settings.appManagementExplained = true

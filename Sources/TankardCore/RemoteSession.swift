@@ -160,7 +160,7 @@ public enum RemoteSessionProbe {
         netstatText(path).map { parse(netstat: $0) }
     }
 
-    static func netstatText(_ path: String = "/usr/sbin/netstat") -> String? {
+    static func netstatText(_ path: String = "/usr/sbin/netstat", timeout: TimeInterval = 3) -> String? {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: path)
         p.arguments = ["-an", "-p", "tcp"]
@@ -170,10 +170,27 @@ public enum RemoteSessionProbe {
         p.standardError = FileHandle.nullDevice
         p.standardInput = FileHandle.nullDevice
         do { try p.run() } catch { return nil }
-        let data = out.fileHandleForReading.readDataToEndOfFile()
+        // Read while the process runs. Waiting for exit first deadlocks once
+        // netstat fills the pipe, and a hung netstat must not stall the caller.
+        let box = NetstatRead()
+        let reader = Thread {
+            box.data = out.fileHandleForReading.readDataToEndOfFile()
+        }
+        reader.start()
+        let deadline = Date().addingTimeInterval(timeout)
+        while p.isRunning && Date() < deadline { Thread.sleep(forTimeInterval: 0.02) }
+        if p.isRunning { p.terminate() }
         p.waitUntilExit()
-        guard p.terminationStatus == 0, let text = String(data: data, encoding: .utf8), !text.isEmpty else { return nil }
+        let joinDeadline = Date().addingTimeInterval(1)
+        while !box.done && Date() < joinDeadline { Thread.sleep(forTimeInterval: 0.01) }
+        guard p.terminationStatus == 0, let data = box.data,
+              let text = String(data: data, encoding: .utf8), !text.isEmpty else { return nil }
         return text
+    }
+
+    private final class NetstatRead: @unchecked Sendable {
+        var data: Data?
+        var done: Bool { data != nil }
     }
 }
 
