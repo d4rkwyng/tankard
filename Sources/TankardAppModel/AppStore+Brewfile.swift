@@ -63,7 +63,7 @@ extension AppStore {
         guard !packages.isEmpty else { return }
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(450))
-            self.startSession(.install, packages: packages)
+            await self.startSession(.install, packages: packages)
         }
     }
 }

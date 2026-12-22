@@ -39,7 +39,7 @@ struct InterruptedRunJournalTests {
 
     @Test func interruptedRunHandPickedStartSavesTargetIDs() async throws {
         let (s, chosen, _) = try await store()
-        s.startUpgrade([chosen])
+        await s.startUpgrade([chosen])
         let j = try #require(s.settings.defaults.data(forKey: RunJournal.key).flatMap(RunJournal.decode))
         #expect(j.handPicked == true)
         #expect(j.targetIDs == [chosen.id])
@@ -48,7 +48,7 @@ struct InterruptedRunJournalTests {
     @Test func interruptedRunUpgradeAllStartSavesOrigin() async throws {
         let (s, first, second) = try await store()
         s.report?.packages = [first, second] // No cask App Management prompt before the write.
-        s.startUpgrade(nil)
+        await s.startUpgrade(nil)
         let j = try #require(s.settings.defaults.data(forKey: RunJournal.key).flatMap(RunJournal.decode))
         #expect(j.handPicked == false)
         #expect(j.targetIDs == [first.id, second.id])

@@ -26,7 +26,7 @@ struct UninstallOrphansTests {
         store.requestUninstall(p)
         #expect(store.uninstallRemovesOrphans) // every sheet starts on
         let reads = store.refreshesCompleted
-        store.startUninstall(p)
+        await store.startUninstall(p)
         #expect(await waitUntil { store.upgrade != nil })
         let s = try #require(store.upgrade)
         #expect(s.items.map(\.package.name) == [p.name] + orphans.map(\.name))
@@ -44,7 +44,7 @@ struct UninstallOrphansTests {
         store.requestUninstall(p)
         store.uninstallRemovesOrphans = false
         let reads = store.refreshesCompleted
-        store.startUninstall(p)
+        await store.startUninstall(p)
         #expect(await waitUntil { store.upgrade != nil })
         let s = try #require(store.upgrade)
         #expect(s.items.map(\.package.name) == [p.name])
@@ -68,7 +68,7 @@ struct UninstallOrphansTests {
             $0.kind == .formula && $0.requested && store.dependents(of: $0).isEmpty && !store.uninstallOrphans(of: $0).isEmpty
         })
         store.requestUninstall(p)
-        store.startUninstall(p)
+        await store.startUninstall(p)
         #expect(await waitUntil { store.upgrade != nil })
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished })
@@ -144,7 +144,7 @@ struct UninstallOrphansTests {
         // In Terminal, after the sheet listed it: brew install <kept> (now on request).
         pending.set(try Self.info(infoRunner.info, remove: p.name, onRequest: kept.name))
         store.requestUninstall(p)
-        store.startUninstall(p)
+        await store.startUninstall(p)
         #expect(await waitUntil { store.upgrade != nil })
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished })

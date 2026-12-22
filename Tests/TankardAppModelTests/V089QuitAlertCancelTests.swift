@@ -40,7 +40,7 @@ struct V089QuitAlertTests {
         let store = AppStore(deps: deps, settings: testSettings())
         await store.start()
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.startUpgrade([chrome])
+        await store.startUpgrade([chrome])
         let session = try #require(store.upgrade)
         // Hold the main actor (no await) until brew has exited and the
         // queue has had time to send `.finished`.
@@ -87,7 +87,7 @@ struct V089QuitAlertTests {
             while !brewExited.withLock({ $0 }), Date() < deadline { usleep(2_000) }
             held.withLock { $0 = true }
         }
-        store.startUpgrade([chrome])
+        await store.startUpgrade([chrome])
         #expect(held.withLock { $0 } && brewExited.withLock { $0 }, "brew ran while the store was still setting up the session")
         let session = try #require(store.upgrade)
         await #expect(waitUntil { session.isFinished })

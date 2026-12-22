@@ -78,7 +78,7 @@ struct V094CleanupFreshInventoryTests {
         second.on = true
         changed.value = Date.distantFuture
         let readsBefore = store.refreshesStarted
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade == nil, "no brew cleanup with the keep list of the old list")
         #expect(store.showCleanupSheet, "the sheet stays for the preview made again")
         // The read it started saw the change.
@@ -89,7 +89,7 @@ struct V094CleanupFreshInventoryTests {
         #expect(fresh !== old, "the preview was worked out again from the new list")
         #expect(await waitUntil { fresh.phase == .ready })
         #expect(fresh.kept == [Self.formula], "and shows the version the upgrade left as kept")
-        store.startCleanup()
+        await store.startCleanup()
         let s = try #require(store.upgrade)
         #expect(s.action == .cleanup)
         let keep = s.items.first?.command.environment[CleanupKeep.key] ?? ""
@@ -103,11 +103,11 @@ struct V094CleanupFreshInventoryTests {
         changed.value = Date.distantFuture
         let readsBefore = store.refreshesStarted
         try #require(store.cleanup == nil)
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade == nil)
         changed.value = nil
         #expect(await waitUntil { store.refreshesStarted > readsBefore && !store.isRefreshing && !store.cleanupWaitsForRead })
-        store.startCleanup()
+        await store.startCleanup()
         let s = try #require(store.upgrade)
         let keep = s.items.first?.command.environment[CleanupKeep.key] ?? ""
         #expect(keep.split(separator: ",").map(String.init).contains(Self.formula))
@@ -129,10 +129,10 @@ struct V094CleanupFreshInventoryTests {
         changed.value = Date.distantFuture
         reads.fail = true
         let readsBefore = store.refreshesCompleted
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade == nil)
         #expect(await waitUntil { store.refreshesCompleted > readsBefore && !store.isRefreshing })
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade == nil, "the list is still the one before the change")
     }
 
@@ -150,7 +150,7 @@ struct V094CleanupFreshInventoryTests {
         let c = try await preview(store)
         #expect(c.kept == [Self.formula])
         let readsBefore = store.refreshesStarted
-        store.startCleanup()
+        await store.startCleanup()
         let s = try #require(store.upgrade)
         #expect(s.action == .cleanup)
         #expect(s.items.first?.command.environment[CleanupKeep.key] == c.extraEnvironment[CleanupKeep.key])
@@ -167,7 +167,7 @@ struct V094CleanupFreshInventoryTests {
         let store = AppStore(deps: deps, settings: testSettings())
         await store.start()
         _ = try await preview(store)
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade?.action == .cleanup)
     }
 }
@@ -232,7 +232,7 @@ struct V094CleanupKeepReadsBrewsEnvTests {
         let c = try #require(store.cleanup)
         #expect(await waitUntil { c.phase == .ready })
         #expect(c.kept == ["xz"])
-        store.startCleanup()
+        await store.startCleanup()
         let s = try #require(store.upgrade)
         #expect(s.action == .cleanup)
         #expect(s.items.first?.command.environment["XDG_CONFIG_HOME"] == home.appendingPathComponent("a").path)
@@ -256,7 +256,7 @@ struct V094CleanupKeepReadsBrewsEnvTests {
         let c = try #require(store.cleanup)
         #expect(await waitUntil { c.phase == .ready })
         #expect(c.brewEnvDecides)
-        store.startCleanup()
+        await store.startCleanup()
         let s = try #require(store.upgrade)
         #expect(s.items.first?.command.environment[CleanupKeep.key] == nil)
     }
@@ -311,7 +311,7 @@ struct V094CleanupUpgradeDuringReadTests {
 
         #expect(store.homebrewChangedSinceRead, "the change came after brew info read the list")
         let readsBefore = store.refreshesStarted
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade == nil, "no brew cleanup with a keep list that lacks the upgraded formula")
 
         // The next read sees the second version and Clean Up keeps it.
@@ -320,7 +320,7 @@ struct V094CleanupUpgradeDuringReadTests {
         let fresh = try #require(store.cleanup)
         #expect(await waitUntil { fresh.phase == .ready })
         #expect(fresh.kept == [Self.formula])
-        store.startCleanup()
+        await store.startCleanup()
         let s = try #require(store.upgrade)
         #expect(s.action == .cleanup)
         let keep = s.items.first?.command.environment[CleanupKeep.key] ?? ""
@@ -357,13 +357,13 @@ struct V094CleanupPreviewConfigHomeTests {
         #expect(await waitUntil { !store.isRefreshing })
         try #require(store.brewSources?.process[EnvFileParser.xdgConfigHomeKey] == b)
 
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade == nil, "the preview's dry run read config home a; brew now runs with b")
         let fresh = try #require(store.cleanup)
         #expect(fresh !== old)
         #expect(fresh.env[EnvFileParser.xdgConfigHomeKey] == b)
         #expect(await waitUntil { fresh.phase == .ready })
-        store.startCleanup()
+        await store.startCleanup()
         let s = try #require(store.upgrade)
         #expect(s.action == .cleanup)
         #expect(s.items.first?.command.environment[EnvFileParser.xdgConfigHomeKey] == b)

@@ -81,7 +81,7 @@ struct V094CleanupAutoremoveEnvTests {
         store.openCleanup()
         let c = try #require(store.cleanup)
         #expect(await waitUntil { c.phase == .ready && !c.measuringCache })
-        store.startCleanup()
+        await store.startCleanup()
         let session = try #require(store.upgrade)
         let cmd = try #require(session.items.first?.command)
         #expect(cmd.arguments == ["cleanup"])
@@ -97,7 +97,7 @@ struct V094CleanupAutoremoveEnvTests {
         store.openCleanup()
         let c = try #require(store.cleanup)
         #expect(await waitUntil { c.phase == .ready && !c.measuringCache })
-        store.startCleanup()
+        await store.startCleanup()
         let session = try #require(store.upgrade)
         let cmd = try #require(session.items.first?.command)
         #expect(cmd.environment[Self.key] == "1")
@@ -110,7 +110,7 @@ struct V094CleanupAutoremoveEnvTests {
     @Test func aDirectStartCarriesNoAutoremove() async throws {
         let (store, name) = try await storeWithAnOldVersion(keepPrevious: true)
         try #require(store.cleanup == nil)
-        store.startCleanup()
+        await store.startCleanup()
         let session = try #require(store.upgrade, "the direct start still runs")
         let cmd = try #require(session.items.first?.command)
         #expect(cmd.arguments == ["cleanup"])
@@ -123,7 +123,7 @@ struct V094CleanupAutoremoveEnvTests {
     /// The same through startSession itself (a Retry goes this way).
     @Test func startSessionCarriesNoAutoremove() async throws {
         let (store, _) = try await storeWithAnOldVersion(keepPrevious: false)
-        store.startSession(.cleanup, packages: [Package.command("brew cleanup")], isRetry: true, skipGate: true,
+        await store.startSession(.cleanup, packages: [Package.command("brew cleanup")], isRetry: true, skipGate: true,
                            fromActivity: true)
         let session = try #require(store.upgrade)
         let cmd = try #require(session.items.first?.command)
@@ -149,7 +149,7 @@ struct V094CleanupAutoremoveEnvTests {
         #expect(!sheet.contains("Text(\"Command\")"))
         #expect(!sheet.contains("textSelection") || !sheet.contains("brew cleanup"))
         // The Clean Up button is still there (both forms).
-        #expect(sheet.components(separatedBy: "store.startCleanup()").count - 1 == 2)
+        #expect(sheet.components(separatedBy: "await store.startCleanup()").count - 1 == 2)
     }
 
     @Test func theModelHasNoCommandToCopy() throws {
@@ -177,7 +177,7 @@ struct V094CleanupAutoremoveEnvTests {
         let store = AppStore(deps: deps, settings: testSettings())
         await store.start()
         let p = try #require(store.packages.first { $0.kind == .formula && !$0.pinned })
-        store.startSession(.uninstall, packages: [p], skipGate: true)
+        await store.startSession(.uninstall, packages: [p], skipGate: true)
         #expect(await waitUntil { store.upgrade != nil })
         let session = try #require(store.upgrade)
         let cmd = try #require(session.items.first?.command)
@@ -194,7 +194,7 @@ struct V094CleanupAutoremoveEnvTests {
         let store = AppStore(deps: deps, settings: testSettings())
         await store.start()
         let p = try #require(store.upgradable.first { $0.kind == .formula && !$0.pinned })
-        store.startSession(action, packages: [p], skipGate: true)
+        await store.startSession(action, packages: [p], skipGate: true)
         let session = try #require(store.upgrade)
         #expect(session.action == action)
         let cmd = try #require(session.items.first?.command)

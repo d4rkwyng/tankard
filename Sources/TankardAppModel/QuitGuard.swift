@@ -381,8 +381,10 @@ extension AppStore {
             return
         }
         let confirmedLeftOut = UpgradePlan.leftOutKeys(offer.packages)
-        requestUpgrade(keep, confirmedLeftOut: confirmedLeftOut)
-        Task { await settlePinnedUpgradeIfIdle() }
+        Task {
+            await requestUpgrade(keep, confirmedLeftOut: confirmedLeftOut)
+            await settlePinnedUpgradeIfIdle()
+        }
     }
 
     public func interruptedRunDismiss() {

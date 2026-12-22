@@ -261,7 +261,7 @@ struct UpgradePlanView: View {
                 // 0.9.10: with only class B casks there is nothing to start.
                 if !plan.waitsForThisMac && !plan.nothingFromHere {
                     Button {
-                        store.confirmUpgradePlan()
+                        Task { await store.confirmUpgradePlan() }
                     } label: {
                         Text(plan.startTitle)
                     }
@@ -522,7 +522,7 @@ struct AppManagementSheet: View {
                 Spacer()
                 Button("Open System Settings") { AppManagementSteps.openSettings() }
                 Button {
-                    store.appManagementDone()
+                    Task { await store.appManagementDone() }
                 } label: {
                     Text("I've done this").fontWeight(.semibold).modifier(OnAccentLabel(theme: theme))
                 }
@@ -537,10 +537,10 @@ struct AppManagementSheet: View {
                 HStack {
                     Spacer()
                     if prompt.action == .upgrade, !prompt.others.isEmpty {
-                        Button(AppManagementPrompt.skipAppsTitle(prompt.others.count)) { store.appManagementSkipApps() }
+                        Button(AppManagementPrompt.skipAppsTitle(prompt.others.count)) { Task { await store.appManagementSkipApps() } }
                             .help(String(localized: "Upgrades the packages that don't change apps; the apps wait until next time"))
                     }
-                    Button(AppManagementPrompt.continueTitle) { store.appManagementNotNow() }
+                    Button(AppManagementPrompt.continueTitle) { Task { await store.appManagementNotNow() } }
                         .help(String(localized: "Starts now without the permission. macOS may stop the steps that change apps; Tankard then says so."))
                 }
                 .controlSize(.small)
@@ -577,7 +577,7 @@ struct AppManagementSheet: View {
                 Button("Cancel") { store.appManagementCancel() }
                     .keyboardShortcut(.cancelAction)
                 Spacer()
-                Button("Continue without relaunching") { store.appManagementContinue() }
+                Button("Continue without relaunching") { Task { await store.appManagementContinue() } }
                     .disabled(runBlocked)
                 Button {
                     store.appManagementRelaunch()
@@ -622,7 +622,7 @@ struct AppManagementResumeSheet: View {
                     .keyboardShortcut(.cancelAction)
                 Spacer()
                 Button {
-                    store.appManagementResumeConfirm()
+                    Task { await store.appManagementResumeConfirm() }
                 } label: {
                     Text("Run Again").fontWeight(.semibold).modifier(OnAccentLabel(theme: theme))
                 }
@@ -739,7 +739,7 @@ struct CleanupSheet: View {
                 // versions Restore Points could roll back to.
                 if cleanup.cleanUpIsDefault {
                     Button {
-                        store.startCleanup()
+                        Task { await store.startCleanup() }
                     } label: {
                         Text("Clean Up")
                     }
@@ -748,7 +748,7 @@ struct CleanupSheet: View {
                     .disabled(cleanup.phase != .ready || store.statusStale || cleanup.autoremoveRefusal != nil || store.inventoryUnsettled || (cleanup.dryRun?.items.isEmpty ?? true) || store.newRunBlocked)
                 } else {
                     Button {
-                        store.startCleanup()
+                        Task { await store.startCleanup() }
                     } label: {
                         Text("Clean Up")
                     }
@@ -911,7 +911,7 @@ struct CompileInstallConfirm: View {
                 Button(compileAsk
                        ? (unverified ? String(localized: "Install (may compile)") : String(localized: "Install (compiles)"))
                        : String(localized: "Install Anyway")) {
-                    store.confirmCompileInstall(entry)
+                    Task { await store.confirmCompileInstall(entry) }
                 }
                 .buttonStyle(.primaryAction)
                 .keyboardShortcut(.defaultAction)

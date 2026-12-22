@@ -618,19 +618,19 @@ struct StaleRestartAndPlanTests {
         let store = await store(apps: spy, facts: { p in p.name == "google-chrome" ? disk : [] })
         store.insights.settings.dontQuitAppsDuringUpgrade = true
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" && $0.isManualUpgradeTarget })
-        store.requestUpgrade([chrome])
+        await store.requestUpgrade([chrome])
         let plan = try #require(store.upgradePlan)
         #expect(plan.keepsRunningNote == "Google Chrome keeps running during the upgrade and will keep running the old version until you restart it.")
         #expect(plan.needsConfirmation)
         #expect(store.runningCaskApps([chrome]).isEmpty, "the close-apps list stays empty while the setting is on")
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished })
         #expect(session.needsRestart.count == 1)
         #expect(session.title == "Upgrade finished; restart needed")
         #expect(store.progressPanelTitle == "Upgrade finished; restart needed")
         let item = try #require(session.items.first { $0.package.name == "google-chrome" })
-        #expect(store.restartOffer(for: item) == .button("Restart Google Chrome"))
+        #expect(await store.restartOffer(for: item) == .button("Restart Google Chrome"))
         await store.restartStaleApp(item.id)
         #expect(spy.quit.count == 1)
         #expect(spy.forced.isEmpty)
@@ -649,8 +649,8 @@ struct StaleRestartAndPlanTests {
         let store = await store(apps: spy, facts: { p in p.name == "google-chrome" ? disk : [] })
         store.insights.settings.dontQuitAppsDuringUpgrade = true
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.requestUpgrade([chrome])
-        store.confirmUpgradePlan()
+        await store.requestUpgrade([chrome])
+        await store.confirmUpgradePlan()
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished && session.needsRestart.count == 1 })
         let item = try #require(session.items.first { $0.package.name == "google-chrome" })
@@ -671,8 +671,8 @@ struct StaleRestartAndPlanTests {
         let store = await store(apps: spy, facts: { p in p.name == "google-chrome" ? disk : [] }, relaunchedVersion: nil)
         store.insights.settings.dontQuitAppsDuringUpgrade = true
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.requestUpgrade([chrome])
-        store.confirmUpgradePlan()
+        await store.requestUpgrade([chrome])
+        await store.confirmUpgradePlan()
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished && session.needsRestart.count == 1 })
         let item = try #require(session.items.first { $0.package.name == "google-chrome" })
@@ -692,8 +692,8 @@ struct StaleRestartAndPlanTests {
         let store = await store(apps: spy, facts: { p in p.name == "google-chrome" ? disk : [] })
         store.insights.settings.dontQuitAppsDuringUpgrade = true
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.requestUpgrade([chrome])
-        store.confirmUpgradePlan()
+        await store.requestUpgrade([chrome])
+        await store.confirmUpgradePlan()
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished && session.needsRestart.count == 1 })
         let item = try #require(session.items.first { $0.package.name == "google-chrome" })
@@ -714,8 +714,8 @@ struct StaleRestartAndPlanTests {
                                 extensions: extensions, recheckWindow: recheckWindow)
         store.insights.settings.dontQuitAppsDuringUpgrade = true
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.requestUpgrade([chrome])
-        store.confirmUpgradePlan()
+        await store.requestUpgrade([chrome])
+        await store.confirmUpgradePlan()
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished && session.needsRestart.count == 1 })
         let item = try #require(session.items.first { $0.package.name == "google-chrome" })
@@ -815,14 +815,14 @@ struct StaleRestartAndPlanTests {
         store.autoUpdate.conditions = spy
         await store.start()
         let tailscale = try #require(store.packages.first { $0.name == "tailscale-app" })
-        store.requestUpgrade([tailscale])
-        if store.upgradePlan != nil { store.confirmUpgradePlan() }
+        await store.requestUpgrade([tailscale])
+        if store.upgradePlan != nil { await store.confirmUpgradePlan() }
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished && !session.needsRestart.isEmpty })
         let item = try #require(session.items.first { $0.package.name == "tailscale-app" })
-        #expect(store.restartOffer(for: item) == .button("Restart Tailscale"))
+        #expect(await store.restartOffer(for: item) == .button("Restart Tailscale"))
         remote.withLock { $0 = true }
-        #expect(store.restartOffer(for: item) == .remote("Restart Tailscale when you're at this Mac."))
+        #expect(await store.restartOffer(for: item) == .remote("Restart Tailscale when you're at this Mac."))
         await store.restartStaleApp(item.id)
         #expect(spy.quit.isEmpty)
         #expect(spy.forced.isEmpty)
@@ -871,8 +871,8 @@ struct StaleRestartAndPlanTests {
         store.autoUpdate.conditions = spy
         await store.start()
         let tailscale = try #require(store.packages.first { $0.name == "tailscale-app" })
-        store.requestUpgrade([tailscale])
-        if store.upgradePlan != nil { store.confirmUpgradePlan() }
+        await store.requestUpgrade([tailscale])
+        if store.upgradePlan != nil { await store.confirmUpgradePlan() }
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished && !session.needsRestart.isEmpty })
         let item = try #require(session.items.first { $0.package.name == "tailscale-app" })
@@ -889,7 +889,7 @@ struct StaleRestartAndPlanTests {
         let (store, session, item) = try await staleTailscale(netstat: netstat, spy: spy)
         // The old wiring (plans, and the Restart offer before 0.9.16) read nobody here.
         #expect(!store.remotePolicyNow().isRemote)
-        #expect(store.restartOffer(for: item) == .remote("Restart Tailscale when you're at this Mac."))
+        #expect(await store.restartOffer(for: item) == .remote("Restart Tailscale when you're at this Mac."))
         await store.restartStaleApp(item.id)
         #expect(spy.quit.isEmpty)
         #expect(spy.forced.isEmpty)
@@ -903,7 +903,7 @@ struct StaleRestartAndPlanTests {
         let (store, session, item) = try await staleTailscale(netstat: netstat, spy: spy)
         // The old wiring (plans, and the Restart offer before 0.9.16) read nobody here.
         #expect(!store.remotePolicyNow().isRemote)
-        #expect(store.restartOffer(for: item) == .remote("Restart Tailscale when you're at this Mac."))
+        #expect(await store.restartOffer(for: item) == .remote("Restart Tailscale when you're at this Mac."))
         await store.restartStaleApp(item.id)
         #expect(spy.quit.isEmpty)
         #expect(session.needsRestart.contains(item.id))
@@ -912,7 +912,7 @@ struct StaleRestartAndPlanTests {
     @Test func aQuietMacStillOffersTheTailscaleRestartAndAnUnreadableProbeLeavesOtherCasksAlone() async throws {
         let quiet = try Self.fakeNetstat("tcp4       0      0  192.168.64.4.50301     17.253.144.10.443      ESTABLISHED")
         let (store, _, item) = try await staleTailscale(netstat: quiet, spy: Self.tailscaleSpy())
-        #expect(store.restartOffer(for: item) == .button("Restart Tailscale"))
+        #expect(await store.restartOffer(for: item) == .button("Restart Tailscale"))
         // Not a connection-critical cask: an unreadable probe does not take its button away.
         let chrome = cask("google-chrome", display: "Google Chrome")
         #expect(RestartOffer.offer(appName: "Google Chrome", package: chrome,
@@ -925,13 +925,13 @@ struct StaleRestartAndPlanTests {
         let store = await store(apps: spy)
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
         store.insights.settings.dontQuitAppsDuringUpgrade = false
-        store.requestUpgrade([chrome])
+        await store.requestUpgrade([chrome])
         #expect(store.upgradePlan?.keepsRunningNote == nil)
         #expect(store.upgradePlan?.runningAppsNote?.contains("Google Chrome") == true)
         store.cancelUpgradePlan()
 
         store.insights.settings.dontQuitAppsDuringUpgrade = true
-        store.requestUpgrade([chrome])
+        await store.requestUpgrade([chrome])
         #expect(store.upgradePlan?.keepsRunningNote == "Google Chrome keeps running during the upgrade and will keep running the old version until you restart it.")
         store.cancelUpgradePlan()
     }
@@ -940,7 +940,7 @@ struct StaleRestartAndPlanTests {
         let store = await store(apps: StaleQuitSpy(apps: []))
         store.insights.settings.dontQuitAppsDuringUpgrade = true
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.requestUpgrade([chrome])
+        await store.requestUpgrade([chrome])
         #expect(store.upgradePlan?.keepsRunningNote == nil)
     }
 
@@ -949,7 +949,7 @@ struct StaleRestartAndPlanTests {
         let store = await store(apps: spy, remote: { Self.ssh })
         store.insights.settings.dontQuitAppsDuringUpgrade = true
         let tailscale = try #require(store.packages.first { $0.name == "tailscale-app" })
-        store.requestUpgrade([tailscale])
+        await store.requestUpgrade([tailscale])
         let plan = try #require(store.upgradePlan)
         #expect(plan.remoteSafe.map(\.name) == ["tailscale-app"])
         #expect(plan.classARestartNote?.contains("may need a restart afterward") == true)

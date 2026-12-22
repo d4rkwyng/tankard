@@ -49,7 +49,7 @@ struct V094SelectionReconcileTests {
         #expect(s.selectedUpgradeTargets.map(\.id) == [ups[2].id])
         #expect(s.upgradeBarButton.title == "Upgrade 1 Selected")
         // ⌘U and the status bar queue only the visible row.
-        s.upgradeFromBar()
+        await s.upgradeFromBar()
         let queued = s.upgradePlan.map { $0.rows.map(\.package.id) } ?? s.upgrade?.packages.map(\.id)
         #expect(queued == [ups[2].id])
     }

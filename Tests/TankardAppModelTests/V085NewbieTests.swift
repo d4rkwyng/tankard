@@ -30,7 +30,7 @@ struct V085RunningAppsTests {
     @Test func openAppAsksBeforeUpgrading() async throws {
         let store = await rig(running: [Self.chrome])
         let chrome = try chromeCask(store)
-        store.requestUpgrade([chrome])
+        await store.requestUpgrade([chrome])
         let plan = try #require(store.upgradePlan)
         #expect(store.upgrade == nil)  // nothing started yet
         #expect(plan.runningAppsToRun == ["Google Chrome"])
@@ -42,7 +42,7 @@ struct V085RunningAppsTests {
     /// By bundle id alone (an app moved out of /Applications).
     @Test func matchesByBundleID() async throws {
         let store = await rig(running: [RunningApp(path: "/Users/x/Apps/Google Chrome.app", bundleID: "com.google.Chrome")])
-        store.requestUpgrade([try chromeCask(store)])
+        await store.requestUpgrade([try chromeCask(store)])
         #expect(store.upgradePlan?.runningAppsToRun == ["Google Chrome"])
     }
 
@@ -50,7 +50,7 @@ struct V085RunningAppsTests {
     @Test func menuBarUpgradeAllAsksToo() async throws {
         let store = await rig(running: [Self.chrome])
         _ = try chromeCask(store)
-        let shown = store.requestUpgradeFromMenuBar(nil, windowInFront: false)
+        let shown = await store.requestUpgradeFromMenuBar(nil, windowInFront: false)
         #expect(shown == .progressPanel)
         let plan = try #require(store.upgradePlan)
         #expect(plan.runningAppsToRun == ["Google Chrome"])
@@ -61,7 +61,7 @@ struct V085RunningAppsTests {
     @Test func upgradeAllPlanNamesOpenApps() async throws {
         let store = await rig(running: [Self.chrome])
         _ = try chromeCask(store)
-        store.requestUpgradeAllPlan()
+        await store.requestUpgradeAllPlan()
         let plan = try #require(store.upgradePlan)
         #expect(plan.runningAppsToRun == ["Google Chrome"])
     }

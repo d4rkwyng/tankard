@@ -84,10 +84,10 @@ extension AppStore {
     /// The banner's Replace with Bottle: the same session as the detail
     /// pane's button, for the formulae the banner names, and only on click.
     /// (startReplaceWithBottle takes them off the banner once it starts.)
-    public func replaceNoticedBottles() {
+    public func replaceNoticedBottles() async {
         let targets = bottleNoticePackages
         guard !targets.isEmpty else { return }
-        startReplaceWithBottle(targets)
+        await startReplaceWithBottle(targets)
     }
 
     /// A notification click, the banner's Show and the menu-bar notice:

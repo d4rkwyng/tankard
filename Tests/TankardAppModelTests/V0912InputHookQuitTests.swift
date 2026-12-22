@@ -144,8 +144,8 @@ struct V0912InputHookQuitStoreTests {
     }
 
     func run(_ rig: Rig, _ packages: [Package]? = nil) async throws -> UpgradeSession {
-        rig.store.requestUpgrade(packages ?? [rig.wispr])
-        if rig.store.upgradePlan != nil { rig.store.confirmUpgradePlan() }
+        await rig.store.requestUpgrade(packages ?? [rig.wispr])
+        if rig.store.upgradePlan != nil { await rig.store.confirmUpgradePlan() }
         let s = try #require(rig.store.upgrade)
         #expect(await waitUntil { s.isFinished })
         return s
@@ -269,7 +269,7 @@ struct V0912InputHookQuitStoreTests {
 
     @Test func thePlanNamesAFlaggedAppAndSaysMacOSMayAskAgain() async throws {
         let r = try await rig(running: [wisprApp])
-        r.store.requestUpgrade([r.wispr])
+        await r.store.requestUpgrade([r.wispr])
         let plan = try #require(r.store.upgradePlan, "a running input-hook app needs the plan page")
         let note = try #require(plan.inputHookNote)
         #expect(note.contains("Wispr Flow") && note.contains("Privacy & Security"), "\(note)")
@@ -283,7 +283,7 @@ struct V0912InputHookQuitStoreTests {
     // the plan page must not say Tankard will quit it.
     @Test func thePlanMakesNoQuitClaimWhileDontQuitRunningAppsIsOn() async throws {
         let r = try await rig(running: [wisprApp], dontQuit: true)
-        r.store.requestUpgrade([r.wispr])
+        await r.store.requestUpgrade([r.wispr])
         let plan = try #require(r.store.upgradePlan, "the held app still shows the plan page")
         #expect(plan.inputHookNote == nil, "\(String(describing: plan.inputHookNote))")
         // Nor the generic "closed ... and opened again" line.
@@ -292,7 +292,7 @@ struct V0912InputHookQuitStoreTests {
 
     @Test func thePlanStillSaysTankardWillQuitAFlaggedAppWhenTheSettingIsOff() async throws {
         let r = try await rig(running: [wisprApp], dontQuit: false)
-        r.store.requestUpgrade([r.wispr])
+        await r.store.requestUpgrade([r.wispr])
         let plan = try #require(r.store.upgradePlan)
         let note = try #require(plan.inputHookNote)
         #expect(note.contains("will quit") && note.contains("Wispr Flow"), "\(note)")

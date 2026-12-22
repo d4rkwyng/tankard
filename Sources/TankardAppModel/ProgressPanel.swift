@@ -29,7 +29,7 @@ public extension AppStore {
     /// where it shows: the caller opens the main window for
     /// `.mainWindowSheet` (as 0.8.4 did), nothing for `.progressPanel`.
     @discardableResult
-    func requestUpgradeFromMenuBar(_ packages: [Package]? = nil, windowInFront: Bool) -> ActivityPresentation {
+    func requestUpgradeFromMenuBar(_ packages: [Package]? = nil, windowInFront: Bool) async -> ActivityPresentation {
         // 0.8.5 (review): the panel's plan or unread result, or the run
         // going, first; nothing new starts.
         if progressPanelHoldsActivity || isUpgrading { return showActivity(windowInFront: windowInFront) }
@@ -38,11 +38,11 @@ public extension AppStore {
         // window, where it is; nothing starts behind it.
         if isSheetPresented { return .mainWindowSheet }
         guard !windowInFront else {
-            requestUpgrade(packages)
+            await requestUpgrade(packages)
             return .mainWindowSheet
         }
         activityPresentation = .progressPanel
-        requestUpgrade(packages)
+        await requestUpgrade(packages)
         // Nothing started (nothing to upgrade, brew not ready): no panel.
         if !showUpgradeSheet { activityPresentation = .mainWindowSheet }
         return activityPresentation
@@ -334,12 +334,12 @@ public extension AppStore {
         let plain = upgradable.filter { $0.kind == .formula && $0.caveats == nil }
         switch page {
         case "plan":
-            requestUpgradeAllPlan()
+            Task { await requestUpgradeAllPlan() }
         case "notes":
             progressPanelAutoClose = .zero
-            startUpgrade(Array(upgradable.filter { $0.caveats != nil }.prefix(1)))
+            Task { await startUpgrade(Array(upgradable.filter { $0.caveats != nil }.prefix(1))) }
         default:
-            startUpgrade(Array(plain.prefix(3)))
+            Task { await startUpgrade(Array(plain.prefix(3))) }
         }
         if !showUpgradeSheet { activityPresentation = .mainWindowSheet }
     }

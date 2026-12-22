@@ -326,7 +326,7 @@ struct V0914SkipPruneTests {
         let p = try #require(store.upgradable.first)
         store.setVersionSkipped(p, true)
         try #require(store.upgradeRules.skippedVersions[p.id] != nil, "the skip was stored")
-        store.startUpgrade([p])
+        await store.startUpgrade([p])
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished })
         #expect(await waitUntil { !store.isRefreshing && store.upgradeRules.skippedVersions.isEmpty })
@@ -345,7 +345,7 @@ struct V0914SkipPruneTests {
         store.setVersionSkipped(cask, true)
         try #require(store.upgradeRules.skippedVersions[cask.id] != nil, "the skip was stored")
         // Upgraded "by hand": the run goes through the queue as the sheet's does.
-        store.startSession(.upgrade, packages: [cask])
+        await store.startSession(.upgrade, packages: [cask])
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished })
         #expect(await waitUntil { !store.isRefreshing && store.upgradeRules.skippedVersions[cask.id] == nil },

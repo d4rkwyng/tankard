@@ -385,7 +385,7 @@ struct InstallUninstallTests {
         let (store, log, dir) = try await rig()
         defer { try? FileManager.default.removeItem(at: dir) }
         let e = CatalogEntry(kind: .formula, name: "jq", fullName: "jq", tap: "homebrew/core", desc: "JSON", version: "1.8.1", bottle: .intelbrew)
-        store.startInstall(e)
+        await store.startInstall(e)
         let session = try #require(store.upgrade)
         #expect(session.action == .install)
         #expect(session.title == "Installing jq")
@@ -407,14 +407,14 @@ struct InstallUninstallTests {
         defer { try? FileManager.default.removeItem(at: dir) }
         let e = CatalogEntry(kind: .formula, name: "jq", fullName: "jq", tap: "homebrew/core", desc: nil, bottle: .forThisMac)
         let reads = store.refreshesCompleted
-        store.startInstall(e)
+        await store.startInstall(e)
         let session = try #require(store.upgrade)
         #expect(session.subtitle == "1 Homebrew bottle")
         #expect(await waitUntil { session.isFinished })
         let src = CatalogEntry(kind: .formula, name: "jo", fullName: "jo", tap: "homebrew/core", desc: nil, bottle: .fromSource)
         #expect(await waitForRead(store, after: reads))
         store.closeUpgrade()
-        store.startInstall(src)
+        await store.startInstall(src)
         #expect(store.upgrade?.subtitle == "1 build from source (jo)")
     }
 
@@ -424,7 +424,7 @@ struct InstallUninstallTests {
         let xz = try #require(store.packages.first { $0.name == "xz" })
         let e = CatalogEntry(kind: .formula, name: "xz", fullName: "xz", tap: "homebrew/core", desc: nil, bottle: .intelbrew)
         #expect(store.installedIDs.contains(xz.id))
-        store.startInstall(e)
+        await store.startInstall(e)
         #expect(store.upgrade == nil)
         #expect(log.count("install") == 0)
     }
@@ -437,7 +437,7 @@ struct InstallUninstallTests {
         #expect(needs.contains("python@3.15"))
         store.requestUninstall(ca)
         #expect(store.uninstallCandidate?.id == ca.id)
-        store.startUninstall(ca) // blocked: nothing runs
+        await store.startUninstall(ca) // blocked: nothing runs
         #expect(store.uninstallCandidate == nil)
         #expect(store.upgrade == nil)
         #expect(log.count("uninstall") == 0)
@@ -453,7 +453,7 @@ struct InstallUninstallTests {
         // these" off keeps this to vim alone (V08UninstallOrphansTests has the rest).
         #expect(!store.uninstallOrphans(of: vim).isEmpty)
         store.uninstallRemovesOrphans = false
-        store.startUninstall(vim)
+        await store.startUninstall(vim)
         #expect(await waitUntil { store.upgrade != nil })
         let session = try #require(store.upgrade)
         #expect(session.title == "Uninstalling vim")

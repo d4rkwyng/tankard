@@ -61,13 +61,13 @@ struct UpgradeAllConfirmSkipRecheckTests {
 
     /// Opens an Upgrade All plan on `list` and returns the store once Confirm
     /// has put the first-use prompt up.
-    func confirmToPrompt(_ f: Fixture, list: [Package]) throws -> AppManagementPrompt {
+    func confirmToPrompt(_ f: Fixture, list: [Package]) async throws -> AppManagementPrompt {
         let s = f.s
         let plan = s.makeUpgradePlan(list, explicit: false)
         s.upgradePlan = plan
         s.showUpgradeSheet = true
         try #require(s.upgradePlan?.isUpgradeAll == true)
-        s.confirmUpgradePlan()
+        await s.confirmUpgradePlan()
         let prompt = try #require(s.appManagementPrompt, "Confirm shows the first-use prompt")
         try #require(prompt.reason == .firstUse)
         try #require(prompt.origin.isUpgradeAll)
@@ -107,9 +107,9 @@ struct UpgradeAllConfirmSkipRecheckTests {
     func upgradeAllConfirmContinueDropsWhatGainedAFlagWhilePromptOpen_FIX(flag: Flag) async throws {
         let f = try await fixture()
         let t = target(flag, f)
-        _ = try confirmToPrompt(f, list: [f.formula, f.chrome])
+        _ = try await confirmToPrompt(f, list: [f.formula, f.chrome])
         try apply(flag, to: t.hit, in: f.s)
-        f.s.appManagementContinue()
+        await f.s.appManagementContinue()
         try expectNoRunWith(t.hit, t.stays, f.s, flag)
     }
 
@@ -117,9 +117,9 @@ struct UpgradeAllConfirmSkipRecheckTests {
     func upgradeAllConfirmContinueWithoutItDropsWhatGainedAFlag_FIX(flag: Flag) async throws {
         let f = try await fixture()
         let t = target(flag, f)
-        _ = try confirmToPrompt(f, list: [f.formula, f.chrome])
+        _ = try await confirmToPrompt(f, list: [f.formula, f.chrome])
         try apply(flag, to: t.hit, in: f.s)
-        f.s.appManagementNotNow()
+        await f.s.appManagementNotNow()
         try expectNoRunWith(t.hit, t.stays, f.s, flag)
     }
 
@@ -140,7 +140,7 @@ struct UpgradeAllConfirmSkipRecheckTests {
         s.upgradePlan = plan
         s.showUpgradeSheet = true
         try #require(s.upgradePlan?.isUpgradeAll == true)
-        s.confirmUpgradePlan()
+        await s.confirmUpgradePlan()
         await probe.waitForFirstCall()
         try #require(s.appManagementGrantCheck != nil, "the grant check is running")
         try apply(flag, to: t.hit, in: s)
@@ -152,9 +152,9 @@ struct UpgradeAllConfirmSkipRecheckTests {
     // Skip Apps runs the formulae only; one skipped meanwhile leaves nothing.
     @Test func upgradeAllConfirmSkipAppsDropsASkippedFormula_FIX() async throws {
         let f = try await fixture()
-        _ = try confirmToPrompt(f, list: [f.formula, f.chrome])
+        _ = try await confirmToPrompt(f, list: [f.formula, f.chrome])
         try apply(.skip, to: f.formula, in: f.s)
-        f.s.appManagementSkipApps()
+        await f.s.appManagementSkipApps()
         #expect(f.s.upgrade == nil, "the skipped formula does not run")
         let plan = try #require(f.s.upgradePlan)
         #expect(!plan.rows.map(\.package.id).contains(f.formula.id))
@@ -163,9 +163,9 @@ struct UpgradeAllConfirmSkipRecheckTests {
     // Every package gains a flag: nothing runs, the user is told why.
     @Test func upgradeAllConfirmNothingLeftRunsNothingAndSaysSo_FIX() async throws {
         let f = try await fixture()
-        _ = try confirmToPrompt(f, list: [f.chrome])
+        _ = try await confirmToPrompt(f, list: [f.chrome])
         try apply(.hold, to: f.chrome, in: f.s)
-        f.s.appManagementContinue()
+        await f.s.appManagementContinue()
         #expect(f.s.upgrade == nil)
         let plan = try #require(f.s.upgradePlan)
         #expect(plan.rows.isEmpty)
@@ -191,7 +191,7 @@ struct UpgradeAllConfirmSkipRecheckTests {
         s.upgradePlan = s.makeUpgradePlan([formula, chrome], explicit: false)
         s.showUpgradeSheet = true
         try #require(s.upgradePlan?.isUpgradeAll == true)
-        s.confirmUpgradePlan()
+        await s.confirmUpgradePlan()
         let first = try #require(s.upgrade, "Confirm started the run")
         #expect(await waitUntil { first.isFinished })
         #expect(await waitUntil { s.refreshesCompleted > reads && !s.isRefreshing })
@@ -201,7 +201,7 @@ struct UpgradeAllConfirmSkipRecheckTests {
         #expect(prompt.origin.isUpgradeAll, "the retry prompt carries the Upgrade All origin")
         let hit = try #require(s.packages.first { $0.id == chrome.id })
         try apply(flag, to: hit, in: s)
-        s.appManagementContinue()
+        await s.appManagementContinue()
         #expect(s.upgrade?.id == first.id, "no retry started")
         #expect(s.upgrade?.isRetry != true)
         let plan = try #require(s.upgradePlan, "the plan page shows what is left")
@@ -221,7 +221,7 @@ struct UpgradeAllConfirmSkipRecheckTests {
         await s.start()
         let chrome = try #require(s.packages.first { $0.name == "google-chrome" && $0.isManualUpgradeTarget })
         let reads = s.refreshesCompleted
-        s.startUpgrade([chrome])
+        await s.startUpgrade([chrome])
         let first = try #require(s.upgrade)
         #expect(await waitUntil { first.isFinished })
         #expect(await waitUntil { s.refreshesCompleted > reads && !s.isRefreshing })
@@ -231,7 +231,7 @@ struct UpgradeAllConfirmSkipRecheckTests {
         s.setVersionSkipped(chrome, true)
         let skippedNow = try #require(s.packages.first { $0.id == chrome.id })
         try #require(skippedNow.versionSkipped == true, "the live package is skipped")
-        s.appManagementContinue()
+        await s.appManagementContinue()
         #expect(s.upgrade?.id != first.id, "the hand-picked retry runs")
         #expect(s.upgrade?.isRetry == true)
         #expect(s.upgrade?.items.map(\.package.id) == [chrome.id], "the skipped package is the retry's exact target")
@@ -240,8 +240,8 @@ struct UpgradeAllConfirmSkipRecheckTests {
     // Guard: nothing changed, so Continue still runs the whole Upgrade All.
     @Test func upgradeAllConfirmContinueWithNoChangeStillRuns_GUARD() async throws {
         let f = try await fixture()
-        _ = try confirmToPrompt(f, list: [f.formula, f.chrome])
-        f.s.appManagementContinue()
+        _ = try await confirmToPrompt(f, list: [f.formula, f.chrome])
+        await f.s.appManagementContinue()
         #expect(f.s.upgrade != nil, "unchanged flags run as before")
     }
 
@@ -256,14 +256,14 @@ struct UpgradeAllConfirmSkipRecheckTests {
         let late = formulas[1]
         f.s.setVersionSkipped(baseline, true)
         let skipped = try #require(f.s.packages.first { $0.id == baseline.id })
-        _ = try confirmToPrompt(f, list: [skipped, late, f.chrome])
+        _ = try await confirmToPrompt(f, list: [skipped, late, f.chrome])
         try apply(.skip, to: late, in: f.s)
-        f.s.appManagementContinue()
+        await f.s.appManagementContinue()
         let shown = try #require(f.s.upgradePlan, "the dropped package shows the plan first")
         #expect(f.s.upgrade == nil)
         #expect(Set(shown.rows.map(\.package.id)) == [baseline.id, f.chrome.id])
-        f.s.confirmUpgradePlan()
-        if f.s.appManagementPrompt != nil { f.s.appManagementContinue() }
+        await f.s.confirmUpgradePlan()
+        if f.s.appManagementPrompt != nil { await f.s.appManagementContinue() }
         let run = try #require(f.s.upgrade, "the rest runs")
         #expect(Set(run.items.map(\.package.id)) == [baseline.id, f.chrome.id],
                 "the baseline-skipped package runs; the one skipped while the prompt was up does not")
@@ -274,14 +274,14 @@ struct UpgradeAllConfirmSkipRecheckTests {
     @Test(arguments: [false, true])
     func upgradeAllConfirmHandPickedFirstUseKeepsASkip_GUARD(notNow: Bool) async throws {
         let f = try await fixture()
-        f.s.startUpgrade([f.chrome])
+        await f.s.startUpgrade([f.chrome])
         let prompt = try #require(f.s.appManagementPrompt, "the first-use prompt")
         try #require(prompt.reason == .firstUse)
         #expect(!prompt.origin.isUpgradeAll)
         f.s.setVersionSkipped(f.chrome, true)
         let skippedNow = try #require(f.s.packages.first { $0.id == f.chrome.id })
         try #require(skippedNow.versionSkipped == true)
-        if notNow { f.s.appManagementNotNow() } else { f.s.appManagementContinue() }
+        if notNow { await f.s.appManagementNotNow() } else { await f.s.appManagementContinue() }
         #expect(f.s.upgrade?.items.map(\.package.id) == [f.chrome.id], "a hand-picked request may upgrade a skipped version")
     }
 }

@@ -67,7 +67,7 @@ struct V093BottleNoticeTests {
     @Test func replacingOneTakesOnlyThatOneOffTheBanner() async throws {
         let (store, _, log) = try await bothAnnounced(testSettings())
         let vim = try #require(store.packages.first { $0.name == "vim" })
-        store.startReplaceWithBottle([vim])
+        await store.startReplaceWithBottle([vim])
         let session = try #require(store.upgrade)
         #expect(session.items.map(\.package.name) == ["vim"])
         #expect(store.bottleNoticePackages.map(\.name) == ["lua"])
@@ -84,14 +84,14 @@ struct V093BottleNoticeTests {
             return 0
         }
         let target = try #require(store.upgradable.filter(\.isManualUpgradeTarget).first)
-        store.startUpgrade([target])
+        await store.startUpgrade([target])
         let running = try #require(store.upgrade)
         #expect(await waitUntil { running.current != nil })
-        store.replaceNoticedBottles()
+        await store.replaceNoticedBottles()
         #expect(store.upgrade === running, "a replace started over a running upgrade")
         #expect(store.bottleNoticePackages.map(\.name).sorted() == ["lua", "vim"])
         let vim = try #require(store.packages.first { $0.name == "vim" })
-        store.startReplaceWithBottle([vim])
+        await store.startReplaceWithBottle([vim])
         #expect(store.upgrade === running)
         #expect(store.bottleNoticePackages.map(\.name).sorted() == ["lua", "vim"])
         gate.release()

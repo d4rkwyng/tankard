@@ -47,7 +47,7 @@ struct V089Batch2Tests {
                 && !UpgradePlan(packages: [$0], classifier: store.deps.classifier).needsConfirmation
         }
         try #require(plain.count >= 2)
-        store.startUpgrade(Array(plain.prefix(2)))
+        await store.startUpgrade(Array(plain.prefix(2)))
         let session = try #require(store.upgrade)
         let first = try #require(store.quitPrompt)
         #expect(first.index == 1 && first.total == 2)

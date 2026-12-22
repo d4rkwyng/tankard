@@ -24,7 +24,7 @@ struct V086AppManagementChoiceTests {
     @Test func cancelRunsNothingAndAsksAgainNextTime() async throws {
         let settings = testSettings()
         let store = await store(settings)
-        store.startUpgrade(try mixed(store))
+        await store.startUpgrade(try mixed(store))
         let prompt = try #require(store.appManagementPrompt)
         #expect(prompt.appChanging.map(\.name) == ["google-chrome"])
         #expect(prompt.others.count == 1)
@@ -39,8 +39,8 @@ struct V086AppManagementChoiceTests {
         let settings = testSettings()
         let store = await store(settings)
         let targets = try mixed(store)
-        store.startUpgrade(targets)
-        store.appManagementSkipApps()
+        await store.startUpgrade(targets)
+        await store.appManagementSkipApps()
         let run = try #require(store.upgrade)
         #expect(run.items.map(\.package.name) == [targets[0].name])
         #expect(settings.appManagementExplained == false)
@@ -49,9 +49,9 @@ struct V086AppManagementChoiceTests {
     @Test func skipAppsWithNothingElseIsCancel() async throws {
         let store = await store(testSettings())
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.startUpgrade([chrome])
+        await store.startUpgrade([chrome])
         #expect(store.appManagementPrompt?.others.isEmpty == true)
-        store.appManagementSkipApps()
+        await store.appManagementSkipApps()
         #expect(store.upgrade == nil)
         #expect(store.appManagementPrompt == nil)
     }
@@ -60,8 +60,8 @@ struct V086AppManagementChoiceTests {
         let settings = testSettings()
         let store = await store(settings)
         let targets = try mixed(store)
-        store.startUpgrade(targets)
-        store.appManagementNotNow()
+        await store.startUpgrade(targets)
+        await store.appManagementNotNow()
         #expect(Set(store.upgrade?.items.map(\.package.name) ?? []) == Set(targets.map(\.name)))
         #expect(settings.appManagementExplained)
     }

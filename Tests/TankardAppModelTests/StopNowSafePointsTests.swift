@@ -45,7 +45,7 @@ struct StopNowSafePointsTests {
         }
         defer { try? FileManager.default.removeItem(at: r.dir) }
         await r.store.start()
-        r.store.startUpgrade()
+        await r.store.startUpgrade()
         let session = try #require(r.store.upgrade)
         #expect(await waitUntil { session.isFetching })
         #expect(session.stopNowNeedsConfirmation == false)
@@ -74,7 +74,7 @@ struct StopNowSafePointsTests {
         await r.store.start()
         let pkgs = Array(r.store.upgradable.filter(\.isManualUpgradeTarget).prefix(3))
         try #require(pkgs.count == 3)
-        r.store.startUpgrade(pkgs)
+        await r.store.startUpgrade(pkgs)
         let session = try #require(r.store.upgrade)
         #expect(await waitUntil { session.items[0].state == .done && session.current?.id == session.items[1].id })
         session.stopNow()
@@ -110,7 +110,7 @@ struct StopNowSafePointsTests {
         await r.store.start()
         let pkgs = Array(r.store.upgradable.filter(\.isManualUpgradeTarget).prefix(3))
         try #require(pkgs.count == 3)
-        r.store.startUpgrade(pkgs)
+        await r.store.startUpgrade(pkgs)
         let session = try #require(r.store.upgrade)
         #expect(await waitUntil { session.current != nil && session.commandLines.contains { $0.hasPrefix("==> Pouring") } })
         #expect(session.stopNowNeedsConfirmation)
@@ -135,7 +135,7 @@ struct StopNowSafePointsTests {
         }
         defer { try? FileManager.default.removeItem(at: r.dir) }
         await r.store.start()
-        r.store.startUpgrade()
+        await r.store.startUpgrade()
         let session = try #require(r.store.upgrade)
         #expect(await waitUntil { session.isFetching })
         session.stopNow()
@@ -165,7 +165,7 @@ struct StopNowSafePointsTests {
         await r.store.start()
         let pkgs = Array(r.store.upgradable.filter(\.isManualUpgradeTarget).prefix(3))
         try #require(pkgs.count == 3)
-        r.store.startUpgrade(pkgs)
+        await r.store.startUpgrade(pkgs)
         #expect(r.settings.defaults.data(forKey: RunJournal.key) != nil)
         let session = try #require(r.store.upgrade)
         #expect(await waitUntil { session.current != nil })
@@ -205,7 +205,7 @@ struct StopNowSafePointsTests {
         await r.store.start()
         let targets = r.store.packages.filter { $0.kind == .formula && $0.isReinstallTarget && !$0.reinstallCompiles }.prefix(2)
         try #require(targets.count == 2)
-        r.store.startReinstall(Array(targets))
+        await r.store.startReinstall(Array(targets))
         let session = try #require(r.store.upgrade)
         #expect(session.action == .reinstall)
         #expect(await waitUntil { session.current != nil })
@@ -238,7 +238,7 @@ struct StopNowSafePointsTests {
             $0.kind == .formula && $0.requested && !$0.pinned && r.store.dependents(of: $0).isEmpty
         }
         try #require(leaves.count >= 2)
-        r.store.startUninstall(Array(leaves.prefix(2)))
+        await r.store.startUninstall(Array(leaves.prefix(2)))
         #expect(await waitUntil { r.store.upgrade != nil || r.store.uninstallAutoremoveReview != nil })
         if r.store.uninstallAutoremoveReview != nil { r.store.confirmUninstallAutoremoveReview() }
         let session = try #require(r.store.upgrade)

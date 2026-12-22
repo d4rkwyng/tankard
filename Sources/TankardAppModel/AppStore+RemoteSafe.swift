@@ -26,50 +26,37 @@ extension AppStore {
     /// is `netstat`, run when a plan or a run is built (never at launch, no
     /// polling); one reading serves calls within `remoteProbeTTL`.
     func remotePolicyNow() -> RemotePolicy {
-        let now = deps.now()
-        let remote: RemoteSession
-        if let (at, seen) = remoteReading, now.timeIntervalSince(at) < deps.remoteProbeTTL {
-            remote = seen
-        } else {
-            // An unreadable probe is "not remote": it never blocks an upgrade.
-            // netstat runs off the main thread so a slow probe cannot stall upgrades.
-            remote = Self.probeOffMain(deps.remoteProbe) ?? .none
-            remoteReading = (now, remote)
-        }
+        let remote = remoteReading?.1 ?? .none
         return RemotePolicy(remote: remote, userTokens: insights.settings.connectionCriticalTokens,
                             guiSession: deps.guiSession())
+    }
+
+    /// Fresh plan reading. The probe runs off the main actor.
+    public func refreshRemotePolicy() async {
+        let now = deps.now()
+        if let (at, _) = remoteReading, now.timeIntervalSince(at) < deps.remoteProbeTTL { return }
+        let probe = deps.remoteProbe
+        // An unreadable probe is "not remote": it never blocks an upgrade.
+        let remote = await OffPool.run { probe() } ?? .none
+        remoteReading = (deps.now(), remote)
     }
 
     /// 0.9.16: the policy a Restart acts on. The FULL reading (an SSH peer
     /// counts, unlike the console-filtered plan policy), and a reading that
     /// can't be taken counts as remote for connection-critical casks.
     func restartPolicyNow() -> RemotePolicy {
-        let now = deps.now()
-        let remote: RemoteSession
-        if let (at, seen) = restartRemoteReading, now.timeIntervalSince(at) < deps.remoteProbeTTL {
-            remote = seen
-        } else {
-            remote = RemoteSessionProbe.restartGuard(Self.probeOffMain(deps.autoRemoteProbe))
-            restartRemoteReading = (now, remote)
-        }
+        let remote = restartRemoteReading?.1 ?? RemoteSessionProbe.restartGuard(nil)
         return RemotePolicy(remote: remote, userTokens: insights.settings.connectionCriticalTokens,
                             guiSession: deps.guiSession())
     }
 
-    /// Runs a remote-session probe on a background queue. The caller still
-    /// waits for the reading, but `netstat` itself does not run on the main thread.
-    nonisolated static func probeOffMain(_ probe: @escaping @Sendable () -> RemoteSession?) -> RemoteSession? {
-        if Thread.isMainThread {
-            let box = ProbeBox()
-            let done = DispatchSemaphore(value: 0)
-            DispatchQueue.global(qos: .userInitiated).async {
-                box.value = probe()
-                done.signal()
-            }
-            done.wait()
-            return box.value
-        }
-        return probe()
+    /// Fresh Restart reading. The probe runs off the main actor.
+    public func refreshRestartPolicy() async {
+        let now = deps.now()
+        if let (at, _) = restartRemoteReading, now.timeIntervalSince(at) < deps.remoteProbeTTL { return }
+        let probe = deps.autoRemoteProbe
+        let remote = RemoteSessionProbe.restartGuard(await OffPool.run { probe() })
+        restartRemoteReading = (deps.now(), remote)
     }
 
     /// The plan page's rows and remote lists for `targets`.
@@ -107,7 +94,6 @@ extension AppStore {
     /// split differs (nothing runs; the page shows the same remote wording as
     /// the original split), nil when it still holds.
     func resplitPlanForRemote(_ plan: UpgradePlan) -> UpgradePlan? {
-        remoteReading = nil
         let targets = plan.rows.map(\.package) + plan.remoteDeferred + plan.remoteLeftOut
         var fresh = makeUpgradePlan(targets, explicit: plan.remoteExplicit)
         func ids(_ ps: [Package]) -> Set<Package.ID> { Set(ps.map(\.id)) }
@@ -167,14 +153,15 @@ extension AppStore {
     /// forced, whatever the password and running-app state), and nothing
     /// runs until Confirm. Cancel leaves them cleared: they were offered
     /// once, and Upgrade offers them again like any outdated cask.
-    func offerDeferredUpgradesIfLocal() {
+    func offerDeferredUpgradesIfLocal() async {
         guard !deferredUpgrades.isEmpty, !isSheetPresented, !isUpgrading, !progressPanelHoldsActivity else { return }
         remoteReading = nil
+        await refreshRemotePolicy()
         guard !remotePolicyNow().isRemote else { return }
         let ids = Set(deferredUpgrades.keys)
         let packages = self.packages.filter { ids.contains($0.id) && $0.isManualUpgradeTarget }
         guard !packages.isEmpty else { deferredUpgrades = [:]; return }
-        requestUpgradeInActivity(packages, forceConfirmation: true)
+        await requestUpgradeInActivity(packages, forceConfirmation: true)
         // Only a plan that is up ends the wait; a blocked or stale-list
         // request leaves the casks deferred for the next time Tankard comes forward.
         if showUpgradeSheet, upgradePlan != nil { deferredUpgrades = [:] }
@@ -194,12 +181,12 @@ extension AppStore {
     /// sheet (always, and nothing runs until Confirm). With nothing waiting
     /// it does nothing, so there is no `netstat` at launch or on every
     /// switch to the app.
-    public func appDidBecomeActive() {
+    public func appDidBecomeActive() async {
         guard !deferredUpgrades.isEmpty else { return }
         let now = deps.now()
         guard Self.activationOfferDue(last: lastActivationOffer, now: now, gap: deps.activationOfferGap) else { return }
         lastActivationOffer = now
-        offerDeferredUpgradesIfLocal()
+        await offerDeferredUpgradesIfLocal()
     }
 
     // MARK: reopen safety net
@@ -284,8 +271,9 @@ extension AppStore {
 
     /// What the finished sheet offers for this step. Reads the remote
     /// session the way a plan does (the click itself reads it again).
-    public func restartOffer(for item: UpgradeSession.Item) -> RestartOffer {
+    public func restartOffer(for item: UpgradeSession.Item) async -> RestartOffer {
         guard let session = upgrade else { return .none }
+        await refreshRestartPolicy()
         let name = session.restartName(for: item.id) ?? StaleRunningApp.displayName(item.package)
         return RestartOffer.offer(appName: name, package: item.package, policy: restartPolicyNow(),
                                   needsRestart: session.needsRestart.contains(item.id))
@@ -303,6 +291,7 @@ extension AppStore {
         // Click time, not the reading the sheet was built with.
         remoteReading = nil
         restartRemoteReading = nil
+        await refreshRestartPolicy()
         let offer = RestartOffer.offer(appName: name, package: package, policy: restartPolicyNow(), needsRestart: true)
         if case .remote(let text) = offer {
             session.setRestartNote(text, for: id)
@@ -363,11 +352,6 @@ extension AppStore {
             break
         }
     }
-}
-
-/// Holds a probe result written on a background queue and read after the wait.
-private final class ProbeBox: @unchecked Sendable {
-    var value: RemoteSession?
 }
 
 /// What one stale check found: the mark, and whether a running process matched the cask.

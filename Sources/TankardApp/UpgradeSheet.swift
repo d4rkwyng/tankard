@@ -8,6 +8,7 @@ struct UpgradeSheet: View {
     @Environment(\.theme) private var theme
     /// 0.8.5: shown in the progress panel (a menu-bar Upgrade), not the sheet.
     @Environment(\.inProgressPanel) private var inPanel
+    @State private var restartOffers: [UUID: RestartOffer] = [:]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -112,7 +113,7 @@ struct UpgradeSheet: View {
                             .contextMenu {
                                 // 0.8.3: one failed step again.
                                 if session.retryableItems.contains(where: { $0.id == item.id }) {
-                                    Button("Retry \(item.package.name)") { store.retryInSheet([item]) }
+                                    Button("Retry \(item.package.name)") { Task { await store.retryInSheet([item]) } }
                                         // 0.9.4 (bug hunt R1 review): an automatic update has the queue.
                                         .disabled(store.newRunBlocked)
                                 }
@@ -231,7 +232,7 @@ struct UpgradeSheet: View {
                 if !restarts.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
                         ForEach(restarts) { item in
-                            let offer = store.restartOffer(for: item)
+                            let offer = restartOffers[item.id] ?? .none
                             HStack(alignment: .center, spacing: 8) {
                                 Image(systemName: "arrow.clockwise").foregroundStyle(.orange)
                                     .accessibilityHidden(true)
@@ -258,6 +259,13 @@ struct UpgradeSheet: View {
                     .background(RoundedRectangle(cornerRadius: 8).fill(Color.orange.opacity(0.08)))
                     .padding(.bottom, 8)
                     .accessibilityIdentifier("session.restarts")
+                    .task(id: session.id) {
+                        var next: [UUID: RestartOffer] = [:]
+                        for item in restarts {
+                            next[item.id] = await store.restartOffer(for: item)
+                        }
+                        restartOffers = next
+                    }
                 }
             }
 
@@ -329,7 +337,7 @@ struct UpgradeSheet: View {
                     let retry = session.retryableItems
                     if !retry.isEmpty {
                         Button(session.total == 1 ? String(localized: "Retry") : String(localized: "Retry Failed (\(retry.count))")) {
-                            store.retryInSheet()
+                            Task { await store.retryInSheet() }
                         }
                         .help("Run the failed steps again (the same checks as the Upgrade and Install buttons apply)")
                         // 0.9.4 (bug hunt R1 review): an automatic update has the queue.

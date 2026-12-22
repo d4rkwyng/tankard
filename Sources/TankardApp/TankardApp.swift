@@ -412,7 +412,7 @@ struct HomebrewCommands: View {
             .disabled(store.isRefreshing || store.menuActionsBlocked)
         // 0.8.6 (UI L10): upgrading had no menu command or shortcut.
         // Upgrade All… always shows the plan first.
-        Button("Upgrade All…") { store.requestUpgradeAllPlan() }
+        Button("Upgrade All…") { Task { await store.requestUpgradeAllPlan() } }
             .keyboardShortcut("u", modifiers: [.command, .shift])
             .disabled(store.upgradable.isEmpty || store.menuActionsBlocked || store.isRefreshing)
         // 0.9.4: follows the selection, one row or several. One snapshot
@@ -422,7 +422,7 @@ struct HomebrewCommands: View {
         // names the targets the filter or the search hides.
         let shown = store.selectedUpgradeTargets
         Button(UpgradeMenu.selectedTitle(shown, hidden: store.hiddenSelectedUpgradeTargets(among: shown))) {
-            if !shown.isEmpty { store.requestUpgrade(shown) }
+            if !shown.isEmpty { Task { await store.requestUpgrade(shown) } }
         }
         .keyboardShortcut("u", modifiers: .command)
         .disabled(shown.isEmpty || store.menuActionsBlocked || store.isRefreshing)
@@ -714,7 +714,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
-        MainActor.assumeIsolated { Self.store?.appDidBecomeActive() }
+        MainActor.assumeIsolated { Task { await Self.store?.appDidBecomeActive() } }
     }
 
     /// Reopen (Finder, Spotlight, a notification click) while the Dock icon

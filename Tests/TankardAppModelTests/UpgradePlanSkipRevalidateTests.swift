@@ -13,7 +13,7 @@ struct UpgradePlanSkipRevalidateTests {
         let s = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0), settings: testSettings())
         await s.start()
         #expect(s.upgradable.count >= 2, "the demo needs several upgrades")
-        s.requestUpgradeAllPlan()
+        await s.requestUpgradeAllPlan()
         let before = try #require(s.upgradePlan)
         let victim = try #require(before.rows.first?.package)
         s.setVersionSkipped(victim, true)

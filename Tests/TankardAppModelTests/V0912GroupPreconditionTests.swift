@@ -38,14 +38,14 @@ struct V0912GroupPreconditionTests {
     }
 
     /// A bottled formula and two casks that need the password (a group).
-    func groupRun(_ store: AppStore) throws -> UpgradeSession {
+    func groupRun(_ store: AppStore) async throws -> UpgradeSession {
         let casks = store.packages.filter { $0.kind == .cask && $0.upgradeAvailable && !AdminPassword.isSelfCask($0) }.prefix(2)
         try #require(casks.count == 2)
         for c in casks { store.demoRequirePassword(c.name) }
         let xz = try #require(store.packages.first { $0.kind == .formula && $0.upgradeAvailable && $0.upgradeHasBottle != false })
         let members = try casks.map { c in try #require(store.packages.first { $0.id == c.id }) }
         // As a confirmed plan that named the group starts it (V097StopLabelTests).
-        store.startSession(.upgrade, packages: [xz] + members, fromActivity: true, grantChecked: true, passwordGroup: true)
+        await store.startSession(.upgrade, packages: [xz] + members, fromActivity: true, grantChecked: true, passwordGroup: true)
         let s = try #require(store.upgrade)
         let g = try #require(s.group, "two password casks: one group")
         #expect(g.memberIDs.count == 2)
@@ -67,7 +67,7 @@ struct V0912GroupPreconditionTests {
             return 0
         }
         let store = await store(box, runner: runner)
-        let s = try groupRun(store)
+        let s = try await groupRun(store)
         box.files = Self.foreignFiles
         hold.release()
         #expect(await waitUntil { s.isFinished })
@@ -89,7 +89,7 @@ struct V0912GroupPreconditionTests {
             return 0
         }
         let store = await store(BrewEnvBox(), runner: runner, replaced: { replaced.isOpen ? .replaced : .same })
-        let s = try groupRun(store)
+        let s = try await groupRun(store)
         #expect(await waitUntil { s.isFinished })
         #expect(caskCalls(runner).isEmpty, "no brew for the group or its members")
         let members = s.items.filter { $0.package.kind == .cask }
@@ -105,7 +105,7 @@ struct V0912GroupPreconditionTests {
     @Test func groupRunsAsBeforeWhenNothingChanged() async throws {
         let runner = EnvRecordingRunner()
         let store = await store(BrewEnvBox(), runner: runner)
-        let s = try groupRun(store)
+        let s = try await groupRun(store)
         let g = try #require(s.group)
         #expect(await waitUntil { s.isFinished })
         #expect(caskCalls(runner) == [g.command.arguments], "exactly one brew, the group's")

@@ -40,7 +40,7 @@ struct V097QuitWhileHeldTests {
         let store = AppStore(deps: deps, settings: settings)
         await store.start()
         let p = try #require(store.upgradable.first { $0.kind == .formula && store.deps.classifier.upgradeWarning($0) == nil })
-        store.startUpgrade([p])
+        await store.startUpgrade([p])
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.current != nil })
         s.stopNow()
@@ -188,7 +188,7 @@ struct V097QuitWhileHeldTests {
         #expect(store.visiblePackages.contains { $0.id == p.id }, "search works")
         store.selection = p.id
         #expect(store.selectedPackage?.id == p.id, "details work")
-        store.startUpgrade([p])
+        await store.startUpgrade([p])
         #expect(store.upgrade == nil, "an upgrade waits (refused while Homebrew is busy)")
         await store.refresh(manual: true)
         #expect(log.count("info") == 0 && log.count("upgrade") == 0, "nothing reached brew")

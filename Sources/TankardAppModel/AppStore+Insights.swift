@@ -108,8 +108,8 @@ extension AppStore {
         VulnerabilityUpgrades.targets(packages, isHeld: insights.isHeld)
     }
 
-    public func upgradeVulnerable() {
-        requestUpgrade(vulnerableUpgradeTargets)
+    public func upgradeVulnerable() async {
+        await requestUpgrade(vulnerableUpgradeTargets)
     }
 
     /// Total size of everything installed (nil before brew answered).

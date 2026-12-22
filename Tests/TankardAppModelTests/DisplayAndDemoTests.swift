@@ -148,7 +148,7 @@ struct DisplayAndDemoTests {
         #expect(store.intelbrewMode)
         #expect(store.upgradable.count == 5)
         #expect(ForkSummary(try #require(store.report).fork).text == "Intelbrew is up to date (Homebrew 7.0.14)")
-        store.startUpgrade()
+        await store.startUpgrade()
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished })
         #expect(session.succeededCount == 5)

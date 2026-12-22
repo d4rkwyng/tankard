@@ -207,7 +207,7 @@ public extension AppStore {
         if req.source == .brewfile { brewfile.dismiss() }
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(450))
-            self.startSession(.tap, packages: [p])
+            await self.startSession(.tap, packages: [p])
         }
     }
 
@@ -220,7 +220,7 @@ public extension AppStore {
         closeToolSheet()
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(450))
-            self.startSession(.untap, packages: steps)
+            await self.startSession(.untap, packages: steps)
         }
     }
 

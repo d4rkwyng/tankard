@@ -72,7 +72,7 @@ struct V085CleanupKeepTests {
         let c = try #require(store.cleanup)
         #expect(c.kept == [name])
         #expect(await waitUntil { c.phase == .ready && !c.measuringCache })
-        store.startCleanup()
+        await store.startCleanup()
         let session = try #require(store.upgrade)
         #expect(session.items[0].command.arguments == ["cleanup"])
         #expect(session.items[0].command.environment["HOMEBREW_NO_CLEANUP_FORMULAE"] == name)

@@ -270,7 +270,7 @@ struct BottleNoticeStoreTests {
         await store.refreshFromUser(windowInFront: { true })
         #expect(store.bottleNoticePackages.map(\.name) == ["vim"])
         #expect(log.count("reinstall") == 0) // nothing yet: only the user's click starts it
-        store.replaceNoticedBottles()
+        await store.replaceNoticedBottles()
         let session = try #require(store.upgrade)
         #expect(session.action == .replaceBottle)
         #expect(session.items.map(\.package.name) == ["vim"])

@@ -131,21 +131,21 @@ extension AppStore {
     /// when nothing needed the plan). Never more than the button named,
     /// whatever the selection is now. The same plan and confirmation path
     /// either way (`requestUpgrade`).
-    public func upgradeFromBar(_ button: UpgradeBarButton) {
+    public func upgradeFromBar(_ button: UpgradeBarButton) async {
         switch button.scope {
         case .all:
-            requestUpgrade(nil)
+            await requestUpgrade(nil)
         case .selected:
             let targets = upgradeTargets(Set(button.targetIDs))
             guard !targets.isEmpty else { return }
-            requestUpgrade(targets)
+            await requestUpgrade(targets)
         }
     }
 
     /// The same with the button as it is now: the label and the action
     /// from one instant. No view calls it (the bar passes its own button).
-    public func upgradeFromBar() {
-        upgradeFromBar(upgradeBarButton)
+    public func upgradeFromBar() async {
+        await upgradeFromBar(upgradeBarButton)
     }
 }
 

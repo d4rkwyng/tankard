@@ -593,7 +593,7 @@ struct HistoryRow: View {
                         .padding(.horizontal, 4).overlay(RoundedRectangle(cornerRadius: 3).stroke(.tertiary, lineWidth: 0.5))
                 }
                 if e.canRetry {
-                    Button("Retry") { store.retry(e) }
+                    Button("Retry") { Task { await store.retry(e) } }
                         .controlSize(.small)
                         .disabled(store.isBusy)
                         .help(e.category == .upgrade

@@ -128,12 +128,12 @@ struct V0910RemoteSafeTests {
     @Test func remoteUpgradeAllPlanLeavesTheCriticalCaskOut() async throws {
         let store = await store()
         #expect(store.upgradable.contains { $0.name == "tailscale-app" })
-        store.requestUpgrade()
+        await store.requestUpgrade()
         let plan = try #require(store.upgradePlan)
         #expect(plan.rows.allSatisfy { $0.package.name != "tailscale-app" })
         #expect(plan.remoteLeftOut.map(\.name) == ["tailscale-app"])
         #expect(plan.needsConfirmation)
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         let session = try #require(store.upgrade)
         #expect(session.items.allSatisfy { $0.package.name != "tailscale-app" })
         #expect(session.items.allSatisfy { $0.command.environment[InsightSettings.noQuitKey] == nil })
@@ -143,13 +143,13 @@ struct V0910RemoteSafeTests {
     @Test func notRemoteChangesNothing() async throws {
         let store = await store(remote: .none)
         let all = store.upgradable
-        store.requestUpgrade()
+        await store.requestUpgrade()
         let plan = try #require(store.upgradePlan)
         #expect(plan.remoteLeftOut.isEmpty && plan.remoteSafe.isEmpty && plan.remoteDeferred.isEmpty)
         #expect(plan.rows.count == all.count)
         let ts = try #require(store.packages.first { $0.name == "tailscale-app" })
         store.cancelUpgradePlan()
-        store.startUpgrade([ts])
+        await store.startUpgrade([ts])
         let session = try #require(store.upgrade)
         #expect(session.items[0].command.environment[InsightSettings.noQuitKey] == nil)
         await #expect(waitUntil { session.isFinished })
@@ -158,13 +158,13 @@ struct V0910RemoteSafeTests {
     @Test func anExplicitClassAUpgradeRunsWithNoQuitAndTheWording() async throws {
         let store = await store()
         let ts = try #require(store.packages.first { $0.name == "tailscale-app" })
-        store.requestUpgrade([ts])
+        await store.requestUpgrade([ts])
         let plan = try #require(store.upgradePlan)
         #expect(plan.rows.map(\.package.name) == ["tailscale-app"] && plan.remoteSafe.map(\.name) == ["tailscale-app"])
         #expect(!plan.waitsForThisMac)
         // brew is told not to quit it, so the plan doesn't claim the app will be closed.
         #expect(plan.runningApps.isEmpty)
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         let session = try #require(store.upgrade)
         let c = session.items[0].command
         #expect(c.environment[InsightSettings.noQuitKey] == "1")
@@ -175,12 +175,12 @@ struct V0910RemoteSafeTests {
     @Test func withoutAGuiSessionNoQuitIsNeverPassedAndTheCaskWaits() async throws {
         let store = await store(gui: false)
         let ts = try #require(store.packages.first { $0.name == "tailscale-app" })
-        store.requestUpgrade([ts])
+        await store.requestUpgrade([ts])
         let plan = try #require(store.upgradePlan)
         #expect(plan.rows.isEmpty && plan.remoteDeferred.map(\.name) == ["tailscale-app"])
         // Even a direct start (a Retry, the menu) can't run it or pass --no-quit.
         store.cancelUpgradePlan()
-        store.startUpgrade([ts])
+        await store.startUpgrade([ts])
         #expect(store.upgrade == nil)
     }
 
@@ -201,7 +201,7 @@ struct V0910RemoteSafeTests {
         await store.start()
         store.demoRequirePassword("google-chrome")
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.requestUpgrade([chrome])
+        await store.requestUpgrade([chrome])
         let plan = try #require(store.upgradePlan)
         #expect(plan.rows.isEmpty && plan.remoteDeferred.map(\.name) == ["google-chrome"] && plan.toRun.isEmpty)
         #expect(plan.waitsForThisMac, "only Upgrade when at this Mac is on offer")
@@ -209,11 +209,11 @@ struct V0910RemoteSafeTests {
         store.deferUpgradesUntilLocal(plan.remoteDeferred)
         #expect(store.upgradePlan == nil && store.deferredUpgrades == [chrome.id: "google-chrome"])
         // Still remote: nothing is offered.
-        store.appDidBecomeActive()
+        await store.appDidBecomeActive()
         #expect(store.upgradePlan == nil && store.deferredUpgrades.count == 1)
         // Back at this Mac, Tankard comes forward: the plan comes back, and the wait is over.
         probe.withLock { $0 = RemoteSession.none }
-        store.appDidBecomeActive()
+        await store.appDidBecomeActive()
         #expect(store.upgradePlan?.rows.map(\.package.name) == ["google-chrome"])
         #expect(store.deferredUpgrades.isEmpty)
     }
@@ -266,12 +266,12 @@ struct V0910RemoteSafeTests {
     @Test func remoteStartingWhileTheSheetIsOpenDefersTheClassBCaskAtConfirm() async throws {
         let probe = OSAllocatedUnfairLock(initialState: RemoteSession.none)
         let (store, chrome) = try await storeWithChromeListed(probe: probe)
-        store.requestUpgradeInActivity([chrome], forceConfirmation: true)
+        await store.requestUpgradeInActivity([chrome], forceConfirmation: true)
         let opened = try #require(store.upgradePlan)
         #expect(opened.rows.map(\.package.name) == ["google-chrome"] && opened.remoteDeferred.isEmpty)
         let ssh = Self.ssh
         probe.withLock { $0 = ssh }                      // a session starts while the sheet is open
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         #expect(store.upgrade == nil && !store.isUpgrading, "the critical cask does not run")
         let plan = try #require(store.upgradePlan)
         #expect(store.showUpgradeSheet)
@@ -279,7 +279,7 @@ struct V0910RemoteSafeTests {
         #expect(plan.waitsForThisMac, "the same 'Upgrade when at this Mac' offer the first split shows")
         #expect(plan.id == opened.id)
         // Confirm again changes nothing: still nothing runs.
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         #expect(store.upgrade == nil && !store.isUpgrading)
     }
 
@@ -287,12 +287,12 @@ struct V0910RemoteSafeTests {
         let probe = OSAllocatedUnfairLock(initialState: RemoteSession.none)
         let (store, chrome) = try await storeWithChromeListed(probe: probe)
         store.demoRequirePassword("google-chrome")       // so the Upgrade All plan shows a sheet
-        store.requestUpgrade()
+        await store.requestUpgrade()
         let opened = try #require(store.upgradePlan)
         #expect(opened.rows.contains { $0.package.id == chrome.id } && !opened.remoteExplicit)
         let ssh = Self.ssh
         probe.withLock { $0 = ssh }
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         #expect(store.upgrade == nil, "re-split, nothing started")
         let plan = try #require(store.upgradePlan)
         #expect(plan.rows.allSatisfy { $0.package.id != chrome.id })
@@ -303,9 +303,9 @@ struct V0910RemoteSafeTests {
         let probe = OSAllocatedUnfairLock(initialState: RemoteSession.none)
         let probes = OSAllocatedUnfairLock(initialState: 0)
         let (store, chrome) = try await storeWithChromeListed(probe: probe, probes: probes)
-        store.requestUpgradeInActivity([chrome], forceConfirmation: true)
+        await store.requestUpgradeInActivity([chrome], forceConfirmation: true)
         let before = probes.withLock { $0 }
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         #expect(probes.withLock { $0 } > before, "Confirm took a fresh reading, not the reused one")
         let session = try #require(store.upgrade)
         #expect(session.items.map(\.package.id) == [chrome.id])
@@ -316,15 +316,15 @@ struct V0910RemoteSafeTests {
     @Test func remoteEndingWhileTheSheetIsOpenAllowsTheCaskAtConfirm() async throws {
         let probe = OSAllocatedUnfairLock(initialState: Self.ssh)
         let (store, chrome) = try await storeWithChromeListed(probe: probe)
-        store.requestUpgradeInActivity([chrome], forceConfirmation: true)
+        await store.requestUpgradeInActivity([chrome], forceConfirmation: true)
         let opened = try #require(store.upgradePlan)
         #expect(opened.remoteDeferred.map(\.id) == [chrome.id] && opened.rows.isEmpty)
         probe.withLock { $0 = RemoteSession.none }       // the session ends
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         #expect(store.upgrade == nil, "the page shows what it will run first")
         let plan = try #require(store.upgradePlan)
         #expect(plan.rows.map(\.package.id) == [chrome.id] && plan.remoteDeferred.isEmpty)
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         let session = try #require(store.upgrade)
         #expect(session.items.map(\.package.id) == [chrome.id])
         await #expect(waitUntil { session.isFinished })
@@ -350,7 +350,7 @@ struct V0910RemoteSafeTests {
         _ = store.remotePolicyNow()                      // caches "not remote"
         let ssh = Self.ssh
         probe.withLock { $0 = ssh }                      // the user reconnected
-        store.appDidBecomeActive()
+        await store.appDidBecomeActive()
         #expect(store.upgradePlan == nil && !store.showUpgradeSheet && store.upgrade == nil)
         #expect(store.deferredUpgrades == [chrome.id: "google-chrome"], "they stay deferred")
     }
@@ -359,13 +359,13 @@ struct V0910RemoteSafeTests {
         let probe = OSAllocatedUnfairLock(initialState: Self.ssh)
         let (store, chrome) = try await storeWithDeferredChrome(probe: probe)
         probe.withLock { $0 = RemoteSession.none }
-        store.appDidBecomeActive()
+        await store.appDidBecomeActive()
         // google-chrome needs no password and nothing of it is open: the sheet still comes up.
         let plan = try #require(store.upgradePlan)
         #expect(store.showUpgradeSheet && plan.rows.map(\.package.name) == ["google-chrome"])
         #expect(store.upgrade == nil && !store.isUpgrading, "nothing runs before Confirm")
         #expect(store.deferredUpgrades.isEmpty, "offered once")
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         let session = try #require(store.upgrade)
         #expect(session.items.first?.package.id == chrome.id)
         await #expect(waitUntil { session.isFinished })
@@ -375,11 +375,11 @@ struct V0910RemoteSafeTests {
         let probe = OSAllocatedUnfairLock(initialState: Self.ssh)
         let (store, _) = try await storeWithDeferredChrome(probe: probe)
         probe.withLock { $0 = RemoteSession.none }
-        store.appDidBecomeActive()
+        await store.appDidBecomeActive()
         #expect(store.upgradePlan != nil)
         store.cancelUpgradePlan()
         #expect(store.upgradePlan == nil && store.upgrade == nil && store.deferredUpgrades.isEmpty)
-        store.appDidBecomeActive()
+        await store.appDidBecomeActive()
         #expect(store.upgradePlan == nil, "cleared: not offered again")
     }
 
@@ -440,24 +440,24 @@ struct V0910RemoteSafeTests {
         await store.start()
         // Nothing waiting: coming forward doesn't run netstat.
         let before = probes.withLock { $0 }
-        store.appDidBecomeActive()
+        await store.appDidBecomeActive()
         #expect(probes.withLock { $0 } == before)
         store.demoRequirePassword("google-chrome")
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.requestUpgrade([chrome])
+        await store.requestUpgrade([chrome])
         store.deferUpgradesUntilLocal(try #require(store.upgradePlan).remoteDeferred)
         // Still remote: looked, nothing offered.
         let p0 = probes.withLock { $0 }
-        store.appDidBecomeActive()
+        await store.appDidBecomeActive()
         #expect(probes.withLock { $0 } == p0 + 1 && store.upgradePlan == nil)
         // Back at this Mac, but inside the gap: not looked at again.
         probe.withLock { $0 = RemoteSession.none }
         clock.withLock { $0 = $0.addingTimeInterval(10) }
-        store.appDidBecomeActive()
+        await store.appDidBecomeActive()
         #expect(probes.withLock { $0 } == p0 + 1 && store.upgradePlan == nil)
         // After the gap: offered.
         clock.withLock { $0 = $0.addingTimeInterval(25) }
-        store.appDidBecomeActive()
+        await store.appDidBecomeActive()
         #expect(store.upgradePlan?.rows.map(\.package.name) == ["google-chrome"] && store.deferredUpgrades.isEmpty)
     }
 
@@ -516,7 +516,7 @@ struct V0910RemoteSafeTests {
         r.packages[i].appPaths = ["/Applications/Tailscale.app"]
         store.report = r
         let ts = try #require(store.packages.first { $0.name == "tailscale-app" })
-        store.startUpgrade([ts])
+        await store.startUpgrade([ts])
         let session = try #require(store.upgrade)
         // brew quit it (not running any more) and the run ends.
         apps.apps.withLock { $0 = [] }

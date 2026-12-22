@@ -313,7 +313,7 @@ struct BackgroundUpdateStoreTests {
         await r.store.start()
         await r.store.insights.waitForIdle()
         let target = try #require(r.store.upgradable.first)
-        r.store.startUpgrade([target])
+        await r.store.startUpgrade([target])
         #expect(await waitUntil { r.stream.count("upgrade") == 1 })
         #expect(r.store.isBusy)
         let launched = Date().addingTimeInterval(-3600)
@@ -341,7 +341,7 @@ struct BackgroundUpdateStoreTests {
         #expect(await waitUntil { r.stream.count("update") == 1 })
         #expect(r.store.backgroundUpdating)
         let target = try #require(r.store.upgradable.first)
-        r.store.startUpgrade([target])
+        await r.store.startUpgrade([target])
         try await Task.sleep(for: .milliseconds(100))
         #expect(r.stream.count("upgrade") == 0)  // queued behind the update
         gate.release()

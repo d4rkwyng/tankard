@@ -18,7 +18,7 @@ extension AdminPasswordTests {
         }
         let store = await store(runner: runner)
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.startUpgrade([chrome])
+        await store.startUpgrade([chrome])
         await #expect(waitUntil { store.upgrade?.isFinished == true })
         return try #require(store.upgrade)
     }

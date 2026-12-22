@@ -93,7 +93,7 @@ struct V0911UpgradeZeroTests {
         let now = try #require(store.upgradePlan)
         #expect(now.nothingFromHere && now.remoteLeftOutRunnable.map(\.name) == ["tailscale-app"])
         // Confirm can't start anything from it.
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         #expect(store.upgrade == nil && !store.isUpgrading)
     }
 }

@@ -88,7 +88,7 @@ struct AccountRunabilityStoreTests {
         await store.refresh(manual: true)
         #expect(!log.calls.contains(["update"]))
 
-        store.startUpgrade()
+        await store.startUpgrade()
         #expect(store.upgrade == nil)
         #expect(store.error?.title == AccountRunabilityCopy.mutationsBlockedTitle)
     }
@@ -135,12 +135,12 @@ struct AccountRunabilityStoreTests {
         cask.installsPkg = true
         cask.upgradeAvailable = true
 
-        store.startUpgrade([cask])
+        await store.startUpgrade([cask])
         #expect(store.upgrade == nil)
         #expect(store.error?.title == AccountRunabilityCopy.sudoBlockedTitle)
 
         store.error = nil
-        store.startUpgrade([formula])
+        await store.startUpgrade([formula])
         #expect(store.upgrade != nil)
         #expect(store.error == nil)
     }

@@ -264,7 +264,7 @@ public extension AppStore {
     /// and the activity sheet).
     func installReplacement(for p: Package) {
         guard let r = p.replacement, installedReplacement(r) == nil else { return }
-        startSession(.install, packages: [Package.placeholder(kind: r.kind, name: r.name)])
+        Task { await startSession(.install, packages: [Package.placeholder(kind: r.kind, name: r.name)]) }
     }
 
     /// Homebrew ▸ Health…: doctor, config and missing, read-only.
@@ -312,7 +312,7 @@ public extension AppStore {
         // 0.8.5: the unticked ones are marked as installed by you first.
         let keep = a.toKeep
         let rows = (keep.isEmpty ? [] : [Package.autoremoveKeep(keep)]) + [Package.command("brew autoremove")]
-        startSession(.autoremove, packages: rows)
+        await startSession(.autoremove, packages: rows)
     }
 
     /// The installed package an autoremove line names ("homebrew/core/m4"

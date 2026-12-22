@@ -133,7 +133,7 @@ struct V084MultiKegUninstallTests {
         let p = try #require(store.packages.first { $0.name == name })
         #expect(p.installedVersions.count == 2)
         store.requestUninstall(p)
-        store.startUninstall(p)
+        await store.startUninstall(p)
         #expect(await waitUntil { store.upgrade != nil })
         let s = try #require(store.upgrade)
         #expect(s.items.count == 2)
@@ -166,7 +166,7 @@ struct V084MultiKegUninstallTests {
             return 0
         }
         let p = try #require(store.packages.first { $0.name == name })
-        store.startUninstall(p)
+        await store.startUninstall(p)
         #expect(await waitUntil { store.upgrade != nil })
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished && !s.checkingInstalled })
@@ -192,7 +192,7 @@ struct V084MultiKegUninstallTests {
             return 0
         }
         let p = try #require(store.packages.first { $0.name == name })
-        store.startUninstall(p)
+        await store.startUninstall(p)
         #expect(await waitUntil { store.upgrade != nil })
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished && !s.checkingInstalled })
@@ -208,7 +208,7 @@ struct V084MultiKegUninstallTests {
             return 0
         }
         let p = try #require(store.packages.first { $0.name == name })
-        store.startUninstall(p)
+        await store.startUninstall(p)
         #expect(await waitUntil { store.upgrade != nil })
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished && !s.checkingInstalled })
@@ -286,7 +286,7 @@ struct V084MultiKegUninstallTests {
             return 1
         }
         let p = try #require(store.packages.first { $0.name == name })
-        store.startUninstall(p)
+        await store.startUninstall(p)
         #expect(await waitUntil { store.upgrade != nil })
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished && !s.checkingInstalled })

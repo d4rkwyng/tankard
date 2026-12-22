@@ -51,7 +51,7 @@ extension AppStore {
             await refresh(manual: true)
             if let p = tankardCask, p.upgradeAvailable {
                 selfUpdate = nil
-                requestUpgrade([p])
+                await requestUpgrade([p])
             } else {
                 selfUpdate = .failed(String(localized: "Homebrew doesn't list Tankard \(version) yet: the tap can take a little while after a release. Try again later, or download it."))
                 showSelfUpdate = true

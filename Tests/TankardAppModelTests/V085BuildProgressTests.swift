@@ -79,7 +79,7 @@ struct BuildProgressSessionTests {
         earlier.builtFromSource = true
         r.store.history.record(earlier)
 
-        r.store.startUpgrade([target])
+        await r.store.startUpgrade([target])
         let s = try #require(r.store.upgrade)
         #expect(await waitUntil { s.current != nil })
         #expect(s.buildLine(at: clock.now) == "Building from source… under a minute so far (last time on this Mac: about 15 min)")
@@ -107,7 +107,7 @@ struct BuildProgressSessionTests {
         await r.store.insights.waitForIdle()
         var target = try #require(r.store.upgradable.first { $0.kind == .formula })
         target.upgradeHasBottle = false
-        r.store.startUpgrade([target])
+        await r.store.startUpgrade([target])
         let s = try #require(r.store.upgrade)
         #expect(await waitUntil { !s.pouringItems.isEmpty })
         #expect(s.buildLine(at: Date()) == nil)
@@ -124,7 +124,7 @@ struct BuildProgressSessionTests {
         await r.store.insights.waitForIdle()
         var target = try #require(r.store.upgradable.first { $0.kind == .formula })
         target.upgradeHasBottle = true
-        r.store.startUpgrade([target])
+        await r.store.startUpgrade([target])
         let s = try #require(r.store.upgrade)
         #expect(s.compilingItems.isEmpty)
         #expect(await waitUntil { s.isFinished })

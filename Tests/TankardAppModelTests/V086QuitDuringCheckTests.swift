@@ -42,7 +42,7 @@ struct V086QuitDuringCheckTests {
         await store.start()
         let p = try #require(store.upgradable.first { store.deps.classifier.upgradeWarning($0) == nil })
         gated.held = true
-        store.startUpgrade([p])
+        await store.startUpgrade([p])
         let s = try #require(store.upgrade)
         #expect(store.settings.defaults.data(forKey: RunJournal.key) != nil) // saved when it starts
         #expect(await waitUntil { s.checkingUpgraded })

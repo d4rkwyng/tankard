@@ -549,7 +549,7 @@ public extension AppStore {
         Task { @MainActor in
             // The log's sheet goes first; the plan opens once it has gone.
             try? await Task.sleep(for: .milliseconds(450))
-            self.requestUpgrade(targets)
+            await self.requestUpgrade(targets)
         }
     }
 }

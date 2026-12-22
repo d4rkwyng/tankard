@@ -26,7 +26,7 @@ struct V084SessionSubtitleTests {
 
     func upgradeAll(_ r: Rig) async throws -> UpgradeSession {
         await r.store.start()
-        r.store.startUpgrade()
+        await r.store.startUpgrade()
         let s = try #require(r.store.upgrade)
         #expect(await waitUntil { s.isFinished })
         return s

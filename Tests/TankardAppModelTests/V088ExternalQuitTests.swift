@@ -74,7 +74,7 @@ struct V088ExternalQuitTests {
             $0.isManualUpgradeTarget && $0.kind == .formula && $0.caveats == nil
                 && !UpgradePlan(packages: [$0], classifier: store.deps.classifier).needsConfirmation
         })
-        store.startUpgrade([p])
+        await store.startUpgrade([p])
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.current != nil })
         #expect(store.showUpgradeSheet)

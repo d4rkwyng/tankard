@@ -23,7 +23,7 @@ extension V084SessionSubtitleTests {
         defer { try? FileManager.default.removeItem(at: r.dir) }
         defer { stall.release() }
         await r.store.start()
-        r.store.startUpgrade()
+        await r.store.startUpgrade()
         let s = try #require(r.store.upgrade)
         #expect(await waitUntil { s.current != nil && s.log.lines.contains("==> Downloading bottle manifests") })
         let last = try #require(s.lastActivityAt)
@@ -47,7 +47,7 @@ extension V084SessionSubtitleTests {
         }
         defer { try? FileManager.default.removeItem(at: r.dir) }
         await r.store.start()
-        r.store.startUpgrade()
+        await r.store.startUpgrade()
         let s = try #require(r.store.upgrade)
         #expect(await waitUntil { s.current != nil && s.log.lines.contains { $0.hasPrefix("==> Pouring") } })
         #expect(s.networkHint(at: Date().addingTimeInterval(120)) == nil)

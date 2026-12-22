@@ -84,7 +84,7 @@ struct V06AHistoryTests {
         // The banner says it in words too.
         #expect(await waitUntil { store.error?.title.contains(BrewFailureKind.locked.title) == true })
         #expect(await waitUntil { !store.isBusy && !store.isRefreshing })
-        store.retry(failed)
+        await store.retry(failed)
         #expect(await waitUntil { store.history.entries.filter { $0.arguments.first == "pin" }.count == 2 })
         #expect(store.history.entries.first { $0.arguments.first == "pin" }?.outcome == .succeeded)
     }
@@ -200,7 +200,7 @@ struct V06AHealthTests {
         let store = AppStore(deps: AppStore.Dependencies(makeClient: { client }, streamRunner: runner, cache: nil, logURL: nil))
         await store.start()
         let xz = try #require(store.packages.first { $0.name == "xz" })
-        store.startUpgrade([xz])
+        await store.startUpgrade([xz])
         #expect(await waitUntil { store.upgrade?.isFinished == true })
         #expect(store.upgrade?.failureKinds == [.network])
         #expect(store.upgrade?.log.lines.contains { $0.contains(BrewFailureKind.network.title) } == true)

@@ -83,7 +83,7 @@ struct UninstallSheet: View {
                         Button("Unpin and Uninstall", role: .destructive) { store.unpinAndUninstall(package) }
                             .disabled(store.isBusy)
                     } else {
-                        Button("Uninstall", role: .destructive) { store.startUninstall(package) }
+                        Button("Uninstall", role: .destructive) { Task { await store.startUninstall(package) } }
                             .buttonStyle(.borderedProminent)
                             .tint(.red)
                             .disabled(store.windowBrewActionsBlocked)
@@ -152,7 +152,7 @@ struct UninstallSheet: View {
                 if plan.canUninstall {
                     Button("Cancel") { store.dismissUninstallSheet() }
                         .keyboardShortcut(.cancelAction)
-                    Button("Uninstall", role: .destructive) { store.startUninstall(store.uninstallPackages) }
+                    Button("Uninstall", role: .destructive) { Task { await store.startUninstall(store.uninstallPackages) } }
                         .buttonStyle(.borderedProminent)
                         .tint(.red)
                         .disabled(store.windowBrewActionsBlocked)

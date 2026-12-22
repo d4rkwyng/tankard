@@ -54,7 +54,7 @@ struct V083QueueRobustRealTests {
         p.id = "cask:homebrew/cask/\(token)"
         p.kind = .cask
         p.tap = "homebrew/cask"
-        store.startSession(.install, packages: [p], skipGate: true)
+        await store.startSession(.install, packages: [p], skipGate: true)
         let s = try #require(store.upgrade)
         #expect(await waitUntil(timeout: .seconds(90)) { (s.download?.bytes ?? 0) > 0 || s.isFinished })
         let seen = s.download
@@ -97,7 +97,7 @@ struct V083QueueRobustRealTests {
         let held = await waitUntil(timeout: .seconds(60)) { !(LockHolders.lsof(lockFile) ?? []).isEmpty }
         #expect(held, "the other brew never took \(lockFile)")
         print("lock-real: holder \(LockHolders.lsof(lockFile) ?? [])")
-        store.startUpgrade([pkg])
+        await store.startUpgrade([pkg])
         let s = try #require(store.upgrade)
         #expect(await waitUntil(timeout: .seconds(60)) { s.lockWait != nil || s.isFinished })
         print("lock-real: while held: \(s.statusLine) [lockWait: \(s.lockWait ?? "nil")]")

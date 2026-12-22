@@ -12,11 +12,11 @@ struct UpgradePlanGuardTests {
     /// The plan requestUpgrade([package]) would show. A bottle formula starts
     /// at once, so the plan is assigned the way the other store tests do.
     @discardableResult
-    func openHandPicked(_ s: AppStore, _ package: Package) throws -> UpgradePlan {
+    func openHandPicked(_ s: AppStore, _ package: Package) async throws -> UpgradePlan {
         var shown = UpgradePlan(packages: [package], classifier: s.deps.classifier)
         shown.runningApps = s.runningCaskApps([package])
         if shown.needsConfirmation {
-            s.requestUpgrade([package])
+            await s.requestUpgrade([package])
         } else {
             s.upgradePlan = UpgradePlan(packages: [package], classifier: s.deps.classifier)
         }
@@ -40,7 +40,7 @@ struct UpgradePlanGuardTests {
         s.setVersionSkipped(target, true)
         let skipped = try #require(s.packages.first { $0.id == target.id })
         try #require(skipped.versionSkipped == true)
-        let before = try openHandPicked(s, skipped)
+        let before = try await openHandPicked(s, skipped)
         try #require(!before.remoteExplicit)
         try #require(before.rows.first { $0.package.id == skipped.id }?.package.versionSkipped == true)
         s.revalidateUpgradePlan()
@@ -53,7 +53,7 @@ struct UpgradePlanGuardTests {
         let s = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0), settings: testSettings())
         await s.start()
         #expect(s.upgradable.count >= 2, "the demo needs several upgrades")
-        s.requestUpgradeAllPlan()
+        await s.requestUpgradeAllPlan()
         let before = try #require(s.upgradePlan)
         let ids = before.rows.map(\.package.id)
         try #require(ids.count >= 2)
@@ -68,7 +68,7 @@ struct UpgradePlanGuardTests {
         let s = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0), settings: testSettings())
         await s.start()
         #expect(s.upgradable.count >= 2, "the demo needs several upgrades")
-        s.requestUpgradeAllPlan()
+        await s.requestUpgradeAllPlan()
         let before = try #require(s.upgradePlan)
         try #require(before.rows.count >= 2)
         try #require(!before.remoteExplicit)
@@ -96,7 +96,7 @@ struct UpgradePlanGuardTests {
         var preview = UpgradePlan(packages: [ruby], classifier: s.deps.classifier)
         preview.runningApps = s.runningCaskApps([ruby])
         try #require(preview.needsConfirmation, "ruby's upgrade shows the plan")
-        s.requestUpgrade([ruby])
+        await s.requestUpgrade([ruby])
         let before = try #require(s.upgradePlan)
         try #require(before.remoteExplicit)
         try #require(before.rows.contains { $0.package.id == ruby.id })
@@ -133,7 +133,7 @@ struct UpgradePlanGuardTests {
         await s.start()
         let ts = try #require(s.packages.first { $0.name == "tailscale-app" })
         try #require(ts.isUpgradeTarget && ts.selfUpdateHeld != true)
-        s.requestUpgradeAllPlan()
+        await s.requestUpgradeAllPlan()
         let before = try #require(s.upgradePlan)
         try #require(!before.remoteExplicit)
         try #require(before.rows.count >= 2)
@@ -162,7 +162,7 @@ struct UpgradePlanGuardTests {
         InsightSettings(defaults: settings.defaults).includeSelfUpdatingApps = true
         let s = AppStore(deps: deps, settings: settings)
         await s.start()
-        s.requestUpgradeAllPlan()
+        await s.requestUpgradeAllPlan()
         let before = try #require(s.upgradePlan)
         try #require(!before.remoteExplicit)
         let ts = try #require(before.remoteLeftOut.first { $0.name == "tailscale-app" })

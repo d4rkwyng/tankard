@@ -31,7 +31,7 @@ struct V098SheetFocusTests {
         defer { try? FileManager.default.removeItem(at: r.dir) }
         await r.store.start()
         await r.store.insights.waitForIdle()
-        r.store.requestUpgradeAllPlan()
+        await r.store.requestUpgradeAllPlan()
         #expect(r.store.upgradePlan != nil)
         #expect(!r.store.sheetOpenedByBackground)
         #expect(SheetFocusPolicy.bringsToFront(openedByBackground: r.store.sheetOpenedByBackground))

@@ -1099,8 +1099,9 @@ public final class AutoUpdater {
     /// probe is its own state, and an unattended run waits on it too:
     /// skipping only postpones a cask to the next run, while a wrong
     /// "nobody" can cut off someone's only way in.
-    func remoteState(store: AppStore) -> AutoRemoteState {
-        guard let session = AppStore.probeOffMain(store.deps.autoRemoteProbe) else { return .unreadable }
+    func remoteState(store: AppStore) async -> AutoRemoteState {
+        let probe = store.deps.autoRemoteProbe
+        guard let session = await OffPool.run({ probe() }) else { return .unreadable }
         return session.isRemote ? .connected : .clear
     }
 
@@ -1196,11 +1197,12 @@ public final class AutoUpdater {
         // added that is not installed yet, so bottles-only can see whether
         // installing it would compile. Dry run runs no brew command.
         let planPackages = await packagesForPlan(store: store)
+        let remote: AutoRemoteState = criticalWaiting ? await remoteState(store: store) : .clear
         let plan = AutoUpdateSafeMode.plan(planPackages, classifier: store.deps.classifier,
                                            running: conditions.runningApps(),
                                            dontQuitApps: store.insights.settings.dontQuitAppsDuringUpgrade,
                                            only: settings.only, rules: rules.snapshot,
-                                           remote: criticalWaiting ? remoteState(store: store) : .clear,
+                                           remote: remote,
                                            criticalTokens: criticalTokens,
                                            resolveBundleID: store.bundleIDResolver)
         record.skipped = plan.skipped.map {
@@ -1268,7 +1270,7 @@ public final class AutoUpdater {
             // 0.9.12: a connection-critical step looks again right before it
             // starts: a run can be long (downloads, lock waits), and someone
             // may have connected since the plan was made.
-            if ConnectionCritical.classify(p, userTokens: criticalTokens) != nil, let skip = remoteState(store: store).skip {
+            if ConnectionCritical.classify(p, userTokens: criticalTokens) != nil, let skip = await remoteState(store: store).skip {
                 record.skipped.append(.init(name: p.name, isCask: p.kind == .cask, detail: skip.text))
                 logFile?.append(["tankard: skipped \(p.name): \(skip.text)"])
                 continue

@@ -177,8 +177,10 @@ extension MenuBarContent {
     /// sheet, as before).
     func upgradeFromMenu(_ packages: [Package]?) {
         closePanel()
-        if store.requestUpgradeFromMenuBar(packages, windowInFront: MainWindowState.inFront) == .mainWindowSheet {
-            openMain()
+        Task {
+            if await store.requestUpgradeFromMenuBar(packages, windowInFront: MainWindowState.inFront) == .mainWindowSheet {
+                openMain()
+            }
         }
     }
 

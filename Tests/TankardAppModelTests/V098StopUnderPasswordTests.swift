@@ -28,7 +28,7 @@ struct V098StopUnderPasswordTests {
         let box = Box()
         let (store, latch) = await rig(box)
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.startUpgrade([chrome])
+        await store.startUpgrade([chrome])
         let s = try #require(store.upgrade)
         await #expect(waitUntil { s.current != nil && box.finds > 1 })
         // Without the dialog the confirmation still asks (unchanged).
@@ -46,7 +46,7 @@ struct V098StopUnderPasswordTests {
         let box = Box()
         let (store, latch) = await rig(box)
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.startUpgrade([chrome])
+        await store.startUpgrade([chrome])
         let s = try #require(store.upgrade)
         await #expect(waitUntil { s.current != nil && box.finds > 1 })
         s.requestStopNow()

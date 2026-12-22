@@ -87,12 +87,12 @@ struct V094CleanupAutoremoveProofTests {
         #expect(!store.showUpgradeSheet, what)
     }
 
-    func expectNoStartWorks(_ store: AppStore, _ log: CallLog, _ name: String) {
-        store.startCleanup()
+    func expectNoStartWorks(_ store: AppStore, _ log: CallLog, _ name: String) async {
+        await store.startCleanup()
         expectNothingStarted(store, log, "\(name): startCleanup")
-        store.startSession(.cleanup, packages: Self.cleanupRow)
+        await store.startSession(.cleanup, packages: Self.cleanupRow)
         expectNothingStarted(store, log, "\(name): startSession")
-        store.startSession(.cleanup, packages: Self.cleanupRow, isRetry: true, skipGate: true, fromActivity: true)
+        await store.startSession(.cleanup, packages: Self.cleanupRow, isRetry: true, skipGate: true, fromActivity: true)
         expectNothingStarted(store, log, "\(name): startSession as a Retry")
     }
 
@@ -100,7 +100,7 @@ struct V094CleanupAutoremoveProofTests {
     func expectRefusedEverywhere(_ s: Scenario) async throws {
         let (store, log, _) = await rig(s)
         try #require(store.cleanup == nil)
-        expectNoStartWorks(store, log, s.name + ", no sheet")
+        await expectNoStartWorks(store, log, s.name + ", no sheet")
 
         store.openCleanup()
         let c = try #require(store.cleanup)
@@ -109,7 +109,7 @@ struct V094CleanupAutoremoveProofTests {
         let message = try #require(c.autoremoveRefusal, "\(s.name): the sheet says why Clean Up is off")
         #expect(message.hasPrefix("Clean Up is off."), "\(s.name): \(message)")
         if let file = s.blames { #expect(message.contains(file), "\(s.name): \(message)") }
-        expectNoStartWorks(store, log, s.name + ", from the sheet")
+        await expectNoStartWorks(store, log, s.name + ", from the sheet")
         #expect(store.showCleanupSheet, "\(s.name): the sheet stays, with its message")
         #expect(store.cleanup?.autoremoveRefusal != nil, "\(s.name)")
     }
@@ -122,7 +122,7 @@ struct V094CleanupAutoremoveProofTests {
         let c = try #require(store.cleanup)
         #expect(await waitUntil { c.phase == .ready && !c.measuringCache })
         #expect(c.autoremoveRefusal == nil, "\(s.name)")
-        store.startCleanup()
+        await store.startCleanup()
         let session = try #require(store.upgrade, "\(s.name): Clean Up runs")
         #expect(!store.showCleanupSheet)
         let cmd = try #require(session.items.first?.command)
@@ -298,12 +298,12 @@ struct V094CleanupAutoremoveProofTests {
         try #require(c.dryRun?.items.isEmpty == false)
 
         disk.set(path, Self.text("\(Self.key)=0"))
-        store.startCleanup()
+        await store.startCleanup()
         expectNothingStarted(store, log, "the click on Clean Up, after the edit")
         #expect(store.showCleanupSheet, "the sheet stays")
         let message = try #require(store.cleanup?.autoremoveRefusal, "and now says why")
         #expect(message.contains(path))
-        expectNoStartWorks(store, log, "after the edit")
+        await expectNoStartWorks(store, log, "after the edit")
     }
 
     /// The other way: the file is put right, and the next preview runs.
@@ -320,7 +320,7 @@ struct V094CleanupAutoremoveProofTests {
         #expect(second !== first)
         #expect(second.autoremoveRefusal == nil)
         #expect(await waitUntil { second.phase == .ready && !second.measuringCache })
-        store.startCleanup()
+        await store.startCleanup()
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished })
         #expect(log.count("cleanup") == 1)
@@ -345,7 +345,7 @@ struct V094CleanupAutoremoveProofTests {
                                           display: "blocker")) { _ in }
         #expect(await waitUntil { log.count("blocker") == 1 })
 
-        store.startCleanup()
+        await store.startCleanup()
         let session = try #require(store.upgrade, "nothing is wrong yet: Clean Up is queued")
         #expect(log.count("cleanup") == 0)
         disk.set(Self.user, Self.text("\(Self.key)=0"))
@@ -401,7 +401,7 @@ struct V094CleanupAutoremoveProofTests {
     @Test func everyFileBrewReadsIsLookedAt() async throws {
         let s = Scenario(name: "reads", files: [Self.prefixFile: Self.text("\(Self.redirect)=/alt")])
         let (store, _, disk) = await rig(s)
-        store.startCleanup()
+        await store.startCleanup()
         let session = try #require(store.upgrade)
         #expect(disk.reads.isSuperset(of: [Self.system, Self.prefixFile, "/alt/homebrew/brew.env"]))
         #expect(!disk.reads.contains(Self.user), "brew reads the moved file, not this one")
@@ -409,7 +409,7 @@ struct V094CleanupAutoremoveProofTests {
 
         let x = Scenario(name: "xdg", process: ["XDG_CONFIG_HOME": "/x"])
         let (store2, _, disk2) = await rig(x)
-        store2.startCleanup()
+        await store2.startCleanup()
         let session2 = try #require(store2.upgrade)
         #expect(session2.items.first?.command.environment["XDG_CONFIG_HOME"] == "/x", "brew gets the same folder")
         #expect(session2.items.first?.command.environment["HOME"] == "/Users/demo")
@@ -427,7 +427,7 @@ struct V094CleanupAutoremoveProofTests {
     @Test func uninstallStillRunsWhenBrewEnvKeepsAutoremoveOff() async throws {
         let (store, log, _) = await rig(Scenario(name: "uninstall", files: [Self.user: Self.text("\(Self.key)=1")]))
         let p = try #require(store.packages.first { $0.kind == .formula && !$0.pinned })
-        store.startSession(.uninstall, packages: [p], skipGate: true)
+        await store.startSession(.uninstall, packages: [p], skipGate: true)
         #expect(await waitUntil { store.upgrade != nil })
         let session = try #require(store.upgrade)
         let cmd = try #require(session.items.first?.command)

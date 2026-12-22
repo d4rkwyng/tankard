@@ -63,8 +63,8 @@ struct V0912InputHookGapTests {
     /// A Stop in the middle of the step leaves the app we closed closed: said.
     @Test func aStopMidStepSaysTheAppWeClosedIsStillClosed() async throws {
         let r = try await V0912InputHookQuitStoreTests().rig(running: [wisprApp], block: true)
-        r.store.requestUpgrade([r.wispr])
-        if r.store.upgradePlan != nil { r.store.confirmUpgradePlan() }
+        await r.store.requestUpgrade([r.wispr])
+        if r.store.upgradePlan != nil { await r.store.confirmUpgradePlan() }
         let s = try #require(r.store.upgrade)
         #expect(await waitUntil { s.current != nil && !r.seen.starts.isEmpty })
         s.stopNow()

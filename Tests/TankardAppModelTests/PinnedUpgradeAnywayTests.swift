@@ -45,14 +45,14 @@ struct PinnedUpgradeAnywayTests {
 
     func confirmPlanIfNeeded(_ store: AppStore) async {
         if await waitUntil(timeout: .seconds(8), { store.upgradePlan != nil }) {
-            store.confirmUpgradePlan()
+            await store.confirmUpgradePlan()
         }
     }
 
     func continueAppManagementIfNeeded(_ store: AppStore) async {
         if await waitUntil(timeout: .seconds(8), { store.appManagementPrompt != nil }) {
-            store.appManagementDone()
-            if store.appManagementPrompt != nil { store.appManagementContinue() }
+            await store.appManagementDone()
+            if store.appManagementPrompt != nil { await store.appManagementContinue() }
         }
     }
 
@@ -120,9 +120,9 @@ struct PinnedUpgradeAnywayTests {
         #expect(store.pinnedUpgrades.map(\.name) == ["sqlite"])
         #expect(!store.upgradable.contains { $0.name == "sqlite" })
         let sqlite = try package(store, "sqlite")
-        store.requestUpgrade([sqlite])
+        await store.requestUpgrade([sqlite])
         #expect(store.upgrade == nil && store.upgradePlan == nil)
-        store.requestUpgrade()
+        await store.requestUpgrade()
         #expect(store.upgradePlan != nil || store.upgrade != nil)
         if let plan = store.upgradePlan {
             #expect(!plan.rows.contains { $0.package.name == "sqlite" })

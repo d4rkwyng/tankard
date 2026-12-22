@@ -109,7 +109,7 @@ struct V094CleanupAutoremoveR2Tests {
                                           display: "blocker")) { _ in }
         #expect(await waitUntil { log.count("blocker") == 1 })
 
-        store.startCleanup()
+        await store.startCleanup()
         let session = try #require(store.upgrade, "nothing is wrong yet: Clean Up is queued")
         let before = disk.readCount(Self.intelUser)
         disk.flip(Self.intelUser, to: Self.text("\(Self.key)=0"))
@@ -151,7 +151,7 @@ struct V094CleanupAutoremoveR2Tests {
         let (store, log, _) = await lockRig { run, disk in
             if run == 1 { disk.set(Self.intelUser, Self.text("\(Self.key)=0")) }
         }
-        store.startCleanup()
+        await store.startCleanup()
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished })
         #expect(log.count("cleanup") == 1, "the retry must not start under the edited file")
@@ -164,7 +164,7 @@ struct V094CleanupAutoremoveR2Tests {
     @Test(.timeLimit(.minutes(1)))
     func aLockRetryWithNoEditRuns() async throws {
         let (store, log, _) = await lockRig { _, _ in }
-        store.startCleanup()
+        await store.startCleanup()
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished })
         #expect(log.count("cleanup") == 2)
