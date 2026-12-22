@@ -561,7 +561,11 @@ struct V094TrustFreshReadTests {
         try #require(await waitUntil { store.taps.taps.first { $0.name == Self.tap }?.trusted == trusted && store.refreshWaiters >= 1 })
         hold.gate.release()
         await reading.value
-        #expect(await waitUntil { store.refreshesCompleted >= done + 2 && !store.isRefreshing }, "a read after the change")
+        // `refreshTask` too: a read is counted, and `isRefreshing` false, a
+        // hop before its caller clears the task. The next change's automatic
+        // read begun in that gap joins the ended one and never reaches brew.
+        #expect(await waitUntil { store.refreshesCompleted >= done + 2 && !store.isRefreshing && store.refreshTask == nil },
+                "a read after the change")
     }
 
     @Test func bothDirectionsReadTheNewState() async throws {
