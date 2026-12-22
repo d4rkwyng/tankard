@@ -895,7 +895,8 @@ public final class AutoUpdateLog {
     }
 
     /// `url` nil: memory only (tests, demo).
-    /// 0.9.15: the file was there and unreadable at launch.
+    /// The file was there and unreadable at launch, or a corrupt file
+    /// could not be set aside.
     @ObservationIgnored private var readFailed = false
 
     public init(url: URL?) {
@@ -932,14 +933,15 @@ public final class AutoUpdateLog {
 
     nonisolated static func load(_ url: URL) -> (runs: [AutoUpdateRun], readFailed: Bool) {
         // 0.8.5 (M2): run by run; a file it can't decode is set aside first.
-        // 0.9.15: a file it can't read at all is flagged.
+        // A file it can't read at all is flagged.
         let r = SafeJSONList.load(AutoUpdateRun.self, from: url)
         return (Array(r.items.prefix(maxRuns)), r.readFailed)
     }
 
     private func save() {
         guard let url else { return }
-        // 0.9.15: as HistoryLog.save, for a log that could not be read at launch.
+        // As HistoryLog.save, for a log that could not be read at launch
+        // or a corrupt file that could not be set aside.
         if readFailed {
             guard let disk = SafeJSONList.recover(AutoUpdateRun.self, from: url) else { return }
             readFailed = false
