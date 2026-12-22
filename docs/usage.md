@@ -6,7 +6,7 @@ each time. New here? Start with the [Quick start](#quick-start), seven short ste
 pictures. Stuck? The [FAQ and troubleshooting](#faq-and-troubleshooting) answers the
 questions people ask most. Everything after that is the full reference, one section per
 part of the app. For what Tankard is, see the [README](../README.md); for how it is built,
-see [architecture.md](architecture.md). This guide describes Tankard 0.9.15.
+see [architecture.md](architecture.md). This guide describes Tankard 0.9.16.
 
 ## Contents
 
@@ -204,7 +204,7 @@ Intelbrew provides bottles that standard Homebrew no longer builds. See
 
 ### Tankard says Homebrew is too old
 
-Tankard 0.9.15 needs Homebrew 7.0.13 or newer. Uninstall first asks
+Tankard 0.9.16 needs Homebrew 7.0.13 or newer. Uninstall first asks
 `brew uninstall --dry-run` what else Homebrew would remove, and that option arrived in
 7.0.13. On an older Homebrew, Uninstall does not start: the window says "Homebrew is too
 old to preview what an uninstall removes. Update Homebrew first." and offers **Update
@@ -288,8 +288,8 @@ Privacy & Security**; on macOS 14, right-click Tankard.app ▸ **Open**. See
 ### Quit asks "Quit anyway?"
 
 brew is still working. **Keep Running** lets it finish, **Stop After Current and Quit**
-finishes the current package first, and **Quit Now** stops brew, which undoes the
-unfinished step. After **Stop After Current and Quit**, a second Quit waits for that
+finishes the current package first, and **Quit Now** stops as Stop Now does: a download
+stops at once, and a package being installed finishes first. After **Stop After Current and Quit**, a second Quit waits for that
 package instead of quitting immediately. Packages that didn't get their turn are offered
 at the next launch. With nothing running, Quit closes any open sheet and quits, from the
 menu, the Dock or a logout. See [Upgrade packages](#upgrade-packages).
@@ -837,8 +837,8 @@ appeared after the last refresh, the uninstall does not run and the package stay
 it is. The same check runs again if the uninstall has to wait for Homebrew's lock.
 **Stop After Current** during a restore lets an
 in-progress rollback finish its link and pin steps. A failed reinstall cancels the
-rollback steps after it. Changing restore points closes a restore confirmation that is
-already open.
+rollback steps after it. An open restore confirmation stays on the restore point you
+opened it from, even when another point is saved.
 
 ## Vulnerability scan
 
