@@ -824,7 +824,12 @@ since.
 A rollback's uninstall asks Homebrew (`brew uninstall --dry-run`) what else would go.
 If Homebrew would also remove something the restore does not list, that uninstall is
 skipped and the package stays as it is. On Homebrew older than 7.0.13 the uninstall
-step is skipped for the same reason. **Stop After Current** during a restore lets an
+step is skipped for the same reason. Right before the uninstall, Tankard also lists
+the kegs still in the Cellar and checks which one `opt` points at. If only the version
+being restored is left, if that version is already the active keg, or if another keg
+appeared after the last refresh, the uninstall does not run and the package stays as
+it is. The same check runs again if the uninstall has to wait for Homebrew's lock.
+**Stop After Current** during a restore lets an
 in-progress rollback finish its link and pin steps. A failed reinstall cancels the
 rollback steps after it. Changing restore points closes a restore confirmation that is
 already open.

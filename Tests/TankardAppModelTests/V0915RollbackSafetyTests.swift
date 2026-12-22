@@ -89,6 +89,17 @@ struct KegFilesIdentityTests {
         #expect(KegFiles.kegIdentity(missing) == nil)
         #expect(KegFiles.followedIdentity(missing) == nil)
     }
+
+    @Test func kegVersionsListsRealKegsAndIgnoresEmptyFolders() throws {
+        let dir = safetyTempDir("rack")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        _ = try makeKeg(dir, name: "xz", version: "5.8.2")
+        _ = try makeKeg(dir, name: "xz", version: "5.8.3")
+        try FileManager.default.createDirectory(at: dir.appendingPathComponent("xz").appendingPathComponent("empty"),
+                                                withIntermediateDirectories: true)
+        #expect(KegFiles.kegVersions(cellar: dir.path, name: "xz") == ["5.8.2", "5.8.3"])
+        #expect(KegFiles.kegVersions(cellar: dir.path, name: "missing") == [])
+    }
 }
 
 @MainActor
@@ -103,6 +114,14 @@ struct KegCheckFailClosedTests {
             c.followedIdentity = { path in
                 guard path == "/usr/local/opt/xz", let linked, kegs.contains(linked) else { return nil }
                 return Demo.demoIdentity(linked)
+            }
+            c.listKegs = { name in
+                kegs.compactMap { path in
+                    let prefix = "/usr/local/Cellar/\(name)/"
+                    guard path.hasPrefix(prefix) else { return nil }
+                    let rest = String(path.dropFirst(prefix.count))
+                    return rest.contains("/") ? nil : rest
+                }.sorted()
             }
         }
         return c
@@ -183,6 +202,30 @@ struct KegCheckFailClosedTests {
         #expect(check() == nil)
     }
 
+    @Test func onlyTheTargetKegLeftRefuses() throws {
+        let check = try #require(AppStore.kegCheck(step(), client: client(kegs: [kept], linked: kept)))
+        let message = try #require(check())
+        #expect(message.contains("only version left") || message.contains("the version being restored"))
+        #expect(message.contains("stays installed as it is"))
+    }
+
+    @Test func unlistedNewerKegRefuses() throws {
+        let newer = "/usr/local/Cellar/xz/5.8.4"
+        let check = try #require(AppStore.kegCheck(step(), client: client(kegs: [kept, going, newer], linked: going)))
+        let message = try #require(check())
+        #expect(message.contains("5.8.4"))
+        #expect(message.contains("would not restore"))
+        #expect(message.contains("stays installed as it is"))
+    }
+
+    @Test func unreadableCellarListingRefuses() throws {
+        var c = client(kegs: [kept, going], linked: going)
+        c.listKegs = { _ in nil }
+        let check = try #require(AppStore.kegCheck(step(), client: c))
+        let message = try #require(check())
+        #expect(message.contains("Can't list the kegs"))
+    }
+
     @Test func lockWaitRecheckRefusesWhenTheKeptKegDisappears() async throws {
         let kegs = KegSet()
         kegs.insert(kept)
@@ -194,7 +237,11 @@ struct KegCheckFailClosedTests {
                                 sources: EnvironmentSources(process: ["HOME": "/Users/test", "USER": "test",
                                                                       "HOMEBREW_CORE_GIT_REMOTE": Intelbrew.coreRemote]),
                                 fileExists: { kegs.contains($0) })
-        wireRollbackIdentities(&client, exists: { kegs.contains($0) }, linkedVersion: { linked.version(of: $0) })
+        wireRollbackIdentities(&client, exists: { kegs.contains($0) }, linkedVersion: { linked.version(of: $0) },
+                               versions: { name in
+                                   let listed = kegs.versions(of: name)
+                                   return listed.isEmpty ? nil : listed
+                               })
         let ready = client
         let log = CallLog()
         let runs = OSAllocatedUnfairLock(initialState: 0)
@@ -229,6 +276,174 @@ struct KegCheckFailClosedTests {
         #expect(runs.withLock { $0 } == 1)
         let text = session.log.lines.joined(separator: "\n")
         #expect(text.contains("5.8.2 is no longer in the Cellar"))
+    }
+
+    @Test func lockWaitRetryRefusesWhenOnlyTheTargetKegRemains() async throws {
+        let going = self.going
+        try await lockWaitCellarChange(during: { kegs, linked in
+            kegs.remove(going)
+            linked.set("xz", "5.8.2")
+        }, expect: "only version left")
+    }
+
+    @Test func lockWaitRetryRefusesWhenOptPointsAtTheTarget() async throws {
+        try await lockWaitCellarChange(during: { _, linked in
+            linked.set("xz", "5.8.2")
+        }, expect: "the version being restored")
+    }
+
+    @Test func lockWaitRetryRefusesWhenANewerKegAppears() async throws {
+        try await lockWaitCellarChange(during: { kegs, _ in
+            kegs.insert("/usr/local/Cellar/xz/5.8.4")
+        }, expect: "5.8.4")
+    }
+
+    /// First uninstall hits brew's lock; `during` changes the Cellar while
+    /// the step waits; the retry must not start brew uninstall again.
+    func lockWaitCellarChange(during: @escaping @Sendable (KegSet, LinkedVersions) -> Void,
+                              expect: String) async throws {
+        let kegs = KegSet()
+        kegs.insert(kept)
+        kegs.insert(going)
+        let linked = LinkedVersions()
+        linked.set("xz", "5.8.3")
+        var client = BrewClient(installation: intelInstall, platform: intelPlatform,
+                                runner: FakeInfoRunner(log: CallLog(), info: demoIntelInfo()),
+                                sources: EnvironmentSources(process: ["HOME": "/Users/test", "USER": "test",
+                                                                      "HOMEBREW_CORE_GIT_REMOTE": Intelbrew.coreRemote]),
+                                fileExists: { kegs.contains($0) })
+        wireRollbackIdentities(&client, exists: { kegs.contains($0) }, linkedVersion: { linked.version(of: $0) },
+                               versions: { name in
+                                   let listed = kegs.versions(of: name)
+                                   return listed.isEmpty ? nil : listed
+                               })
+        let ready = client
+        let log = CallLog()
+        let runs = OSAllocatedUnfairLock(initialState: 0)
+        let runner = FakeStreamRunner(log: log) { args, out in
+            guard args.first == "uninstall" else { return 0 }
+            if runs.withLock({ $0 += 1; return $0 }) == 1 {
+                out(Data("Error: A `brew upgrade` process has already locked /usr/local/Cellar/xz.\n".utf8))
+                return 1
+            }
+            return 0
+        }
+        let looks = OSAllocatedUnfairLock(initialState: 0)
+        let wait = BrewLockWait(interval: .milliseconds(10), limit: .seconds(5), maxAttempts: 5, holders: { _ in
+            let n = looks.withLock { $0 += 1; return $0 }
+            if n == 1 { during(kegs, linked); return ["4242 brew"] }
+            return []
+        })
+        var deps = AppStore.Dependencies(makeClient: { ready }, streamRunner: runner, cache: nil, logURL: nil)
+        deps.lockWait = wait
+        let store = AppStore(deps: deps, settings: testSettings())
+        await store.start()
+        store.restorePoints.pendingPlan = RestorePlan(steps: [
+            step(),
+            RestoreStep(kind: .rollbackLink, package: "formula:homebrew/core/xz",
+                        arguments: ["link", "--formula", "homebrew/core/xz"], environment: [:]),
+        ])
+        store.confirmRestore()
+        let session = try #require(store.upgrade)
+        #expect(await waitUntil { session.isFinished })
+        #expect(session.items.first?.state == .failed(-1))
+        #expect(session.items.last?.state == .cancelled)
+        #expect(runs.withLock { $0 } == 1)
+        #expect(log.calls.filter { $0.first == "uninstall" }.count == 1)
+        let text = session.log.lines.joined(separator: "\n")
+        #expect(text.contains(expect), "retry log: \(text)")
+    }
+}
+
+/// Confirm-time live Cellar: a stale package list must not uninstall the
+/// restore target or the last remaining keg.
+@MainActor
+struct LiveCellarRollbackConfirmTests {
+    func xzStore(kegs: KegSet, linked: LinkedVersions, runner: FakeStreamRunner) async throws -> (AppStore, RestorePoint) {
+        let log = CallLog()
+        var client = BrewClient(installation: intelInstall, platform: intelPlatform,
+                                runner: FakeInfoRunner(log: log, info: demoIntelInfo()),
+                                sources: EnvironmentSources(process: ["HOME": "/Users/test", "USER": "test",
+                                                                      "HOMEBREW_CORE_GIT_REMOTE": Intelbrew.coreRemote]),
+                                fileExists: { kegs.contains($0) })
+        wireRollbackIdentities(&client, exists: { kegs.contains($0) }, linkedVersion: { linked.version(of: $0) },
+                               versions: { name in
+                                   let listed = kegs.versions(of: name)
+                                   return listed.isEmpty ? nil : listed
+                               })
+        let ready = client
+        let store = AppStore(deps: AppStore.Dependencies(makeClient: { ready }, streamRunner: runner, cache: nil, logURL: nil))
+        await store.start()
+        var report = try #require(store.report)
+        let i = try #require(report.packages.firstIndex { $0.name == "xz" })
+        let current = report.packages[i].installedVersion
+        let older = Demo.olderVersion(current)
+        report.packages[i].installedVersions = [older, current]
+        store.report = report
+        kegs.insert("/usr/local/Cellar/xz/\(older)")
+        kegs.insert("/usr/local/Cellar/xz/\(current)")
+        linked.set("xz", current)
+        var point = RestorePoint.capture(report.packages, at: t0, reason: .upgrade)
+        let p = try #require(point.packages.firstIndex { $0.name == "xz" })
+        point.packages[p].version = older
+        store.restorePoints.seed([point])
+        store.restorePoints.selection = point.id
+        return (store, point)
+    }
+
+    @Test func staleConfirmationWhenOnlyTheTargetKegRemainsDoesNotUninstall() async throws {
+        let kegs = KegSet()
+        let linked = LinkedVersions()
+        let log = CallLog()
+        let runner = FakeStreamRunner(log: log) { _, _ in 0 }
+        let (store, point) = try await xzStore(kegs: kegs, linked: linked, runner: runner)
+        store.requestRestore(point, pinAfter: false)
+        let shown = try #require(store.restorePoints.pendingPlan)
+        #expect(shown.steps.contains { $0.kind == .rollbackUninstall })
+        let xz = try #require(store.packages.first { $0.name == "xz" })
+        kegs.remove("/usr/local/Cellar/xz/\(xz.installedVersion)")
+        linked.set("xz", Demo.olderVersion(xz.installedVersion))
+        store.confirmRestore()
+        #expect(log.calls.filter { $0.first == "uninstall" }.isEmpty)
+        if store.upgrade != nil {
+            #expect(await waitUntil { store.upgrade?.isFinished == true })
+            #expect(log.calls.filter { $0.first == "uninstall" }.isEmpty)
+        } else {
+            #expect(store.restorePoints.pendingPlan != nil)
+        }
+    }
+
+    @Test func optPointingAtTheTargetDoesNotUninstall() async throws {
+        let kegs = KegSet()
+        let linked = LinkedVersions()
+        let log = CallLog()
+        let runner = FakeStreamRunner(log: log) { _, _ in 0 }
+        let (store, point) = try await xzStore(kegs: kegs, linked: linked, runner: runner)
+        store.requestRestore(point, pinAfter: false)
+        #expect(store.restorePoints.pendingPlan?.steps.contains { $0.kind == .rollbackUninstall } == true)
+        let xz = try #require(store.packages.first { $0.name == "xz" })
+        linked.set("xz", Demo.olderVersion(xz.installedVersion))
+        store.confirmRestore()
+        if store.upgrade != nil {
+            #expect(await waitUntil { store.upgrade?.isFinished == true })
+        }
+        #expect(log.calls.filter { $0.first == "uninstall" }.isEmpty)
+    }
+
+    @Test func unlistedNewerKegAfterRefreshDoesNotUninstall() async throws {
+        let kegs = KegSet()
+        let linked = LinkedVersions()
+        let log = CallLog()
+        let runner = FakeStreamRunner(log: log) { _, _ in 0 }
+        let (store, point) = try await xzStore(kegs: kegs, linked: linked, runner: runner)
+        store.requestRestore(point, pinAfter: false)
+        #expect(store.restorePoints.pendingPlan?.steps.contains { $0.kind == .rollbackUninstall } == true)
+        kegs.insert("/usr/local/Cellar/xz/9.9.9")
+        store.confirmRestore()
+        if store.upgrade != nil {
+            #expect(await waitUntil { store.upgrade?.isFinished == true })
+        }
+        #expect(log.calls.filter { $0.first == "uninstall" }.isEmpty)
     }
 }
 
@@ -374,7 +589,8 @@ struct FailedReinstallCancelsRollbacksTests {
         let log = CallLog()
         var client = makeClient(FakeInfoRunner(log: log, info: demoIntelInfo()))
         client.fileExists = { $0.contains("/Cellar/xz/") }
-        wireRollbackIdentities(&client, exists: { $0.contains("/Cellar/xz/") }, linkedVersion: { $0 == "xz" ? "5.8.3" : nil })
+        wireRollbackIdentities(&client, exists: { $0.contains("/Cellar/xz/") }, linkedVersion: { $0 == "xz" ? "5.8.3" : nil },
+                               versions: { $0 == "xz" ? ["5.8.2", "5.8.3"] : nil })
         let ready = client
         let runner = FakeStreamRunner(log: log) { args, out in
             if args.first == "install" {
@@ -500,6 +716,8 @@ struct StopAfterCurrentSparesBegunRollbackTests {
         client.fileExists = { $0.contains("/Cellar/") }
         wireRollbackIdentities(&client, exists: { $0.contains("/Cellar/") }, linkedVersion: { name in
             name == "aaa" || name == "bbb" ? "2.0" : nil
+        }, versions: { name in
+            name == "aaa" || name == "bbb" ? ["1.0", "2.0"] : nil
         })
         let ready = client
         let runner = FakeStreamRunner(log: log) { args, _ in
