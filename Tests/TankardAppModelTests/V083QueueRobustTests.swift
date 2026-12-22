@@ -299,7 +299,7 @@ struct V083QuitGuardTests {
         #expect(next.interruptedRun?.packages.map(\.fullName) == pkgs.map(\.fullName))
         #expect(next.showUpgradeSheet)
         #expect(settings.defaults.data(forKey: RunJournal.key) == nil, "offered once")
-        next.interruptedRunConfirm()
+        await next.interruptedRunConfirm()
         #expect(next.interruptedRun == nil)
         #expect(await waitUntil { next.upgrade?.isFinished == true || next.upgradePlan != nil })
         if let s = next.upgrade { #expect(s.items.map(\.package.fullName) == pkgs.map(\.fullName)) }

@@ -19,7 +19,7 @@ struct V06ARetiredTests {
         #expect(p.retiredDetail == "Deprecated since 2026-09-01: json-c has an archived upstream repository.")
         #expect(p.replacement == PackageReplacement(name: "cjson", kind: .formula))
         #expect(store.installedReplacement(p.replacement!) == nil)
-        store.installReplacement(for: p)
+        await store.installReplacement(for: p)
         let session = try #require(store.upgrade)
         #expect(session.action == .install)
         #expect(session.items.first?.command.arguments == ["install", "--formula", "cjson"])

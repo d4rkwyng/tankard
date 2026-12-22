@@ -175,7 +175,7 @@ struct V094R5CapturedTargetTests {
         try markUpgraded(store, fs[0])
         try remove(store, fs[1])
         try #require(!store.statusStale)
-        store.interruptedRunConfirm()
+        await store.interruptedRunConfirm()
         let ids = store.upgrade?.items.map(\.package.id) ?? store.upgradePlan?.rows.map(\.package.id) ?? []
         #expect(ids == [fs[2].id])
     }
@@ -186,7 +186,7 @@ struct V094R5CapturedTargetTests {
         let f = try v094R5PlainFormula(store)
         store.interruptedRun = InterruptedRunOffer(packages: [f], total: 1)
         try markUpgraded(store, f)
-        store.interruptedRunConfirm()
+        await store.interruptedRunConfirm()
         #expect(store.upgrade == nil)
         #expect(store.upgradePlan == nil)
     }

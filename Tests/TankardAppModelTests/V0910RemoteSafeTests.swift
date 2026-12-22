@@ -347,7 +347,7 @@ struct V0910RemoteSafeTests {
         let probe = OSAllocatedUnfairLock(initialState: RemoteSession.none)
         // A long reuse window: only a fresh reading at the moment of coming forward sees the new session.
         let (store, chrome) = try await storeWithDeferredChrome(probe: probe, ttl: 3600)
-        _ = store.remotePolicyNow()                      // caches "not remote"
+        await store.refreshRemotePolicy()                // caches "not remote"
         let ssh = Self.ssh
         probe.withLock { $0 = ssh }                      // the user reconnected
         await store.appDidBecomeActive()

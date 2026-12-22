@@ -262,9 +262,9 @@ public extension AppStore {
 
     /// "Install <replacement>": the same install flow as Discover (queue
     /// and the activity sheet).
-    func installReplacement(for p: Package) {
+    func installReplacement(for p: Package) async {
         guard let r = p.replacement, installedReplacement(r) == nil else { return }
-        Task { await startSession(.install, packages: [Package.placeholder(kind: r.kind, name: r.name)]) }
+        await startSession(.install, packages: [Package.placeholder(kind: r.kind, name: r.name)])
     }
 
     /// Homebrew ▸ Health…: doctor, config and missing, read-only.

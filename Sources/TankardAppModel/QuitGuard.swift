@@ -360,7 +360,7 @@ extension AppStore {
     public var sheetOpenedByBackground: Bool { interruptedRun != nil }
 
     /// "Upgrade the Remaining N": the Upgrade button's path, gates on.
-    public func interruptedRunConfirm() {
+    public func interruptedRunConfirm() async {
         guard let offer = interruptedRun else { return }
         interruptedRun = nil
         showUpgradeSheet = false
@@ -381,10 +381,8 @@ extension AppStore {
             return
         }
         let confirmedLeftOut = UpgradePlan.leftOutKeys(offer.packages)
-        Task {
-            await requestUpgrade(keep, confirmedLeftOut: confirmedLeftOut)
-            await settlePinnedUpgradeIfIdle()
-        }
+        await requestUpgrade(keep, confirmedLeftOut: confirmedLeftOut)
+        await settlePinnedUpgradeIfIdle()
     }
 
     public func interruptedRunDismiss() {

@@ -2077,7 +2077,7 @@ public final class AppStore {
         // runs until the next Confirm.
         remoteReading = nil
         await refreshRemotePolicy()
-        if let resplit = resplitPlanForRemote(plan) {
+        if let resplit = await resplitPlanForRemote(plan) {
             upgradePlan = resplit
             return
         }

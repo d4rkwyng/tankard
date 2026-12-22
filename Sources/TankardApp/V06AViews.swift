@@ -132,7 +132,7 @@ struct RetiredDetail: View {
                         if installed != nil {
                             Text("installed").font(.system(size: 11)).foregroundStyle(.secondary)
                         } else {
-                            Button("Install \(r.name)") { store.installReplacement(for: p) }
+                            Button("Install \(r.name)") { Task { await store.installReplacement(for: p) } }
                                 .controlSize(.small)
                                 .disabled(store.isBusy || store.report == nil)
                                 .help(BrewCommands.display(BrewCommands.installArguments(kind: r.kind, qualifiedName: r.name)))

@@ -278,7 +278,7 @@ struct V094UpgradeSelectedNoFallthroughTests {
         #expect(command.contains("await store.requestUpgrade(shown)"))
         // Not only that the call is there; it runs when the
         // snapshot is non-empty (an inverted condition still contains it).
-        #expect(command.contains("if !shown.isEmpty { await store.requestUpgrade(shown) }"), "the click acts only on a non-empty snapshot")
+        #expect(command.contains("if !shown.isEmpty { Task { await store.requestUpgrade(shown) } }"), "the click acts only on a non-empty snapshot")
         #expect(!command.contains("if shown.isEmpty"))
         #expect(command.contains(".keyboardShortcut(\"u\", modifiers: .command)"))
         #expect(command.contains(".disabled(shown.isEmpty || store.menuActionsBlocked || store.isRefreshing)"))

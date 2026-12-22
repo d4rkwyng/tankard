@@ -118,7 +118,7 @@ struct V0912ConfirmedLeftOutTests {
         let skipped = try skippedQuiet(s)
         s.interruptedRun = InterruptedRunOffer(packages: [skipped], total: 1,
                                                skippedWhenOpened: [skipped.id], heldWhenOpened: [])
-        s.interruptedRunConfirm()
+        await s.interruptedRunConfirm()
         #expect(s.upgradePlan == nil, "Resume already confirmed this left-out version")
         let session = try #require(s.upgrade)
         #expect(session.items.map(\.package.id) == [skipped.id])
@@ -131,7 +131,7 @@ struct V0912ConfirmedLeftOutTests {
         s.interruptedRun = InterruptedRunOffer(packages: [skipped], total: 1,
                                                skippedWhenOpened: [skipped.id], heldWhenOpened: [])
         _ = try bumpVersion(s, skipped, to: "99.0.0")
-        s.interruptedRunConfirm()
+        await s.interruptedRunConfirm()
         let plan = try #require(s.upgradePlan)
         #expect(plan.rows.map(\.package.currentVersion) == ["99.0.0"])
         #expect(plan.needsConfirmation)

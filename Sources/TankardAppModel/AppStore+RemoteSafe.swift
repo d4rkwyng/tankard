@@ -93,7 +93,9 @@ extension AppStore {
     /// way `makeUpgradePlan` did. Returns the plan to show instead when the
     /// split differs (nothing runs; the page shows the same remote wording as
     /// the original split), nil when it still holds.
-    func resplitPlanForRemote(_ plan: UpgradePlan) -> UpgradePlan? {
+    func resplitPlanForRemote(_ plan: UpgradePlan) async -> UpgradePlan? {
+        remoteReading = nil
+        await refreshRemotePolicy()
         let targets = plan.rows.map(\.package) + plan.remoteDeferred + plan.remoteLeftOut
         var fresh = makeUpgradePlan(targets, explicit: plan.remoteExplicit)
         func ids(_ ps: [Package]) -> Set<Package.ID> { Set(ps.map(\.id)) }

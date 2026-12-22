@@ -30,6 +30,7 @@ struct V0911UpgradeZeroTests {
         settings.appManagementExplained = true
         let store = AppStore(deps: deps, settings: settings)
         await store.start()
+        await store.refreshRemotePolicy()
         return store
     }
 

@@ -118,7 +118,7 @@ struct InterruptedRunIdentityTests {
         try #require(s.offerInterruptedRun())
         let offer = try #require(s.interruptedRun)
         #expect(offer.packages.map(\.id) == [f.id])
-        s.interruptedRunConfirm()
+        await s.interruptedRunConfirm()
         #expect(runIDs(s) == [f.id])
         #expect(!runIDs(s).contains(c.id))
     }

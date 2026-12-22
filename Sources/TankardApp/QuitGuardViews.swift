@@ -302,7 +302,7 @@ struct InterruptedRunSheet: View {
                     .keyboardShortcut(.cancelAction)
                 Spacer()
                 Button {
-                    store.interruptedRunConfirm()
+                    Task { await store.interruptedRunConfirm() }
                 } label: {
                     Text(n == 1 ? String(localized: "Upgrade the Remaining Package") : String(localized: "Upgrade the Remaining \(n) Packages"))
                         .fontWeight(.semibold).modifier(OnAccentLabel(theme: theme))
