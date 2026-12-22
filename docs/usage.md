@@ -289,9 +289,10 @@ Privacy & Security**; on macOS 14, right-click Tankard.app ▸ **Open**. See
 
 brew is still working. **Keep Running** lets it finish, **Stop After Current and Quit**
 finishes the current package first, and **Quit Now** stops brew, which undoes the
-unfinished step. Packages that didn't get their turn are offered at the next launch. With
-nothing running, Quit closes any open sheet and quits, from the menu, the Dock or a logout.
-See [Upgrade packages](#upgrade-packages).
+unfinished step. After **Stop After Current and Quit**, a second Quit waits for that
+package instead of quitting immediately. Packages that didn't get their turn are offered
+at the next launch. With nothing running, Quit closes any open sheet and quits, from the
+menu, the Dock or a logout. See [Upgrade packages](#upgrade-packages).
 
 ### Tankard vanished from the Dock
 

@@ -13,8 +13,21 @@ private let quitLog = Logger(subsystem: "net.mindtricks.tankard", category: "qui
 enum QuitGuard {
     static var store: AppStore?
     /// Set by a quit that must not ask (the App Management relaunch, which
-    /// only runs while nothing does).
+    /// only runs while nothing does). Set only after a graceful stop's
+    /// wait has finished, never when that wait starts.
     static var exempt = false
+    /// True from the moment a graceful quit starts waiting for brew until
+    /// `prepareToQuit` calls back. A second ⌘Q during that wait must not
+    /// skip the guard.
+    static var pendingGracefulQuit = false
+
+    /// The exemption the next quit decision should use. Pending is checked
+    /// first so an early `exempt` cannot skip a wait that is still going.
+    private static var exemption: QuitExemption {
+        if pendingGracefulQuit { return .pendingGracefulQuit }
+        if exempt { return .exempt }
+        return .none
+    }
 
     /// 0.8.6: Tankard ▸ Quit Tankard (⌘Q) and the menu-bar panel's Quit.
     /// AppKit refuses to terminate while a sheet is attached ("App
@@ -36,8 +49,8 @@ enum QuitGuard {
     /// run, when the question was asked); `decided(false)`: Keep Running.
     static func quit(_ source: QuitSource, decided: @escaping @MainActor (Bool) -> Void = { _ in }) {
         let sheetOpen = NSApp.windows.contains { $0.attachedSheet != nil }
-        let step = exempt ? nil : store?.quitStep
-        let decision = QuitDecision.decide(source, step: step, sheetOpen: sheetOpen)
+        let step = exemption == .exempt ? nil : store?.quitStep
+        let decision = QuitDecision.decide(source, step: step, sheetOpen: sheetOpen, exemption: exemption)
         let from: String
         switch source {
         case .menu: from = "menu"
@@ -49,6 +62,26 @@ enum QuitGuard {
             if bringForward { NSApp.activate(ignoringOtherApps: true) }
             let answer = ask(prompt)
             guard let store else { decided(false); return }
+            // A second question while a graceful wait is already going:
+            // Keep Running and the other wait choices keep waiting; Quit
+            // Anyway is the escape hatch while Stop Now holds.
+            if pendingGracefulQuit {
+                switch answer {
+                case .keepRunning, .runFinished:
+                    quitLog.notice("quit from \(from, privacy: .public): still waiting after the second question")
+                    decided(false)
+                    return
+                case .choice(.anyway):
+                    quitLog.notice("quit from \(from, privacy: .public): Quit Anyway while a graceful stop is waiting")
+                    quitAnyway()
+                    decided(!pendingGracefulQuit)
+                    return
+                case .choice:
+                    quitLog.notice("quit from \(from, privacy: .public): still waiting for the current package")
+                    decided(false)
+                    return
+                }
+            }
             let choice: QuitChoice
             switch answer {
             case .keepRunning:
@@ -71,12 +104,21 @@ enum QuitGuard {
             case .choice(let c):
                 choice = c
             }
-            exempt = true
+            // Wait first: `exempt` is set only once prepareToQuit finishes,
+            // so a second ⌘Q during the wait cannot skip the guard.
+            pendingGracefulQuit = true
             store.prepareToQuit(choice) {
+                pendingGracefulQuit = false
+                exempt = true
                 quitLog.notice("quit from \(from, privacy: .public): the run has ended, quitting")
                 decided(true)
                 closeSheetsAndTerminate()
             }
+        case .keepWaiting:
+            quitLog.notice("quit from \(from, privacy: .public): still waiting for the current package")
+            NSApp.activate(ignoringOtherApps: true)
+            decided(false)
+            return
         case .closeSheetsAndQuit:
             quitLog.notice("quit from \(from, privacy: .public): sheet open \(sheetOpen, privacy: .public)")
             decided(true)
@@ -135,6 +177,7 @@ enum QuitGuard {
             gaveUp: {
                 quitLog.error("quit: still running after two terminate attempts")
                 exempt = false
+                pendingGracefulQuit = false
                 store?.terminationCancelled()
             }).run()
     }
@@ -241,7 +284,17 @@ enum QuitGuard {
     /// A quit that didn't come from the menu (the Dock, a logout): AppKit
     /// asks here when no sheet is attached.
     static func shouldTerminate() -> NSApplication.TerminateReply {
-        guard !exempt, let store, let prompt = store.quitPrompt else { return .terminateNow }
+        switch QuitDecision.shouldTerminate(exempt: exempt, pendingGracefulQuit: pendingGracefulQuit,
+                                            quitPrompt: store?.quitPrompt) {
+        case .waitForPendingQuit:
+            quitLog.notice("quit: terminate requested while a graceful stop is still waiting")
+            return .terminateCancel
+        case .terminateNow:
+            return .terminateNow
+        case .ask:
+            break
+        }
+        guard let store, let prompt = store.quitPrompt else { return .terminateNow }
         let choice: QuitChoice
         switch ask(prompt) {
         case .keepRunning: return .terminateCancel
@@ -249,7 +302,9 @@ enum QuitGuard {
         case .choice(let c): choice = c
         }
         pendingTerminateReply = true
+        pendingGracefulQuit = true
         store.prepareToQuit(choice) {
+            pendingGracefulQuit = false
             pendingTerminateReply = false
             NSApp.reply(toApplicationShouldTerminate: true)
         }
@@ -265,8 +320,10 @@ enum QuitGuard {
     static func quitAnyway() {
         guard let store else { return }
         quitLog.notice("quit: Quit Anyway while Stop Now holds; the install keeps running")
-        exempt = true
+        pendingGracefulQuit = true
         store.prepareToQuit(.anyway) {
+            pendingGracefulQuit = false
+            exempt = true
             if pendingTerminateReply {
                 pendingTerminateReply = false
                 NSApp.reply(toApplicationShouldTerminate: true)

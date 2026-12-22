@@ -16,6 +16,11 @@ import TankardCore
 // its own first, so no EPIPE, and nothing is signalled. The next launch
 // waits for it and reports what it left (AppStore+LastSession.swift).
 //
+// After Stop After Current and Quit (or Quit Now), Tankard waits for
+// `prepareToQuit` before it terminates. A second Quit during that wait
+// keeps waiting: it does not skip the guard and it does not terminate
+// immediately. Quit Anyway stays available if Stop Now is holding.
+//
 // The run journal: the packages an upgrade run set out to upgrade, saved
 // when it starts and kept when it doesn't end normally (quit mid-run, a
 // crash, a logout). At the next launch, the ones brew still lists as
