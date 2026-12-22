@@ -49,8 +49,8 @@ extension ScriptRunner {
             let p = try c.requirePackage(name)
             c.check("\(p.name) has an upgrade", p.upgradeAvailable, "\(p.installedVersion) → \(p.currentVersion ?? "?")")
             let before = s.upgrade?.id
-            s.requestUpgrade([p])
-            if s.upgradePlan != nil { s.confirmUpgradePlan() }
+            await s.requestUpgrade([p])
+            if s.upgradePlan != nil { await s.confirmUpgradePlan() }
             try await c.waitUntil("the upgrade sheet", timeout: 15) { s.upgrade != nil && s.upgrade?.id != before }
             guard let session = s.upgrade else { throw ScriptFailure("upgrade \(name) did not start") }
             let line = session.statusLine(behindBrewUpdate: s.sessionWaitsForBrewUpdate)

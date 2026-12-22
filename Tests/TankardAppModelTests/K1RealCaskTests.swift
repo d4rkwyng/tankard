@@ -205,9 +205,9 @@ extension V0912InputHookQuitStoreTests {
         return try #require(r.store.packages.first { $0.kind == .cask && $0.name == name && $0.isManualUpgradeTarget })
     }
 
-    func k1Started(_ r: Rig, _ packages: [Package]) throws -> UpgradeSession {
-        r.store.requestUpgrade(packages)
-        if r.store.upgradePlan != nil { r.store.confirmUpgradePlan() }
+    func k1Started(_ r: Rig, _ packages: [Package]) async throws -> UpgradeSession {
+        await r.store.requestUpgrade(packages)
+        if r.store.upgradePlan != nil { await r.store.confirmUpgradePlan() }
         return try #require(r.store.upgrade)
     }
 
@@ -217,7 +217,7 @@ extension V0912InputHookQuitStoreTests {
     @Test func k1HeldNoticeSurvivesAStopNowOfALaterStep() async throws {
         let (r, p) = try await k1Rig("karabiner-elements", running: [], block: true)
         let other = try k1Other(r, like: p, after: true, pkgInstaller: true)
-        let s = try k1Started(r, [p, other])
+        let s = try await k1Started(r, [p, other])
         #expect(await waitUntil { s.current != nil && state(s, "zz-other") == .running })
         s.stopNow()
         #expect(await waitUntil { s.isFinished })
@@ -233,7 +233,7 @@ extension V0912InputHookQuitStoreTests {
     @Test func k1AStepStoppedBeforeItsHoldIsReachedGetsNoHeldNotice() async throws {
         let (r, p) = try await k1Rig("karabiner-elements", running: [], block: true)
         let other = try k1Other(r, like: p)
-        let s = try k1Started(r, [other, p])
+        let s = try await k1Started(r, [other, p])
         #expect(await waitUntil { s.current != nil && state(s, "iterm2") == .running })
         s.stopNow()
         #expect(await waitUntil { s.isFinished })
@@ -253,7 +253,7 @@ extension V0912InputHookQuitStoreTests {
             K1SudoCancelRunner(seen: seen, conditions: conditions, lines: lines)
         }
         let other = try k1Other(r, like: p, after: true)
-        let s = try k1Started(r, [p, other])
+        let s = try await k1Started(r, [p, other])
         #expect(await waitUntil { s.isFinished })
         #expect(s.sudoOutcome == .cancelled)
         #expect(s.title == "Upgrade cancelled", "\(s.title)")
@@ -267,7 +267,7 @@ extension V0912InputHookQuitStoreTests {
     /// nothing is said.
     @Test func k1CancellingThePlanStartsNothingAndHoldsNothing() async throws {
         let (r, p) = try await k1Rig("karabiner-elements", running: [])
-        r.store.requestUpgrade([p])
+        await r.store.requestUpgrade([p])
         if r.store.upgradePlan != nil { r.store.cancelUpgradePlan() } else { r.store.upgrade?.stopNow() }
         #expect(await waitUntil { r.store.upgrade == nil || r.store.upgrade?.isFinished == true })
         #expect(!k1BrewArgs(r).contains { $0.contains { $0.hasSuffix("karabiner-elements") } })

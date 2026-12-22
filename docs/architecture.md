@@ -699,6 +699,25 @@ and Tankard never runs sudo), so it changes what it runs while a session is remo
   ("... Tankard opened it again" / "... could not open it again. Open it from the
   Applications folder when you are at this Mac."). It covers a cancelled or timed-out
   password dialog after brew quit the app. An app that wasn't open isn't opened.
+- **Stale running app** (0.9.16, `StaleRunningApp`): brew can exit 0 while the
+  app that was already open keeps the old code (`--no-quit`, or a package whose
+  quit step does nothing). No public API reports the CFBundleVersion the process
+  loaded, so Tankard reads it with `/usr/bin/lsappinfo` for the matching pids
+  and compares it with the bundle on disk. Equal is current, different is stale,
+  and either side missing is unknown; unknown is never reported as a clean
+  upgrade. `systemextensionsctl list` (no privileges; an unreadable list is
+  unknown and never stale) catches an extension still on the old version. The
+  finished sheet then says "Upgrade finished; restart needed" and
+  "Updated. Restart <App> to finish updating." History stays succeeded. Restart
+  calls the existing `requestQuit` (`NSRunningApplication.terminate`) and never
+  force-kills. If the app is still running after about 20 seconds, Tankard says
+  "<App> didn't quit; restart it yourself." and leaves it running, marker kept.
+  After a quit it reopens the app and checks again, for up to 10 seconds, until
+  the loaded version is the new one. A connection-critical cask
+  (class A or B, including Tailscale) gets no Restart button while any remote
+  session is detected: "Restart <App> when you're at this Mac.", checked again
+  at click time. With "Don't quit running apps" on, the plan warns that an open
+  target keeps running the old version until you restart it.
 
 ### Hand check before every release that touches upgrades
 

@@ -226,7 +226,7 @@ struct VulnerableUpgradeTests {
         #expect(store.packages.filter(\.isVulnerable).map(\.name).sorted() == ["expat", "openssl@4"])
         #expect(store.vulnerableUpgradeTargets.map(\.name) == ["openssl@4"])
         #expect(VulnerabilityUpgrades.withoutUpgrade(store.packages).map(\.name) == ["expat"])
-        store.upgradeVulnerable()
+        await store.upgradeVulnerable()
         let session = try #require(store.upgrade)
         #expect(session.items.map(\.command.arguments) == [["upgrade", "--formula", "homebrew/core/openssl@4"]])
         #expect(await waitUntil { session.isFinished })
@@ -242,7 +242,7 @@ struct VulnerableUpgradeTests {
         let store = await demoStore()
         store.insights.isHeld = { $0.name == "openssl@4" }
         #expect(store.vulnerableUpgradeTargets.isEmpty)
-        store.upgradeVulnerable()
+        await store.upgradeVulnerable()
         #expect(store.upgrade == nil)
         store.insights.isHeld = { $0.pinned }
         var pinned = try #require(store.packages.first { $0.name == "openssl@4" })
@@ -257,7 +257,7 @@ struct PostInstallNotesTests {
         let store = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0), settings: testSettings())
         await store.start()
         let targets = store.upgradable.filter { ["python@3.15", "sqlite"].contains($0.name) }
-        store.startUpgrade(targets)
+        await store.startUpgrade(targets)
         let session = try #require(store.upgrade)
         #expect(await waitUntil { session.isFinished })
         // The sheet is still open: the notes wait for it to close.
@@ -338,7 +338,7 @@ struct SelfUpdatingAndNoQuitTests {
     @Test func greedyCaskUpgradesWithTheNormalCommand() async throws {
         let store = await armStore { $0.includeSelfUpdatingApps = true }
         let ts = try #require(store.packages.first { $0.name == "tailscale-app" })
-        store.startUpgrade([ts])
+        await store.startUpgrade([ts])
         let session = try #require(store.upgrade)
         #expect(session.items.map(\.command.arguments) == [["upgrade", "--cask", "homebrew/cask/tailscale-app"]])
         #expect(await waitUntil { session.isFinished && !store.isRefreshing })
@@ -350,7 +350,7 @@ struct SelfUpdatingAndNoQuitTests {
         let store = await armStore { $0.dontQuitAppsDuringUpgrade = true; $0.includeSelfUpdatingApps = true }
         let cask = try #require(store.upgradable.first { $0.kind == .cask })
         let formula = try #require(store.upgradable.first { $0.kind == .formula })
-        store.startUpgrade([cask, formula])
+        await store.startUpgrade([cask, formula])
         let session = try #require(store.upgrade)
         let c = session.items[0].command, f = session.items[1].command
         #expect(c.environment["HOMEBREW_NO_UPGRADE_QUIT_CASKS"] == "1")

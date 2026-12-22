@@ -114,10 +114,10 @@ struct PinTests {
         #expect(!UpgradeNotificationDiff.keys(store.packages).contains { $0.hasPrefix("formula:homebrew/core/sqlite@") })
         // Asking for it by name doesn't upgrade it either (brew would refuse).
         let sqlite = try #require(store.packages.first { $0.name == "sqlite" })
-        store.requestUpgrade([sqlite])
+        await store.requestUpgrade([sqlite])
         #expect(store.upgrade == nil && store.upgradePlan == nil)
         // Upgrade all runs the other four.
-        store.startUpgrade()
+        await store.startUpgrade()
         let session = try #require(store.upgrade)
         #expect(session.items.map(\.package.name).sorted() == ["openssl@4", "python@3.15", "ruby", "xz"])
         #expect(await waitUntil { session.isFinished })

@@ -35,13 +35,13 @@ struct UpgradePlanAppManagementOriginTests {
         report.packages[chromeIndex].appPaths = ["/Applications/Google Chrome.app", Self.canaryPath]
         s.report = report
         let chrome = report.packages[chromeIndex]
-        s.requestUpgradeAllPlan()
+        await s.requestUpgradeAllPlan()
         let opened = try #require(s.upgradePlan)
         try #require(opened.isUpgradeAll)
         try #require(opened.runningApps.contains { $0.packageID == chrome.id }, "Chrome is listed before Confirm")
         let formula = try #require(opened.rows.first { $0.package.kind == .formula }?.package)
         try #require(formula.versionSkipped != true)
-        s.confirmUpgradePlan()
+        await s.confirmUpgradePlan()
         let prompt = try #require(s.appManagementPrompt, "Confirm shows the first-use prompt")
         try #require(prompt.reason == .firstUse)
         try #require(prompt.action == .upgrade)
@@ -53,7 +53,7 @@ struct UpgradePlanAppManagementOriginTests {
         conditions.apps.append(Self.canary)
         let chromeNow = try #require(s.packages.first { $0.id == chrome.id })
         try #require(s.runningCaskApps([chromeNow]).count >= 2, "Canary opened while the prompt was up")
-        s.appManagementContinue()
+        await s.appManagementContinue()
         try #require(s.upgrade == nil, "the newly open app shows the plan again")
         try #require(s.appManagementPrompt == nil)
         let rebuilt = try #require(s.upgradePlan, "Continue rebuilt the plan")
@@ -75,7 +75,7 @@ struct UpgradePlanAppManagementOriginTests {
     // words apply when that package was the only row.
     @Test func upgradeAllR3SkipDropNoteSaysSkipped_FIX() async throws {
         let s = await arm64Store()
-        s.requestUpgradeAllPlan()
+        await s.requestUpgradeAllPlan()
         let opened = try #require(s.upgradePlan)
         try #require(opened.isUpgradeAll)
         try #require(opened.rows.count >= 2)
@@ -113,7 +113,7 @@ struct UpgradePlanAppManagementOriginTests {
     // list-changed note. A skip is the only reason to replace it.
     @Test func upgradeAllR3UpgradedMeanwhileKeepsOldNote() async throws {
         let s = await arm64Store()
-        s.requestUpgradeAllPlan()
+        await s.requestUpgradeAllPlan()
         let opened = try #require(s.upgradePlan)
         try #require(opened.isUpgradeAll)
         try #require(opened.rows.count >= 2)

@@ -1873,6 +1873,58 @@
         }
       }
     },
+    "%@ didn't quit; restart it yourself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wurde nicht beendet; starte es selbst neu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ne s’est pas fermée ; relancez-la vous-même."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ no se cerró; reiníciala tú."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@が終了しなかったため、ご自身で再起動してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 没有退出，请自行重新启动。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ não foi encerrado; reinicie você mesmo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ non si è chiusa; riavviala tu."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 종료되지 않았습니다. 직접 다시 시작하세요."
+          }
+        }
+      }
+    },
     "%@ didn't start: %@ is still running. Try again when it finishes.": {
       "localizations": {
         "de": {
@@ -3746,6 +3798,58 @@
         }
       }
     },
+    "%@ is still running the old version.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ läuft noch in der alten Version."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ utilise encore l’ancienne version."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sigue ejecutando la versión anterior."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@はまだ古いバージョンで動作しています。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 仍在运行旧版本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ainda está na versão antiga."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ usa ancora la versione precedente."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@은(는) 아직 이전 버전으로 실행 중입니다."
+          }
+        }
+      }
+    },
     "%@ is there but doesn't run. It said:": {
       "localizations": {
         "de": {
@@ -3846,6 +3950,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@은(는) 아직 신뢰되지 않았습니다. 터미널에서 `%@`을(를) 실행하거나 'Tap 신뢰…'를 클릭한 다음 다시 시도하십시오."
+          }
+        }
+      }
+    },
+    "%@ keep running during the upgrade and will keep running the old version until you restart them.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ laufen während des Upgrades weiter und bleiben in der alten Version, bis du sie neu startest."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ restent ouvertes pendant la mise à niveau et garderont l’ancienne version jusqu’à ce que vous les relanciez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ siguen abiertas durante la actualización y seguirán con la versión anterior hasta que las reinicies."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@はアップグレード中も起動したままで、再起動するまで古いバージョンのままです。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 在升级期间保持运行，在你重新启动之前仍是旧版本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ continuam abertos durante a atualização e seguirão na versão antiga até você reiniciá-los."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ restano aperte durante l’aggiornamento e continueranno con la versione precedente finché non le riavvii."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@은(는) 업그레이드 중에도 계속 실행되며, 다시 시작하기 전까지 이전 버전으로 유지됩니다."
+          }
+        }
+      }
+    },
+    "%@ keeps running during the upgrade and will keep running the old version until you restart it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ läuft während des Upgrades weiter und bleibt in der alten Version, bis du es neu startest."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ reste ouverte pendant la mise à niveau et gardera l’ancienne version jusqu’à ce que vous la relanciez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sigue abierta durante la actualización y seguirá con la versión anterior hasta que la reinicies."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@はアップグレード中も起動したままで、再起動するまで古いバージョンのままです。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 在升级期间保持运行，在你重新启动之前仍是旧版本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ continua aberto durante a atualização e seguirá na versão antiga até você reiniciá-lo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ resta aperta durante l’aggiornamento e continuerà con la versione precedente finché non la riavvii."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@은(는) 업그레이드 중에도 계속 실행되며, 다시 시작하기 전까지 이전 버전으로 유지됩니다."
           }
         }
       }
@@ -4002,6 +4210,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@이(가) 실패한 업그레이드 중에 응용 프로그램 폴더에서 제거되었을 수 있습니다. 이전 복사본은 %@에 있습니다. 해당 앱을 응용 프로그램 폴더로 다시 옮겨 복원하세요. 새 복사본을 받으려면 재설치를 사용하세요. brew reinstall --cask는 먼저 Caskroom 폴더를 삭제하므로, 재설치하기 전에 백업을 다른 곳에 복사하세요. 그 백업이 Caskroom에 남아 있는 동안에는 업그레이드를 다시 시도해도 앱이 돌아오지 않습니다."
+          }
+        }
+      }
+    },
+    "%@ may need a restart afterward.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danach ist für %@ eventuell ein Neustart nötig."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un redémarrage de %@ pourrait être nécessaire ensuite."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es posible que %@ necesite reiniciarse después."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@は、あとで再起動が必要になる場合があります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "之后可能需要重新启动 %@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pode precisar ser reiniciado depois."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopo potrebbe servire un riavvio di %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나중에 %@을(를) 다시 시작해야 할 수 있습니다."
           }
         }
       }
@@ -4370,6 +4630,58 @@
         }
       }
     },
+    "%@ quit before Tankard could confirm the update. Open it again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wurde beendet, bevor Tankard das Update bestätigen konnte. Öffne es erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ s’est fermée avant que Tankard puisse confirmer la mise à jour. Rouvrez-la."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ se cerró antes de que Tankard pudiera confirmar la actualización. Ábrela de nuevo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankardがアップデートを確認する前に%@が終了しました。もう一度開いてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Tankard 确认更新之前，%@ 已退出。请再次打开它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ foi encerrado antes de o Tankard confirmar a atualização. Abra-o novamente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ si è chiusa prima che Tankard potesse confermare l’aggiornamento. Riaprila."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 업데이트를 확인하기 전에 %@이(가) 종료되었습니다. 다시 여세요."
+          }
+        }
+      }
+    },
     "%@ reinstalled": {
       "localizations": {
         "de": {
@@ -4418,6 +4730,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 다시 설치됨"
+          }
+        }
+      }
+    },
+    "%@ restarted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wurde neu gestartet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a redémarré."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ se reinició."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@を再起動しました。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已重新启动。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ reiniciou."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ si è riavviata."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@을(를) 다시 시작했습니다."
           }
         }
       }
@@ -5458,6 +5822,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ → %@: 버전을 비교할 수 없어 \"모든 버전\"에서만 업그레이드됩니다. 직접 업그레이드하세요"
+          }
+        }
+      }
+    },
+    "%@'s system extension is still the old version.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Systemerweiterung von %@ ist noch die alte Version."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’extension système de %@ est encore l’ancienne version."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La extensión del sistema de %@ sigue siendo la versión anterior."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@のシステム機能拡張はまだ古いバージョンです。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 的系统扩展仍是旧版本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A extensão de sistema de %@ ainda é a versão antiga."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’estensione di sistema di %@ è ancora la versione precedente."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@의 시스템 확장은 아직 이전 버전입니다."
           }
         }
       }
@@ -10512,6 +10928,58 @@
         }
       }
     },
+    "%lld need a restart": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld brauchen einen Neustart"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld doivent être relancées"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld necesitan reiniciarse"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld件で再起動が必要です"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个需要重新启动"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld precisam de reinício"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld richiedono un riavvio"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld개를 다시 시작해야 합니다"
+          }
+        }
+      }
+    },
     "%lld new upgrades": {
       "localizations": {
         "de": {
@@ -10716,6 +11184,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "검사 안 됨 %lld개"
+          }
+        }
+      }
+    },
+    "%lld not checked for a restart": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nicht auf Neustart geprüft"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sans vérification du redémarrage"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sin comprobar el reinicio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld件は再起動の確認ができていません"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个未检查是否需要重新启动"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sem verificação de reinício"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld senza verifica del riavvio"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld개는 다시 시작 여부를 확인하지 않았습니다"
           }
         }
       }
@@ -13624,6 +14144,58 @@
           "stringUnit": {
             "state": "translated",
             "value": ". brew가 출력한 내용이며, 각 패키지의 상세 정보에도 있습니다."
+          }
+        }
+      }
+    },
+    "1 needs a restart": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 braucht einen Neustart"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 doit être relancée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 necesita reiniciarse"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1件で再起動が必要です"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 个需要重新启动"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 precisa de reinício"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 richiede un riavvio"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1개를 다시 시작해야 합니다"
           }
         }
       }
@@ -17274,6 +17846,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "지난 세션의 설치가 아직 실행 중입니다"
+          }
+        }
+      }
+    },
+    "An older %@ (%@) is waiting to be removed on reboot.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein älteres %@ (%@) wartet darauf, beim Neustart des Macs entfernt zu werden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une version plus ancienne de %@ (%@) attend d’être supprimée au redémarrage."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una versión anterior de %@ (%@) está esperando a que se elimine al reiniciar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "古い%@(%@)が、再起動時に削除されるのを待っています。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "旧版 %@（%@）正在等待重新启动时移除。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma versão anterior de %@ (%@) está aguardando remoção na reinicialização."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una versione precedente di %@ (%@) è in attesa di essere rimossa al riavvio."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전 %@(%@)이(가) 재부팅 시 제거되기를 기다리고 있습니다."
           }
         }
       }
@@ -22332,6 +22956,58 @@
         }
       }
     },
+    "Checking the running app…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die laufende App wird geprüft…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification de l’app en cours d’exécution…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobando la app en ejecución…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行中のアプリを確認しています…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在检查运行中的 App…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificando o app em execução…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controllo dell’app in esecuzione…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실행 중인 앱을 확인하는 중…"
+          }
+        }
+      }
+    },
     "Checking what brew upgraded…": {
       "localizations": {
         "de": {
@@ -25188,6 +25864,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法检查升级"
+          }
+        }
+      }
+    },
+    "Couldn't check whether %@ restarted after the update.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es konnte nicht geprüft werden, ob %@ nach dem Update neu gestartet wurde."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de vérifier si %@ a redémarré après la mise à jour."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo comprobar si %@ se reinició después de la actualización."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップデート後に%@が再起動したか確認できませんでした。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法确认 %@ 在更新后是否已重新启动。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível verificar se %@ reiniciou após a atualização."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile verificare se %@ si è riavviata dopo l’aggiornamento."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업데이트 후 %@이(가) 다시 시작되었는지 확인하지 못했습니다."
           }
         }
       }
@@ -50445,6 +51173,58 @@
         }
       }
     },
+    "Older %@ extensions (%@) are waiting to be removed on reboot.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ältere %@-Erweiterungen (%@) warten darauf, beim Neustart des Macs entfernt zu werden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des versions plus anciennes des extensions %@ (%@) attendent d’être supprimées au redémarrage."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versiones anteriores de las extensiones de %@ (%@) esperan a que se eliminen al reiniciar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "古い%@拡張機能(%@)が、再起動時に削除されるのを待っています。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "旧版 %@ 扩展（%@）正在等待重新启动时移除。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versões anteriores das extensões de %@ (%@) aguardam remoção na reinicialização."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versioni precedenti delle estensioni di %@ (%@) sono in attesa di essere rimosse al riavvio."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전 %@ 확장(%@)이(가) 재부팅 시 제거되기를 기다리고 있습니다."
+          }
+        }
+      }
+    },
     "Older now (%lld)": {
       "localizations": {
         "de": {
@@ -58541,6 +59321,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "재시작"
+          }
+        }
+      }
+    },
+    "Restart %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ neu starten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relancer %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciar %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@を再起動"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新启动 %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciar %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riavvia %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 다시 시작"
+          }
+        }
+      }
+    },
+    "Restart %@ when you're at this Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starte %@ neu, wenn du an diesem Mac bist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relancez %@ quand vous serez devant ce Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinicia %@ cuando estés en este Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacの前に戻ったら、%@を再起動してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回到这台 Mac 前面时，请重新启动 %@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinicie %@ quando estiver neste Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riavvia %@ quando sei davanti a questo Mac."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac 앞에 있을 때 %@을(를) 다시 시작하세요."
           }
         }
       }
@@ -82537,6 +83421,58 @@
         }
       }
     },
+    "Updated. Restart %@ to finish updating.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisiert. Starte %@ neu, um das Update abzuschließen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à jour effectuée. Relancez %@ pour terminer la mise à jour."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizada. Reinicia %@ para terminar de actualizar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップデートしました。%@を再起動して更新を完了してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已更新。请重新启动 %@ 以完成更新。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualizado. Reinicie %@ para concluir a atualização."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiornata. Riavvia %@ per completare l’aggiornamento."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업데이트했습니다. 업데이트를 마치려면 %@을(를) 다시 시작하세요."
+          }
+        }
+      }
+    },
     "Updates": {
       "localizations": {
         "de": {
@@ -84649,6 +85585,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "업그레이드 완료 (문제 있음)"
+          }
+        }
+      }
+    },
+    "Upgrade finished; couldn't check restart": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upgrade abgeschlossen; Neustart konnte nicht geprüft werden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à niveau terminée ; impossible de vérifier le redémarrage"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualización terminada; no se pudo comprobar el reinicio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップグレードが完了しました。再起動を確認できませんでした"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升级已完成；无法检查是否已重新启动"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualização concluída; não foi possível verificar o reinício"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiornamento completato; impossibile verificare il riavvio"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업그레이드 완료; 다시 시작 여부를 확인하지 못했습니다"
+          }
+        }
+      }
+    },
+    "Upgrade finished; restart needed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upgrade abgeschlossen; Neustart nötig"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à niveau terminée ; redémarrage nécessaire"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualización terminada; hace falta reiniciar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップグレードが完了しました。再起動が必要です"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升级已完成；需要重新启动"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualização concluída; reinício necessário"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiornamento completato; serve un riavvio"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업그레이드 완료; 다시 시작 필요"
           }
         }
       }

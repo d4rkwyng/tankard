@@ -17,7 +17,7 @@ struct DetailPane: View {
                           uninstallCommand: AppStore.uninstallDisplay(p, orphans: store.uninstallOrphans(of: p)),
                           compileWarning: store.deps.classifier.upgradeWarning(p),
                           uninstall: { store.requestUninstall(p) },
-                          replaceWithBottle: { store.startReplaceWithBottle([p]) },
+                          replaceWithBottle: { Task { await store.startReplaceWithBottle([p]) } },
                           insights: store.insights, prefix: store.report?.host.prefix,
                           skipVersion: { store.setVersionSkipped(p, $0) },
                           installCounts: store.discover?.installCounts(p.id),

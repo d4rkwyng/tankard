@@ -62,12 +62,12 @@ struct V081AppManagementTests {
     @Test func aDiscoverCaskInstallGetsTheExplainerFirst() async throws {
         let store = await store()
         let e = CatalogEntry(kind: .cask, name: "anybar", fullName: "anybar", tap: "homebrew/cask", desc: nil, version: "1.0", bottle: .cask)
-        store.startInstall(e)
+        await store.startInstall(e)
         let prompt = try #require(store.appManagementPrompt)
         #expect(prompt.reason == .firstUse)
         #expect(prompt.action == .install)
         #expect(store.upgrade == nil)
-        store.appManagementDone() // no relaunch available: runs now
+        await store.appManagementDone() // no relaunch available: runs now
         #expect(store.upgrade?.action == .install)
         #expect(store.upgrade?.items.first?.command.display == "brew install --cask homebrew/cask/anybar")
     }
@@ -75,7 +75,7 @@ struct V081AppManagementTests {
     @Test func aFormulaInstallDoesNot() async throws {
         let store = await store()
         let e = CatalogEntry(kind: .formula, name: "jq", fullName: "jq", tap: "homebrew/core", desc: nil, version: "1.8.1", bottle: .intelbrew)
-        store.startInstall(e)
+        await store.startInstall(e)
         #expect(store.appManagementPrompt == nil)
         #expect(store.upgrade != nil)
     }
@@ -84,10 +84,10 @@ struct V081AppManagementTests {
         let store = await store()
         let item = AdoptPlanItem(token: "anybar", qualifiedName: "homebrew/cask/anybar", appPath: "/Applications/AnyBar.app",
                                  appVersion: "1.0", caskVersion: "1.0", autoUpdates: false, policy: .automatic)
-        #expect(store.startAdopt([item])) // not "didn't start"
+        #expect(await store.startAdopt([item])) // not "didn't start"
         let prompt = try #require(store.appManagementPrompt)
         #expect(prompt.action == .adopt)
-        store.appManagementNotNow()
+        await store.appManagementNotNow()
         #expect(store.upgrade?.items.first?.command.display == "brew install --cask --adopt homebrew/cask/anybar")
     }
 
@@ -96,7 +96,7 @@ struct V081AppManagementTests {
         settings.appManagementExplained = true
         let store = await store(fail: true, settings: settings)
         let e = CatalogEntry(kind: .cask, name: "anybar", fullName: "anybar", tap: "homebrew/cask", desc: nil, version: "1.0", bottle: .cask)
-        store.startInstall(e)
+        await store.startInstall(e)
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished })
         #expect(s.blockedPackages.map(\.name) == ["anybar"])
@@ -113,7 +113,7 @@ struct V081AppManagementTests {
         let store = await store(fail: true, settings: settings, relaunch: { relaunched.set(); return true })
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
         let reads = store.refreshesCompleted
-        store.startUpgrade([chrome])
+        await store.startUpgrade([chrome])
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished })
         // The read the finished session starts (in a Task: right after
@@ -121,7 +121,7 @@ struct V081AppManagementTests {
         #expect(await waitUntil { store.refreshesCompleted > reads && !store.isRefreshing })
         #expect(store.appManagementPrompt?.reason == .blocked)
 
-        store.appManagementDone()
+        await store.appManagementDone()
         #expect(store.appManagementPrompt?.stage == .relaunch)
         #expect(store.upgrade === s) // nothing ran yet
         #expect(store.canRelaunch)
@@ -149,7 +149,7 @@ struct V081AppManagementTests {
         #expect(offer.action == .upgrade)
         #expect(offer.packages.map(\.name) == ["google-chrome"])
         // Run again: through requestUpgrade, a normal (not retry) session.
-        next.appManagementResumeConfirm()
+        await next.appManagementResumeConfirm()
         #expect(next.appManagementResume == nil)
         #expect(next.upgrade?.isRetry == false)
         #expect(next.upgrade?.items.map(\.command.display) == ["brew upgrade --cask homebrew/cask/google-chrome"])
@@ -199,7 +199,7 @@ struct V081AppManagementTests {
         let c = try #require(store.packages.first { $0.kind == .cask })
         settings.appManagementPendingRetry = AppManagementPendingRetry(action: .uninstall, packages: [c], savedAt: Date()).encoded()
         #expect(store.resumeAppManagementRetry())
-        store.appManagementResumeConfirm()
+        await store.appManagementResumeConfirm()
         #expect(store.upgrade == nil) // nothing runs from the offer
         #expect(await waitUntil { store.uninstallCandidate != nil })
         #expect(store.uninstallCandidate?.id == c.id) // the normal confirmation (orphans, rechecks)
@@ -211,11 +211,11 @@ struct V081AppManagementTests {
         settings.appManagementExplained = true
         let store = await store(fail: true, settings: settings, relaunch: { true })
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.startUpgrade([chrome])
+        await store.startUpgrade([chrome])
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished })
-        store.appManagementDone()
-        store.appManagementContinue()
+        await store.appManagementDone()
+        await store.appManagementContinue()
         #expect(store.upgrade !== s)
         #expect(store.upgrade?.isRetry == true)
         #expect(settings.appManagementPendingRetry == nil)
@@ -331,10 +331,10 @@ struct V081AppManagementTests {
         settings.appManagementExplained = true
         let store = await store(fail: true, settings: settings, relaunch: { false })
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.startUpgrade([chrome])
+        await store.startUpgrade([chrome])
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished })
-        store.appManagementDone()
+        await store.appManagementDone()
         store.appManagementRelaunch()
         #expect(settings.appManagementPendingRetry == nil)
         #expect(store.error?.title == "Couldn't relaunch Tankard")
@@ -344,9 +344,9 @@ struct V081AppManagementTests {
     @Test func escOnTheRelaunchPageRunsNothing() async throws {
         let store = await store(relaunch: { true })
         let chrome = try #require(store.packages.first { $0.name == "google-chrome" })
-        store.startUpgrade([chrome])
+        await store.startUpgrade([chrome])
         #expect(store.appManagementPrompt?.reason == .firstUse)
-        store.appManagementDone()
+        await store.appManagementDone()
         #expect(store.appManagementPrompt?.stage == .relaunch)
         store.appManagementCancel()
         #expect(store.appManagementPrompt == nil)
@@ -359,8 +359,8 @@ struct V081AppManagementTests {
         let store = await store(settings: settings, relaunch: { true })
         let item = AdoptPlanItem(token: "anybar", qualifiedName: "homebrew/cask/anybar", appPath: "/Applications/AnyBar.app",
                                  appVersion: "1.0", caskVersion: "1.0", autoUpdates: true, policy: .app)
-        #expect(store.startAdopt([item]))
-        store.appManagementDone()
+        #expect(await store.startAdopt([item]))
+        await store.appManagementDone()
         store.appManagementRelaunch()
         let pending = try #require(AppManagementPendingRetry.decode(settings.appManagementPendingRetry))
         #expect(pending.policies == ["homebrew/cask/anybar": SelfUpdatePolicy.app.rawValue])
@@ -368,7 +368,7 @@ struct V081AppManagementTests {
         let next = await self.store(settings: settings)
         #expect(await waitUntil { next.appManagementResume != nil })
         #expect(next.appManagementResume?.policies == ["homebrew/cask/anybar": "app"])
-        next.appManagementResumeConfirm()
+        await next.appManagementResumeConfirm()
         #expect(next.upgrade?.action == .adopt)
         #expect(next.adopt.policiesToSave["homebrew/cask/anybar"] == .app)
     }
@@ -380,7 +380,7 @@ struct V081AppManagementTests {
         let e = CatalogEntry(kind: .cask, name: "anybar", fullName: "anybar", tap: "homebrew/cask", desc: nil, version: "1.0", bottle: .cask)
         settings.appManagementPendingRetry = AppManagementPendingRetry(action: .install, packages: [e.asPackage()], savedAt: Date()).encoded()
         #expect(store.resumeAppManagementRetry())
-        store.appManagementResumeConfirm()
+        await store.appManagementResumeConfirm()
         let s = try #require(store.upgrade)
         #expect(!s.isRetry)
         #expect(await waitUntil { s.isFinished })
@@ -414,7 +414,7 @@ struct V081AppManagementTests {
         font.suitePaths = []
         font.installsPkg = false
         #expect(!AppManagement.modifiesApps(.install, font.asPackage()))
-        store.startInstall(font)
+        await store.startInstall(font)
         #expect(store.appManagementPrompt == nil)
         #expect(store.upgrade != nil)
         // An app cask's artifacts from the catalog JSON still get it.

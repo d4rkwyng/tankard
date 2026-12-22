@@ -87,6 +87,7 @@ struct V0912AutoRemoteTests {
     @Test func interactiveConsoleSessionOverSshOnlyStaysLocal() async throws {
         let p = Self.probes(Self.sshOnly)
         let r = try await rig(interactive: p.interactive, auto: { p.auto })
+        await r.store.refreshRemotePolicy()
         #expect(!r.store.remotePolicyNow().isRemote)
         let critical = try #require(r.store.packages.first { $0.name == r.critical })
         let plan = r.store.makeUpgradePlan([critical], explicit: true)
@@ -98,6 +99,7 @@ struct V0912AutoRemoteTests {
     @Test func tunnelledScreenSharingIsRemoteForAutoAndInteractive() async throws {
         let p = Self.probes(Self.tunnel)
         let r = try await rig(interactive: p.interactive, auto: { p.auto })
+        await r.store.refreshRemotePolicy()
         #expect(r.store.remotePolicyNow().isRemote)
         let critical = try #require(r.store.packages.first { $0.name == r.critical })
         #expect(r.store.makeUpgradePlan([critical], explicit: true).remoteDeferred.map(\.name) == [r.critical])

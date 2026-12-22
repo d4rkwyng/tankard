@@ -103,7 +103,7 @@ struct StatusBar: View {
                 }
                 Button {
                     // The click is this button's: what the label said.
-                    store.upgradeFromBar(button)
+                    Task { await store.upgradeFromBar(button) }
                 } label: {
                     HStack(spacing: 6) {
                         // 0.8.8 (gauntlet 3, B7): the icons are decoration

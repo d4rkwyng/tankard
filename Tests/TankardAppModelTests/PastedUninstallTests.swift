@@ -57,7 +57,7 @@ struct PastedUninstallTests {
                                                  brewEnv: "HOMEBREW_AUTOREMOVE=1\n")
         #expect(store.runPastedCommand("brew uninstall \(p.name)"))
         #expect(store.uninstallCandidate?.id == p.id)
-        store.startUninstall(p)
+        await store.startUninstall(p)
         #expect(await waitUntil { store.uninstallAutoremoveReview != nil || store.busyNotice != nil || store.upgrade != nil })
         let review = try #require(store.uninstallAutoremoveReview, "no autoremove list: \(store.busyNotice ?? "no notice")")
         #expect(review.extras == ["extra-a", "extra-b"])
@@ -72,7 +72,7 @@ struct PastedUninstallTests {
     @Test func cancelOnTheAutoremoveSheetUninstallsNothing() async throws {
         let (store, log, _, p) = try await rig([.ok(extras: ["extra-a"])], brewEnv: "HOMEBREW_AUTOREMOVE=1\n")
         #expect(store.runPastedCommand("$ brew uninstall \(p.name)"))
-        store.startUninstall(p)
+        await store.startUninstall(p)
         #expect(await waitUntil { store.uninstallAutoremoveReview != nil })
         store.cancelUninstallAutoremoveReview()
         try await Task.sleep(for: .milliseconds(200))
@@ -85,7 +85,7 @@ struct PastedUninstallTests {
         for answer in [UninstallDryRunStub.Answer.failed, .blank, .noUninstallLines(extras: ["x"])] {
             let (store, log, _, p) = try await rig([answer], brewEnv: "HOMEBREW_AUTOREMOVE=1\n")
             #expect(store.runPastedCommand("brew uninstall \(p.name)"))
-            store.startUninstall(p)
+            await store.startUninstall(p)
             #expect(await waitUntil { store.uninstallAutoremoveReview != nil || store.busyNotice != nil })
             #expect(store.uninstallAutoremoveReview == nil)
             #expect(store.busyNotice?.contains("Uninstall did not start") == true, "\(answer): \(store.busyNotice ?? "no notice")")

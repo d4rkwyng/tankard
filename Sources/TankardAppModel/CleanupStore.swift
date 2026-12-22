@@ -203,6 +203,11 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     /// cask, so the plan page says so before starting. Empty when nothing is
     /// open or "Don't quit running apps during upgrades" is on.
     public var runningApps: [RunningCaskApp] = []
+    /// 0.9.16: apps that stay open because "Don't quit running apps" is on.
+    /// Not the close-apps list: brew will not quit these.
+    public var keepsRunningApps: [RunningCaskApp] = []
+    /// 0.9.16: class A apps open during a remote upgrade (`--no-quit`).
+    public var classARunningNames: [String] = []
     /// 0.9.4 (bug hunt R1 review): set when a read while the plan was open
     /// changed what it runs (an automatic update upgraded some of it).
     public var changedNote: String?
@@ -274,6 +279,7 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
         hasCompiling || !needingPassword.isEmpty || !runningAppsToRun.isEmpty || !inputHookCaskAppsToRun.isEmpty || selfUpgradeNote != nil
             || !remoteSafe.isEmpty || !remoteDeferred.isEmpty || !remoteLeftOut.isEmpty
             || upgradeAllLeftOut.contains { !confirmedLeftOut.contains(Self.leftOutKey($0)) }
+            || keepsRunningNote != nil || classARestartNote != nil
     }
 
     private static func isLeftOut(_ package: Package) -> Bool {
@@ -338,6 +344,26 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
         let ids = Set(runningApps.map(\.packageID))
         guard toRun.contains(where: { SelfInstall.isTankardCask($0) && ids.contains($0.id) }) else { return nil }
         return String(localized: "Tankard stays open while Homebrew replaces it, then offers to relaunch into the new version.")
+    }
+
+    /// 0.9.16: "Don't quit running apps" is on and a target's app is open.
+    /// nil when nothing stays open, and for a class A cask while remote
+    /// (that one uses `classARestartNote`).
+    public var keepsRunningNote: String? {
+        let names = keepsRunningApps.map(\.name)
+        guard !names.isEmpty else { return nil }
+        let list = ListFormatter.localizedString(byJoining: names)
+        return names.count == 1
+            ? String(localized: "\(list) keeps running during the upgrade and will keep running the old version until you restart it.")
+            : String(localized: "\(list) keep running during the upgrade and will keep running the old version until you restart them.")
+    }
+
+    /// 0.9.16: a class A cask upgraded while remote, whose app is open.
+    /// The upgrade does not quit it, so it may still be the old one after.
+    public var classARestartNote: String? {
+        guard !classARunningNames.isEmpty else { return nil }
+        let list = ListFormatter.localizedString(byJoining: classARunningNames)
+        return String(localized: "\(list) may need a restart afterward.")
     }
 
     /// "These apps will be closed during the upgrade: Google Chrome, Visual

@@ -476,7 +476,7 @@ public extension AppStore {
             try? await Task.sleep(for: .milliseconds(450))
             // Something took brew in the gap (an automatic update): say so,
             // so the confirmed click isn't silently lost.
-            if !self.startAdopt(items) {
+            if !(await self.startAdopt(items)) {
                 let what = items.count == 1 ? items[0].command : String(localized: "Adopt Apps…")
                 self.showBusyNotice(Self.notStartedNotice(what, running: self.quickAction,
                                                           upgrading: self.isUpgrading || self.autoUpdate.isRunning))
@@ -487,10 +487,10 @@ public extension AppStore {
     /// The run itself, without the sheet (for a scripted real run). Returns
     /// false when it couldn't start (brew busy or not ready).
     @discardableResult
-    func startAdopt(_ items: [AdoptPlanItem]) -> Bool {
+    func startAdopt(_ items: [AdoptPlanItem]) async -> Bool {
         guard !items.isEmpty, !isUpgrading, !autoUpdate.isRunning, appManagementGrantCheck == nil,
               report != nil else { return false }
-        startSession(.adopt, packages: items.map { $0.asPackage() })
+        await startSession(.adopt, packages: items.map { $0.asPackage() })
         // 0.8.1: or waiting on the App Management explainer (it runs after).
         // 0.9.4: or on the gate's probe.
         guard isUpgrading || appManagementPrompt?.action == .adopt || appManagementGrantCheck?.action == .adopt else { return false }

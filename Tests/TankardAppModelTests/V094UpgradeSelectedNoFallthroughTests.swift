@@ -5,7 +5,7 @@ import TankardCore
 
 // 0.9.4 (QA hold, R2): "Upgrade N Selected" must never become an
 // unconfirmed Upgrade All. The status bar hands its click the button it
-// rendered (`store.upgradeFromBar(button)`, the value its label, help and
+// rendered (`await store.upgradeFromBar(button)`, the value its label, help and
 // VoiceOver name came from): a selected scope upgrades only the rows it
 // named that are still upgradable, and nothing when none is left; it
 // never widens the set, whatever the bar or the selection became since.
@@ -86,7 +86,7 @@ struct V094UpgradeSelectedNoFallthroughTests {
         #expect(s.selectedUpgradeTargets.isEmpty)
         #expect(s.upgradable.count >= 2, "an Upgrade All would have something to run")
         // The click.
-        s.upgradeFromBar(shown)
+        await s.upgradeFromBar(shown)
         await expectNothingStarted(s, envs)
     }
 
@@ -105,7 +105,7 @@ struct V094UpgradeSelectedNoFallthroughTests {
         #expect(shown.title == "Upgrade 2 Selected")
         try setPinned(s, ups, true)
         #expect(!s.upgradable.isEmpty, "an Upgrade All would have something to run")
-        s.upgradeFromBar(shown)
+        await s.upgradeFromBar(shown)
         await expectNothingStarted(s, envs)
     }
 
@@ -117,7 +117,7 @@ struct V094UpgradeSelectedNoFallthroughTests {
         #expect(shown.title == "Upgrade 1 Selected")
         try setPinned(s, [up], true)
         #expect(s.selectedUpgradeTargets.isEmpty)
-        s.upgradeFromBar(shown)
+        await s.upgradeFromBar(shown)
         await expectNothingStarted(s, envs)
     }
 
@@ -128,7 +128,7 @@ struct V094UpgradeSelectedNoFallthroughTests {
         let shown = s.upgradeBarButton
         #expect(shown.title == "Upgrade 3 Selected")
         try setPinned(s, [ups[0]], true)
-        s.upgradeFromBar(shown)
+        await s.upgradeFromBar(shown)
         #expect(queued(s) == Set([ups[1].id, ups[2].id]))
     }
 
@@ -143,7 +143,7 @@ struct V094UpgradeSelectedNoFallthroughTests {
         // It is unpinned before the click: the click still upgrades one.
         try setPinned(s, [ups[1]], false)
         #expect(s.selectedUpgradeTargets.count == 2)
-        s.upgradeFromBar(shown)
+        await s.upgradeFromBar(shown)
         #expect(queued(s) == Set([ups[0].id]))
     }
 
@@ -172,7 +172,7 @@ struct V094UpgradeSelectedNoFallthroughTests {
         #expect(later.scope == .all)
         #expect(!later.isUpToDate, "an Upgrade All would have something to run")
         // The old button's click.
-        s.upgradeFromBar(stale)
+        await s.upgradeFromBar(stale)
         await expectNothingStarted(s, envs)
     }
 
@@ -191,7 +191,7 @@ struct V094UpgradeSelectedNoFallthroughTests {
         #expect(stale.title == "Upgrade 2 Selected")
         s.selectRows([])
         #expect(s.upgradeBarButton.scope == .all)
-        s.upgradeFromBar(stale)
+        await s.upgradeFromBar(stale)
         let plan = try #require(s.upgradePlan)
         #expect(Set(plan.rows.map(\.package.id)) == Set(ups.map(\.id)))
         #expect(s.showUpgradeSheet)
@@ -210,7 +210,7 @@ struct V094UpgradeSelectedNoFallthroughTests {
         // Another row is selected instead, and the bar renders for it.
         s.selectRows([ups[1].id])
         #expect(s.upgradeBarButton.title == "Upgrade 1 Selected")
-        s.upgradeFromBar(stale)
+        await s.upgradeFromBar(stale)
         #expect(queued(s) == Set([ups[0].id]))
     }
 
@@ -228,7 +228,7 @@ struct V094UpgradeSelectedNoFallthroughTests {
         #expect(s.upgradable.count > ups.count)
         cmdClick(s, ups)
         #expect(s.upgradeBarButton.title == "Upgrade 2 Selected")
-        s.upgradeFromBar(stale)
+        await s.upgradeFromBar(stale)
         let plan = try #require(s.upgradePlan)
         #expect(Set(plan.rows.map(\.package.id)) == Set(s.upgradable.map(\.id)))
         #expect(s.showUpgradeSheet)
@@ -246,7 +246,7 @@ struct V094UpgradeSelectedNoFallthroughTests {
         let ups = Array(s.upgradable.prefix(2))
         #expect(s.upgradable.count > ups.count)
         cmdClick(s, ups)
-        s.upgradeFromBar()
+        await s.upgradeFromBar()
         #expect(queued(s) == Set(ups.map(\.id)))
     }
 
@@ -254,8 +254,8 @@ struct V094UpgradeSelectedNoFallthroughTests {
     @Test func theBarPassesTheButtonItRenderedAndTheStoreKeepsNone() throws {
         let bar = try String(contentsOf: packageRoot.appendingPathComponent("Sources/TankardApp/StatusBar.swift"), encoding: .utf8)
         #expect(bar.contains("let button = store.upgradeBarButton"))
-        #expect(bar.contains("store.upgradeFromBar(button)"))
-        #expect(!bar.contains("store.upgradeFromBar()"))
+        #expect(bar.contains("await store.upgradeFromBar(button)"))
+        #expect(!bar.contains("await store.upgradeFromBar()"))
         for file in ["AppStore.swift", "MultiSelect.swift"] {
             let src = try String(contentsOf: packageRoot.appendingPathComponent("Sources/TankardAppModel/\(file)"), encoding: .utf8)
             #expect(!src.contains("upgradeBarShown"), "\(file): no recorded button")
@@ -275,10 +275,10 @@ struct V094UpgradeSelectedNoFallthroughTests {
         let command = src[begin.upperBound..<end.lowerBound]
         #expect(!command.contains("store.selectedUpgradeTargets"), "the title, the state and the click share the snapshot")
         #expect(command.contains("Button(UpgradeMenu.selectedTitle(shown, hidden: store.hiddenSelectedUpgradeTargets(among: shown))) {"))
-        #expect(command.contains("store.requestUpgrade(shown)"))
+        #expect(command.contains("await store.requestUpgrade(shown)"))
         // Not only that the call is there; it runs when the
         // snapshot is non-empty (an inverted condition still contains it).
-        #expect(command.contains("if !shown.isEmpty { store.requestUpgrade(shown) }"), "the click acts only on a non-empty snapshot")
+        #expect(command.contains("if !shown.isEmpty { Task { await store.requestUpgrade(shown) } }"), "the click acts only on a non-empty snapshot")
         #expect(!command.contains("if shown.isEmpty"))
         #expect(command.contains(".keyboardShortcut(\"u\", modifiers: .command)"))
         #expect(command.contains(".disabled(shown.isEmpty || store.menuActionsBlocked || store.isRefreshing)"))
@@ -294,7 +294,7 @@ struct V094UpgradeSelectedNoFallthroughTests {
         cmdClick(s, ups)
         let shown = s.selectedUpgradeTargets
         try setPinned(s, ups, true)
-        s.requestUpgrade(shown)
+        await s.requestUpgrade(shown)
         await expectNothingStarted(s, envs)
     }
 
@@ -307,7 +307,7 @@ struct V094UpgradeSelectedNoFallthroughTests {
         #expect(shown.count == 2)
         try setPinned(s, [ups[0]], true)
         try setPinned(s, [ups[2]], false)
-        s.requestUpgrade(shown)
+        await s.requestUpgrade(shown)
         #expect(queued(s) == Set([ups[1].id]))
     }
 
@@ -317,7 +317,7 @@ struct V094UpgradeSelectedNoFallthroughTests {
         let (s, _) = try await store()
         let shown = s.upgradeBarButton
         #expect(shown.scope == .all)
-        s.upgradeFromBar(shown)
+        await s.upgradeFromBar(shown)
         #expect(queued(s) == Set(s.upgradable.map(\.id)))
     }
 
@@ -329,7 +329,7 @@ struct V094UpgradeSelectedNoFallthroughTests {
         let shown = s.upgradeBarButton
         #expect(shown.scope == .all)
         #expect(shown.title == "Upgrade")
-        s.upgradeFromBar(shown)
+        await s.upgradeFromBar(shown)
         #expect(queued(s) == Set(s.upgradable.map(\.id)))
         #expect(queued(s)?.contains(ups[0].id) == false)
     }
@@ -340,7 +340,7 @@ struct V094UpgradeSelectedNoFallthroughTests {
         cmdClick(s, ups)
         let shown = s.upgradeBarButton
         #expect(shown.title == "Upgrade 2 Selected")
-        s.upgradeFromBar(shown)
+        await s.upgradeFromBar(shown)
         #expect(queued(s) == Set(ups.map(\.id)))
     }
 }

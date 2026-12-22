@@ -87,7 +87,7 @@ struct UpgradePlanSkipBaselineTests {
         #expect(midway.isUpgradeAll)
         let ssh = Self.ssh
         remote.withLock { $0 = ssh }
-        let resplit = try #require(s.resplitPlanForRemote(midway), "a new remote session resplits the plan")
+        let resplit = try #require(await s.resplitPlanForRemote(midway), "a new remote session resplits the plan")
         try #require(resplit.rows.map(\.package.id).contains(skipped.id))
         try #require(resplit.rows.map(\.package.id).contains(other.id))
         try #require(!resplit.rows.map(\.package.id).contains(tailscale.id))
@@ -122,7 +122,7 @@ struct UpgradePlanSkipBaselineTests {
     @Test func upgradeAllR2RunningAppListedBeforeSkipLeavesUpgradeAll() async throws {
         let s = await arm64Store(running: [V085RunningAppsTests.chrome])
         let chrome = try #require(s.packages.first { $0.name == "google-chrome" && $0.isUpgradeTarget })
-        s.requestUpgradeAllPlan()
+        await s.requestUpgradeAllPlan()
         let before = try #require(s.upgradePlan)
         try #require(!before.remoteExplicit)
         try #require(before.rows.contains { $0.package.id == chrome.id })
@@ -145,7 +145,7 @@ struct UpgradePlanSkipBaselineTests {
         let s = await arm64Store(running: [Self.tailscale])
         let ts = try #require(s.packages.first { $0.name == "tailscale-app" })
         try #require(ts.isUpgradeTarget && ts.selfUpdateHeld != true)
-        s.requestUpgradeAllPlan()
+        await s.requestUpgradeAllPlan()
         let before = try #require(s.upgradePlan)
         try #require(!before.remoteExplicit)
         try #require(before.rows.contains { $0.package.id == ts.id })
@@ -173,7 +173,7 @@ struct UpgradePlanSkipBaselineTests {
         InsightSettings(defaults: settings.defaults).includeSelfUpdatingApps = true
         let s = AppStore(deps: deps, settings: settings)
         await s.start()
-        s.requestUpgradeAllPlan()
+        await s.requestUpgradeAllPlan()
         let before = try #require(s.upgradePlan)
         try #require(!before.remoteExplicit)
         let ts = try #require(before.remoteLeftOut.first { $0.name == "tailscale-app" })

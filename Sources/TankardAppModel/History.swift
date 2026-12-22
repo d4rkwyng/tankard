@@ -652,7 +652,7 @@ public extension AppStore {
 
     /// Runs a failed entry's brew arguments again through the queue (a
     /// fresh environment, as any action), then re-reads status.
-    func retry(_ e: HistoryEntry) {
+    func retry(_ e: HistoryEntry) async {
         guard e.canRetry else { return }
         let args = e.arguments
         if e.category == .upgrade {
@@ -672,7 +672,7 @@ public extension AppStore {
                 retryPinnedUpgradeAnyway(p)
                 return
             }
-            requestUpgrade(targets)
+            await requestUpgrade(targets)
             return
         }
         Task {

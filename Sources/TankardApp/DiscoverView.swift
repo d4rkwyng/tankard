@@ -491,7 +491,7 @@ struct DiscoverDetail: View {
                                                                safetyConfirm: store.installNeedsSafetyConfirmation(e))
                     let compiles = install.action == .install(confirmCompile: true)
                     Button {
-                        if compiles { discover.confirmInstall = e.id } else { store.startInstall(e) }
+                        if compiles { discover.confirmInstall = e.id } else { Task { await store.startInstall(e) } }
                     } label: {
                         Label(install.title, systemImage: install.systemImage)
                     }

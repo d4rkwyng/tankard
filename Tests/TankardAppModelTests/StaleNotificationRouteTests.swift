@@ -25,7 +25,7 @@ struct StaleNotificationRouteTests {
         let notifier = FakeNotifier()
         store.notifier = notifier
         store.settings.notifyNewUpgrades = false
-        store.requestUpgradeFromMenuBar([target], windowInFront: false)
+        await store.requestUpgradeFromMenuBar([target], windowInFront: false)
         let session = try #require(store.upgrade)
         store.closeProgressPanel()
         store.answerProgressPanelHideQuestion(close: true)
@@ -73,7 +73,7 @@ struct StaleNotificationRouteTests {
         store.notifier = notifier
         store.settings.notifyNewUpgrades = false
 
-        store.requestUpgradeFromMenuBar([first], windowInFront: false)
+        await store.requestUpgradeFromMenuBar([first], windowInFront: false)
         let older = try #require(store.upgrade)
         store.closeProgressPanel()
         store.answerProgressPanelHideQuestion(close: true)
@@ -87,7 +87,7 @@ struct StaleNotificationRouteTests {
         store.closeUpgrade()
         #expect(store.upgrade == nil)
 
-        store.requestUpgradeFromMenuBar([second], windowInFront: false)
+        await store.requestUpgradeFromMenuBar([second], windowInFront: false)
         let newer = try #require(store.upgrade)
         store.closeProgressPanel()
         store.answerProgressPanelHideQuestion(close: true)
@@ -114,7 +114,7 @@ struct StaleNotificationRouteTests {
         store.notifier = notifier
         store.settings.notifyNewUpgrades = false
 
-        store.requestUpgradeFromMenuBar([first], windowInFront: false)
+        await store.requestUpgradeFromMenuBar([first], windowInFront: false)
         let older = try #require(store.upgrade)
         store.closeProgressPanel()
         store.answerProgressPanelHideQuestion(close: true)
@@ -124,7 +124,7 @@ struct StaleNotificationRouteTests {
         store.closeUpgrade()
         #expect(store.upgrade == nil)
 
-        store.requestUpgradeFromMenuBar([second], windowInFront: false)
+        await store.requestUpgradeFromMenuBar([second], windowInFront: false)
         let newer = try #require(store.upgrade)
         store.closeProgressPanel()
         store.answerProgressPanelHideQuestion(close: true)

@@ -32,7 +32,7 @@ extension AppStoreTests {
         await r.store.start()
         let pkgs = Array(r.store.upgradable.filter(\.isManualUpgradeTarget).prefix(3))
         #expect(pkgs.count == 3)
-        r.store.startUpgrade(pkgs)
+        await r.store.startUpgrade(pkgs)
         let session = try #require(r.store.upgrade)
         #expect(await waitUntil { session.current?.id == session.items[0].id })
 

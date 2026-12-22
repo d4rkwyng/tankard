@@ -236,7 +236,7 @@ struct DownloadProgressSessionTests {
         let store = AppStore(deps: deps, settings: testSettings())
         await store.start()
         let entry = CatalogEntry(kind: .cask, name: "font-inter", fullName: "font-inter", tap: "homebrew/cask", desc: nil, bottle: .forThisMac)
-        store.startInstall(entry)
+        await store.startInstall(entry)
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.download?.bytes == 5_000 })
         go.release()

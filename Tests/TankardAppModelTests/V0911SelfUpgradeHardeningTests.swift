@@ -345,7 +345,7 @@ struct V0911SelfUpgradeHardeningTests {
         let chrome = try #require(base.chrome(store))
         let formulaFound = store.upgradable.first { $0.kind == .formula }
         let formula = try #require(formulaFound)
-        store.startSession(.upgrade, packages: [chrome, formula])
+        await store.startSession(.upgrade, packages: [chrome, formula])
         let s = try #require(store.upgrade)
         await #expect(waitUntil { s.isFinished })
         #expect(s.waitingForRelaunchPackages.map(\.name) == ["google-chrome"])
@@ -361,7 +361,7 @@ struct V0911SelfUpgradeHardeningTests {
     @Test func nothingHeldNamesNothing() async throws {
         let store = try await base.store(runner: FakeStreamRunner(log: CallLog()) { _, _ in 0 }, replaced: { .same })
         let chrome = try #require(base.chrome(store))
-        store.startSession(.upgrade, packages: [chrome])
+        await store.startSession(.upgrade, packages: [chrome])
         let s = try #require(store.upgrade)
         await #expect(waitUntil { s.isFinished })
         #expect(s.waitingForRelaunch.isEmpty)
@@ -383,7 +383,7 @@ struct V0911SelfUpgradeHardeningTests {
         let chrome = try #require(chromeFound)
         let second = try #require(store.packages.first { $0.id == other.id })
         #expect(AdminPassword.required(chrome) && AdminPassword.required(second))
-        store.startSession(.upgrade, packages: [chrome, second])
+        await store.startSession(.upgrade, packages: [chrome, second])
         let s = try #require(store.upgrade)
         await #expect(waitUntil { s.isFinished })
         return (store, s, calls, s.items.map(\.package))
@@ -503,7 +503,7 @@ struct V0911SelfUpgradeHardeningTests {
         let store = try await base.store(runner: FakeStreamRunner(log: CallLog()) { _, _ in 0 }, replaced: { .unreadable })
         let formulaFound = store.upgradable.first { $0.kind == .formula }
         let formula = try #require(formulaFound)
-        store.startSession(.upgrade, packages: [formula])
+        await store.startSession(.upgrade, packages: [formula])
         let s = try #require(store.upgrade)
         await #expect(waitUntil { s.isFinished })
         #expect(s.items[0].state == .done && !s.heldForRelaunch)

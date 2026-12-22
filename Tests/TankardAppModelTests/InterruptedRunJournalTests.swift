@@ -39,7 +39,7 @@ struct InterruptedRunJournalTests {
 
     @Test func interruptedRunHandPickedStartSavesTargetIDs() async throws {
         let (s, chosen, _) = try await store()
-        s.startUpgrade([chosen])
+        await s.startUpgrade([chosen])
         let j = try #require(s.settings.defaults.data(forKey: RunJournal.key).flatMap(RunJournal.decode))
         #expect(j.handPicked == true)
         #expect(j.targetIDs == [chosen.id])
@@ -48,7 +48,7 @@ struct InterruptedRunJournalTests {
     @Test func interruptedRunUpgradeAllStartSavesOrigin() async throws {
         let (s, first, second) = try await store()
         s.report?.packages = [first, second] // No cask App Management prompt before the write.
-        s.startUpgrade(nil)
+        await s.startUpgrade(nil)
         let j = try #require(s.settings.defaults.data(forKey: RunJournal.key).flatMap(RunJournal.decode))
         #expect(j.handPicked == false)
         #expect(j.targetIDs == [first.id, second.id])
@@ -151,7 +151,7 @@ struct InterruptedRunJournalTests {
         let offer = try #require(s.interruptedRun)
         try #require(Set(offer.packages.map(\.id)) == [keep.id, late.id])
         s.setVersionSkipped(late, true)
-        s.interruptedRunConfirm()
+        await s.interruptedRunConfirm()
         let ids = runIDs(s)
         #expect(ids.contains(keep.id), "the other package runs")
         #expect(!ids.contains(late.id), "a version skipped while the offer was open is not upgraded")
@@ -168,7 +168,7 @@ struct InterruptedRunJournalTests {
         try #require(s.offerInterruptedRun())
         let ids = Set(try #require(s.interruptedRun).packages.map(\.id))
         #expect(ids.contains(keep.id))
-        s.interruptedRunConfirm()
+        await s.interruptedRunConfirm()
         #expect(!runIDs(s).contains(skipped.id), "never upgraded")
         let after = try #require(s.packages.first { $0.id == skipped.id })
         #expect(after.versionSkipped == true, "keeps its skip")
@@ -182,7 +182,7 @@ struct InterruptedRunJournalTests {
         try #require(s.offerInterruptedRun())
         try #require(Set(try #require(s.interruptedRun).packages.map(\.id)) == [keep.id, chrome.id])
         s.setSelfUpdatePolicy(chrome, .app)
-        s.interruptedRunConfirm()
+        await s.interruptedRunConfirm()
         let ids = runIDs(s)
         #expect(ids.contains(keep.id))
         #expect(!ids.contains(chrome.id), "a cask left to its own updater while the offer was open is not upgraded")
@@ -198,7 +198,7 @@ struct InterruptedRunJournalTests {
         try #require(pickedNow.versionSkipped == true)
         s.interruptedRun = InterruptedRunOffer(packages: [keep, pickedNow], total: 2,
                                                skippedWhenOpened: [picked.id], heldWhenOpened: [])
-        s.interruptedRunConfirm()
+        await s.interruptedRunConfirm()
         let ids = runIDs(s)
         #expect(ids.contains(keep.id))
         #expect(ids.contains(picked.id), "already skipped when the offer opened, and picked by hand: it runs")

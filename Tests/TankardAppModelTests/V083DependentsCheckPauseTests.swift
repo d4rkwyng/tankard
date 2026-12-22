@@ -25,7 +25,7 @@ extension AutoUpdateRunTests {
 
         // Manual upgrades are unaffected.
         let target = try #require(store.upgradable.first)
-        store.startSession(.upgrade, packages: [target])
+        await store.startSession(.upgrade, packages: [target])
         #expect(store.upgrade != nil)
     }
 

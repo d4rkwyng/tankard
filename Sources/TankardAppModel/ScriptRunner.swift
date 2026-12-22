@@ -259,9 +259,9 @@ public final class ScriptContext {
     /// "Not now" (first use still runs), the finished sheet is captured,
     /// then Done. Throws when an item failed.
     @discardableResult
-    public func runSession(_ what: String, timeout: Double = 900, startTimeout: Double = 15, start: () -> Void) async throws -> UpgradeSession {
+    public func runSession(_ what: String, timeout: Double = 900, startTimeout: Double = 15, start: () async -> Void) async throws -> UpgradeSession {
         let before = store.upgrade?.id
-        start()
+        await start()
         // Tap add/remove start their session after the tool sheet closes.
         try await waitUntil("\(what) to start", timeout: startTimeout) {
             store.appManagementPrompt != nil || (store.upgrade != nil && store.upgrade?.id != before)
@@ -269,7 +269,7 @@ public final class ScriptContext {
         if let prompt = store.appManagementPrompt, prompt.reason == .firstUse {
             check("app-management explainer shown first", true, prompt.packages.map(\.name).joined(separator: ", "))
             await snapshot("app-management")
-            store.appManagementNotNow()
+            await store.appManagementNotNow()
             try await waitUntil("\(what) to start after Not now", timeout: 15) { store.upgrade != nil && store.upgrade?.id != before }
         }
         guard let session = store.upgrade else { throw ScriptFailure("\(what) did not start") }
@@ -288,7 +288,7 @@ public final class ScriptContext {
         store.closeUpgrade()
         if blocked {
             // The block's own sheet ("I've done this" / "Not now"): close it.
-            store.appManagementNotNow()
+            await store.appManagementNotNow()
         }
         try await settle()
         check("\(what): every item done", failed.isEmpty && !blocked,

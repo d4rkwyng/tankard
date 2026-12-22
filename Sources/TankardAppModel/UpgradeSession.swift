@@ -199,9 +199,25 @@ public final class UpgradeSession: Identifiable {
     /// 0.9.12: the notice for a finished step (`succeeded` or not) of a
     /// package whose app Tankard quit; nil for any other. Set by the store.
     @ObservationIgnored var appNoticeAfter: (@MainActor (Package, _ succeeded: Bool) -> String?)?
+    /// 0.9.16: after a cask upgrade step exits 0, whether that cask's app
+    /// is still running the old version (or its system extension is).
+    /// nil: not checked (tests that don't set it finish as before).
+    @ObservationIgnored var staleAfterStep: (@MainActor (Package) async -> StaleUpgradeMark?)?
+    /// Steps whose app or system extension is still the old one. The step
+    /// stays `.done` and History stays succeeded.
+    public private(set) var needsRestart: Set<UUID> = []
+    /// Steps whose running app could not be checked (never shown as clean).
+    public private(set) var restartUnverified: Set<UUID> = []
+    @ObservationIgnored private var restartMarks: [UUID: StaleUpgradeMark] = [:]
+    @ObservationIgnored private var staleChecked = false
+    /// The stale read is running: the run isn't finished until it answers.
+    public private(set) var checkingStaleApps = false
     /// Result notes, in the order `addNote` recorded them. The sheet shows
     /// these in full under the result line. The log keeps the same words.
     public private(set) var sessionNotes: [SessionNote] = []
+    /// Ids are never reused: a replaced restart note leaves a gap.
+    @ObservationIgnored private var nextNoteID = 0
+    @ObservationIgnored private var restartNoteIDs: [UUID: Int] = [:]
     /// Set when a step failed because it needed sudo: the command to run in
     /// Terminal instead.
     public private(set) var sudoCommand: String?
@@ -799,6 +815,9 @@ public final class UpgradeSession: Identifiable {
                 if doneElsewhere.isEmpty { return String(localized: "Already up to date (app updated itself)") }
                 return String(localized: "Already up to date")
             }
+            // 0.9.16: brew exited 0, but a cask's app is still the old one.
+            if !needsRestart.isEmpty { return String(localized: "Upgrade finished; restart needed") }
+            if !restartUnverified.isEmpty { return String(localized: "Upgrade finished; couldn't check restart") }
             return String(localized: "\(verb) complete")
         }
         if action == .cleanup { return String(localized: "Cleaning up") }
@@ -943,6 +962,7 @@ public final class UpgradeSession: Identifiable {
         if let c = current { return String(localized: "\(action.gerund) \(c.package.name)…") }
         if checkingNewApp { return String(localized: "Checking the new app…") }
         if checkingUpgraded { return String(localized: "Checking what brew upgraded…") }
+        if checkingStaleApps { return String(localized: "Checking the running app…") }
         if isFinished {
             // 0.8.4: an uninstall counts packages (all of its steps done), not steps.
             let succeeded = action == .uninstall
@@ -959,6 +979,11 @@ public final class UpgradeSession: Identifiable {
                 }.joined(separator: ", "))
             }
             if !unchanged.isEmpty { parts.append(String(localized: "\(unchanged.count) already up to date")) }
+            if !needsRestart.isEmpty {
+                let n = needsRestart.count
+                parts.append(n == 1 ? String(localized: "1 needs a restart") : String(localized: "\(n) need a restart"))
+            }
+            if !restartUnverified.isEmpty { parts.append(String(localized: "\(restartUnverified.count) not checked for a restart")) }
             if !failedItems.isEmpty { parts.append(String(localized: "\(failedItems.count) failed")) }
             let skipped = items.filter { $0.state == .cancelled }.count
             if skipped > 0 { parts.append(String(localized: "\(skipped) stopped")) }
@@ -1309,6 +1334,53 @@ public final class UpgradeSession: Identifiable {
 
     /// 0.8.8 (gauntlet 3, B2): the sheet's line for a step brew finished
     /// without its sudo part; nil for any other step.
+    /// "Updated. Restart Maccy to finish updating." nil when this step
+    /// doesn't need one.
+    public func restartLine(_ item: Item) -> String? {
+        guard needsRestart.contains(item.id) else { return nil }
+        return restartMarks[item.id]?.restartLine
+    }
+
+    func restartName(for id: UUID) -> String? { restartMarks[id]?.appName }
+
+    func restartBundleID(for id: UUID) -> String? { restartMarks[id]?.bundleID }
+
+    func clearNeedsRestart(_ id: UUID) { needsRestart.remove(id) }
+
+    /// 0.9.16: cask upgrade steps that exited 0, read before the run counts
+    /// as finished. true: the read started (or is still running). A nil hook
+    /// returns false at once, so a run that doesn't check isn't delayed.
+    private func startStaleChecks() -> Bool {
+        guard action == .upgrade else { return false }
+        if checkingStaleApps { return true }
+        if staleChecked { return false }
+        guard let hook = staleAfterStep else { return false }
+        let pending = items.filter { $0.state == .done && $0.package.kind == .cask && !unchanged.contains($0.id) }
+        guard !pending.isEmpty else { return false }
+        staleChecked = true
+        checkingStaleApps = true
+        let pairs = pending.map { ($0.id, $0.package) }
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            for (id, package) in pairs {
+                guard let mark = await hook(package) else { continue }
+                if mark.unverified {
+                    self.restartUnverified.insert(id)
+                    self.setRestartNote(mark.note, for: id)
+                }
+                if mark.stale {
+                    self.needsRestart.insert(id)
+                    self.restartMarks[id] = mark
+                    if !mark.note.isEmpty { self.setRestartNote(mark.note, for: id) }
+                }
+                if let ext = mark.extensionNote, !ext.isEmpty { self.addNote(ext) }
+            }
+            self.checkingStaleApps = false
+            self.finishIfDone()
+        }
+        return true
+    }
+
     public func sudoSkippedLine(_ item: Item) -> String? {
         guard let services = sudoSkipped[item.id] else { return nil }
         let name = item.package.name
@@ -1440,6 +1512,7 @@ public final class UpgradeSession: Identifiable {
             if startStopCheck() { return }
             if startUpgradeCheck() { return }
             if startReplaceCheck() { return }
+            if startStaleChecks() { return }
             recordMissingAppWarnings()
             sudoBatch?.invalidate()
             isFinished = true
@@ -1669,14 +1742,29 @@ public final class UpgradeSession: Identifiable {
     /// a backtick in an app name or a path is not a command.
     func addNote(_ s: String) {
         note(s)
-        sessionNotes.append(SessionNote(id: sessionNotes.count, literal: s))
+        sessionNotes.append(SessionNote(id: nextNoteID, literal: s))
+        nextNoteID += 1
+    }
+
+    /// The note about one item's restart state (still old, couldn't check,
+    /// didn't quit, restarted). The latest replaces that item's earlier one,
+    /// so the sheet never shows "still running the old version" above
+    /// "restarted." Notes for other items stay. The log keeps every line.
+    func setRestartNote(_ s: String, for id: UUID) {
+        if let old = restartNoteIDs[id] { sessionNotes.removeAll { $0.id == old } }
+        note(s)
+        let noteID = nextNoteID
+        nextNoteID += 1
+        sessionNotes.append(SessionNote(id: noteID, literal: s))
+        restartNoteIDs[id] = noteID
     }
 
     /// Same as `addNote(_:)`, and `command` is what Copy pastes. Copy does
     /// not scan `s`, so a backtick in the sentence cannot retarget it.
     func addNote(_ s: String, command: String) {
         note(s)
-        sessionNotes.append(SessionNote(id: sessionNotes.count, text: s, command: command))
+        sessionNotes.append(SessionNote(id: nextNoteID, text: s, command: command))
+        nextNoteID += 1
     }
 
     private func note(_ s: String) {

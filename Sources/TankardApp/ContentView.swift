@@ -320,10 +320,10 @@ struct ContentView: View {
             store.demoRequirePassword(name)
         }
         if options.demo != nil && options.demoUpgrade {
-            store.startUpgrade()
+            await store.startUpgrade()
         }
         if options.demo != nil && options.demoPlan {
-            store.requestUpgrade()
+            await store.requestUpgrade()
         }
         if options.demo != nil && options.demoVulnNotice {
             store.insights.settings.notifyNewVulnerabilities = true
@@ -335,7 +335,7 @@ struct ContentView: View {
         }
         if options.demo != nil && options.demoNotes {
             // 0.4: upgrade, close the finished sheet, and the notes follow.
-            store.startUpgrade()
+            await store.startUpgrade()
             while store.upgrade?.isFinished != true || store.isRefreshing { try? await Task.sleep(for: .milliseconds(200)) }
             try? await Task.sleep(for: .milliseconds(500))
             store.closeUpgrade()
@@ -346,7 +346,7 @@ struct ContentView: View {
                 try? await Task.sleep(for: .seconds(2))
                 // 0.9.4 (bug hunt R4): Clean Up runs only a finished preview.
                 for _ in 0..<50 where store.cleanup?.phase != .ready { try? await Task.sleep(for: .milliseconds(100)) }
-                store.startCleanup()
+                await store.startCleanup()
             }
         }
         if options.demo != nil && options.demoAppManagement == "1" {
@@ -361,10 +361,10 @@ struct ContentView: View {
         if options.demo != nil && options.demoAppManagement == "relaunch",
            let p = store.packages.first(where: { $0.kind == .cask }) {
             store.showAppManagementExplainer(packages: [p], reason: .blocked)
-            store.appManagementDone()
+            await store.appManagementDone()
         }
         if options.demo != nil && options.demoReplace, let p = store.selectedPackage {
-            store.startReplaceWithBottle([p])
+            await store.startReplaceWithBottle([p])
         }
         if options.demo != nil, let name = options.demoUninstall,
            let p = store.packages.first(where: { $0.name == name }) {
@@ -380,7 +380,7 @@ struct ContentView: View {
             case "vulnerable": store.showFromMenuBar(.vulnerable)
             // 0.8.5: the menu-bar panel's Upgrade All with the window not
             // in front: the progress panel.
-            case "upgrade": store.requestUpgradeFromMenuBar(nil, windowInFront: false)
+            case "upgrade": _ = await store.requestUpgradeFromMenuBar(nil, windowInFront: false)
             default:
                 if let p = store.packages.first(where: { $0.name == what }) { store.showFromMenuBar(.package(p.id)) }
             }
@@ -402,7 +402,7 @@ struct ContentView: View {
                 d.selection = e.id
                 await d.waitForDetails()
                 if options.demo != nil && options.demoInstall, let e = d.selectedEntry {
-                    store.startInstall(e)
+                    await store.startInstall(e)
                 }
                 if options.demo != nil && options.demoInstallConfirm {
                     d.confirmInstall = d.selection
@@ -650,7 +650,7 @@ struct BottleNoticeBanner: View {
                 .controlSize(.small)
                 .accessibilityHint(Text(AccessibilityText.showBottleAvailableHint))
                 .accessibilityIdentifier(AccessibilityText.ID.bottleNoticeShow)
-            Button("Replace with Bottle") { store.replaceNoticedBottles() }
+            Button("Replace with Bottle") { Task { await store.replaceNoticedBottles() } }
                 .controlSize(.small)
                 .disabled(store.windowBrewActionsBlocked || store.isRefreshing)
                 .accessibilityHint(Text(AccessibilityText.replaceWithBottleHint))
@@ -720,7 +720,7 @@ struct FilterActions: View {
                 // summary on the left gives way. 0.8.5 (F1): opens the plan
                 // with the compiling ones skipped, like the other Upgrade
                 // buttons; casks count too, so it doesn't say "bottles".
-                Button(button.title) { store.startUpgradeSkippingCompiles() }
+                Button(button.title) { Task { await store.startUpgradeSkippingCompiles() } }
                     .controlSize(.small)
                     .fixedSize()
                     .disabled(store.windowBrewActionsBlocked || store.isRefreshing)
@@ -730,7 +730,7 @@ struct FilterActions: View {
             let n = store.bottleReplaceable.count
             if n > 0 {
                 Button {
-                    store.startReplaceWithBottle()
+                    Task { await store.startReplaceWithBottle() }
                 } label: {
                     Label("Replace all (\(n))", systemImage: "shippingbox.and.arrow.backward")
                 }

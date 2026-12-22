@@ -54,11 +54,11 @@ extension AppStore {
         }
         rememberPendingPinRestore(now.id)
         lastPinnedAnywayID = now.id
-        requestUpgrade([now])
+        await requestUpgrade([now])
         if statusStale {
             await refreshAfterChange()
             if let again = packages.first(where: { $0.id == now.id }), !again.pinned, again.upgradeAvailable {
-                requestUpgrade([again])
+                await requestUpgrade([again])
             }
         }
         await settlePinnedUpgradeIfIdle()

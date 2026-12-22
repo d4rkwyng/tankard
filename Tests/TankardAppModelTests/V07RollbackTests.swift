@@ -586,7 +586,7 @@ struct RestoreStoreTests {
         store.restorePoints.settings.keepPreviousVersion = true
         let xz = try #require(store.packages.first { $0.name == "xz" && $0.upgradeAvailable })
         #expect(store.restorePoints.points.isEmpty)
-        store.startUpgrade([xz])
+        await store.startUpgrade([xz])
         #expect(store.restorePoints.points.count == 1)
         #expect(store.restorePoints.points[0].reason == .upgrade)
         #expect(store.restorePoints.points[0].packages.first { $0.name == "xz" }?.version == xz.installedVersion)
@@ -597,7 +597,7 @@ struct RestoreStoreTests {
         // A cask install in the same session gets it too (brew install can
         // run the periodic cleanup that removes the formula's old keg).
         store.closeUpgrade()
-        store.startSession(.install, packages: [Package.placeholder(kind: .cask, name: "iterm2")])
+        await store.startSession(.install, packages: [Package.placeholder(kind: .cask, name: "iterm2")])
         let install = try #require(store.upgrade?.items.first?.command)
         #expect(install.arguments.first == "install")
         #expect(install.environment["HOMEBREW_NO_INSTALL_CLEANUP"] == "1")

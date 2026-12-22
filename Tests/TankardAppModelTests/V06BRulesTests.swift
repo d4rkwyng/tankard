@@ -231,7 +231,7 @@ struct SkipVersionStoreTests {
         #expect(store.upgradable.count == 4)
         #expect(store.upgradeRules.skippedVersions[p.id] == p.currentVersion)
         // Manual Upgrade of that package still runs it.
-        store.startUpgrade([skipped])
+        await store.startUpgrade([skipped])
         let session = try #require(store.upgrade)
         #expect(session.items.map(\.package.id) == [p.id])
         #expect(await waitUntil { session.isFinished })

@@ -40,7 +40,7 @@ struct ReinstallSheet: View {
                 Spacer()
                 Button("Cancel") { store.reinstallConfirmation = nil }
                     .keyboardShortcut(.cancelAction)
-                Button("Reinstall") { store.startReinstall(plan.packages) }
+                Button("Reinstall") { Task { await store.startReinstall(plan.packages) } }
                     .buttonStyle(.borderedProminent)
                     .disabled(store.windowBrewActionsBlocked)
             }

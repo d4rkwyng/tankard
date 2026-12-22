@@ -76,9 +76,21 @@ public struct AutoUpdateSchedule: Equatable, Sendable {
 public struct RunningApp: Equatable, Sendable {
     public var path: String?
     public var bundleID: String?
-    public init(path: String?, bundleID: String?) {
+    /// When the process launched. The stale-app check uses the loaded
+    /// CFBundleVersion, not this date (see `StaleRunningApp`).
+    public var launchDate: Date?
+    /// CFBundleVersion the process loaded, when the caller knows it. The
+    /// live app leaves this nil: no public API reports it.
+    public var loadedVersion: String?
+    /// The process id, so the loaded version can be read for exactly the
+    /// processes the check is about.
+    public var pid: Int32?
+    public init(path: String?, bundleID: String?, launchDate: Date? = nil, loadedVersion: String? = nil, pid: Int32? = nil) {
         self.path = path
         self.bundleID = bundleID
+        self.launchDate = launchDate
+        self.loadedVersion = loadedVersion
+        self.pid = pid
     }
 }
 
@@ -1087,8 +1099,9 @@ public final class AutoUpdater {
     /// probe is its own state, and an unattended run waits on it too:
     /// skipping only postpones a cask to the next run, while a wrong
     /// "nobody" can cut off someone's only way in.
-    func remoteState(store: AppStore) -> AutoRemoteState {
-        guard let session = store.deps.autoRemoteProbe() else { return .unreadable }
+    func remoteState(store: AppStore) async -> AutoRemoteState {
+        let probe = store.deps.autoRemoteProbe
+        guard let session = await OffPool.run({ probe() }) else { return .unreadable }
         return session.isRemote ? .connected : .clear
     }
 
@@ -1184,11 +1197,12 @@ public final class AutoUpdater {
         // added that is not installed yet, so bottles-only can see whether
         // installing it would compile. Dry run runs no brew command.
         let planPackages = await packagesForPlan(store: store)
+        let remote: AutoRemoteState = criticalWaiting ? await remoteState(store: store) : .clear
         let plan = AutoUpdateSafeMode.plan(planPackages, classifier: store.deps.classifier,
                                            running: conditions.runningApps(),
                                            dontQuitApps: store.insights.settings.dontQuitAppsDuringUpgrade,
                                            only: settings.only, rules: rules.snapshot,
-                                           remote: criticalWaiting ? remoteState(store: store) : .clear,
+                                           remote: remote,
                                            criticalTokens: criticalTokens,
                                            resolveBundleID: store.bundleIDResolver)
         record.skipped = plan.skipped.map {
@@ -1256,7 +1270,7 @@ public final class AutoUpdater {
             // 0.9.12: a connection-critical step looks again right before it
             // starts: a run can be long (downloads, lock waits), and someone
             // may have connected since the plan was made.
-            if ConnectionCritical.classify(p, userTokens: criticalTokens) != nil, let skip = remoteState(store: store).skip {
+            if ConnectionCritical.classify(p, userTokens: criticalTokens) != nil, let skip = await remoteState(store: store).skip {
                 record.skipped.append(.init(name: p.name, isCask: p.kind == .cask, detail: skip.text))
                 logFile?.append(["tankard: skipped \(p.name): \(skip.text)"])
                 continue

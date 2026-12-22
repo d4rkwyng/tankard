@@ -43,7 +43,7 @@ struct V094R5StaleAtEveryChangeTests {
         let f = try v094R5PlainFormula(store)
         await store.refresh(manual: true)
         #expect(store.statusStale, "brew update moved the metadata; the read after it failed")
-        store.requestUpgrade([f])
+        await store.requestUpgrade([f])
         #expect(store.upgrade == nil, "no upgrade against the old list")
         reads.fail = false
         #expect(await store.refreshAfterChange())
@@ -70,7 +70,7 @@ struct V094R5StaleAtEveryChangeTests {
         let f = try v094R5PlainFormula(store)
         #expect(await store.runBackgroundUpdate() == false, "its read failed")
         #expect(store.statusStale)
-        store.startUpgrade([f])
+        await store.startUpgrade([f])
         #expect(store.upgrade == nil)
     }
 
@@ -83,16 +83,16 @@ struct V094R5StaleAtEveryChangeTests {
         await store.start()
         let f = try v094R5PlainFormula(store)
         let reads = store.refreshesCompleted
-        store.startUpgrade([f])
+        await store.startUpgrade([f])
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished && store.refreshesCompleted > reads && !store.isRefreshing })
         #expect(s.succeededCount == 1)
         #expect(store.statusStale, "the list on screen is the pre-upgrade one")
         store.closeUpgrade()
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade?.action != .cleanup, "Clean Up waits for a fresh read")
         let g = try #require(store.upgradable.first { $0.id != f.id && $0.kind == .formula })
-        store.requestUpgrade([g])
+        await store.requestUpgrade([g])
         #expect(store.upgrade?.action != .upgrade || store.upgrade === s)
     }
 }
@@ -107,7 +107,7 @@ struct V094R5RunEndFreshTests {
         await store.start()
         let f = try v094R5PlainFormula(store)
         let reads = store.refreshesCompleted
-        store.startUpgrade([f])
+        await store.startUpgrade([f])
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished && store.refreshesCompleted > reads && !store.isRefreshing })
         #expect(!store.statusStale)
@@ -175,7 +175,7 @@ struct V094R5CapturedTargetTests {
         try markUpgraded(store, fs[0])
         try remove(store, fs[1])
         try #require(!store.statusStale)
-        store.interruptedRunConfirm()
+        await store.interruptedRunConfirm()
         let ids = store.upgrade?.items.map(\.package.id) ?? store.upgradePlan?.rows.map(\.package.id) ?? []
         #expect(ids == [fs[2].id])
     }
@@ -186,7 +186,7 @@ struct V094R5CapturedTargetTests {
         let f = try v094R5PlainFormula(store)
         store.interruptedRun = InterruptedRunOffer(packages: [f], total: 1)
         try markUpgraded(store, f)
-        store.interruptedRunConfirm()
+        await store.interruptedRunConfirm()
         #expect(store.upgrade == nil)
         #expect(store.upgradePlan == nil)
     }
@@ -196,7 +196,7 @@ struct V094R5CapturedTargetTests {
         let store = await rig()
         let f = try v094R5PlainFormula(store)
         try remove(store, f)
-        store.requestUpgrade([f])
+        await store.requestUpgrade([f])
         #expect(store.upgrade == nil, "a removed package isn't queued")
         #expect(store.upgradePlan == nil)
     }
@@ -207,7 +207,7 @@ struct V094R5CapturedTargetTests {
         var f = try v094R5PlainFormula(store)
         let current = f.currentVersion
         f.currentVersion = "0.0.0-captured"
-        store.requestUpgrade([f])
+        await store.requestUpgrade([f])
         let s = try #require(store.upgrade)
         #expect(s.items.map(\.package.currentVersion) == [current])
         #expect(await waitUntil { s.isFinished })
@@ -226,12 +226,12 @@ struct V094R5CapturedTargetTests {
         let store = AppStore(deps: deps, settings: testSettings())
         await store.start()
         let f = try v094R5PlainFormula(store)
-        store.startUpgrade([f])
+        await store.startUpgrade([f])
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished && !store.isRefreshing })
         try #require(s.retryableItems.map(\.package.id) == [f.id])
         try remove(store, f)
-        store.retryInSheet()
+        await store.retryInSheet()
         #expect(store.upgrade === s, "nothing new was queued")
         #expect(store.upgradePlan == nil)
         #expect(store.error?.title == "Nothing to retry")
@@ -314,12 +314,12 @@ struct V094R5InheritedKeepListTests {
         inherited.value = "tankard-r5-a,\(added)"
         await store.refresh(manual: true)
         #expect(!store.statusStale)
-        store.startCleanup()
+        await store.startCleanup()
         if store.upgrade == nil {
             let fresh = try #require(store.cleanup)
             #expect(fresh !== old)
             #expect(await waitUntil { fresh.phase == .ready })
-            store.startCleanup()
+            await store.startCleanup()
         }
         let s = try #require(store.upgrade)
         #expect(s.action == .cleanup)
@@ -347,7 +347,7 @@ struct V094R5NoPreviewTests {
         store.report = r
         let f = r.packages[i]
         try #require(store.cleanup == nil)
-        store.startCleanup()
+        await store.startCleanup()
         let s = try #require(store.upgrade, "the direct start still runs")
         #expect(s.action == .cleanup)
         let keep = s.items.first?.command.environment[CleanupKeep.key] ?? ""
@@ -363,7 +363,7 @@ struct V094R5NoPreviewTests {
         let store = AppStore(deps: deps, settings: testSettings())
         await store.start()
         store.restorePoints.settings.keepPreviousVersion = false
-        store.startCleanup()
+        await store.startCleanup()
         let s = try #require(store.upgrade)
         #expect(s.items.first?.command.environment[CleanupKeep.key] == nil)
         #expect(s.items.first?.command.display == "HOMEBREW_NO_AUTOREMOVE=1 brew cleanup")

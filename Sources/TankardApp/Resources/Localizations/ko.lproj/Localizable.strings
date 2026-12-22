@@ -35,6 +35,7 @@
 "%@ conflicts with %@, which is also in this install. Homebrew won't install both." = "%@은(는) 이번 설치에 포함된 %@와(과) 충돌합니다. Homebrew는 둘 다 설치하지 않습니다.";
 "%@ could not be put back, so these steps did not run: %@. Restore again from Restore Points to retry." = "%@을(를) 되돌리지 못해 다음 단계가 실행되지 않았습니다: %@. 다시 시도하려면 복원 지점에서 다시 복원하세요.";
 "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@이(가) 종료되지 않아 업그레이드를 보류했습니다. 직접 종료한 다음 다시 업그레이드하세요.";
+"%@ didn't quit; restart it yourself." = "%@이(가) 종료되지 않았습니다. 직접 다시 시작하세요.";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ 시작되지 않음: %@이(가) 아직 실행 중입니다. 끝난 후 다시 시도하세요.";
 "%@ didn't start: Homebrew isn't ready yet. Refresh, then try again." = "%@ 시작되지 않음: Homebrew가 아직 준비되지 않았습니다. 새로 고친 후 다시 시도하세요.";
 "%@ didn't start: an upgrade is still running. Try again when it finishes." = "%@ 시작되지 않음: 업그레이드가 아직 실행 중입니다. 끝난 후 다시 시도하세요.";
@@ -70,11 +71,15 @@
 "%@ is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it" = "%@이(가) 실행 중이며 키보드를 감시하므로 자동 실행은 건드리지 않습니다. 종료하면 다음 실행에서 업그레이드됩니다";
 "%@ is running, but Tankard can't tell which app to quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@이(가) 실행 중이지만 Tankard가 종료할 앱을 알 수 없어 업그레이드를 보류했습니다. 직접 종료한 다음 다시 업그레이드하세요.";
 "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@이(가) 10분이 지나도 계속 실행 중입니다. Tankard는 중단하지 않았으며 끝나면 결과를 알려드립니다.";
+"%@ is still running the old version." = "%@은(는) 아직 이전 버전으로 실행 중입니다.";
 "%@ is there but doesn't run. It said:" = "%@이(가) 있지만 실행되지 않습니다. 출력:";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@은(는) 아직 신뢰되지 않았습니다. 터미널에서 `%@`을(를) 실행하거나 'Tap 신뢰…'를 클릭한 다음 다시 시도하십시오.";
+"%@ keep running during the upgrade and will keep running the old version until you restart them." = "%@은(는) 업그레이드 중에도 계속 실행되며, 다시 시작하기 전까지 이전 버전으로 유지됩니다.";
+"%@ keeps running during the upgrade and will keep running the old version until you restart it." = "%@은(는) 업그레이드 중에도 계속 실행되며, 다시 시작하기 전까지 이전 버전으로 유지됩니다.";
 "%@ kilobytes per second" = "초당 %@킬로바이트";
 "%@ may have been removed from Applications during the failed upgrade. Look in Homebrew's Caskroom for the previous copy and move it back to Applications. To download a fresh copy, use Reinstall; brew reinstall --cask removes the Caskroom folder first. Retrying the upgrade will not put the app back until the app is restored." = "%@이(가) 실패한 업그레이드 중에 응용 프로그램 폴더에서 제거되었을 수 있습니다. Homebrew Caskroom에서 이전 복사본을 찾아 응용 프로그램 폴더로 다시 옮기세요. 새 복사본을 받으려면 재설치를 사용하세요. brew reinstall --cask는 먼저 Caskroom 폴더를 삭제합니다. 앱을 복원하기 전에는 업그레이드를 다시 시도해도 앱이 돌아오지 않습니다.";
 "%@ may have been removed from Applications during the failed upgrade. The previous copy is at %@. Move that app back to Applications to restore it. To download a fresh copy, use Reinstall; brew reinstall --cask removes the Caskroom folder first, so copy the backup aside before reinstalling. Retrying the upgrade will not put the app back while that backup is still in Caskroom." = "%@이(가) 실패한 업그레이드 중에 응용 프로그램 폴더에서 제거되었을 수 있습니다. 이전 복사본은 %@에 있습니다. 해당 앱을 응용 프로그램 폴더로 다시 옮겨 복원하세요. 새 복사본을 받으려면 재설치를 사용하세요. brew reinstall --cask는 먼저 Caskroom 폴더를 삭제하므로, 재설치하기 전에 백업을 다른 곳에 복사하세요. 그 백업이 Caskroom에 남아 있는 동안에는 업그레이드를 다시 시도해도 앱이 돌아오지 않습니다.";
+"%@ may need a restart afterward." = "나중에 %@을(를) 다시 시작해야 할 수 있습니다.";
 "%@ megabytes per second" = "초당 %@메가바이트";
 "%@ needs your administrator password" = "%@에는 관리자 암호가 필요합니다";
 "%@ of %@ %@" = "%@ / %@ %@";
@@ -82,7 +87,9 @@
 "%@ of %@ bottled" = "%@/%@ bottle 제공";
 "%@ on disk" = "디스크 %@";
 "%@ printed JSON Tankard couldn't read: %@" = "%@이(가) Tankard에서 읽을 수 없는 JSON을 출력했습니다: %@";
+"%@ quit before Tankard could confirm the update. Open it again." = "Tankard가 업데이트를 확인하기 전에 %@이(가) 종료되었습니다. 다시 여세요.";
 "%@ reinstalled" = "%@ 다시 설치됨";
+"%@ restarted." = "%@을(를) 다시 시작했습니다.";
 "%@ runs as %@: %@ needs sudo" = "%@은(는) %@ 권한으로 실행됩니다: %@에는 sudo가 필요합니다";
 "%@ s" = "%@초";
 "%@ stopped" = "%@ 중지됨";
@@ -103,6 +110,7 @@
 "%@ · %lld" = "%@ · %lld";
 "%@ → %@: %@ version; upgrade by hand" = "%@ → %@: %@ 버전; 직접 업그레이드하세요";
 "%@ → %@: versions can't be compared, so only \"All versions\" upgrades it; upgrade by hand" = "%@ → %@: 버전을 비교할 수 없어 \"모든 버전\"에서만 업그레이드됩니다. 직접 업그레이드하세요";
+"%@'s system extension is still the old version." = "%@의 시스템 확장은 아직 이전 버전입니다.";
 "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled." = "%@. 하지만 암호 대화상자가 취소되어 brew가 백그라운드 서비스(%@)를 제거하지 못했습니다.";
 "%@, but brew skipped a step that needed your password (the password dialog was cancelled)." = "%@. 하지만 brew가 암호가 필요한 단계를 건너뛰었습니다(암호 대화상자가 취소됨).";
 "%@, including %@" = "%@, %@ 포함";
@@ -155,10 +163,12 @@
 "%lld minutes" = "%lld분";
 "%lld missing from this Mac" = "이 Mac에 없음 %lld개";
 "%lld more" = "외 %lld개";
+"%lld need a restart" = "%lld개를 다시 시작해야 합니다";
 "%lld new upgrades" = "새 업그레이드 %lld개";
 "%lld newer" = "더 최신 %lld개";
 "%lld no bottle" = "bottle 없음 %lld개";
 "%lld not checked" = "검사 안 됨 %lld개";
+"%lld not checked for a restart" = "%lld개는 다시 시작 여부를 확인하지 않았습니다";
 "%lld not included" = "%lld개 제외";
 "%lld of %lld" = "%lld/%lld";
 "%lld of %lld versions" = "%lld/%lld 버전";
@@ -193,6 +203,7 @@
 ", after you confirm" = ", 확인 후";
 ". From brew vulns (OSV.dev)." = ". brew vulns(OSV.dev) 기준.";
 ". brew printed these; they are also in each package's details." = ". brew가 출력한 내용이며, 각 패키지의 상세 정보에도 있습니다.";
+"1 needs a restart" = "1개를 다시 시작해야 합니다";
 "1 new upgrade" = "새 업그레이드 1개";
 "1 upgrade not included" = "업그레이드 1개 제외됨";
 "1. Remove the Intelbrew lines from your shell profile" = "1. 셸 프로파일에서 Intelbrew 줄을 제거합니다";
@@ -261,6 +272,7 @@
 "An app that watches your keyboard (a dictation, launcher or key-remapping app) is never upgraded while it is open, even with \"Don't quit running apps\" on." = "키보드를 감시하는 앱(받아쓰기, 런처 또는 키 재할당 앱)은 \"실행 중인 앱 종료 안 함\"이 켜져 있어도 열려 있는 동안에는 업그레이드되지 않습니다.";
 "An independent app for Homebrew (brew.sh)." = "Homebrew용 독립 앱(brew.sh).";
 "An install from your last session is still running" = "지난 세션의 설치가 아직 실행 중입니다";
+"An older %@ (%@) is waiting to be removed on reboot." = "이전 %@(%@)이(가) 재부팅 시 제거되기를 기다리고 있습니다.";
 "An older copy of Tankard is still running. Quit it to finish updating." = "이전 Tankard가 아직 실행 중입니다. 업데이트를 마치려면 종료하세요.";
 "Another Homebrew command is running" = "다른 Homebrew 명령이 실행 중입니다";
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "다른 Homebrew 명령이 brew 잠금을 쥐고 있었습니다. 끝난 뒤 다시 시도하세요.";
@@ -356,6 +368,7 @@
 "Checking Brewfile…" = "Brewfile 확인 중…";
 "Checking for updates…" = "업데이트 확인 중…";
 "Checking the new app…" = "새 앱 확인 중…";
+"Checking the running app…" = "실행 중인 앱을 확인하는 중…";
 "Checking what brew upgraded…" = "brew가 업그레이드한 항목 확인 중…";
 "Checking what can be removed…" = "제거할 수 있는 항목 확인 중…";
 "Checking what is still installed…" = "아직 설치된 항목 확인 중…";
@@ -411,6 +424,7 @@
 "Core: not the Intelbrew fork" = "Core: Intelbrew 포크 아님";
 "Couldn't check for updates" = "업데이트를 확인할 수 없음";
 "Couldn't check for upgrades" = "업그레이드를 확인할 수 없음";
+"Couldn't check whether %@ restarted after the update." = "업데이트 후 %@이(가) 다시 시작되었는지 확인하지 못했습니다.";
 "Couldn't load the catalog" = "카탈로그를 불러올 수 없음";
 "Couldn't open Terminal. Copy the command instead." = "터미널을 열 수 없습니다. 대신 명령을 복사하세요.";
 "Couldn't open Terminal. Copy the commands instead." = "터미널을 열 수 없습니다. 대신 명령을 복사하세요.";
@@ -887,6 +901,7 @@
 "Old version removed by cleanup" = "정리로 이전 버전이 삭제됨";
 "Old versions" = "이전 버전";
 "Old versions, stale downloads and old logs. The versions you use now stay installed." = "이전 버전, 오래된 다운로드, 오래된 로그입니다. 지금 사용 중인 버전은 설치된 채로 남습니다.";
+"Older %@ extensions (%@) are waiting to be removed on reboot." = "이전 %@ 확장(%@)이(가) 재부팅 시 제거되기를 기다리고 있습니다.";
 "Older now (%lld)" = "현재 이전 버전 (%lld)";
 "On disk" = "디스크에 있음";
 "One brew uninstall each" = "각각 brew uninstall 한 번씩";
@@ -1034,6 +1049,8 @@
 "Report an Issue…" = "문제 보고…";
 "Requested" = "요청됨";
 "Restart" = "재시작";
+"Restart %@" = "%@ 다시 시작";
+"Restart %@ when you're at this Mac." = "이 Mac 앞에 있을 때 %@을(를) 다시 시작하세요.";
 "Restore" = "복원";
 "Restore %lld packages?" = "패키지 %lld개를 복원할까요?";
 "Restore Plan…" = "복원 계획…";
@@ -1478,6 +1495,7 @@
 "Update Homebrew" = "Homebrew 업데이트";
 "Update needs Linux" = "업데이트에 Linux가 필요합니다";
 "Updated %@" = "%@에 업데이트됨";
+"Updated. Restart %@ to finish updating." = "업데이트했습니다. 업데이트를 마치려면 %@을(를) 다시 시작하세요.";
 "Updates" = "업데이트";
 "Updates and notifications" = "업데이트 및 알림";
 "Updates itself" = "자체 업데이트";
@@ -1512,6 +1530,8 @@
 "Upgrade everything except what would build from source: %@. Shows the plan first." = "소스에서 빌드해야 하는 것을 제외하고 모두 업그레이드: %@. 먼저 계획을 보여 줍니다.";
 "Upgrade finished" = "업그레이드 완료";
 "Upgrade finished with problems" = "업그레이드 완료 (문제 있음)";
+"Upgrade finished; couldn't check restart" = "업그레이드 완료; 다시 시작 여부를 확인하지 못했습니다";
+"Upgrade finished; restart needed" = "업그레이드 완료; 다시 시작 필요";
 "Upgrade installs without a bottle" = "업그레이드가 bottle 없이 설치됩니다";
 "Upgrade only the %lld selected packages that have a newer version" = "선택한 패키지 중 새 버전이 있는 %lld개만 업그레이드";
 "Upgrade only what is selected, including rows the list does not show: %@" = "선택한 항목만 업그레이드합니다(목록에 표시되지 않는 행 포함): %@";

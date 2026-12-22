@@ -57,11 +57,11 @@ struct V085PasswordLastTests {
         let all = store.upgradable
         #expect(all.contains { $0.name == "google-chrome" } && all.last?.name != "google-chrome")
         // The plan lists the run's order.
-        store.requestUpgrade()
+        await store.requestUpgrade()
         let plan = try #require(store.upgradePlan)
         #expect(plan.rows.last?.package.name == "google-chrome")
         #expect(plan.rows.count == all.count)
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         let s = try #require(store.upgrade)
         #expect(s.items.map(\.package.name).last == "google-chrome")
         #expect(Set(s.items.map(\.package.id)) == Set(all.map(\.id)))

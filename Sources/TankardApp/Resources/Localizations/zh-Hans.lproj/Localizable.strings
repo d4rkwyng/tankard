@@ -35,6 +35,7 @@
 "%@ conflicts with %@, which is also in this install. Homebrew won't install both." = "%@ 与此次安装中的 %@ 冲突。Homebrew 不会同时安装两者。";
 "%@ could not be put back, so these steps did not run: %@. Restore again from Restore Points to retry." = "未能恢复 %@，因此未运行这些步骤：%@。请从“恢复点”再次恢复以重试。";
 "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ 没有退出，因此其升级已暂缓。请自行退出它，然后再次升级。";
+"%@ didn't quit; restart it yourself." = "%@ 没有退出，请自行重新启动。";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ 未启动：%@ 仍在运行。请在其完成后重试。";
 "%@ didn't start: Homebrew isn't ready yet. Refresh, then try again." = "%@ 未启动：Homebrew 尚未就绪。请刷新后重试。";
 "%@ didn't start: an upgrade is still running. Try again when it finishes." = "%@ 未启动：升级仍在运行。请在其完成后重试。";
@@ -70,11 +71,15 @@
 "%@ is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it" = "%@ 正在运行并监视键盘，因此自动运行不会处理它；关闭它后，下次运行会升级它";
 "%@ is running, but Tankard can't tell which app to quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ 正在运行，但 Tankard 无法确定要退出哪个 App，因此其升级已暂缓。请自行退出它，然后再次升级。";
 "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@ 在 10 分钟后仍在运行。Tankard 没有中断它，结束后会报告结果。";
+"%@ is still running the old version." = "%@ 仍在运行旧版本。";
 "%@ is there but doesn't run. It said:" = "%@ 存在但无法运行。它的输出：";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ 尚未被信任。请在终端中运行 `%@`，或点按“信任 Tap…”，然后重试。";
+"%@ keep running during the upgrade and will keep running the old version until you restart them." = "%@ 在升级期间保持运行，在你重新启动之前仍是旧版本。";
+"%@ keeps running during the upgrade and will keep running the old version until you restart it." = "%@ 在升级期间保持运行，在你重新启动之前仍是旧版本。";
 "%@ kilobytes per second" = "每秒 %@ 千字节";
 "%@ may have been removed from Applications during the failed upgrade. Look in Homebrew's Caskroom for the previous copy and move it back to Applications. To download a fresh copy, use Reinstall; brew reinstall --cask removes the Caskroom folder first. Retrying the upgrade will not put the app back until the app is restored." = "%@ 在升级失败过程中可能已从“应用程序”中移除。请在 Homebrew 的 Caskroom 中查找先前的副本，并将其移回“应用程序”。若要下载新副本，请使用“重新安装”；brew reinstall --cask 会先删除 Caskroom 文件夹。在应用恢复之前，重试升级不会把它放回去。";
 "%@ may have been removed from Applications during the failed upgrade. The previous copy is at %@. Move that app back to Applications to restore it. To download a fresh copy, use Reinstall; brew reinstall --cask removes the Caskroom folder first, so copy the backup aside before reinstalling. Retrying the upgrade will not put the app back while that backup is still in Caskroom." = "%@ 在升级失败过程中可能已从“应用程序”中移除。先前的副本位于 %@。请将该应用移回“应用程序”以恢复。若要下载新副本，请使用“重新安装”；brew reinstall --cask 会先删除 Caskroom 文件夹，因此请在重新安装前把备份复制到别处。只要该备份仍在 Caskroom 中，重试升级就不会把应用放回去。";
+"%@ may need a restart afterward." = "之后可能需要重新启动 %@。";
 "%@ megabytes per second" = "每秒 %@ 兆字节";
 "%@ needs your administrator password" = "%@ 需要你的管理员密码";
 "%@ of %@ %@" = "%@ / %@ %@";
@@ -82,7 +87,9 @@
 "%@ of %@ bottled" = "%@/%@ 已有 bottle";
 "%@ on disk" = "磁盘上 %@";
 "%@ printed JSON Tankard couldn't read: %@" = "%@ 输出了 Tankard 无法读取的 JSON：%@";
+"%@ quit before Tankard could confirm the update. Open it again." = "在 Tankard 确认更新之前，%@ 已退出。请再次打开它。";
 "%@ reinstalled" = "%@ 已重新安装";
+"%@ restarted." = "%@ 已重新启动。";
 "%@ runs as %@: %@ needs sudo" = "%@ 以 %@ 身份运行：%@ 需要 sudo";
 "%@ s" = "%@ 秒";
 "%@ stopped" = "%@ 已停止";
@@ -103,6 +110,7 @@
 "%@ · %lld" = "%@ · %lld";
 "%@ → %@: %@ version; upgrade by hand" = "%@ → %@：%@ 版本；请手动升级";
 "%@ → %@: versions can't be compared, so only \"All versions\" upgrades it; upgrade by hand" = "%@ → %@：无法比较版本，因此只有“所有版本”会升级它；请手动升级";
+"%@'s system extension is still the old version." = "%@ 的系统扩展仍是旧版本。";
 "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled." = "%@，但由于密码对话框被取消，brew 无法移除其后台服务（%@）。";
 "%@, but brew skipped a step that needed your password (the password dialog was cancelled)." = "%@，但 brew 跳过了一个需要密码的步骤（密码对话框已取消）。";
 "%@, including %@" = "%@，包括 %@";
@@ -155,10 +163,12 @@
 "%lld minutes" = "%lld 分钟";
 "%lld missing from this Mac" = "%lld 个这台 Mac 上缺失";
 "%lld more" = "另外 %lld 个";
+"%lld need a restart" = "%lld 个需要重新启动";
 "%lld new upgrades" = "%lld 个新升级";
 "%lld newer" = "%lld 个较新";
 "%lld no bottle" = "%lld 个无 bottle";
 "%lld not checked" = "%lld 个未检查";
+"%lld not checked for a restart" = "%lld 个未检查是否需要重新启动";
 "%lld not included" = "%lld 个未包含";
 "%lld of %lld" = "%lld / %lld";
 "%lld of %lld versions" = "%lld / %lld 个版本";
@@ -193,6 +203,7 @@
 ", after you confirm" = "，在你确认后";
 ". From brew vulns (OSV.dev)." = "。来自 brew vulns（OSV.dev）。";
 ". brew printed these; they are also in each package's details." = "。以下是 brew 的输出；它们也在每个软件包的详细信息中。";
+"1 needs a restart" = "1 个需要重新启动";
 "1 new upgrade" = "1 个新升级";
 "1 upgrade not included" = "1 个升级未包含";
 "1. Remove the Intelbrew lines from your shell profile" = "1. 从你的 shell 配置文件中移除 Intelbrew 相关行";
@@ -261,6 +272,7 @@
 "An app that watches your keyboard (a dictation, launcher or key-remapping app) is never upgraded while it is open, even with \"Don't quit running apps\" on." = "监视键盘的 App（听写、启动器或按键映射 App）在打开期间绝不会被升级，即使开启了“不退出正在运行的 App”。";
 "An independent app for Homebrew (brew.sh)." = "一款独立的 Homebrew App（brew.sh）。";
 "An install from your last session is still running" = "上次会话中的安装仍在运行";
+"An older %@ (%@) is waiting to be removed on reboot." = "旧版 %@（%@）正在等待重新启动时移除。";
 "An older copy of Tankard is still running. Quit it to finish updating." = "旧版 Tankard 仍在运行。请退出它以完成更新。";
 "Another Homebrew command is running" = "另一个 Homebrew 命令正在运行";
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "另一个 Homebrew 命令占用了 brew 的锁。请在它完成后重试。";
@@ -356,6 +368,7 @@
 "Checking Brewfile…" = "正在检查 Brewfile…";
 "Checking for updates…" = "正在检查更新…";
 "Checking the new app…" = "正在检查新的 App…";
+"Checking the running app…" = "正在检查运行中的 App…";
 "Checking what brew upgraded…" = "正在检查 brew 升级了哪些软件包…";
 "Checking what can be removed…" = "正在检查可以移除的内容…";
 "Checking what is still installed…" = "正在检查仍已安装的内容…";
@@ -411,6 +424,7 @@
 "Core: not the Intelbrew fork" = "Core：非 Intelbrew 分支";
 "Couldn't check for updates" = "无法检查更新";
 "Couldn't check for upgrades" = "无法检查升级";
+"Couldn't check whether %@ restarted after the update." = "无法确认 %@ 在更新后是否已重新启动。";
 "Couldn't load the catalog" = "无法载入目录";
 "Couldn't open Terminal. Copy the command instead." = "无法打开“终端”。请改为拷贝该命令。";
 "Couldn't open Terminal. Copy the commands instead." = "无法打开“终端”。请改为拷贝这些命令。";
@@ -887,6 +901,7 @@
 "Old version removed by cleanup" = "旧版本已被清理删除";
 "Old versions" = "旧版本";
 "Old versions, stale downloads and old logs. The versions you use now stay installed." = "旧版本、过期的下载和旧日志。你现在使用的版本会保持安装。";
+"Older %@ extensions (%@) are waiting to be removed on reboot." = "旧版 %@ 扩展（%@）正在等待重新启动时移除。";
 "Older now (%lld)" = "现为较旧版本 (%lld)";
 "On disk" = "磁盘上";
 "One brew uninstall each" = "每个软件包各执行一次 brew uninstall";
@@ -1034,6 +1049,8 @@
 "Report an Issue…" = "报告问题…";
 "Requested" = "已请求";
 "Restart" = "重新启动";
+"Restart %@" = "重新启动 %@";
+"Restart %@ when you're at this Mac." = "回到这台 Mac 前面时，请重新启动 %@。";
 "Restore" = "恢复";
 "Restore %lld packages?" = "恢复 %lld 个软件包？";
 "Restore Plan…" = "恢复计划…";
@@ -1478,6 +1495,7 @@
 "Update Homebrew" = "更新 Homebrew";
 "Update needs Linux" = "更新需要 Linux";
 "Updated %@" = "已更新 %@";
+"Updated. Restart %@ to finish updating." = "已更新。请重新启动 %@ 以完成更新。";
 "Updates" = "更新";
 "Updates and notifications" = "更新和通知";
 "Updates itself" = "自行更新";
@@ -1512,6 +1530,8 @@
 "Upgrade everything except what would build from source: %@. Shows the plan first." = "升级除需从源码构建之外的全部：%@。会先显示计划。";
 "Upgrade finished" = "升级已完成";
 "Upgrade finished with problems" = "升级已完成，但有问题";
+"Upgrade finished; couldn't check restart" = "升级已完成；无法检查是否已重新启动";
+"Upgrade finished; restart needed" = "升级已完成；需要重新启动";
 "Upgrade installs without a bottle" = "升级将在没有 bottle 的情况下安装";
 "Upgrade only the %lld selected packages that have a newer version" = "仅升级所选的、有新版本的 %lld 个软件包";
 "Upgrade only what is selected, including rows the list does not show: %@" = "仅升级所选项目，包括列表未显示的行：%@";

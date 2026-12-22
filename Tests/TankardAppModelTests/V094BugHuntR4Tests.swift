@@ -41,13 +41,13 @@ struct V094R4FreshnessTests {
             $0.kind == .formula && !UpgradePlan(packages: [$0], classifier: store.deps.classifier).needsConfirmation
         })
         store.markStatusStale()
-        store.requestUpgrade([f])
+        await store.requestUpgrade([f])
         #expect(store.upgrade == nil, "no upgrade against the old list")
         #expect(store.upgradePlan == nil)
-        store.startUpgrade([f])
+        await store.startUpgrade([f])
         #expect(store.upgrade == nil, "nor through the plain start (the menu bar's)")
         #expect(await waitUntil { !store.statusStale && !store.isRefreshing })
-        store.requestUpgrade([f])
+        await store.requestUpgrade([f])
         let s = try #require(store.upgrade)
         #expect(s.items.map(\.package.id) == [f.id])
         #expect(await waitUntil { s.isFinished })
@@ -81,7 +81,7 @@ struct V094R4FreshnessTests {
 
         store.upgradePlan = UpgradePlan(packages: before, classifier: store.deps.classifier)
         store.showUpgradeSheet = true
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         #expect(store.upgrade == nil, "the plan waits")
         #expect(store.upgradePlan != nil)
         #expect(await waitUntil { !store.isRefreshing })
@@ -118,14 +118,14 @@ struct V094R4RunAgainTests {
         try #require(fs.count == 2)
         offer(store, fs)
         try v094R4Upgraded(store, fs[0])
-        store.appManagementResumeConfirm()
+        await store.appManagementResumeConfirm()
         #expect(store.upgrade == nil, "nothing captured runs")
         #expect(store.appManagementResume == nil)
         let plan = try #require(store.upgradePlan)
         #expect(plan.rows.map(\.package.id) == [fs[1].id])
         #expect(plan.changedNote != nil)
         #expect(store.showUpgradeSheet)
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         #expect(store.upgrade?.items.map(\.package.id) == [fs[1].id])
     }
 
@@ -135,7 +135,7 @@ struct V094R4RunAgainTests {
         let f = try #require(store.upgradable.first { $0.kind == .formula })
         offer(store, [f])
         try v094R4Upgraded(store, f)
-        store.appManagementResumeConfirm()
+        await store.appManagementResumeConfirm()
         #expect(store.upgrade == nil)
         let plan = try #require(store.upgradePlan)
         #expect(plan.rows.isEmpty)
@@ -150,11 +150,11 @@ struct V094R4RunAgainTests {
         })
         offer(store, [f])
         store.markStatusStale()
-        store.appManagementResumeConfirm()
+        await store.appManagementResumeConfirm()
         #expect(store.appManagementResume != nil, "the offer stays")
         #expect(store.upgrade == nil)
         #expect(await waitUntil { !store.statusStale && !store.isRefreshing })
-        store.appManagementResumeConfirm()
+        await store.appManagementResumeConfirm()
         #expect(store.appManagementResume == nil)
         let s = try #require(store.upgrade)
         #expect(s.items.map(\.package.id) == [f.id])
@@ -166,7 +166,7 @@ struct V094R4RunAgainTests {
         let store = await v094R4Rig(running: [V085RunningAppsTests.chrome])
         let c = try #require(store.packages.first { $0.name == "google-chrome" && $0.isManualUpgradeTarget })
         offer(store, [c])
-        store.appManagementResumeConfirm()
+        await store.appManagementResumeConfirm()
         #expect(store.upgrade == nil)
         #expect(store.upgradePlan?.runningAppsToRun == ["Google Chrome"])
     }
@@ -211,16 +211,16 @@ struct V094R4RunningAppIdentityTests {
         try #require(plan.runningAppsToRun == ["Google Chrome"])
         store.upgradePlan = plan
         store.showUpgradeSheet = true
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         let prompt = try #require(store.appManagementPrompt)
         #expect(prompt.acknowledgedRunningApps == [c.id])
         #expect(prompt.acknowledgedApps.map(\.name) == ["Google Chrome"])
         try open(store, Self.canary)
-        store.appManagementContinue()
+        await store.appManagementContinue()
         #expect(store.upgrade == nil, "the newly open app shows first")
         let again = try #require(store.upgradePlan)
         #expect(Set(again.runningAppsToRun) == ["Google Chrome", "Google Chrome Canary"])
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished })
     }
@@ -229,13 +229,13 @@ struct V094R4RunningAppIdentityTests {
     /// shows it first.
     @Test func thePlanNamesASecondAppBeforeRunning() async throws {
         let (store, c) = try await rig(gate: false)
-        store.requestUpgrade([c])
+        await store.requestUpgrade([c])
         try #require(store.upgradePlan?.runningAppsToRun == ["Google Chrome"])
         try open(store, Self.canary)
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         #expect(store.upgrade == nil)
         #expect(Set(store.upgradePlan?.runningAppsToRun ?? []) == ["Google Chrome", "Google Chrome Canary"])
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.isFinished })
     }
@@ -268,7 +268,7 @@ struct V094R4CleanupRetentionTests {
         #expect(await waitUntil { old.phase == .ready })
         #expect(!old.kept.contains(f.name))
         store.restorePoints.settings.keepPreviousVersion = true
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade == nil, "not with the old keep list")
         #expect(store.showCleanupSheet)
         let fresh = try #require(store.cleanup)
@@ -276,7 +276,7 @@ struct V094R4CleanupRetentionTests {
         #expect(fresh.keepPrevious)
         #expect(fresh.kept.contains(f.name))
         #expect(await waitUntil { fresh.phase == .ready })
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade?.action == .cleanup)
     }
 
@@ -286,10 +286,10 @@ struct V094R4CleanupRetentionTests {
         store.openCleanup()
         let c = try #require(store.cleanup)
         try #require(c.phase != .ready)
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade == nil)
         #expect(await waitUntil { c.phase == .ready })
-        store.startCleanup()
+        await store.startCleanup()
         #expect(store.upgrade?.action == .cleanup)
     }
 }

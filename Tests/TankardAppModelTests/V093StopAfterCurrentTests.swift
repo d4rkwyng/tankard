@@ -101,7 +101,7 @@ extension AppStoreTests {
         await r.store.start()
         let pkgs = Array(r.store.upgradable.filter(\.isManualUpgradeTarget).prefix(2))
         try #require(pkgs.count == 2)
-        r.store.startUpgrade(pkgs)
+        await r.store.startUpgrade(pkgs)
         let session = try #require(r.store.upgrade)
         #expect(await waitUntil { session.current?.id == session.items[0].id })
 
@@ -137,7 +137,7 @@ extension AppStoreTests {
         await r.store.start()
         let pkgs = Array(r.store.upgradable.filter(\.isManualUpgradeTarget).prefix(3))
         try #require(pkgs.count == 3)
-        r.store.startUpgrade(pkgs)
+        await r.store.startUpgrade(pkgs)
         let session = try #require(r.store.upgrade)
         #expect(await waitUntil { session.current?.id == session.items[0].id })
 
@@ -169,7 +169,7 @@ extension AppStoreTests {
         let busy = r.store.queue.enqueue(QueuedCommand(executable: "/usr/local/bin/brew", arguments: ["blocker"],
                                                        environment: [:], display: "brew blocker")) { _ in }
         try #require(await waitUntil { r.store.queue.runningID == busy })
-        r.store.startUpgrade()
+        await r.store.startUpgrade()
         let session = try #require(r.store.upgrade)
         #expect(session.notStarted)
         session.stopAfterCurrent()
@@ -198,7 +198,7 @@ extension AppStoreTests {
         }
         defer { try? FileManager.default.removeItem(at: r.dir) }
         await r.store.start()
-        r.store.startUpgrade()
+        await r.store.startUpgrade()
         let session = try #require(r.store.upgrade)
         let fetchIDs = Set(session.fetchStates.keys)
         try #require(!fetchIDs.isEmpty)

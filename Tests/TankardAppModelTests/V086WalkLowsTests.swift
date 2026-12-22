@@ -50,7 +50,7 @@ struct V086WalkLowsTests {
         await store.start()
         let before = store.restorePoints.points.count
         let p = try #require(store.upgradable.first { store.deps.classifier.upgradeWarning($0) == nil })
-        store.startUpgrade([p])
+        await store.startUpgrade([p])
         let s = try #require(store.upgrade)
         #expect(store.restorePoints.points.count == before + 1) // saved before it runs
         #expect(await waitUntil { s.isFinished })
@@ -109,7 +109,7 @@ struct V086WalkLowsTests {
         await store.start()
         let before = store.restorePoints.points.count
         let p = try #require(store.upgradable.first { store.deps.classifier.upgradeWarning($0) == nil })
-        store.startUpgrade([p])
+        await store.startUpgrade([p])
         reads.after = true
         let s = try #require(store.upgrade)
         #expect(store.restorePoints.points.count == before + 1)

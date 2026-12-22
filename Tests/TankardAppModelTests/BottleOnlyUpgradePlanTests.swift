@@ -42,7 +42,7 @@ struct BottleOnlyUpgradePlanTests {
         #expect(button.help.contains("lib"))
         #expect(!button.help.contains("xz"))
 
-        s.startUpgradeSkippingCompiles()
+        await s.startUpgradeSkippingCompiles()
         let plan = try #require(s.upgradePlan)
         #expect(plan.skipCompiling)
         #expect(Set(plan.toRun.map(\.name)) == ["xz", "google-chrome"])
@@ -57,7 +57,7 @@ struct BottleOnlyUpgradePlanTests {
         let s = await store(packages: [app, lib, ruby])
         let button = try #require(s.skipCompilesButton)
         #expect(button.count == 1)
-        s.startUpgradeSkippingCompiles()
+        await s.startUpgradeSkippingCompiles()
         let plan = try #require(s.upgradePlan)
         #expect(plan.toRun.map(\.name) == ["app"])
         #expect(plan.compiling.map(\.name) == ["ruby"])
@@ -71,7 +71,7 @@ struct BottleOnlyUpgradePlanTests {
         let button = try #require(s.skipCompilesButton)
         #expect(button.count == 1)
         #expect(button.title == "Upgrade 1 without building from source")
-        s.startUpgradeSkippingCompiles()
+        await s.startUpgradeSkippingCompiles()
         #expect(s.upgradePlan?.toRun.map(\.name) == ["google-chrome"])
     }
 }

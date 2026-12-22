@@ -6,6 +6,11 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+### Added
+- **A cask upgrade that leaves the old app running now says so and offers Restart.** When brew exits 0 but the app that was already open is still the old version (or its system extension is), the finished sheet says "Upgrade finished; restart needed" and, for each app, "Updated. Restart <App> to finish updating." Restart quits the app the way Quit does and opens it again. It never force-quits. If the app does not quit in about 20 seconds, Tankard says "<App> didn't quit; restart it yourself." and leaves it running. The upgrade still counts as installed in History.
+- While any remote session is detected, Tailscale and the other connection-critical apps get no Restart button. The sheet says "Restart <App> when you're at this Mac." Tankard checks again at the moment you click, and refuses if someone is connected.
+- With "Don't quit running apps" on, the upgrade plan says when a target's app is open: "<App> keeps running during the upgrade and will keep running the old version until you restart it."
+
 ### Upgrades & Auto-Update
 - A pinned formula or cask with an upgrade can be upgraded once from the detail pane or the right-click menu with **Upgrade Anyway…**. Tankard unpins it, runs the normal upgrade, and pins it again at the new version, including when the upgrade fails or is stopped. Upgrade All, Upgrade Selected, and automatic updates still leave pinned packages out.
 - A multi-package upgrade, install, reinstall, or uninstall now asks for the administrator password at most once. Later casks in the same run reuse that password from memory; Tankard wipes it when the run finishes, fails, or Stop Now is pressed. The password is never written to disk, logs, or the environment.

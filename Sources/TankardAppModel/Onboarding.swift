@@ -149,7 +149,7 @@ extension AppStore {
 
     /// Reserve the gate while the probe is queued or running.
     func refreshAppManagementGrant(_ path: String, before action: SessionAction, targets: [Package],
-                                   resume: @escaping @MainActor () -> Void) {
+                                   resume: @escaping @MainActor () async -> Void) {
         appManagementGrantCheck = AppManagementGrantCheck(action: action)
         enqueueAppManagementProbe(path) { result in
             self.appManagementGrantCheck = nil
@@ -157,7 +157,7 @@ extension AppStore {
             guard !self.terminating else { return }
             let prompt = self.appManagementPrompt?.id
             let run = self.upgrade?.id
-            resume()
+            await resume()
             // Neither the explainer nor a new run.
             if self.appManagementPrompt?.id == prompt, self.upgrade?.id == run {
                 self.grantCheckedRunDidNotStart(action, targets: targets)
@@ -167,12 +167,12 @@ extension AppStore {
 
     /// Each probe and its result handler finish before the next probe starts.
     private func enqueueAppManagementProbe(_ path: String,
-                                           apply: @escaping @MainActor (AppManagementProbe.Result) -> Void) {
+                                           apply: @escaping @MainActor (AppManagementProbe.Result) async -> Void) {
         let previous = appManagementProbeTask
         let probe = deps.appManagementProbe
         appManagementProbeTask = Task { @MainActor in
             await previous?.value
-            apply(await probe(path))
+            await apply(await probe(path))
         }
     }
 

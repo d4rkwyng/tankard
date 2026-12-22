@@ -38,7 +38,7 @@ struct V085SkipCompilesPlanTests {
         let (bottled, compiling) = store.deps.classifier.partitionUpgrades(store.upgradable, among: store.packages)
         try #require(!compiling.isEmpty && bottled.contains { $0.name == "google-chrome" })
 
-        store.startUpgradeSkippingCompiles()
+        await store.startUpgradeSkippingCompiles()
         let plan = try #require(store.upgradePlan)
         #expect(store.upgrade == nil)  // nothing started yet
         #expect(store.showUpgradeSheet)
@@ -52,7 +52,7 @@ struct V085SkipCompilesPlanTests {
         #expect(plan.rows.last?.package.name == "google-chrome")
         #expect(plan.startTitle == "Upgrade \(bottled.count) (skip \(compiling.count))")
 
-        store.confirmUpgradePlan()
+        await store.confirmUpgradePlan()
         let session = try #require(store.upgrade)
         #expect(Set(session.items.map(\.package.id)) == Set(bottled.map(\.id)))
     }
@@ -60,9 +60,9 @@ struct V085SkipCompilesPlanTests {
     /// Not over the progress panel's plan or result (same gate as Upgrade).
     @Test func refusedWhileThePanelHoldsTheActivity() async throws {
         let store = await rig(.arm64, running: [])
-        _ = store.requestUpgradeFromMenuBar(nil, windowInFront: false)
+        _ = await store.requestUpgradeFromMenuBar(nil, windowInFront: false)
         let panelPlan = try #require(store.upgradePlan)
-        store.startUpgradeSkippingCompiles()
+        await store.startUpgradeSkippingCompiles()
         #expect(store.upgradePlan?.id == panelPlan.id)
         #expect(store.upgrade == nil)
     }
