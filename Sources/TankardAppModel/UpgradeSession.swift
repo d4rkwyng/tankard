@@ -1829,6 +1829,14 @@ extension UpgradeSession {
     /// The group's queue job while it hasn't ended.
     var groupJobIDs: [UUID] { group.map { $0.state.isTerminal ? [] : [$0.id] } ?? [] }
 
+    /// The steps whose brew is running now. For a password group that is
+    /// every member: one brew upgrades them all, those already done and
+    /// those it hasn't come to yet.
+    var itemsBrewHolds: [Item] {
+        let held = group.map { $0.state == .running && $0.brewRan ? Set($0.memberIDs) : [] } ?? []
+        return items.filter { held.contains($0.id) || ($0.state == .running && spawnedItems.contains($0.id)) }
+    }
+
     /// "==> Upgrading <token>": a member's start (not "N outdated packages:").
     /// A token may start with a digit ("1password"). The plan line is more
     /// than one word ("3 outdated packages:"), so word count excludes it.

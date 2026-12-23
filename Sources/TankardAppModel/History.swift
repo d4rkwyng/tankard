@@ -111,7 +111,7 @@ public struct HistoryEntry: Codable, Equatable, Identifiable, Sendable {
         self.timedOut = nil
     }
 
-    enum CodingKeys: String, CodingKey {
+    enum CodingKeys: String, CodingKey, CaseIterable {
         case id, startedAt, duration, command, arguments, outcome, exitCode, origin, failure, outputTail
         case quietReason, quietCount, quietSince, builtFromSource, upgradedDespiteExit, exitOverAnotherPackage
         case upgradedEarlierBy, members, timedOut
@@ -338,6 +338,9 @@ public final class HistoryLog {
     /// The file was there and unreadable at launch, or a corrupt file
     /// could not be set aside.
     @ObservationIgnored private var readFailed = false
+    /// Every entry this log has held. One in the file that isn't here was
+    /// written by another running copy of Tankard.
+    @ObservationIgnored private var seen: Set<UUID> = []
 
     public init(url: URL?) {
         self.url = url
@@ -348,6 +351,7 @@ public final class HistoryLog {
         // in memory; the next save (any record, replace or clear) writes
         // it without the credentials. Rework 2: never written at load.
         entries = loaded.map { $0.masked() }
+        seen = Set(entries.map(\.id))
     }
 
     public func record(_ e: HistoryEntry) {
@@ -376,7 +380,7 @@ public final class HistoryLog {
     public func clear() {
         guard !entries.isEmpty else { return }
         entries = []
-        save()
+        save(keepingOthers: false)
     }
 
     public func filtered(_ f: HistoryFilter, search: String = "") -> [HistoryEntry] {
@@ -389,7 +393,9 @@ public final class HistoryLog {
         return (Array(r.items.prefix(maxEntries)), r.readFailed)
     }
 
-    private func save() {
+    /// `keepingOthers`: entries another running copy wrote since are kept
+    /// (all but Clear).
+    private func save(keepingOthers: Bool = true) {
         guard let url else { return }
         // The file could not be read at launch, or a corrupt file could not
         // be set aside. Stored entries are merged in if the file reads now;
@@ -402,8 +408,50 @@ public final class HistoryLog {
             let merged = entries + disk.filter { !known.contains($0.id) }.map { $0.masked() }
             entries = Array(merged.sorted { $0.startedAt > $1.startedAt }.prefix(Self.maxEntries))
         }
+        seen.formUnion(entries.map(\.id))
+        let file = HistoryFile(url)
+        let others = file.entries.filter { seen.insert($0.id).inserted }
+        if keepingOthers, !others.isEmpty {
+            entries = Array((entries + others.map { $0.masked() }).sorted { $0.startedAt > $1.startedAt }.prefix(Self.maxEntries))
+        }
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? StatusReport.jsonEncoder().encode(entries).write(to: url, options: .atomic)
+        try? file.encoding(entries).write(to: url, options: .atomic)
+    }
+}
+
+/// history.json as it is right before a save. A newer Tankard may have
+/// written it, with values and fields this build doesn't know: they are
+/// written back, not dropped. A file that can't be read as a list holds
+/// nothing to keep (`SafeJSONList` has set it aside at launch).
+struct HistoryFile {
+    private var raw: [UUID: [String: Any]] = [:]
+    private(set) var entries: [HistoryEntry] = []
+
+    init(_ url: URL) {
+        guard let data = try? Data(contentsOf: url),
+              let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return }
+        entries = SafeJSONList.items(HistoryEntry.self, in: data)
+        for item in list {
+            if let id = (item["id"] as? String).flatMap(UUID.init(uuidString:)) { raw[id] = item }
+        }
+    }
+
+    func encoding(_ list: [HistoryEntry]) throws -> Data {
+        let data = try StatusReport.jsonEncoder().encode(list)
+        guard !raw.isEmpty, let objects = try JSONSerialization.jsonObject(with: data) as? [[String: Any]],
+              objects.count == list.count else { return data }
+        let before = Dictionary(entries.map { ($0.id, $0.masked()) }, uniquingKeysWith: { a, _ in a })
+        let known = Set(HistoryEntry.CodingKeys.allCases.map(\.rawValue))
+        let merged = zip(list, objects).map { entry, object -> [String: Any] in
+            guard let old = raw[entry.id] else { return object }
+            // Unchanged: every field as it was, but for what the mask hides.
+            guard before[entry.id] == entry else {
+                return object.merging(old.filter { !known.contains($0.key) }) { mine, _ in mine }
+            }
+            let maskable = ["command", "arguments", "outputTail"]
+            return old.merging(object.filter { maskable.contains($0.key) }) { _, masked in masked }
+        }
+        return try JSONSerialization.data(withJSONObject: merged, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
     }
 }
 
@@ -485,6 +533,11 @@ enum SafeJSONList {
             }
             return .failed
         }
+    }
+
+    /// The entries this build can read, touching no file.
+    static func items<T: Decodable>(_ type: T.Type, in data: Data) -> [T] {
+        (try? StatusReport.jsonDecoder().decode(Lossy<T>.self, from: data))?.items ?? []
     }
 
     private struct Decoded<T> {

@@ -1,0 +1,145 @@
+import Foundation
+import Testing
+import TankardCore
+@testable import TankardAppModel
+
+/// history.json with more than one writer: a second running copy of
+/// Tankard (tank-astra-27), or a newer version before this one (tank-astra-99).
+@MainActor
+struct V0917HistoryFileTests {
+    private func withFile(_ body: (URL) throws -> Void) throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("tankard-hist-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try body(dir.appendingPathComponent("history.json"))
+    }
+
+    private func entry(_ name: String, at seconds: TimeInterval) -> HistoryEntry {
+        HistoryEntry(startedAt: Date(timeIntervalSince1970: 1_790_000_000 + seconds), duration: 1, command: "brew pin \(name)",
+                     arguments: ["pin", name], outcome: .succeeded)
+    }
+
+    private func raw(_ url: URL) throws -> [[String: Any]] {
+        try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [[String: Any]])
+    }
+
+    @Test func twoRunningCopiesKeepEachOthersEntries() throws {
+        try withFile { url in
+            let one = HistoryLog(url: url), two = HistoryLog(url: url)
+            one.record(entry("a", at: 1))
+            two.record(entry("b", at: 2))
+            #expect(HistoryLog(url: url).entries.map(\.command) == ["brew pin b", "brew pin a"])
+            one.record(entry("c", at: 3))
+            #expect(one.entries.map(\.command) == ["brew pin c", "brew pin b", "brew pin a"])
+            #expect(HistoryLog(url: url).entries.count == 3)
+        }
+    }
+
+    /// GUARD: what this copy took out doesn't come back from the file.
+    @Test func replacedAndClearedEntriesStayAway() throws {
+        try withFile { url in
+            let log = HistoryLog(url: url), other = HistoryLog(url: url)
+            let first = entry("a", at: 1)
+            log.record(first)
+            log.replace(removing: [first.id], with: entry("b", at: 2))
+            #expect(HistoryLog(url: url).entries.map(\.command) == ["brew pin b"])
+            other.record(entry("c", at: 3))
+            log.clear()
+            #expect(try raw(url).isEmpty)
+            log.record(entry("d", at: 4))
+            #expect(HistoryLog(url: url).entries.map(\.command) == ["brew pin d"])
+        }
+    }
+
+    @Test func whatANewerTankardWroteIsWrittenBack() throws {
+        try withFile { url in
+            let id = UUID().uuidString
+            let json = """
+            [{"id":"\(id)","startedAt":"2026-11-18T10:00:00Z","duration":1.5,"command":"brew tap https://me:hunter2@example.com/t",
+              "arguments":["tap","https://me:hunter2@example.com/t"],"outcome":"skipped","origin":"shortcut","outputTail":[],
+              "quietReason":"marsQuake","origin2":{"by":7}}]
+            """
+            try Data(json.utf8).write(to: url)
+            let log = HistoryLog(url: url)
+            log.record(entry("a", at: 1))
+            let old = try #require(try raw(url).first { $0["id"] as? String == id })
+            #expect(old["outcome"] as? String == "skipped")
+            #expect(old["origin"] as? String == "shortcut")
+            #expect(old["quietReason"] as? String == "marsQuake")
+            #expect((old["origin2"] as? [String: Int]) == ["by": 7])
+            #expect(old["startedAt"] as? String == "2026-11-18T10:00:00Z")
+            // The credential is still masked on the first save.
+            #expect(!(try String(contentsOf: url, encoding: .utf8)).contains("hunter2"))
+            #expect(HistoryLog(url: url).entries.count == 2)
+        }
+    }
+
+    /// GUARD: a file that turned unreadable meanwhile costs nothing here.
+    @Test func aFileThatIsNoListIsWrittenAnew() throws {
+        try withFile { url in
+            let log = HistoryLog(url: url)
+            log.record(entry("a", at: 1))
+            try Data("{oops".utf8).write(to: url)
+            log.record(entry("b", at: 2))
+            #expect(HistoryLog(url: url).entries.count == 2)
+        }
+    }
+
+    /// GUARD: a save that fails leaves the file as it was.
+    @Test func aFailedSaveLeavesTheFile() throws {
+        try withFile { url in
+            let log = HistoryLog(url: url)
+            log.record(entry("a", at: 1))
+            let before = try Data(contentsOf: url)
+            let dir = url.deletingLastPathComponent().path
+            #expect(chmod(dir, 0o500) == 0)
+            log.record(entry("b", at: 2))
+            #expect(chmod(dir, 0o700) == 0)
+            #expect(try Data(contentsOf: url) == before)
+            log.record(entry("c", at: 3))
+            #expect(HistoryLog(url: url).entries.count == 3)
+        }
+    }
+}
+
+/// tank-astra-33: Quit Anyway while one brew upgrades a password group.
+@MainActor
+struct V0917GroupHandoffTests {
+    @Test func theMarkerNamesEveryAppOfTheGroup() async throws {
+        var deps = Demo.dependencies(.arm64, pace: 0)
+        deps.appManagementGate = false
+        deps.askpassHelper = V0912GroupPreconditionTests.own
+        deps.brewEnvFiles = { _ in [] }
+        deps.selfBundleReplaced = { .same }
+        deps.handOffHeldRun = { _, _ in true }
+        let gate = Latch()
+        defer { gate.release() }
+        let me = getpid()
+        let start = SystemProcessTable().info(me)?.start
+        deps.streamRunner = FakeStreamRunner(log: CallLog()) { args, _ in
+            guard args.first == "upgrade", args.contains("--cask") else { return 0 }
+            StopContext.current?.report(.spawned(pid: me, start: start))
+            while !Task.isCancelled { try? await Task.sleep(for: .milliseconds(10)) }
+            StopContext.current?.report(.brewProcess(pid: me, start: start))
+            StopContext.current?.report(.holding(.rootWorker))
+            await gate.wait()
+            StopContext.current?.report(.ended(exitCode: 0, signalled: false))
+            throw ProcessRunnerError.cancelled
+        }
+        let settings = testSettings()
+        settings.appManagementExplained = true
+        let store = AppStore(deps: deps, settings: settings)
+        await store.start()
+        let s = try await V0912GroupPreconditionTests().groupRun(store)
+        #expect(await waitUntil { s.group?.brewRan == true })
+        s.stopNow()
+        #expect(await waitUntil { s.finishingBeforeStop })
+        store.prepareToQuit(.anyway) {}
+        let data = try #require(settings.defaults.data(forKey: HeldInstallMarker.key))
+        let marker = try #require(HeldInstallMarker.decode(data))
+        let members = s.items.filter { $0.package.kind == .cask }
+        #expect(members.count == 2)
+        #expect(marker.packages.map(\.id) == members.map(\.package.id))
+        #expect(marker.packages.allSatisfy { $0.needsPassword == true })
+    }
+}

@@ -37,6 +37,8 @@ are its section below (`Scripts/changelog-section.sh`).
 - **A safety copy that was cut short is no longer called a safety copy.** If Tankard quit while copying an app for Replace with Homebrew's Version, the next launch now says the copy isn't complete.
 - **Restart keeps a service's own file.** A service started with `brew services run --file=` was restarted with the formula's file instead.
 - **The menu-bar panel notices changes made in Terminal.** It kept offering a package you had just pinned or upgraded there.
+- **After Quit Anyway, the next launch reports every app of a password group.** It checked only the one being upgraded when Tankard quit.
+- **Two running copies of Tankard keep each other's History**, and an older version no longer strips details a newer one saved there.
 
 ## [0.9.16] - 2026-12-22
 
