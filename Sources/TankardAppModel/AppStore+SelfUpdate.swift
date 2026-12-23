@@ -41,6 +41,13 @@ extension AppStore {
         if selfUpdate != .checking { selfUpdate = nil }
     }
 
+    /// 0.9.17: whether the tap's version is at least the one the sheet
+    /// offered. true when either can't be compared.
+    nonisolated static func tapReaches(_ offered: String, offers tap: String?) -> Bool {
+        guard let want = SemanticVersion(offered), let have = tap.flatMap(SemanticVersion.init) else { return true }
+        return have >= want
+    }
+
     /// Upgrade with Homebrew: `brew update` first (Tankard's runs skip
     /// brew's auto-update, and the tap must know the new version), then
     /// the normal upgrade of the cask through the queue and sheet.
@@ -49,7 +56,7 @@ extension AppStore {
         showSelfUpdate = false
         Task {
             await refresh(manual: true)
-            if let p = tankardCask, p.upgradeAvailable {
+            if let p = tankardCask, p.upgradeAvailable, Self.tapReaches(version, offers: p.currentVersion) {
                 selfUpdate = nil
                 await requestUpgrade([p])
             } else {

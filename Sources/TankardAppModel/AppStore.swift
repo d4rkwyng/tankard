@@ -543,6 +543,19 @@ public final class AppStore {
     }
 
     @ObservationIgnored var pendingUninstallReview: PendingUninstallReview?
+
+    /// 0.9.17: what the run behind the App Management explainer was started
+    /// with, for its Continue and Skip Apps: a restart without it lost the
+    /// uninstall's last look at each dependency.
+    struct PromptedRun {
+        var id: UUID
+        var skipCheck: ((Package) -> CommandQueue.SkipCheck?)?
+        var autoremoveVetted: Set<String>?
+    }
+
+    @ObservationIgnored var promptedRun: PromptedRun?
+
+    func promptedRun(_ p: AppManagementPrompt) -> PromptedRun? { promptedRun?.id == p.id ? promptedRun : nil }
     @ObservationIgnored var uninstallReviewTask: Task<Void, Never>?
 
     /// 0.9.15: an Uninstall whose brew.env may turn brew's
@@ -1448,12 +1461,15 @@ public final class AppStore {
             // change since this read began already made it stale.
             // A --greedy read that was asked for and didn't exit 0 may list the
             // wrong versions: no pruning from it at all.
-            // Nor one that lists fewer outdated casks than the plain read of this
-            // same refresh: --greedy is a superset of it, so that answer is cut short.
-            let plainCasks = status.packages.filter { $0.kind == .cask && $0.upgradeAvailable }.count
-            let greedyCasks: Int
-            if case .success(let list)? = greedyRead?.result { greedyCasks = list.casks.count } else { greedyCasks = 0 }
-            let greedyTrusted = !wantsGreedy || (greedyRead?.exitedCleanly == true && greedyCasks >= plainCasks)
+            // Nor one that misses an outdated cask the plain read of this same
+            // refresh lists: --greedy is a superset of it, so that answer is
+            // cut short or about something else.
+            let plainCasks = Set(status.packages.filter { $0.kind == .cask && $0.upgradeAvailable }.map { $0.name.lowercased() })
+            var greedyCasks: Set<String> = []
+            if case .success(let list)? = greedyRead?.result {
+                greedyCasks = Set(list.casks.map { ($0.name as NSString).lastPathComponent.lowercased() })
+            }
+            let greedyTrusted = !wantsGreedy || (greedyRead?.exitedCleanly == true && plainCasks.isSubset(of: greedyCasks))
             if readID > staleBeforeRead, readID > unsettledBeforeRead, greedyTrusted {
                 let greedyComplete = insights.settings.includeSelfUpdatingApps && greedyRead?.exitedCleanly == true
                 let untrustedTaps = Set(taps.taps.compactMap { $0.trusted == false ? $0.name.lowercased() : nil })
@@ -2517,8 +2533,10 @@ public final class AppStore {
             if upgrade == nil || upgrade?.isFinished == true { showUpgradeSheet = false }
             return
         }
-        await startSession(p.action, packages: p.packages, isRetry: p.reason == .blocked, skipGate: true, fromActivity: true,
-                     passwordGroup: p.reason == .firstUse && p.passwordGroup, origin: p.origin)
+        await startSession(p.action, packages: p.packages, isRetry: p.reason == .blocked, skipGate: true,
+                     skipCheck: promptedRun(p)?.skipCheck, fromActivity: true,
+                     passwordGroup: p.reason == .firstUse && p.passwordGroup, origin: p.origin,
+                     autoremoveVetted: promptedRun(p)?.autoremoveVetted)
     }
 
     /// 0.8.1: "Relaunch Tankard": keep the operation for the next launch
@@ -2582,8 +2600,8 @@ public final class AppStore {
         guard !appManagementRunsBlocked else { return }
         guard appManagementUpgradeStillHolds(p, run: rest) else { return }
         appManagementPrompt = nil
-        await startSession(p.action, packages: rest, skipGate: true, fromActivity: true, passwordGroup: p.passwordGroup,
-                     origin: p.origin)
+        await startSession(p.action, packages: rest, skipGate: true, skipCheck: promptedRun(p)?.skipCheck, fromActivity: true,
+                     passwordGroup: p.passwordGroup, origin: p.origin)
     }
 
     /// Whether "Relaunch Tankard" can be offered now.
@@ -2699,8 +2717,9 @@ public final class AppStore {
         appManagementPrompt = nil
         if p.reason == .firstUse, p.canRetry {
             // 0.9.7 (re-gate N1): the plan's password group goes with it.
-            await startSession(p.action, packages: p.packages, skipGate: true, fromActivity: true, passwordGroup: p.passwordGroup,
-                         origin: p.origin)
+            await startSession(p.action, packages: p.packages, skipGate: true, skipCheck: promptedRun(p)?.skipCheck,
+                         fromActivity: true, passwordGroup: p.passwordGroup, origin: p.origin,
+                         autoremoveVetted: promptedRun(p)?.autoremoveVetted)
         } else if upgrade == nil {
             showUpgradeSheet = false
         }
@@ -2835,6 +2854,7 @@ public final class AppStore {
                 appManagementPrompt?.acknowledgedApps = acknowledgedApps
                 appManagementPrompt?.passwordGroup = passwordGroup
                 appManagementPrompt?.origin = origin
+                promptedRun = appManagementPrompt.map { PromptedRun(id: $0.id, skipCheck: skipCheck, autoremoveVetted: autoremoveVetted) }
                 showUpgradeSheet = true
                 return
             }
@@ -2919,7 +2939,8 @@ public final class AppStore {
             // 0.8: an uninstall with its dependencies: if one step fails, the rest are skipped.
             // 0.8.5: the same for Remove Unused: a failed keep
             // step skips the autoremove, which would remove what it kept.
-            chainKey: (action == .uninstall || action == .autoremove) && targets.count > 1 ? { _ in action.rawValue } : nil,
+            // 0.9.17: and Remove Tap: a failed untrust leaves the tap in place.
+            chainKey: (action == .uninstall || action == .autoremove || action == .untap) && targets.count > 1 ? { _ in action.rawValue } : nil,
             // 0.9.4 (QA hold A1): Clean Up's own last look at brew.env (it
             // never runs sudo, so the password check has nothing for it).
             precondition: startCheck,

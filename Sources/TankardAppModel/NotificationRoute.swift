@@ -147,7 +147,9 @@ extension AppStore {
             showUpgrades()
             let clock = ContinuousClock()
             let deadline = clock.now.advanced(by: timeout)
-            while report == nil || isRefreshing, clock.now < deadline {
+            // 0.9.17: a read still running at the deadline is waited for: a
+            // long first one ended with no plan and no word.
+            while report == nil || isRefreshing, clock.now < deadline || isRefreshing {
                 try? await Task.sleep(for: .milliseconds(100))
             }
             await requestUpgradeAllPlan()

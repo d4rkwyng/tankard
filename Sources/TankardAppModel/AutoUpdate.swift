@@ -1008,7 +1008,7 @@ public final class AutoUpdater {
     public let log: AutoUpdateLog
     /// Set by the app (IOKit, NSWorkspace). Defaults to never-AC.
     @ObservationIgnored public var conditions: AutoUpdateConditions
-    @ObservationIgnored public var calendar: Calendar = .current
+    @ObservationIgnored public var calendar: Calendar = .autoupdatingCurrent
     /// A run in progress (no second one starts while true).
     public private(set) var isRunning = false
     /// "Auto-update: brew upgrade --formula homebrew/core/xz" while it runs.

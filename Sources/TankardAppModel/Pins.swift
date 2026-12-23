@@ -208,7 +208,12 @@ public extension AppStore {
             // A read already running began before the change: it prunes nothing.
             markStatusStale()
             // Re-read first: a successful refresh clears `error`.
-            await refreshAfterChange()
+            let read = await refreshAfterChange()
+            // 0.9.17: brew did it but the list couldn't be read again: show
+            // what brew did, not the old pin.
+            if !read, !r.failed, let i = report?.packages.firstIndex(where: { $0.id == p.id }) {
+                report?.packages[i].pinned = pinned
+            }
             if r.failed {
                 error = Self.quickError(verb: pinned ? String(localized: "Pin") : String(localized: "Unpin"), name: p.name, args: args, result: r)
             }
