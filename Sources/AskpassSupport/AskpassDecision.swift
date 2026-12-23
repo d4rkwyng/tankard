@@ -40,4 +40,16 @@ public struct AskpassDecision: Equatable, Sendable {
         if case .cancelled(let r) = outcome { return r }
         return nil
     }
+
+    /// What the helper leaves on the step's ticket when its dialog is over.
+    /// Anything but OK marks the ticket cancelled, with the reason (no dialog
+    /// for the step's next sudo). OK withdraws a Stop Now request that lost
+    /// and leaves no mark: Tankard's stop holds as usual.
+    public func record(on ticket: AskpassTicket.Ticket, in dir: String) {
+        if sendsPassword {
+            AskpassTicket.withdrawStop(ticket, in: dir)
+        } else {
+            AskpassTicket.markCancelled(ticket, in: dir, reason: cancelReason)
+        }
+    }
 }

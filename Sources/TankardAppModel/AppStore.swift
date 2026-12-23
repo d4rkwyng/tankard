@@ -2972,7 +2972,9 @@ public final class AppStore {
             },
             // 0.9.15: a confirmed uninstall is for one start of brew: when brew's lock is
             // held it fails, it does not wait and start again on a list nobody looked at.
-            lockWait: action == .uninstall && autoremoveVetted != nil ? nil : deps.lockWait,
+            // The same for Remove Unused: brew autoremove removes whatever is unused
+            // when it starts, and the list was checked before the wait.
+            lockWait: (action == .uninstall && autoremoveVetted != nil) || action == .autoremove ? nil : deps.lockWait,
             // 0.9.7: also for installs: after a Stop Now, every stopped step is read again.
             upgradeCheck: readsAfterStop ? upgradedVersionsCheck(client, env: env, intelbrewMode: detection.detected) : nil,
             receiptCheck: readsAfterStop ? receiptCheck : nil,

@@ -37,6 +37,7 @@ are its section below (`Scripts/changelog-section.sh`).
 - **A safety copy that was cut short is no longer called a safety copy.** If Tankard quit while copying an app for Replace with Homebrew's Version, the next launch now says the copy isn't complete.
 - **Restart keeps a service's own file.** A service started with `brew services run --file=` was restarted with the formula's file instead.
 - **The menu-bar panel notices changes made in Terminal.** It kept offering a package you had just pinned or upgraded there.
+- **Remove Unused no longer starts again by itself after waiting for another brew command.** What is unused can change during that wait, so it could have removed packages that weren't in the list you confirmed. It now stops and says brew was busy.
 
 ## [0.9.16] - 2026-12-22
 

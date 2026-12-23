@@ -79,7 +79,7 @@ struct V098CancelReasonConsumerTests {
     func helperEnds(_ t: T.Ticket, in dir: String) -> AskpassTicket.CancelReason? {
         var d = AskpassDecision()
         guard let seen = T.watchedCancel(t, in: dir), d.decideCancel(seen.reason) else { return nil }
-        T.markCancelled(t, in: dir, reason: d.cancelReason)
+        d.record(on: t, in: dir) // what main.swift calls (V0917TestGapTests)
         return d.cancelReason
     }
 
@@ -97,7 +97,7 @@ struct V098CancelReasonConsumerTests {
             var d = AskpassDecision()
             let decided = d.decideCancel() // the Cancel button, the timeout, parent gone
             #expect(decided)
-            T.markCancelled(t, in: dir, reason: d.cancelReason)
+            d.record(on: t, in: dir)
             #expect(T.isCancelled(t, in: dir))
             #expect(T.cancelReason(t, in: dir) == nil)
             // And it is never turned into a Stop Now afterwards by the watch.
