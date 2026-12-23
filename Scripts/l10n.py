@@ -17,12 +17,21 @@ in Bundle.main).
   Scripts/l10n.py check              like extract, but changes nothing: exits 1
                                      when the source uses a key the catalog
                                      lacks (Scripts/verify.sh runs it)
+  Scripts/l10n.py check --strings-dir DIR
+                                     the same check on the .stringsdata files a
+                                     finished build left in DIR; builds nothing
+                                     (CI: the test build writes them)
   Scripts/l10n.py import LANG FILE  merge a JSON {key: translation} map
   Scripts/l10n.py compile            write the .lproj/Localizable.strings
                                      (and Localizable.stringsdict for keys
-                                     with plural variations)
+                                     with plural variations); refuses when it
+                                     would drop a key the app ships now, unless
+                                     --drop-stale is given
   Scripts/l10n.py missing [LANG]     list keys without a translation
   Scripts/l10n.py prune              drop stale keys (marked by extract)
+
+A key built at run time isn't in the source; give it "extractionState":
+"manual" in the catalog, and extract leaves it alone.
 
 extract and check run a full `swift build`, so on a machine with the fleet's
 heavy-lock script (~/heavy-lock/scratch/heavy-lock.sh) they refuse to run
@@ -147,7 +156,42 @@ def dropped_keys(keys, strings):
     return sorted(k for k in keys if strings.get(k, {}).get("extractionState") == "stale")
 
 
-def extract(check=False):
+def newly_dropped(strings, shipped):
+    """Stale keys that the compiled catalog still has: compile would take
+    them out of every language."""
+    return sorted(k for k, e in strings.items() if e.get("extractionState") == "stale" and k in shipped)
+
+
+def shipped_keys():
+    """The keys in the English .strings the last compile wrote."""
+    path = os.path.join(OUT, "en.lproj", "Localizable.strings")
+    if not os.path.exists(path):
+        return set()
+    with open(path, encoding="utf-8") as f:
+        found = re.findall(r'^"((?:[^"\\]|\\.)*)" = ', f.read(), re.M)
+    return {re.sub(r"\\(.)", lambda m: {"n": "\n", "t": "\t"}.get(m.group(1), m.group(1)), k) for k in found}
+
+
+def mark_stale(strings, keys):
+    """Marks the keys the source no longer has; a manual one stays as it is."""
+    stale = [k for k, e in strings.items() if k not in keys and e.get("extractionState") != "manual"]
+    for k in stale:
+        strings[k]["extractionState"] = "stale"
+    return stale
+
+
+def read_stringsdata(directory):
+    """Every .stringsdata under directory, leaving out the test targets' own."""
+    datas = []
+    for path in glob.glob(os.path.join(directory, "**", "*.stringsdata"), recursive=True):
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        if "/Tests/" not in data.get("source", ""):
+            datas.append(data)
+    return datas
+
+
+def build_stringsdata():
     tmp = tempfile.mkdtemp(prefix="tankard-strings-")
     # Every source file has to be compiled with the flag; an incremental
     # build skips unchanged files and so misses their strings. A throwaway
@@ -160,13 +204,13 @@ def extract(check=False):
                        cwd=ROOT, check=True)
         # Older SwiftPM writes the .stringsdata files to the given path,
         # the newer build system next to the object files.
-        found = glob.glob(os.path.join(tmp, "**", "*.stringsdata"), recursive=True)
-        datas = []
-        for path in found:
-            with open(path, encoding="utf-8") as f:
-                datas.append(json.load(f))
+        return read_stringsdata(tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def extract(check=False, strings_dir=None):
+    datas = read_stringsdata(strings_dir) if strings_dir else build_stringsdata()
     keys = {}
     for data in datas:
         for table, entries in data.get("tables", {}).items():
@@ -202,12 +246,11 @@ def extract(check=False):
             strings[k] = {}
             added += 1
         entry = strings[k]
-        entry.pop("extractionState", None)
+        if entry.get("extractionState") == "stale":
+            del entry["extractionState"]
         if comment:
             entry["comment"] = comment
-    stale = [k for k in strings if k not in keys]
-    for k in stale:
-        strings[k]["extractionState"] = "stale"
+    stale = mark_stale(strings, keys)
     save(cat)
     print(f"extract: {len(keys)} keys in source, {added} new, {len(stale)} stale")
 
@@ -275,8 +318,15 @@ def escape(s):
     return s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t")
 
 
-def compile_():
+def compile_(drop_stale=False):
     cat = load()
+    dropped = newly_dropped(cat["strings"], shipped_keys())
+    if dropped and not drop_stale:
+        print(f"compile: refused, {len(dropped)} keys the app ships now are marked stale and would lose their translations:")
+        for k in dropped:
+            print(f"  {k}")
+        sys.exit('If the source builds a key at run time, set its "extractionState" to "manual"; '
+                 "if they are really gone, run Scripts/l10n.py compile --drop-stale.")
     live = {k: e for k, e in cat["strings"].items() if e.get("extractionState") != "stale"}
     nplural = 0
     for lang in ["en"] + LANGS:
@@ -335,13 +385,19 @@ def main():
     if cmd == "extract":
         require_heavy_lock(cmd)
         extract()
+    elif cmd == "check" and len(args) == 3 and args[1] == "--strings-dir":
+        extract(check=True, strings_dir=args[2])
     elif cmd == "check":
+        if len(args) != 1:
+            sys.exit(__doc__)
         require_heavy_lock(cmd)
         extract(check=True)
     elif cmd == "import":
         import_(args[1], args[2])
     elif cmd == "compile":
-        compile_()
+        if args[1:] not in ([], ["--drop-stale"]):
+            sys.exit(__doc__)
+        compile_(drop_stale=bool(args[1:]))
     elif cmd == "missing":
         m = missing(args[1:] or LANGS)
         if len(args) == 2:

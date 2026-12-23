@@ -180,7 +180,7 @@ if let matchedTicket, let ticketDir, AskpassTicket.isCancelled(matchedTicket, in
 // the way every cancel does (the mark, with its reason).
 if let matchedTicket, let ticketDir, AskpassTicket.stopRequested(matchedTicket, in: ticketDir) {
     endDecision.decideCancel(.stopNow)
-    AskpassTicket.markCancelled(matchedTicket, in: ticketDir, reason: endDecision.cancelReason)
+    endDecision.record(on: matchedTicket, in: ticketDir)
     askpassLog.info("cancelled by Tankard (Stop Now) before the dialog showed")
     fail("Stop Now in Tankard cancelled the password dialog for this step.")
 }
@@ -481,13 +481,9 @@ panel.orderOut(nil)
 // 0.9.7 (round 2): the outcome is the decision, not the modal response: an
 // OK that a lock observer's abortModal overtook still counts as OK, and a
 // cancel is never turned into a send.
-if snapshotPath == nil, !endDecision.sendsPassword, let matchedTicket, let ticketDir {
-    AskpassTicket.markCancelled(matchedTicket, in: ticketDir, reason: endDecision.cancelReason)
-}
-// Gate S3/B5: OK was first, so a Stop Now request lost: withdrawn, no mark,
-// and Tankard's stop holds as usual (the app sees no mark once this exits).
-if snapshotPath == nil, endDecision.sendsPassword, let matchedTicket, let ticketDir {
-    AskpassTicket.withdrawStop(matchedTicket, in: ticketDir)
+// OK first (gate S3/B5): a Stop Now request lost and is withdrawn, no mark.
+if snapshotPath == nil, let matchedTicket, let ticketDir {
+    endDecision.record(on: matchedTicket, in: ticketDir)
 }
 guard snapshotPath == nil, endDecision.sendsPassword else { exit(1) }
 let ok = sendPassword(field.stringValue)

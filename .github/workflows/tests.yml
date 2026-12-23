@@ -32,7 +32,14 @@ jobs:
 
 
       - name: Tests
-        run: swift test
+        run: |
+          mkdir -p "$RUNNER_TEMP/strings"
+          swift test -Xswiftc -emit-localized-strings -Xswiftc -emit-localized-strings-path -Xswiftc "$RUNNER_TEMP/strings"
+
+      # The same check verify.sh runs, on the strings the test build just
+      # wrote (no second build).
+      - name: String catalog covers every key in the source
+        run: python3 Scripts/l10n.py check --strings-dir "$RUNNER_TEMP/strings"
 
   # Same unsigned build release.sh uses, then the same launch-check
   # invocation (Scripts/launch-check.sh dist/Tankard.app --runs 5 --seconds 10).

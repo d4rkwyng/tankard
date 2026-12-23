@@ -248,6 +248,34 @@ assert "dropped_keys(keys, strings)" in inspect.getsource(m.extract)
 PY
 check_eq $? 0 "[tank-79] l10n.py check: a source key marked stale is refused"
 
+# ---- l10n.py compile refuses to drop a key the app ships; check reads a build's strings --
+mkdir -p "$tmp/l10n/Scripts" "$tmp/l10n/Resources" "$tmp/l10n/strings"
+cp "$ROOT/Scripts/l10n.py" "$tmp/l10n/Scripts/"
+l10n() { ( cd "$tmp/l10n" && PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 Scripts/l10n.py "$@" ) >/dev/null 2>&1; }
+catalog() { printf '{"sourceLanguage": "en", "version": "1.0", "strings": {"Used": {}, "Say \\"hi\\"\\n%%@": {%s}}}\n' "$1" > "$tmp/l10n/Resources/Localizable.xcstrings"; }
+en="$tmp/l10n/Sources/TankardApp/Resources/Localizations/en.lproj/Localizable.strings"
+catalog ''; l10n compile; check_eq $? 0 "[l10n-drop] control: nothing stale compiles"
+cp "$en" "$tmp/l10n/before" 2>/dev/null
+catalog '"extractionState": "stale"'; l10n compile; check_nz $? "[l10n-drop] a shipped key marked stale: refused"
+cmp -s "$en" "$tmp/l10n/before"; check_eq $? 0 "[l10n-drop] a refused compile writes nothing"
+catalog '"extractionState": "manual"'; l10n compile; check_eq $? 0 "[l10n-drop] control: a manual key compiles"
+catalog '"extractionState": "stale"'; l10n compile --drop-stale; check_eq $? 0 "[l10n-drop] control: --drop-stale drops it"
+l10n compile; check_eq $? 0 "[l10n-drop] control: a key already dropped is no reason to refuse"
+strings() { printf '{"source": "%s", "tables": {"Localizable": [{"key": "%s"}]}}\n' "$2" "$3" > "$tmp/l10n/strings/$1.stringsdata"; }
+l10n check --strings-dir "$tmp/l10n/strings"; check_nz $? "[l10n-ci] a build that wrote no strings: refused"
+strings a /x/Sources/A.swift Used; strings b /x/Tests/B.swift "Only in a test"
+l10n check --strings-dir "$tmp/l10n/strings"; check_eq $? 0 "[l10n-ci] control: every source key is in the catalog"
+strings c /x/Sources/C.swift Missing
+l10n check --strings-dir "$tmp/l10n/strings"; check_nz $? "[l10n-ci] a source key the catalog lacks: refused"
+/usr/bin/python3 - "$ROOT/Scripts/l10n.py" <<'PY' >/dev/null 2>&1
+import importlib.util, sys
+sys.dont_write_bytecode = True
+spec = importlib.util.spec_from_file_location("l10n", sys.argv[1]); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+s = {"used": {}, "gone": {}, "built": {"extractionState": "manual"}}
+assert m.mark_stale(s, {"used": ""}) == ["gone"] and s["built"] == {"extractionState": "manual"}
+PY
+check_eq $? 0 "[l10n-drop] extract leaves a manual key alone"
+
 # ---- tank-110: every mktemp -d in the e2e scripts is guarded --------------------------
 unguarded=$(grep -nE '=\$\(mktemp -d[^)]*\)[[:space:]]*$' "$ROOT/Scripts/e2e.sh" "$ROOT/Scripts/e2e-intel-intelbrew.sh")
 [ -z "$unguarded" ]; check_eq $? 0 "[tank-110] no unguarded mktemp -d in the e2e scripts${unguarded:+: $unguarded}"

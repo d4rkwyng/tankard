@@ -395,7 +395,8 @@ struct HomebrewManagementTests {
     }
 
     @Test func revertScriptRemovesExactlyTheShownLines() throws {
-        // Run the script's sed and cp lines on a temp copy (no brew, no git).
+        // Run the whole script on a temp copy, with a stand-in brew and git
+        // (its own order of commands, not one the test picks).
         let dir = try tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
         let zshenv = dir.appendingPathComponent(".zshenv")
@@ -418,7 +419,15 @@ struct HomebrewManagementTests {
         try bashrcText.write(to: realBashrc, atomically: true, encoding: .utf8)
         let bashrc = dir.appendingPathComponent(".bashrc")
         try FileManager.default.createSymbolicLink(atPath: bashrc.path, withDestinationPath: "dotfiles/bashrc")
-        let p = RevertPlan.make(home: dir.path, zdotdir: nil, repository: "/nonexistent", brewPath: "/nonexistent/brew",
+        let bin = dir.appendingPathComponent("bin"), ran = dir.appendingPathComponent("ran")
+        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+        let brew = bin.appendingPathComponent("brew")
+        for name in ["brew", "git"] {
+            let tool = bin.appendingPathComponent(name)
+            try "#!/bin/sh\necho \"\(name) $*\" >> '\(ran.path)'\n".write(to: tool, atomically: true, encoding: .utf8)
+            #expect(chmod(tool.path, 0o755) == 0)
+        }
+        let p = RevertPlan.make(home: dir.path, zdotdir: nil, repository: "/nonexistent", brewPath: brew.path,
                                 brewEnvFiles: [], date: Date(timeIntervalSince1970: 1_800_000_000))
         #expect(p.edits.count == 2)
         #expect(p.edits[0].lines.count == 3)
@@ -430,10 +439,15 @@ struct HomebrewManagementTests {
         #expect(linked.target.hasSuffix("/dotfiles/bashrc"))
         #expect(p.commands.contains { $0.hasPrefix("/usr/bin/sed ") && $0.hasSuffix(linked.target) })
         #expect(!p.commands.contains { $0.hasSuffix(" " + bashrc.path) })
-        let fileCommands = p.commands.prefix(4).joined(separator: "\n")
+        let input = Pipe()
+        input.fileHandleForWriting.write(Data("\n".utf8)) // "Press Return to continue"
+        try input.fileHandleForWriting.close()
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: "/bin/bash")
-        proc.arguments = ["-c", "set -e\n" + fileCommands]
+        proc.arguments = ["-c", p.script]
+        proc.environment = ["PATH": bin.path + ":/usr/bin:/bin", "HOME": dir.path]
+        proc.standardInput = input
+        proc.standardOutput = FileHandle.nullDevice
         try proc.run()
         proc.waitUntilExit()
         #expect(proc.terminationStatus == 0)
@@ -449,6 +463,8 @@ struct HomebrewManagementTests {
         #expect((try? FileManager.default.destinationOfSymbolicLink(atPath: bashrc.path)) == "dotfiles/bashrc")
         #expect(try String(contentsOf: realBashrc, encoding: .utf8) == "alias ll='ls -l'\n")
         #expect(try String(contentsOfFile: linked.target + "." + p.backupSuffix, encoding: .utf8) == bashrcText)
+        let calls = try String(contentsOf: ran, encoding: .utf8)
+        #expect(calls == "git -C /nonexistent remote set-url origin \(HomebrewManagement.upstreamBrewRemote)\nbrew update\n")
     }
 
     /// Removing the only line in an if/fi (or loop, or { }) body would leave
