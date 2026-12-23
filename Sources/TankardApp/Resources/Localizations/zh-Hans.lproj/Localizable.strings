@@ -95,8 +95,8 @@
 "%@ stopped" = "%@ 已停止";
 "%@ timed out. Tankard stopped it so other Homebrew commands can run." = "%@ 已超时。Tankard 已将其停止，以便其他 Homebrew 命令可以运行。";
 "%@ uninstalled" = "已卸载 %@";
-"%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@" = "%@ 的升级已暂缓：Tankard 无法确定它是否正在运行。请退出它，然后运行：brew upgrade --cask %@";
-"%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@" = "%@ 的升级已暂缓：它正在运行。请退出它，然后运行：brew upgrade --cask %@";
+"%@ upgrade held: Tankard can't safely tell if it's running. Quit it if it's open, then run in Terminal: brew upgrade --cask %@" = "%1$@ 的升级已暂缓：Tankard 无法确定它是否正在运行。如果它已打开，请先退出，然后在“终端”中运行：brew upgrade --cask %2$@";
+"%@ upgrade held: it is running. Quit it, then run in Terminal: brew upgrade --cask %@" = "%1$@ 的升级已暂缓：它正在运行。请退出它，然后在“终端”中运行：brew upgrade --cask %2$@";
 "%@ upgraded" = "已升级 %@";
 "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ 已为升级而关闭，但升级未完成，它仍处于关闭状态。准备好后请重新打开。";
 "%@ was not running after the upgrade, so Tankard opened it again." = "升级后 %@ 没有在运行，因此 Tankard 已将其重新打开。";
@@ -1535,6 +1535,7 @@
 "Upgrade finished with problems" = "升级已完成，但有问题";
 "Upgrade finished; couldn't check restart" = "升级已完成；无法检查是否已重新启动";
 "Upgrade finished; restart needed" = "升级已完成；需要重新启动";
+"Upgrade held" = "升级已暂缓";
 "Upgrade installs without a bottle" = "升级将在没有 bottle 的情况下安装";
 "Upgrade only the %lld selected packages that have a newer version" = "仅升级所选的、有新版本的 %lld 个软件包";
 "Upgrade only what is selected, including rows the list does not show: %@" = "仅升级所选项目，包括列表未显示的行：%@";
@@ -1675,7 +1676,7 @@
 "changes where apps go, which Adopt and App Management rely on" = "会改变 App 的安装位置，而接管和 App 管理依赖于此";
 "couldn't check for remote sessions" = "无法检查远程会话";
 "couldn't start %@: %@" = "无法启动 %@：%@";
-"couldn't tell whether its app is running" = "无法判断其 App 是否正在运行";
+"couldn't tell whether its app is running; upgrade it by hand" = "无法确定其 App 是否正在运行；请手动升级";
 "dep" = "依赖";
 "dependency" = "依赖项";
 "deprecated" = "已弃用";
@@ -1746,8 +1747,8 @@
 "still outdated after brew upgrade" = "brew upgrade 后仍然过期";
 "stopped" = "已停止";
 "succeeded" = "成功";
-"tap added" = "已添加 tap";
-"tap removed" = "已移除 tap";
+"tap no longer in use" = "tap 已不再使用";
+"tap now in use" = "tap 现已使用";
 "tapped" = "已添加 tap";
 "the new version no longer supports macOS (it needs %@)" = "新版本不再支持 macOS（需要 %@）";
 "timed out" = "已超时";

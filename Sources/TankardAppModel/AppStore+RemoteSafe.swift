@@ -184,7 +184,8 @@ extension AppStore {
     /// it does nothing, so there is no `netstat` at launch or on every
     /// switch to the app.
     public func appDidBecomeActive() async {
-        guard !deferredUpgrades.isEmpty else { return }
+        // No list yet (just launched): not a look, and nothing to conclude from.
+        guard !deferredUpgrades.isEmpty, report != nil else { return }
         let now = deps.now()
         guard Self.activationOfferDue(last: lastActivationOffer, now: now, gap: deps.activationOfferGap) else { return }
         lastActivationOffer = now

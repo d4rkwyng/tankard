@@ -255,8 +255,9 @@ public extension UpgradeSession {
     /// clean upgrade.
     var doneNotification: UpgradeNotificationDiff.Message? {
         guard action == .upgrade, finishedCleanly else { return nil }
-        // Not the apps that had already updated themselves: nothing to claim.
-        let names = items.filter { !appUpdatedItself.contains($0.id) }.map(\.package.name)
+        // Not the apps that had already updated themselves, nor what another
+        // brew (Terminal) had already done: nothing to claim.
+        let names = items.filter { !appUpdatedItself.contains($0.id) && !doneElsewhere.contains($0.id) }.map(\.package.name)
         let n = names.count
         guard n > 0 else { return nil }
         let title = String(localized: "Tankard upgraded \(n) packages", bundle: L10n.bundle)

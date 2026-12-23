@@ -32,6 +32,13 @@ extension AppStore {
         return p.displayName ?? p.name
     }
 
+    /// 0.9.17: what to type after `brew upgrade --cask`: the short token, with
+    /// its tap when that isn't homebrew/cask (another tap can have the same one).
+    nonisolated static func terminalToken(_ p: Package) -> String {
+        guard let tap = p.tap, !tap.isEmpty, tap.lowercased() != "homebrew/cask" else { return p.name }
+        return p.qualifiedName
+    }
+
     /// The step's last look before it starts (after every step before it
     /// finished): an input-hook cask whose app is open now has the app quit,
     /// and is held, not started, when it can't be. `other`: the caller's own
@@ -72,7 +79,7 @@ extension AppStore {
         let signalOpen = AutoUpdateSafeMode.matchingSignalApps(p, running: running).filter { !open.contains($0) }
         if !signalOpen.isEmpty {
             let shown = Self.inputHookHeldName(p)
-            return hold(String(localized: "\(shown) upgrade held: it is running. Quit it, then run: brew upgrade --cask \(p.name)"))
+            return hold(String(localized: "\(shown) upgrade held: it is running. Quit it, then run in Terminal: brew upgrade --cask \(Self.terminalToken(p))"))
         }
         guard !open.isEmpty else {
             // Nothing found running. That only means "closed" when Tankard
@@ -81,7 +88,7 @@ extension AppStore {
             // no app artifact, or an app with no ID, can't be told: held.
             if !(p.appPaths ?? []).isEmpty, !(ids.isEmpty && (p.quitBundleIDs ?? []).isEmpty) { return nil }
             let shown = Self.inputHookHeldName(p)
-            return hold(String(localized: "\(shown) upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask \(p.name)"))
+            return hold(String(localized: "\(shown) upgrade held: Tankard can't safely tell if it's running. Quit it if it's open, then run in Terminal: brew upgrade --cask \(Self.terminalToken(p))"))
         }
         // "Don't quit running apps during upgrades" is the user's word: the
         // app isn't quit. Replaced while running is what locked a Mac, so

@@ -290,6 +290,8 @@ public struct BrewInfoJSON: Decodable, Sendable {
     public struct Cask: Decodable, Sendable {
         public var token: String
         public var fullToken: String
+        /// Tokens this cask had before a rename (`old_tokens`).
+        public var oldTokens: [String]?
         public var name: [String]?
         public var desc: String?
         public var tap: String?
@@ -503,6 +505,7 @@ public struct BrewInfoJSON: Decodable, Sendable {
             case caveatsRosetta = "caveats_rosetta"
             case supportedPlatforms = "supported_platforms"
             case fullToken = "full_token"
+            case oldTokens = "old_tokens"
             case installedTime = "installed_time"
             case autoUpdates = "auto_updates"
             case bundleShortVersion = "bundle_short_version"
@@ -513,6 +516,7 @@ public struct BrewInfoJSON: Decodable, Sendable {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             token = try c.decode(String.self, forKey: .token)
             fullToken = try c.decodeIfPresent(String.self, forKey: .fullToken) ?? token
+            oldTokens = try? c.decodeIfPresent([String].self, forKey: .oldTokens)
             name = try c.decodeIfPresent([String].self, forKey: .name)
             desc = try c.decodeIfPresent(String.self, forKey: .desc)
             tap = try c.decodeIfPresent(String.self, forKey: .tap)

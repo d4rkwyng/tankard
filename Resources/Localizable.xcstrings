@@ -5046,6 +5046,58 @@
         }
       }
     },
+    "%@ upgrade held: Tankard can't safely tell if it's running. Quit it if it's open, then run in Terminal: brew upgrade --cask %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: Upgrade zurückgehalten. Tankard kann nicht sicher erkennen, ob die App läuft. Beende sie, falls sie geöffnet ist, und führe dann im Terminal aus: brew upgrade --cask %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à niveau de %1$@ suspendue : Tankard ne peut pas déterminer avec certitude si l’app est ouverte. Quittez-la si elle est ouverte, puis exécutez dans le Terminal : brew upgrade --cask %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualización de %1$@ en espera: Tankard no puede saber con seguridad si la app está en ejecución. Ciérrala si está abierta y luego ejecuta en Terminal: brew upgrade --cask %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@のアップグレードを保留しました。アプリが実行中かどうかを、Tankardでは確実に判断できません。開いている場合は終了してから、ターミナルで次を実行してください: brew upgrade --cask %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 的升级已暂缓：Tankard 无法确定它是否正在运行。如果它已打开，请先退出，然后在“终端”中运行：brew upgrade --cask %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualização de %1$@ em espera: o Tankard não consegue saber com segurança se o app está em execução. Encerre-o se estiver aberto e execute no Terminal: brew upgrade --cask %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiornamento di %1$@ sospeso: Tankard non riesce a stabilire con certezza se l’app è in esecuzione. Chiudila se è aperta, poi esegui nel Terminale: brew upgrade --cask %2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 업그레이드를 보류했습니다. 앱이 실행 중인지 Tankard가 확실하게 확인할 수 없습니다. 열려 있으면 종료한 후 터미널에서 다음 명령을 실행하세요: brew upgrade --cask %2$@"
+          }
+        }
+      }
+    },
     "%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@": {
       "localizations": {
         "de": {
@@ -5094,6 +5146,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 업그레이드를 보류했습니다. 앱이 실행 중인지 Tankard가 확실하게 확인할 수 없습니다. 종료한 후 다음 명령을 실행하세요: brew upgrade --cask %@"
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "%@ upgrade held: it is running. Quit it, then run in Terminal: brew upgrade --cask %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: Upgrade zurückgehalten, weil die App läuft. Beende sie und führe dann im Terminal aus: brew upgrade --cask %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à niveau de %1$@ suspendue : l’app est ouverte. Quittez-la, puis exécutez dans le Terminal : brew upgrade --cask %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualización de %1$@ en espera: la app está en ejecución. Ciérrala y luego ejecuta en Terminal: brew upgrade --cask %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@のアップグレードを保留しました。アプリが実行中です。終了してから、ターミナルで次を実行してください: brew upgrade --cask %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 的升级已暂缓：它正在运行。请退出它，然后在“终端”中运行：brew upgrade --cask %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualização de %1$@ em espera: o app está em execução. Encerre-o e execute no Terminal: brew upgrade --cask %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiornamento di %1$@ sospeso: l’app è in esecuzione. Chiudila, poi esegui nel Terminale: brew upgrade --cask %2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 업그레이드를 보류했습니다. 앱이 실행 중입니다. 종료한 후 터미널에서 다음 명령을 실행하세요: brew upgrade --cask %2$@"
           }
         }
       }
@@ -5148,7 +5253,8 @@
             "value": "%@ 업그레이드를 보류했습니다. 앱이 실행 중입니다. 종료한 후 다음 명령을 실행하세요: brew upgrade --cask %@"
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "%@ upgraded": {
       "localizations": {
@@ -85849,6 +85955,58 @@
         }
       }
     },
+    "Upgrade held": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upgrade zurückgehalten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à niveau suspendue"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualización en espera"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップグレードを保留しました"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升级已暂缓"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualização em espera"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiornamento sospeso"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업그레이드 보류됨"
+          }
+        }
+      }
+    },
     "Upgrade installs without a bottle": {
       "localizations": {
         "de": {
@@ -94433,6 +94591,59 @@
             "value": "앱이 실행 중인지 확인할 수 없음"
           }
         }
+      },
+      "extractionState": "stale"
+    },
+    "couldn't tell whether its app is running; upgrade it by hand": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "es ließ sich nicht feststellen, ob die App läuft; aktualisiere sie manuell"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "impossible de savoir si son app est ouverte ; mettez-la à niveau manuellement"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no se pudo saber si su app está en ejecución; actualízala manualmente"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリが実行中かどうか確認できませんでした。手動でアップグレードしてください"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法确定其 App 是否正在运行；请手动升级"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível saber se o app está em execução; atualize-o manualmente"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "impossibile stabilire se l’app è in esecuzione; aggiornala manualmente"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱이 실행 중인지 확인할 수 없습니다. 직접 업그레이드하세요"
+          }
+        }
       }
     },
     "dep": {
@@ -98125,6 +98336,111 @@
             "value": "tap 추가됨"
           }
         }
+      },
+      "extractionState": "stale"
+    },
+    "tap no longer in use": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap nicht mehr in Verwendung"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tap qui n’est plus utilisé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tap que ya no se usa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用されなくなったtap"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tap 已不再使用"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tap não está mais em uso"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tap non più in uso"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "더 이상 사용하지 않는 tap"
+          }
+        }
+      }
+    },
+    "tap now in use": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap jetzt in Verwendung"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tap désormais utilisé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tap ahora en uso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在使用中のtap"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tap 现已使用"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tap agora em uso"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tap ora in uso"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 사용 중인 tap"
+          }
+        }
       }
     },
     "tap removed": {
@@ -98177,7 +98493,8 @@
             "value": "tap 제거됨"
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "tapped": {
       "localizations": {

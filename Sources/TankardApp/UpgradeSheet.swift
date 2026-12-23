@@ -275,6 +275,7 @@ struct UpgradeSheet: View {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(session.appNotices, id: \.self) { line in
                         Text(line).font(.system(size: 12)).fixedSize(horizontal: false, vertical: true)
+                            .textSelection(.enabled) // the command in it can be copied
                     }
                 }
                 .accessibilityIdentifier("session.appNotices")
