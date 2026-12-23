@@ -402,6 +402,10 @@ public enum EnvironmentPolicy {
         default:
             break
         }
+        if intelbrew.detected, key == Intelbrew.brewRemoteKey {
+            // Not always in `env`: Tankard passes it only when it is the fork.
+            return Intelbrew.isBrewFork(value) ? nil : .intelbrew
+        }
         if intelbrew.detected, let mine = intelbrew.env[key] {
             if key == Intelbrew.noAPIKey { return brewOn(key, value) ? nil : .intelbrew }
             return Intelbrew.normalize(remote: value) == Intelbrew.normalize(remote: mine) ? nil : .intelbrew

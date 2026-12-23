@@ -243,7 +243,8 @@ directly to `posix_spawn` with no shell in between:
 | `HOME`, `USER`, `LOGNAME`, `TMPDIR` | from the process (with Foundation fallbacks) |
 | `LANG` | `en_US.UTF-8` |
 | `PATH` | `<brew's bin dir>:<prefix>/sbin:/usr/bin:/bin` |
-| `HOMEBREW_NO_INSTALL_FROM_API=1`, `HOMEBREW_CORE_GIT_REMOTE`, `HOMEBREW_BREW_GIT_REMOTE` | Intelbrew mode only (the fork URLs, or your own spelling of them, such as an ssh URL) |
+| `HOMEBREW_NO_INSTALL_FROM_API=1`, `HOMEBREW_CORE_GIT_REMOTE` | Intelbrew mode only (the fork's URL, or your own spelling of it, such as an ssh URL) |
+| `HOMEBREW_BREW_GIT_REMOTE` | Intelbrew mode, and only when you set it to the fork yourself. `brew update` moves Homebrew's own origin to this value, so Tankard never adds it; without it, Homebrew keeps the origin it has |
 | `HOMEBREW_NO_AUTO_UPDATE=1` | read-only queries (all of step 1) |
 | `HOMEBREW_NO_ENV_HINTS=1`, `HOMEBREW_NO_COLOR=1` | always |
 | `HOMEBREW_COLOR`, `HOMEBREW_VERBOSE`, `HOMEBREW_VERBOSE_USING_DOTS`, `HOMEBREW_DEBUG` | never (Tankard reads brew's output) |
