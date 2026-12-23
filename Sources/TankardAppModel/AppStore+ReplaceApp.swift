@@ -206,6 +206,9 @@ public struct AppReplaceSafety: Sendable {
     /// reaches finishLive. A crash before that leaves the file; launch may
     /// log its text and never uses it as a path.
     static let originFile = ".origin"
+    /// Beside a copy while it is being made and checked; removed once it is
+    /// whole. Still there at a launch: the copy was cut short.
+    static let copyingFile = ".copying"
 
     /// The copies under `root` (<uuid>/<name>.app), sorted. Reads only.
     public static func leftoverCopies(root: URL) -> [String] {
@@ -466,7 +469,9 @@ public struct AppReplaceSafety: Sendable {
                 let dir = root.appendingPathComponent(UUID().uuidString)
                 try fm.createDirectory(at: dir, withIntermediateDirectories: true)
                 let dest = dir.appendingPathComponent((appPath as NSString).lastPathComponent)
+                let copying = dir.appendingPathComponent(copyingFile)
                 do {
+                    try Data().write(to: copying)
                     // Same volume: an APFS clone. Otherwise a plain copy.
                     let clone = sameVolume?(appPath, dir.path) ?? AppReplaceSafety.sameVolume(appPath, dir.path)
                     if let copy {
@@ -489,6 +494,12 @@ public struct AppReplaceSafety: Sendable {
                 case .tooLarge:
                     try? fm.removeItem(at: dir)
                     throw BackupError.tooLarge
+                }
+                do {
+                    try fm.removeItem(at: copying)
+                } catch {
+                    try? fm.removeItem(at: dir)
+                    throw error
                 }
                 // Written once the copy is whole: a copy cut short by a
                 // crash has no origin and is never put back by itself.
@@ -677,6 +688,8 @@ public struct AppReplaceSafety: Sendable {
         /// `<name>.app.partial` or `<name>.app.partial-<n>`: what brew left
         /// behind and Tankard moved aside. Not a safety copy of the app.
         var partial: Bool
+        /// Tankard quit or crashed while making this copy (`copyingFile`).
+        var incomplete = false
     }
 
     /// The app name inside `<name>.app.partial` or `<name>.app.partial-<n>`,
@@ -705,7 +718,8 @@ public struct AppReplaceSafety: Sendable {
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
             if !trimmed.isEmpty { recorded = String(trimmed.prefix(500)) }
         }
-        return DescribedLeftover(path: path, appName: appName, made: made, recordedPath: recorded, partial: partial)
+        return DescribedLeftover(path: path, appName: appName, made: made, recordedPath: recorded, partial: partial,
+                                 incomplete: !partial && fm.fileExists(atPath: (dir as NSString).appendingPathComponent(copyingFile)))
     }
 
     static func directoryDate(_ path: String) -> Date? {
@@ -747,6 +761,8 @@ extension AppStore {
                 } else {
                     replaceLog.notice("Replace with Homebrew's Version: what Homebrew left of \(item.appName, privacy: .private) is at \(item.path, privacy: .private); kept, not moved or deleted")
                 }
+            } else if item.incomplete {
+                replaceLog.notice("Replace with Homebrew's Version: a safety copy of \(item.appName, privacy: .private) at \(item.path, privacy: .private) was cut short; kept, not moved or deleted")
             } else if let recorded = item.recordedPath {
                 replaceLog.notice("Replace with Homebrew's Version: an earlier run left a safety copy of \(item.appName, privacy: .private) at \(item.path, privacy: .private); recorded path \(recorded, privacy: .private) is display only; kept, not moved or deleted")
             } else {
@@ -757,10 +773,16 @@ extension AppStore {
         // the partial is what Homebrew left, not a copy of the old app.
         // Show in Finder still selects every path. Nothing is moved.
         var sentences: [String] = []
-        if let newest = found.filter({ !$0.partial }).max(by: { $0.made < $1.made }) {
+        if let newest = found.filter({ !$0.partial && !$0.incomplete }).max(by: { $0.made < $1.made }) {
             let when = newest.made.formatted(date: .abbreviated, time: .shortened)
             let name = newest.appName
             sentences.append(String(localized: "Tankard kept a safety copy of \(name) from \(when)."))
+        }
+        // brew starts only after a whole copy, so the app is as it was.
+        if let newest = found.filter(\.incomplete).max(by: { $0.made < $1.made }) {
+            let when = newest.made.formatted(date: .abbreviated, time: .shortened)
+            let name = newest.appName
+            sentences.append(String(localized: "Tankard was interrupted while copying \(name) on \(when), so that copy isn't complete. The app itself wasn't changed."))
         }
         if let newest = found.filter(\.partial).max(by: { $0.made < $1.made }) {
             let when = newest.made.formatted(date: .abbreviated, time: .shortened)

@@ -1957,7 +1957,14 @@ public final class AppStore {
         // 0.9.4 (bug hunt R4): every open app of each cask, not only the
         // first: one acknowledged app no longer stands for the others.
         return casks.flatMap { p in
-            AutoUpdateSafeMode.runningApps(p, running: running, resolved: Self.isInputHook(p) ? resolvedBundleIDs(p) : []).map {
+            let hook = Self.isInputHook(p)
+            // Open, though only its `uninstall signal` IDs say so: the step
+            // is held whatever the setting (`quitInputHookApps`).
+            let found = hook ? AutoUpdateSafeMode.matchingRunningApps(p, running: running, resolved: resolvedBundleIDs(p)) : []
+            if hook, let app = AutoUpdateSafeMode.matchingSignalApps(p, running: running).first(where: { !found.contains($0) }) {
+                return [RunningCaskApp(packageID: p.id, name: Self.inputHookHeldName(p), identity: app.bundleID, held: true)]
+            }
+            return AutoUpdateSafeMode.runningApps(p, running: running, resolved: hook ? resolvedBundleIDs(p) : []).map {
                 RunningCaskApp(packageID: p.id, name: $0.name.hasSuffix(".app") ? String($0.name.dropLast(4)) : p.name,
                                identity: $0.identity, held: dontQuit)
             }

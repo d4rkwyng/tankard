@@ -25,6 +25,8 @@ public struct BrewService: Decodable, Sendable, Equatable, Identifiable {
     public var logPath: String?
     public var errorLogPath: String?
     public var schedulable: Bool?
+    /// The file launchd runs it from (`brew services info` only).
+    public var loadedFile: String?
 
     public var id: String { name }
 
@@ -34,6 +36,7 @@ public struct BrewService: Decodable, Sendable, Equatable, Identifiable {
         case serviceName = "service_name"
         case logPath = "log_path"
         case errorLogPath = "error_log_path"
+        case loadedFile = "loaded_file"
     }
 
     public init(name: String, status: ServiceStatus, user: String? = nil, file: String? = nil, exitCode: Int? = nil) {
@@ -58,6 +61,7 @@ public struct BrewService: Decodable, Sendable, Equatable, Identifiable {
         registered = try? c.decodeIfPresent(Bool.self, forKey: .registered)
         command = try? c.decodeIfPresent(String.self, forKey: .command)
         logPath = try? c.decodeIfPresent(String.self, forKey: .logPath)
+        loadedFile = try? c.decodeIfPresent(String.self, forKey: .loadedFile)
         errorLogPath = try? c.decodeIfPresent(String.self, forKey: .errorLogPath)
         schedulable = try? c.decodeIfPresent(Bool.self, forKey: .schedulable)
     }
@@ -152,16 +156,33 @@ public enum BrewServices {
         ["services", "info", "--json", "--", name]
     }
 
-    public static func arguments(_ action: ServiceAction, _ name: String) -> [String] {
-        ["services", action.rawValue, "--", name]
+    /// `file`: restart only, `brew services restart --file=`. Without it
+    /// brew starts the formula's own file instead (services/subcommand/restart.rb).
+    public static func arguments(_ action: ServiceAction, _ name: String, file: String? = nil) -> [String] {
+        ["services", action.rawValue] + fileOption(action, file) + ["--", name]
+    }
+
+    private static func fileOption(_ action: ServiceAction, _ file: String?) -> [String] {
+        guard action == .restart, let file else { return [] }
+        return ["--file=" + file]
+    }
+
+    /// The file of a service started with `brew services run --file=`: the
+    /// one launchd runs, when it is neither the registered copy nor a
+    /// formula's own (in opt or the Cellar, of any version). `s` is an
+    /// `info` row; nil from a `list` row, which has no loaded file.
+    public static func customFile(of s: BrewService) -> String? {
+        guard let loaded = s.loadedFile, loaded.hasPrefix("/"), loaded != s.file else { return nil }
+        let own = ["/Cellar/", "/opt/\(s.name)/", "/LaunchAgents/", "/LaunchDaemons/"]
+        return own.contains(where: loaded.contains) ? nil : loaded
     }
 
     /// 0.8.5 (bug hunt L12): the command as the user would type it, for the
     /// Command box: no `--` unless the name could be read as an option
     /// (a formula name never starts with "-"). brew treats both the same:
     /// `brew services info --json <name>` and `… -- <name>` print the same.
-    public static func displayArguments(_ action: ServiceAction, _ name: String) -> [String] {
-        name.hasPrefix("-") ? arguments(action, name) : ["services", action.rawValue, name]
+    public static func displayArguments(_ action: ServiceAction, _ name: String, file: String? = nil) -> [String] {
+        name.hasPrefix("-") ? arguments(action, name, file: file) : ["services", action.rawValue] + fileOption(action, file) + [name]
     }
 
     /// `brew services list --json` (brew prints `[]` when there are none,

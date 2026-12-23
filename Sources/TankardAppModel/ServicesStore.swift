@@ -70,7 +70,7 @@ public final class ServicesStore {
 
     /// The command for an action, as the user would type it.
     public func command(_ action: ServiceAction, _ s: BrewService) -> String {
-        BrewCommands.display(BrewServices.displayArguments(action, s.name))
+        BrewCommands.display(BrewServices.displayArguments(action, s.name, file: info[s.name].flatMap(BrewServices.customFile)))
     }
 
     /// What to run in Terminal instead, for a service only root can control.
@@ -118,7 +118,13 @@ public final class ServicesStore {
             actionProblem = (s.id, Self.sudoError(action, s, command: sudoCommand(action, s)))
             return
         }
-        let args = BrewServices.arguments(action, s.name)
+        // tank-astra-66: a restart keeps the file the service runs from. Read
+        // now: the pane's row may be from before it was started in Terminal.
+        if action == .restart {
+            info[s.name] = nil
+            await loadInfo(s.name)
+        }
+        let args = BrewServices.arguments(action, s.name, file: info[s.name].flatMap(BrewServices.customFile))
         guard let r = await store.runQuick(args) else { return }
         if r.failed {
             let sudo = Self.outputNeedsSudo(r.lines, currentUser: currentUser) ? sudoCommand(action, s) : nil

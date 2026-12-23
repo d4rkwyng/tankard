@@ -27,6 +27,7 @@
 "%@ (hidden by filter)" = "%@(필터로 숨겨짐)";
 "%@ and %lld more" = "%@ 외 %lld개";
 "%@ and more" = "%@ 등";
+"%@ are open, so their upgrades will be held. The result will say how to upgrade them." = "%@이(가) 열려 있어 해당 업그레이드가 보류됩니다. 업그레이드 방법은 결과에 표시됩니다.";
 "%@ can't be uninstalled" = "%@을(를) 제거할 수 없음";
 "%@ cancelled" = "%@ 취소됨";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "%1$@이(가) 스캔 이후 변경되어(현재 버전 %2$@) Tankard가 교체하지 않았습니다. 다시 스캔을 클릭해 Homebrew로 할 수 있는 작업을 확인하세요.";
@@ -62,6 +63,7 @@
 "%@ is installed" = "%@ 설치됨";
 "%@ is not running and Tankard could not open it again. Open it from the Applications folder when you are at this Mac." = "%@이(가) 실행 중이 아니며 Tankard도 다시 열지 못했습니다. 이 Mac 앞에 있을 때 응용 프로그램 폴더에서 여세요.";
 "%@ is now %@: it was already being changed, so Tankard let it finish." = "%@이(가) 이제 %@입니다. 이미 변경 중이었으므로 Tankard가 완료되도록 두었습니다.";
+"%@ is open, so its upgrade will be held. The result will say how to upgrade it." = "%@이(가) 열려 있어 업그레이드가 보류됩니다. 업그레이드 방법은 결과에 표시됩니다.";
 "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you." = "%@이(가) 열려 있습니다. 먼저 종료한 다음 다시 확인을 클릭하세요. Tankard가 대신 종료하지 않습니다.";
 "%@ is partly installed: Homebrew lists %@, but the macOS installer's record is missing. Run it again to finish it." = "%@이(가) 일부만 설치되었습니다. Homebrew에는 %@(으)로 표시되지만 macOS 설치 프로그램의 기록이 없습니다. 완료하려면 다시 실행하세요.";
 "%@ is partly installed: Homebrew lists %@, but the macOS installer's record is newer. Run it again to finish it." = "%@이(가) 일부만 설치되었습니다. Homebrew에는 %@(으)로 표시되지만 macOS 설치 프로그램의 기록이 더 최신입니다. 완료하려면 다시 실행하세요.";
@@ -1309,6 +1311,7 @@
 "Tankard update available" = "Tankard 업데이트 사용 가능";
 "Tankard updates itself through brew" = "Tankard는 brew를 통해 스스로 업데이트합니다";
 "Tankard upgraded %lld packages" = "Tankard가 패키지 %lld개를 업그레이드함";
+"Tankard was interrupted while copying %@ on %@, so that copy isn't complete. The app itself wasn't changed." = "%2$@에 %1$@을(를) 복사하던 중 Tankard가 중단되어 해당 복사본이 완전하지 않습니다. 앱 자체는 변경되지 않았습니다.";
 "Tankard was updated during this run, so it can't ask for your password until it restarts: the new version isn't running until you relaunch Tankard. Relaunch Tankard, then retry, or run this in Terminal:" = "이번 실행 중에 Tankard가 업데이트되어 다시 시작하기 전까지 암호를 요청할 수 없습니다. 새 버전은 Tankard를 다시 시작해야 실행됩니다. Tankard를 다시 시작한 다음 재시도하거나 터미널에서 다음을 실행하세요:";
 "Tankard was upgraded" = "Tankard가 업그레이드됨";
 "Tankard was upgraded during this run. The new version isn't running until you relaunch Tankard." = "이번 실행 중에 Tankard가 업데이트되었습니다. 새 버전은 Tankard를 다시 시작해야 실행됩니다.";

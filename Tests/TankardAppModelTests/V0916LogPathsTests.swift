@@ -49,7 +49,7 @@ struct V0916LogPathsTests {
             #expect(publicPaths.isEmpty, "\(file): \(publicPaths)")
         }
         let replace = try String(contentsOf: packageRoot.appendingPathComponent("Sources/TankardAppModel/AppStore+ReplaceApp.swift"), encoding: .utf8)
-        #expect(replace.components(separatedBy: "\\(item.path, privacy: .private)").count - 1 == 4, "all four leftover lines name the path privately")
+        #expect(replace.components(separatedBy: "\\(item.path, privacy: .private)").count - 1 == 5, "all five leftover lines name the path privately")
         let update = try String(contentsOf: packageRoot.appendingPathComponent("Sources/TankardAppModel/AppStore+SelfUpdate.swift"), encoding: .utf8)
         #expect(update.contains("not reopening: \\(why, privacy: .private)"))
         // The verdict itself still names the path, for the alert's log.
