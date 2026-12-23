@@ -184,6 +184,6 @@ struct V0917OpenedAppAndResplitTests {
         #expect(store.upgrade == nil)
         let plan = try #require(store.upgradePlan)
         #expect(plan.rows.contains { $0.package.name == "tailscale-app" })
-        #expect(plan.runningApps.contains { $0.packageID == "cask:google-chrome" })
+        #expect(plan.runningApps.map(\.name) == ["Google Chrome"])
     }
 }
