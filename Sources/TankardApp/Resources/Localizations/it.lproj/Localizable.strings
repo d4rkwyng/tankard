@@ -1361,6 +1361,7 @@
 "The installer asks for your password and runs in Terminal. When it finishes, come back and click Check Again." = "Il programma di installazione chiede la tua password e viene eseguito nel Terminale. Al termine, torna qui e clicca su Controlla di nuovo.";
 "The last %lld are kept in Application Support." = "Gli ultimi %lld sono conservati in Application Support.";
 "The last %lld automatic runs. brew's full output is in %@." = "Le ultime %lld esecuzioni automatiche. L'output completo di brew è in %@.";
+"The last background check for new versions failed. Tankard tries again later; Refresh checks now." = "L'ultima ricerca di nuove versioni in background non è riuscita. Tankard riproverà più tardi; Aggiorna controlla subito.";
 "The last scan (%@) found none." = "L’ultima scansione (%@) non ne ha trovate.";
 "The last upgrade didn't finish" = "L'ultimo aggiornamento non è terminato";
 "The list changed while this sheet was open, so nothing was removed. Check the new list, then click Remove again." = "L'elenco è cambiato mentre questa finestra era aperta, quindi non è stato rimosso nulla. Controlla il nuovo elenco, poi fai di nuovo clic su Rimuovi.";

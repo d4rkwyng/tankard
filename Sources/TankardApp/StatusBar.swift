@@ -19,7 +19,8 @@ struct StatusBar: View {
                     TimelineView(.periodic(from: .now, by: 30)) { ctx in
                         Text("Updated \(updatedAgo(updated, now: ctx.date))")
                             .help(updated.formatted(date: .abbreviated, time: .standard)
-                                  + (store.reportFromCache ? String(localized: " (from cache)") : ""))
+                                  + (store.reportFromCache ? String(localized: " (from cache)") : "")
+                                  + (store.backgroundCheckFailureNote.map { "\n" + $0 } ?? ""))
                     }
                 }
                 if let phase = store.refreshPhase {

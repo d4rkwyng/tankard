@@ -75,3 +75,31 @@ struct V0917RemoteAfterConfirmTests {
         #expect(store.upgrade?.items.count == 2)
     }
 }
+
+/// The footer's "Updated just now" hid a failed background check.
+@MainActor
+struct V0917BackgroundCheckNoteTests {
+    @Test func aFailedCheckIsNotedUntilAnUpdateSucceeds() async throws {
+        let r = try await ParallelLoadTests().rig(backgroundUpdates: true, stream: { args, out in
+            out(Data("Error: something broke\n".utf8))
+            return args.first == "update" ? 1 : 0
+        })
+        defer { try? FileManager.default.removeItem(at: r.dir) }
+        await r.store.start()
+        await r.store.insights.waitForIdle()
+        #expect(r.store.backgroundCheckFailureNote == nil)
+        let ok = await r.store.runBackgroundUpdate()
+        try #require(!ok)
+        #expect(r.store.backgroundCheckFailureNote != nil)
+        // Refresh ran brew update since.
+        let failed = try #require(r.store.lastBackgroundUpdateFailure)
+        r.store.settings.lastBrewUpdate = failed.addingTimeInterval(60)
+        #expect(r.store.backgroundCheckFailureNote == nil)
+    }
+
+    @Test func theFooterShowsIt() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let bar = try String(contentsOf: root.appendingPathComponent("Sources/TankardApp/StatusBar.swift"), encoding: .utf8)
+        #expect(bar.contains("store.backgroundCheckFailureNote"))
+    }
+}
