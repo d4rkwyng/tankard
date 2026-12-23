@@ -56,6 +56,12 @@ public struct StatusClassifier: Sendable {
         return "\(tap)/\(name)"
     }
 
+    /// The ids of `names`, a package's names before a rename; nil for none.
+    static func formerIDs(_ kind: String, tap: String?, names: [String]?) -> [String]? {
+        guard let names, !names.isEmpty else { return nil }
+        return names.map { "\(kind):" + qualified(tap: tap, name: $0) }
+    }
+
     public func classify(formula f: BrewInfoJSON.Formula, outdated: Bool) -> Package {
         // Newest installed keg, by brew's own ordering.
         let kegs = f.installed
@@ -133,7 +139,8 @@ public struct StatusClassifier: Sendable {
             conflictsWithReasons: f.conflictsWithReasons,
             requiresLinux: f.requiresLinux,
             macosMinimum: f.macosRequirement?.version,
-            hasPostInstall: f.hasPostInstall
+            hasPostInstall: f.hasPostInstall,
+            formerIDs: Self.formerIDs("formula", tap: f.tap, names: f.oldnames)
         )
     }
 
@@ -198,7 +205,8 @@ public struct StatusClassifier: Sendable {
             macosExact: c.dependsOn?.macos.exact,
             requiredArch: c.dependsOn?.arch,
             caveatsRosetta: c.caveatsRosetta,
-            supportedPlatforms: c.supportedPlatforms
+            supportedPlatforms: c.supportedPlatforms,
+            formerIDs: Self.formerIDs("cask", tap: c.tap, names: c.oldTokens)
         )
     }
 

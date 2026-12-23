@@ -289,7 +289,7 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
         case .dependentCompiles(let p, let d): return String(localized: "upgrading \(p) would need \(d) rebuilt from source; upgrade by hand")
         case .appRunning(let a): return String(localized: "\(a) is running")
         case .inputHookRunning(let a): return String(localized: "\(a) is running and watches the keyboard, so an automatic run leaves it alone; close it and the next run upgrades it")
-        case .appUnknown: return String(localized: "couldn't tell whether its app is running")
+        case .appUnknown: return String(localized: "couldn't tell whether its app is running; upgrade it by hand")
         case .tankardItself: return String(localized: "Tankard updates itself through brew")
         case .versionSkipped(let v): return String(localized: "you chose to skip \(v)")
         case .remoteSessionConnected: return String(localized: "a remote session is connected")

@@ -805,6 +805,10 @@ public final class UpgradeSession: Identifiable {
             // 0.8.10: the app is the cask's version; brew's exit is a warning.
             if !replacedDespiteError.isEmpty { return String(localized: "\(verb) finished with a warning") }
             if !stillInstalled.isEmpty { return String(localized: "Uninstall incomplete") }
+            // 0.9.17: every step was held (its app is open, or may be): nothing was upgraded.
+            if action == .upgrade, !appNotices.isEmpty, !items.isEmpty, items.allSatisfy({ $0.state == .skipped }) {
+                return String(localized: "Upgrade held")
+            }
             if !unchanged.isEmpty, succeededCount == 0 {
                 if appUpdatedItself.isEmpty { return String(localized: "Already up to date (done elsewhere)") }
                 if doneElsewhere.isEmpty { return String(localized: "Already up to date (app updated itself)") }

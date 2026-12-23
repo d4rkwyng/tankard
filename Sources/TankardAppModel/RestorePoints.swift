@@ -170,6 +170,8 @@ public struct RestoreDiff: Sendable, Equatable {
     public var downgraded: [Change] = []
     public var added: [Package] = []
     public var removed: [RestorePointPackage] = []
+    /// Taps that have packages installed now and had none then, and the
+    /// reverse. Not whether the tap itself is there: a point doesn't know.
     public var tapsAdded: [String] = []
     public var tapsRemoved: [String] = []
     public var pinsChanged: [String] = []

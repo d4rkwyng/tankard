@@ -96,8 +96,8 @@
 "%@ stopped" = "%@ stopped";
 "%@ timed out. Tankard stopped it so other Homebrew commands can run." = "%@ timed out. Tankard stopped it so other Homebrew commands can run.";
 "%@ uninstalled" = "%@ uninstalled";
-"%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@" = "%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@";
-"%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@" = "%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@";
+"%@ upgrade held: Tankard can't safely tell if it's running. Quit it if it's open, then run in Terminal: brew upgrade --cask %@" = "%@ upgrade held: Tankard can't safely tell if it's running. Quit it if it's open, then run in Terminal: brew upgrade --cask %@";
+"%@ upgrade held: it is running. Quit it, then run in Terminal: brew upgrade --cask %@" = "%@ upgrade held: it is running. Quit it, then run in Terminal: brew upgrade --cask %@";
 "%@ upgraded" = "%@ upgraded";
 "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready.";
 "%@ was not running after the upgrade, so Tankard opened it again." = "%@ was not running after the upgrade, so Tankard opened it again.";
@@ -1537,6 +1537,7 @@
 "Upgrade finished with problems" = "Upgrade finished with problems";
 "Upgrade finished; couldn't check restart" = "Upgrade finished; couldn't check restart";
 "Upgrade finished; restart needed" = "Upgrade finished; restart needed";
+"Upgrade held" = "Upgrade held";
 "Upgrade installs without a bottle" = "Upgrade installs without a bottle";
 "Upgrade only the %lld selected packages that have a newer version" = "Upgrade only the %lld selected packages that have a newer version";
 "Upgrade only what is selected, including rows the list does not show: %@" = "Upgrade only what is selected, including rows the list does not show: %@";
@@ -1677,7 +1678,7 @@
 "changes where apps go, which Adopt and App Management rely on" = "changes where apps go, which Adopt and App Management rely on";
 "couldn't check for remote sessions" = "couldn't check for remote sessions";
 "couldn't start %@: %@" = "couldn't start %@: %@";
-"couldn't tell whether its app is running" = "couldn't tell whether its app is running";
+"couldn't tell whether its app is running; upgrade it by hand" = "couldn't tell whether its app is running; upgrade it by hand";
 "dep" = "dep";
 "dependency" = "dependency";
 "deprecated" = "deprecated";
@@ -1748,8 +1749,8 @@
 "still outdated after brew upgrade" = "still outdated after brew upgrade";
 "stopped" = "stopped";
 "succeeded" = "succeeded";
-"tap added" = "tap added";
-"tap removed" = "tap removed";
+"tap no longer in use" = "tap no longer in use";
+"tap now in use" = "tap now in use";
 "tapped" = "tapped";
 "the new version no longer supports macOS (it needs %@)" = "the new version no longer supports macOS (it needs %@)";
 "timed out" = "timed out";

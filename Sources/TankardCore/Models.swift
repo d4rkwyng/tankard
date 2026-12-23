@@ -205,6 +205,9 @@ public struct Package: Codable, Sendable, Identifiable, Equatable {
     /// Formula defines a `post_install` step.
     public var hasPostInstall: Bool? = nil
     public var supportedPlatforms: [String]? = nil
+    /// The ids this package had before Homebrew renamed it, so what was
+    /// saved under one (a skipped version) can follow. nil: never renamed.
+    public var formerIDs: [String]? = nil
 
     /// A placeholder row for a sheet run that isn't about one package
     /// (`brew cleanup`). Not a real package: its id starts with "command:".

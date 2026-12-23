@@ -164,8 +164,8 @@ struct RestoreDiffView: View {
                     }
                     if !diff.tapsAdded.isEmpty || !diff.tapsRemoved.isEmpty || !diff.pinsChanged.isEmpty {
                         DiffSection(title: String(localized: "Taps and pins")) {
-                            ForEach(diff.tapsAdded, id: \.self) { PlainDiffRow(name: $0, detail: String(localized: "tap added"), note: "") }
-                            ForEach(diff.tapsRemoved, id: \.self) { PlainDiffRow(name: $0, detail: String(localized: "tap removed"), note: "") }
+                            ForEach(diff.tapsAdded, id: \.self) { PlainDiffRow(name: $0, detail: String(localized: "tap now in use"), note: "") }
+                            ForEach(diff.tapsRemoved, id: \.self) { PlainDiffRow(name: $0, detail: String(localized: "tap no longer in use"), note: "") }
                             ForEach(diff.pinsChanged, id: \.self) { PlainDiffRow(name: $0, detail: String(localized: "pin changed"), note: "") }
                         }
                     }

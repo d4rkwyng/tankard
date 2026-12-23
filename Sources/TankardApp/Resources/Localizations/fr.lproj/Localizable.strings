@@ -96,8 +96,8 @@
 "%@ stopped" = "%@ arrêté";
 "%@ timed out. Tankard stopped it so other Homebrew commands can run." = "%@ a dépassé le délai. Tankard l’a arrêté pour que d’autres commandes Homebrew puissent s’exécuter.";
 "%@ uninstalled" = "%@ désinstallé";
-"%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@" = "Mise à niveau de %@ suspendue : Tankard ne peut pas déterminer avec certitude si l’app est ouverte. Quittez-la, puis exécutez : brew upgrade --cask %@";
-"%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@" = "Mise à niveau de %@ suspendue : l’app est ouverte. Quittez-la, puis exécutez : brew upgrade --cask %@";
+"%@ upgrade held: Tankard can't safely tell if it's running. Quit it if it's open, then run in Terminal: brew upgrade --cask %@" = "Mise à niveau de %1$@ suspendue : Tankard ne peut pas déterminer avec certitude si l’app est ouverte. Quittez-la si elle est ouverte, puis exécutez dans le Terminal : brew upgrade --cask %2$@";
+"%@ upgrade held: it is running. Quit it, then run in Terminal: brew upgrade --cask %@" = "Mise à niveau de %1$@ suspendue : l’app est ouverte. Quittez-la, puis exécutez dans le Terminal : brew upgrade --cask %2$@";
 "%@ upgraded" = "%@ mis à niveau";
 "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ a été fermée pour sa mise à niveau, qui n’a pas abouti, et reste fermée. Rouvrez-la quand vous voulez.";
 "%@ was not running after the upgrade, so Tankard opened it again." = "%@ n'était pas en cours d'exécution après la mise à jour ; Tankard l'a donc rouvert.";
@@ -1537,6 +1537,7 @@
 "Upgrade finished with problems" = "Mise à jour terminée avec des problèmes";
 "Upgrade finished; couldn't check restart" = "Mise à niveau terminée ; impossible de vérifier le redémarrage";
 "Upgrade finished; restart needed" = "Mise à niveau terminée ; redémarrage nécessaire";
+"Upgrade held" = "Mise à niveau suspendue";
 "Upgrade installs without a bottle" = "La mise à niveau s’installe sans bottle";
 "Upgrade only the %lld selected packages that have a newer version" = "Mettre à niveau uniquement les %lld paquets sélectionnés qui ont une version plus récente";
 "Upgrade only what is selected, including rows the list does not show: %@" = "Mettre à niveau uniquement la sélection, y compris les lignes que la liste n’affiche pas : %@";
@@ -1677,7 +1678,7 @@
 "changes where apps go, which Adopt and App Management rely on" = "change l'emplacement des apps, dont dépendent l'adoption et la gestion des apps";
 "couldn't check for remote sessions" = "impossible de vérifier les sessions à distance";
 "couldn't start %@: %@" = "impossible de démarrer %@ : %@";
-"couldn't tell whether its app is running" = "impossible de savoir si son app est en cours d’exécution";
+"couldn't tell whether its app is running; upgrade it by hand" = "impossible de savoir si son app est ouverte ; mettez-la à niveau manuellement";
 "dep" = "dép.";
 "dependency" = "dépendance";
 "deprecated" = "obsolète";
@@ -1748,8 +1749,8 @@
 "still outdated after brew upgrade" = "toujours obsolète après brew upgrade";
 "stopped" = "arrêté";
 "succeeded" = "réussi";
-"tap added" = "tap ajouté";
-"tap removed" = "tap supprimé";
+"tap no longer in use" = "tap qui n’est plus utilisé";
+"tap now in use" = "tap désormais utilisé";
 "tapped" = "tappé";
 "the new version no longer supports macOS (it needs %@)" = "la nouvelle version ne prend plus en charge macOS (il faut %@)";
 "timed out" = "délai dépassé";

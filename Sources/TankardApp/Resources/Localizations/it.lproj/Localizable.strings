@@ -96,8 +96,8 @@
 "%@ stopped" = "%@ interrotto";
 "%@ timed out. Tankard stopped it so other Homebrew commands can run." = "%@ ha superato il tempo limite. Tankard lo ha interrotto così possono essere eseguiti altri comandi di Homebrew.";
 "%@ uninstalled" = "%@ disinstallato";
-"%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@" = "Aggiornamento di %@ sospeso: Tankard non riesce a stabilire con certezza se l’app è in esecuzione. Chiudila, poi esegui: brew upgrade --cask %@";
-"%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@" = "Aggiornamento di %@ sospeso: l’app è in esecuzione. Chiudila, poi esegui: brew upgrade --cask %@";
+"%@ upgrade held: Tankard can't safely tell if it's running. Quit it if it's open, then run in Terminal: brew upgrade --cask %@" = "Aggiornamento di %1$@ sospeso: Tankard non riesce a stabilire con certezza se l’app è in esecuzione. Chiudila se è aperta, poi esegui nel Terminale: brew upgrade --cask %2$@";
+"%@ upgrade held: it is running. Quit it, then run in Terminal: brew upgrade --cask %@" = "Aggiornamento di %1$@ sospeso: l’app è in esecuzione. Chiudila, poi esegui nel Terminale: brew upgrade --cask %2$@";
 "%@ upgraded" = "%@ aggiornato";
 "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ è stata chiusa per l’aggiornamento, che non è terminato, ed è ancora chiusa. Riaprila quando vuoi.";
 "%@ was not running after the upgrade, so Tankard opened it again." = "%@ non era in esecuzione dopo l’aggiornamento, quindi Tankard l’ha riaperto.";
@@ -1537,6 +1537,7 @@
 "Upgrade finished with problems" = "Aggiornamento terminato con problemi";
 "Upgrade finished; couldn't check restart" = "Aggiornamento completato; impossibile verificare il riavvio";
 "Upgrade finished; restart needed" = "Aggiornamento completato; serve un riavvio";
+"Upgrade held" = "Aggiornamento sospeso";
 "Upgrade installs without a bottle" = "L’aggiornamento si installa senza bottle";
 "Upgrade only the %lld selected packages that have a newer version" = "Aggiorna solo i %lld pacchetti selezionati che hanno una versione più recente";
 "Upgrade only what is selected, including rows the list does not show: %@" = "Aggiorna solo la selezione, incluse le righe che l’elenco non mostra: %@";
@@ -1677,7 +1678,7 @@
 "changes where apps go, which Adopt and App Management rely on" = "cambia dove vanno le app, su cui si basano l'adozione e la gestione app";
 "couldn't check for remote sessions" = "impossibile verificare le sessioni remote";
 "couldn't start %@: %@" = "impossibile avviare %@: %@";
-"couldn't tell whether its app is running" = "impossibile stabilire se la sua app è in esecuzione";
+"couldn't tell whether its app is running; upgrade it by hand" = "impossibile stabilire se l’app è in esecuzione; aggiornala manualmente";
 "dep" = "dip.";
 "dependency" = "dipendenza";
 "deprecated" = "deprecato";
@@ -1748,8 +1749,8 @@
 "still outdated after brew upgrade" = "ancora obsoleto dopo brew upgrade";
 "stopped" = "arrestato";
 "succeeded" = "riuscito";
-"tap added" = "tap aggiunto";
-"tap removed" = "tap rimosso";
+"tap no longer in use" = "tap non più in uso";
+"tap now in use" = "tap ora in uso";
 "tapped" = "aggiunto come tap";
 "the new version no longer supports macOS (it needs %@)" = "la nuova versione non supporta più macOS (richiede %@)";
 "timed out" = "tempo scaduto";

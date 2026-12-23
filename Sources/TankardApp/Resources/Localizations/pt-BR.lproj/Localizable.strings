@@ -96,8 +96,8 @@
 "%@ stopped" = "%@ parou";
 "%@ timed out. Tankard stopped it so other Homebrew commands can run." = "%@ esgotou o tempo limite. O Tankard o interrompeu para que outros comandos do Homebrew possam ser executados.";
 "%@ uninstalled" = "%@ desinstalado";
-"%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@" = "Atualização de %@ em espera: o Tankard não consegue saber com segurança se o app está em execução. Encerre-o e execute: brew upgrade --cask %@";
-"%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@" = "Atualização de %@ em espera: o app está em execução. Encerre-o e execute: brew upgrade --cask %@";
+"%@ upgrade held: Tankard can't safely tell if it's running. Quit it if it's open, then run in Terminal: brew upgrade --cask %@" = "Atualização de %1$@ em espera: o Tankard não consegue saber com segurança se o app está em execução. Encerre-o se estiver aberto e execute no Terminal: brew upgrade --cask %2$@";
+"%@ upgrade held: it is running. Quit it, then run in Terminal: brew upgrade --cask %@" = "Atualização de %1$@ em espera: o app está em execução. Encerre-o e execute no Terminal: brew upgrade --cask %2$@";
 "%@ upgraded" = "%@ atualizado";
 "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ foi fechado para a atualização, que não terminou, e continua fechado. Reabra quando quiser.";
 "%@ was not running after the upgrade, so Tankard opened it again." = "%@ não estava em execução após a atualização, então o Tankard o abriu novamente.";
@@ -1537,6 +1537,7 @@
 "Upgrade finished with problems" = "Atualização concluída com problemas";
 "Upgrade finished; couldn't check restart" = "Atualização concluída; não foi possível verificar o reinício";
 "Upgrade finished; restart needed" = "Atualização concluída; reinício necessário";
+"Upgrade held" = "Atualização em espera";
 "Upgrade installs without a bottle" = "A atualização instala sem bottle";
 "Upgrade only the %lld selected packages that have a newer version" = "Atualizar só os %lld pacotes selecionados que têm versão mais nova";
 "Upgrade only what is selected, including rows the list does not show: %@" = "Atualizar somente a seleção, incluindo as linhas que a lista não mostra: %@";
@@ -1677,7 +1678,7 @@
 "changes where apps go, which Adopt and App Management rely on" = "muda para onde vão os apps, algo de que a adoção e o Gerenciamento de Apps dependem";
 "couldn't check for remote sessions" = "não foi possível verificar sessões remotas";
 "couldn't start %@: %@" = "não foi possível iniciar %@: %@";
-"couldn't tell whether its app is running" = "não foi possível saber se o app está em execução";
+"couldn't tell whether its app is running; upgrade it by hand" = "não foi possível saber se o app está em execução; atualize-o manualmente";
 "dep" = "dep";
 "dependency" = "dependência";
 "deprecated" = "obsoleto";
@@ -1748,8 +1749,8 @@
 "still outdated after brew upgrade" = "ainda desatualizado após o brew upgrade";
 "stopped" = "parado";
 "succeeded" = "concluído com sucesso";
-"tap added" = "tap adicionado";
-"tap removed" = "tap removido";
+"tap no longer in use" = "tap não está mais em uso";
+"tap now in use" = "tap agora em uso";
 "tapped" = "tap adicionado";
 "the new version no longer supports macOS (it needs %@)" = "a nova versão não oferece mais suporte ao macOS (requer %@)";
 "timed out" = "tempo esgotado";

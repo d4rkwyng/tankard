@@ -283,6 +283,7 @@ public final class AppSettings {
         static let casksBannerHidden = "casksBannerHidden"
         static let showMenuBarCount = "showMenuBarCount"
         static let lastUpdateFailure = "lastUpdateFailure"
+        static let deferredUpgrades = "deferredUpgrades"
     }
 
     @ObservationIgnored public let defaults: UserDefaults
@@ -380,8 +381,15 @@ public final class AppSettings {
         didSet { if lastUpdateFailure != oldValue { defaults.set(lastUpdateFailure, forKey: Key.lastUpdateFailure) } }
     }
 
+    /// 0.9.17: the casks that wait for "Upgrade when at this Mac" (package id
+    /// to name), kept across a quit. They are only ever offered, never run.
+    public var deferredUpgrades: [String: String] {
+        didSet { if deferredUpgrades != oldValue { defaults.set(deferredUpgrades, forKey: Key.deferredUpgrades) } }
+    }
+
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        deferredUpgrades = defaults.dictionary(forKey: Key.deferredUpgrades) as? [String: String] ?? [:]
         lastUpdateFailure = defaults.data(forKey: Key.lastUpdateFailure)
         showMenuBarCount = defaults.object(forKey: Key.showMenuBarCount) as? Bool ?? true
         _showMenuBarIcon = defaults.object(forKey: Key.showMenuBarIcon) as? Bool ?? true

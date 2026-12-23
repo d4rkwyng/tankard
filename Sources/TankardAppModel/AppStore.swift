@@ -386,7 +386,11 @@ public final class AppStore {
     /// 0.9.10: class B casks the user chose to upgrade "when at this Mac",
     /// by package id (name for the notice). Offered again, as a plan, once
     /// the session is no longer remote.
-    public internal(set) var deferredUpgrades: [String: String] = [:]
+    /// Kept in the settings, so a quit doesn't forget them.
+    public internal(set) var deferredUpgrades: [String: String] {
+        get { settings.deferredUpgrades }
+        set { settings.deferredUpgrades = newValue }
+    }
     /// 0.9.10: critical apps that were open when a session started (the
     /// reopen safety net looks for them when it ends).
     @ObservationIgnored var reopenTargets: [UUID: [ReopenTarget]] = [:]

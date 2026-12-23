@@ -294,7 +294,15 @@ public final class UpgradeRulesSettings {
         // (no receipt, no tap, a renamed formula): any of that kind may be it.
         let unreadableKinds = Set(packages.filter { $0.unreadable != nil }.map { $0.kind.rawValue })
         let untrusted = Set(untrustedTaps.map { $0.lowercased() })
-        let kept = _skipped.filter { id, v in
+        // 0.9.17: a renamed package takes its skip along to its new id.
+        var moved = _skipped
+        for p in packages {
+            for old in p.formerIDs ?? [] where byID[old] == nil {
+                guard let v = moved.removeValue(forKey: old), moved[p.id] == nil else { continue }
+                moved[p.id] = v
+            }
+        }
+        let kept = moved.filter { id, v in
             guard let p = byID[id] else {
                 // Missing from the read: gone, unless brew couldn't read a package of this
                 // kind (a renamed one has another id there).

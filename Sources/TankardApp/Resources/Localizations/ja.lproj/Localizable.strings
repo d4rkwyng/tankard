@@ -96,8 +96,8 @@
 "%@ stopped" = "%@ は停止しました";
 "%@ timed out. Tankard stopped it so other Homebrew commands can run." = "%@ がタイムアウトしました。ほかの Homebrew コマンドを実行できるよう、Tankard が停止しました。";
 "%@ uninstalled" = "%@をアンインストールしました";
-"%@ upgrade held: Tankard can't safely tell if it's running. Quit it, then run: brew upgrade --cask %@" = "%@のアップグレードを保留しました。アプリが実行中かどうかを、Tankardでは確実に判断できません。終了してから次を実行してください: brew upgrade --cask %@";
-"%@ upgrade held: it is running. Quit it, then run: brew upgrade --cask %@" = "%@のアップグレードを保留しました。アプリが実行中です。終了してから次を実行してください: brew upgrade --cask %@";
+"%@ upgrade held: Tankard can't safely tell if it's running. Quit it if it's open, then run in Terminal: brew upgrade --cask %@" = "%1$@のアップグレードを保留しました。アプリが実行中かどうかを、Tankardでは確実に判断できません。開いている場合は終了してから、ターミナルで次を実行してください: brew upgrade --cask %2$@";
+"%@ upgrade held: it is running. Quit it, then run in Terminal: brew upgrade --cask %@" = "%1$@のアップグレードを保留しました。アプリが実行中です。終了してから、ターミナルで次を実行してください: brew upgrade --cask %2$@";
 "%@ upgraded" = "%@をアップグレードしました";
 "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@はアップグレードのために終了しましたが、アップグレードは完了せず、終了したままです。準備ができたらもう一度開いてください。";
 "%@ was not running after the upgrade, so Tankard opened it again." = "アップグレード後に%@が起動していなかったため、Tankardが再度開きました。";
@@ -1537,6 +1537,7 @@
 "Upgrade finished with problems" = "アップグレード完了 (問題あり)";
 "Upgrade finished; couldn't check restart" = "アップグレードが完了しました。再起動を確認できませんでした";
 "Upgrade finished; restart needed" = "アップグレードが完了しました。再起動が必要です";
+"Upgrade held" = "アップグレードを保留しました";
 "Upgrade installs without a bottle" = "アップグレードはbottleなしでインストールされます";
 "Upgrade only the %lld selected packages that have a newer version" = "選択したうち新しいバージョンがある%lld個のパッケージだけをアップグレードします";
 "Upgrade only what is selected, including rows the list does not show: %@" = "選択した項目のみをアップグレードします（リストに表示されていない行を含む）: %@";
@@ -1677,7 +1678,7 @@
 "changes where apps go, which Adopt and App Management rely on" = "アプリの保存先が変わります（引き継ぎと App 管理はこれに依存）";
 "couldn't check for remote sessions" = "リモートセッションを確認できませんでした";
 "couldn't start %@: %@" = "%@を開始できませんでした: %@";
-"couldn't tell whether its app is running" = "アプリが実行中かどうか確認できませんでした";
+"couldn't tell whether its app is running; upgrade it by hand" = "アプリが実行中かどうか確認できませんでした。手動でアップグレードしてください";
 "dep" = "dep";
 "dependency" = "依存関係";
 "deprecated" = "非推奨";
@@ -1748,8 +1749,8 @@
 "still outdated after brew upgrade" = "brew upgrade後も古いままです";
 "stopped" = "停止済み";
 "succeeded" = "成功";
-"tap added" = "tapを追加しました";
-"tap removed" = "tapを削除しました";
+"tap no longer in use" = "使用されなくなったtap";
+"tap now in use" = "現在使用中のtap";
 "tapped" = "タップ済み";
 "the new version no longer supports macOS (it needs %@)" = "新しいバージョンはmacOSに対応しなくなりました（%@が必要）";
 "timed out" = "タイムアウト";
