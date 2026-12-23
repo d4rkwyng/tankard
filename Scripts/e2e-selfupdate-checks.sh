@@ -130,6 +130,17 @@ no_instance_yield() {
     echo "ok"
 }
 
+# quit_requested LOGSTREAM PID: PID logged a quit that came from outside (the
+# new copy's request). Without it, PID may just have ended its own script.
+quit_requested() {
+    local log=$1 pid=$2 line
+    [ -n "$pid" ] || { echo "no pid"; return 1; }
+    [ -f "$log" ] || { echo "no $log"; return 1; }
+    line=$(grep -E "Tankard\[$pid:[^]]*\].*quit from quit event" "$log" | head -1)
+    [ -n "$line" ] || { echo "pid $pid got no quit request"; return 1; }
+    echo "ok: ${line#*\] }"
+}
+
 # version_lt A B: semver A < B (pre-release before release).
 version_lt() {
     /usr/bin/python3 -I - "$1" "$2" <<'PY'
@@ -226,6 +237,16 @@ A
     expect 1 "logged no verdict" step_logged "$t/app.log" 5 "open-sheet history"
     expect 1 "logged other step" step_logged "$t/app.log" 1 "open-sheet history"
     expect 1 "step 1 is not step 10" step_logged "$t/app.log" 10 "expect-ready"
+
+    cat > "$t/quit.txt" <<'L'
+2026-11-17 16:46:40.000 Df Tankard[40919:1] [net.mindtricks.tankard:quit] quit from quit event (none): quitting
+2026-11-17 16:46:41.000 Df Tankard[40920:1] [net.mindtricks.tankard:quit] quit from menu: quitting
+2026-11-17 16:46:41.100 Df Tankard[40921:1] [net.mindtricks.tankard:instance] others 40920; replaceStale([40920])
+L
+    expect 0 "[104] the old copy got the new copy's request" quit_requested "$t/quit.txt" 40919
+    expect 1 "[104] a quit from its own menu isn't one" quit_requested "$t/quit.txt" 40920
+    expect 1 "[104] the new copy says it asked, the old one never heard" quit_requested "$t/quit.txt" 4092
+    expect 1 "[104] no log" quit_requested "$t/none.txt" 40919
 
     cat > "$t/good.txt" <<'L'
 Filtering the log data using "subsystem == "net.mindtricks.tankard""

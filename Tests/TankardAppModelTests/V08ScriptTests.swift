@@ -76,6 +76,18 @@ struct ScriptRunnerTests {
         }
     }
 
+    /// tank-astra-105: the store asking for the sheet is not the sheet.
+    @Test(arguments: [true, false]) func openSheetNeedsASheetOnScreen(shown: Bool) async throws {
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = AppStore(deps: Demo.dependencies(.arm64, pace: 0), settings: testSettings())
+        await store.start()
+        let runner = ScriptRunner(store: store, steps: try ScriptParser.parse("open-sheet history"), outputDirectory: dir,
+                                  sheetShown: { shown }) { _ in true }
+        let summary = await runner.run()
+        #expect(summary.ok == shown)
+    }
+
     @Test func pinsThroughTheQueueAndRecordsStateAndSnapshots() async throws {
         let (summary, lines, dir, store) = try await run("""
             pin xz

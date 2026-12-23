@@ -311,6 +311,9 @@ public final class ScriptRunner {
     public let scriptName: String
     /// Writes the window to a PNG at the path; false if it couldn't.
     let writeSnapshot: @MainActor (String) async -> Bool
+    /// Whether a sheet is on screen, attached to a window. nil: not known
+    /// (a test without windows), so nothing is checked.
+    let sheetShown: (@MainActor () -> Bool)?
     private var context: ScriptContext!
     private var stepIndex = 0
     private var stepVerb = ""
@@ -320,11 +323,13 @@ public final class ScriptRunner {
     var watchDownloads = false
 
     public init(store: AppStore, steps: [ScriptStep], outputDirectory: URL, scriptName: String = "script",
+                sheetShown: (@MainActor () -> Bool)? = nil,
                 snapshot: @escaping @MainActor (String) async -> Bool) {
         self.store = store
         self.steps = steps
         self.outputDirectory = outputDirectory
         self.scriptName = scriptName
+        self.sheetShown = sheetShown
         self.writeSnapshot = snapshot
         self.context = ScriptContext(store: store, runner: self)
     }

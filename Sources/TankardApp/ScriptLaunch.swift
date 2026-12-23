@@ -121,7 +121,8 @@ struct ScriptLaunch {
             w.setContentSize(NSSize(width: 1100, height: 680))
         }
         let runner = ScriptRunner(store: store, steps: steps, outputDirectory: outputDirectory,
-                                  scriptName: (scriptPath as NSString).lastPathComponent) { path in
+                                  scriptName: (scriptPath as NSString).lastPathComponent,
+                                  sheetShown: { NSApp.windows.contains { $0.attachedSheet?.isVisible == true } }) { path in
             guard let w = Self.mainWindow else {
                 FileHandle.standardError.write(Data("e2e: no main window to snapshot\n".utf8))
                 return false

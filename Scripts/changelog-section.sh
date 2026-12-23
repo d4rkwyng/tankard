@@ -26,14 +26,17 @@ set -euo pipefail
 extract() { # version file
     awk -v v="$1" '
         BEGIN { want = "## [" v "]" }
-        /^## \[/ { if (on) exit; if (index($0, want) == 1) { on = 1; next } }
-        /^\[[^]]+\]: / { if (on) exit }
+        # A heading inside a ``` block is an example, not a section.
+        /^ ? ? ?```/ { fence = !fence }
+        !fence && /^## \[/ { if (on) exit; if (index($0, want) == 1) { on = 1; next } }
+        !fence && /^\[[^]]+\]: / { if (on) exit }
         on { print }
     ' "$2" | awk 'NF { blank = 0; started = 1 } !NF { blank++ } started && (NF || blank == 1) { buf = buf $0 "\n" } END { sub(/\n+$/, "", buf); if (buf != "") print buf }'
 }
 
 if [ "${1:-}" = "--self-test" ]; then
-    tmp=$(mktemp -d)
+    tmp=$(mktemp -d) || { echo "changelog-section.sh: mktemp -d failed" >&2; exit 1; }
+    [ -n "$tmp" ] && [ -d "$tmp" ] || { echo "changelog-section.sh: mktemp -d gave no directory" >&2; exit 1; }
     trap 'rm -rf "$tmp"' EXIT
     cat > "$tmp/c.md" <<'EOF'
 # Changelog
@@ -50,6 +53,15 @@ if [ "${1:-}" = "--self-test" ]; then
 
 ## [0.9.0]
 
+## [0.8.0]
+
+- before
+```
+## [0.7.0] - 2026-01-01
+- example
+```
+- after
+
 [1.1.0]: https://example/1.1.0
 EOF
     fail=0
@@ -57,6 +69,8 @@ EOF
     check "$(extract 1.1.0 "$tmp/c.md")" $'### Added\n- two\n- [link](https://x)' "middle section"
     check "$(extract 1.0.0 "$tmp/c.md")" "- one" "next section"
     check "$(extract 0.9.0 "$tmp/c.md")" "" "empty section stops at the link list"
+    check "$(extract 0.8.0 "$tmp/c.md")" $'- before\n```\n## [0.7.0] - 2026-01-01\n- example\n```\n- after' "a heading in a code block doesn't end the section"
+    check "$(extract 0.7.0 "$tmp/c.md")" "" "a heading in a code block is not a section"
     check "$(extract 2.0.0 "$tmp/c.md")" "" "missing section"
     check "$(extract 1.0 "$tmp/c.md")" "" "no prefix match"
     if "$0" 2.0.0 "$tmp/c.md" >/dev/null 2>&1; then echo "FAIL: missing section exits 0" >&2; fail=1; fi
