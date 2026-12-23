@@ -45,7 +45,8 @@ struct V0917HistoryFileTests {
             #expect(HistoryLog(url: url).entries.map(\.command) == ["brew pin b"])
             other.record(entry("c", at: 3))
             log.clear()
-            #expect(try raw(url).isEmpty)
+            let cleared = try raw(url)
+            #expect(cleared.isEmpty)
             log.record(entry("d", at: 4))
             #expect(HistoryLog(url: url).entries.map(\.command) == ["brew pin d"])
         }
@@ -62,14 +63,17 @@ struct V0917HistoryFileTests {
             try Data(json.utf8).write(to: url)
             let log = HistoryLog(url: url)
             log.record(entry("a", at: 1))
-            let old = try #require(try raw(url).first { $0["id"] as? String == id })
+            let saved = try raw(url)
+            let old = try #require(saved.first { $0["id"] as? String == id })
             #expect(old["outcome"] as? String == "skipped")
             #expect(old["origin"] as? String == "shortcut")
             #expect(old["quietReason"] as? String == "marsQuake")
-            #expect((old["origin2"] as? [String: Int]) == ["by": 7])
+            let unknown = old["origin2"] as? [String: Int]
+            #expect(unknown == ["by": 7])
             #expect(old["startedAt"] as? String == "2026-11-18T10:00:00Z")
             // The credential is still masked on the first save.
-            #expect(!(try String(contentsOf: url, encoding: .utf8)).contains("hunter2"))
+            let text = try String(contentsOf: url, encoding: .utf8)
+            #expect(!text.contains("hunter2"))
             #expect(HistoryLog(url: url).entries.count == 2)
         }
     }
@@ -95,7 +99,8 @@ struct V0917HistoryFileTests {
             #expect(chmod(dir, 0o500) == 0)
             log.record(entry("b", at: 2))
             #expect(chmod(dir, 0o700) == 0)
-            #expect(try Data(contentsOf: url) == before)
+            let after = try Data(contentsOf: url)
+            #expect(after == before)
             log.record(entry("c", at: 3))
             #expect(HistoryLog(url: url).entries.count == 3)
         }
