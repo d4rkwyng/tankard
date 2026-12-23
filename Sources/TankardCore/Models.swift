@@ -286,7 +286,9 @@ public struct StatusSummary: Codable, Sendable, Equatable {
     public var line: String {
         var parts = ["\(installed) installed", "\(bottled) bottled", "\(source) unbottled", "\(newer) newer"]
         if noBottle > 0 { parts.append("\(noBottle) no bottle") }
-        if casks > 0 { parts.append("\(casks) casks") }
+        // A cask newer than its tap is counted as newer, not here too.
+        let otherCasks = installed - bottled - source - newer - noBottle
+        if otherCasks > 0 { parts.append("\(otherCasks) casks") }
         var detail = ["\(upgradesWithBottle) with bottles"]
         if upgradesFromSource > 0 { detail.append("\(upgradesFromSource) compile") }
         if caskUpgrades > 0 { detail.append("\(caskUpgrades) casks") }

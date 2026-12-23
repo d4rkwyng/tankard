@@ -152,7 +152,11 @@ public extension AppStore {
     /// The Services tab's store, made on first use (nothing runs at launch).
     @discardableResult
     func openServices() -> ServicesStore? {
-        if let services { return services }
+        if let services {
+            // 0.9.17: the packages were read again since: a service may be gone.
+            if let read = services.loadedAt, let packages = lastUpdated, packages > read { Task { await services.load() } }
+            return services
+        }
         guard let client = try? resolvedClient(), let detection = report?.intelbrew else { return nil }
         let s = ServicesStore(client: client, env: client.environment(for: detection),
                               currentUser: client.sources.process["USER"] ?? NSUserName())

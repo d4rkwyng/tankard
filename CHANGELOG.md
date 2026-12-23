@@ -17,6 +17,16 @@ are its section below (`Scripts/changelog-section.sh`).
 - **Replace with Homebrew's Version stops when brew.env sends apps to another folder.** With `--appdir` there, brew could overwrite a different copy of the app than the one Tankard had made a safety copy of.
 - **A proxy set inside a shell function your profile never calls is no longer passed to brew.**
 - **The first refresh after turning Intelbrew on or off uses the new setting.** It ran `brew update` with the mode saved in the last session.
+- **Retry in History does what the button it stands for does.** Retrying a failed `brew update` clears "Last refresh failed", and retrying a service that now belongs to root shows the `sudo` command instead of failing again.
+- **Remove Tap stops when taking away the tap's trust fails.** It used to remove the tap anyway.
+- **Continue Without It on the App Management page keeps the uninstall's last check** of each dependency it is about to remove.
+- **Upgrade All in a notification waits for a slow first read** instead of doing nothing after 30 seconds.
+- **Upgrade with Homebrew for Tankard itself waits until Homebrew has the version you were shown.** It could install an older one.
+- The Services tab reads the list again after packages change, so an uninstalled service no longer stays there.
+- A pin or unpin shows even when the list can't be read right after it.
+- Automatic updates follow the Mac's time zone when it changes.
+- A skipped version is kept when `brew outdated --greedy` answers with a list that leaves out casks it should have.
+- `tankard status` no longer counts a cask that is newer than its tap twice.
 
 ## [0.9.16] - 2026-12-22
 
