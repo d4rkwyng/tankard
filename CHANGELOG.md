@@ -6,14 +6,17 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+## [0.9.16] - 2026-12-22
+
 ### Added
 - **A cask upgrade that leaves the old app running now says so and offers Restart.** When brew exits 0 but the app that was already open is still the old version (or its system extension is), the finished sheet says "Upgrade finished; restart needed" and, for each app, "Updated. Restart <App> to finish updating." Restart quits the app the way Quit does and opens it again. It never force-quits. If the app does not quit in about 20 seconds, Tankard says "<App> didn't quit; restart it yourself." and leaves it running. The upgrade still counts as installed in History.
 - While any remote session is detected, Tailscale and the other connection-critical apps get no Restart button. The sheet says "Restart <App> when you're at this Mac." Tankard checks again at the moment you click, and refuses if someone is connected.
 - With "Don't quit running apps" on, the upgrade plan says when a target's app is open: "<App> keeps running during the upgrade and will keep running the old version until you restart it."
+- **Standard user accounts are recognized at launch.** Tankard checks whether this Mac account is in the `admin` group and whether the active Homebrew prefix, Cellar, Caskroom and repository are writable. An administrator account is unchanged. A standard account whose Homebrew folder is writable can still manage formulae; the window, Health and first-launch setup say that administrator (`sudo`) operations cannot run. A standard account whose Homebrew folder is missing, unreadable or not writable can still browse installed packages when brew runs, and Tankard explains how to switch to the administrator account that owns Homebrew or use a prefix this account owns. Refresh then re-reads the list without running `brew update`. Tankard does not ask a standard account to set up a password helper for `sudo`.
+- Discover and package details now show Homebrew safety metadata that `brew info --json=v2` and formulae.brew.sh already publish: a warning before install when `conflicts_with` names an installed package (or another package in the same install), a notice when a formula or cask is Linux-only or unsupported on this macOS or CPU, a Rosetta 2 notice on Apple silicon, and a note when a formula defines a `post_install` step. Caveats appear in Discover details when Homebrew provides them.
 
 ### Upgrades & Auto-Update
 - A pinned formula or cask with an upgrade can be upgraded once from the detail pane or the right-click menu with **Upgrade Anyway…**. Tankard unpins it, runs the normal upgrade, and pins it again at the new version, including when the upgrade fails or is stopped. Upgrade All, Upgrade Selected, and automatic updates still leave pinned packages out.
-- A multi-package upgrade, install, reinstall, or uninstall now asks for the administrator password at most once. Later casks in the same run reuse that password from memory; Tankard wipes it when the run finishes, fails, or Stop Now is pressed. The password is never written to disk, logs, or the environment.
 - Snoozing auto-update now stops an in-flight automatic run from starting further downloads or upgrades. The download or upgrade already underway finishes first.
 - **Stop Now** stops at safe points. `brew update` and a download stop at once and skip the rest of the queue. While a package is being installed, upgraded, reinstalled, or uninstalled, Stop Now lets that package finish and starts nothing after it. The sheet, log, and interrupted-run journal show which packages finished and which were stopped. Automatic updates offer the same Stop Now.
 
@@ -22,10 +25,6 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ### UI, Notifications & Reliability
 - If first-time setup never finished (quit, a failed Homebrew read, or Homebrew installed after the first launch), the Welcome sheet comes back on the next normal launch, including a relaunch that opens from the status cache. Completing setup still closes it for good.
-
-### Added
-- **Standard user accounts are recognised at launch.** Tankard checks whether this Mac account is in the `admin` group and whether the active Homebrew prefix, Cellar, Caskroom and repository are writable. An administrator account is unchanged. A standard account whose Homebrew folder is writable can still manage formulae; the window, Health and first-launch setup say that administrator (`sudo`) operations cannot run. A standard account whose Homebrew folder is missing, unreadable or not writable can still browse installed packages when brew runs, and Tankard explains how to switch to the administrator account that owns Homebrew or use a prefix this account owns. Refresh then re-reads the list without running `brew update`. Tankard does not ask a standard account to set up a password helper for `sudo`.
-- Discover and package details now show Homebrew safety metadata that `brew info --json=v2` and formulae.brew.sh already publish: a warning before install when `conflicts_with` names an installed package (or another package in the same install), a notice when a formula or cask is Linux-only or unsupported on this macOS or CPU, a Rosetta 2 notice on Apple silicon, and a note when a formula defines a `post_install` step. Caveats appear in Discover details when Homebrew provides them.
 
 ### Fixed
 - **A hung auto-update download no longer holds the automatic run.** Prefetch `brew fetch` is stopped after an hour, the same bound as an upgrade step. The timeout is recorded in the Auto-update log, the subprocess is cancelled, and each upgrade still downloads what's missing itself so later work can proceed.
@@ -782,7 +781,8 @@ First release.
 - Opens instantly from a cache; no telemetry; runs brew with a clean environment.
 - `tankard status` command-line tool (table or JSON).
 
-[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.15...HEAD
+[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.16...HEAD
+[0.9.16]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.16
 [0.9.15]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.15
 [0.9.14]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.14
 [0.9.13]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.13

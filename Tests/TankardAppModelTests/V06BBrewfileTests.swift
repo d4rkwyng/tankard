@@ -124,7 +124,7 @@ struct BrewfileStoreTests {
         let cancelled = Count()
         store.run = { _ in
             do {
-                try await Task.sleep(for: .seconds(30)) // a hung `code`; cancelled by the timeout
+                try await Task.sleep(for: .seconds(300)) // a hung `code`; cancelled by the timeout
             } catch {
                 cancelled.add()
                 throw error
@@ -140,10 +140,11 @@ struct BrewfileStoreTests {
         guard case .failed(let m) = store.page else { Issue.record("check didn't time out"); return }
         #expect(m.contains("didn't finish"))
         // Both hung runs were cancelled by the timeout, not waited out. (A
-        // wall-clock bound of 5 s failed on a loaded CI runner at 5.27 s;
-        // the cancellations are the proof, the bound only says "not 30 s".)
+        // wall-clock bound of 5 s failed on a loaded CI runner at 5.27 s, and
+        // one of 25 s at 25.06 s; the cancellations are the proof, the bound
+        // only says "not the 300 s hung run".)
         #expect(cancelled.value == 2)
-        #expect(Date().timeIntervalSince(start) < 25)
+        #expect(Date().timeIntervalSince(start) < 250)
         #expect(BrewfileError.timedOut(seconds: 60).description.hasPrefix("brew bundle didn't finish within 60 seconds"))
     }
 

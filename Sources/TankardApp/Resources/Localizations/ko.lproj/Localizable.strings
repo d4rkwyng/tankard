@@ -906,7 +906,6 @@
 "On disk" = "디스크에 있음";
 "One brew uninstall each" = "각각 brew uninstall 한 번씩";
 "One password dialog for these apps, after the other upgrades: %@. Once started, this group can't be stopped partway: Stop Now lets it finish, and Tankard then checks each app." = "이 앱들은 다른 업그레이드 후 암호를 한 번만 묻습니다: %@. 일단 시작하면 이 그룹은 중간에 중지할 수 없습니다. 지금 중지를 누르면 끝까지 진행된 후 Tankard가 각 앱을 확인합니다.";
-"One password dialog for this run. Later apps that need it reuse that password until the run ends." = "이번 실행에서는 암호를 한 번만 묻습니다. 암호가 필요한 이후 앱은 실행이 끝날 때까지 그 암호를 다시 사용합니다.";
 "Online" = "온라인";
 "Only available in Tankard.app." = "Tankard.app에서만 사용할 수 있습니다.";
 "Only if you really need this version. It downloads Homebrew's full package history, and you look after the old version yourself from then on." = "이 버전이 꼭 필요할 때만 사용하세요. Homebrew의 전체 패키지 기록을 다운로드하며, 이후 이전 버전은 직접 관리해야 합니다.";

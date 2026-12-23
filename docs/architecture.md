@@ -951,17 +951,7 @@ password from its stdout; a non-zero exit makes sudo fail with "no password was 
   group's brew and any fallback steps have ended Tankard runs `sudo -k` (`SudoReset`; the one sudo command Tankard starts itself; it needs no password, and
   unlike `-K` leaves the user's Terminal credentials alone) so no credentials outlive it
   under a `timestamp_type=global` sudoers. Off, or with a foreign askpass, each cask is its
-  own step and asks by itself. *Sudo batching.* Homebrew resets sudo's timestamp at the
-  start of every brew process, so separate cask steps cannot share sudo's cache. When a
-  run has two or more cask steps, Tankard's helper is present, and brew.env has no foreign
-  helper (upgrades also need **Ask for my password once**), Tankard starts a run-scoped
-  askpass session (`SudoBatch`). The environment carries only a session id
-  (`HOMEBREW_TANKARD_SUDO_BATCH`). After the first successful dialog the helper stores the
-  password in Tankard's memory over a Unix socket; later helpers of that run write the
-  cached password to sudo and show no dialog. A retry after a wrong password never reuses
-  the cache. The secret is wiped when the run finishes, fails, or Stop Now is pressed, and
-  `sudo -k` still runs after a grouped or batched run. The password is never written to
-  disk, logs, process arguments, or the environment.
+  own step and asks by itself.
 - *Failure.* `SudoOutcome.classify`: "no password was provided" is a cancel, "N incorrect
   password attempts" a wrong password; both keep the Terminal command in the sheet.
 - *Signing.* `bundle-app.sh` builds and copies the helper (lipo for universal);

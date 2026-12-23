@@ -6,7 +6,7 @@ each time. New here? Start with the [Quick start](#quick-start), seven short ste
 pictures. Stuck? The [FAQ and troubleshooting](#faq-and-troubleshooting) answers the
 questions people ask most. Everything after that is the full reference, one section per
 part of the app. For what Tankard is, see the [README](../README.md); for how it is built,
-see [architecture.md](architecture.md). This guide describes Tankard 0.9.15.
+see [architecture.md](architecture.md). This guide describes Tankard 0.9.16.
 
 ## Contents
 
@@ -204,7 +204,7 @@ Intelbrew provides bottles that standard Homebrew no longer builds. See
 
 ### Tankard says Homebrew is too old
 
-Tankard 0.9.15 needs Homebrew 7.0.13 or newer. Uninstall first asks
+Tankard 0.9.16 needs Homebrew 7.0.13 or newer. Uninstall first asks
 `brew uninstall --dry-run` what else Homebrew would remove, and that option arrived in
 7.0.13. On an older Homebrew, Uninstall does not start: the window says "Homebrew is too
 old to preview what an uninstall removes. Update Homebrew first." and offers **Update
@@ -288,8 +288,8 @@ Privacy & Security**; on macOS 14, right-click Tankard.app ▸ **Open**. See
 ### Quit asks "Quit anyway?"
 
 brew is still working. **Keep Running** lets it finish, **Stop After Current and Quit**
-finishes the current package first, and **Quit Now** stops brew, which undoes the
-unfinished step. After **Stop After Current and Quit**, a second Quit waits for that
+finishes the current package first, and **Quit Now** stops as Stop Now does: a download
+stops at once, and a package being installed finishes first. After **Stop After Current and Quit**, a second Quit waits for that
 package instead of quitting immediately. Packages that didn't get their turn are offered
 at the next launch. With nothing running, Quit closes any open sheet and quits, from the
 menu, the Dock or a logout. See [Upgrade packages](#upgrade-packages).
@@ -525,9 +525,8 @@ Tankard shows a password dialog, "Tankard needs your password", with one line fo
 is for ("To upgrade windows-app.") and the brew command under **Details**. Type your Mac's
 login password and click **OK**:
 
-- The password goes from the dialog to sudo. Tankard never logs it or saves it to disk.
-  When several casks of the same run need it, Tankard keeps it in memory only until that
-  run ends, then forgets it.
+- The password goes from the dialog straight to sudo. Tankard doesn't keep it, log it or
+  save it anywhere.
 - **Cancel** stops that step for good (the dialog doesn't come back for it): the sheet says
   **Install cancelled** (or the same for an upgrade) and shows the command to run in
   Terminal instead.
@@ -542,11 +541,7 @@ login password and click **OK**:
   so you get one dialog for the group. The group runs after the other upgrades, and once it
   has started it can't be stopped partway: Stop Now lets it finish. With **Ask for my
   password once for apps that need it** off (Settings ▸ Upgrades), each cask is its own step
-  and asks separately. When a run has two or more cask steps and Tankard's dialog can ask,
-  later casks of that same run reuse the password already typed, so a fallback after a
-  group, or an install, reinstall, or uninstall of several such casks, still asks once.
-  Tankard keeps that password in memory only and forgets it when the run finishes, fails,
-  or Stop Now is pressed.
+  and asks separately.
 - These casks show a small lock at the end of their row in Installed and Discover, in the
   upgrade plan and in the running upgrade ("Needs your password to upgrade"). Casks whose
   uninstall removes a background service, package receipts, a kernel extension or system
@@ -842,8 +837,8 @@ appeared after the last refresh, the uninstall does not run and the package stay
 it is. The same check runs again if the uninstall has to wait for Homebrew's lock.
 **Stop After Current** during a restore lets an
 in-progress rollback finish its link and pin steps. A failed reinstall cancels the
-rollback steps after it. Changing restore points closes a restore confirmation that is
-already open.
+rollback steps after it. An open restore confirmation stays on the restore point you
+opened it from, even when another point is saved.
 
 ## Vulnerability scan
 
@@ -1050,7 +1045,7 @@ Open with **Tankard ▸ Settings…** (⌘,). Each setting has an ⓘ button wit
 |---|---|---|
 | Include self-updating apps | off | Counts and upgrades apps that update themselves. Off, Tankard leaves them to their own updater. |
 | Don't quit running apps during upgrades | off | brew upgrades a running app without quitting it. |
-| Ask for my password once for apps that need it | on | Upgrades two or more apps that need your administrator password together, with one dialog instead of one per app. Once started, that group can't be stopped partway. Later casks of the same run reuse that password until the run ends. Off: each app asks separately. |
+| Ask for my password once for apps that need it | on | Upgrades two or more apps that need your administrator password together, with one dialog instead of one per app. Once started, that group can't be stopped partway. Off: each app asks separately. |
 | Keep the previous version after upgrades | off | Needed for rollback. Uses disk space. |
 | Upgrade packages automatically | off | Schedule, version rule and Snooze. See [Automatic updates](#automatic-updates). |
 | Automatically upgrade | All versions | Or Minor and patch only, or Patch only. |

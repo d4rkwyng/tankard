@@ -245,13 +245,24 @@ struct TestDefaultsTests {
 
     /// 0.9.4 review (round 4): the sweep test's stdout read has a
     /// deadline. Here the shell exits at once but leaves a child holding
-    /// its stdout open for 10s: the read returns by its 1s deadline, with
-    /// what the shell wrote, instead of waiting for that child.
+    /// its stdout open: the read returns by its 1s deadline, with what the
+    /// shell wrote, instead of waiting for that child. 0.9.16: the child
+    /// holds it for 300s and is stopped at the end (10s ran out on a loaded
+    /// CI runner before the read began, and the end of file was real).
     @Test func stdoutReadReturnsByItsDeadlineWhileADescendantHoldsThePipe() async throws {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/sh")
-        p.arguments = ["-c", "echo early; /bin/sleep 10 & exit 0"]
-        p.environment = ["PATH": "/bin:/usr/bin"]
+        let pidFile = FileManager.default.temporaryDirectory.appendingPathComponent("tankard-test-holder-\(UUID().uuidString)")
+        defer {
+            // Only the sleep this shell started, by the pid it wrote.
+            if let text = try? String(contentsOf: pidFile, encoding: .utf8),
+               let pid = pid_t(text.trimmingCharacters(in: .whitespacesAndNewlines)), pid > 1 {
+                kill(pid, SIGKILL)
+            }
+            try? FileManager.default.removeItem(at: pidFile)
+        }
+        p.arguments = ["-c", "echo early; /bin/sleep 300 & echo $! > \"$PID_FILE\"; exit 0"]
+        p.environment = ["PATH": "/bin:/usr/bin", "PID_FILE": pidFile.path]
         let out = Pipe()
         p.standardInput = FileHandle.nullDevice
         p.standardOutput = out
