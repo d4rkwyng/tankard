@@ -33,13 +33,14 @@ jobs:
 
       - name: Tests
         run: |
-          mkdir -p "$RUNNER_TEMP/strings"
-          swift test -Xswiftc -emit-localized-strings -Xswiftc -emit-localized-strings-path -Xswiftc "$RUNNER_TEMP/strings"
+          mkdir -p .build/strings
+          swift test -Xswiftc -emit-localized-strings -Xswiftc -emit-localized-strings-path -Xswiftc "$PWD/.build/strings"
 
       # The same check verify.sh runs, on the strings the test build just
-      # wrote (no second build).
+      # wrote (no second build). Newer SwiftPM writes them beside the object
+      # files, older to the path given; .build has both.
       - name: String catalog covers every key in the source
-        run: python3 Scripts/l10n.py check --strings-dir "$RUNNER_TEMP/strings"
+        run: python3 Scripts/l10n.py check --strings-dir .build
 
   # Same unsigned build release.sh uses, then the same launch-check
   # invocation (Scripts/launch-check.sh dist/Tankard.app --runs 5 --seconds 10).
