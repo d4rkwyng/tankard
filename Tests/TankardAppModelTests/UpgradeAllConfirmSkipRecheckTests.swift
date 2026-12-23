@@ -145,7 +145,10 @@ struct UpgradeAllConfirmSkipRecheckTests {
         try #require(s.appManagementGrantCheck != nil, "the grant check is running")
         try apply(flag, to: t.hit, in: s)
         await probe.answer(.allowed)
-        #expect(await waitUntil { s.appManagementGrantCheck == nil })
+        // The check clears before the resumed Confirm has put the plan back:
+        // wait for the whole probe task, which ends after both.
+        await s.appManagementProbeTask?.value
+        #expect(s.appManagementGrantCheck == nil)
         try expectNoRunWith(t.hit, t.stays, s, flag)
     }
 
