@@ -223,6 +223,7 @@
 "A download didn't match its checksum" = "Un téléchargement ne correspond pas à sa somme de contrôle";
 "A download failed. Check the internet connection (or a VPN or proxy), then retry." = "Un téléchargement a échoué. Vérifiez la connexion Internet (ou un VPN ou proxy), puis réessayez.";
 "A newer version" = "Une version plus récente";
+"A package it needs is pinned" = "Un paquet requis est épinglé";
 "A package needs something that isn't installed. Installing the missing ones fixes it." = "Un paquet a besoin de quelque chose qui n’est pas installé. Installer les éléments manquants règle le problème.";
 "A preview: nothing is removed until you click Remove." = "Simple aperçu : rien n’est supprimé tant que vous n’avez pas cliqué sur « Supprimer ».";
 "A restore from your last session didn't finish" = "Une restauration de votre dernière session ne s'est pas terminée";
@@ -714,6 +715,7 @@
 "Intelbrew's lines stay in your shell profile (%@); remove them by hand afterwards, or use Revert to Standard Homebrew first." = "Les lignes d’Intelbrew restent dans votre profil shell (%@) ; supprimez-les ensuite manuellement, ou utilisez d’abord « Revenir à Homebrew standard ».";
 "It deletes %@'s Homebrew files and every installed formula and cask, including apps installed as casks in /Applications. Another Homebrew on this Mac (in a different prefix) is left alone. It may ask for your password." = "Cela supprime les fichiers Homebrew de %@ et toutes les formules et casks installés, y compris les apps installées comme casks dans /Applications. Un autre Homebrew sur ce Mac (dans un autre préfixe) n’est pas touché. Votre mot de passe peut être demandé.";
 "It is still installed (brew list shows it). Trusting its tap, or installing it again under its new name, lets Homebrew read it." = "Il est toujours installé (brew list l’affiche). Faire confiance à son tap, ou le réinstaller sous son nouveau nom, permet à Homebrew de le lire.";
+"It needs a newer version of a package you pinned, so Homebrew stopped. Unpin that package, then try again. The log below names it." = "Il faut une version plus récente d’un paquet que vous avez épinglé ; Homebrew s’est donc arrêté. Désépinglez ce paquet, puis réessayez. Le journal ci-dessous l’indique.";
 "It took %@." = "Cela a pris %@.";
 "It took %@; expect longer on an older Mac." = "Cela a pris %@ ; comptez plus longtemps sur un Mac plus ancien.";
 "It was built from the latest source, so there is no fixed version to go back to." = "Il a été compilé depuis les sources les plus récentes, il n’y a donc pas de version fixe à laquelle revenir.";

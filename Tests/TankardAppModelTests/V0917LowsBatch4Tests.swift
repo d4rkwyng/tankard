@@ -148,3 +148,13 @@ struct V0917GroupHandoffTests {
         #expect(marker.packages.allSatisfy { $0.needsPassword == true })
     }
 }
+
+/// A failure over a pinned dependency was only a red mark.
+struct V0917PinnedDependencyFailureTests {
+    @Test func brewsRefusalIsExplained() {
+        // Homebrew's formula_installer.rb, check_pinned_dependencies.
+        let lines = ["==> Upgrading gnutls", "Error: You must `brew unpin nettle` as installing gnutls requires the latest version of pinned dependencies."]
+        #expect(BrewFailure.classify(lines) == .pinnedDependency)
+        #expect(UpgradeSession.nextStep(.pinnedDependency)?.contains("Unpin") == true)
+    }
+}

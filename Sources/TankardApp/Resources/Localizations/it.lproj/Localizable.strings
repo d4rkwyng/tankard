@@ -223,6 +223,7 @@
 "A download didn't match its checksum" = "Un download non corrisponde al suo checksum";
 "A download failed. Check the internet connection (or a VPN or proxy), then retry." = "Un download non è riuscito. Controlla la connessione a internet (o una VPN o un proxy), poi riprova.";
 "A newer version" = "Una versione più recente";
+"A package it needs is pinned" = "Un pacchetto necessario è bloccato";
 "A package needs something that isn't installed. Installing the missing ones fixes it." = "Un pacchetto richiede qualcosa che non è installato. Installare quelli mancanti risolve il problema.";
 "A preview: nothing is removed until you click Remove." = "Un'anteprima: non viene rimosso nulla finché non fai clic su Rimuovi.";
 "A restore from your last session didn't finish" = "Un ripristino dell'ultima sessione non è stato completato";
@@ -714,6 +715,7 @@
 "Intelbrew's lines stay in your shell profile (%@); remove them by hand afterwards, or use Revert to Standard Homebrew first." = "Le righe di Intelbrew restano nel profilo della shell (%@); rimuovile manualmente dopo, oppure usa prima Torna a Homebrew standard.";
 "It deletes %@'s Homebrew files and every installed formula and cask, including apps installed as casks in /Applications. Another Homebrew on this Mac (in a different prefix) is left alone. It may ask for your password." = "Elimina i file Homebrew di %@ e ogni formula e cask installati, incluse le app installate come cask in /Applications. Un altro Homebrew su questo Mac (in un prefisso diverso) non viene toccato. Potrebbe chiedere la password.";
 "It is still installed (brew list shows it). Trusting its tap, or installing it again under its new name, lets Homebrew read it." = "È ancora installato (brew list lo mostra). Fidarsi del suo tap, o reinstallarlo con il nuovo nome, permette a Homebrew di leggerlo.";
+"It needs a newer version of a package you pinned, so Homebrew stopped. Unpin that package, then try again. The log below names it." = "Serve una versione più recente di un pacchetto che hai bloccato, quindi Homebrew si è fermato. Sblocca quel pacchetto e riprova. Il log qui sotto ne indica il nome.";
 "It took %@." = "Ha richiesto %@.";
 "It took %@; expect longer on an older Mac." = "Ha richiesto %@; aspettati tempi più lunghi su un Mac meno recente.";
 "It was built from the latest source, so there is no fixed version to go back to." = "È stato compilato dai sorgenti più recenti, quindi non c'è una versione fissa a cui tornare.";

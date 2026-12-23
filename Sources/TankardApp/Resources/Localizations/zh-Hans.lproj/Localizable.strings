@@ -223,6 +223,7 @@
 "A download didn't match its checksum" = "下载内容与校验和不符";
 "A download failed. Check the internet connection (or a VPN or proxy), then retry." = "下载失败。请检查网络连接（或 VPN、代理），然后重试。";
 "A newer version" = "新版本";
+"A package it needs is pinned" = "它需要的软件包已固定";
 "A package needs something that isn't installed. Installing the missing ones fixes it." = "某个软件包需要尚未安装的内容。安装缺失的软件包即可解决。";
 "A preview: nothing is removed until you click Remove." = "这是预览：点按“移除”之前不会移除任何内容。";
 "A restore from your last session didn't finish" = "上次会话中的恢复未完成";
@@ -714,6 +715,7 @@
 "Intelbrew's lines stay in your shell profile (%@); remove them by hand afterwards, or use Revert to Standard Homebrew first." = "Intelbrew 的相关行仍保留在你的 shell 配置文件（%@）中；请事后手动移除，或先使用“还原为标准 Homebrew”。";
 "It deletes %@'s Homebrew files and every installed formula and cask, including apps installed as casks in /Applications. Another Homebrew on this Mac (in a different prefix) is left alone. It may ask for your password." = "它会删除 %@ 的 Homebrew 文件以及所有已安装的 formula 和 cask，包括作为 cask 安装在 /Applications 中的 App。这台 Mac 上的其他 Homebrew（位于不同前缀）不受影响。它可能会要求输入密码。";
 "It is still installed (brew list shows it). Trusting its tap, or installing it again under its new name, lets Homebrew read it." = "它仍处于安装状态（brew list 会列出它）。信任它的 Tap，或以新名称重新安装，Homebrew 就能读取它。";
+"It needs a newer version of a package you pinned, so Homebrew stopped. Unpin that package, then try again. The log below names it." = "它需要你已固定的某个软件包的更新版本，因此 Homebrew 停止了。请取消固定该软件包，然后重试。下方日志中有它的名称。";
 "It took %@." = "耗时 %@。";
 "It took %@; expect longer on an older Mac." = "耗时 %@；在较旧的 Mac 上会更久。";
 "It was built from the latest source, so there is no fixed version to go back to." = "它是从最新源码构建的，因此没有可以退回的固定版本。";

@@ -223,6 +223,7 @@
 "A download didn't match its checksum" = "ダウンロードがチェックサムと一致しません";
 "A download failed. Check the internet connection (or a VPN or proxy), then retry." = "ダウンロードに失敗しました。インターネット接続(またはVPN、プロキシ)を確認して、再試行してください。";
 "A newer version" = "新しいバージョン";
+"A package it needs is pinned" = "必要なパッケージがピン留めされています";
 "A package needs something that isn't installed. Installing the missing ones fixes it." = "パッケージが、インストールされていないものを必要としています。不足分をインストールすると解決します。";
 "A preview: nothing is removed until you click Remove." = "プレビューです。「削除」をクリックするまで何も削除されません。";
 "A restore from your last session didn't finish" = "前回のセッションの復元が完了しませんでした";
@@ -714,6 +715,7 @@
 "Intelbrew's lines stay in your shell profile (%@); remove them by hand afterwards, or use Revert to Standard Homebrew first." = "Intelbrewの行はシェルプロファイル(%@)に残ります。後で手動で削除するか、先に「標準のHomebrewに戻す」を使ってください。";
 "It deletes %@'s Homebrew files and every installed formula and cask, including apps installed as casks in /Applications. Another Homebrew on this Mac (in a different prefix) is left alone. It may ask for your password." = "%@ のHomebrewファイルと、/Applications にcaskとしてインストールされたアプリを含め、インストール済みのすべてのformulaとcaskを削除します。このMac上の別のHomebrew(別のプレフィックス)には手を触れません。パスワードを求められる場合があります。";
 "It is still installed (brew list shows it). Trusting its tap, or installing it again under its new name, lets Homebrew read it." = "インストールされたままです（brew list に表示されます）。Tap を信頼するか、新しい名前で再インストールすると Homebrew が読み込めるようになります。";
+"It needs a newer version of a package you pinned, so Homebrew stopped. Unpin that package, then try again. The log below names it." = "ピン留めしたパッケージの新しいバージョンが必要なため、Homebrewは停止しました。そのパッケージのピン留めを解除してから、もう一度お試しください。パッケージ名は下のログに表示されています。";
 "It took %@." = "%@かかりました。";
 "It took %@; expect longer on an older Mac." = "%@かかりました。古いMacではもっとかかります。";
 "It was built from the latest source, so there is no fixed version to go back to." = "最新のソースからビルドされたため、戻る先の固定バージョンがありません。";
