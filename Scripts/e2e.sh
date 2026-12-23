@@ -138,7 +138,7 @@ OUT=$(cd "$OUT" && pwd) || { echo "e2e.sh: cannot enter the output dir $OUT" >&2
 
 if [ "${STEPS_HELP:-0}" = 1 ]; then
     # The vocabulary, from the app itself (an unknown verb lists it).
-    tmp=$(mktemp -d)
+    tmp=$(mktemp -d) && [ -d "$tmp" ] || { echo "e2e.sh: mktemp -d failed" >&2; exit 1; }
     echo "help" > "$tmp/s"
     # Its own suite, deleted after (without one the app falls back to the
     # shared net.mindtricks.tankard.e2e, which then stays behind).
@@ -227,7 +227,7 @@ trap 'delete_suite; delete_copy; release_lock' EXIT
 trap 'delete_suite; delete_copy; release_lock; exit 130' INT TERM
 ORIG_BIN=$BIN
 if [ "${REAL_ID:-0}" != 1 ]; then
-    COPY_DIR=$(mktemp -d -t tankard-e2e-app)
+    COPY_DIR=$(mktemp -d -t tankard-e2e-app) && [ -d "$COPY_DIR" ] || { echo "e2e.sh: mktemp -d failed" >&2; exit 1; }
     COPY_ID=net.mindtricks.tankard.e2e.app.$$
     ditto "$APP" "$COPY_DIR/Tankard.app" \
         && /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $COPY_ID" "$COPY_DIR/Tankard.app/Contents/Info.plist" \

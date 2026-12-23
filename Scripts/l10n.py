@@ -142,6 +142,11 @@ def positional(key, value):
     return "".join(out) + value[pos:]
 
 
+def dropped_keys(keys, strings):
+    """The source's keys that the catalog has but marks stale."""
+    return sorted(k for k in keys if strings.get(k, {}).get("extractionState") == "stale")
+
+
 def extract(check=False):
     tmp = tempfile.mkdtemp(prefix="tankard-strings-")
     # Every source file has to be compiled with the flag; an incremental
@@ -181,6 +186,12 @@ def extract(check=False):
         if absent:
             print(f"check: {len(absent)} keys in the source are not in the catalog; run Scripts/l10n.py extract, translate, compile:")
             for k in absent:
+                print(f"  {k}")
+            sys.exit(1)
+        dropped = dropped_keys(keys, strings)
+        if dropped:
+            print(f"check: {len(dropped)} keys the source uses are marked stale, so compile leaves them out of every language; run Scripts/l10n.py extract, then compile:")
+            for k in dropped:
                 print(f"  {k}")
             sys.exit(1)
         print(f"check: all {len(keys)} source keys are in the catalog")

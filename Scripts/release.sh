@@ -61,7 +61,7 @@ run() {
     for w in "$@"; do
         if [ $hide = 1 ]; then shown+=("****"); hide=0; continue; fi
         shown+=("$(printf '%q' "$w")")
-        [ "$w" = "--password" ] && hide=1
+        case $w in --password|--apple-id) hide=1 ;; esac
     done
     echo "+ ${shown[*]}"
     [ $DRY = 1 ] || "$@"
@@ -71,6 +71,13 @@ fail() { echo "release.sh: $*" >&2; exit 1; }
 
 APP=dist/Tankard.app
 ZIP=dist/Tankard.zip
+# The zip is written beside the old one and moved over it in one step: a
+# failure on the way leaves the previous zip as it was.
+final_zip() {
+    run rm -f "$ZIP.new"
+    run ditto -c -k --keepParent "$APP" "$ZIP.new"
+    run mv -f "$ZIP.new" "$ZIP"
+}
 SUBMIT_ZIP=dist/Tankard-notarize.zip
 
 # 0. The version. A release's Info.plist (TANKARD_VERSION, the tag's in CI)
@@ -190,7 +197,7 @@ launch_check() {
 
 if [ $NOTARIZE = 0 ]; then
     launch_check signed
-    run ditto -c -k --keepParent "$APP" "$ZIP"
+    final_zip
     echo "Signed but not notarized: $ZIP"
     exit 0
 fi
@@ -253,6 +260,6 @@ run spctl -a -vv -t exec "$APP"
 launch_check stapled
 
 # 6. The distribution zip (stapled app).
-run rm -f "$ZIP" "$SUBMIT_ZIP"
-run ditto -c -k --keepParent "$APP" "$ZIP"
+run rm -f "$SUBMIT_ZIP"
+final_zip
 echo "Release ready: $ZIP"
