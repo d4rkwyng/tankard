@@ -12,6 +12,7 @@
 " · source" = " · source";
 "%@ %@" = "%@ %@";
 "%@ %@ failed (exit %d)" = "%@ %@ failed (exit %d)";
+"%@ %@ is installed but not linked, so its commands may not work in Terminal. To link it, run: brew link %@" = "%@ %@ is installed but not linked, so its commands may not work in Terminal. To link it, run: brew link %@";
 "%@ %@ needs administrator rights" = "%@ %@ needs administrator rights";
 "%@ %@ so far" = "%@ %@ so far";
 "%@ %@ still installed" = "%@ %@ still installed";
@@ -222,6 +223,7 @@
 "A newer version" = "A newer version";
 "A package needs something that isn't installed. Installing the missing ones fixes it." = "A package needs something that isn't installed. Installing the missing ones fixes it.";
 "A preview: nothing is removed until you click Remove." = "A preview: nothing is removed until you click Remove.";
+"A restore from your last session didn't finish" = "A restore from your last session didn't finish";
 "A tap name is user/repo: letters, digits, '.', '_' or '-', one slash, no spaces." = "A tap name is user/repo: letters, digits, '.', '_' or '-', one slash, no spaces.";
 "A third-party tap is code from its author, not from Homebrew: its formulae and casks run Ruby on this Mac when brew loads them, and installs from it run their install steps. Add only taps you trust. brew clones %@." = "A third-party tap is code from its author, not from Homebrew: its formulae and casks run Ruby on this Mac when brew loads them, and installs from it run their install steps. Add only taps you trust. brew clones %@.";
 "About Tankard" = "About Tankard";

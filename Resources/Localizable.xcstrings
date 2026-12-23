@@ -677,6 +677,58 @@
         }
       }
     },
+    "%@ %@ is installed but not linked, so its commands may not work in Terminal. To link it, run: brew link %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ ist installiert, aber nicht gelinkt, daher funktionieren die Befehle im Terminal möglicherweise nicht. Zum Linken ausführen: brew link %3$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ est installé mais pas lié : ses commandes peuvent ne pas fonctionner dans le Terminal. Pour le lier, exécutez : brew link %3$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ está instalado pero no enlazado, así que sus comandos pueden no funcionar en Terminal. Para enlazarlo, ejecuta: brew link %3$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@はインストールされていますがリンクされていないため、ターミナルでコマンドが動作しないことがあります。リンクするには次を実行してください: brew link %3$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ 已安装但未链接，因此它的命令在“终端”中可能无法使用。要链接它，请运行：brew link %3$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ está instalado, mas não vinculado, então seus comandos podem não funcionar no Terminal. Para vinculá-lo, execute: brew link %3$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ è installato ma non collegato, quindi i suoi comandi potrebbero non funzionare nel Terminale. Per collegarlo, esegui: brew link %3$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@이(가) 설치되어 있지만 링크되지 않아 터미널에서 명령이 작동하지 않을 수 있습니다. 링크하려면 다음을 실행하세요: brew link %3$@"
+          }
+        }
+      }
+    },
     "%@ %@ needs administrator rights": {
       "localizations": {
         "de": {
@@ -15132,6 +15184,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uma prévia: nada é removido até você clicar em Remover."
+          }
+        }
+      }
+    },
+    "A restore from your last session didn't finish": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Wiederherstellung aus deiner letzten Sitzung wurde nicht abgeschlossen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une restauration de votre dernière session ne s'est pas terminée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una restauración de tu última sesión no terminó"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回のセッションの復元が完了しませんでした"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次会话中的恢复未完成"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma restauração da sua última sessão não foi concluída"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un ripristino dell'ultima sessione non è stato completato"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지난 세션의 복원이 완료되지 않았습니다"
           }
         }
       }

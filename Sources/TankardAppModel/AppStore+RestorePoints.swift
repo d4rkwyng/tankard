@@ -178,6 +178,11 @@ extension AppStore {
                                byID[failed.id]?.kind == .reinstall && byID[later.id].map { $0.kind != .reinstall } == true
                            })
         upgrade?.foreignAskpass = foreign
+        if let session = upgrade, session.action == .restore, !session.isFinished {
+            quittingMidRun = false
+            session.rollbackChains = Self.rollbackChains(steps, items: session.items)
+            session.onItemsChanged = { [weak self] s in self?.saveUnlinkedRollbacks(s) }
+        }
     }
 
     /// The skip check of one restore step: only a rollback's uninstall has one.

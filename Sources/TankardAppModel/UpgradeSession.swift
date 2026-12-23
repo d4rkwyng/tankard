@@ -669,10 +669,17 @@ public final class UpgradeSession: Identifiable {
         var seen = Set<Package.ID>()
         return items.map(\.package).filter { seen.insert($0.id).inserted }
     }
+    /// A restore's rollbacks, each with its uninstall and link rows.
+    @ObservationIgnored var rollbackChains: [RollbackChain] = []
+    /// Set when a restore ends: one line per package whose newer version
+    /// was removed and whose older one was not linked.
+    public internal(set) var unlinkedLines: [String] = []
+
     /// Finished with nothing wrong: no failed step, nothing left installed,
     /// and no replace that brew reported an error for after the app was replaced.
     public var hasProblems: Bool {
         !failedItems.isEmpty || !stillInstalled.isEmpty || !replacedDespiteError.isEmpty || stopLeftProblems
+            || !unlinkedLines.isEmpty
     }
     public var succeededCount: Int { items.filter { $0.state == .done && !unchanged.contains($0.id) }.count }
     /// 0.8.6 (M3): steps brew found already done ("already installed",
@@ -1079,6 +1086,7 @@ public final class UpgradeSession: Identifiable {
             if items[i].command.environment[Askpass.askpassKey] != nil { watchPassword() }
             cancelsAtStart = cancels
             commandLines = []
+            if !rollbackChains.isEmpty { onItemsChanged?(self) }
             let header = "$ \(items[i].command.display)"
             log.feed(header + "\n")
             logFile?.append(["", "=== \(ISO8601DateFormatter().string(from: Date())) \(header)"])

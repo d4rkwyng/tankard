@@ -224,6 +224,26 @@ struct UpgradeSheet: View {
                 .padding(.bottom, 8)
             }
 
+            // A rollback that removed the newer version and didn't link the
+            // older one (stopped, or brew couldn't link it).
+            if !session.unlinkedLines.isEmpty {
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(session.unlinkedLines, id: \.self) { line in
+                            Text(line).font(.system(size: 12)).textSelection(.enabled)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .accessibilityIdentifier("session.unlinked")
+                .padding(8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 8).fill(Color.orange.opacity(0.10)))
+                .padding(.bottom, 8)
+            }
+
             // 0.9.16: brew exited 0 and the app is still the old one.
             // Restart quits it normally. A remote connection-critical cask
             // gets the sentence and no button.
