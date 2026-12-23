@@ -1426,6 +1426,7 @@
 "This package needs Linux and can't be installed on this Mac." = "Este pacote precisa do Linux e não pode ser instalado neste Mac.";
 "This package needs Rosetta 2 on Apple silicon. Homebrew may ask to install Rosetta before it can run." = "Este pacote precisa do Rosetta 2 no Apple silicon. O Homebrew pode pedir para instalar o Rosetta antes de poder executar.";
 "This package needs macOS %@ or later. This Mac is running macOS %@." = "Este pacote precisa do macOS %@ ou posterior. Este Mac está executando o macOS %@.";
+"This restore point was saved from the Homebrew in %@. Tankard is using the one in %@, so it can't be restored here." = "Este ponto de restauração foi salvo a partir do Homebrew em %1$@. O Tankard está usando o de %2$@, então ele não pode ser restaurado aqui.";
 "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)" = "Os taps, formulae e casks deste ponto de restauração como um Brewfile (sem versões: Brewfiles não as têm)";
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "Esta etapa exige direitos de administrador, que o Tankard não pode solicitar. Execute isto no Terminal:";
 "This tap isn't trusted yet" = "Este tap ainda não é confiável";
@@ -1668,6 +1669,7 @@
 "brew won't load formulae from third-party taps until you trust them." = "O brew não carrega formulae de taps de terceiros até você confiar neles.";
 "brew won't upgrade it, and Upgrade All leaves it out." = "O brew não a atualiza e Atualizar tudo a deixa de fora.";
 "brew's output" = "saída do brew";
+"brew.env tells Homebrew to install apps in %@, not in Applications, so Tankard didn't replace %@." = "O brew.env manda o Homebrew instalar apps em %1$@, e não em Aplicativos, então o Tankard não substituiu o app %2$@.";
 "brew.env turns off brew's dependents check; automatic updates paused." = "O brew.env desativa a verificação de dependentes do brew; atualizações automáticas pausadas.";
 "can't be read" = "ilegível";
 "cancelled" = "cancelado";

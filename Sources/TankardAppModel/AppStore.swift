@@ -1520,12 +1520,9 @@ public final class AppStore {
 
     func updateCommand(_ client: BrewClient) async -> QueuedCommand {
         let args = ["update"]
-        let detection: IntelbrewDetection
-        if let d = report?.intelbrew {
-            detection = d
-        } else {
-            detection = await client.detectIntelbrew()
-        }
+        // 0.9.17: always asked now. The report may be the saved one, from
+        // before Intelbrew was turned on or off.
+        let detection = await client.detectIntelbrew()
         return QueuedCommand(executable: client.installation.brewPath, arguments: args,
                              environment: client.environment(for: detection, readOnly: false),
                              display: BrewCommands.display(args))

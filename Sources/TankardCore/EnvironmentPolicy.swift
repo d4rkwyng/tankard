@@ -499,6 +499,14 @@ public struct CaskOptions: Sendable, Equatable {
         return CaskOptions(passed: kept.joined(separator: " "), kept: kept, dropped: dropped)
     }
 
+    /// The folder brew installs apps in with these options: the last
+    /// `--appdir=`, a leading `~` expanded (Cask::Config). nil: not set.
+    public static func appFolder(_ value: String) -> String? {
+        let flag = "--appdir="
+        guard let word = shellSplit(value).last(where: { $0.hasPrefix(flag) }) else { return nil }
+        return ((String(word.dropFirst(flag.count)) as NSString).expandingTildeInPath as NSString).standardizingPath
+    }
+
     /// Ruby's Shellwords.shellsplit, enough for option lists: whitespace
     /// separates words; single quotes are literal; double quotes and
     /// backslashes escape. An unterminated quote ends the word.

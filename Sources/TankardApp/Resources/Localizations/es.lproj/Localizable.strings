@@ -1426,6 +1426,7 @@
 "This package needs Linux and can't be installed on this Mac." = "Este paquete necesita Linux y no se puede instalar en este Mac.";
 "This package needs Rosetta 2 on Apple silicon. Homebrew may ask to install Rosetta before it can run." = "Este paquete necesita Rosetta 2 en Apple silicon. Homebrew puede pedir instalar Rosetta antes de poder ejecutarse.";
 "This package needs macOS %@ or later. This Mac is running macOS %@." = "Este paquete necesita macOS %@ o posterior. Este Mac ejecuta macOS %@.";
+"This restore point was saved from the Homebrew in %@. Tankard is using the one in %@, so it can't be restored here." = "Este punto de restauración se guardó desde el Homebrew de %1$@. Tankard usa el de %2$@, así que no se puede restaurar aquí.";
 "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)" = "Los taps, formulae y casks de este punto de restauración como Brewfile (sin versiones: los Brewfiles no las tienen)";
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "Este paso requiere derechos de administrador, que Tankard no puede pedir. Ejecuta esto en Terminal:";
 "This tap isn't trusted yet" = "Este tap aún no es de confianza";
@@ -1668,6 +1669,7 @@
 "brew won't load formulae from third-party taps until you trust them." = "brew no cargará formulae de taps de terceros hasta que confíes en ellos.";
 "brew won't upgrade it, and Upgrade All leaves it out." = "brew no la actualizará, y Actualizar todo la deja fuera.";
 "brew's output" = "salida de brew";
+"brew.env tells Homebrew to install apps in %@, not in Applications, so Tankard didn't replace %@." = "brew.env indica a Homebrew que instale las apps en %1$@, no en Aplicaciones, así que Tankard no reemplazó la app %2$@.";
 "brew.env turns off brew's dependents check; automatic updates paused." = "brew.env desactiva la comprobación de dependientes de brew; actualizaciones automáticas en pausa.";
 "can't be read" = "ilegible";
 "cancelled" = "cancelado";

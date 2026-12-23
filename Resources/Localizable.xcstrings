@@ -79438,6 +79438,58 @@
         }
       }
     },
+    "This restore point was saved from the Homebrew in %@. Tankard is using the one in %@, so it can't be restored here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Wiederherstellungspunkt wurde mit dem Homebrew in %1$@ gesichert. Tankard verwendet das in %2$@, daher kann er hier nicht wiederhergestellt werden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce point de restauration a été enregistré depuis le Homebrew situé dans %1$@. Tankard utilise celui situé dans %2$@ ; il ne peut donc pas être restauré ici."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este punto de restauración se guardó desde el Homebrew de %1$@. Tankard usa el de %2$@, así que no se puede restaurar aquí."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この復元ポイントは %1$@ の Homebrew で保存されました。Tankardは %2$@ の Homebrew を使用しているため、ここでは復元できません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此恢复点是从 %1$@ 中的 Homebrew 存储的。Tankard 正在使用 %2$@ 中的 Homebrew，因此无法在此恢复。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este ponto de restauração foi salvo a partir do Homebrew em %1$@. O Tankard está usando o de %2$@, então ele não pode ser restaurado aqui."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo punto di ripristino è stato salvato dall'Homebrew in %1$@. Tankard sta usando quello in %2$@, quindi non può essere ripristinato qui."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 복원 지점은 %1$@에 있는 Homebrew에서 저장되었습니다. Tankard는 %2$@에 있는 Homebrew를 사용하고 있어 여기에서 복원할 수 없습니다."
+          }
+        }
+      }
+    },
     "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)": {
       "localizations": {
         "de": {
@@ -94015,6 +94067,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "brew의 출력"
+          }
+        }
+      }
+    },
+    "brew.env tells Homebrew to install apps in %@, not in Applications, so Tankard didn't replace %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew.env weist Homebrew an, Apps in %1$@ statt in „Programme“ zu installieren. Tankard hat %2$@ daher nicht ersetzt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew.env demande à Homebrew d'installer les apps dans %1$@ et non dans Applications ; Tankard n'a donc pas remplacé l'app %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew.env indica a Homebrew que instale las apps en %1$@, no en Aplicaciones, así que Tankard no reemplazó la app %2$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew.env で Homebrew のアプリのインストール先が「アプリケーション」ではなく %1$@ に設定されているため、Tankardは %2$@ を置き換えませんでした。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew.env 让 Homebrew 将 App 安装到 %1$@，而不是“应用程序”，因此 Tankard 没有替换 %2$@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O brew.env manda o Homebrew instalar apps em %1$@, e não em Aplicativos, então o Tankard não substituiu o app %2$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew.env indica a Homebrew di installare le app in %1$@, non in Applicazioni, quindi Tankard non ha sostituito l'app %2$@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew.env가 Homebrew에 앱을 응용 프로그램이 아닌 %1$@에 설치하도록 지정하므로 Tankard가 %2$@을(를) 교체하지 않았습니다."
           }
         }
       }

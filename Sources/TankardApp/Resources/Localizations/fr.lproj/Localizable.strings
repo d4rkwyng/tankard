@@ -1426,6 +1426,7 @@
 "This package needs Linux and can't be installed on this Mac." = "Ce paquet nécessite Linux et ne peut pas être installé sur ce Mac.";
 "This package needs Rosetta 2 on Apple silicon. Homebrew may ask to install Rosetta before it can run." = "Ce paquet nécessite Rosetta 2 sur Apple silicon. Homebrew peut demander d'installer Rosetta avant de pouvoir s'exécuter.";
 "This package needs macOS %@ or later. This Mac is running macOS %@." = "Ce paquet nécessite macOS %@ ou une version ultérieure. Ce Mac exécute macOS %@.";
+"This restore point was saved from the Homebrew in %@. Tankard is using the one in %@, so it can't be restored here." = "Ce point de restauration a été enregistré depuis le Homebrew situé dans %1$@. Tankard utilise celui situé dans %2$@ ; il ne peut donc pas être restauré ici.";
 "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)" = "Les taps, formulae et casks de ce point de restauration sous forme de Brewfile (sans versions : les Brewfiles n’en ont pas)";
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "Cette étape nécessite des droits d’administrateur, que Tankard ne peut pas demander. Exécutez ceci dans Terminal :";
 "This tap isn't trusted yet" = "Ce tap n’est pas encore approuvé";
@@ -1668,6 +1669,7 @@
 "brew won't load formulae from third-party taps until you trust them." = "brew ne chargera pas les formulae des taps tiers tant que vous ne les approuvez pas.";
 "brew won't upgrade it, and Upgrade All leaves it out." = "brew ne la mettra pas à niveau et Tout mettre à niveau l’exclut.";
 "brew's output" = "sortie de brew";
+"brew.env tells Homebrew to install apps in %@, not in Applications, so Tankard didn't replace %@." = "brew.env demande à Homebrew d'installer les apps dans %1$@ et non dans Applications ; Tankard n'a donc pas remplacé l'app %2$@.";
 "brew.env turns off brew's dependents check; automatic updates paused." = "brew.env désactive la vérification des dépendants de brew ; mises à jour auto en pause.";
 "can't be read" = "illisible";
 "cancelled" = "annulé";

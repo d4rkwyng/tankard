@@ -115,13 +115,20 @@ struct RestoreDiffView: View {
     var diff: RestoreDiff
     @Binding var pinAfter: Bool
     @Environment(\.theme) private var theme
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let plan = RestorePlan.make(diff, installed: store.packages, pinAfter: pinAfter)
+        let elsewhere = store.otherHomebrewNote(point)
         VStack(alignment: .leading, spacing: 8) {
             Text(diff.isEmpty ? String(localized: "Nothing changed since then") : String(localized: "Changes since then"))
                 .font(.system(size: 16, weight: .bold))
                 .foregroundStyle(diff.isEmpty ? Color.secondary : theme.accent)
+            if let elsewhere {
+                Text(elsewhere)
+                    .font(.system(size: 11.5, weight: .medium)).foregroundStyle(theme.warning(scheme).text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     if !diff.upgraded.isEmpty {
@@ -178,8 +185,8 @@ struct RestoreDiffView: View {
                 // 0.8.6 (UI M9): not styled as the default button: Return
                 // doesn't run it (Done is Esc), so it shouldn't look like it does.
                 Button("Restore…") { store.requestRestore(point, pinAfter: pinAfter) }
-                    .disabled(plan.steps.isEmpty || store.isBusy)
-                    .help(plan.steps.isEmpty ? plan.nothingToRestoreReason : String(localized: "Shows what will change first"))
+                    .disabled(elsewhere != nil || plan.steps.isEmpty || store.isBusy)
+                    .help(elsewhere ?? (plan.steps.isEmpty ? plan.nothingToRestoreReason : String(localized: "Shows what will change first")))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

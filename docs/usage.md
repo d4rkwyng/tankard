@@ -827,6 +827,10 @@ pinned formulae, HEAD builds, formulae other packages depend on and formulae wit
 those and shows the commands to do it by hand. A restore never uninstalls what was added
 since.
 
+A restore point belongs to the Homebrew it was saved from. If this Mac has one in
+`/usr/local` and one in `/opt/homebrew`, a point saved in one can't be restored in the
+other: **Restore…** is off, and Restore Points names both.
+
 A rollback's uninstall asks Homebrew (`brew uninstall --dry-run`) what else would go.
 If Homebrew would also remove something the restore does not list, that uninstall is
 skipped and the package stays as it is. On Homebrew older than 7.0.13 the uninstall
@@ -1400,7 +1404,8 @@ To use one of those anyway, put it in a `brew.env` file, such as `~/.homebrew/br
 brew reads that itself however it is started, and a brew.env value wins over anything
 Tankard passes. So a `HOMEBREW_CASK_OPTS` with `--appdir` there applies to Tankard's
 installs too; Health ▸ Environment warns about it, because Adopt Apps' location checks
-assume `/Applications`. A brew.env that sets `HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK`
+assume `/Applications`, and **Replace with Homebrew's Version** doesn't start while it names
+another folder. A brew.env that sets `HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK`
 pauses automatic updates (their safe mode relies on that check); Settings and the menu bar
 say so. Manual upgrades still run.
 

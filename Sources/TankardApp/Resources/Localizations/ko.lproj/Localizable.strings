@@ -1426,6 +1426,7 @@
 "This package needs Linux and can't be installed on this Mac." = "이 패키지는 Linux가 필요하므로 이 Mac에 설치할 수 없습니다.";
 "This package needs Rosetta 2 on Apple silicon. Homebrew may ask to install Rosetta before it can run." = "이 패키지는 Apple Silicon에서 Rosetta 2가 필요합니다. 실행하기 전에 Homebrew가 Rosetta 설치를 요청할 수 있습니다.";
 "This package needs macOS %@ or later. This Mac is running macOS %@." = "이 패키지는 macOS %@ 이상이 필요합니다. 이 Mac은 macOS %@을(를) 실행 중입니다.";
+"This restore point was saved from the Homebrew in %@. Tankard is using the one in %@, so it can't be restored here." = "이 복원 지점은 %1$@에 있는 Homebrew에서 저장되었습니다. Tankard는 %2$@에 있는 Homebrew를 사용하고 있어 여기에서 복원할 수 없습니다.";
 "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)" = "이 복원 지점의 tap, formulae, cask를 Brewfile로 만듭니다(버전 없음: Brewfile에는 버전이 없습니다)";
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "이 단계에는 관리자 권한이 필요하며 Tankard가 요청할 수 없습니다. 터미널에서 실행하세요:";
 "This tap isn't trusted yet" = "이 Tap은 아직 신뢰되지 않았습니다";
@@ -1668,6 +1669,7 @@
 "brew won't load formulae from third-party taps until you trust them." = "신뢰하기 전에는 brew가 서드파티 tap에서 formulae를 불러오지 않습니다.";
 "brew won't upgrade it, and Upgrade All leaves it out." = "brew가 업그레이드하지 않으며, 모두 업그레이드에서도 제외됩니다.";
 "brew's output" = "brew의 출력";
+"brew.env tells Homebrew to install apps in %@, not in Applications, so Tankard didn't replace %@." = "brew.env가 Homebrew에 앱을 응용 프로그램이 아닌 %1$@에 설치하도록 지정하므로 Tankard가 %2$@을(를) 교체하지 않았습니다.";
 "brew.env turns off brew's dependents check; automatic updates paused." = "brew.env가 brew의 종속 항목 검사를 끕니다. 자동 업데이트가 일시 중지되었습니다.";
 "can't be read" = "읽을 수 없음";
 "cancelled" = "취소됨";

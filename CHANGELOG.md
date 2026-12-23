@@ -12,6 +12,11 @@ are its section below (`Scripts/changelog-section.sh`).
 - **Quitting during a vulnerability scan stops the scan.** It used to keep running after Tankard quit. Opening Tankard again within that time said "Homebrew is busy", waited for the scan to end, and read every package again. Measuring package sizes stops the same way.
 - **A rollback that is cut off says so.** A rollback removes the newer version, then links the older one. If it was stopped in between, or Homebrew couldn't link the older version, the package's commands could stop working in Terminal with no explanation. The restore sheet now names the package and the command that links it. If Tankard quit in the middle, it says so the next time it opens.
 - **A download's total size is asked for again if the first request fails.** On a poor connection one timeout left the whole download without a total or a percentage.
+- **An automatic update no longer lets brew quit an open app because of a brew.env setting.** An empty or "off" `HOMEBREW_NO_UPGRADE_QUIT_CASKS` in brew.env beats the one Tankard passes. Automatic runs now skip a cask while its app is open, and look again right before each one.
+- **A restore point is tied to the Homebrew it was saved from.** On a Mac with both `/usr/local` and `/opt/homebrew`, a point saved in one could roll back packages in the other. Points saved before this version can still be restored as before.
+- **Replace with Homebrew's Version stops when brew.env sends apps to another folder.** With `--appdir` there, brew could overwrite a different copy of the app than the one Tankard had made a safety copy of.
+- **A proxy set inside a shell function your profile never calls is no longer passed to brew.**
+- **The first refresh after turning Intelbrew on or off uses the new setting.** It ran `brew update` with the mode saved in the last session.
 
 ## [0.9.16] - 2026-12-22
 
