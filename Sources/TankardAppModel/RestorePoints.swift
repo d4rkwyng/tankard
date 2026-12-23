@@ -88,23 +88,28 @@ public struct RestorePoint: Codable, Sendable, Equatable, Identifiable {
     /// Taps the installed packages came from (no `brew tap` call is made;
     /// a tap with nothing installed from it isn't listed).
     public var taps: [String]
+    /// The Homebrew this was saved from ("/opt/homebrew"): its versions say
+    /// nothing about another one's. nil in points saved before 0.9.17.
+    public var prefix: String?
 
     public init(id: UUID = UUID(), createdAt: Date, reason: Reason, note: String? = nil,
-                packages: [RestorePointPackage], taps: [String]) {
+                packages: [RestorePointPackage], taps: [String], prefix: String? = nil) {
         self.id = id
         self.createdAt = createdAt
         self.reason = reason
         self.note = note
         self.packages = packages
         self.taps = taps
+        self.prefix = prefix
     }
 
     /// The snapshot of `packages` (Tankard's own report rows).
-    public static func capture(_ packages: [Package], at date: Date, reason: Reason, note: String? = nil) -> RestorePoint {
+    public static func capture(_ packages: [Package], at date: Date, reason: Reason, note: String? = nil,
+                               prefix: String? = nil) -> RestorePoint {
         let rows = packages.filter { !$0.id.hasPrefix("command:") }.map(RestorePointPackage.init)
             .sorted { ($0.kind.rawValue, $0.fullName) < ($1.kind.rawValue, $1.fullName) }
         let taps = Set(rows.compactMap(\.tap)).sorted()
-        return RestorePoint(createdAt: date, reason: reason, note: note, packages: rows, taps: taps)
+        return RestorePoint(createdAt: date, reason: reason, note: note, packages: rows, taps: taps, prefix: prefix)
     }
 
     public var pins: [String] { packages.filter(\.pinned).map(\.fullName) }

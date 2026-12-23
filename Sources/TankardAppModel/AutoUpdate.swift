@@ -1099,6 +1099,23 @@ public final class AutoUpdater {
         return nil
     }
 
+    /// 0.9.17: brew.env sets HOMEBREW_NO_UPGRADE_QUIT_CASKS to something
+    /// brew reads as off (empty included). It beats the 1 Tankard passes, so
+    /// brew would quit an open app whatever Tankard's setting says.
+    func brewEnvQuitsApps(store: AppStore) -> Bool {
+        guard let client = try? store.resolvedClient(),
+              let s = EnvironmentSources.brewEnvSetting(InsightSettings.noQuitKey, files: brewEnvFiles(client)) else { return false }
+        return !BrewBoolean.isSet(s.value)
+    }
+
+    /// The skip for a cask step brew would quit an open app for (see
+    /// `brewEnvQuitsApps`), looked at right before the step; nil when it may run.
+    func quitsOpenAppSkip(_ p: Package, store: AppStore) -> AutoUpdateSkip? {
+        guard p.kind == .cask, brewEnvQuitsApps(store: store) else { return nil }
+        if p.appPaths == nil && p.quitBundleIDs == nil { return .appUnknown }
+        return AutoUpdateSafeMode.runningApp(p, running: conditions.runningApps()).map(AutoUpdateSkip.appRunning)
+    }
+
     /// 0.9.12: is anyone connected from elsewhere, by the FULL probe: every
     /// SSH and Screen Sharing peer, not `consoleDriven` (an interactive
     /// click may treat a plain SSH login as not driving the GUI; an
@@ -1209,7 +1226,8 @@ public final class AutoUpdater {
         let remote: AutoRemoteState = criticalWaiting ? await remoteState(store: store) : .clear
         let plan = AutoUpdateSafeMode.plan(planPackages, classifier: store.deps.classifier,
                                            running: conditions.runningApps(),
-                                           dontQuitApps: store.insights.settings.dontQuitAppsDuringUpgrade,
+                                           dontQuitApps: store.insights.settings.dontQuitAppsDuringUpgrade
+                                               && !brewEnvQuitsApps(store: store),
                                            only: settings.only, rules: rules.snapshot,
                                            remote: remote,
                                            criticalTokens: criticalTokens,
@@ -1273,6 +1291,12 @@ public final class AutoUpdater {
             // step: a foreign password helper, or HOMEBREW_NO_SUDO cleared
             // there, means the step is skipped, never run unattended.
             if AdminPassword.mayNeedSudo(BrewCommands.upgradeArguments(for: p)), let skip = foreignAskpassSkip(store: store) {
+                record.skipped.append(.init(name: p.name, isCask: p.kind == .cask, detail: skip.text))
+                logFile?.append(["tankard: skipped \(p.name): \(skip.text)"])
+                continue
+            }
+            // 0.9.17: an app opened since the plan, while brew.env makes brew quit it.
+            if let skip = quitsOpenAppSkip(p, store: store) {
                 record.skipped.append(.init(name: p.name, isCask: p.kind == .cask, detail: skip.text))
                 logFile?.append(["tankard: skipped \(p.name): \(skip.text)"])
                 continue

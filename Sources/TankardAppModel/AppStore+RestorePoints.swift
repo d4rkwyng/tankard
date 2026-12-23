@@ -12,7 +12,8 @@ extension AppStore {
         let names = upgrading.map(\.name)
         let note: String? = names.isEmpty ? nil
             : names.count <= 3 ? names.joined(separator: ", ") : "\(names.prefix(3).joined(separator: ", ")) +\(names.count - 3)"
-        return restorePoints.save(RestorePoint.capture(packages, at: deps.now(), reason: reason, note: note))
+        return restorePoints.save(RestorePoint.capture(packages, at: deps.now(), reason: reason, note: note,
+                                                          prefix: (try? resolvedClient())?.installation.prefix))
     }
 
     /// Homebrew → Restore Points…
@@ -25,6 +26,15 @@ extension AppStore {
         RestoreDiff.between(point, packages)
     }
 
+    /// 0.9.17: why `point` can't be restored here: it was saved from another
+    /// Homebrew on this Mac (Intel's in /usr/local, Apple silicon's in
+    /// /opt/homebrew). nil when it can, and for points saved before the
+    /// Homebrew was recorded.
+    public func otherHomebrewNote(_ point: RestorePoint) -> String? {
+        guard let saved = point.prefix, let current = (try? resolvedClient())?.installation.prefix, saved != current else { return nil }
+        return String(localized: "This restore point was saved from the Homebrew in \(saved). Tankard is using the one in \(current), so it can't be restored here.")
+    }
+
     /// Opens the confirmation for restoring `point`. The confirmation is
     /// pinned to that restore point until it is cancelled, confirmed, or
     /// the point is removed from the saved list.
@@ -33,7 +43,9 @@ extension AppStore {
             return
         }
         let keep = restorePoints.settings.keepPreviousVersion
-        var plan = RestorePlan.make(restoreDiff(point), installed: packages, pinAfter: pinAfter, keepPrevious: keep)
+        let elsewhere = otherHomebrewNote(point)
+        var plan = elsewhere.map { RestorePlan(notice: $0) }
+            ?? RestorePlan.make(restoreDiff(point), installed: packages, pinAfter: pinAfter, keepPrevious: keep)
         plan.source = RestorePlan.Source(point: point, pinAfter: pinAfter, keepPrevious: keep)
         restorePoints.pendingPlan = plan
         restorePoints.selection = point.id
@@ -60,6 +72,10 @@ extension AppStore {
         if let id = shown.source?.point.id, !restorePoints.points.isEmpty,
            !restorePoints.points.contains(where: { $0.id == id }) {
             restorePoints.pendingPlan = nil
+            return
+        }
+        if !shown.steps.isEmpty, let source = shown.source, let note = otherHomebrewNote(source.point) {
+            restorePoints.pendingPlan = RestorePlan(source: source, notice: note)
             return
         }
         // 0.9.12: not once Tankard replaced itself on disk: a cask reinstall

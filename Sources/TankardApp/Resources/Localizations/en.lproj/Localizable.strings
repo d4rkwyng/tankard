@@ -1424,6 +1424,7 @@
 "This package needs Linux and can't be installed on this Mac." = "This package needs Linux and can't be installed on this Mac.";
 "This package needs Rosetta 2 on Apple silicon. Homebrew may ask to install Rosetta before it can run." = "This package needs Rosetta 2 on Apple silicon. Homebrew may ask to install Rosetta before it can run.";
 "This package needs macOS %@ or later. This Mac is running macOS %@." = "This package needs macOS %@ or later. This Mac is running macOS %@.";
+"This restore point was saved from the Homebrew in %@. Tankard is using the one in %@, so it can't be restored here." = "This restore point was saved from the Homebrew in %@. Tankard is using the one in %@, so it can't be restored here.";
 "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)" = "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)";
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:";
 "This tap isn't trusted yet" = "This tap isn't trusted yet";
@@ -1666,6 +1667,7 @@
 "brew won't load formulae from third-party taps until you trust them." = "brew won't load formulae from third-party taps until you trust them.";
 "brew won't upgrade it, and Upgrade All leaves it out." = "brew won't upgrade it, and Upgrade All leaves it out.";
 "brew's output" = "brew's output";
+"brew.env tells Homebrew to install apps in %@, not in Applications, so Tankard didn't replace %@." = "brew.env tells Homebrew to install apps in %@, not in Applications, so Tankard didn't replace %@.";
 "brew.env turns off brew's dependents check; automatic updates paused." = "brew.env turns off brew's dependents check; automatic updates paused.";
 "can't be read" = "can't be read";
 "cancelled" = "cancelled";

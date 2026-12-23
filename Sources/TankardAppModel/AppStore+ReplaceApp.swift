@@ -823,6 +823,16 @@ public extension AppStore {
         return true
     }
 
+    /// The app folder brew.env's HOMEBREW_CASK_OPTS sets, when it isn't
+    /// /Applications (the only folder a replace is offered in).
+    internal func otherAppFolder() -> String? {
+        guard let client = try? resolvedClient(),
+              let options = EnvironmentSources.brewEnvSetting(CaskOptions.key, files: deps.brewEnvFiles(client)),
+              let folder = CaskOptions.appFolder(options.value) else { return nil }
+        let real = (folder as NSString).resolvingSymlinksInPath
+        return real.lowercased() == AppScanner.systemApplications.lowercased() ? nil : folder
+    }
+
     /// The run itself, without the sheets (scripted runs, tests). Returns
     /// false when it didn't start.
     @discardableResult
@@ -835,6 +845,13 @@ public extension AppStore {
         // Opened again in the meantime: don't start.
         if replaceAppIsRunning(plan) {
             showBusyNotice(plan.runningNote)
+            return false
+        }
+        // 0.9.17: brew.env can send apps to another folder (nothing Tankard
+        // passes can). Brew would then overwrite a copy there, not the one
+        // copied aside below.
+        if let folder = otherAppFolder() {
+            showBusyNotice(String(localized: "brew.env tells Homebrew to install apps in \(folder), not in Applications, so Tankard didn't replace \(plan.appName)."), seconds: 12)
             return false
         }
         var backup: String?

@@ -108,9 +108,14 @@ public enum EnvFileParser {
     /// (`export https_proxy=$http_proxy`), and an XDG_CONFIG_HOME starting
     /// with `$HOME`, `${HOME}` or `~/` (expanded with `home`; skipped
     /// without one).
+    ///
+    /// 0.9.17: the body of a function the file defines but never calls is
+    /// left out: nothing in it is in effect.
     public static func parseShell(_ text: String, home: String? = nil) -> [String: String] {
         var out: [String: String] = [:]
-        for rawLine in text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline) {
+        let lines = text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+        let inFunction = uncalledFunctionLines(lines)
+        for (n, rawLine) in lines.enumerated() where !inFunction.contains(n) {
             var line = rawLine.trimmingCharacters(in: .whitespaces)
             if line.hasPrefix("export ") || line.hasPrefix("export\t") {
                 line = String(line.dropFirst("export".count)).trimmingCharacters(in: .whitespaces)
@@ -132,6 +137,84 @@ public enum EnvFileParser {
             out[name] = value
         }
         return out
+    }
+
+    /// The lines inside functions the file never calls by name. Indentation
+    /// finds a body's end: the first line that starts with the closing brace
+    /// and is indented no more than the function itself, or, failing that,
+    /// the first that starts with one. With no such line, nothing is left out.
+    static func uncalledFunctionLines(_ lines: [Substring]) -> IndexSet {
+        func trimmed(_ n: Int) -> String { lines[n].trimmingCharacters(in: .whitespaces) }
+        func indent(_ n: Int) -> Int { lines[n].prefix { $0 == " " || $0 == "\t" }.count }
+        var bodies: [(name: String, lines: Range<Int>)] = []
+        var n = 0
+        while n < lines.count {
+            defer { n += 1 }
+            guard let header = functionHeader(trimmed(n)) else { continue }
+            var open = n
+            var rest = header.rest
+            if rest.isEmpty || rest.hasPrefix("#") {
+                // The brace may be on the next line that has anything on it.
+                guard let next = (n + 1..<lines.count).first(where: { !trimmed($0).isEmpty }) else { continue }
+                open = next
+                rest = trimmed(next)
+            }
+            guard let brace = rest.first, brace == "{" || brace == "(" else { continue }
+            let close: Character = brace == "{" ? "}" : ")"
+            if closesOnSameLine(rest.dropFirst(), close: close) { n = open; continue }
+            let ends = (open + 1..<lines.count).filter { trimmed($0).first == close }
+            guard let end = ends.first(where: { indent($0) <= indent(n) }) ?? ends.first else { continue }
+            bodies.append((header.name, open + 1..<end))
+            n = end
+        }
+        guard !bodies.isEmpty else { return IndexSet() }
+        var inside = IndexSet()
+        for b in bodies { inside.insert(integersIn: b.lines) }
+        // Called at the top level: its body does run.
+        let called = Set(lines.indices.filter { !inside.contains($0) && functionHeader(trimmed($0)) == nil }.compactMap { i in
+            trimmed(i).split(whereSeparator: { " \t;&|".contains($0) }).first.map(String.init)
+        })
+        for b in bodies where called.contains(b.name) { inside.remove(integersIn: b.lines) }
+        return inside
+    }
+
+    /// `name()`, `function name` or `function name()`: the name and what
+    /// follows. nil when `line` starts no function.
+    static func functionHeader(_ line: String) -> (name: String, rest: String)? {
+        var s = Substring(line)
+        var keyword = false
+        if s.hasPrefix("function ") || s.hasPrefix("function\t") {
+            keyword = true
+            s = s.dropFirst("function".count).drop { $0 == " " || $0 == "\t" }
+        }
+        let name = s.prefix { !" \t(){}=;&|<>$'\"`#".contains($0) }
+        guard !name.isEmpty else { return nil }
+        s = s.dropFirst(name.count).drop { $0 == " " || $0 == "\t" }
+        if s.first == "(" {
+            let inner = s.dropFirst().drop { $0 == " " || $0 == "\t" }
+            if inner.first == ")" {
+                s = inner.dropFirst().drop { $0 == " " || $0 == "\t" }
+            } else if !keyword {
+                return nil
+            }
+        } else if !keyword {
+            return nil
+        }
+        return (String(name), String(s))
+    }
+
+    /// Whether a body opened on this line also ends on it: `close` on its
+    /// own (after a space or `;`), with nothing but a comment behind it.
+    static func closesOnSameLine(_ body: Substring, close: Character) -> Bool {
+        var text = body
+        if let hash = text.indices.last(where: { i in
+            text[i] == "#" && i > text.startIndex && text[text.index(before: i)].isWhitespace
+        }) { text = text[..<hash] }
+        while let c = text.last, c.isWhitespace || c == ";" { text = text.dropLast() }
+        guard text.last == close else { return false }
+        if close == ")" { return true }
+        guard let before = text.dropLast().last else { return true }
+        return before.isWhitespace || before == ";"
     }
 
     /// The non-HOMEBREW_* names parseShell reads (0.8.4).

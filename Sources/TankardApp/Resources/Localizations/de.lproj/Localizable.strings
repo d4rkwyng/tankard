@@ -1424,6 +1424,7 @@
 "This package needs Linux and can't be installed on this Mac." = "Dieses Paket benötigt Linux und kann auf diesem Mac nicht installiert werden.";
 "This package needs Rosetta 2 on Apple silicon. Homebrew may ask to install Rosetta before it can run." = "Dieses Paket benötigt Rosetta 2 auf Apple Silicon. Homebrew fragt möglicherweise nach der Installation von Rosetta, bevor es ausgeführt werden kann.";
 "This package needs macOS %@ or later. This Mac is running macOS %@." = "Dieses Paket benötigt macOS %@ oder neuer. Dieser Mac läuft mit macOS %@.";
+"This restore point was saved from the Homebrew in %@. Tankard is using the one in %@, so it can't be restored here." = "Dieser Wiederherstellungspunkt wurde mit dem Homebrew in %1$@ gesichert. Tankard verwendet das in %2$@, daher kann er hier nicht wiederhergestellt werden.";
 "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)" = "Taps, Formulae und Casks dieses Wiederherstellungspunkts als Brewfile (ohne Versionen: Brewfiles haben keine)";
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "Dieser Schritt erfordert Administratorrechte, die Tankard nicht anfordern kann. Führe dies im Terminal aus:";
 "This tap isn't trusted yet" = "Diesem Tap wird noch nicht vertraut";
@@ -1666,6 +1667,7 @@
 "brew won't load formulae from third-party taps until you trust them." = "brew lädt keine Formulae aus Drittanbieter-Taps, bis du ihnen vertraust.";
 "brew won't upgrade it, and Upgrade All leaves it out." = "brew upgradet es nicht, und „Alle upgraden“ lässt es aus.";
 "brew's output" = "Ausgabe von brew";
+"brew.env tells Homebrew to install apps in %@, not in Applications, so Tankard didn't replace %@." = "brew.env weist Homebrew an, Apps in %1$@ statt in „Programme“ zu installieren. Tankard hat %2$@ daher nicht ersetzt.";
 "brew.env turns off brew's dependents check; automatic updates paused." = "brew.env schaltet brews Prüfung der Abhängigen aus; Auto-Updates pausiert.";
 "can't be read" = "nicht lesbar";
 "cancelled" = "abgebrochen";

@@ -1424,6 +1424,7 @@
 "This package needs Linux and can't be installed on this Mac." = "Questo pacchetto richiede Linux e non può essere installato su questo Mac.";
 "This package needs Rosetta 2 on Apple silicon. Homebrew may ask to install Rosetta before it can run." = "Questo pacchetto richiede Rosetta 2 su Apple silicon. Homebrew potrebbe chiedere di installare Rosetta prima di poterlo eseguire.";
 "This package needs macOS %@ or later. This Mac is running macOS %@." = "Questo pacchetto richiede macOS %@ o successivo. Questo Mac esegue macOS %@.";
+"This restore point was saved from the Homebrew in %@. Tankard is using the one in %@, so it can't be restored here." = "Questo punto di ripristino è stato salvato dall'Homebrew in %1$@. Tankard sta usando quello in %2$@, quindi non può essere ripristinato qui.";
 "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)" = "I tap, le formulae e i cask di questo punto di ripristino come Brewfile (senza versioni: i Brewfile non le hanno)";
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "Questo passaggio richiede diritti di amministratore, che Tankard non può chiedere. Esegui questo nel Terminale:";
 "This tap isn't trusted yet" = "Questo tap non è ancora considerato attendibile";
@@ -1666,6 +1667,7 @@
 "brew won't load formulae from third-party taps until you trust them." = "brew non caricherà formulae da tap di terze parti finché non li consideri attendibili.";
 "brew won't upgrade it, and Upgrade All leaves it out." = "brew non lo aggiorna, e Aggiorna tutto lo esclude.";
 "brew's output" = "output di brew";
+"brew.env tells Homebrew to install apps in %@, not in Applications, so Tankard didn't replace %@." = "brew.env indica a Homebrew di installare le app in %1$@, non in Applicazioni, quindi Tankard non ha sostituito l'app %2$@.";
 "brew.env turns off brew's dependents check; automatic updates paused." = "brew.env disattiva il controllo dei dipendenti di brew; aggiornamenti automatici in pausa.";
 "can't be read" = "illeggibile";
 "cancelled" = "annullato";

@@ -1424,6 +1424,7 @@
 "This package needs Linux and can't be installed on this Mac." = "此软件包需要 Linux，无法安装在这台 Mac 上。";
 "This package needs Rosetta 2 on Apple silicon. Homebrew may ask to install Rosetta before it can run." = "此软件包在 Apple 芯片上需要 Rosetta 2。Homebrew 可能会在运行前要求安装 Rosetta。";
 "This package needs macOS %@ or later. This Mac is running macOS %@." = "此软件包需要 macOS %@ 或更高版本。这台 Mac 正在运行 macOS %@。";
+"This restore point was saved from the Homebrew in %@. Tankard is using the one in %@, so it can't be restored here." = "此恢复点是从 %1$@ 中的 Homebrew 存储的。Tankard 正在使用 %2$@ 中的 Homebrew，因此无法在此恢复。";
 "This restore point's taps, formulae and casks as a Brewfile (no versions: Brewfiles have none)" = "此恢复点的 tap、formula 和 cask，以 Brewfile 形式导出（不含版本：Brewfile 中没有版本）";
 "This step needs administrator rights, which Tankard can't ask for. Run this in Terminal:" = "此步骤需要管理员权限，而 Tankard 无法请求。请在“终端”中运行：";
 "This tap isn't trusted yet" = "此 Tap 尚未被信任";
@@ -1666,6 +1667,7 @@
 "brew won't load formulae from third-party taps until you trust them." = "在你信任第三方 tap 之前，brew 不会从中载入 formula。";
 "brew won't upgrade it, and Upgrade All leaves it out." = "brew 不会升级它，“全部升级”也不包含它。";
 "brew's output" = "brew 的输出";
+"brew.env tells Homebrew to install apps in %@, not in Applications, so Tankard didn't replace %@." = "brew.env 让 Homebrew 将 App 安装到 %1$@，而不是“应用程序”，因此 Tankard 没有替换 %2$@。";
 "brew.env turns off brew's dependents check; automatic updates paused." = "brew.env 关闭了 brew 的依赖项检查；自动更新已暂停。";
 "can't be read" = "无法读取";
 "cancelled" = "已取消";
