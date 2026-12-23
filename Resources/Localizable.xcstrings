@@ -24154,6 +24154,58 @@
         }
       }
     },
+    "Clean Up stopped: brew.env changed after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Aufräumen“ wurde angehalten: brew.env hat sich nach deinem Klick geändert, daher könnten andere Dateien entfernt werden als in der Vorschau gezeigt. Öffne „Aufräumen“ erneut, um zu sehen, was jetzt entfernt würde."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nettoyer s'est arrêté : brew.env a changé après votre clic, et d'autres fichiers que ceux de l'aperçu auraient pu être supprimés. Ouvrez à nouveau Nettoyer pour voir ce qui serait supprimé maintenant."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpiar se detuvo: brew.env cambió después de tu clic, así que podría eliminar archivos distintos de los que mostraba la vista previa. Abre Limpiar de nuevo para ver qué eliminaría ahora."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリーンアップを停止しました。クリック後に brew.env が変更されたため、プレビューに表示されたものとは別のファイルが削除される可能性があります。もう一度クリーンアップを開いて、現在削除される内容を確認してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理已停止：brew.env 在你点按后发生了更改，因此可能会移除与预览所示不同的文件。请重新打开“清理”，查看现在会移除哪些内容。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpar foi interrompido: o brew.env mudou depois do seu clique, então poderia remover arquivos diferentes dos mostrados na pré-visualização. Abra Limpar novamente para ver o que seria removido agora."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulisci si è fermato: brew.env è cambiato dopo il clic, quindi potrebbe rimuovere file diversi da quelli mostrati nell'anteprima. Apri di nuovo Pulisci per vedere che cosa rimuoverebbe ora."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정리를 중단했습니다. 클릭한 뒤 brew.env가 변경되어 미리보기에 표시된 것과 다른 파일이 제거될 수 있습니다. 정리를 다시 열어 지금 무엇이 제거되는지 확인하세요."
+          }
+        }
+      }
+    },
     "Clean Up…": {
       "localizations": {
         "de": {

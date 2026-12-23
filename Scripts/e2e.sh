@@ -247,7 +247,13 @@ record() { RESULTS+=("$1"); echo "==> $1"; }
 
 fresh_state() { # scenario
     delete_suite
-    rm -rf "${OUT:?}/$1"
+    # An earlier run's folder is moved aside, not deleted: someone may have
+    # kept notes or screenshots in it.
+    if [ -e "${OUT:?}/$1" ]; then
+        local old
+        old="$OUT/$1.earlier-$(date +%Y%m%d-%H%M%S)-$$"
+        [ ! -e "$old" ] && mv "$OUT/$1" "$old" || { record "$1: FAIL (cannot move $OUT/$1 aside)"; return 1; }
+    fi
     # Fail closed: without the state dir the app cannot run; say so, and let the
     # scenario stop (callers: `fresh_state x || return`) instead of going on to record a pass.
     mkdir -p "$OUT/$1/state" || { record "$1: FAIL (cannot create $OUT/$1/state; is the output dir writable?)"; return 1; }
