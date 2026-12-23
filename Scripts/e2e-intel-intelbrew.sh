@@ -88,7 +88,7 @@ RESULTS="$OUT/results.tsv"
 FAILED=0
 SUITE=net.mindtricks.tankard.e2e.$$
 COPY_ID=net.mindtricks.tankard.e2e.app.$$
-COPY_DIR=$(mktemp -d -t tankard-e2e-intel)
+COPY_DIR=$(mktemp -d -t tankard-e2e-intel) && [ -d "$COPY_DIR" ] || { echo "e2e-intel-intelbrew.sh: mktemp -d failed" >&2; exit 1; }
 APP_PID=
 
 shot() { screencapture -x "$OUT/shots/$1.png" 2>>"$OUT/shots.err" || echo "    (no screenshot $1: Screen Recording permission?)" >&2; }

@@ -87,6 +87,15 @@ now() { date +%H:%M:%S; }
 # and e2e runs of parallel work) are never counted or touched.
 pids() { pgrep -f "^$APP_RE/Contents/MacOS/Tankard" | tr '\n' ' ' | sed 's/ $//'; }
 
+# Another Tankard (not this run's) writes its settings into the real domain,
+# and the end of the run puts back the copy made at the start: what the other
+# one saved meanwhile would be lost. So none may be running.
+others() { pgrep -f 'Tankard.app/Contents/MacOS/Tankard' | grep -vxF -f <(pids | tr ' ' '\n'; echo x) | tr '\n' ' ' | sed 's/ $//'; }
+refuse_other_tankard() {
+    local o; o=$(others)
+    [ -z "$o" ] || { echo "e2e-selfupdate.sh: another Tankard is running (pids $o); this run restores the settings at its end and would undo what that one saves. Quit it first." >&2; exit 3; }
+}
+
 # MARK: preconditions (never touch what isn't ours)
 [ -z "$(pids)" ] || { echo "e2e-selfupdate.sh: Tankard is running (pids $(pids)); quit it first" >&2; exit 3; }
 [ ! -e "$APP" ] || { echo "e2e-selfupdate.sh: $APP exists; this run installs its own and would remove it" >&2; exit 3; }
@@ -115,6 +124,7 @@ REAL_PLIST=~/Library/Preferences/$REAL_DOMAIN.plist
 REAL_BACKUP="$OUT/real-defaults-backup.plist"
 real_fingerprint() { if [ -f "$REAL_PLIST" ]; then /sbin/md5 -q "$REAL_PLIST"; else echo absent; fi; }
 real_xml() { defaults export "$REAL_DOMAIN" - 2>/dev/null | plutil -convert xml1 -o - - 2>/dev/null; }
+refuse_other_tankard
 REAL_MD5=$(real_fingerprint)
 rm -f "$REAL_BACKUP"
 if [ "$REAL_MD5" != absent ]; then
@@ -122,8 +132,7 @@ if [ "$REAL_MD5" != absent ]; then
         || { echo "e2e-selfupdate.sh: couldn't back up $REAL_DOMAIN; not starting" >&2; rm -rf "$LOCK"; exit 1; }
 fi
 echo "real settings: $REAL_DOMAIN md5 $REAL_MD5$([ -f "$REAL_BACKUP" ] && echo ", backup $REAL_BACKUP")" | tee -a "$OUT/summary.txt"
-# Another Tankard (not this run's) may write the domain meanwhile; noted.
-others() { pgrep -f 'Tankard.app/Contents/MacOS/Tankard' | grep -vxF -f <(pids | tr ' ' '\n'; echo x) | tr '\n' ' ' | sed 's/ $//'; }
+# One started since is noted.
 OTHER_TANKARD=$(others)
 REAL_CHECKED=0
 # real_check: once, after this run's apps are gone. Restores and fails

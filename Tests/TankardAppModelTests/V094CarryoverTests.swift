@@ -305,7 +305,9 @@ struct V094ReleaseOrderTests {
     }
 
     private let launch = "+ Scripts/launch-check.sh dist/Tankard.app --runs 5 --seconds 10"
-    private let finalZip = "+ ditto -c -k --keepParent dist/Tankard.app dist/Tankard.zip"
+    // tank-astra-102: beside the old zip, then moved over it in one step.
+    private let newZip = "+ ditto -c -k --keepParent dist/Tankard.app dist/Tankard.zip.new"
+    private let finalZip = "+ mv -f dist/Tankard.zip.new dist/Tankard.zip"
 
     @Test func defaultRunLaunchChecksTheStapledAcceptedAppRightBeforeTheZip() async throws {
         let ran = try await dryRun([])
@@ -318,15 +320,16 @@ struct V094ReleaseOrderTests {
         let validate = try index(lines, "+ xcrun stapler validate dist/Tankard.app")
         let gatekeeper = try index(lines, "+ spctl -a -vv -t exec dist/Tankard.app")
         let check = try index(lines, launch)
-        let dropOld = try index(lines, "+ rm -f dist/Tankard.zip dist/Tankard-notarize.zip")
+        let make = try index(lines, newZip)
         let zip = try index(lines, finalZip)
+        #expect(!lines.contains { $0.hasPrefix("+ rm ") && $0.split(separator: " ").contains("dist/Tankard.zip") }, "the old zip stays until the new one is whole")
         #expect(submit < staple)
         #expect(staple < validate)
         #expect(validate < gatekeeper)
         // Right after Gatekeeper, and nothing changes the app in between.
         #expect(check == gatekeeper + 1)
-        #expect(check < dropOld)
-        #expect(dropOld + 1 == zip)
+        #expect(check < make)
+        #expect(make < zip)
         #expect(zip == lines.count - 1)
         // Not on the pre-notarization app any more.
         let submitZip = try index(lines, "+ ditto -c -k --keepParent dist/Tankard.app dist/Tankard-notarize.zip")
@@ -345,11 +348,13 @@ struct V094ReleaseOrderTests {
         let verifyApp = try index(lines, "+ codesign --verify --strict --deep --verbose=2 dist/Tankard.app")
         let verifyHelper = try index(lines, "+ codesign --verify --strict --verbose=2 dist/Tankard.app/Contents/Helpers/TankardPassword.app")
         let check = try index(lines, launch)
+        let make = try index(lines, newZip)
         let zip = try index(lines, finalZip)
         #expect(signApp < verifyApp)
         #expect(verifyApp < verifyHelper)
         #expect(check == verifyHelper + 1)
-        #expect(zip == check + 1)
+        #expect(check < make)
+        #expect(make < zip)
         #expect(zip == lines.count - 1)
     }
 
@@ -367,6 +372,17 @@ struct V094ReleaseOrderTests {
         #expect(commands(signed).last == finalZip)
     }
 
+    /// tank-astra-106: the Apple ID and the password never reach the output.
+    @Test func theNotaryAccountIsMasked() async throws {
+        let ran = try await dryRun([], environment: ["NOTARY_APPLE_ID": "someone@example.invalid", "NOTARY_PASSWORD": "pass-word-1",
+                                                     "NOTARY_TEAM_ID": "TEAMID"])
+        #expect(ran.status == 0, "\(ran.stderr)")
+        #expect(commands(ran).contains { $0.contains("notarytool submit") && $0.contains("--apple-id ****") })
+        let all = ran.stdout + ran.stderr
+        #expect(!all.contains("someone@example.invalid"))
+        #expect(!all.contains("pass-word-1"))
+    }
+
     /// The source, so a dry run's order can't drift from the real one: one
     /// helper, called once on each path, each time right before a zip.
     @Test func releaseScriptCallsTheCheckOnlyBeforeEachFinalZip() async throws {
@@ -375,7 +391,7 @@ struct V094ReleaseOrderTests {
         #expect(text.components(separatedBy: "launch_check signed").count == 2)
         #expect(text.components(separatedBy: "launch_check stapled").count == 2)
         let helper = try #require(text.range(of: "launch_check() {"))
-        let skipBlock = try #require(text.range(of: "if [ $NOTARIZE = 0 ]; then\n    launch_check signed\n    run ditto -c -k --keepParent \"$APP\" \"$ZIP\""))
+        let skipBlock = try #require(text.range(of: "if [ $NOTARIZE = 0 ]; then\n    launch_check signed\n    final_zip"))
         let notarize = try #require(text.range(of: "# 5. Notarize, staple, verify with Gatekeeper."))
         let gatekeeper = try #require(text.range(of: "run spctl -a -vv -t exec \"$APP\""))
         let stapled = try #require(text.range(of: "launch_check stapled"))

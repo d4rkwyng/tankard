@@ -282,7 +282,8 @@ public final class ScriptContext {
         try await waitUntil("\(what): the installed check", timeout: 120) { !session.checkingInstalled }
         try await settle()
         await snapshot("sheet")
-        let failed = session.failedItems.map { "\($0.package.name): \($0.state)" }
+        // A cancelled or skipped step is not done either.
+        let failed = session.items.filter { $0.state != .done }.map { "\($0.package.name): \($0.state)" }
             + session.stillInstalled.keys.sorted().map { "\($0): still installed (\(session.stillInstalled[$0, default: []].joined(separator: ", ")))" }
         let blocked = store.appManagementPrompt?.reason == .blocked
         store.closeUpgrade()

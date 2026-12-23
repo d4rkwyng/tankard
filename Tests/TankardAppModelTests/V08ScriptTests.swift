@@ -60,6 +60,22 @@ struct ScriptRunnerTests {
         return (summary, lines, dir, store)
     }
 
+    /// tank-astra-101: a step that was skipped is not "every item done".
+    @Test func aSkippedStepFailsTheScript() async throws {
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = AppStore(deps: Demo.dependencies(.arm64, pace: 0), settings: testSettings())
+        store.settings.appManagementExplained = true
+        await store.start()
+        let context = ScriptContext(store: store, runner: ScriptRunner(store: store, steps: [], outputDirectory: dir) { _ in true })
+        let xz = try #require(store.packages.first { $0.kind == .formula })
+        await #expect(throws: ScriptFailure.self) {
+            _ = try await context.runSession("uninstall") {
+                await store.startSession(.uninstall, packages: [xz], skipCheck: { _ in { "held" } }, autoremoveVetted: [])
+            }
+        }
+    }
+
     @Test func pinsThroughTheQueueAndRecordsStateAndSnapshots() async throws {
         let (summary, lines, dir, store) = try await run("""
             pin xz

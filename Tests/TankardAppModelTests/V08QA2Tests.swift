@@ -107,7 +107,7 @@ struct E2EBackgroundIntervalTests {
     /// decision and for the checker's next look after a run; the count is
     /// what `expect-background-updates` reads.
     @Test func aSecondsIntervalMakesItDueAndCountsRuns() async throws {
-        let r = try await base.rig(backgroundUpdates: true, backgroundInterval: 5)
+        let r = try await base.rig(backgroundUpdates: true, backgroundInterval: 600)
         defer { try? FileManager.default.removeItem(at: r.dir) }
         await r.store.start()
         await r.store.insights.waitForIdle()
@@ -116,12 +116,13 @@ struct E2EBackgroundIntervalTests {
         let wait = await checker.tick()
         #expect(r.stream.count("update") == 1)
         #expect(r.store.backgroundUpdateRuns == 1)
-        #expect(wait == 5)  // not Settings' hours
-        // Inside the 5 s: not due; after it: due again.
+        #expect(wait == 600)  // not Settings' hours
+        // Inside the interval: not due; after it: due again. Long enough that
+        // a slow CI machine is still inside it here (5 s was not).
         if case .notDue = r.store.backgroundUpdateDecision(launchedAt: .distantPast, now: Date()) {} else {
             Issue.record("expected notDue right after the update")
         }
-        #expect(r.store.backgroundUpdateDecision(launchedAt: .distantPast, now: Date().addingTimeInterval(6)) == .run)
+        #expect(r.store.backgroundUpdateDecision(launchedAt: .distantPast, now: Date().addingTimeInterval(601)) == .run)
         // Without the override: hours, as before.
         let plain = try await base.rig(backgroundUpdates: true)
         defer { try? FileManager.default.removeItem(at: plain.dir) }

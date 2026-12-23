@@ -221,5 +221,42 @@ for var in GIT_DIR GIT_INDEX_FILE; do
 done
 fi
 
+# ---- rc-selfupdate-signed.sh: what --verify-only may call a PASS ----------------------
+# The functions are taken out of the script as they stand.
+awk '/^(helper_signed|zip_is_release_asset)\(\) *\{/ { f = 1 } f { print } f && /^}/ { f = 0 }' "$ROOT/Scripts/rc-selfupdate-signed.sh" > "$tmp/rc-fns.sh"
+rcfn() { ( source "$ROOT/Scripts/e2e-selfupdate-checks.sh"; GH_REPO=x/y; source "$tmp/rc-fns.sh"; "$@" ) >/dev/null 2>&1; }
+mkdir -p "$tmp/nohelper.app/Contents/MacOS"
+rcfn helper_signed "$tmp/nohelper.app" 0.9.17; check_nz $? "[tank-95] an app of 0.9.17 without its password helper: refused"
+rcfn helper_signed "$tmp/nohelper.app" ""; check_nz $? "[tank-95] no helper and no readable version: refused"
+rcfn helper_signed "$tmp/nohelper.app" 0.8.2; check_eq $? 0 "[tank-95] control: 0.8.2 had no helper"
+printf 'rc2\n' > "$tmp/rc2.zip"; printf 'rc1\n' > "$tmp/rc1.zip"
+mkdir -p "$tmp/stub-gh" "$tmp/stub-gh-fail"
+printf '#!/bin/sh\necho "sha256:%s"\n' "$(shasum -a 256 "$tmp/rc2.zip" | cut -d' ' -f1)" > "$tmp/stub-gh/gh"
+printf '#!/bin/sh\nexit 1\n' > "$tmp/stub-gh-fail/gh"; chmod +x "$tmp"/stub-gh*/gh
+( PATH="$tmp/stub-gh:$PATH"; rcfn zip_is_release_asset v0.9.1-rc2 "$tmp/rc1.zip" ); check_nz $? "[tank-82] rc1's zip passed for rc2: refused"
+( PATH="$tmp/stub-gh-fail:$PATH"; rcfn zip_is_release_asset v0.9.1-rc2 "$tmp/rc2.zip" ); check_nz $? "[tank-82] the release's digest can't be read: refused"
+( PATH="$tmp/stub-gh:$PATH"; rcfn zip_is_release_asset v0.9.1-rc2 "$tmp/rc2.zip" ); check_eq $? 0 "[tank-82] control: rc2's own zip"
+
+# ---- tank-79: l10n.py check refuses a source key that compile would drop --------------
+/usr/bin/python3 - "$ROOT/Scripts/l10n.py" <<'PY' >/dev/null 2>&1
+import importlib.util, inspect, sys
+sys.dont_write_bytecode = True
+spec = importlib.util.spec_from_file_location("l10n", sys.argv[1]); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+strings = {"used": {}, "used stale": {"extractionState": "stale"}, "gone": {"extractionState": "stale"}}
+assert m.dropped_keys({"used": "", "used stale": ""}, strings) == ["used stale"]
+assert "dropped_keys(keys, strings)" in inspect.getsource(m.extract)
+PY
+check_eq $? 0 "[tank-79] l10n.py check: a source key marked stale is refused"
+
+# ---- tank-110: every mktemp -d in the e2e scripts is guarded --------------------------
+unguarded=$(grep -nE '=\$\(mktemp -d[^)]*\)[[:space:]]*$' "$ROOT/Scripts/e2e.sh" "$ROOT/Scripts/e2e-intel-intelbrew.sh")
+[ -z "$unguarded" ]; check_eq $? 0 "[tank-110] no unguarded mktemp -d in the e2e scripts${unguarded:+: $unguarded}"
+
+# ---- tank-103: e2e-selfupdate.sh restores the real settings, so no other Tankard may run
+awk '/^refuse_other_tankard\(\) *\{/ { f = 1 } f { print } f && /^}/ { f = 0 }' "$ROOT/Scripts/e2e-selfupdate.sh" > "$tmp/other.sh"
+( others() { echo 4242; }; source "$tmp/other.sh"; refuse_other_tankard ) >/dev/null 2>&1; check_eq $? 3 "[tank-103] another Tankard is running: the run doesn't start"
+( others() { :; }; source "$tmp/other.sh"; refuse_other_tankard ) >/dev/null 2>&1; check_eq $? 0 "[tank-103] control: none running"
+awk '/^refuse_other_tankard$/ { r = NR } /^REAL_MD5=/ { m = NR } END { exit !(r && m && r < m) }' "$ROOT/Scripts/e2e-selfupdate.sh"; check_eq $? 0 "[tank-103] it is called before the settings are read"
+
 [ "$fails" = 0 ] && echo "=== gates-fail-closed-check: PASS" || echo "=== gates-fail-closed-check: $fails FAILED"
 exit "$fails"

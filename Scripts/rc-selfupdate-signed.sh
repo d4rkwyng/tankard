@@ -11,6 +11,9 @@
 #                 non-prerelease, non-draft release, e.g. v0.8.3)
 #   --new-zip ZIP / --old-zip ZIP
 #                 use this Tankard.zip instead of downloading it
+#   --new-sha256 HEX
+#                 what --new-zip's sha256 must be; default: the digest GitHub
+#                 lists for the rc's Tankard.zip (rc1 and rc2 have one version)
 #   --out DIR     where everything goes (default: a new folder in $TMPDIR)
 #   --appdir DIR  passed to e2e-selfupdate.sh: the cask's app goes to DIR
 #                 instead of /Applications (e.g. a scratch folder)
@@ -56,24 +59,27 @@ cd "$(dirname "$0")/.."
 REPO_DIR=$(pwd)
 GH_REPO=d4rkwyng/tankard
 
-RC= PREV= NEW_ZIP= OLD_ZIP= OUT= VERIFY_ONLY=0 APPDIR_ARGS=()
+source Scripts/e2e-selfupdate-checks.sh   # version_lt
+RC= PREV= NEW_ZIP= NEW_SHA= OLD_ZIP= OUT= VERIFY_ONLY=0 APPDIR_ARGS=()
 while [ $# -gt 0 ]; do
     case "$1" in
         --prev) PREV=${2:-}; shift ;;
         --new-zip) NEW_ZIP=${2:-}; shift ;;
         --old-zip) OLD_ZIP=${2:-}; shift ;;
+        --new-sha256) NEW_SHA=${2:-}; shift
+                      [[ $NEW_SHA =~ ^[0-9a-f]{64}$ ]] || { echo "rc-selfupdate-signed.sh: --new-sha256 needs 64 hex digits" >&2; exit 2; } ;;
         --out) OUT=${2:-}; shift ;;
         --appdir) [ -n "${2:-}" ] || { echo "rc-selfupdate-signed.sh: --appdir needs a folder" >&2; exit 2; }
                   APPDIR_ARGS=(--appdir "$2"); shift ;;
         --verify-only) VERIFY_ONLY=1 ;;
-        -h|--help) sed -n '2,49p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,52p' "$0"; exit 0 ;;
         -*) echo "rc-selfupdate-signed.sh: unknown option $1" >&2; exit 2 ;;
         *) [ -z "$RC" ] || { echo "rc-selfupdate-signed.sh: one RC_TAG only (got $RC and $1)" >&2; exit 2; }
            RC=$1 ;;
     esac
     shift
 done
-[ -n "$RC" ] || { echo "usage: $0 RC_TAG [--prev TAG] [--new-zip ZIP] [--old-zip ZIP] [--out DIR] [--appdir DIR] [--verify-only]" >&2; exit 2; }
+[ -n "$RC" ] || { echo "usage: $0 RC_TAG [--prev TAG] [--new-zip ZIP [--new-sha256 HEX]] [--old-zip ZIP] [--out DIR] [--appdir DIR] [--verify-only]" >&2; exit 2; }
 for z in "$NEW_ZIP" "$OLD_ZIP"; do
     [ -z "$z" ] || [ -f "$z" ] || { echo "rc-selfupdate-signed.sh: no such zip: $z" >&2; exit 2; }
 done
@@ -197,11 +203,27 @@ spctl_notarized() { # app
     local out; out=$(/usr/sbin/spctl -a -vv -t exec "$1" 2>&1); echo "$out"
     grep -q ': accepted$' <<<"$out" && grep -qx 'source=Notarized Developer ID' <<<"$out"
 }
-helper_signed() { # app: the 0.8.3 sudo helper, own Developer ID signature
+# zip_is_release_asset TAG ZIP: ZIP is the Tankard.zip of TAG's release, by its
+# sha256 (--new-sha256's, else the one GitHub lists). rc1 and rc2 carry the same
+# version, so nothing else tells them apart. No digest to compare with: a failure.
+zip_is_release_asset() {
+    local want=${NEW_SHA:-} have
+    [ -n "$want" ] || want=$(gh release view "$1" -R "$GH_REPO" --json assets -q '.assets[]|select(.name=="Tankard.zip")|.digest')
+    want=${want#sha256:}
+    [ -n "$want" ] || { echo "can't read the sha256 of $1's Tankard.zip from $GH_REPO; pass it with --new-sha256"; return 1; }
+    have=$(shasum -a 256 "$2" | cut -d' ' -f1)
+    echo "release $want, zip $have"
+    [ "$want" = "$have" ]
+}
+helper_signed() { # app version: the 0.8.3 sudo helper, own Developer ID signature
     # 0.8.8: an app of its own in Contents/Helpers; before, in Contents/MacOS.
     local h="$1/Contents/Helpers/TankardPassword.app" out
     [ -e "$h" ] || h="$1/Contents/MacOS/tankard-askpass"
-    [ -e "$h" ] || { echo "no tankard-askpass (a build before 0.8.3)"; return 0; }
+    if [ ! -e "$h" ]; then
+        # Only a build before 0.8.3 has none. An unreadable version is not one.
+        if version_lt "${2:-}" 0.8.3; then echo "no tankard-askpass (a build before 0.8.3)"; return 0; fi
+        echo "no tankard-askpass in ${2:-an app with no readable version}, which should have one"; return 1
+    fi
     out=$(codesign -dv --verbose=4 "$h" 2>&1)
     printf '%s\n' "$out" | grep -E '^(Identifier|Authority|Timestamp|TeamIdentifier|CodeDirectory)'
     grep -Eq '^CodeDirectory .*flags=0x[0-9a-f]+\((.*,)?runtime(,.*)?\)' <<<"$out" || { echo "no hardened runtime"; return 1; }
@@ -218,10 +240,12 @@ for side in old new; do
     check "$side codesign --verify --deep --strict" codesign --verify --deep --strict --verbose=2 "$app"
     check "$side spctl: Notarized Developer ID" spctl_notarized "$app"
     check "$side stapler validate" xcrun stapler validate "$app"
-    check "$side tankard-askpass signature" helper_signed "$app"
     v=$(version "$app")
+    check "$side tankard-askpass signature" helper_signed "$app" "$v"
     check "$side version $v = $(base "$tag")" test "$v" = "$(base "$tag")"
 done
+# A downloaded zip came by its tag; one given by hand has to prove it.
+[ -z "$NEW_ZIP" ] || check "new zip is $RC's release asset" zip_is_release_asset "$RC" "$OUT/new/zip/Tankard.zip"
 TOLD=$(team "$OLDAPP"); TNEW=$(team "$NEWAPP")
 echo "==> Team ID: old ${TOLD:-none}, new ${TNEW:-none}"
 check "one Team ID" test -n "$TOLD" -a "$TOLD" = "$TNEW"
