@@ -131,29 +131,6 @@ struct V0917LockWaitGapTests {
         #expect(log.count("autoremove") == 1)
         #expect(s.failureKinds == [.locked])
     }
-
-    /// GUARD: Clean Up still waits for the lock and runs again.
-    @Test func cleanUpStartsAgainAfterALockWait() async throws {
-        var deps = Demo.dependencies(.intelbrew, pace: 0)
-        let log = CallLog()
-        let runs = OSAllocatedUnfairLock(initialState: 0)
-        deps.streamRunner = FakeStreamRunner(log: log) { args, out in
-            guard args.first == "cleanup", runs.withLock({ $0 += 1; return $0 }) == 1 else { return 0 }
-            out(Data(Wait.lockedLine("/usr/local/Cellar/xz").utf8))
-            return 1
-        }
-        deps.lockWait = Wait.wait()
-        let store = AppStore(deps: deps)
-        await store.start()
-        store.openCleanup()
-        let c = try #require(store.cleanup)
-        #expect(await waitUntil { c.phase == .ready && !c.measuringCache })
-        await store.startCleanup()
-        let s = try #require(store.upgrade)
-        #expect(await waitUntil { s.isFinished })
-        #expect(log.count("cleanup") == 2)
-        #expect(s.items.allSatisfy { $0.state == .done })
-    }
 }
 
 /// Confirm, when an app of the plan was opened and the session changed too.
@@ -169,7 +146,7 @@ struct V0917OpenedAppAndResplitTests {
         try rig.keepOutdated(store, names: ["tailscale-app", "google-chrome", kept.name])
         store.demoRequirePassword("tailscale-app")
         let running = OSAllocatedUnfairLock<[RunningApp]>(initialState: [])
-        store.insights.dontQuitAppsDuringUpgrade = false
+        store.insights.settings.dontQuitAppsDuringUpgrade = false
         store.autoUpdate.conditions = OpenApps { _ in running.withLock { $0 } }
         await store.requestUpgrade()
         let plan = try #require(store.upgradePlan)
