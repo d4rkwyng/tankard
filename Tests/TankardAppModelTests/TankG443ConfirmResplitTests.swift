@@ -17,9 +17,9 @@ struct TankG443ConfirmResplitTests {
 
     /// Probe is reused for an hour, so only Confirm's own fresh reading
     /// sees a session that started or ended while the sheet was open.
-    func store(probe: OSAllocatedUnfairLock<RemoteSession>, tokens: String = "") async -> AppStore {
+    func store(probe: OSAllocatedUnfairLock<RemoteSession>, tokens: String = "", gate: Bool = false) async -> AppStore {
         var deps = Demo.dependencies(.arm64, pace: 0)
-        deps.appManagementGate = false
+        deps.appManagementGate = gate
         deps.askpassHelper = AdminPasswordTests.helper
         deps.remoteProbe = { probe.withLock { $0 } }
         deps.guiSession = { true }
