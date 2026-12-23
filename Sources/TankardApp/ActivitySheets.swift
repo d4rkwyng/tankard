@@ -158,6 +158,16 @@ struct UpgradePlanView: View {
                 .padding(.top, 12)
                 .accessibilityIdentifier("plan.inputHookNote")
             }
+            if let note = plan.inputHookHeldNote {
+                Label {
+                    Text(note).fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "pause.circle").foregroundStyle(.orange)
+                }
+                .font(.system(size: 12))
+                .padding(.top, 12)
+                .accessibilityIdentifier("plan.inputHookHeldNote")
+            }
             // 0.8.9: Tankard's own cask: it stays open, then offers to relaunch.
             if let note = plan.selfUpgradeNote {
                 Label {

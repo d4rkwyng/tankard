@@ -728,7 +728,8 @@ public extension AppStore {
             return
         }
         if args.first == "services", args.count >= 3, let action = ServiceAction(rawValue: args[1]), let name = args.last {
-            await retryService(action, name)
+            let file = args.first { $0.hasPrefix("--file=") }.map { String($0.dropFirst("--file=".count)) }
+            await retryService(action, name, file: file)
             return
         }
         retryQuick(args)
@@ -736,11 +737,11 @@ public extension AppStore {
 
     /// 0.9.17: a service step as the Services tab runs it: one that belongs
     /// to root by now gets its sudo command, not another failure.
-    private func retryService(_ action: ServiceAction, _ name: String) async {
+    private func retryService(_ action: ServiceAction, _ name: String, file: String?) async {
         guard let services = openServices() else { return }
         await services.load()
         guard let service = services.services.first(where: { $0.name == name }), services.needsSudo(service) else {
-            return retryQuick(BrewServices.arguments(action, name))
+            return retryQuick(BrewServices.arguments(action, name, file: file))
         }
         error = ServicesStore.sudoError(action, service, command: services.sudoCommand(action, service))
     }

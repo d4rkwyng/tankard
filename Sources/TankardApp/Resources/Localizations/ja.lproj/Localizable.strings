@@ -26,6 +26,7 @@
 "%@ (hidden by filter)" = "%@（フィルタで非表示）";
 "%@ and %lld more" = "%@ ほか%lld件";
 "%@ and more" = "%@ など";
+"%@ are open, so their upgrades will be held. The result will say how to upgrade them." = "%@が開いているため、これらのアップグレードは保留されます。アップグレード方法は結果に表示されます。";
 "%@ can't be uninstalled" = "%@ はアンインストールできません";
 "%@ cancelled" = "%@ はキャンセルされました";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "%1$@ はスキャン後に変更されました（現在のバージョンは %2$@）。そのため Tankard は置き換えませんでした。「再スキャン」をクリックして、Homebrew で何ができるか確認してください。";
@@ -61,6 +62,7 @@
 "%@ is installed" = "%@ はインストール済みです";
 "%@ is not running and Tankard could not open it again. Open it from the Applications folder when you are at this Mac." = "%@が起動しておらず、Tankardも再度開けませんでした。このMacの前に来たら、アプリケーションフォルダから開いてください。";
 "%@ is now %@: it was already being changed, so Tankard let it finish." = "%@ は %@ になりました：すでに変更中だったため、Tankard は完了させました。";
+"%@ is open, so its upgrade will be held. The result will say how to upgrade it." = "%@が開いているため、アップグレードは保留されます。アップグレード方法は結果に表示されます。";
 "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you." = "%@ が開いています。先に終了してから「再確認」をクリックしてください。Tankard がアプリを終了することはありません。";
 "%@ is partly installed: Homebrew lists %@, but the macOS installer's record is missing. Run it again to finish it." = "%@ は一部だけインストールされています：Homebrew では %@ ですが、macOS インストーラの記録がありません。完了するにはもう一度実行してください。";
 "%@ is partly installed: Homebrew lists %@, but the macOS installer's record is newer. Run it again to finish it." = "%@ は一部だけインストールされています：Homebrew では %@ ですが、macOS インストーラの記録のほうが新しくなっています。完了するにはもう一度実行してください。";
@@ -1307,6 +1309,7 @@
 "Tankard update available" = "Tankardのアップデートがあります";
 "Tankard updates itself through brew" = "Tankardはbrew経由で自己アップデートします";
 "Tankard upgraded %lld packages" = "Tankardが%lld個のパッケージをアップグレードしました";
+"Tankard was interrupted while copying %@ on %@, so that copy isn't complete. The app itself wasn't changed." = "%2$@に%1$@をコピーしている途中でTankardが中断されたため、そのコピーは不完全です。アプリ自体は変更されていません。";
 "Tankard was updated during this run, so it can't ask for your password until it restarts: the new version isn't running until you relaunch Tankard. Relaunch Tankard, then retry, or run this in Terminal:" = "この実行中にTankardがアップデートされたため、再起動するまでパスワードを求めることができません。新しいバージョンはTankardを再起動するまで動作しません。Tankardを再起動してから再試行するか、ターミナルで次を実行してください:";
 "Tankard was upgraded" = "Tankardがアップグレードされました";
 "Tankard was upgraded during this run. The new version isn't running until you relaunch Tankard." = "この実行中にTankardがアップデートされました。新しいバージョンはTankardを再起動するまで動作しません。";

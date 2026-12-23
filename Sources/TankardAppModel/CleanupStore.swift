@@ -338,6 +338,17 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
             : String(localized: "Tankard will quit \(list) before upgrading them, because they watch your keyboard, and won't reopen them. Save your work in them first. macOS may ask you to allow them again in Privacy & Security.")
     }
 
+    /// The open input-hook apps whose step the run will hold. nil when none.
+    public var inputHookHeldNote: String? {
+        var names: [String] = []
+        for app in inputHookCaskAppsToRun where app.held && !names.contains(app.name) { names.append(app.name) }
+        guard !names.isEmpty else { return nil }
+        let list = ListFormatter.localizedString(byJoining: names)
+        return names.count == 1
+            ? String(localized: "\(list) is open, so its upgrade will be held. The result will say how to upgrade it.")
+            : String(localized: "\(list) are open, so their upgrades will be held. The result will say how to upgrade them.")
+    }
+
     /// 0.8.9: what happens to Tankard when the plan upgrades its own cask
     /// while it is open. nil otherwise.
     public var selfUpgradeNote: String? {

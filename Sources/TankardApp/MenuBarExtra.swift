@@ -167,6 +167,12 @@ struct MenuBarContent: View {
         .background(GeometryReader { g in PanelHeightSync(height: g.size.height) })
         .background(theme.window ?? .clear)
         .task { if store.report == nil { await store.start() } }
+        // tank-astra-22: opening the panel doesn't make Tankard active, so
+        // a pin or upgrade done in Terminal went unseen here.
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
+            guard let w = note.object as? NSWindow, String(describing: type(of: w)).contains("MenuBarExtra") else { return }
+            store.revalidateIfStale()
+        }
     }
 }
 

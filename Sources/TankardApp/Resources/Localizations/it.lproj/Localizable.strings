@@ -26,6 +26,7 @@
 "%@ (hidden by filter)" = "%@ (nascosto dal filtro)";
 "%@ and %lld more" = "%@ e altri %lld";
 "%@ and more" = "%@ e altri";
+"%@ are open, so their upgrades will be held. The result will say how to upgrade them." = "%@ sono aperte, quindi i loro aggiornamenti verranno sospesi. Il risultato indicherà come aggiornarle.";
 "%@ can't be uninstalled" = "%@ non può essere disinstallato";
 "%@ cancelled" = "%@ annullato";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "L'app %1$@ è cambiata dopo la scansione (ora è la versione %2$@), quindi Tankard non l'ha sostituita. Fai clic su Ripeti scansione per vedere cosa può farne Homebrew.";
@@ -61,6 +62,7 @@
 "%@ is installed" = "%@ è installato";
 "%@ is not running and Tankard could not open it again. Open it from the Applications folder when you are at this Mac." = "%@ non è in esecuzione e Tankard non è riuscito a riaprirlo. Aprilo dalla cartella Applicazioni quando sei a questo Mac.";
 "%@ is now %@: it was already being changed, so Tankard let it finish." = "%@ ora è alla versione %@: era già in fase di modifica, quindi Tankard lo ha lasciato terminare.";
+"%@ is open, so its upgrade will be held. The result will say how to upgrade it." = "%@ è aperta, quindi il suo aggiornamento verrà sospeso. Il risultato indicherà come aggiornarla.";
 "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you." = "L'app %@ è aperta. Chiudila prima, poi fai clic su Ricontrolla. Tankard non la chiude al posto tuo.";
 "%@ is partly installed: Homebrew lists %@, but the macOS installer's record is missing. Run it again to finish it." = "%@ è installato solo in parte: Homebrew indica %@, ma manca la registrazione del programma di installazione di macOS. Eseguilo di nuovo per completarlo.";
 "%@ is partly installed: Homebrew lists %@, but the macOS installer's record is newer. Run it again to finish it." = "%@ è installato solo in parte: Homebrew indica %@, ma la registrazione del programma di installazione di macOS è più recente. Eseguilo di nuovo per completarlo.";
@@ -1307,6 +1309,7 @@
 "Tankard update available" = "Aggiornamento di Tankard disponibile";
 "Tankard updates itself through brew" = "Tankard si aggiorna tramite brew";
 "Tankard upgraded %lld packages" = "Tankard ha aggiornato %lld pacchetti";
+"Tankard was interrupted while copying %@ on %@, so that copy isn't complete. The app itself wasn't changed." = "Tankard è stato interrotto durante la copia di %1$@ il %2$@, quindi quella copia non è completa. L’app non è stata modificata.";
 "Tankard was updated during this run, so it can't ask for your password until it restarts: the new version isn't running until you relaunch Tankard. Relaunch Tankard, then retry, or run this in Terminal:" = "Tankard è stato aggiornato durante questa esecuzione, quindi non può chiedere la password finché non viene riavviato: la nuova versione non è in uso finché non riavvii Tankard. Riavvia Tankard e riprova, oppure esegui questo nel Terminale:";
 "Tankard was upgraded" = "Tankard è stato aggiornato";
 "Tankard was upgraded during this run. The new version isn't running until you relaunch Tankard." = "Tankard è stato aggiornato durante questa esecuzione. La nuova versione non è in uso finché non riavvii Tankard.";

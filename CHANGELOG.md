@@ -30,6 +30,11 @@ are its section below (`Scripts/changelog-section.sh`).
 - **"Upgrade when at this Mac" is remembered after you quit Tankard.** The upgrade is offered the next time you bring Tankard forward at this Mac, and never starts by itself.
 - The "Tankard upgraded…" notification leaves out packages that a brew in Terminal had already upgraded.
 - Restore Points says a tap is no longer in use, not that it was removed, when its last package was uninstalled.
+- **History includes an install you left running with Quit Anyway.** The next launch checks how it ended and adds it.
+- **The upgrade plan says when an app's upgrade will be held.** For an open keyboard app such as Karabiner-Elements, you only found out in the result.
+- **A safety copy that was cut short is no longer called a safety copy.** If Tankard quit while copying an app for Replace with Homebrew's Version, the next launch now says the copy isn't complete.
+- **Restart keeps a service's own file.** A service started with `brew services run --file=` was restarted with the formula's file instead.
+- **The menu-bar panel notices changes made in Terminal.** It kept offering a package you had just pinned or upgraded there.
 
 ## [0.9.16] - 2026-12-22
 

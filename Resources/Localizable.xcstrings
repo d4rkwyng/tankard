@@ -1405,6 +1405,58 @@
         }
       }
     },
+    "%@ are open, so their upgrades will be held. The result will say how to upgrade them.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sind geöffnet, daher werden ihre Upgrades zurückgehalten. Im Ergebnis steht, wie du sie ausführst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sont ouvertes, leurs mises à niveau seront donc suspendues. Le résultat indiquera comment les mettre à niveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ están abiertas, así que sus actualizaciones quedarán en espera. El resultado indicará cómo actualizarlas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@が開いているため、これらのアップグレードは保留されます。アップグレード方法は結果に表示されます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已打开，因此它们的升级将暂缓。结果中会说明如何升级。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ estão abertos, então as atualizações ficarão em espera. O resultado dirá como atualizá-los."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sono aperte, quindi i loro aggiornamenti verranno sospesi. Il risultato indicherà come aggiornarle."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 열려 있어 해당 업그레이드가 보류됩니다. 업그레이드 방법은 결과에 표시됩니다."
+          }
+        }
+      }
+    },
     "%@ can't be uninstalled": {
       "localizations": {
         "de": {
@@ -3274,6 +3326,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@이(가) 이제 %@입니다. 이미 변경 중이었으므로 Tankard가 완료되도록 두었습니다."
+          }
+        }
+      }
+    },
+    "%@ is open, so its upgrade will be held. The result will say how to upgrade it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist geöffnet, daher wird das Upgrade zurückgehalten. Im Ergebnis steht, wie du es ausführst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est ouverte, sa mise à niveau sera donc suspendue. Le résultat indiquera comment la mettre à niveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está abierta, así que su actualización quedará en espera. El resultado indicará cómo actualizarla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@が開いているため、アップグレードは保留されます。アップグレード方法は結果に表示されます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已打开，因此其升级将暂缓。结果中会说明如何升级。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está aberto, então a atualização ficará em espera. O resultado dirá como atualizá-lo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è aperta, quindi il suo aggiornamento verrà sospeso. Il risultato indicherà come aggiornarla."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 열려 있어 업그레이드가 보류됩니다. 업그레이드 방법은 결과에 표시됩니다."
           }
         }
       }
@@ -73352,6 +73456,58 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Tankard was interrupted while copying %@ on %@, so that copy isn't complete. The app itself wasn't changed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard wurde beim Kopieren von %1$@ am %2$@ unterbrochen, daher ist diese Kopie unvollständig. Die App selbst wurde nicht verändert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard a été interrompu pendant la copie de %1$@ le %2$@ ; cette copie est donc incomplète. L’app elle-même n’a pas été modifiée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard se interrumpió mientras copiaba %1$@ el %2$@, así que esa copia no está completa. La app en sí no se modificó."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@に%1$@をコピーしている途中でTankardが中断されたため、そのコピーは不完全です。アプリ自体は変更されていません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 在 %2$@ 拷贝 %1$@ 时被中断，因此该副本不完整。App 本身未被更改。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard foi interrompido ao copiar %1$@ em %2$@, então essa cópia não está completa. O app em si não foi alterado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard è stato interrotto durante la copia di %1$@ il %2$@, quindi quella copia non è completa. L’app non è stata modificata."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@에 %1$@을(를) 복사하던 중 Tankard가 중단되어 해당 복사본이 완전하지 않습니다. 앱 자체는 변경되지 않았습니다."
           }
         }
       }

@@ -31,6 +31,24 @@ public struct HeldInstallMarker: Codable, Equatable, Sendable {
         /// (`AdminPassword.required`), so its `sudo` ticket must be ended
         /// once it is over. nil in a marker an older build wrote.
         public var needsPassword: Bool? = nil
+
+        /// The step as History shows it. When brew ended isn't known, so it
+        /// has no duration.
+        func historyEntry(_ result: StopOutcome, line: String) -> HistoryEntry {
+            var p = Package.command(name)
+            p.id = id
+            p.kind = isCask ? .cask : .formula
+            let args = BrewCommands.arguments(before.isEmpty ? .install : .upgrade, for: p)
+            let outcome: HistoryEntry.Outcome
+            switch result {
+            case .finished: outcome = .succeeded
+            case .unchanged: outcome = .cancelled
+            case .partlyInstalled: outcome = .failed
+            case .unknown, .stillRunning: outcome = .unknown
+            }
+            return HistoryEntry(startedAt: startedAt, duration: 0, command: BrewCommands.display(args), arguments: args,
+                                outcome: outcome, outputTail: [line])
+        }
     }
 
     public var brew: HeldBrew
@@ -191,7 +209,11 @@ extension AppStore {
             }
             let outcome = StopTruth.classify(before: e.before, now: found.map { $0[e.id]?.version ?? "" },
                                              evidence: evidence, runStart: e.startedAt, stillRunning: false)
-            return UpgradeSession.stopOutcomeLine(name: e.name, outcome: outcome)
+            let line = UpgradeSession.stopOutcomeLine(name: e.name, outcome: outcome)
+            // tank-astra-100: Tankard quit before brew ended, so the queue
+            // never recorded this command.
+            history.record(e.historyEntry(outcome, line: line))
+            return line
         }
         settings.defaults.removeObject(forKey: HeldInstallMarker.key)
         lastSessionInstall = .report(lines)
