@@ -51,6 +51,25 @@ struct V0912CredentialMaskRework1AppTests {
         #expect(cmd.environment == client.environment(for: live, readOnly: false), "byte for byte what live detection gives")
     }
 
+    /// Refresh on Intelbrew's core tap with upstream Homebrew: `brew update`
+    /// gets no HOMEBREW_BREW_GIT_REMOTE, which would move Homebrew itself to
+    /// the fork (0.9.16 did, and with developer mode on it went from 7.0.21
+    /// back to 7.0.10).
+    @Test func updateCommandLeavesUpstreamHomebrewWhereItIs() async throws {
+        let client = BrewClient(installation: intelInstall, platform: intelPlatform,
+                                runner: FakeInfoRunner(log: CallLog(), info: demoIntelInfo()),
+                                sources: EnvironmentSources(process: ["HOME": "/Users/test", "USER": "test",
+                                                                     Intelbrew.coreRemoteKey: Intelbrew.coreRemote]),
+                                fileExists: { _ in false })
+        let store = AppStore(deps: AppStore.Dependencies(makeClient: { client }, streamRunner: FakeStreamRunner(log: CallLog()) { _, _ in 0 },
+                                                         cache: nil, logURL: nil),
+                             settings: testSettings())
+        let cmd = await store.updateCommand(client)
+        #expect(cmd.arguments == ["update"])
+        #expect(cmd.environment[Intelbrew.coreRemoteKey] == Intelbrew.coreRemote, "Intelbrew mode is on")
+        #expect(cmd.environment[Intelbrew.brewRemoteKey] == nil)
+    }
+
     /// Rework, item 1: the status.json the app writes after
     /// a read holds no credential from an Intelbrew remote.
     @Test func statusCacheHoldsNoIntelbrewEnvCredential() async throws {

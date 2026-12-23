@@ -67,8 +67,7 @@ struct IntelbrewDetectionTests {
         #expect(d.env == [
             "HOMEBREW_NO_INSTALL_FROM_API": "1",
             "HOMEBREW_CORE_GIT_REMOTE": Intelbrew.coreRemote,
-            "HOMEBREW_BREW_GIT_REMOTE": Intelbrew.brewRemote,
-        ])
+        ], "no HOMEBREW_BREW_GIT_REMOTE: the user never set one")
     }
 
     @Test func detectedByProfileInAPIMode() {
@@ -136,7 +135,6 @@ struct BrewEnvironmentTests {
             "PATH": "/usr/local/bin:/usr/local/sbin:/usr/bin:/bin",
             "HOMEBREW_NO_INSTALL_FROM_API": "1",
             "HOMEBREW_CORE_GIT_REMOTE": Intelbrew.coreRemote,
-            "HOMEBREW_BREW_GIT_REMOTE": Intelbrew.brewRemote,
             "HOMEBREW_NO_ENV_HINTS": "1", "HOMEBREW_NO_COLOR": "1", "HOMEBREW_NO_AUTO_UPDATE": "1",
             // 0.8.3: the profile's analytics opt-out reaches brew; the token doesn't.
             "HOMEBREW_NO_ANALYTICS": "1",
@@ -159,7 +157,29 @@ struct BrewEnvironmentTests {
         let sources = EnvironmentSources(process: ["HOME": "/h", "HOMEBREW_BREW_GIT_REMOTE": "https://github.com/Homebrew/brew"])
         let d = IntelbrewDetector.detect(coreOrigin: Intelbrew.coreRemote, sources: sources)
         let env = BrewEnvironment.build(installation: intel, sources: sources, intelbrew: d, readOnly: true)
-        #expect(env["HOMEBREW_BREW_GIT_REMOTE"] == Intelbrew.brewRemote)
+        #expect(env["HOMEBREW_BREW_GIT_REMOTE"] == nil)
+    }
+
+    /// `brew update` runs `git remote set-url origin` on Homebrew itself
+    /// whenever HOMEBREW_BREW_GIT_REMOTE is set, and leaves origin alone when
+    /// it isn't. Intelbrew's core tap on upstream Homebrew is a setup of its
+    /// own: Tankard must not move that Homebrew to the fork.
+    @Test(arguments: [true, false])
+    func brewsOwnRemoteIsPassedOnlyWhenTheUserSetTheFork(readOnly: Bool) {
+        func remote(_ value: String?) -> String? {
+            var process = ["HOME": "/h"]
+            process["HOMEBREW_BREW_GIT_REMOTE"] = value
+            let sources = EnvironmentSources(process: process)
+            let d = IntelbrewDetector.detect(coreOrigin: Intelbrew.coreRemote, sources: sources)
+            #expect(d.detected)
+            return BrewEnvironment.build(installation: intel, sources: sources, intelbrew: d,
+                                         readOnly: readOnly)["HOMEBREW_BREW_GIT_REMOTE"]
+        }
+        #expect(remote(nil) == nil)
+        #expect(remote("https://github.com/Homebrew/brew") == nil)
+        #expect(remote("https://example.com/brew") == nil)
+        #expect(remote(Intelbrew.brewRemote) == Intelbrew.brewRemote)
+        #expect(remote("git@github.com:d4rkwyng/brew.git") == "git@github.com:d4rkwyng/brew.git")
     }
 
     @Test func installation() {

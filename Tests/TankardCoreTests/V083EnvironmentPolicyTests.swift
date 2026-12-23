@@ -86,7 +86,7 @@ struct EnvironmentPolicyTests {
                         profile: ["HOMEBREW_CORE_GIT_REMOTE": "https://example.com/core",
                                   "HOMEBREW_NO_ANALYTICS": "1"], intelbrew: d)
         #expect(env["HOMEBREW_CORE_GIT_REMOTE"] == Intelbrew.coreRemote)
-        #expect(env["HOMEBREW_BREW_GIT_REMOTE"] == Intelbrew.brewRemote)
+        #expect(env["HOMEBREW_BREW_GIT_REMOTE"] == nil, "a remote that isn't the fork is not passed")
         #expect(env["HOMEBREW_NO_INSTALL_FROM_API"] == "1")
         #expect(env["HOMEBREW_NO_ANALYTICS"] == "1")
     }

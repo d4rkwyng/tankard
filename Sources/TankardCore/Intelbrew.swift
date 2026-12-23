@@ -438,8 +438,9 @@ public enum IntelbrewDetector {
                                   env: environment(detected: detected, sources: sources), found: found)
     }
 
-    /// The three Intelbrew variables brew gets in Intelbrew mode, from the
-    /// settings as they are now (empty when not detected). Rework 1: the
+    /// The Intelbrew variables brew gets in Intelbrew mode, from the
+    /// settings as they are now (empty when not detected): the API opt-out
+    /// and the core remote always, brew's own remote only when set. Rework 1: the
     /// one source of them for BrewEnvironment.build and EnvironmentPolicy,
     /// so a report decoded from status.json (whose `env` is masked) never
     /// decides what brew runs with; only its `detected` does.
@@ -448,12 +449,15 @@ public enum IntelbrewDetector {
         guard detected else { return env }
         env[Intelbrew.noAPIKey] = "1"
         env[Intelbrew.coreRemoteKey] = Intelbrew.coreRemote
-        // Keep the user's own spelling of the brew fork remote if it is the
-        // fork (e.g. an ssh URL); otherwise use the canonical one.
+        // Homebrew's own remote: only the user's setting, when it is the fork
+        // (in their spelling, e.g. an ssh URL), never one Tankard adds.
+        // `brew update` moves Homebrew's origin to this value whenever it is
+        // set, and keeps the origin it has when it isn't, so a Homebrew on
+        // the fork stays there without it. Up to 0.9.16 Tankard always set
+        // it: with Intelbrew's core tap on upstream Homebrew, Refresh moved
+        // Homebrew itself to the fork without a word.
         if let s = sources.effective(Intelbrew.brewRemoteKey), Intelbrew.isBrewFork(s.value) {
             env[Intelbrew.brewRemoteKey] = s.value
-        } else {
-            env[Intelbrew.brewRemoteKey] = Intelbrew.brewRemote
         }
         if let s = sources.effective(Intelbrew.coreRemoteKey), Intelbrew.isCoreFork(s.value) {
             env[Intelbrew.coreRemoteKey] = s.value
@@ -476,7 +480,7 @@ public enum BrewEnvironment {
     ///   none were passed. 0.8.4: also the proxy variables bin/brew keeps
     ///   (ProxySettings) and XDG_CONFIG_HOME / HOMEBREW_XDG_CONFIG_HOME, so
     ///   brew reads the user brew.env Tankard shows.
-    /// - In Intelbrew mode, the three Intelbrew variables (they win), from
+    /// - In Intelbrew mode, the Intelbrew variables (they win), from
     ///   `sources` (IntelbrewDetector.environment), never from
     ///   `intelbrew.env` (rework 1: masked in a report read back from disk).
     /// - Tankard's own (EnvironmentPolicy.tankardControlled, they win):

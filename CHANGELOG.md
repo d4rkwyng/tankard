@@ -7,6 +7,7 @@ are its section below (`Scripts/changelog-section.sh`).
 ## [Unreleased]
 
 ### Fixed
+- **Refresh no longer switches Homebrew itself to Intelbrew's copy.** On a Mac with Intelbrew's packages and the standard Homebrew program, any `brew update` Tankard ran moved Homebrew to `d4rkwyng/brew` without saying so. With Homebrew's developer mode on, that went back to an old version. Tankard now leaves Homebrew's source alone unless your own settings name Intelbrew's copy.
 - **Opening Tankard soon after an install or uninstall no longer reads every package again for nothing.** The saved list kept its time in whole seconds, so a change made just before the list was read could look newer than the list.
 - **Quitting during a vulnerability scan stops the scan.** It used to keep running after Tankard quit. Opening Tankard again within that time said "Homebrew is busy", waited for the scan to end, and read every package again. Measuring package sizes stops the same way.
 - **A download's total size is asked for again if the first request fails.** On a poor connection one timeout left the whole download without a total or a percentage.
