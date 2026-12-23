@@ -131,7 +131,9 @@ struct ScriptLaunch {
         }
         let summary = await runner.run()
         if stay { return }
-        // exit, not terminate: AppKit won't terminate with a sheet up.
+        // exit, not terminate: AppKit won't terminate with a sheet up. So
+        // applicationWillTerminate doesn't run: do its part here.
+        store.stopBackgroundReadsForQuit()
         exit(summary.ok ? 0 : 1)
     }
 

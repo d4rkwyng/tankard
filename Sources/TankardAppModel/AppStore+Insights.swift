@@ -63,6 +63,10 @@ extension AppStore {
         return report.packages.contains { $0.unreadable == nil && sizes.bytes(for: $0) == nil }
     }
 
+    /// Tankard is about to exit: ends the background reads it started, and
+    /// nothing that changes packages (the queue is the quit guard's).
+    public func stopBackgroundReadsForQuit() { insights.stopForQuit() }
+
     /// "Scan now": `brew vulns --json`, whatever the setting.
     public func scanVulnerabilitiesNow() {
         guard insights.scanState != .running else { return }

@@ -270,7 +270,8 @@ struct V097PasswordGroupTests {
             }
             return 0
         }, found: { _ in nil })
-        #expect(await waitUntil { s.isFinished })
+        // Five commands one after another: a busy CI Mac needed over 30 s.
+        #expect(await waitUntil(timeout: .seconds(120)) { s.isFinished })
         #expect(calls.brews.count == 5, "xz, the group, then a, b and c on their own")
         // Review round 2: sudo -k comes after the fallback steps, last.
         #expect(calls.all.suffix(4) == [["upgrade", "--cask", "a"], ["upgrade", "--cask", "b"], ["upgrade", "--cask", "c"], ["sudo", "-k"]])

@@ -968,7 +968,8 @@ password from its stdout; a non-zero exit makes sudo fail with "no password was 
 Tankard watches brew's downloads folder. A bottle's size comes from the manifest brew
 already fetched when it is there; otherwise, and for a cask, one HEAD request to the
 download's own URL (a cask's from `brew info`, a formula's `bottleURL`; ghcr.io gets brew's
-anonymous bearer token), asked once per command, while brew is still starting up.
+anonymous bearer token), asked while brew is still starting up, and again up to three
+times (after 2, 5 and 15 seconds) if no size came back and the command still runs.
 Without a size, the bytes so far and an indeterminate bar.
 
 **Parallel downloads (0.8.3, `Prefetch`).** brew 7's `brew fetch` puts every package it

@@ -28,6 +28,12 @@ public struct StatusCache: Sendable {
     /// stays 1: this adds one key to the cache file only.
     public static let cacheFormat = 2
     static let cacheFormatKey = "cacheFormat"
+    /// `generatedAt` with its fraction, as seconds since the reference date.
+    /// The report's own ISO 8601 date has whole seconds, so a folder brew
+    /// changed earlier in the second the read began looked newer than the
+    /// cached list, and the next launch read brew again for nothing. In the
+    /// cache file only, and optional: a cache without it still loads.
+    static let generatedAtKey = "generatedAtSeconds"
 
     ///
     /// 0.9.12: read back with no credential (`StatusReport.masked`), in
@@ -42,7 +48,13 @@ public struct StatusCache: Sendable {
               let report = try? StatusReport.jsonDecoder().decode(StatusReport.self, from: data),
               report.schemaVersion == StatusReport.currentSchemaVersion,
               report.packages.allSatisfy({ $0.dependencies != nil || $0.unreadable != nil }) else { return nil }
-        return report.masked()
+        var masked = report.masked()
+        // Only as the fraction of the date beside it, never another time.
+        if let seconds = obj[Self.generatedAtKey] as? Double {
+            let precise = Date(timeIntervalSinceReferenceDate: seconds)
+            if abs(precise.timeIntervalSince(masked.generatedAt)) <= 1 { masked.generatedAt = precise }
+        }
+        return masked
     }
 
     /// 0.9.12 rework 1: written masked (`StatusReport.masked`), whatever the
@@ -52,6 +64,7 @@ public struct StatusCache: Sendable {
         let plain = try StatusReport.jsonEncoder().encode(report.masked())
         guard var obj = try JSONSerialization.jsonObject(with: plain) as? [String: Any] else { throw CocoaError(.coderInvalidValue) }
         obj[Self.cacheFormatKey] = Self.cacheFormat
+        obj[Self.generatedAtKey] = report.generatedAt.timeIntervalSinceReferenceDate
         let data = try JSONSerialization.data(withJSONObject: obj, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
         try data.write(to: url, options: .atomic)
     }
