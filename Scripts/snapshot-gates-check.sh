@@ -12,7 +12,9 @@
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 ROOT="${TANKARD_SCRIPTS_ROOT:-$(cd "$here/.." && pwd)}"
-tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+tmp="$(mktemp -d)" || { echo "FAIL snapshot-gates-check: mktemp -d failed" >&2; exit 1; }
+[ -n "$tmp" ] && [ -d "$tmp" ] || { echo "FAIL snapshot-gates-check: mktemp -d gave no directory" >&2; exit 1; }
+trap 'rm -rf "$tmp"' EXIT
 fails=0
 want() { # name want-rc got-rc
     if [ "$3" = "$2" ]; then echo "ok   $1 (exit $3)"; else echo "FAIL $1 (exit $3, want $2)"; fails=$((fails+1)); fi

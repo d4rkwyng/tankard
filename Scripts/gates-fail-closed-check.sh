@@ -95,7 +95,7 @@ done
 mk_gtc_decoy() {
     n=$((n+1)); local d="$tmp/gtc$n"
     mkdir -p "$d" && cp "$ROOT/Scripts/gate-tests-check.sh" "$d/" \
-        && printf '#!/bin/bash\necho "ran dir=${GATE_TESTS_DIR-<unset>}" >> "$MARK"\nexit 0\n' > "$d/gate-tests.sh" || return 1
+        && printf '#!/bin/bash\n[ "${1:-}" = --list-required ] && { echo x-check; exit 0; }\necho "ran dir=${GATE_TESTS_DIR-<unset>}" >> "$MARK"\nexit 0\n' > "$d/gate-tests.sh" || return 1
     DECOY=$d
 }
 for stub in mktemp-fail mktemp-empty; do
@@ -113,7 +113,7 @@ mk_gtc_decoy && d=$DECOY && {
     check_eq $? 0 "[gate-tests-dir] control: with a working mktemp, gate-tests.sh runs only against dirs mktemp returned"; }
 
 # gate-tests.sh itself: an empty GATE_TESTS_DIR must be refused, not read as "unset".
-req="snapshot-gates-check launch-check-stub-check e2e-exit-check verify-stamp-check prepush-hook-check gate-tests-check e2e-selfupdate-checks gates-fail-closed-check changelog-date-check publish-release-check"
+req=$(bash "$ROOT/Scripts/gate-tests.sh" --list-required)
 n=$((n+1)); d="$tmp/gt$n"; mkdir -p "$d"; cp "$ROOT/Scripts/gate-tests.sh" "$d/"
 for t in $req; do printf '#!/bin/bash\necho ran >> "$MARK"\nexit 0\n' > "$d/$t.sh"; done
 ( cd "$d" && MARK="$d/mark-unset" bash gate-tests.sh ) >/dev/null 2>&1; rc=$?
@@ -251,6 +251,17 @@ check_eq $? 0 "[tank-79] l10n.py check: a source key marked stale is refused"
 # ---- tank-110: every mktemp -d in the e2e scripts is guarded --------------------------
 unguarded=$(grep -nE '=\$\(mktemp -d[^)]*\)[[:space:]]*$' "$ROOT/Scripts/e2e.sh" "$ROOT/Scripts/e2e-intel-intelbrew.sh")
 [ -z "$unguarded" ]; check_eq $? 0 "[tank-110] no unguarded mktemp -d in the e2e scripts${unguarded:+: $unguarded}"
+
+# ---- trap-guard: no script sets an `rm -rf` trap on an unchecked mktemp path ----------
+unguarded=""
+for f in "$ROOT"/Scripts/*.sh; do
+    awk '/=("?)\$\(mktemp -d/ && !/\|\|/ { bare = 1 } /trap .rm -rf/ && bare { exit 1 }' "$f" || unguarded="$unguarded ${f##*/}"
+done
+[ -z "$unguarded" ]; check_eq $? 0 "[trap-guard] every rm -rf trap follows a checked mktemp -d${unguarded:+:$unguarded}"
+
+# ---- fenced headings in the changelog ------------------------------------------------
+printf '# C\n\n```\n## [9.9.9] - 2026-01-02\n```\n' > "$tmp/fence.md"
+( . "$ROOT/Scripts/changelog-date-lib.sh"; changelog_date_gate "$tmp/fence.md" 9.9.9 2026-01-02 ) >/dev/null 2>&1; check_nz $? "[gate-fence-1] a heading in a code block doesn't satisfy the date gate"
 
 # ---- tank-103: e2e-selfupdate.sh restores the real settings, so no other Tankard may run
 awk '/^refuse_other_tankard\(\) *\{/ { f = 1 } f { print } f && /^}/ { f = 0 }' "$ROOT/Scripts/e2e-selfupdate.sh" > "$tmp/other.sh"

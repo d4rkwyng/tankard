@@ -17,7 +17,8 @@ cd "$(dirname "$0")/.."
 APP=${1:-dist/Tankard.app}
 BIN="$APP/Contents/MacOS/Tankard"
 [ -x "$BIN" ] || { echo "no app at $APP: run Scripts/bundle-app.sh first" >&2; exit 1; }
-OUT=$(mktemp -d)
+OUT=$(mktemp -d) || { echo "layout-check.sh: mktemp -d failed" >&2; exit 1; }
+[ -n "$OUT" ] && [ -d "$OUT" ] || { echo "layout-check.sh: mktemp -d gave no directory" >&2; exit 1; }
 trap 'rm -rf "$OUT"' EXIT
 
 if [ "${REAL:-0}" = 1 ]; then

@@ -10,7 +10,9 @@
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 ROOT="${TANKARD_SCRIPTS_ROOT:-$(cd "$here/.." && pwd)}"
-tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+tmp="$(mktemp -d)" || { echo "FAIL e2e-exit-check: mktemp -d failed" >&2; exit 1; }
+[ -n "$tmp" ] && [ -d "$tmp" ] || { echo "FAIL e2e-exit-check: mktemp -d gave no directory" >&2; exit 1; }
+trap 'rm -rf "$tmp"' EXIT
 fails=0
 want() { if [ "$3" = "$2" ]; then echo "ok   $1 (exit $3)"; else echo "FAIL $1 (exit $3, want $2)"; fails=$((fails+1)); fi; }
 awk '/^echo "e2e summary/ { f = 1 } f' "$ROOT/Scripts/e2e.sh" > "$tmp/tail.sh"

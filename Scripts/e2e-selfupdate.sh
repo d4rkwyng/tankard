@@ -415,10 +415,11 @@ STEPS
     echo "$(now) C: after: pids=[$(pids)] ips_new=$(ips_new)" | tee -a "$D/events.txt"
     stop_watch
     ALERT=$(grep -c "alert" "$D/logstream.txt" || true)
-    if ! kill -0 $OLDPID 2>/dev/null && one_new_running "$OLDPID" && grep -q "replaceStale" "$D/logstream.txt" && [ "$(ips_new)" = 0 ]; then
+    if ! kill -0 $OLDPID 2>/dev/null && one_new_running "$OLDPID" && grep -q "replaceStale" "$D/logstream.txt" \
+        && ASKED=$(quit_requested "$D/logstream.txt" "$OLDPID") && [ "$(ips_new)" = 0 ]; then
         record "C stale copy with sheet: PASS (new copy asked $OLDPID to quit; alert lines: $ALERT; one Tankard $(pids) running $VNEW)"
     else
-        record "C stale copy with sheet: FAIL (pids=[$(pids)]; see $D)"
+        record "C stale copy with sheet: FAIL (pids=[$(pids)]; $(quit_requested "$D/logstream.txt" "$OLDPID"); see $D)"
     fi
     fi
 else

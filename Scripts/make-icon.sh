@@ -36,7 +36,8 @@ LOGO=${LOGO:-Sources/TankardApp/Resources/tankard-mark.png}
 OUT=${OUT:-Resources/AppIcon.icns}
 command -v ffmpeg >/dev/null || { echo "make-icon.sh: needs ffmpeg (brew install ffmpeg)" >&2; exit 1; }
 
-WORK=$(mktemp -d)
+WORK=$(mktemp -d) || { echo "make-icon.sh: mktemp -d failed" >&2; exit 1; }
+[ -n "$WORK" ] && [ -d "$WORK" ] || { echo "make-icon.sh: mktemp -d gave no directory" >&2; exit 1; }
 trap 'rm -rf "$WORK"' EXIT
 swiftc -O Scripts/icon-compose.swift -o "$WORK/icon-compose"
 

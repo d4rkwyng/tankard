@@ -72,6 +72,13 @@ extension ScriptRunner {
             }
             c.store.toolSheet = s
             try await Task.sleep(for: .milliseconds(800))
+            // tank-astra-105: the store asking for a sheet isn't a sheet on
+            // screen. A slow machine gets a few seconds more.
+            if let shown = c.runner.sheetShown {
+                let end = Date().addingTimeInterval(5)
+                while !shown(), Date() < end { try await Task.sleep(for: .milliseconds(100)) }
+                c.check("the \(s.rawValue) sheet is on screen", shown())
+            }
             await c.snapshot("sheet")
         },
         "relaunch": ScriptStepDef("relaunch  (the \"Tankard was upgraded\" alert's Relaunch: this process quits, the helper opens the new bundle once it has exited)") { c in
