@@ -62,7 +62,7 @@ struct BrewClientTests {
         for call in brewCalls {
             #expect(call.environment["HOMEBREW_NO_INSTALL_FROM_API"] == "1")
             #expect(call.environment["HOMEBREW_CORE_GIT_REMOTE"] == Intelbrew.coreRemote)
-            #expect(call.environment["HOMEBREW_BREW_GIT_REMOTE"] == Intelbrew.brewRemote)
+            #expect(call.environment["HOMEBREW_BREW_GIT_REMOTE"] == nil, "brew's origin is upstream and stays so")
             #expect(call.environment["HOMEBREW_NO_AUTO_UPDATE"] == "1")
             #expect(call.environment["PATH"] == "/usr/local/bin:/usr/local/sbin:/usr/bin:/bin")
         }
