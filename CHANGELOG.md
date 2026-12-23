@@ -6,6 +6,11 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+### Fixed
+- **Opening Tankard soon after an install or uninstall no longer reads every package again for nothing.** The saved list kept its time in whole seconds, so a change made just before the list was read could look newer than the list.
+- **Quitting during a vulnerability scan stops the scan.** It used to keep running after Tankard quit. Opening Tankard again within that time said "Homebrew is busy", waited for the scan to end, and read every package again. Measuring package sizes stops the same way.
+- **A download's total size is asked for again if the first request fails.** On a poor connection one timeout left the whole download without a total or a percentage.
+
 ## [0.9.16] - 2026-12-22
 
 ### Added

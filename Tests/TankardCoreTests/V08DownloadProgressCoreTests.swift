@@ -188,6 +188,53 @@ struct DownloadWatcherTests {
         #expect(await w.poll()?.total == 5_000_000)
     }
 
+    /// Fails the first `failures` requests, then answers.
+    final class FlakyLengths: ContentLengthFetching, @unchecked Sendable {
+        private let lock = NSLock()
+        private var left: Int
+        private var _asked = 0
+        var asked: Int { lock.withLock { _asked } }
+        init(failures: Int) { left = failures }
+        func contentLength(of url: String) async -> Int64? {
+            lock.withLock {
+                _asked += 1
+                guard left > 0 else { return 5_000_000 }
+                left -= 1
+                return nil
+            }
+        }
+    }
+
+    // One HEAD request that timed out left a two-minute download without a
+    // total (e2e progress, macOS 15 prog2).
+    @Test func aFailedSizeRequestIsMadeAgain() async throws {
+        let dir = FakeDownloadFolder()
+        let url = "https://example.com/Font-1.0.zip"
+        let lengths = FlakyLengths(failures: 2)
+        let w = DownloadWatcher(directory: "/d", reader: dir, lengths: lengths, since: start,
+                                retryDelays: [.milliseconds(5), .milliseconds(5), .milliseconds(5)])
+        dir.set(BrewDownloadName.urlHash(url) + "--Font-1.0.zip.incomplete", size: 1_000_000, modified: start)
+        await w.addURLs([url])
+        var total: Int64?
+        for _ in 0..<500 where total == nil {
+            total = await w.poll()?.total
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(total == 5_000_000)
+        #expect(lengths.asked == 3)
+    }
+
+    @Test func aSizeThatNeverComesIsAskedForAFewTimesOnly() async throws {
+        let lengths = FlakyLengths(failures: .max)
+        let w = DownloadWatcher(directory: "/d", reader: FakeDownloadFolder(), lengths: lengths, since: start,
+                                retryDelays: [.milliseconds(5), .milliseconds(5)])
+        await w.addURLs(["https://example.com/Font-1.0.zip"])
+        for _ in 0..<500 where lengths.asked < 3 { try await Task.sleep(for: .milliseconds(10)) }
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(lengths.asked == 3)
+        #expect(await w.poll() == nil) // keeps the watcher alive to here
+    }
+
     @Test func unknownTotalStaysIndeterminate() async throws {
         let dir = FakeDownloadFolder()
         let lengths = FakeLengths(sizes: [:])

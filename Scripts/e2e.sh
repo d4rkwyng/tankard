@@ -43,7 +43,10 @@
 #              `font-inter` (~34 MB zip, no app) with its cached download
 #              removed first, so brew really downloads it; the sheet must
 #              show "Downloading font-inter… x of y MB (n%)" (captured as
-#              NN-install-mid-download.png); then uninstall
+#              NN-install-mid-download.png); then uninstall. curl is held to
+#              5 MB/s (a brew.env of the run's own, through XDG_CONFIG_HOME;
+#              yours isn't read or changed): at full speed the download can
+#              end before its size is known, and there is nothing to show
 #   prefetch   0.8.3 parallel downloads: a throwaway local tap (file:// git)
 #              with two casks whose zips come from a local, throttled HTTP
 #              server on 127.0.0.1 (6 MB at ~3 MB/s each); 1.0 installed from
@@ -612,7 +615,13 @@ scenario_progress() {
         */downloads/*) rm -f "$cached" "$cached.incomplete" ;;
     esac
     fresh_state progress || return
-    run_phase progress 1-download <<STEPS
+    local conf="$OUT/progress/config"
+    # brew.env is read as is (no quotes), and curl's --config wants an absolute path.
+    { mkdir -p "$conf/homebrew" && conf=$(cd "$conf" && pwd) \
+        && echo 'limit-rate = "5M"' > "$conf/curlrc" \
+        && echo "HOMEBREW_CURLRC=$conf/curlrc" > "$conf/homebrew/brew.env"; } \
+        || { record "progress: FAIL (cannot write $conf)"; return; }
+    run_phase progress 1-download XDG_CONFIG_HOME="$conf" <<STEPS
 expect-ready
 set keepPreviousVersion on
 watch-downloads on

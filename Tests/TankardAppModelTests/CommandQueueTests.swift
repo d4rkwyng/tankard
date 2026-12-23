@@ -133,7 +133,9 @@ struct CommandQueueTests {
         let start = ContinuousClock.now
         queue.cancel(slow)
         try await waitFor { events.terminal("next") != nil }
-        #expect(ContinuousClock.now - start < .seconds(5))
+        // Only "not the slow command's own 60 s": a busy CI Mac has taken 11 s
+        // to get here. `.cancelled` below is the proof that it was stopped.
+        #expect(ContinuousClock.now - start < .seconds(50))
         #expect(events.terminal("slow") == .cancelled)
         #expect(events.terminal("next") == .finished(exitCode: 0))
     }
@@ -187,7 +189,7 @@ struct CommandQueueTests {
 }
 
 /// Polls from any context.
-func waitFor(timeout: Duration = .seconds(5), _ condition: @Sendable () -> Bool) async throws {
+func waitFor(timeout: Duration = .seconds(30), _ condition: @Sendable () -> Bool) async throws {
     let deadline = ContinuousClock.now + timeout
     while !condition() {
         if ContinuousClock.now > deadline {

@@ -431,6 +431,17 @@ public final class InsightsStore {
         scanEnded(.idle, outcome: .stopped)
     }
 
+    /// Tankard is quitting: stop the background reads (brew vulns, brew info
+    /// --sizes), whose results nobody will see. Each brew leads its own
+    /// session, so it outlived Tankard, and a relaunch within its minute
+    /// found "Homebrew is busy", waited for it and read everything again.
+    /// Cancelling signals brew's process group before this returns
+    /// (ProcessRunner), so it is safe right before exit.
+    func stopForQuit() {
+        scanTask?.cancel()
+        sizesTask?.cancel()
+    }
+
     /// `brew vulns --json` in the background (a new request replaces a
     /// running one), stopped after `scanTimeout`.
     public func scanVulnerabilities(client: BrewClient, env: [String: String], formulae: Int = 0) {

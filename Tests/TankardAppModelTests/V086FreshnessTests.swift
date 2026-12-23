@@ -86,6 +86,46 @@ struct V086FreshnessTests {
         #expect(log.count("info") == 1)
     }
 
+    // The cache kept the read's time in whole seconds: after an install or
+    // uninstall, whose follow-up read begins within the same second, the
+    // next launch thought brew had changed something and read again
+    // (e2e orphans/2-keep-deps and 3-cleanup).
+    @Test func aChangeEarlierInTheSecondOfTheReadKeepsTheCache() async throws {
+        let second = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        let changed = Changed()
+        changed.value = second.addingTimeInterval(0.3)
+        let (store, log, cache, dir) = try rig(now: second.addingTimeInterval(60), changed: changed)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try cache.save(try await cached(at: second.addingTimeInterval(0.6)))
+        await store.start()
+        #expect(log.count("info") == 0)
+        #expect(store.reportFromCache)
+    }
+
+    @Test func aChangeLaterInTheSecondOfTheReadIsReadAtLaunch() async throws {
+        let second = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        let changed = Changed()
+        changed.value = second.addingTimeInterval(0.9)
+        let (store, log, cache, dir) = try rig(now: second.addingTimeInterval(60), changed: changed)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try cache.save(try await cached(at: second.addingTimeInterval(0.6)))
+        await store.start()
+        #expect(log.count("info") == 1)
+        #expect(!store.reportFromCache)
+    }
+
+    @Test func aCacheWithoutTheFractionStillLoads() async throws {
+        let second = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        let (_, _, cache, dir) = try rig(now: second, changed: Changed())
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try cache.save(try await cached(at: second.addingTimeInterval(0.6)))
+        var obj = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: cache.url)) as? [String: Any])
+        #expect(obj.removeValue(forKey: StatusCache.generatedAtKey) != nil)
+        try JSONSerialization.data(withJSONObject: obj).write(to: cache.url)
+        let loaded = try #require(cache.load())
+        #expect(loaded.generatedAt == second)
+    }
+
     @Test func liveProbeReadsModificationTimes() throws {
         let dir = try tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }

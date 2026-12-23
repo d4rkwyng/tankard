@@ -220,6 +220,8 @@ public actor DownloadWatcher {
     let lengths: ContentLengthFetching?
     /// Files last modified before this are someone else's (an old, stopped download).
     let since: Date
+    /// The waits before a size that didn't come is asked for again.
+    let retryDelays: [Duration]
     /// sha256 prefix → the HEAD request's answer (nil inside: no length).
     private var hinted: [String: Int64?] = [:]
     private var asking: Set<String> = []
@@ -242,11 +244,13 @@ public actor DownloadWatcher {
     }
 
     public init(directory: String, reader: DownloadFolderReading = LiveDownloadFolder(),
-                lengths: ContentLengthFetching? = nil, since: Date, urls: [String] = []) {
+                lengths: ContentLengthFetching? = nil, since: Date, urls: [String] = [],
+                retryDelays: [Duration] = [.seconds(2), .seconds(5), .seconds(15)]) {
         self.directory = directory
         self.reader = reader
         self.lengths = lengths
         self.since = since
+        self.retryDelays = retryDelays
         Task { await self.addURLs(urls) }
     }
 
@@ -255,14 +259,24 @@ public actor DownloadWatcher {
     /// (its own HEAD request and setup take about a second), so the total is
     /// usually known by the time the first bytes arrive: on a fast link a
     /// 34 MB download takes well under a second.
+    /// A request that fails is made again a few times: on a bad connection,
+    /// where the download is slow and the total matters most, one timeout
+    /// used to leave it without a total to the end.
     public func addURLs(_ urls: [String]) {
         guard let lengths else { return }
         for u in urls {
             let hash = BrewDownloadName.urlHash(u)
             guard !asking.contains(hash) else { continue }
             asking.insert(hash)
+            let delays = retryDelays
             Task { [weak self] in
-                let size = await lengths.contentLength(of: u)
+                var size = await lengths.contentLength(of: u)
+                for delay in delays where size == nil {
+                    try? await Task.sleep(for: delay)
+                    // The command ended: nobody needs the size.
+                    guard self != nil else { return }
+                    size = await lengths.contentLength(of: u)
+                }
                 await self?.setHinted(hash, size)
             }
         }

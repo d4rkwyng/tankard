@@ -732,6 +732,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         MainActor.assumeIsolated { QuitGuard.shouldTerminate() }
     }
 
+    /// The quit is decided: no background read may outlive Tankard.
+    func applicationWillTerminate(_ notification: Notification) {
+        MainActor.assumeIsolated { Self.store?.stopBackgroundReadsForQuit() }
+    }
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         MainActor.assumeIsolated { !(Self.settings?.showMenuBarIcon ?? false) }
     }
