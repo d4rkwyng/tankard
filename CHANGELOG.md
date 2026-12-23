@@ -40,6 +40,7 @@ are its section below (`Scripts/changelog-section.sh`).
 - **After Quit Anyway, the next launch reports every app of a password group.** It checked only the one being upgraded when Tankard quit.
 - **An upgrade that fails because of a package you pinned says so**, and tells you to unpin it. It showed only "failed".
 - **Two running copies of Tankard keep each other's History**, and an older version no longer strips details a newer one saved there.
+- **Remove Unused no longer starts again by itself after waiting for another brew command.** What is unused can change during that wait, so it could have removed packages that weren't in the list you confirmed. It now stops and says brew was busy.
 
 ## [0.9.16] - 2026-12-22
 
