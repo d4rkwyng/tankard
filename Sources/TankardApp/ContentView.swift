@@ -153,6 +153,10 @@ struct ContentView: View {
                 LastSessionInstallBanner(store: store, state: last)
                 Divider()
             }
+            if !store.unlinkedRollbackLines.isEmpty {
+                UnlinkedRollbackBanner(store: store)
+                Divider()
+            }
             if let banner = store.accountRunabilityBanner {
                 AccountRunabilityBanner(store: store, title: banner.title, detail: banner.detail,
                                         warning: store.homebrewMutationsBlocked)
@@ -630,6 +634,37 @@ struct LastSessionInstallBanner: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .background(Color.secondary.opacity(0.08))
+        .accessibilityElement(children: .contain)
+    }
+}
+
+/// A restore of the last session was cut off between a rollback's uninstall
+/// and its link.
+struct UnlinkedRollbackBanner: View {
+    var store: AppStore
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("A restore from your last session didn't finish").font(.system(size: 12, weight: .semibold))
+                ForEach(store.unlinkedRollbackLines, id: \.self) {
+                    Text($0).font(.system(size: 12)).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 8)
+            Button {
+                store.dismissUnlinkedRollbacks()
+            } label: {
+                Image(systemName: "xmark").font(.system(size: 10, weight: .semibold))
+            }
+            .buttonStyle(.borderless)
+            .help(String(localized: "Hide this message"))
+            .accessibilityLabel(Text("Hide this message"))
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(Color.orange.opacity(0.08))
         .accessibilityElement(children: .contain)
     }
 }

@@ -12,6 +12,7 @@
 " · source" = " · ソース";
 "%@ %@" = "%@ %@";
 "%@ %@ failed (exit %d)" = "%@ %@ が失敗しました(終了コード %d)";
+"%@ %@ is installed but not linked, so its commands may not work in Terminal. To link it, run: brew link %@" = "%1$@ %2$@はインストールされていますがリンクされていないため、ターミナルでコマンドが動作しないことがあります。リンクするには次を実行してください: brew link %3$@";
 "%@ %@ needs administrator rights" = "%@ %@ には管理者権限が必要です";
 "%@ %@ so far" = "%@ %@ 受信済み";
 "%@ %@ still installed" = "%1$@ %2$@ はまだインストールされています";
@@ -222,6 +223,7 @@
 "A newer version" = "新しいバージョン";
 "A package needs something that isn't installed. Installing the missing ones fixes it." = "パッケージが、インストールされていないものを必要としています。不足分をインストールすると解決します。";
 "A preview: nothing is removed until you click Remove." = "プレビューです。「削除」をクリックするまで何も削除されません。";
+"A restore from your last session didn't finish" = "前回のセッションの復元が完了しませんでした";
 "A tap name is user/repo: letters, digits, '.', '_' or '-', one slash, no spaces." = "tap名は ユーザ/リポジトリ の形式です: 英数字、「.」「_」「-」、スラッシュ1つ、スペースなし。";
 "A third-party tap is code from its author, not from Homebrew: its formulae and casks run Ruby on this Mac when brew loads them, and installs from it run their install steps. Add only taps you trust. brew clones %@." = "サードパーティのtapは、Homebrewではなく作者が提供するコードです。brewが読み込むとき、そのformulaeとcaskはこのMac上でRubyを実行し、そこからのインストールはインストール手順を実行します。信頼できるtapだけを追加してください。brewは %@ をクローンします。";
 "About Tankard" = "Tankardについて";

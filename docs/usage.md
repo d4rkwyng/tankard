@@ -836,7 +836,9 @@ being restored is left, if that version is already the active keg, or if another
 appeared after the last refresh, the uninstall does not run and the package stays as
 it is. The same check runs again if the uninstall has to wait for Homebrew's lock.
 **Stop After Current** during a restore lets an
-in-progress rollback finish its link and pin steps. A failed reinstall cancels the
+in-progress rollback finish its link and pin steps. If a rollback ends after the uninstall
+and before the link (**Stop Now**, a quit, or a link Homebrew refused), the sheet, or a
+message at the next launch, names the package and the `brew link` command. A failed reinstall cancels the
 rollback steps after it. An open restore confirmation stays on the restore point you
 opened it from, even when another point is saved.
 

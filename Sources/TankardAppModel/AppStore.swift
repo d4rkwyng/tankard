@@ -907,6 +907,9 @@ public final class AppStore {
     /// 0.9.7 (round 3): an install the last session left running (Quit
     /// Anyway): waited for at launch, then reported (AppStore+LastSession).
     public internal(set) var lastSessionInstall: LastSessionInstall?
+    /// Packages a rollback of the last session left installed but not
+    /// linked (the launch banner), one line each.
+    public internal(set) var unlinkedRollbackLines: [String] = []
     /// 0.9.7 (round 4): Quit Anyway couldn't hand the held install off, so
     /// Tankard stays open until it finishes.
     public internal(set) var handoffFailed = false
@@ -1104,7 +1107,8 @@ public final class AppStore {
         // 0.8.8: also when a relaunch for App Management left its operation
         // (it is offered against what brew says now, not the saved list).
         let pendingRetry = settings.appManagementPendingRetry != nil
-        if stale || changed || journal || pendingRetry || gate.mustReread {
+        let unlinked = settings.defaults.data(forKey: UnlinkedRollback.key) != nil
+        if stale || changed || journal || pendingRetry || unlinked || gate.mustReread {
             LaunchTiming.note("launch read: stale=\(stale) changed=\(changed) journal=\(journal) retry=\(pendingRetry)")
             await refresh(manual: false)
         } else {
@@ -1114,6 +1118,7 @@ public final class AppStore {
         // dropped, never attached to a later, unrelated run's read.
         if pendingRetry { resumeAppManagementRetry() }
         if let held { await finishLastSessionInstall(held) }
+        reportUnlinkedRollbacks()
         // Prefix folders may have been unknown before brew was located.
         await refreshAccountRunability()
         await restorePendingPinAfterLaunch()
@@ -3130,6 +3135,7 @@ public final class AppStore {
         // the stop, whatever brew's exit code said.
         for id in session.stoppedAtPasswordDialog where !history.markStopped(id) { pendingStopped.insert(id) }
         runJournalSessionFinished(session)
+        restoreSessionFinished(session)
         recordBuilds(session)
         // 0.8.6 (walkthrough L7): a run that changed nothing keeps no
         // restore point: eight small runs left eight points, most identical.

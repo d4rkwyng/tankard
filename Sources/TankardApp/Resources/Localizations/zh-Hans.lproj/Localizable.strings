@@ -12,6 +12,7 @@
 " · source" = " · 源码";
 "%@ %@" = "%@ %@";
 "%@ %@ failed (exit %d)" = "%@ %@ 失败（退出码 %d）";
+"%@ %@ is installed but not linked, so its commands may not work in Terminal. To link it, run: brew link %@" = "%1$@ %2$@ 已安装但未链接，因此它的命令在“终端”中可能无法使用。要链接它，请运行：brew link %3$@";
 "%@ %@ needs administrator rights" = "%@ %@ 需要管理员权限";
 "%@ %@ so far" = "已下载 %@ %@";
 "%@ %@ still installed" = "%1$@ %2$@ 仍已安装";
@@ -222,6 +223,7 @@
 "A newer version" = "新版本";
 "A package needs something that isn't installed. Installing the missing ones fixes it." = "某个软件包需要尚未安装的内容。安装缺失的软件包即可解决。";
 "A preview: nothing is removed until you click Remove." = "这是预览：点按“移除”之前不会移除任何内容。";
+"A restore from your last session didn't finish" = "上次会话中的恢复未完成";
 "A tap name is user/repo: letters, digits, '.', '_' or '-', one slash, no spaces." = "tap 名称格式为 user/repo：字母、数字、“.”、“_”或“-”，一个斜杠，无空格。";
 "A third-party tap is code from its author, not from Homebrew: its formulae and casks run Ruby on this Mac when brew loads them, and installs from it run their install steps. Add only taps you trust. brew clones %@." = "第三方 tap 是作者提供的代码，而非 Homebrew 提供：brew 加载时，其中的 formula 和 cask 会在这台 Mac 上运行 Ruby，从中安装也会运行其安装步骤。只添加你信任的 tap。brew 会克隆 %@。";
 "About Tankard" = "关于 Tankard";

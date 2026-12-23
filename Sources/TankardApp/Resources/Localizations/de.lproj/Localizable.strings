@@ -12,6 +12,7 @@
 " · source" = " · Quelle";
 "%@ %@" = "%@ %@";
 "%@ %@ failed (exit %d)" = "%@ %@ fehlgeschlagen (Exit %d)";
+"%@ %@ is installed but not linked, so its commands may not work in Terminal. To link it, run: brew link %@" = "%1$@ %2$@ ist installiert, aber nicht gelinkt, daher funktionieren die Befehle im Terminal möglicherweise nicht. Zum Linken ausführen: brew link %3$@";
 "%@ %@ needs administrator rights" = "%@ %@ erfordert Administratorrechte";
 "%@ %@ so far" = "bisher %@ %@";
 "%@ %@ still installed" = "%1$@ %2$@ noch installiert";
@@ -222,6 +223,7 @@
 "A newer version" = "Eine neuere Version";
 "A package needs something that isn't installed. Installing the missing ones fixes it." = "Ein Paket braucht etwas, das nicht installiert ist. Das Installieren der fehlenden Pakete behebt das.";
 "A preview: nothing is removed until you click Remove." = "Nur eine Vorschau: Es wird nichts entfernt, bis du auf „Entfernen“ klickst.";
+"A restore from your last session didn't finish" = "Eine Wiederherstellung aus deiner letzten Sitzung wurde nicht abgeschlossen";
 "A tap name is user/repo: letters, digits, '.', '_' or '-', one slash, no spaces." = "Ein Tap-Name hat die Form user/repo: Buchstaben, Ziffern, '.', '_' oder '-', ein Schrägstrich, keine Leerzeichen.";
 "A third-party tap is code from its author, not from Homebrew: its formulae and casks run Ruby on this Mac when brew loads them, and installs from it run their install steps. Add only taps you trust. brew clones %@." = "Ein Drittanbieter-Tap ist Code von seinem Autor, nicht von Homebrew: Seine Formulae und Casks führen Ruby auf diesem Mac aus, wenn brew sie lädt, und Installationen daraus führen ihre Installationsschritte aus. Füge nur Taps hinzu, denen du vertraust. brew klont %@.";
 "About Tankard" = "Über Tankard";
