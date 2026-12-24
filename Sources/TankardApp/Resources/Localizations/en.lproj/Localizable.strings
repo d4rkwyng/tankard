@@ -223,6 +223,7 @@
 "A download didn't match its checksum" = "A download didn't match its checksum";
 "A download failed. Check the internet connection (or a VPN or proxy), then retry." = "A download failed. Check the internet connection (or a VPN or proxy), then retry.";
 "A newer version" = "A newer version";
+"A package it needs is pinned" = "A package it needs is pinned";
 "A package needs something that isn't installed. Installing the missing ones fixes it." = "A package needs something that isn't installed. Installing the missing ones fixes it.";
 "A preview: nothing is removed until you click Remove." = "A preview: nothing is removed until you click Remove.";
 "A restore from your last session didn't finish" = "A restore from your last session didn't finish";
@@ -714,6 +715,7 @@
 "Intelbrew's lines stay in your shell profile (%@); remove them by hand afterwards, or use Revert to Standard Homebrew first." = "Intelbrew's lines stay in your shell profile (%@); remove them by hand afterwards, or use Revert to Standard Homebrew first.";
 "It deletes %@'s Homebrew files and every installed formula and cask, including apps installed as casks in /Applications. Another Homebrew on this Mac (in a different prefix) is left alone. It may ask for your password." = "It deletes %@'s Homebrew files and every installed formula and cask, including apps installed as casks in /Applications. Another Homebrew on this Mac (in a different prefix) is left alone. It may ask for your password.";
 "It is still installed (brew list shows it). Trusting its tap, or installing it again under its new name, lets Homebrew read it." = "It is still installed (brew list shows it). Trusting its tap, or installing it again under its new name, lets Homebrew read it.";
+"It needs a newer version of a package you pinned, so Homebrew stopped. Unpin that package, then try again. The log below names it." = "It needs a newer version of a package you pinned, so Homebrew stopped. Unpin that package, then try again. The log below names it.";
 "It took %@." = "It took %@.";
 "It took %@; expect longer on an older Mac." = "It took %@; expect longer on an older Mac.";
 "It was built from the latest source, so there is no fixed version to go back to." = "It was built from the latest source, so there is no fixed version to go back to.";

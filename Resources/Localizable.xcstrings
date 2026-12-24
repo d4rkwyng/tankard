@@ -15294,6 +15294,58 @@
         }
       }
     },
+    "A package it needs is pinned": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein benötigtes Paket ist fixiert"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un paquet requis est épinglé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un paquete que necesita está fijado"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "必要なパッケージがピン留めされています"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它需要的软件包已固定"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um pacote necessário está fixado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un pacchetto necessario è bloccato"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "필요한 패키지가 고정되어 있음"
+          }
+        }
+      }
+    },
     "A package needs something that isn't installed. Installing the missing ones fixes it.": {
       "localizations": {
         "de": {
@@ -41437,6 +41489,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "여전히 설치되어 있습니다(brew list에 표시됨). Tap을 신뢰하거나 새 이름으로 다시 설치하면 Homebrew가 읽을 수 있습니다."
+          }
+        }
+      }
+    },
+    "It needs a newer version of a package you pinned, so Homebrew stopped. Unpin that package, then try again. The log below names it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es benötigt eine neuere Version eines Pakets, das du fixiert hast, deshalb hat Homebrew abgebrochen. Löse die Fixierung dieses Pakets und versuche es dann erneut. Das Protokoll unten nennt es."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il faut une version plus récente d’un paquet que vous avez épinglé ; Homebrew s’est donc arrêté. Désépinglez ce paquet, puis réessayez. Le journal ci-dessous l’indique."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesita una versión más reciente de un paquete que has fijado, así que Homebrew se detuvo. Desfija ese paquete y vuelve a intentarlo. El registro de abajo indica cuál es."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ピン留めしたパッケージの新しいバージョンが必要なため、Homebrewは停止しました。そのパッケージのピン留めを解除してから、もう一度お試しください。パッケージ名は下のログに表示されています。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它需要你已固定的某个软件包的更新版本，因此 Homebrew 停止了。请取消固定该软件包，然后重试。下方日志中有它的名称。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É necessária uma versão mais recente de um pacote que você fixou, por isso o Homebrew parou. Desafixe esse pacote e tente novamente. O registro abaixo informa qual é."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serve una versione più recente di un pacchetto che hai bloccato, quindi Homebrew si è fermato. Sblocca quel pacchetto e riprova. Il log qui sotto ne indica il nome."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "고정한 패키지의 최신 버전이 필요하여 Homebrew가 중단되었습니다. 해당 패키지의 고정을 해제한 다음 다시 시도하세요. 패키지 이름은 아래 로그에 있습니다."
           }
         }
       }

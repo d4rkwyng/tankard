@@ -223,6 +223,7 @@
 "A download didn't match its checksum" = "Download passt nicht zur Prüfsumme";
 "A download failed. Check the internet connection (or a VPN or proxy), then retry." = "Ein Download ist fehlgeschlagen. Prüfe die Internetverbindung (oder VPN bzw. Proxy) und versuche es erneut.";
 "A newer version" = "Eine neuere Version";
+"A package it needs is pinned" = "Ein benötigtes Paket ist fixiert";
 "A package needs something that isn't installed. Installing the missing ones fixes it." = "Ein Paket braucht etwas, das nicht installiert ist. Das Installieren der fehlenden Pakete behebt das.";
 "A preview: nothing is removed until you click Remove." = "Nur eine Vorschau: Es wird nichts entfernt, bis du auf „Entfernen“ klickst.";
 "A restore from your last session didn't finish" = "Eine Wiederherstellung aus deiner letzten Sitzung wurde nicht abgeschlossen";
@@ -714,6 +715,7 @@
 "Intelbrew's lines stay in your shell profile (%@); remove them by hand afterwards, or use Revert to Standard Homebrew first." = "Die Zeilen von Intelbrew bleiben in deinem Shell-Profil (%@); entferne sie danach von Hand oder nutze zuerst „Zu Standard-Homebrew zurückkehren“.";
 "It deletes %@'s Homebrew files and every installed formula and cask, including apps installed as casks in /Applications. Another Homebrew on this Mac (in a different prefix) is left alone. It may ask for your password." = "Es löscht die Homebrew-Dateien von %@ und jede installierte Formula und jeden Cask, einschließlich als Casks installierter Apps in /Applications. Ein anderes Homebrew auf diesem Mac (in einem anderen Präfix) bleibt unberührt. Es fragt eventuell nach deinem Passwort.";
 "It is still installed (brew list shows it). Trusting its tap, or installing it again under its new name, lets Homebrew read it." = "Es ist weiterhin installiert (brew list zeigt es). Wenn du seinem Tap vertraust oder es unter seinem neuen Namen neu installierst, kann Homebrew es wieder lesen.";
+"It needs a newer version of a package you pinned, so Homebrew stopped. Unpin that package, then try again. The log below names it." = "Es benötigt eine neuere Version eines Pakets, das du fixiert hast, deshalb hat Homebrew abgebrochen. Löse die Fixierung dieses Pakets und versuche es dann erneut. Das Protokoll unten nennt es.";
 "It took %@." = "Das dauerte %@.";
 "It took %@; expect longer on an older Mac." = "Das dauerte %@; auf einem älteren Mac länger.";
 "It was built from the latest source, so there is no fixed version to go back to." = "Es wurde aus dem neuesten Quellcode gebaut, daher gibt es keine feste Version, zu der man zurückkehren kann.";

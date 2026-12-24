@@ -142,6 +142,10 @@ public enum BrewFailureKind: String, Sendable, Equatable, CaseIterable {
     /// "Error: Linux is required for this software." and "An unsatisfied
     /// requirement failed this build." (hcxtools 8.0.0 -> 8.1.0).
     case unsupportedPlatform
+    /// brew won't install over a pinned dependency that is too old: "You must
+    /// `brew unpin x` as installing y requires the latest version of pinned
+    /// dependencies." (formula_installer.rb, check_pinned_dependencies)
+    case pinnedDependency
 
     public var title: String {
         switch self {
@@ -157,6 +161,7 @@ public enum BrewFailureKind: String, Sendable, Equatable, CaseIterable {
         case .concurrentInstall: return String(localized: "Another Homebrew run was installing it")
         case .installerFailed: return String(localized: "The macOS installer failed")
         case .unsupportedPlatform: return String(localized: "This update no longer supports macOS")
+        case .pinnedDependency: return String(localized: "A package it needs is pinned")
         }
     }
 
@@ -184,6 +189,8 @@ public enum BrewFailureKind: String, Sendable, Equatable, CaseIterable {
             return String(localized: "Another Homebrew run (in Terminal, or another app) was probably installing the same package at the same moment. Retry once it has finished.")
         case .unsupportedPlatform:
             return String(localized: "The new version needs Linux, so Homebrew can't install it on this Mac. The version you have keeps working. Pin it to stop Tankard offering this update.")
+        case .pinnedDependency:
+            return String(localized: "It needs a newer version of a package you pinned, so Homebrew stopped. Unpin that package, then try again. The log below names it.")
         case .installerFailed:
             return String(localized: "The macOS installer stopped with an error after it had started, and Homebrew's rollback doesn't restore the installer's record. The package may be left partly installed even though Homebrew still lists the old version. Run it again to finish it; the log below has the installer's message.")
         }
@@ -203,6 +210,7 @@ public enum BrewFailure {
         // 0.9.8: brew's own line for a formula that needs Linux; before the
         // build check ("failed this build").
         if text.contains("linux is required for this software") { return .unsupportedPlatform }
+        if text.contains("requires the latest version of pinned dependencies") { return .pinnedDependency }
         // 0.8.8: brew's per-package race with another run of the same install.
         if text.contains("bottle destination already exists") { return .concurrentInstall }
         // 0.8.7: before the build check (brew's error can come from a child process).

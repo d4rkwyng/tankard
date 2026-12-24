@@ -223,6 +223,7 @@
 "A download didn't match its checksum" = "Um download não confere com a soma de verificação";
 "A download failed. Check the internet connection (or a VPN or proxy), then retry." = "Um download falhou. Verifique a conexão com a internet (ou VPN ou proxy) e tente novamente.";
 "A newer version" = "Uma versão mais recente";
+"A package it needs is pinned" = "Um pacote necessário está fixado";
 "A package needs something that isn't installed. Installing the missing ones fixes it." = "Um pacote precisa de algo que não está instalado. Instalar os que faltam resolve.";
 "A preview: nothing is removed until you click Remove." = "Uma prévia: nada é removido até você clicar em Remover.";
 "A restore from your last session didn't finish" = "Uma restauração da sua última sessão não foi concluída";
@@ -714,6 +715,7 @@
 "Intelbrew's lines stay in your shell profile (%@); remove them by hand afterwards, or use Revert to Standard Homebrew first." = "As linhas do Intelbrew permanecem no perfil do shell (%@); remova-as manualmente depois, ou use antes Reverter para o Homebrew Padrão.";
 "It deletes %@'s Homebrew files and every installed formula and cask, including apps installed as casks in /Applications. Another Homebrew on this Mac (in a different prefix) is left alone. It may ask for your password." = "Exclui os arquivos do Homebrew de %@ e todas as formulae e casks instalados, inclusive apps instalados como casks em /Applications. Outro Homebrew neste Mac (em outro prefixo) não é afetado. Pode pedir sua senha.";
 "It is still installed (brew list shows it). Trusting its tap, or installing it again under its new name, lets Homebrew read it." = "Ele continua instalado (o brew list mostra). Confiar no tap dele, ou instalá-lo de novo com o nome novo, permite que o Homebrew o leia.";
+"It needs a newer version of a package you pinned, so Homebrew stopped. Unpin that package, then try again. The log below names it." = "É necessária uma versão mais recente de um pacote que você fixou, por isso o Homebrew parou. Desafixe esse pacote e tente novamente. O registro abaixo informa qual é.";
 "It took %@." = "Levou %@.";
 "It took %@; expect longer on an older Mac." = "Levou %@; espere mais tempo em um Mac mais antigo.";
 "It was built from the latest source, so there is no fixed version to go back to." = "Foi compilado do código-fonte mais recente, então não há uma versão fixa para a qual voltar.";
