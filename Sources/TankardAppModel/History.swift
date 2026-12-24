@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Observation
 import os
@@ -341,6 +342,11 @@ public final class HistoryLog {
     /// Every entry this log has held. One in the file that isn't here was
     /// written by another running copy of Tankard.
     @ObservationIgnored private var seen: Set<UUID> = []
+    /// The bytes of this log's last save, when all of them were its own (no
+    /// field or value only a newer Tankard knows).
+    @ObservationIgnored private var ownBytes: SHA256Digest?
+    /// How often a save had to decode the file (tests).
+    @ObservationIgnored private(set) var filesDecoded = 0
 
     public init(url: URL?) {
         self.url = url
@@ -409,13 +415,22 @@ public final class HistoryLog {
             entries = Array(merged.sorted { $0.startedAt > $1.startedAt }.prefix(Self.maxEntries))
         }
         seen.formUnion(entries.map(\.id))
-        let file = HistoryFile(url)
+        // The file as this log left it holds nothing new, and decoding 500
+        // entries on the main actor for every save is slow.
+        let stored = try? Data(contentsOf: url)
+        var file = HistoryFile()
+        if let stored, ownBytes == nil || SHA256.hash(data: stored) != ownBytes {
+            file = HistoryFile(stored)
+            filesDecoded += 1
+        }
         let others = file.entries.filter { seen.insert($0.id).inserted }
         if keepingOthers, !others.isEmpty {
             entries = Array((entries + others.map { $0.masked() }).sorted { $0.startedAt > $1.startedAt }.prefix(Self.maxEntries))
         }
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? file.encoding(entries).write(to: url, options: .atomic)
+        ownBytes = nil
+        guard let new = try? file.encoding(entries), (try? new.data.write(to: url, options: .atomic)) != nil else { return }
+        if new.allOwn { ownBytes = SHA256.hash(data: new.data) }
     }
 }
 
@@ -427,19 +442,22 @@ struct HistoryFile {
     private var raw: [UUID: [String: Any]] = [:]
     private(set) var entries: [HistoryEntry] = []
 
-    init(_ url: URL) {
-        guard let data = try? Data(contentsOf: url),
-              let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return }
+    init() {}
+
+    init(_ data: Data) {
+        guard let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return }
         entries = SafeJSONList.items(HistoryEntry.self, in: data)
         for item in list {
             if let id = (item["id"] as? String).flatMap(UUID.init(uuidString:)) { raw[id] = item }
         }
     }
 
-    func encoding(_ list: [HistoryEntry]) throws -> Data {
+    /// `allOwn`: the bytes are this build's own encoding of `list`, with
+    /// nothing kept from the file.
+    func encoding(_ list: [HistoryEntry]) throws -> (data: Data, allOwn: Bool) {
         let data = try StatusReport.jsonEncoder().encode(list)
         guard !raw.isEmpty, let objects = try JSONSerialization.jsonObject(with: data) as? [[String: Any]],
-              objects.count == list.count else { return data }
+              objects.count == list.count else { return (data, true) }
         let before = Dictionary(entries.map { ($0.id, $0.masked()) }, uniquingKeysWith: { a, _ in a })
         let known = Set(HistoryEntry.CodingKeys.allCases.map(\.rawValue))
         let merged = zip(list, objects).map { entry, object -> [String: Any] in
@@ -451,7 +469,8 @@ struct HistoryFile {
             let maskable = ["command", "arguments", "outputTail"]
             return old.merging(object.filter { maskable.contains($0.key) }) { _, masked in masked }
         }
-        return try JSONSerialization.data(withJSONObject: merged, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
+        if (merged as NSArray).isEqual(to: objects) { return (data, true) }
+        return (try JSONSerialization.data(withJSONObject: merged, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]), false)
     }
 }
 

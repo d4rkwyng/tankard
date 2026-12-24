@@ -89,7 +89,7 @@ struct V06AHistoryTests {
         #expect(store.history.entries.first { $0.arguments.first == "pin" }?.outcome == .succeeded)
     }
 
-    @Test func persistsAndCaps() throws {
+    @Test func persistsAndCaps() async throws {
         let url = tempURL()
         defer { try? FileManager.default.removeItem(at: url) }
         let log = HistoryLog(url: url)
@@ -101,6 +101,7 @@ struct V06AHistoryTests {
         for i in 0..<505 {
             log.record(HistoryEntry(startedAt: base.addingTimeInterval(Double(i)), duration: 1, command: "brew update",
                                     arguments: ["update"], outcome: i == 3 ? .failed : .succeeded))
+            await Task.yield() // the other main actor tests go on meanwhile
         }
         #expect(log.entries.count == 500)
         #expect(log.entries.first?.startedAt == base.addingTimeInterval(504))
