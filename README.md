@@ -21,13 +21,14 @@ it shows whose bottle each package came from.
 ## Features
 
 - **Installed**: every formula and cask, badged by how it got there, with the brew command for each action.
-- **Upgrades** with a live log, Stop, Retry, and a warning before anything compiles from source.
-- **Discover**: search and install any formula or cask, bottles first.
+- **Upgrades**, all or only the ones you pick, with a live log, Stop, Retry, and a warning before anything compiles from source.
+- **Open apps**: the plan names the apps an upgrade will close. If an old version is still running afterwards, Tankard offers **Restart**. Apps your remote connection runs on, such as Tailscale, stay out of Upgrade All while someone is using this Mac over Screen Sharing.
+- **Discover**: search and install any formula or cask, bottles first, with a warning when a package conflicts with one you have or doesn't support this Mac.
 - **Adopt Apps**: hand apps you installed yourself over to Homebrew.
-- **Uninstall, Pin, Clean Up, Replace with Bottle**, services and taps (including Homebrew 7 trust).
+- **Uninstall and Reinstall** (one package or several), **Pin, Skip Version, Clean Up, Replace with Bottle**, services and taps (including Homebrew 7 trust).
 - **Restore points** before every upgrade, and optional **automatic updates** (off by default).
 - **Vulnerabilities** from `brew vulns`, Health, History and Brewfiles.
-- **Casks that need your password** upgrade through a dialog; the password is never stored.
+- **Casks that need your password** upgrade together at the end, with one dialog; the password is never stored.
 - **Menu-bar icon** with the upgrade count, and optional notifications.
 - Five themes, and nine languages (machine-translated).
 

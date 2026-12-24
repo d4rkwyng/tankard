@@ -631,6 +631,10 @@ font-inter… 25.4 of 33.7 MB (75%)". An install that can't reach the network sa
   you can add the tap later from **Homebrew ▸ Taps…**.
 - The **Has bottle** filter (**Has Intel bottle** in Intelbrew mode) hides formulae that
   would compile. It is on by default in Intelbrew mode.
+- **Before you install,** the details warn when the package conflicts with one you have
+  installed, or doesn't support this Mac (it is Linux-only, or needs another macOS version or
+  processor). They also say when a package needs Rosetta 2 on Apple silicon, when a formula
+  runs a post-install step, and show Homebrew's caveats when it provides them.
 - A package you already have offers **Show in Installed** instead.
 - **Your own taps are searched too.** Besides Homebrew's main catalog, Discover lists the
   formulae and casks of every tap you added (anything outside `homebrew/`, read from the tap
@@ -799,6 +803,21 @@ out. Select one and click **Upgrade 1 Selected** to upgrade it anyway.
 **Running apps.** By default brew quits a running app before upgrading it, and reopens it
 afterwards. To keep apps open, turn on **Settings ▸ Upgrades ▸ Don't quit running apps
 during upgrades**.
+
+**When the old version is still running.** If an upgrade finishes but the app that was open is
+still the old version, the sheet says "Upgrade finished; restart needed" and offers
+**Restart** for each app. Restart quits the app as its Quit menu item does and opens it again;
+it never force-quits. If the app doesn't quit in about 20 seconds, Tankard says so and leaves
+it running. Apps your remote connection runs on get no Restart button while a remote session
+is detected.
+
+**Apps that watch your keyboard.** Dictation, launcher, shortcut and key-remapping apps (Wispr
+Flow, Raycast, Alfred, Keyboard Maestro and others on a list built into Tankard) are handled
+differently: Tankard asks the app to quit, waits up to 15 seconds, upgrades it, and leaves it
+closed. Open it again yourself; macOS may ask you to allow it again in **Privacy & Security**.
+If the app doesn't quit, or Tankard can't tell whether it is open (Karabiner-Elements), the
+upgrade is held and the sheet says what to do. With **Don't quit running apps during
+upgrades** on, such an app is held while it is open.
 
 ## Restore points and rollback
 
