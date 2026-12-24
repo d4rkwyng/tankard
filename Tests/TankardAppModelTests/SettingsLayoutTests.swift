@@ -67,7 +67,7 @@ struct SettingsLayoutTests {
             "Show the number of upgrades in the menu bar",
             "Hide Dock icon when the window is closed",
             "Open Tankard at login",
-            "Check for new versions in the background",
+            "Check for new package versions in the background",
             "Notify me about new upgrades",
             "Check every",
             "Open Notification Settings",
