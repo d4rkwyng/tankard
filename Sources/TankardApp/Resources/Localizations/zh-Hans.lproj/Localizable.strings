@@ -1361,6 +1361,7 @@
 "The installer asks for your password and runs in Terminal. When it finishes, come back and click Check Again." = "安装程序会要求输入密码并在“终端”中运行。完成后，请回来点按“再次检查”。";
 "The last %lld are kept in Application Support." = "最近 %lld 个保存在 Application Support 中。";
 "The last %lld automatic runs. brew's full output is in %@." = "最近 %lld 次自动运行。brew 的完整输出位于 %@。";
+"The last background check for new versions failed. Tankard tries again later; Refresh checks now." = "上次在后台检查新版本失败。Tankard 稍后会重试；点按“刷新”可立即检查。";
 "The last scan (%@) found none." = "上次扫描（%@）未发现任何漏洞。";
 "The last upgrade didn't finish" = "上次升级未完成";
 "The list changed while this sheet was open, so nothing was removed. Check the new list, then click Remove again." = "此窗口打开期间列表发生了变化，因此没有移除任何内容。请查看新列表，然后再次点按“移除”。";

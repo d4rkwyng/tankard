@@ -120,6 +120,27 @@ extension AppStore {
         return fresh
     }
 
+    /// A run that waited after Confirm (the App Management check or page):
+    /// someone may have connected meanwhile. When it would now touch a
+    /// connection-critical cask the plan didn't name, the plan shows again,
+    /// split for the session, and nothing runs until the next Confirm.
+    /// Reads `remoteReading`; the caller takes a fresh one.
+    func remoteSplitStillHolds(_ requested: [Package], origin: PlanOrigin) -> Bool {
+        let policy = remotePolicyNow()
+        guard policy.isRemote,
+              requested.contains(where: { policy.effectiveClass($0) != nil && !origin.remoteNamed.contains($0.id) }) else { return true }
+        let now = Dictionary(packages.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        var fresh = makeUpgradePlan(requested.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget),
+                                    explicit: !origin.isUpgradeAll)
+        fresh.skippedWhenOpened = origin.skippedWhenOpened
+        fresh.heldWhenOpened = origin.heldWhenOpened
+        fresh.runningApps = runningCaskApps(fresh.rows.map(\.package))
+        noteAppsThatStayOpen(&fresh)
+        upgradePlan = fresh
+        showUpgradeSheet = true
+        return false
+    }
+
     /// What a run may start: while remote, class B casks never do (the plan
     /// offered them "Upgrade when at this Mac"); the status bar says why.
     func withoutRemoteBlocked(_ action: SessionAction, _ targets: [Package], policy: RemotePolicy) -> [Package] {

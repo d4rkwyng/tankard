@@ -2810,7 +2810,11 @@ public final class AppStore {
         guard fromActivity || !progressPanelBlocksNewRun() else { return }
         // 0.9.10: one look at the session for this run. Class B casks never
         // start while remote (the plan offers them "when at this Mac").
+        // A run that waited on App Management since Confirm takes a fresh one.
+        let waited = action == .upgrade && (grantChecked || skipGate)
+        if waited { remoteReading = nil }
         await refreshRemotePolicy()
+        if waited, !statusStale, !newRunBlocked, !remoteSplitStillHolds(requested, origin: origin) { return }
         let policy = remotePolicyNow()
         var targets = withoutRemoteBlocked(action, requested, policy: policy)
         if appManagementGrantCheck != nil, let first = targets.first {

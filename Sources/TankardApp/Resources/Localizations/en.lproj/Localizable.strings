@@ -1361,6 +1361,7 @@
 "The installer asks for your password and runs in Terminal. When it finishes, come back and click Check Again." = "The installer asks for your password and runs in Terminal. When it finishes, come back and click Check Again.";
 "The last %lld are kept in Application Support." = "The last %lld are kept in Application Support.";
 "The last %lld automatic runs. brew's full output is in %@." = "The last %lld automatic runs. brew's full output is in %@.";
+"The last background check for new versions failed. Tankard tries again later; Refresh checks now." = "The last background check for new versions failed. Tankard tries again later; Refresh checks now.";
 "The last scan (%@) found none." = "The last scan (%@) found none.";
 "The last upgrade didn't finish" = "The last upgrade didn't finish";
 "The list changed while this sheet was open, so nothing was removed. Check the new list, then click Remove again." = "The list changed while this sheet was open, so nothing was removed. Check the new list, then click Remove again.";

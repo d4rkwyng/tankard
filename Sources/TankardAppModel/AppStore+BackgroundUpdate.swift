@@ -80,6 +80,15 @@ extension AppStore {
         return backgroundUpdating && u.notStarted
     }
 
+    /// The footer's "Updated…" says when the list was read, not whether brew
+    /// could look for new versions. Its tooltip adds this after a failed
+    /// background `brew update`, until any update succeeds.
+    public var backgroundCheckFailureNote: String? {
+        guard let failed = lastBackgroundUpdateFailure else { return nil }
+        if let updated = [settings.lastBrewUpdate, brewLastFetch].compactMap({ $0 }).max(), updated > failed { return nil }
+        return String(localized: "The last background check for new versions failed. Tankard tries again later; Refresh checks now.")
+    }
+
     /// HOMEBREW_NO_AUTO_UPDATE's source when the user set it (Settings shows it).
     public var backgroundUpdateOptOut: String? { BackgroundUpdatePolicy.optOut(brewSources) }
 

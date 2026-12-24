@@ -76164,6 +76164,58 @@
         }
       }
     },
+    "The last background check for new versions failed. Tankard tries again later; Refresh checks now.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die letzte Suche nach neuen Versionen im Hintergrund ist fehlgeschlagen. Tankard versucht es später erneut; „Aktualisieren“ sucht sofort."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dernière recherche de nouvelles versions en arrière-plan a échoué. Tankard réessaiera plus tard ; Actualiser lance la recherche maintenant."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La última búsqueda de nuevas versiones en segundo plano falló. Tankard volverá a intentarlo más tarde; Actualizar busca ahora."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックグラウンドでの前回の新しいバージョンの確認に失敗しました。Tankardは後でもう一度試します。「更新」を使うと今すぐ確認します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次在后台检查新版本失败。Tankard 稍后会重试；点按“刷新”可立即检查。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A última verificação de novas versões em segundo plano falhou. O Tankard tentará novamente mais tarde; Atualizar verifica agora."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'ultima ricerca di nuove versioni in background non è riuscita. Tankard riproverà più tardi; Aggiorna controlla subito."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백그라운드에서 새 버전을 마지막으로 확인하는 데 실패했습니다. Tankard가 나중에 다시 시도합니다. 새로 고침을 사용하면 지금 확인합니다."
+          }
+        }
+      }
+    },
     "The last scan (%@) found none.": {
       "localizations": {
         "de": {

@@ -175,6 +175,9 @@ struct PlanOrigin: Equatable, Sendable {
     var isUpgradeAll: Bool
     var skippedWhenOpened: Set<Package.ID>
     var heldWhenOpened: Set<Package.ID>
+    /// The connection-critical casks the plan named as running while someone
+    /// is connected remotely (`UpgradePlan.remoteSafe`).
+    var remoteNamed: Set<Package.ID> = []
 
     /// Not Upgrade All, and nothing was already skipped or held.
     static let handPicked = PlanOrigin(isUpgradeAll: false, skippedWhenOpened: [], heldWhenOpened: [])
@@ -251,7 +254,8 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     /// What Confirm passes into the run, so App Management can rebuild
     /// this plan as the same Upgrade All request.
     var origin: PlanOrigin {
-        PlanOrigin(isUpgradeAll: isUpgradeAll, skippedWhenOpened: skippedWhenOpened, heldWhenOpened: heldWhenOpened)
+        PlanOrigin(isUpgradeAll: isUpgradeAll, skippedWhenOpened: skippedWhenOpened, heldWhenOpened: heldWhenOpened,
+                   remoteNamed: Set(remoteSafe.map(\.id)))
     }
     /// 0.9.10: nothing here can run now: the only thing on offer is
     /// "Upgrade when at this Mac".
