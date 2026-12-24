@@ -291,6 +291,14 @@ done
 printf '# C\n\n```\n## [9.9.9] - 2026-01-02\n```\n' > "$tmp/fence.md"
 ( . "$ROOT/Scripts/changelog-date-lib.sh"; changelog_date_gate "$tmp/fence.md" 9.9.9 2026-01-02 ) >/dev/null 2>&1; check_nz $? "[gate-fence-1] a heading in a code block doesn't satisfy the date gate"
 
+# ---- tank-astra-89: a scenario's earlier folder is moved aside, never deleted ----------
+awk '/^fresh_state\(\) *\{/ { f = 1 } f { print } f && /^}/ { f = 0 }' "$ROOT/Scripts/e2e.sh" > "$tmp/fresh.sh"
+[ -s "$tmp/fresh.sh" ]; check_eq $? 0 "[tank-astra-89] fresh_state was found"
+mkdir -p "$tmp/fresh-out/formula" && echo mine > "$tmp/fresh-out/formula/notes.txt"
+( OUT=$tmp/fresh-out; delete_suite() { :; }; record() { :; }; source "$tmp/fresh.sh"; fresh_state formula ); check_eq $? 0 "[tank-astra-89] fresh_state runs over an earlier folder"
+[ -d "$tmp/fresh-out/formula/state" ] && [ ! -e "$tmp/fresh-out/formula/notes.txt" ]; check_eq $? 0 "[tank-astra-89] the scenario starts empty"
+[ "$(cat "$tmp"/fresh-out/formula.earlier-*/notes.txt 2>/dev/null)" = mine ]; check_eq $? 0 "[tank-astra-89] the earlier folder's files are kept"
+
 # ---- tank-103: e2e-selfupdate.sh restores the real settings, so no other Tankard may run
 awk '/^refuse_other_tankard\(\) *\{/ { f = 1 } f { print } f && /^}/ { f = 0 }' "$ROOT/Scripts/e2e-selfupdate.sh" > "$tmp/other.sh"
 ( others() { echo 4242; }; source "$tmp/other.sh"; refuse_other_tankard ) >/dev/null 2>&1; check_eq $? 3 "[tank-103] another Tankard is running: the run doesn't start"

@@ -2302,6 +2302,24 @@ public final class AppStore {
     /// cleans and how old a download must be (CleanupInputs).
     nonisolated static let cleanupCacheKeys = ["HOMEBREW_CACHE", "HOMEBREW_CLEANUP_MAX_AGE_DAYS"]
 
+    /// The brew.env lines that decide what a started Clean Up removes: the
+    /// cache keys and the keep list. bin/brew reads the files itself, over
+    /// anything Tankard passes.
+    nonisolated static func cleanupBrewEnv(_ files: [(String, [String: String])]) -> [String: String] {
+        (cleanupCacheKeys + [CleanupKeep.key]).reduce(into: [:]) { out, key in
+            out[key] = EnvironmentSources.brewEnvSetting(key, files: files)?.value
+        }
+    }
+
+    /// Clean Up's look at those lines before each start of brew: the step can
+    /// wait behind another command or for brew's lock, and the click's check
+    /// against the preview is over by then. nil when they are as they were.
+    nonisolated static func cleanupBrewEnvChange(from confirmed: [String: String],
+                                                 now: [(String, [String: String])]) -> String? {
+        guard cleanupBrewEnv(now) != confirmed else { return nil }
+        return String(localized: "Clean Up stopped: brew.env changed after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now.")
+    }
+
     static func cleanupInventory(_ packages: [Package]) -> [String: [String]] {
         Dictionary(packages.map { ($0.id, Set($0.installedVersions + [$0.installedVersion]).sorted()) },
                    uniquingKeysWith: { a, _ in a })
@@ -2902,9 +2920,21 @@ public final class AppStore {
         let receiptCheck = deps.receiptReader
         // 0.9.15: a confirmed Uninstall is not held by the proof it
         // could not pass; its first step asks brew for the list again instead.
-        let proofCheck: ((Package) -> (@Sendable () -> String?)?)? = action == .uninstall && autoremoveVetted != nil ? nil
+        let autoremoveProof: ((Package) -> (@Sendable () -> String?)?)? = action == .uninstall && autoremoveVetted != nil ? nil
             : Self.cleanupAutoremovePrecondition(action, environment: env, installation: client.installation,
                                                  resolve: deps.resolveBrewDirectory, read: deps.readBrewEnvFile)
+        // Clean Up also stops when the brew.env lines its preview was made
+        // from have changed since the click.
+        let proofCheck: ((Package) -> (@Sendable () -> String?)?)?
+        if action == .cleanup {
+            let files = deps.brewEnvFiles, confirmed = Self.cleanupBrewEnv(files(client))
+            proofCheck = { p in
+                let proof = autoremoveProof?(p)
+                return { proof?() ?? Self.cleanupBrewEnvChange(from: confirmed, now: files(client)) }
+            }
+        } else {
+            proofCheck = autoremoveProof
+        }
         // Every step asks for itself right before it runs (the list after the
         // earlier ones are gone), not only the first.
         var vettedSkipCheck: ((Package) -> CommandQueue.SkipCheck?)? = skipCheck
