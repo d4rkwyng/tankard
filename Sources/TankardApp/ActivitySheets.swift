@@ -338,11 +338,9 @@ struct PlanRow: View {
             if AdminPassword.required(p) { PasswordLockBadge() }
             if let w = row.warning {
                 CompileBadge(text: skipped ? String(localized: "Skipped: would compile") : w.label)
-            } else if p.kind == .cask {
-                SourceBadge(kind: .cask, label: String(localized: "Cask"))
             } else {
-                SourceBadge(kind: .bottle, label: intelbrew && p.bottleURL.map({ StatusClassifier.bottleOrigin(url: $0) }) == .intelbrew
-                            ? String(localized: "Intelbrew bottle") : String(localized: "Bottle"))
+                let badge = row.badge(intelbrew: intelbrew)
+                SourceBadge(kind: badge.kind, label: badge.label)
             }
         }
         .padding(.horizontal, 10)

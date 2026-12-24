@@ -7,14 +7,18 @@
 #
 #   Scripts/changelog-date-check.sh
 set -u
+# A child run (its own first argument, not an inherited variable) does not spawn another child.
+child=0
+if [ "${1:-}" = --child ]; then child=1; shift; fi
 # Drop inherited GIT_* so this harness's own git (none today; the contract is the same
 # as publish-release-check.sh) cannot be redirected. Then pin the config files it would use.
-for v in $(compgen -e); do case $v in GIT_*) unset "$v";; esac; done
+while IFS= read -r v; do
+    case $v in GIT_*[!A-Za-z0-9_]*) ;; GIT_*) unset "$v" ;; esac   # an exported name can hold spaces or "-"
+done < <(compgen -e)
 export GIT_CONFIG_NOSYSTEM=1
 export GIT_CONFIG_GLOBAL=/dev/null
 # Test-control variables are assigned only by the case that needs them.
-# GATE_CHECK_CHILD is set on a child run of this script so it does not spawn
-# another child. After the clock moved to /bin/date, this
+# After the clock moved to /bin/date, this
 # harness no longer reads DATE_CALLS, DATE_FIXED, DATE_FAIL_F, or DATE_EMPTY_F;
 # they are cleared so an inherited value cannot leak into a child.
 unset GH_LOG GH_RC GH_LOG_PWD DATE_CALLS DATE_FIXED DATE_U_FAIL DATE_FAIL_F DATE_EMPTY_F CHANGELOG_TODAY PUBLISH_RELEASE_TEST
@@ -67,14 +71,13 @@ else
     else
         echo "ok   S7 non-empty dir inside TMPDIR refused"
     fi
-    s7_sib="${d}2/x"
-    mkdir -p "$s7_sib" || { echo "FAIL S7 setup: mkdir sibling" >&2; exit 1; }
-    if TMPDIR="$d" check_tmp_guard "$s7_sib"; then
-        echo "FAIL S7 sibling ${d}2/x was accepted"; bad=$((bad + 1))
+    s7_sib="$d/s7-base2/x"
+    mkdir -p "$d/s7-base" "$s7_sib" || { echo "FAIL S7 setup: mkdir sibling" >&2; exit 1; }
+    if TMPDIR="$d/s7-base" check_tmp_guard "$s7_sib"; then
+        echo "FAIL S7 sibling s7-base2/x was accepted"; bad=$((bad + 1))
     else
         echo "ok   S7 sibling base2/x refused"
     fi
-    rm -rf "${d}2"
     s7_empty="$d/s7-empty"
     mkdir -p "$s7_empty" || { echo "FAIL S7 setup: mkdir empty" >&2; exit 1; }
     if TMPDIR="$d" check_tmp_guard "$s7_empty"; then
@@ -82,7 +85,15 @@ else
     else
         echo "FAIL S7 empty dir inside TMPDIR was refused"; bad=$((bad + 1))
     fi
-    if check_tmp_guard "relative/path"; then
+    s7_nl="$d/s7-newline"
+    mkdir -p "$s7_nl" && : > "$s7_nl/"$'\n' || { echo "FAIL S7 setup: newline name" >&2; exit 1; }
+    if TMPDIR="$d" check_tmp_guard "$s7_nl"; then
+        echo "FAIL S7 a dir holding only a file named newline was accepted"; bad=$((bad + 1))
+    else
+        echo "ok   S7 a dir holding only a file named newline refused"
+    fi
+    # The directory exists and is empty, so only its relative spelling is wrong.
+    if (cd "$d" && TMPDIR="$d" check_tmp_guard "s7-empty"); then
         echo "FAIL S7 relative path was accepted"; bad=$((bad + 1))
     else
         echo "ok   S7 relative path refused"
@@ -117,7 +128,7 @@ check_cs() { # label want-rc file version
 mk "$d/cs-future.md" "$tomorrow"
 mk "$d/cs-today.md" "$today"
 mk "$d/cs-past.md" "$yesterday"
-mk "$d/cs-leap.md" 2028-02-29
+mk "$d/cs-leap.md" 2024-02-29
 printf '## [0.9.14]\n\n- no date\n' > "$d/cs-nodate.md"
 
 # Seam: naming tomorrow in CHANGELOG_TODAY must not publish a heading dated tomorrow.
@@ -143,7 +154,7 @@ for sample in 2026-13-45 2026-02-30 2026-00-10 2026-04-31 2027-02-29 2026-02-29;
 done
 # A valid leap day is a real date, so against the real today it is a mismatch (exit 3), not exit 1.
 # "leap day equals today" cannot be driven through --check-date; that case is a function test below.
-check_cs "2028-02-29 against the real Boise date: mismatch exit 3" 3 "$d/cs-leap.md" 0.9.14
+check_cs "2024-02-29 against the real Boise date: mismatch exit 3" 3 "$d/cs-leap.md" 0.9.14
 
 printf '# Changelog\n\n- See ## [0.9.14] below.\n## [Notes for ## [0.9.14] - %s\n## [0.9.14] - %s\n' "$today" "$tomorrow" > "$d/cs-decoy.md"
 check_cs "prose or a bracket-prefixed line before the real heading is not the heading" 3 "$d/cs-decoy.md" 0.9.14
@@ -201,7 +212,7 @@ else
     mk "$d/future.md" 2026-12-16
     mk "$d/today.md" 2026-12-15
     mk "$d/past.md" 2026-12-14
-    mk "$d/leap.md" 2028-02-29
+    mk "$d/leap.md" 2024-02-29
     printf '## [0.9.14]\n\n- no date\n' > "$d/nodate.md"
     mk "$d/feb30.md" 2026-02-30
     printf '# Changelog\n\n- See ## [0.9.14] below.\n## [Notes for ## [0.9.14] - 2026-12-15\n## [0.9.14] - 2026-12-16\n' > "$d/decoy.md"
@@ -243,8 +254,10 @@ else
     done
     expect "function: today 2026-02-30 is invalid even when the heading matches" 1 "not a real calendar date" 2026-02-30 "$d/feb30.md" 0.9.14
     expect "function: today 2026-13-45 is invalid" 1 "not a real calendar date" 2026-13-45 "$d/today.md" 0.9.14
-    expect "function: 2028-02-29 is a real date and passes when it is today" 0 "" 2028-02-29 "$d/leap.md" 0.9.14
-    expect "function: 2028-02-29 against another real today is a mismatch" 3 "dates it 2028-02-29 but today is 2026-12-15" 2026-12-15 "$d/leap.md" 0.9.14
+    expect "function: 2024-02-29 is a real date and passes when it is today" 0 "" 2024-02-29 "$d/leap.md" 0.9.14
+    expect "function: 2024-02-29 against another real today is a mismatch" 3 "dates it 2024-02-29 but today is 2026-12-15" 2026-12-15 "$d/leap.md" 0.9.14
+    printf '## [0.9.14] - 2026-12-15\000 draft\n' > "$d/nul.md"
+    expect "function: text after a NUL in the heading is not dropped" 1 "has no ' - YYYY-MM-DD' date" 2026-12-15 "$d/nul.md" 0.9.14
     # The today argument wins even if the deleted env seam is present in the environment.
     out=$(CHANGELOG_TODAY=1999-01-01 PUBLISH_RELEASE_TEST=1 changelog_date_gate "$d/today.md" 0.9.14 2026-12-15 2>"$d/err"); rc=$?
     if [ "$rc" = 0 ]; then echo "ok   function ignores CHANGELOG_TODAY and uses the today argument"; else echo "FAIL function honored CHANGELOG_TODAY (exit $rc; stderr: $(cat "$d/err"))"; bad=$((bad + 1)); fi
@@ -299,7 +312,7 @@ else
 fi
 
 # Child runs. A child must not spawn these again.
-if [ "${GATE_CHECK_CHILD:-}" != 1 ]; then
+if [ "$child" = 0 ]; then
     # GREP_OPTIONS=-n numbers grep hits, so "grep '^GIT_'" does not yield names unset can use.
     gdecoy="$d/grep-decoy"
     mkdir -p "$gdecoy" || { echo "FAIL GREP_OPTIONS setup: mkdir" >&2; exit 1; }
@@ -315,8 +328,8 @@ if [ "${GATE_CHECK_CHILD:-}" != 1 ]; then
         GIT_INDEX_FILE="$gsent" \
         GIT_DIR="$gdecoy/.git" \
         GIT_WORK_TREE="$gdecoy" \
-        GATE_CHECK_CHILD=1 \
-        bash "$here/changelog-date-check.sh" >"$d/grep-child.out" 2>&1
+        \
+        bash "$here/changelog-date-check.sh" --child >"$d/grep-child.out" 2>&1
     grc=$?
     gn=$(git -C "$gdecoy" rev-list --count HEAD 2>/dev/null || echo missing)
     gtags=$(git -C "$gdecoy" tag 2>/dev/null || true)
@@ -331,8 +344,8 @@ if [ "${GATE_CHECK_CHILD:-}" != 1 ]; then
     mkdir -p "$inh" || { echo "FAIL guard inherited setup: mkdir" >&2; exit 1; }
     printf 'keep\n' > "$inh/file" || { echo "FAIL guard inherited setup: file" >&2; exit 1; }
     inh_before=$(cksum "$inh/file") || { echo "FAIL guard inherited setup: cksum" >&2; exit 1; }
-    env gate_tmp_unguarded="$inh" GATE_CHECK_CHILD=1 \
-        bash "$here/changelog-date-check.sh" >"$d/inh-child.out" 2>&1
+    env gate_tmp_unguarded="$inh" \
+        bash "$here/changelog-date-check.sh" --child >"$d/inh-child.out" 2>&1
     inh_rc=$?
     inh_after=$(cksum "$inh/file" 2>/dev/null || echo missing)
     if [ "$inh_rc" = 0 ] && [ -d "$inh" ] && [ "$inh_before" = "$inh_after" ] && grep -q 'changelog-date-check: all passed' "$d/inh-child.out"; then
@@ -350,20 +363,25 @@ if [ "${GATE_CHECK_CHILD:-}" != 1 ]; then
     bad_list=$(ls -A "$badtmp") || { echo "FAIL guard mktemp setup: ls" >&2; exit 1; }
     cat > "$stubbin/mktemp" <<EOF
 #!/bin/bash
-printf '%s\n' "$badtmp"
+printf '%s\n' $(printf %q "$badtmp")
 EOF
     chmod +x "$stubbin/mktemp" || { echo "FAIL guard mktemp setup: chmod" >&2; exit 1; }
-    env PATH="$stubbin:$PATH" GATE_CHECK_CHILD=1 \
-        bash "$here/changelog-date-check.sh" >"$d/mktemp-child.out" 2>&1
+    env PATH="$stubbin:$PATH" \
+        bash "$here/changelog-date-check.sh" --child >"$d/mktemp-child.out" 2>&1
     bad_rc=$?
     bad_after=$(cksum "$badtmp/file" 2>/dev/null || echo missing)
     bad_list_after=$(ls -A "$badtmp" 2>/dev/null || echo missing)
-    if [ "$bad_rc" != 0 ] && grep -q '^FAIL ' "$d/mktemp-child.out" && [ "$bad_before" = "$bad_after" ] && [ "$bad_list" = "$bad_list_after" ]; then
+    if [ "$bad_rc" != 0 ] && grep -qF "tmp guard did not pass for '$badtmp'" "$d/mktemp-child.out" && [ "$bad_before" = "$bad_after" ] && [ "$bad_list" = "$bad_list_after" ]; then
         echo "ok   guard: stub mktemp non-empty dir exits non-zero with a FAIL line and leaves the dir untouched"
     else
         echo "FAIL guard: stub mktemp (exit $bad_rc want non-zero; cksum_same=$([ "$bad_before" = "$bad_after" ] && echo yes || echo no) list_before=[$bad_list] list_after=[$bad_list_after]): $(tail -5 "$d/mktemp-child.out" | tr '\n' ' ')"; bad=$((bad + 1))
     fi
 fi
 
+today_after=$(TZ=America/Boise /bin/date +%F) || { echo "FAIL changelog-date-check: could not re-read America/Boise date" >&2; exit 1; }
+if [ "$today" != "$today_after" ]; then
+    echo "FAIL changelog-date-check: America/Boise date rolled from $today to $today_after during the run; run it again" >&2
+    exit 1
+fi
 [ "$bad" = 0 ] && echo "changelog-date-check: all passed" || echo "changelog-date-check: $bad FAILED" >&2
 exit "$bad"

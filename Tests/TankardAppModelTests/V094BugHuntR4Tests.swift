@@ -184,6 +184,8 @@ struct V094R4RunningAppIdentityTests {
         var r = try #require(store.report)
         let i = try #require(r.packages.firstIndex { $0.name == "google-chrome" && $0.isManualUpgradeTarget })
         r.packages[i].appPaths = ["/Applications/Google Chrome.app", Self.canary.path!]
+        // brew closes an app only when the cask's `uninstall quit:` names it.
+        r.packages[i].quitBundleIDs = ["com.google.Chrome", "com.google.Chrome.canary"]
         store.report = r
         return (store, r.packages[i])
     }

@@ -459,6 +459,7 @@ public enum SummaryText {
         guard s.upgrades > 0 else { return nil }
         var detail = [String(localized: "\(s.upgradesWithBottle) with bottles")]
         if s.upgradesFromSource > 0 { detail.append(String(localized: "\(s.upgradesFromSource) compile", bundle: L10n.bundle)) }
+        if s.upgradesReadyMade > 0 { detail.append(String(localized: "\(s.upgradesReadyMade) ready-made programs", bundle: L10n.bundle)) }
         if s.caskUpgrades > 0 { detail.append(String(localized: "\(s.caskUpgrades) casks", bundle: L10n.bundle)) }
         return (String(localized: "\(s.upgrades) upgrades ready", bundle: L10n.bundle), "(\(detail.joined(separator: ", ")))")
     }
@@ -639,4 +640,16 @@ public extension CatalogEntry {
 
     /// `brew install --formula homebrew/core/xz`
     var installDisplay: String { BrewCommands.display(BrewCommands.installArguments(for: self)) }
+}
+
+public extension UpgradePlan.Row {
+    /// The badge of a plan row that compiles nothing: what brew will fetch.
+    func badge(intelbrew: Bool) -> (kind: BadgeKind, label: String) {
+        if package.kind == .cask { return (.cask, String(localized: "Cask")) }
+        if package.prebuiltDownload == true, package.upgradeHasBottle != true {
+            return (.bottle, String(localized: "Downloads a ready-made program"))
+        }
+        let ours = intelbrew && package.bottleURL.map { StatusClassifier.bottleOrigin(url: $0) } == .intelbrew
+        return (.bottle, ours ? String(localized: "Intelbrew bottle") : String(localized: "Bottle"))
+    }
 }
