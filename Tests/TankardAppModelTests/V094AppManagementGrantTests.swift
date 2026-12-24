@@ -186,6 +186,7 @@ struct V094AppManagementGrantTests {
         var report = try #require(store.report)
         let index = try #require(report.packages.firstIndex { $0.name == "google-chrome" && $0.isManualUpgradeTarget })
         report.packages[index].appPaths = ["/Applications/Google Chrome.app", "/Applications/Google Chrome Canary.app"]
+        report.packages[index].quitBundleIDs = ["com.google.Chrome", "com.google.Chrome.canary"]
         store.report = report
         await store.requestUpgrade([report.packages[index]])
         try #require(store.upgradePlan?.runningAppsToRun == ["Google Chrome"])

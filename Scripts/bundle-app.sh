@@ -210,6 +210,23 @@ LONG=$(plutil -extract CFBundleVersion raw "$APP/Contents/Info.plist")
 [ "$SHORT" = "$LONG" ] || { echo "bundle-app.sh: CFBundleVersion ($LONG) must equal CFBundleShortVersionString ($SHORT)" >&2; exit 1; }
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
+# The SDK version in the binary decides which AppKit and SwiftUI behavior the
+# app gets. Swift 6.4's `swift build` writes the deployment target (14.0)
+# there, and an app marked 14.0 doesn't reopen its closed window on macOS 15
+# and 26. The releases are built with Xcode 16.4, which writes 15.5.
+RELEASE_SDK=15.5
+sdks() { otool -arch all -l "$1" | awk '$1 == "sdk" { print $2 }'; }
+for b in "$APP/Contents/MacOS/Tankard" "$HELPER_BIN"; do
+    if sdks "$b" | grep -qE '^1[0-4](\.|$)'; then
+        echo "==> ${b##*/}: SDK $(sdks "$b" | sort -u | tr '\n' ' ')-> $RELEASE_SDK"
+        xcrun vtool -set-build-version macos 14.0 "$RELEASE_SDK" -replace -output "$b.sdk" "$b" 2>/dev/null
+        mv "$b.sdk" "$b"
+        chmod 755 "$b"
+    fi
+    [ -n "$(sdks "$b")" ] && ! sdks "$b" | grep -qE '^1[0-4](\.|$)' \
+        || { echo "bundle-app.sh: ${b##*/} is marked as built with SDK $(sdks "$b" | tr '\n' ' ')" >&2; exit 1; }
+done
+
 if [ "$SIGN" = adhoc ]; then
     # Ad-hoc: no identity, no Gatekeeper approval. See the README's
     # quarantine note. No App Sandbox: brew can't run inside one.

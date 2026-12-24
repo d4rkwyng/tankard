@@ -69,6 +69,7 @@ struct UpgradePlanMenuBarRebuildTests {
         var report = try #require(s.report)
         let chromeIndex = try #require(report.packages.firstIndex { $0.name == "google-chrome" && $0.isManualUpgradeTarget })
         report.packages[chromeIndex].appPaths = ["/Applications/Google Chrome.app", UpgradePlanAppManagementOriginTests.canaryPath]
+        report.packages[chromeIndex].quitBundleIDs = ["com.google.Chrome", "com.google.Chrome.canary"]
         s.report = report
         let chrome = report.packages[chromeIndex]
         let formula = try #require(s.upgradable.first { $0.kind == .formula })
