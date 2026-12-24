@@ -366,7 +366,7 @@
 "Check a Brewfile" = "Controlla un Brewfile";
 "Check every" = "Controlla ogni";
 "Check for Tankard Updates…" = "Verifica aggiornamenti di Tankard…";
-"Check for new versions in the background" = "Cerca nuove versioni in background";
+"Check for new package versions in the background" = "Cerca nuove versioni dei pacchetti in background";
 "Check with brew…" = "Controlla con brew…";
 "Check your internet connection, then retry." = "Controlla la connessione a Internet, poi riprova.";
 "Checked %@" = "Controllato %@";
@@ -389,6 +389,7 @@
 "Chromium version: unknown" = "Versione di Chromium: sconosciuta";
 "Clean Up" = "Pulisci";
 "Clean Up is off. Tankard can't confirm that Homebrew's autoremove stays off, so Clean Up could also uninstall formulae this preview doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "Pulisci è disattivato. Tankard non può confermare che l'autoremove di Homebrew resti disattivato, quindi Pulisci potrebbe disinstallare anche formule che questa anteprima non elenca. Controlla %@: il file deve essere leggibile, con HOMEBREW_NO_AUTOREMOVE=1 o senza quella riga, e ogni riga HOMEBREW_XDG_CONFIG_HOME deve indicare un percorso completo.";
+"Clean Up stopped: Homebrew's download cache moved to another folder after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "Pulisci si è fermato: la cache dei download di Homebrew ha cambiato cartella dopo il clic, quindi potrebbe rimuovere file diversi da quelli mostrati nell'anteprima. Apri di nuovo Pulisci per vedere che cosa rimuoverebbe ora.";
 "Clean Up stopped: brew.env changed after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "Pulisci si è fermato: brew.env è cambiato dopo il clic, quindi potrebbe rimuovere file diversi da quelli mostrati nell'anteprima. Apri di nuovo Pulisci per vedere che cosa rimuoverebbe ora.";
 "Clean Up…" = "Pulisci…";
 "Clean up" = "Pulisci";
@@ -587,6 +588,7 @@
 "Homebrew Health" = "Stato di Homebrew";
 "Homebrew Words Explained" = "Termini di Homebrew spiegati";
 "Homebrew bottle" = "Bottle Homebrew";
+"Homebrew can also remove leftover downloads that its preview doesn't list." = "Homebrew può rimuovere anche download residui che la sua anteprima non elenca.";
 "Homebrew can't read %@ any more, so brew itself wouldn't stop the removal; Tankard does, because the package would be left with nothing to upgrade or reinstall it from." = "Homebrew non riesce più a leggere %@, quindi brew da solo non impedirebbe la rimozione; Tankard sì, perché il pacchetto resterebbe senza nulla da cui aggiornarlo o reinstallarlo.";
 "Homebrew can't read this package" = "Homebrew non riesce a leggere questo pacchetto";
 "Homebrew can't read this package any more, so it won't upgrade it." = "Homebrew non riesce più a leggere questo pacchetto, quindi non lo aggiornerà.";

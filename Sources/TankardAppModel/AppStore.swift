@@ -2290,6 +2290,10 @@ public final class AppStore {
         /// the sheet did not show. Only the keys that are set are present.
         var brewEnvCleanup: [String: String]
         var inheritedCleanup: [String: String]
+        /// The folder that cache path leads to, with links followed: a link
+        /// can point somewhere else while the path stays the same. nil: no
+        /// such folder.
+        var cacheFolder: String?
         /// 0.9.4 (QA hold A1): why Clean Up cannot run (a brew.env may turn
         /// brew's autoremove back on); nil when it can. Read from the disk
         /// each time, so an edit while the sheet is open makes a new preview.
@@ -2309,6 +2313,23 @@ public final class AppStore {
         (cleanupCacheKeys + [CleanupKeep.key]).reduce(into: [:]) { out, key in
             out[key] = EnvironmentSources.brewEnvSetting(key, files: files)?.value
         }
+    }
+
+    /// The folder brew's download cache is in, with links followed: the
+    /// brew.env line, else the environment's, else brew's default (brew.sh).
+    nonisolated static func cleanupCacheFolder(_ files: [(String, [String: String])], environment: [String: String],
+                                               resolve: (String) -> String?) -> String? {
+        let set = EnvironmentSources.brewEnvSetting("HOMEBREW_CACHE", files: files)?.value ?? environment["HOMEBREW_CACHE"]
+        let path = set.flatMap { $0.isEmpty ? nil : $0 }
+            ?? (environment["HOME"] ?? NSHomeDirectory()) + "/Library/Caches/Homebrew"
+        return resolve(path)
+    }
+
+    /// Clean Up's look at that folder before each start of brew. No folder
+    /// at the click (nil): brew makes it on its first run, no change.
+    nonisolated static func cleanupCacheFolderChange(from confirmed: String?, now: String?) -> String? {
+        guard let confirmed, now != confirmed else { return nil }
+        return String(localized: "Clean Up stopped: Homebrew's download cache moved to another folder after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now.")
     }
 
     /// Clean Up's look at those lines before each start of brew: the step can
@@ -2340,6 +2361,8 @@ public final class AppStore {
             inheritedCleanup: Self.cleanupCacheKeys.reduce(into: [:]) { out, key in
                 out[key] = client.environment(for: detection)[key]
             },
+            cacheFolder: Self.cleanupCacheFolder(deps.brewEnvFiles(client), environment: client.environment(for: detection),
+                                                 resolve: deps.resolveBrewDirectory),
             autoremoveRefusal: cleanupAutoremoveRefusal(client, detection))
     }
 
@@ -2924,13 +2947,22 @@ public final class AppStore {
             : Self.cleanupAutoremovePrecondition(action, environment: env, installation: client.installation,
                                                  resolve: deps.resolveBrewDirectory, read: deps.readBrewEnvFile)
         // Clean Up also stops when the brew.env lines its preview was made
-        // from have changed since the click.
+        // from, or the folder its cache path leads to, have changed since
+        // the click.
         let proofCheck: ((Package) -> (@Sendable () -> String?)?)?
         if action == .cleanup {
             let files = deps.brewEnvFiles, confirmed = Self.cleanupBrewEnv(files(client))
+            let resolve = deps.resolveBrewDirectory, runEnv = env
+            let folder: @Sendable () -> String? = {
+                Self.cleanupCacheFolder(files(client), environment: runEnv, resolve: resolve)
+            }
+            let confirmedFolder = folder()
             proofCheck = { p in
                 let proof = autoremoveProof?(p)
-                return { proof?() ?? Self.cleanupBrewEnvChange(from: confirmed, now: files(client)) }
+                return {
+                    proof?() ?? Self.cleanupBrewEnvChange(from: confirmed, now: files(client))
+                        ?? Self.cleanupCacheFolderChange(from: confirmedFolder, now: folder())
+                }
             }
         } else {
             proofCheck = autoremoveProof

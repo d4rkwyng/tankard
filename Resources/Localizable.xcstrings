@@ -22958,54 +22958,54 @@
         }
       }
     },
-    "Check for new versions in the background": {
+    "Check for new package versions in the background": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Im Hintergrund nach Updates suchen"
+            "value": "Im Hintergrund nach neuen Paketversionen suchen"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rechercher les nouvelles versions en arrière-plan"
+            "value": "Rechercher les nouvelles versions des paquets en arrière-plan"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar versiones nuevas en segundo plano"
+            "value": "Buscar versiones nuevas de los paquetes en segundo plano"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "バックグラウンドで新しいバージョンを確認"
+            "value": "バックグラウンドでパッケージの新しいバージョンを確認"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在后台检查新版本"
+            "value": "在后台检查软件包的新版本"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Procurar novas versões em segundo plano"
+            "value": "Procurar novas versões dos pacotes em segundo plano"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cerca nuove versioni in background"
+            "value": "Cerca nuove versioni dei pacchetti in background"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "백그라운드에서 새 버전 확인"
+            "value": "백그라운드에서 패키지의 새 버전 확인"
           }
         }
       }
@@ -24150,6 +24150,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "정리가 꺼져 있습니다. Tankard가 Homebrew의 autoremove가 꺼진 상태로 유지되는지 확인할 수 없어, 정리가 이 미리보기에 없는 포뮬러도 제거할 수 있습니다. %@ 항목을 확인하세요: 읽을 수 있어야 하고, HOMEBREW_NO_AUTOREMOVE=1이 있거나 해당 줄이 없어야 하며, HOMEBREW_XDG_CONFIG_HOME 줄은 전체 경로여야 합니다."
+          }
+        }
+      }
+    },
+    "Clean Up stopped: Homebrew's download cache moved to another folder after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Aufräumen“ wurde angehalten: Der Download-Cache von Homebrew liegt seit deinem Klick in einem anderen Ordner, daher könnten andere Dateien entfernt werden als in der Vorschau gezeigt. Öffne „Aufräumen“ erneut, um zu sehen, was jetzt entfernt würde."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nettoyer s'est arrêté : le cache de téléchargement de Homebrew a changé de dossier après votre clic, et d'autres fichiers que ceux de l'aperçu auraient pu être supprimés. Ouvrez à nouveau Nettoyer pour voir ce qui serait supprimé maintenant."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpiar se detuvo: la caché de descargas de Homebrew cambió de carpeta después de tu clic, así que podría eliminar archivos distintos de los que mostraba la vista previa. Abre Limpiar de nuevo para ver qué eliminaría ahora."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリーンアップを停止しました。クリック後に Homebrew のダウンロードキャッシュが別のフォルダに変わったため、プレビューに表示されたものとは別のファイルが削除される可能性があります。もう一度クリーンアップを開いて、現在削除される内容を確認してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理已停止：Homebrew 的下载缓存在你点按后移到了另一个文件夹，因此可能会移除与预览所示不同的文件。请重新打开“清理”，查看现在会移除哪些内容。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpar foi interrompido: o cache de downloads do Homebrew mudou de pasta depois do seu clique, então poderia remover arquivos diferentes dos mostrados na pré-visualização. Abra Limpar novamente para ver o que seria removido agora."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulisci si è fermato: la cache dei download di Homebrew ha cambiato cartella dopo il clic, quindi potrebbe rimuovere file diversi da quelli mostrati nell'anteprima. Apri di nuovo Pulisci per vedere che cosa rimuoverebbe ora."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정리를 중단했습니다. 클릭한 뒤 Homebrew의 다운로드 캐시가 다른 폴더로 바뀌어 미리보기에 표시된 것과 다른 파일이 제거될 수 있습니다. 정리를 다시 열어 지금 무엇이 제거되는지 확인하세요."
           }
         }
       }
@@ -34552,6 +34604,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homebrew bottle"
+          }
+        }
+      }
+    },
+    "Homebrew can also remove leftover downloads that its preview doesn't list.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew kann auch übrig gebliebene Downloads entfernen, die die Vorschau nicht aufführt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew peut aussi supprimer des téléchargements résiduels que son aperçu ne liste pas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew también puede eliminar descargas sobrantes que su vista previa no muestra."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プレビューに表示されない不要なダウンロードも Homebrew によって削除されることがあります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 还可能移除预览中未列出的残留下载文件。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew também pode remover downloads restantes que a pré-visualização não lista."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew può rimuovere anche download residui che la sua anteprima non elenca."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew는 미리보기에 표시되지 않는 남은 다운로드도 제거할 수 있습니다."
           }
         }
       }

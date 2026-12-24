@@ -283,7 +283,7 @@ struct GeneralSettings: View {
                 // shows what happens: unchecked and dimmed. The saved choice is
                 // kept for when the setting goes away.
                 ExplainedRow(help: SettingsHelp.backgroundUpdate) {
-                    Toggle("Check for new versions in the background", isOn: Binding(
+                    Toggle("Check for new package versions in the background", isOn: Binding(
                         get: { BackgroundUpdateSetting.shownOn(saved: settings.backgroundUpdate, optOut: backgroundUpdateOptOut) },
                         set: { if backgroundUpdateOptOut == nil { settings.backgroundUpdate = $0 } }))
                         .disabled(backgroundUpdateOptOut != nil)

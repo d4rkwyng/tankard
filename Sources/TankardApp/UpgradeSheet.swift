@@ -109,7 +109,8 @@ struct UpgradeSheet: View {
                     ForEach(session.items) { item in
                         Chip(item: item, action: session.action, title: session.chipName(item),
                              incomplete: session.sudoSkipped[item.id] != nil,
-                             warning: session.replacedDespiteError.contains(item.id))
+                             warning: session.replacedDespiteError.contains(item.id),
+                             unsupported: session.failedForPlatformOnly(item))
                             .contextMenu {
                                 // 0.8.3: one failed step again.
                                 if session.retryableItems.contains(where: { $0.id == item.id }) {
@@ -457,6 +458,8 @@ struct Chip: View {
     var incomplete = false
     /// 0.8.10: done, but brew reported an error after the app was replaced.
     var warning = false
+    /// Failed, but only because the update needs Linux: orange, not red.
+    var unsupported = false
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -477,6 +480,9 @@ struct Chip: View {
                     .accessibilityLabel(Text("Done"))
             case .running:
                 ProgressView().controlSize(.mini).scaleEffect(0.7).frame(width: 11, height: 11)
+            case .failed where unsupported:
+                Image(systemName: "exclamationmark").font(.system(size: 9, weight: .bold))
+                    .accessibilityLabel(Text(BrewFailureKind.unsupportedPlatform.title))
             case .failed:
                 Image(systemName: "xmark").font(.system(size: 9, weight: .bold))
                     .accessibilityLabel(Text("Failed"))
@@ -504,7 +510,7 @@ struct Chip: View {
         switch item.state {
         case .done: return theme.badge(.bottle).foreground
         case .running: return theme.upgrade
-        case .failed: return .red
+        case .failed: return unsupported ? .orange : .red
         default: return .secondary
         }
     }
@@ -513,7 +519,7 @@ struct Chip: View {
         switch item.state {
         case .done: return theme.badge(.bottle).background
         case .running: return theme.upgrade.opacity(0.14)
-        case .failed: return Color.red.opacity(0.12)
+        case .failed: return (unsupported ? Color.orange : .red).opacity(0.12)
         default: return theme.chip
         }
     }

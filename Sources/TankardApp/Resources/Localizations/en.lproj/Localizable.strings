@@ -366,7 +366,7 @@
 "Check a Brewfile" = "Check a Brewfile";
 "Check every" = "Check every";
 "Check for Tankard Updates…" = "Check for Tankard Updates…";
-"Check for new versions in the background" = "Check for new versions in the background";
+"Check for new package versions in the background" = "Check for new package versions in the background";
 "Check with brew…" = "Check with brew…";
 "Check your internet connection, then retry." = "Check your internet connection, then retry.";
 "Checked %@" = "Checked %@";
@@ -389,6 +389,7 @@
 "Chromium version: unknown" = "Chromium version: unknown";
 "Clean Up" = "Clean Up";
 "Clean Up is off. Tankard can't confirm that Homebrew's autoremove stays off, so Clean Up could also uninstall formulae this preview doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "Clean Up is off. Tankard can't confirm that Homebrew's autoremove stays off, so Clean Up could also uninstall formulae this preview doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path.";
+"Clean Up stopped: Homebrew's download cache moved to another folder after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "Clean Up stopped: Homebrew's download cache moved to another folder after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now.";
 "Clean Up stopped: brew.env changed after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "Clean Up stopped: brew.env changed after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now.";
 "Clean Up…" = "Clean Up…";
 "Clean up" = "Clean up";
@@ -587,6 +588,7 @@
 "Homebrew Health" = "Homebrew Health";
 "Homebrew Words Explained" = "Homebrew Words Explained";
 "Homebrew bottle" = "Homebrew bottle";
+"Homebrew can also remove leftover downloads that its preview doesn't list." = "Homebrew can also remove leftover downloads that its preview doesn't list.";
 "Homebrew can't read %@ any more, so brew itself wouldn't stop the removal; Tankard does, because the package would be left with nothing to upgrade or reinstall it from." = "Homebrew can't read %@ any more, so brew itself wouldn't stop the removal; Tankard does, because the package would be left with nothing to upgrade or reinstall it from.";
 "Homebrew can't read this package" = "Homebrew can't read this package";
 "Homebrew can't read this package any more, so it won't upgrade it." = "Homebrew can't read this package any more, so it won't upgrade it.";

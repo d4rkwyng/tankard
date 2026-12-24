@@ -355,13 +355,21 @@ fitPanel()
 panel.center()
 
 // Give up (as Cancel) after the timeout, or as soon as the sudo that asked
-// is gone (brew stopped from Tankard, or killed): no orphan dialog.
+// (brew stopped from Tankard, or killed) or Tankard itself is gone: no
+// orphan dialog.
+let tankardProcess = AskpassGate.expectedTankard(helperPath: helperPath)
+    .flatMap { expected in above.first { $0.path == expected } }
+    .flatMap { found in AskpassTicket.processStart(found.pid).map { AskpassTicket.Ticket(pid: found.pid, start: $0) } }
 let deadline = Date().addingTimeInterval(Askpass.timeout)
 let watchdog = Timer(timeInterval: 1, repeats: true) { _ in
     MainActor.assumeIsolated {
         if getppid() != ppid {
             guard endDecision.decideCancel() else { return }
             askpassLog.info("parent gone, cancelling")
+            NSApplication.shared.abortModal()
+        } else if AskpassGate.tankardGone(tankardProcess) {
+            guard endDecision.decideCancel() else { return }
+            askpassLog.info("Tankard gone, cancelling")
             NSApplication.shared.abortModal()
         } else if Date() > deadline {
             guard endDecision.decideCancel() else { return }

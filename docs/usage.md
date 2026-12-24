@@ -366,7 +366,7 @@ Homebrew 7.0.13 or newer.
 Tankard runs `brew update` in the background so the upgrade counts stay current. It never
 installs or upgrades anything on its own unless you turn on
 [automatic updates](#automatic-updates). To stop the background update, untick
-**Settings ▸ General ▸ Check for new versions in the background**.
+**Settings ▸ General ▸ Check for new package versions in the background**.
 
 Scheduled checks (the background update, the new-upgrades notification check and
 automatic updates) don't start while the Mac is asleep or has no network. After the Mac
@@ -1040,7 +1040,7 @@ Open with **Tankard ▸ Settings…** (⌘,). Each setting has an ⓘ button wit
 | Show Tankard in the menu bar | on | The mug icon. With it on, closing the window keeps Tankard running. |
 | Show the number of upgrades in the menu bar | on | Off: only the mug (full when upgrades are ready); the number stays in its tooltip and the menu. |
 | Hide Dock icon when the window is closed | on | Only with the menu-bar icon on. |
-| Check for new versions in the background | on | Runs `brew update` at most once per check interval. Grayed out when `HOMEBREW_NO_AUTO_UPDATE` is set; Settings says where. |
+| Check for new package versions in the background | on | Runs `brew update` at most once per check interval. Grayed out when `HOMEBREW_NO_AUTO_UPDATE` is set; Settings says where. |
 | Notify me about new upgrades | off | A notification when new upgrades appear. See [Notifications](#notifications). |
 | Check every | 6 hours | 1, 3, 6, 12, 24 or 48 hours. Used by the two settings above. |
 | Open Tankard at login | off | Adds Tankard to Login Items. |
@@ -1060,7 +1060,7 @@ Open with **Tankard ▸ Settings…** (⌘,). Each setting has an ⓘ button wit
 
 **Technical details.** The settings' ⓘ notes are in plain words; this is what they do underneath:
 
-- **Check for new versions in the background** runs `brew update` at most once per check interval, waits while
+- **Check for new package versions in the background** runs `brew update` at most once per check interval, waits while
   brew is busy, and only logs a failure (offline). It is off, and grayed out, when `HOMEBREW_NO_AUTO_UPDATE` is
   set in your shell profile or brew.env; Settings says which file.
 - **Notify me about new upgrades** uses the same background `brew update`. Refresh and Check Now post a
@@ -1463,7 +1463,7 @@ profile (`export XDG_CONFIG_HOME="$HOME/.config"` and `~/.config` work), follows
 values to brew, and shows the same file brew reads. Details are in
 [architecture.md](architecture.md#intelbrew-detection-and-brews-environment).
 
-### "Check for new versions in the background" is grayed out
+### "Check for new package versions in the background" is grayed out
 
 `HOMEBREW_NO_AUTO_UPDATE` is set. Settings says where.
 

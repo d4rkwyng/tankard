@@ -42,6 +42,12 @@ extension UpgradeSession {
         String(localized: "\(r.tap) isn't trusted yet. Run `\(r.trustCommand)` in Terminal, or click Trust Tap…, then try again.")
     }
 
+    /// The step failed only because the update needs Linux: nothing broke
+    /// and the installed version still works, so it isn't shown in red.
+    public func failedForPlatformOnly(_ item: Item) -> Bool {
+        failureKindByItem[item.id] == .unsupportedPlatform
+    }
+
     /// Whether this action can be retried from the sheet.
     public nonisolated static func retriesInSheet(_ action: SessionAction) -> Bool {
         switch action {
