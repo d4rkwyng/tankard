@@ -44,6 +44,10 @@ are its section below (`Scripts/changelog-section.sh`).
 - **An upgrade that fails because of a package you pinned says so**, and tells you to unpin it. It showed only "failed".
 - **Two running copies of Tankard keep each other's History**, and an older version no longer strips details a newer one saved there.
 - **Remove Unused no longer starts again by itself after waiting for another brew command.** What is unused can change during that wait, so it could have removed packages that weren't in the list you confirmed. It now stops and says brew was busy.
+- **Clean Up notices when Homebrew's download cache is moved** by a changed link, and shows a new preview or stops. Its sheet also says that Homebrew can remove leftover downloads the preview doesn't list.
+- **The password dialog closes if Tankard is force quit or crashes.** It used to stay open for up to five minutes.
+- An update that turns out to need Linux is marked orange in the result, not red: nothing broke, and the version you have still works.
+- Settings says "Check for new package versions in the background", so it isn't mistaken for Tankard's own updates. In Discover, the tooltip shows the whole list of taps when it doesn't fit.
 
 ## [0.9.16] - 2026-12-22
 

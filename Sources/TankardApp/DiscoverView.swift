@@ -93,7 +93,7 @@ struct DiscoverStrip: View {
                     Image(systemName: discover.isLocalTaps ? "internaldrive" : "globe")
                     Text(discover.source.isEmpty ? (discover.isLocalTaps ? String(localized: "Local taps") : "formulae.brew.sh") : discover.source)
                         .lineLimit(1)
-                        .truncationMode(.middle)
+                        .truncationMode(.tail) // the tooltip has it in full
                     if let t = discover.loadedAt, !discover.isLocalTaps {
                         Text("· fetched \(updatedAgo(t, now: Date()))")
                     }
@@ -101,7 +101,7 @@ struct DiscoverStrip: View {
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
                 .help(discover.isLocalTaps
-                      ? String(localized: "Intelbrew mode: names from the taps on this Mac, details from brew info. formulae.brew.sh isn't used: it describes upstream Homebrew.")
+                      ? (discover.source.isEmpty ? "" : discover.source + "\n\n") + String(localized: "Intelbrew mode: names from the taps on this Mac, details from brew info. formulae.brew.sh isn't used: it describes upstream Homebrew.")
                       : String(localized: "From formulae.brew.sh, cached for an hour in ~/Library/Caches/net.mindtricks.tankard/api"))
             }
             .frame(maxWidth: .infinity, alignment: .leading)

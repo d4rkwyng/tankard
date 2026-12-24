@@ -85,6 +85,9 @@ struct V098GauntletFixesTests {
         #expect(names.contains("python@3.15"))
         let linuxItem = try #require(session.failedItems.first { $0.package.name == "python@3.15" })
         #expect(session.failureKindByItem[linuxItem.id] == .unsupportedPlatform)
+        // Not red in the sheet; every other failure still is.
+        #expect(session.failedForPlatformOnly(linuxItem))
+        #expect(session.failedItems.filter { $0.id != linuxItem.id }.allSatisfy { !session.failedForPlatformOnly($0) })
         let retry = session.retryableItems.map(\.package.name)
         #expect(!retry.contains("python@3.15"))
         // A different failure is still retryable.

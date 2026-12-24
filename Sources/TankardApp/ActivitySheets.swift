@@ -733,6 +733,11 @@ struct CleanupSheet: View {
             if store.statusStale {
                 StaleStatusNote(store: store)
             }
+            // brew's cleanup.rb skips these in a dry run (cleanup_unreferenced_downloads).
+            if cleanup.phase == .ready, !(cleanup.dryRun?.items.isEmpty ?? true) {
+                Text("Homebrew can also remove leftover downloads that its preview doesn't list.")
+                    .font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
             HStack {
                 Text("Preview from \(cleanup.dryRunCommand) (changes nothing).").font(.system(size: 11)).foregroundStyle(.secondary)
                 Spacer()

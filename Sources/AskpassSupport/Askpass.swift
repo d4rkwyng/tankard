@@ -380,6 +380,17 @@ public enum AskpassGate {
         return .allow
     }
 
+    /// Whether the Tankard that was above sudo when the dialog opened has
+    /// gone (it crashed, or was force quit): its open dialog ends as Cancel
+    /// does, since `decide` would refuse to show one now. The start time
+    /// tells a reused pid apart. nil (it couldn't be read then): unknown, so
+    /// the dialog stays.
+    public static func tankardGone(_ tankard: AskpassTicket.Ticket?,
+                                   start: (Int32) -> AskpassTicket.ProcessStart? = { AskpassTicket.processStart($0) }) -> Bool {
+        guard let tankard else { return false }
+        return start(tankard.pid) != tankard.start
+    }
+
     /// The team check's refusal, before the Team ID.
     static let teamMismatch = "Tankard process is not signed by team"
 
