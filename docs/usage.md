@@ -6,7 +6,7 @@ each time. New here? Start with the [Quick start](#quick-start), seven short ste
 pictures. Stuck? The [FAQ and troubleshooting](#faq-and-troubleshooting) answers the
 questions people ask most. Everything after that is the full reference, one section per
 part of the app. For what Tankard is, see the [README](../README.md); for how it is built,
-see [architecture.md](architecture.md). This guide describes Tankard 0.9.16.
+see [architecture.md](architecture.md). This guide describes Tankard 0.9.17.
 
 ## Contents
 
@@ -204,7 +204,7 @@ Intelbrew provides bottles that standard Homebrew no longer builds. See
 
 ### Tankard says Homebrew is too old
 
-Tankard 0.9.16 needs Homebrew 7.0.13 or newer. Uninstall first asks
+Tankard 0.9.17 needs Homebrew 7.0.13 or newer. Uninstall first asks
 `brew uninstall --dry-run` what else Homebrew would remove, and that option arrived in
 7.0.13. On an older Homebrew, Uninstall does not start: the window says "Homebrew is too
 old to preview what an uninstall removes. Update Homebrew first." and offers **Update
@@ -691,7 +691,7 @@ again. If that pin fails, the result and History say so.
 **Skip one version:** click **Skip Version X** in the detail pane or the right-click
 menu. Upgrade N, the menu-bar count and automatic updates
 leave that version out. You can still upgrade it by hand, and the next version clears the
-skip.
+skip. If Homebrew goes back to an older version, the skip stays.
 
 **Dependencies:** the detail pane shows **Depends on** and **Used by**, with a dependency
 tree below them. Click a name to jump to that package. The right-click menu has **Show

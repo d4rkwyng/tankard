@@ -6,6 +6,8 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+## [0.9.17] - 2026-12-24
+
 ### Fixed
 - **Refresh no longer switches Homebrew itself to Intelbrew's copy.** On a Mac with Intelbrew's packages and the standard Homebrew program, any `brew update` Tankard ran moved Homebrew to `d4rkwyng/brew` without saying so. With Homebrew's developer mode on, that went back to an old version. Tankard now leaves Homebrew's source alone unless your own settings name Intelbrew's copy.
 - **Opening Tankard soon after an install or uninstall no longer reads every package again for nothing.** The saved list kept its time in whole seconds, so a change made just before the list was read could look newer than the list.
@@ -28,7 +30,7 @@ are its section below (`Scripts/changelog-section.sh`).
 - A skipped version is kept when `brew outdated --greedy` answers with a list that leaves out casks it should have.
 - `tankard status` no longer counts a cask that is newer than its tap twice.
 - **A held upgrade says what to do.** When Tankard can't tell whether an app such as Karabiner-Elements is open, it gives the Terminal command for that cask, with its tap, and the text can be selected. A run where everything was held is titled "Upgrade held", not "Upgrade complete".
-- **A skipped version stays skipped when Homebrew renames the package.**
+- **A skipped version stays skipped when Homebrew renames the package**, or offers an older version for a while and then the skipped one again.
 - **"Upgrade when at this Mac" is remembered after you quit Tankard.** The upgrade is offered the next time you bring Tankard forward at this Mac, and never starts by itself.
 - The "Tankard upgraded…" notification leaves out packages that a brew in Terminal had already upgraded.
 - Restore Points says a tap is no longer in use, not that it was removed, when its last package was uninstalled.
@@ -824,7 +826,8 @@ First release.
 - Opens instantly from a cache; no telemetry; runs brew with a clean environment.
 - `tankard status` command-line tool (table or JSON).
 
-[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.16...HEAD
+[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.17...HEAD
+[0.9.17]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.17
 [0.9.16]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.16
 [0.9.15]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.15
 [0.9.14]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.14

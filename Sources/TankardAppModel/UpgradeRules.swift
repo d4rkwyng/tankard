@@ -272,8 +272,8 @@ public final class UpgradeRulesSettings {
         skippedVersions[p.id] = nil
     }
 
-    /// Drops skips that no longer apply: a newer (or any other) version is
-    /// on offer, or the package was upgraded or removed. Only called with a
+    /// Drops skips that no longer apply: a newer version (or one that can't
+    /// be compared) is on offer, or the package was upgraded or removed. Only called with a
     /// fresh read of every installed package, never from a decoration, a
     /// cache load, a setting change or a tap-trust change.
     ///
@@ -309,7 +309,11 @@ public final class UpgradeRulesSettings {
                 return unreadableKinds.contains(String(id.prefix(while: { $0 != ":" })))
             }
             if p.unreadable != nil { return true }
-            if p.upgradeAvailable, let current = p.currentVersion { return current == v }
+            // An older version on offer (Homebrew went back from the skipped
+            // one) doesn't end the skip: the skipped version may come again.
+            if p.upgradeAvailable, let current = p.currentVersion {
+                return current == v || (v != "latest" && current != "latest" && RollbackPolicy.isOlder(current, than: v))
+            }
             // Not outdated: upgraded by hand (its installed version is the skipped one) ...
             if v != "latest", p.installedVersions.contains(v) || p.installedVersion == v { return false }
             // ... or the tap is untrusted, so this read cannot see the offer ...
