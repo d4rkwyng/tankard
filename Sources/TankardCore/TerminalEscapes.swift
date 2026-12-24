@@ -1,4 +1,4 @@
-/// Terminal colour and cursor codes in text brew passes on. A tap's caveats
+/// Terminal color and cursor codes in text brew passes on. A tap's caveats
 /// can carry them (buildkite/buildkite's do), and a text view shows them as
 /// "[32m".
 public enum TerminalEscapes {

@@ -68,8 +68,8 @@ struct V0918HandTestTests {
         #expect(bottle.label == "Bottle")
     }
 
-    /// buildkite/buildkite's caveats carry colour codes.
-    @Test func caveatsLoseTheirColourCodes() throws {
+    /// buildkite/buildkite's caveats carry color codes.
+    @Test func caveatsLoseTheirColorCodes() throws {
         let json = #"{"name":"b","full_name":"x/y/b","versions":{"stable":"1","bottle":false},"installed":[],"caveats":"\u001b[32mb is now installed!\u001b[0m\n"}"#
         let f = try JSONDecoder().decode(BrewInfoJSON.Formula.self, from: Data(json.utf8))
         #expect(f.caveats == "b is now installed!\n")
