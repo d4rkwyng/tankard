@@ -78,6 +78,41 @@ struct V0917HistoryFileTests {
         }
     }
 
+    /// What a newer version wrote also lasts past the first save.
+    @Test func whatANewerTankardWroteLastsForEverySave() throws {
+        try withFile { url in
+            let id = UUID().uuidString
+            try Data("""
+            [{"id":"\(id)","startedAt":"2026-11-18T10:00:00Z","duration":1.5,"command":"brew update",
+              "arguments":["update"],"outcome":"succeeded","outputTail":[],"origin2":{"by":7}}]
+            """.utf8).write(to: url)
+            let log = HistoryLog(url: url)
+            for i in 1...3 { log.record(entry("a\(i)", at: Double(i))) }
+            let saved = try raw(url)
+            #expect(saved.count == 4)
+            let old = try #require(saved.first { $0["id"] as? String == id })
+            let unknown = old["origin2"] as? [String: Int]
+            #expect(unknown == ["by": 7])
+        }
+    }
+
+    /// Decoding the whole file for every save froze the main actor for half
+    /// a minute on GitHub's runners (505 saves in one test).
+    @Test func aFileOnlyThisCopyWroteIsNotDecodedAgain() throws {
+        try withFile { url in
+            let earlier = HistoryLog(url: url)
+            earlier.record(entry("old", at: 0))
+            let log = HistoryLog(url: url)
+            for i in 1...20 { log.record(entry("a\(i)", at: Double(i))) }
+            #expect(log.filesDecoded == 1)
+            // Another copy's save is still noticed.
+            earlier.record(entry("b", at: 30))
+            log.record(entry("c", at: 31))
+            #expect(log.filesDecoded == 2)
+            #expect(HistoryLog(url: url).entries.count == 23)
+        }
+    }
+
     /// GUARD: a file that turned unreadable meanwhile costs nothing here.
     @Test func aFileThatIsNoListIsWrittenAnew() throws {
         try withFile { url in
