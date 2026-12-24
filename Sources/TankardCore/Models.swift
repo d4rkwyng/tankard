@@ -259,6 +259,9 @@ public struct StatusSummary: Codable, Sendable, Equatable {
     /// Formula upgrades that would compile.
     public var upgradesFromSource: Int
     public var caskUpgrades: Int
+    /// Formula upgrades that download a ready-made program: no bottle, and
+    /// nothing compiles. What the other three leave of `upgrades`.
+    public var upgradesReadyMade: Int { max(0, upgrades - upgradesWithBottle - upgradesFromSource - caskUpgrades) }
     public var requested: Int
     public var dependencies: Int
 
@@ -294,6 +297,7 @@ public struct StatusSummary: Codable, Sendable, Equatable {
         if otherCasks > 0 { parts.append("\(otherCasks) casks") }
         var detail = ["\(upgradesWithBottle) with bottles"]
         if upgradesFromSource > 0 { detail.append("\(upgradesFromSource) compile") }
+        if upgradesReadyMade > 0 { detail.append("\(upgradesReadyMade) ready-made") }
         if caskUpgrades > 0 { detail.append("\(caskUpgrades) casks") }
         parts.append("\(upgrades) upgrades (\(detail.joined(separator: ", ")))")
         return parts.joined(separator: " · ")

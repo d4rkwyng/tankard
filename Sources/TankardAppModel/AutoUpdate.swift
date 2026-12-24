@@ -392,6 +392,22 @@ public enum AutoUpdateSafeMode {
         }
     }
 
+    /// `running` split by what `brew upgrade` does to the apps of this cask:
+    /// it quits (and opens again) only what the cask's `uninstall quit:`
+    /// names, and leaves every other app open on the old version. Most app
+    /// casks name nothing. A cask whose stanza wasn't read, and an app with
+    /// no bundle ID beside a stanza that quits something, count as closed:
+    /// that note asks for the work to be saved.
+    static func splitByBrewQuit(_ p: Package, running: [RunningApp]) -> (closed: [RunningApp], left: [RunningApp]) {
+        guard let ids = p.quitBundleIDs else { return (running, []) }
+        var closed: [RunningApp] = [], left: [RunningApp] = []
+        for app in running {
+            let quit = app.bundleID.map { quits(ids, $0) } ?? !ids.isEmpty
+            if quit { closed.append(app) } else { left.append(app) }
+        }
+        return (closed, left)
+    }
+
     /// 0.9.13: the running apps whose bundle ID the cask's `uninstall
     /// signal` stanza names (`signalBundleIDs`). Matching only: nothing in
     /// Tankard sends a signal. A running one means the cask's app is open

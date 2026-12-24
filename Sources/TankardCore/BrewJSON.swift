@@ -171,7 +171,7 @@ public struct BrewInfoJSON: Decodable, Sendable {
             license = (try? c.decodeIfPresent(LicenseExpression.self, forKey: .license))?.topLevel
             aliases = try? c.decodeIfPresent([String].self, forKey: .aliases)
             oldnames = try? c.decodeIfPresent([String].self, forKey: .oldnames)
-            caveats = Self.nonEmpty(try? c.decodeIfPresent(String.self, forKey: .caveats))
+            caveats = Self.nonEmpty((try? c.decodeIfPresent(String.self, forKey: .caveats)).map(TerminalEscapes.strip))
             lifecycle = PackageLifecycle.decodeBrew(from: decoder)
             requirements = (try? c.decodeIfPresent([Requirement].self, forKey: .requirements)) ?? []
             conflictsWith = ConflictsWith.decodeFormula(from: c, key: .conflictsWith)
@@ -532,7 +532,7 @@ public struct BrewInfoJSON: Decodable, Sendable {
             disabled = try c.decodeIfPresent(Bool.self, forKey: .disabled)
             homepage = try? c.decodeIfPresent(String.self, forKey: .homepage)
             dependsOn = try? c.decodeIfPresent(DependsOn.self, forKey: .dependsOn)
-            caveats = Formula.nonEmpty(try? c.decodeIfPresent(String.self, forKey: .caveats))
+            caveats = Formula.nonEmpty((try? c.decodeIfPresent(String.self, forKey: .caveats)).map(TerminalEscapes.strip))
             conflictsWith = ConflictsWith.decodeCask(from: c, key: .conflictsWith)
             caveatsRosetta = (try? c.decodeIfPresent(Bool.self, forKey: .caveatsRosetta)) ?? false
             supportedPlatforms = (try? c.decodeIfPresent([String].self, forKey: .supportedPlatforms)) ?? []

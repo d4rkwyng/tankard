@@ -6,6 +6,17 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+### Fixed
+- **The first click on a search result selects it.** After typing in the search field of Installed or Discover, the first click on a row only left the field, and a second one was needed.
+- **The upgrade plan names only the open apps Homebrew will close.** It said every open app "will be closed and opened again", but Homebrew closes an app only when its cask says how. The others keep running their old version, and the plan now says that, with Restart after the upgrade as before.
+- **Upgrades that download a ready-made program are counted.** "37 upgrades ready" could be followed by numbers that added up to 35.
+- The plan no longer says "Bottle" for a package that has none and downloads a ready-made program.
+- Notes from Homebrew no longer show color codes such as `[32m`.
+- Stop Now works on the first click while the password dialog is open.
+- A row's note that has room for only a word ("Upgrade…") shows as an icon, with the whole text in its tooltip.
+- VoiceOver reads the name of the "Apps your remote connection runs on" field in Settings.
+- Settings > Upgrades no longer shows a lone "Off" line and a warning about the menu-bar icon while automatic updates are off.
+
 ## [0.9.17] - 2026-12-24
 
 ### Fixed

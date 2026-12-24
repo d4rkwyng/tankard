@@ -1,4 +1,5 @@
 import Foundation
+import TankardCore
 
 /// Turns a byte stream from brew into display lines, the way a terminal
 /// would show them.
@@ -87,29 +88,6 @@ public struct LineAssembler: Sendable {
     static func decode(_ bytes: [UInt8]) -> String {
         let s = String(decoding: bytes, as: UTF8.self)
         guard s.contains("\u{1B}") else { return s }
-        return stripANSI(s)
-    }
-
-    /// Removes CSI (`ESC [ ... final`) and two-byte `ESC x` sequences.
-    static func stripANSI(_ s: String) -> String {
-        var out = ""
-        var it = s.unicodeScalars.makeIterator()
-        while let c = it.next() {
-            guard c == "\u{1B}" else { out.unicodeScalars.append(c); continue }
-            guard let next = it.next() else { break }
-            if next == "[" {
-                // Parameters and intermediates until a final byte 0x40-0x7E.
-                while let p = it.next() {
-                    if (0x40...0x7E).contains(p.value) { break }
-                }
-            } else if next == "]" {
-                // OSC: until BEL or ESC \.
-                while let p = it.next() {
-                    if p == "\u{07}" { break }
-                    if p == "\u{1B}" { _ = it.next(); break }
-                }
-            }
-        }
-        return out
+        return TerminalEscapes.strip(s)
     }
 }

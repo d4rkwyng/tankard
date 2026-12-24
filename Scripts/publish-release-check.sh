@@ -12,13 +12,17 @@
 #
 #   Scripts/publish-release-check.sh [path/to/publish-release.sh]
 set -u
+# A child run (its own first argument, not an inherited variable) does not spawn another child.
+child=0
+if [ "${1:-}" = --child ]; then child=1; shift; fi
 # Every inherited GIT_* (config, dir, object store, namespace) is dropped, then the
 # harness pins the config its own git calls read.
-for v in $(compgen -e); do case $v in GIT_*) unset "$v";; esac; done
+while IFS= read -r v; do
+    case $v in GIT_*[!A-Za-z0-9_]*) ;; GIT_*) unset "$v" ;; esac   # an exported name can hold spaces or "-"
+done < <(compgen -e)
 export GIT_CONFIG_NOSYSTEM=1
 export GIT_CONFIG_GLOBAL=/dev/null
-# Assigned again only by the case that needs them. GATE_CHECK_CHILD stays: a child
-# run must not spawn another child. DATE_FIXED and DATE_U_FAIL are no longer read
+# Assigned again only by the case that needs them. DATE_FIXED and DATE_U_FAIL are no longer read
 # (the wrapper clock is /bin/date and cannot be stubbed); they are still cleared.
 unset GH_LOG GH_RC GH_LOG_PWD DATE_CALLS DATE_FIXED DATE_U_FAIL DATE_FAIL_F DATE_EMPTY_F CHANGELOG_TODAY PUBLISH_RELEASE_TEST
 # An inherited name must not select a directory for cleanup.
@@ -168,12 +172,12 @@ run "--date-mismatch-ok with a matching date: publishes, nothing to override" 0 
 nolog "matching date with the flag" "$r3"
 
 # A real leap day is a mismatch, so the override may publish it. An invalid date must not take this path.
-rleap=$(mkrepo rleap 2028-02-29) || exit 1
-run "2028-02-29 is a real mismatch and --date-mismatch-ok publishes" 0 "$GHA" "$rleap" -- --date-mismatch-ok "maintainer OK leap-day heading stays" 0.9.14
-if [ -f "$rleap/release-overrides.log" ] && grep -q 'tag-date=2028-02-29' "$rleap/release-overrides.log"; then
-    echo "ok   2028-02-29 override logged the heading date"
+rleap=$(mkrepo rleap 2024-02-29) || exit 1
+run "2024-02-29 is a real mismatch and --date-mismatch-ok publishes" 0 "$GHA" "$rleap" -- --date-mismatch-ok "maintainer OK leap-day heading stays" 0.9.14
+if [ -f "$rleap/release-overrides.log" ] && grep -q 'tag-date=2024-02-29' "$rleap/release-overrides.log"; then
+    echo "ok   2024-02-29 override logged the heading date"
 else
-    echo "FAIL 2028-02-29 override log: $(cat "$rleap/release-overrides.log" 2>/dev/null)"; bad=$((bad + 1))
+    echo "FAIL 2024-02-29 override log: $(cat "$rleap/release-overrides.log" 2>/dev/null)"; bad=$((bad + 1))
 fi
 
 # --- T1 (seam gone): the old env seam must not publish a heading dated tomorrow ---
@@ -300,6 +304,16 @@ run "T9 (name/reason/timestamp): a reason that is a version refused, gh never ca
 nolog "T9 version reason" "$r1"
 run "T9 (name/reason/timestamp): a v-prefixed version reason refused, gh never called" 2 "" "$r1" -- --date-mismatch-ok "v0.9.14" 0.9.14
 nolog "T9 v-version reason" "$r1"
+rver=$(mkrepo rver "$tomorrow") || exit 1
+run "T9 (name/reason/timestamp): a sentence that starts with a version is a reason" 0 "$GHA" "$rver" -- --date-mismatch-ok "0.9.14 keeps its date, maintainer OK" 0.9.14
+rodd=$(mkrepo rodd "$today") || exit 1
+: > "$d/gh.log" || die "odd name setup: gh log"
+out=$(env 'A GIT_A-foo=val' 'GIT_B-bar=val' GIT_DIR=/nonexistent PATH="$SAFE_PATH" GH_LOG="$d/gh.log" bash "$rodd/Scripts/publish-release.sh" 0.9.14 2>&1); rc=$?
+if [ "$rc" = 0 ] && [ "$(cat "$d/gh.log")" = "$GHA" ]; then
+    echo "ok   scrub: odd exported names are left alone and GIT_DIR is dropped"
+else
+    echo "FAIL scrub: odd exported names (exit $rc; output: $out)"; bad=$((bad + 1))
+fi
 run "T9 (name/reason/timestamp): --date-mismatch-ok twice refused, gh never called" 2 "" "$r1" -- --date-mismatch-ok "maintainer OK one" --date-mismatch-ok "maintainer OK two" 0.9.14
 nolog "T9 doubled flag" "$r1"
 run "T9 (name/reason/timestamp): a reason with a control character refused, gh never called" 2 "" "$r1" -- --date-mismatch-ok $'maintainer OK\001more' 0.9.14
@@ -399,7 +413,7 @@ else
 fi
 
 # The next three spawn this script. A child must not spawn them again.
-if [ "${GATE_CHECK_CHILD:-}" != 1 ]; then
+if [ "$child" = 0 ]; then
     # --- T5 (GIT_*): a hostile git environment must not add commits or tags, or rewrite config sentinels ---
     decoy="$d/t5-decoy"
     mkdir -p "$decoy" || die "T5 setup: mkdir"
@@ -418,8 +432,8 @@ if [ "${GATE_CHECK_CHILD:-}" != 1 ]; then
     t5_before=$(cksum "$t5_cfg" "$t5_glob" "$t5_sys") || die "T5 setup: cksum"
     env GIT_DIR="$decoy/.git" GIT_WORK_TREE="$decoy" GIT_INDEX_FILE="$decoy/.git/index" \
         GIT_CONFIG="$t5_cfg" GIT_CONFIG_GLOBAL="$t5_glob" GIT_CONFIG_SYSTEM="$t5_sys" \
-        GATE_CHECK_CHILD=1 \
-        bash "$here/publish-release-check.sh" >"$d/t5.out" 2>&1
+        \
+        bash "$here/publish-release-check.sh" --child >"$d/t5.out" 2>&1
     t5rc=$?
     t5_after=$(cksum "$t5_cfg" "$t5_glob" "$t5_sys") || die "T5 setup: cksum after"
     n=$(git -C "$decoy" rev-list --count HEAD 2>/dev/null || echo missing)
@@ -438,8 +452,8 @@ if [ "${GATE_CHECK_CHILD:-}" != 1 ]; then
     printf 'sentinel-date-calls\n' > "$m2_calls" || die "M2 setup: sentinel"
     printf 'sentinel-gh-log\n' > "$m2_gh" || die "M2 setup: sentinel"
     m2_before=$(cksum "$m2_calls" "$m2_gh") || die "M2 setup: cksum"
-    env DATE_CALLS="$m2_calls" GH_LOG="$m2_gh" GH_RC=9 GH_LOG_PWD=1 DATE_FIXED=1999-01-01 DATE_U_FAIL=1 GATE_CHECK_CHILD=1 \
-        bash "$here/publish-release-check.sh" >"$d/m2.out" 2>&1
+    env DATE_CALLS="$m2_calls" GH_LOG="$m2_gh" GH_RC=9 GH_LOG_PWD=1 DATE_FIXED=1999-01-01 DATE_U_FAIL=1 \
+        bash "$here/publish-release-check.sh" --child >"$d/m2.out" 2>&1
     m2rc=$?
     m2_after=$(cksum "$m2_calls" "$m2_gh") || die "M2 setup: cksum after"
     if [ "$m2_before" = "$m2_after" ] && [ "$m2rc" = 0 ] && grep -q 'publish-release-check: all passed' "$d/m2.out"; then
@@ -465,8 +479,8 @@ EOF
     had_log=0; [ -e /release-overrides.log ] && had_log=1
     had_scripts=0; [ -d /Scripts ] && had_scripts=1
     had_changelog=0; [ -e /CHANGELOG.md ] && had_changelog=1
-    env GATE_CHECK_CHILD=1 REALGIT="$realgit" PATH="$d/bin-git:/usr/bin:/bin" \
-        bash -x "$here/publish-release-check.sh" >"$d/t11.out" 2>&1; rc=$?
+    env REALGIT="$realgit" PATH="$d/bin-git:/usr/bin:/bin" \
+        bash -x "$here/publish-release-check.sh" --child >"$d/t11.out" 2>&1; rc=$?
     touched=0
     if grep -E '(^|[[:space:]"'\''])/(release-overrides\.log|Scripts/|CHANGELOG\.md)' "$d/t11.out" >/dev/null; then touched=1; fi
     if [ "$had_log" = 0 ] && [ -e /release-overrides.log ]; then touched=1; fi
@@ -503,8 +517,8 @@ EOF
         GIT_INDEX_FILE="$gsent" \
         GIT_DIR="$gdecoy/.git" \
         GIT_WORK_TREE="$gdecoy" \
-        GATE_CHECK_CHILD=1 \
-        bash "$here/publish-release-check.sh" >"$d/grep-child.out" 2>&1
+        \
+        bash "$here/publish-release-check.sh" --child >"$d/grep-child.out" 2>&1
     grc_child=$?
     gn=$(git -C "$gdecoy" rev-list --count HEAD 2>/dev/null || echo missing)
     gtags=$(git -C "$gdecoy" tag 2>/dev/null || true)
@@ -519,8 +533,8 @@ EOF
     mkdir -p "$inh" || die "guard inherited setup: mkdir"
     printf 'keep\n' > "$inh/file" || die "guard inherited setup: file"
     inh_before=$(cksum "$inh/file") || die "guard inherited setup: cksum"
-    env gate_tmp_unguarded="$inh" GATE_CHECK_CHILD=1 \
-        bash "$here/publish-release-check.sh" >"$d/inh-child.out" 2>&1
+    env gate_tmp_unguarded="$inh" \
+        bash "$here/publish-release-check.sh" --child >"$d/inh-child.out" 2>&1
     inh_rc=$?
     inh_after=$(cksum "$inh/file" 2>/dev/null || echo missing)
     if [ "$inh_rc" = 0 ] && [ -d "$inh" ] && [ "$inh_before" = "$inh_after" ] && grep -q 'publish-release-check: all passed' "$d/inh-child.out"; then
@@ -538,15 +552,15 @@ EOF
     bad_list=$(ls -A "$badtmp") || die "guard mktemp setup: ls"
     cat > "$stubbin/mktemp" <<EOF
 #!/bin/bash
-printf '%s\n' "$badtmp"
+printf '%s\n' $(printf %q "$badtmp")
 EOF
     chmod +x "$stubbin/mktemp" || die "guard mktemp setup: chmod"
-    env PATH="$stubbin:$PATH" GATE_CHECK_CHILD=1 \
-        bash "$here/publish-release-check.sh" >"$d/mktemp-child.out" 2>&1
+    env PATH="$stubbin:$PATH" \
+        bash "$here/publish-release-check.sh" --child >"$d/mktemp-child.out" 2>&1
     bad_rc=$?
     bad_after=$(cksum "$badtmp/file" 2>/dev/null || echo missing)
     bad_list_after=$(ls -A "$badtmp" 2>/dev/null || echo missing)
-    if [ "$bad_rc" != 0 ] && grep -q '^FAIL ' "$d/mktemp-child.out" && [ "$bad_before" = "$bad_after" ] && [ "$bad_list" = "$bad_list_after" ]; then
+    if [ "$bad_rc" != 0 ] && grep -qF "tmp guard did not pass for '$badtmp'" "$d/mktemp-child.out" && [ "$bad_before" = "$bad_after" ] && [ "$bad_list" = "$bad_list_after" ]; then
         echo "ok   guard: stub mktemp non-empty dir exits non-zero with a FAIL line and leaves the dir untouched"
     else
         echo "FAIL guard: stub mktemp (exit $bad_rc want non-zero; cksum_same=$([ "$bad_before" = "$bad_after" ] && echo yes || echo no) list_before=[$bad_list] list_after=[$bad_list_after]): $(tail -5 "$d/mktemp-child.out" | tr '\n' ' ')"; bad=$((bad + 1))

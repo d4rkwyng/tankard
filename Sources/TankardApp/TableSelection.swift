@@ -421,6 +421,7 @@ struct TableTypeSelect: NSViewRepresentable {
         var names: [String] = []
         private var search = TypeSelect()
         nonisolated(unsafe) private var monitor: Any?
+        nonisolated(unsafe) private var clickMonitor: Any?
 
         func attach(_ t: NSTableView) {
             // A rebuilt table attaches again: drop the old monitor first.
@@ -433,11 +434,30 @@ struct TableTypeSelect: NSViewRepresentable {
                 let handled = MainActor.assumeIsolated { self?.handle(e) ?? false }
                 return handled ? nil : event
             }
+            clickMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] event in
+                nonisolated(unsafe) let e = event
+                MainActor.assumeIsolated { self?.takeFocusFromSearchField(e) }
+                return event
+            }
         }
 
         func detach() {
             if let m = monitor { NSEvent.removeMonitor(m) }
+            if let m = clickMonitor { NSEvent.removeMonitor(m) }
             monitor = nil
+            clickMonitor = nil
+        }
+
+        /// The first click on a result after typing in the search field only
+        /// ended the typing and selected nothing. The table takes the focus
+        /// before the click reaches it, so that click selects the row.
+        private func takeFocusFromSearchField(_ event: NSEvent) {
+            guard let t = table, let w = t.window, event.window === w, !t.isHiddenOrHasHiddenAncestor,
+                  let editor = w.firstResponder as? NSTextView, editor.isFieldEditor,
+                  editor.delegate is NSSearchField,
+                  let hit = w.contentView?.superview?.hitTest(event.locationInWindow) ?? w.contentView?.hitTest(event.locationInWindow),
+                  hit === t || hit.isDescendant(of: t) else { return }
+            w.makeFirstResponder(t)
         }
 
         /// 0.8.8 (gauntlet 15): the down arrow in the toolbar's search
@@ -483,6 +503,7 @@ struct TableTypeSelect: NSViewRepresentable {
 
         deinit {
             if let m = monitor { NSEvent.removeMonitor(m) }
+            if let m = clickMonitor { NSEvent.removeMonitor(m) }
         }
     }
 }

@@ -791,3 +791,33 @@ struct KeyWindowOnAppear: NSViewRepresentable {
 final class FirstMouseHostingView<Content: View>: NSHostingView<Content> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
+
+/// Lies over a button and takes the click that brings Tankard forward, which
+/// AppKit otherwise uses up on activating the app: Stop Now while the
+/// password dialog, another process, is in front. Invisible to every other
+/// click. (`allowsWindowActivationEvents` did nothing for a sheet's button.)
+struct ActivatingClick: NSViewRepresentable {
+    var action: () -> Void
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeNSView(context: Context) -> Catcher { Catcher() }
+    func updateNSView(_ view: Catcher, context: Context) {
+        view.action = action
+        view.isOn = isEnabled
+    }
+
+    final class Catcher: NSView {
+        var action: () -> Void = {}
+        var isOn = true
+
+        override func hitTest(_ point: NSPoint) -> NSView? {
+            isOn && !NSApp.isActive ? super.hitTest(point) : nil
+        }
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+        override func mouseDown(with event: NSEvent) {}
+        override func mouseUp(with event: NSEvent) {
+            if isOn, bounds.contains(convert(event.locationInWindow, from: nil)) { action() }
+        }
+        override func isAccessibilityElement() -> Bool { false }
+    }
+}

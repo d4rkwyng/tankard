@@ -15,11 +15,12 @@
 # The heading is the first line that STARTS with "## [X.Y.Z]" (a leading "v" on
 # the version is dropped). A carriage return at the end of that line is removed.
 # BSD date -j -f is lenient (2026-02-30 becomes 2026-03-02), so a date counts as
-# real only when /bin/date round-trips it to the same text.
+# real only when /bin/date round-trips it to the same text. In UTC: date fills
+# in the current time of day, which some real days skip in zones whose clocks change.
 
 changelog_date_real() { # $1 candidate YYYY-MM-DD
     local got
-    got=$(/bin/date -j -f %Y-%m-%d "$1" +%Y-%m-%d 2>/dev/null) || return 1
+    got=$(TZ=UTC /bin/date -j -f %Y-%m-%d "$1" +%Y-%m-%d 2>/dev/null) || return 1
     [ "$got" = "$1" ]
 }
 
@@ -41,7 +42,8 @@ changelog_date_gate() {
     # Anchored: index == 1, so prose or an earlier line that merely contains the heading does not count.
     # Read to EOF. An early exit closes a pipe and the writer dies with SIGPIPE.
     # A heading inside a ``` block is an example, not the section.
-    heading=$(awk -v want="## [$version]" '/^ ? ? ?```/ { fence = !fence } !fence && index($0, want) == 1 && !found { sub(/\r$/, ""); print; found = 1 }' "$file")
+    # A NUL becomes \001: a shell variable drops it, and a heading with one would read as clean.
+    heading=$(cat -- "$file" | LC_ALL=C tr '\000' '\001' | LC_ALL=C awk -v want="## [$version]" '/^ ? ? ?```/ { fence = !fence } !fence && index($0, want) == 1 && !found { sub(/\r$/, ""); print; found = 1 }')
     [ -n "$heading" ] || { echo "changelog-section: no '## [$version]' heading in $file" >&2; return 1; }
     dated=$(printf '%s\n' "$heading" | sed -n 's/^## \[[^]]*\] - \([0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\)$/\1/p')
     if [ -z "$dated" ]; then

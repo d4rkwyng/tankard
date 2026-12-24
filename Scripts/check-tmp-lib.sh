@@ -16,8 +16,9 @@ check_tmp_guard() { # dir
         *) return 1 ;;
     esac
     [ -d "$path" ] || return 1
-    listing=$(ls -A "$path") || return 1
-    [ -z "$listing" ] || return 1
+    # The "x" keeps a name made only of newlines, which $(...) would drop.
+    listing=$(ls -A "$path" && printf x) || return 1
+    [ "$listing" = x ] || return 1
     phys=$(cd -P "$path" && pwd -P) || return 1
     base=${TMPDIR:-/tmp}
     [ -n "$base" ] && [ -d "$base" ] || return 1

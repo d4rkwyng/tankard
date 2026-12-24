@@ -45,6 +45,17 @@ struct V086NameFitTests {
         #expect(b.badges == 0 && b.name == 110)
     }
 
+    @Test func aNoteWithRoomForAWordShowsItsIcon() {
+        // 60 pt left: "Upgrade…" said nothing.
+        let a = NameFit.allocate(width: 62 + 4 + 60, nameIdeal: 62, nameMin: 62, spacing: 4, noteIdeal: 150) { _ in 0 }
+        #expect(a.note == NameFit.noteIcon)
+        // A short note that fits stays whole; no room at all: nothing.
+        let b = NameFit.allocate(width: 62 + 4 + 60, nameIdeal: 62, nameMin: 62, spacing: 4, noteIdeal: 55) { _ in 0 }
+        #expect(b.note == 55)
+        let c = NameFit.allocate(width: 62 + 4 + 8, nameIdeal: 62, nameMin: 62, spacing: 4, noteIdeal: 150) { _ in 0 }
+        #expect(c.note == 0)
+    }
+
     @Test func noteGetsWhatIsLeft() {
         let a = NameFit.allocate(width: 300, nameIdeal: 62, nameMin: 62, spacing: 4, noteIdeal: 200, badges: Self.badges)
         #expect(a.name == 62 && a.badges == Self.words && a.note == 300 - 62 - 140 - 8)

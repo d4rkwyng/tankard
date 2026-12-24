@@ -29,7 +29,9 @@
 set -euo pipefail
 
 # Inherited git locations and gh host/repo must not redirect the publish.
-for v in $(compgen -e); do case $v in GIT_*) unset "$v";; esac; done
+while IFS= read -r v; do
+    case $v in GIT_*[!A-Za-z0-9_]*) ;; GIT_*) unset "$v" ;; esac   # an exported name can hold spaces or "-"
+done < <(compgen -e)
 unset GH_REPO GH_HOST
 
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -58,7 +60,7 @@ if [ "$override" = 1 ]; then
     reason_plain=$(printf '%s' "$reason" | tr -d '[:cntrl:]')
     [ "$reason_plain" = "$reason" ] || { echo "publish-release: the reason must not contain control characters" >&2; exit 2; }
     case "$reason" in -*) echo "publish-release: the reason must not start with '-'" >&2; exit 2 ;; esac
-    if [[ $reason =~ ^v?[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+    if [[ $reason =~ ^v?[0-9]+\.[0-9]+\.[0-9]+[^[:space:]]*$ ]]; then
         echo "publish-release: the reason must not look like a version" >&2
         exit 2
     fi

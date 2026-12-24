@@ -1964,7 +1964,9 @@ public final class AppStore {
             if hook, let app = AutoUpdateSafeMode.matchingSignalApps(p, running: running).first(where: { !found.contains($0) }) {
                 return [RunningCaskApp(packageID: p.id, name: Self.inputHookHeldName(p), identity: app.bundleID, held: true)]
             }
-            return AutoUpdateSafeMode.runningApps(p, running: running, resolved: hook ? resolvedBundleIDs(p) : []).map {
+            // An app brew won't quit is named by `keepsRunningNote` instead.
+            let closing = hook ? running : AutoUpdateSafeMode.splitByBrewQuit(p, running: running).closed
+            return AutoUpdateSafeMode.runningApps(p, running: closing, resolved: hook ? resolvedBundleIDs(p) : []).map {
                 RunningCaskApp(packageID: p.id, name: $0.name.hasSuffix(".app") ? String($0.name.dropLast(4)) : p.name,
                                identity: $0.identity, held: dontQuit)
             }
@@ -1972,17 +1974,17 @@ public final class AppStore {
     }
 
     /// 0.9.16: casks whose app stays open because "Don't quit running apps"
-    /// is on. Class A while remote is named by `classARestartNote` instead
+    /// is on, or because the cask doesn't tell brew to quit it. Class A while remote is named by `classARestartNote` instead
     /// (that upgrade already passes `--no-quit`). Input-hook casks and
     /// Tankard itself are named by their own notes.
     func keepsRunningCaskApps(_ targets: [Package]) -> [RunningCaskApp] {
-        guard insights.settings.dontQuitAppsDuringUpgrade else { return [] }
+        let dontQuit = insights.settings.dontQuitAppsDuringUpgrade
         let policy = remotePolicyNow()
         let casks = targets.filter { p in
             p.kind == .cask && !Self.isInputHook(p) && !SelfInstall.isTankardCask(p)
                 && RemoteUpgrade.environment(.upgrade, p, policy: policy).isEmpty
         }
-        return openCaskApps(casks, held: true)
+        return openCaskApps(casks, held: true, onlyLeftOpen: !dontQuit)
     }
 
     /// 0.9.16: class A casks in a remote plan whose app is open now. The
@@ -1997,12 +1999,12 @@ public final class AppStore {
         plan.classARunningNames = classARunningNames(plan.remoteSafe)
     }
 
-    private func openCaskApps(_ casks: [Package], held: Bool) -> [RunningCaskApp] {
+    private func openCaskApps(_ casks: [Package], held: Bool, onlyLeftOpen: Bool = false) -> [RunningCaskApp] {
         guard !casks.isEmpty else { return [] }
         let running = autoUpdate.conditions.runningApps()
         guard !running.isEmpty else { return [] }
         return casks.flatMap { p in
-            AutoUpdateSafeMode.runningApps(p, running: running).map {
+            AutoUpdateSafeMode.runningApps(p, running: onlyLeftOpen ? AutoUpdateSafeMode.splitByBrewQuit(p, running: running).left : running).map {
                 RunningCaskApp(packageID: p.id, name: $0.name.hasSuffix(".app") ? String($0.name.dropLast(4)) : p.name,
                                identity: $0.identity, held: held)
             }
@@ -2717,6 +2719,7 @@ public final class AppStore {
                 // What changed shows first, with the apps open now; its
                 // Upgrade runs it.
                 fresh.runningApps = runningCaskApps(kept)
+                noteAppsThatStayOpen(&fresh)
                 fresh.changedNote = kept.isEmpty
                     ? String(localized: "Everything in this plan was upgraded or removed meanwhile. Nothing is left to upgrade.")
                     : String(localized: "Homebrew's list changed while this was open. The plan now shows what is still outdated.")
