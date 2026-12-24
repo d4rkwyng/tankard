@@ -12,6 +12,10 @@ import Foundation
 public enum NameFit {
     /// The name never shrinks below this many characters for the badges.
     public static let nameChars = 12
+    /// A note narrower than this would be cut to a word or less
+    /// ("Upgrade…", "No bottl…"): it shows as its icon.
+    public static let noteMinText: CGFloat = 84
+    public static let noteIcon: CGFloat = 13
 
     public struct Allocation: Equatable, Sendable {
         public var name: CGFloat
@@ -32,7 +36,14 @@ public enum NameFit {
         let afterBadges = width - (b > 0 ? b + spacing : 0)
         let name = max(0, min(nameIdeal, afterBadges))
         let rest = afterBadges - name - spacing
-        let note = noteIdeal > 0 && rest > 0 ? min(noteIdeal, rest) : 0
+        let note: CGFloat
+        if noteIdeal <= 0 {
+            note = 0
+        } else if rest >= min(noteIdeal, noteMinText) {
+            note = min(noteIdeal, rest)
+        } else {
+            note = rest >= noteIcon ? noteIcon : 0
+        }
         return Allocation(name: name, badges: b, note: note)
     }
 }

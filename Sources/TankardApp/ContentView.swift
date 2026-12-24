@@ -1051,8 +1051,11 @@ struct PackageNameCell: View {
             let text = BottleReplacement.badge(p, intelbrewMode: intelbrew)
             NoteMark(symbol: "shippingbox.fill", text: text, help: text, color: theme.badge(.bottle).dot, weight: .medium)
         } else if let sub = Self.note(p) {
-            Text(sub).font(.system(size: 10.5)).foregroundStyle(.secondary).lineLimit(1)
+            FittingNote(symbol: "info.circle", text: sub, symbolWithText: false)
+                .font(.system(size: 10.5)).foregroundStyle(.secondary)
                 .help(sub)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(sub))
         }
     }
 
@@ -1133,6 +1136,31 @@ struct NameCellLayout: Layout {
 
 /// A row's note after the name: its icon and words, the words cut short
 /// when the column is narrow (all of them in the tooltip).
+struct FittingNote: View {
+    var symbol: String
+    var text: String
+    var symbolWithText: Bool
+
+    var body: some View {
+        // The first to give way (the name and badges come first): whole,
+        // cut at the end, then the icon alone (NameFit.noteMinText).
+        ViewThatFits(in: .horizontal) {
+            words
+            words.frame(minWidth: NameFit.noteMinText, idealWidth: NameFit.noteMinText, maxWidth: .infinity, alignment: .leading)
+            icon
+        }
+    }
+
+    private var icon: some View { Image(systemName: symbol).font(.system(size: 8.5)) }
+
+    private var words: some View {
+        HStack(spacing: 3) {
+            if symbolWithText { icon }
+            Text(text).lineLimit(1).truncationMode(.tail)
+        }
+    }
+}
+
 struct NoteMark: View {
     var symbol: String
     var text: String
@@ -1141,11 +1169,7 @@ struct NoteMark: View {
     var weight: Font.Weight
 
     var body: some View {
-        HStack(spacing: 3) {
-            Image(systemName: symbol).font(.system(size: 8.5)).accessibilityHidden(true)
-            // The first to give way (the name and badges come first).
-            Text(text).lineLimit(1).truncationMode(.tail)
-        }
+        FittingNote(symbol: symbol, text: text, symbolWithText: true)
         .font(.system(size: 10.5, weight: weight))
         .foregroundStyle(color)
         .help(help)

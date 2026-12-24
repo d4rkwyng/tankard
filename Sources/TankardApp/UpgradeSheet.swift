@@ -379,11 +379,15 @@ struct UpgradeSheet: View {
                     // or many; while brew changes a package it asks first.
                     if session.total > 1 && !session.stopRequested {
                         Button("Stop After Current") { session.stopAfterCurrent() }
+                            .worksOnActivatingClick()
                             .help("Let the current package finish, then skip the rest")
                     }
                     Button("Stop Now", role: .destructive) {
                         session.requestStopNow()
                     }
+                    // The password dialog belongs to another process, so
+                    // Tankard isn't active while it is open.
+                    .worksOnActivatingClick()
                     // 0.9.7: a download stops at once, the password dialog
                     // closes (gate S3/B5: also mid-package); a package being
                     // installed finishes first.

@@ -791,3 +791,11 @@ struct KeyWindowOnAppear: NSViewRepresentable {
 final class FirstMouseHostingView<Content: View>: NSHostingView<Content> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
+
+extension View {
+    /// The click that brings Tankard forward also presses the control
+    /// (macOS 14 needs a second click).
+    @ViewBuilder func worksOnActivatingClick() -> some View {
+        if #available(macOS 15, *) { allowsWindowActivationEvents(true) } else { self }
+    }
+}

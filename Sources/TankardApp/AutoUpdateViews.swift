@@ -131,10 +131,12 @@ struct AutoUpdateSettingsSection: View {
                 .disabled(!settings.enabled)
             AutoUpdateRulesRows(rules: updater.rules)
                 .disabled(!settings.enabled)
-            Text(statusLine(settings))
-                .font(.system(size: 11)).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            if appSettings?.showMenuBarIcon == false {
+            if let line = updater.settingsLine(now: Date()) {
+                Text(line)
+                    .font(.system(size: 11)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if settings.enabled, appSettings?.showMenuBarIcon == false {
                 Text("The menu-bar icon is off, so Tankard quits when you close its window, and nothing runs then.")
                     .font(.system(size: 11)).foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
@@ -168,20 +170,6 @@ struct AutoUpdateSettingsSection: View {
                 }
             }
         }
-    }
-
-    /// "Next run: tomorrow 03:00" or "Due now: …". Schedule only (no
-    /// IOKit reads in a view body).
-    private func statusLine(_ s: AutoUpdateSettings) -> String {
-        guard s.enabled else { return String(localized: "Off") }
-        // 0.8.3: brew.env turned brew's dependents check off.
-        if let paused = updater.pausedReason { return paused }
-        let now = Date()
-        if updater.rules.isSnoozed(now: now) { return AutoUpdateText.snoozed(until: updater.rules.snoozeEnds, now: now) }
-        let d = AutoUpdatePolicy.decide(enabled: true, schedule: s.schedule, since: s.since, lastRun: s.lastRun,
-                                        launchedAt: .distantPast, now: now, onAC: true, idle: .infinity, busy: false)
-        if case .notDue(let next) = d { return String(localized: "\(s.schedule.text()). Next run: \(AutoUpdateText.when(next, now: now))") }
-        return String(localized: "\(s.schedule.text()). Due now: runs when the Mac is on AC power and idle")
     }
 }
 

@@ -74,4 +74,13 @@ struct V0918HandTestTests {
         let f = try JSONDecoder().decode(BrewInfoJSON.Formula.self, from: Data(json.utf8))
         #expect(f.caveats == "b is now installed!\n")
     }
+
+    /// Settings → Upgrades had a line that said only "Off".
+    @Test func noScheduleLineWhileAutomaticUpdatesAreOff() async throws {
+        let store = await V085RunningAppsTests().rig(running: [])
+        store.autoUpdate.settings.enabled = false
+        #expect(store.autoUpdate.settingsLine(now: Date()) == nil)
+        store.autoUpdate.settings.enabled = true
+        #expect(store.autoUpdate.settingsLine(now: Date()) != nil)
+    }
 }
