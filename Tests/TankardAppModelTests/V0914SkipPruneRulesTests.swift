@@ -31,6 +31,25 @@ struct V0914SkipPruneRulesTests {
         #expect(s.skippedVersions.isEmpty)
     }
 
+    /// Homebrew went back to an older version than the skipped one.
+    @Test func anOlderOfferKeepsTheSkip() {
+        let s = UpgradeRulesSettings(defaults: freshDefaults())
+        let skipped = cask("app", installed: "1.8", offered: "1.10", autoUpdates: nil, outdated: true)
+        s.skip(skipped)
+        let older = cask("app", installed: "1.8", offered: "1.9", autoUpdates: nil, outdated: true)
+        s.prune([older])
+        #expect(s.skippedVersions[skipped.id] == "1.10")
+        // The older version isn't the skipped one: it is offered.
+        #expect(!s.isSkipped(older))
+        #expect(s.isSkipped(skipped))
+        // A newer one, or one that can't be compared, still ends the skip.
+        for next in ["1.11", "latest"] {
+            s.skip(skipped)
+            s.prune([cask("app", installed: "1.8", offered: next, autoUpdates: nil, outdated: true)])
+            #expect(s.skippedVersions.isEmpty)
+        }
+    }
+
     @Test func aCaskUpgradedByHandClearsEvenWithoutGreedy() {
         let s = UpgradeRulesSettings(defaults: freshDefaults())
         let plain = cask("plainapp", installed: "1.0", offered: "2.0", autoUpdates: nil, outdated: true)

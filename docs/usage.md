@@ -691,7 +691,7 @@ again. If that pin fails, the result and History say so.
 **Skip one version:** click **Skip Version X** in the detail pane or the right-click
 menu. Upgrade N, the menu-bar count and automatic updates
 leave that version out. You can still upgrade it by hand, and the next version clears the
-skip.
+skip. If Homebrew goes back to an older version, the skip stays.
 
 **Dependencies:** the detail pane shows **Depends on** and **Used by**, with a dependency
 tree below them. Click a name to jump to that package. The right-click menu has **Show
