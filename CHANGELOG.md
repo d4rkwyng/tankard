@@ -14,6 +14,7 @@ are its section below (`Scripts/changelog-section.sh`).
 - Notes from Homebrew no longer show color codes such as `[32m`.
 - On macOS 15 and later, Stop Now works on the first click while the password dialog is open.
 - A row's note that has room for only a word ("Upgrade…") shows as an icon, with the whole text in its tooltip.
+- VoiceOver reads the name of the "Apps your remote connection runs on" field in Settings.
 - Settings > Upgrades no longer shows a lone "Off" line and a warning about the menu-bar icon while automatic updates are off.
 
 ## [0.9.17] - 2026-12-24

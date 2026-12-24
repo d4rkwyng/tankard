@@ -168,23 +168,20 @@ struct SpawnDescriptorTests {
     }
 
     @Test func concurrentReadsFinishIndependently() async throws {
-        // A slow and a fast command at once: the fast one returns first.
-        // Compared with when the slow one ends, not with a wall-clock bound,
-        // so a loaded CI runner can't fail it: had the reads been serialised,
-        // every fast run would end after the slow one.
+        // A slow and a fast command at once: the slow one ends only after the
+        // fast ones have returned, so no clock decides it on a loaded runner.
+        // Had the reads been serialized, it would give up (status 3).
+        let go = FileManager.default.temporaryDirectory.appendingPathComponent("tankard-go-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: go) }
         let runner = ProcessRunner()
-        let t0 = ContinuousClock.now
-        let slow = Task { () -> Duration in
-            _ = try await runner.run("/bin/sleep", ["5"], environment: [:])
-            return ContinuousClock.now - t0
-        }
-        var fast: [Duration] = []
+        let script = #"i=0; while [ ! -e "$0" ]; do i=$((i+1)); [ $i -gt 600 ] && exit 3; /bin/sleep 0.1; done"#
+        let slow = Task { try await runner.run("/bin/sh", ["-c", script, go.path], environment: [:]) }
         for _ in 0..<5 {
             _ = try await runner.run("/bin/echo", ["hi"], environment: [:])
-            fast.append(ContinuousClock.now - t0)
         }
-        let slowEnd = try await slow.value
-        #expect(fast.allSatisfy { $0 < slowEnd })
+        try Data().write(to: go)
+        let result = try await slow.value
+        #expect(result.exitCode == 0, "the fast commands waited for the slow one")
     }
 }
 

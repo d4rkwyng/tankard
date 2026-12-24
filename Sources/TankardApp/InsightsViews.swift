@@ -528,6 +528,8 @@ struct UpgradeSettings: View {
                 TextField("Cask names, separated by commas", text: $settings.connectionCriticalCasks)
                     .textFieldStyle(.roundedBorder)
                     .controlSize(.small)
+                    // The text above it isn't tied to it, and the placeholder goes once it has text.
+                    .accessibilityLabel(Text("Apps your remote connection runs on"))
                     .accessibilityIdentifier("settings.connectionCritical")
             }
         }
