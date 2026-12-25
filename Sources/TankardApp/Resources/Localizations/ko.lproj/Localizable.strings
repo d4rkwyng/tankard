@@ -323,7 +323,9 @@
 "Apps you installed yourself that a Homebrew cask also installs. Adopting lets brew update them, without reinstalling." = "직접 설치한 앱 중 Homebrew cask로도 설치되는 앱입니다. 가져오면 재설치 없이 brew로 업데이트할 수 있습니다.";
 "Apps your remote connection runs on" = "원격 연결이 사용하는 앱";
 "Ask for my password once for apps that need it" = "암호가 필요한 앱에 대해 한 번만 묻기";
+"Asking GitHub…" = "GitHub에 요청 중…";
 "Asking brew info…" = "brew info 요청 중…";
+"Asks GitHub for this project's release notes" = "GitHub에 이 프로젝트의 릴리스 노트를 요청합니다";
 "Asks first, then turns apps on" = "먼저 확인한 다음 앱을 켭니다";
 "Asks for your password first, while you're still connected. The app restarts briefly afterward; your remote session may drop for a moment and reconnect." = "연결이 아직 유지되는 동안 먼저 암호를 묻습니다. 이후 앱이 잠시 다시 시작되며, 원격 세션이 잠깐 끊겼다가 다시 연결될 수 있습니다.";
 "At least %@" = "%@ 이상";
@@ -421,8 +423,8 @@
 "Clean Up is off. Tankard can't confirm that Homebrew's autoremove stays off, so Clean Up could also uninstall formulae this preview doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "정리가 꺼져 있습니다. Tankard가 Homebrew의 autoremove가 꺼진 상태로 유지되는지 확인할 수 없어, 정리가 이 미리보기에 없는 포뮬러도 제거할 수 있습니다. %@ 항목을 확인하세요: 읽을 수 있어야 하고, HOMEBREW_NO_AUTOREMOVE=1이 있거나 해당 줄이 없어야 하며, HOMEBREW_XDG_CONFIG_HOME 줄은 전체 경로여야 합니다.";
 "Clean Up stopped: Homebrew's download cache moved to another folder after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "정리를 중단했습니다. 클릭한 뒤 Homebrew의 다운로드 캐시가 다른 폴더로 바뀌어 미리보기에 표시된 것과 다른 파일이 제거될 수 있습니다. 정리를 다시 열어 지금 무엇이 제거되는지 확인하세요.";
 "Clean Up stopped: brew.env changed after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "정리를 중단했습니다. 클릭한 뒤 brew.env가 변경되어 미리보기에 표시된 것과 다른 파일이 제거될 수 있습니다. 정리를 다시 열어 지금 무엇이 제거되는지 확인하세요.";
-"Clean Up would free about %@, old versions and logs included." = "정리하면 이전 버전과 로그를 포함해 약 %@을(를) 확보합니다.";
 "Clean Up would free about %@, logs included. Kept old versions stay." = "정리하면 로그를 포함해 약 %@을(를) 확보합니다. 보관한 이전 버전은 유지됩니다.";
+"Clean Up would free about %@, old versions and logs included." = "정리하면 이전 버전과 로그를 포함해 약 %@을(를) 확보합니다.";
 "Clean Up…" = "정리…";
 "Clean up" = "정리";
 "Clean up Homebrew" = "Homebrew 정리";
@@ -610,8 +612,11 @@
 "GB/s" = "GB/s";
 "General" = "일반";
 "GitHub answered HTTP %lld." = "GitHub 응답: HTTP %lld.";
+"GitHub has no notes for this upgrade." = "GitHub에 이 업그레이드에 대한 노트가 없습니다.";
+"GitHub has no release that matches version %@." = "GitHub에 버전 %@과(와) 일치하는 릴리스가 없습니다.";
 "GitHub lists no release of Tankard." = "GitHub에 Tankard 릴리스가 없습니다.";
 "GitHub's answer couldn't be read." = "GitHub 응답을 읽을 수 없습니다.";
+"GitHub's request limit is reached for now. Try again in an hour." = "현재 GitHub의 요청 한도에 도달했습니다. 한 시간 후에 다시 시도하세요.";
 "Goes only to sudo, never stored." = "sudo에만 전달되며 저장되지 않습니다.";
 "Has Intel bottle" = "Intel bottle 있음";
 "Has bottle" = "bottle 있음";
@@ -667,6 +672,7 @@
 "Homebrew isn't ready yet." = "Homebrew가 아직 준비되지 않았습니다.";
 "Homebrew isn't working" = "Homebrew가 작동하지 않음";
 "Homebrew loads formulae and casks from a third-party tap only once you trust the tap (brew trust). Trust it if you trust its author, then try again." = "Homebrew는 서드파티 Tap을 신뢰한 후에만(brew trust) 그 Tap의 포뮬러와 Cask를 불러옵니다. 작성자를 신뢰한다면 Tap을 신뢰한 다음 다시 시도하십시오.";
+"Homebrew may also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it." = "Homebrew가 ‘업그레이드 전 대기’로 아직 대기 중인 %@도 업그레이드할 수 있습니다. 이 계획의 항목과 의존 관계가 있기 때문입니다.";
 "Homebrew no longer installs or upgrades it." = "Homebrew가 더 이상 설치하거나 업그레이드하지 않습니다.";
 "Homebrew no longer maintains them, or soon won't. The Deprecated filter lists them, with the replacement when brew names one." = "Homebrew가 더 이상 유지 관리하지 않거나 곧 중단합니다. 지원 중단됨 필터에 나열되며, brew가 대체 항목을 알려주면 함께 표시됩니다.";
 "Homebrew no longer makes bottles (prebuilt packages) for Intel Macs, so standard Homebrew compiles most packages from source here, which is slow. Intelbrew is Homebrew with Intel bottles." = "Homebrew는 더 이상 Intel Mac용 bottle(미리 빌드된 패키지)을 제공하지 않으므로, 표준 Homebrew는 여기서 대부분의 패키지를 소스에서 컴파일하며 오래 걸립니다. Intelbrew는 Intel bottle을 제공하는 Homebrew입니다.";
@@ -680,7 +686,6 @@
 "Homebrew updates it" = "Homebrew가 업데이트";
 "Homebrew was busy" = "Homebrew가 사용 중이었습니다";
 "Homebrew will also remove other packages" = "Homebrew가 다른 패키지도 제거합니다";
-"Homebrew may also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it." = "Homebrew가 ‘업그레이드 전 대기’로 아직 대기 중인 %@도 업그레이드할 수 있습니다. 이 계획의 항목과 의존 관계가 있기 때문입니다.";
 "Homebrew © Homebrew contributors, BSD-2-Clause." = "Homebrew © Homebrew contributors, BSD-2-Clause.";
 "Homebrew ▸ Health shows which folder isn't writable and how to fix it." = "Homebrew ▸ 상태에서 쓸 수 없는 폴더와 해결 방법을 볼 수 있습니다.";
 "Homebrew's API (formulae.brew.sh)" = "Homebrew API(formulae.brew.sh)";
@@ -887,6 +892,7 @@
 "No longer needed by anything: %@" = "더 이상 필요로 하는 항목 없음: %@";
 "No matches" = "일치 항목 없음";
 "No new upgrades" = "새 업그레이드 없음";
+"No notes for this release." = "이 릴리스에는 노트가 없습니다.";
 "No package matches “%@”." = "“%@”와(과) 일치하는 패키지가 없습니다.";
 "No packages in this group." = "이 그룹에 패키지가 없습니다.";
 "No packages listed." = "나열된 패키지가 없습니다.";
@@ -972,10 +978,12 @@
 "Old versions, stale downloads and old logs. The versions you use now stay installed." = "이전 버전, 오래된 다운로드, 오래된 로그입니다. 지금 사용 중인 버전은 설치된 채로 남습니다.";
 "Older %@ extensions (%@) are waiting to be removed on reboot." = "이전 %@ 확장(%@)이(가) 재부팅 시 제거되기를 기다리고 있습니다.";
 "Older now (%lld)" = "현재 이전 버전 (%lld)";
+"Older releases may be missing here. The releases page has them all." = "이전 릴리스가 여기에 없을 수 있습니다. 릴리스 목록 페이지에는 모두 있습니다.";
 "On disk" = "디스크에 있음";
 "One brew uninstall each" = "각각 brew uninstall 한 번씩";
 "One password dialog for these apps, after the other upgrades: %@. Once started, this group can't be stopped partway: Stop Now lets it finish, and Tankard then checks each app." = "이 앱들은 다른 업그레이드 후 암호를 한 번만 묻습니다: %@. 일단 시작하면 이 그룹은 중간에 중지할 수 없습니다. 지금 중지를 누르면 끝까지 진행된 후 Tankard가 각 앱을 확인합니다.";
 "Online" = "온라인";
+"Only Homebrew's packaging changed. It is still version %@." = "Homebrew의 패키징만 변경되었습니다. 버전은 여전히 %@입니다.";
 "Only available in Tankard.app." = "Tankard.app에서만 사용할 수 있습니다.";
 "Only if you really need this version. It downloads Homebrew's full package history, and you look after the old version yourself from then on." = "이 버전이 꼭 필요할 때만 사용하세요. Homebrew의 전체 패키지 기록을 다운로드하며, 이후 이전 버전은 직접 관리해야 합니다.";
 "Only the name matches, so this may be a different app rather than an older version of it." = "이름만 같으므로 이전 버전이 아니라 다른 앱일 수 있습니다.";
@@ -984,6 +992,7 @@
 "Open Log" = "로그 열기";
 "Open Notification Settings" = "알림 설정 열기";
 "Open Release Page" = "릴리스 페이지 열기";
+"Open Releases Page" = "릴리스 목록 페이지 열기";
 "Open Software Update" = "소프트웨어 업데이트 열기";
 "Open System Settings" = "시스템 설정 열기";
 "Open Tankard" = "Tankard 열기";
@@ -1707,6 +1716,7 @@
 "What is installed changed since this list was made. Nothing has run yet. Check the commands and click Restore again." = "이 목록을 만든 뒤 설치된 항목이 바뀌었습니다. 아직 아무것도 실행되지 않았습니다. 명령을 확인하고 복원을 다시 클릭하세요.";
 "What this Brewfile lists" = "이 Brewfile에 나열된 항목";
 "What your packages, Homebrew's downloads and Tankard's copies use." = "패키지, Homebrew 다운로드, Tankard 사본이 사용하는 공간입니다.";
+"What's Changed" = "변경 사항";
 "When upgrading" = "업그레이드 시";
 "Where Homebrew gets formulae and casks. Click a tap to see what you installed from it." = "Homebrew가 formulae와 cask를 가져오는 곳입니다. tap을 클릭하면 그곳에서 설치한 항목을 볼 수 있습니다.";
 "Where Tankard can fix something itself, there's a button. Terminal commands are under Details." = "Tankard가 직접 고칠 수 있는 항목에는 버튼이 있습니다. 터미널 명령은 세부사항에 있습니다.";

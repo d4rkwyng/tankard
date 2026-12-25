@@ -69,7 +69,7 @@ struct UpgradePlanView: View {
                 VStack(spacing: 0) {
                     ForEach(plan.rows) { r in
                         let row = UpgradePlan.Row(package: r.package, warning: store.deps.classifier.upgradeWarning(r.package, among: store.packages))
-                        PlanRow(row: row, skipped: plan.skipCompiling && row.warning != nil, intelbrew: store.intelbrewMode)
+                        PlanRow(row: row, skipped: plan.skipCompiling && row.warning != nil, intelbrew: store.intelbrewMode, whatsChanged: store.whatsChanged)
                         Divider().opacity(0.5)
                     }
                 }
@@ -328,6 +328,7 @@ struct PlanRow: View {
     var row: UpgradePlan.Row
     var skipped: Bool
     var intelbrew: Bool
+    var whatsChanged: WhatsChangedStore? = nil
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -344,6 +345,7 @@ struct PlanRow: View {
             }
             .layoutPriority(1)
             Spacer()
+            WhatsChangedButton(package: p, store: whatsChanged, plan: true)
             if AdminPassword.required(p) { PasswordLockBadge() }
             if let w = row.warning {
                 CompileBadge(text: skipped ? String(localized: "Skipped: would compile") : w.label)

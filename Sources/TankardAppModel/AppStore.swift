@@ -134,6 +134,9 @@ public final class AppStore {
         /// Check for Tankard Updates…: GitHub's latest release, fetched only
         /// when asked. nil: the item is disabled (demo mode, tests).
         public var updateFeed: UpdateFeed?
+        /// "What's Changed": GitHub's release notes, fetched only on a
+        /// click. nil: no button (tests); the demo has made-up ones.
+        public var releaseNotes: ReleaseNotesFeed?
         /// 0.8.3: a sheet step that fails on brew's lock waits for it and
         /// runs again (nil: it fails, as before; `live()` sets `.live`).
         public var lockWait: BrewLockWait?
@@ -333,6 +336,7 @@ public final class AppStore {
             d.resolveBrewDirectory = { CleanupAutoremoveProof.physicalDirectory($0) }
             d.reloadSources = { EnvironmentSources.load(prefix: $0.installation.prefix, process: $0.sources.process) }
             d.updateFeed = .live()
+            d.releaseNotes = .live()
             d.lockWait = .live
             d.brewLockHeld = { LockHolders.anyHeld(prefix: $0.installation.prefix) }
             d.sudoReset = { await SudoReset.run() }
@@ -962,6 +966,8 @@ public final class AppStore {
     @ObservationIgnored public let settings: AppSettings
     /// 0.4: vulnerabilities, sizes, caveats' notes, self-updating apps.
     @ObservationIgnored public let insights: InsightsStore
+    /// "What's Changed": nil without a feed.
+    @ObservationIgnored public let whatsChanged: WhatsChangedStore?
     /// 0.5: automatic updates (settings, log, the run itself).
     @ObservationIgnored public let autoUpdate: AutoUpdater
     /// 0.6: every queued command, recorded by the queue's observer.
@@ -992,6 +998,7 @@ public final class AppStore {
         }, ownAskpass: deps.askpassHelper)
         self.history = HistoryLog(url: deps.historyURL)
         self.storage = StorageStore(history: StorageHistory(url: deps.storageHistoryURL))
+        self.whatsChanged = deps.releaseNotes.map(WhatsChangedStore.init)
         self.system = ScheduleConditions()
         self.electron = ElectronGPUStore(probe: deps.electronGPU)
         // No settings (tests only; the app always passes them): a private

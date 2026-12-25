@@ -323,7 +323,9 @@
 "Apps you installed yourself that a Homebrew cask also installs. Adopting lets brew update them, without reinstalling." = "自分でインストールしたアプリのうち、Homebrew の cask でもインストールされるもの。引き継ぐと、再インストールせずに brew で更新できます。";
 "Apps your remote connection runs on" = "リモート接続が使っているアプリ";
 "Ask for my password once for apps that need it" = "パスワードが必要なアプリには1回だけ尋ねる";
+"Asking GitHub…" = "GitHubに問い合わせ中…";
 "Asking brew info…" = "brew info を問い合わせ中…";
+"Asks GitHub for this project's release notes" = "このプロジェクトのリリースノートをGitHubに問い合わせます";
 "Asks first, then turns apps on" = "確認してから App をオンにします";
 "Asks for your password first, while you're still connected. The app restarts briefly afterward; your remote session may drop for a moment and reconnect." = "接続が続いているうちに、最初にパスワードを尋ねます。その後アプリが短時間再起動し、リモートセッションが一瞬切れて再接続されることがあります。";
 "At least %@" = "%@ 以上";
@@ -421,8 +423,8 @@
 "Clean Up is off. Tankard can't confirm that Homebrew's autoremove stays off, so Clean Up could also uninstall formulae this preview doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "クリーンアップはオフです。Homebrew の autoremove がオフのままであることを Tankard が確認できないため、クリーンアップがこのプレビューにないフォーミュラもアンインストールする可能性があります。%@ を確認してください：読み取り可能で、HOMEBREW_NO_AUTOREMOVE=1 があるかその行がなく、HOMEBREW_XDG_CONFIG_HOME の行はフルパスである必要があります。";
 "Clean Up stopped: Homebrew's download cache moved to another folder after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "クリーンアップを停止しました。クリック後に Homebrew のダウンロードキャッシュが別のフォルダに変わったため、プレビューに表示されたものとは別のファイルが削除される可能性があります。もう一度クリーンアップを開いて、現在削除される内容を確認してください。";
 "Clean Up stopped: brew.env changed after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "クリーンアップを停止しました。クリック後に brew.env が変更されたため、プレビューに表示されたものとは別のファイルが削除される可能性があります。もう一度クリーンアップを開いて、現在削除される内容を確認してください。";
-"Clean Up would free about %@, old versions and logs included." = "クリーンアップで約 %@ 空きます（古いバージョンとログを含む）。";
 "Clean Up would free about %@, logs included. Kept old versions stay." = "クリーンアップで約 %@ 空きます（ログを含む）。保持している古いバージョンは残ります。";
+"Clean Up would free about %@, old versions and logs included." = "クリーンアップで約 %@ 空きます（古いバージョンとログを含む）。";
 "Clean Up…" = "クリーンアップ…";
 "Clean up" = "クリーンアップ";
 "Clean up Homebrew" = "Homebrewをクリーンアップ";
@@ -610,8 +612,11 @@
 "GB/s" = "GB/s";
 "General" = "一般";
 "GitHub answered HTTP %lld." = "GitHubの応答: HTTP %lld。";
+"GitHub has no notes for this upgrade." = "GitHubにこのアップグレードのノートはありません。";
+"GitHub has no release that matches version %@." = "GitHubにバージョン%@と一致するリリースはありません。";
 "GitHub lists no release of Tankard." = "GitHubにTankardのリリースがありません。";
 "GitHub's answer couldn't be read." = "GitHubの応答を読み取れませんでした。";
+"GitHub's request limit is reached for now. Try again in an hour." = "GitHubのリクエスト上限に達しました。1時間後にもう一度お試しください。";
 "Goes only to sudo, never stored." = "sudoにのみ渡され、保存されません。";
 "Has Intel bottle" = "Intel bottleあり";
 "Has bottle" = "Bottleあり";
@@ -667,6 +672,7 @@
 "Homebrew isn't ready yet." = "Homebrewの準備ができていません。";
 "Homebrew isn't working" = "Homebrewが動作していません";
 "Homebrew loads formulae and casks from a third-party tap only once you trust the tap (brew trust). Trust it if you trust its author, then try again." = "Homebrew は、サードパーティの Tap を信頼するまで (brew trust)、その Tap のフォーミュラと Cask を読み込みません。作者を信頼できる場合は Tap を信頼してから、もう一度お試しください。";
+"Homebrew may also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it." = "Homebrewは「アップグレード前の待機」で待機中の%@もアップグレードする場合があります。このプランの項目と依存関係があるためです。";
 "Homebrew no longer installs or upgrades it." = "Homebrewはもうインストールもアップグレードもしません。";
 "Homebrew no longer maintains them, or soon won't. The Deprecated filter lists them, with the replacement when brew names one." = "Homebrewはもうメンテナンスしていないか、まもなく終了します。「非推奨」フィルタで一覧でき、brewが代替を示す場合はそれも表示されます。";
 "Homebrew no longer makes bottles (prebuilt packages) for Intel Macs, so standard Homebrew compiles most packages from source here, which is slow. Intelbrew is Homebrew with Intel bottles." = "HomebrewはIntel Mac用のbottle(ビルド済みパッケージ)をもう提供していないため、標準のHomebrewではここでほとんどのパッケージがソースからコンパイルされ、時間がかかります。IntelbrewはIntel用bottleを備えたHomebrewです。";
@@ -680,7 +686,6 @@
 "Homebrew updates it" = "Homebrew が更新";
 "Homebrew was busy" = "Homebrew が使用中でした";
 "Homebrew will also remove other packages" = "Homebrew は他のパッケージも削除します";
-"Homebrew may also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it." = "Homebrewは「アップグレード前の待機」で待機中の%@もアップグレードする場合があります。このプランの項目と依存関係があるためです。";
 "Homebrew © Homebrew contributors, BSD-2-Clause." = "Homebrew © Homebrewコントリビューター、BSD-2-Clause。";
 "Homebrew ▸ Health shows which folder isn't writable and how to fix it." = "Homebrew ▸ ヘルスチェックに、書き込めないフォルダと修正方法が表示されます。";
 "Homebrew's API (formulae.brew.sh)" = "HomebrewのAPI(formulae.brew.sh)";
@@ -887,6 +892,7 @@
 "No longer needed by anything: %@" = "もう何にも必要とされていません: %@";
 "No matches" = "一致なし";
 "No new upgrades" = "新しいアップグレードはありません";
+"No notes for this release." = "このリリースのノートはありません。";
 "No package matches “%@”." = "「%@」に一致するパッケージはありません。";
 "No packages in this group." = "このグループにパッケージはありません。";
 "No packages listed." = "パッケージは記載されていません。";
@@ -972,10 +978,12 @@
 "Old versions, stale downloads and old logs. The versions you use now stay installed." = "古いバージョン、不要なダウンロード、古いログ。いま使っているバージョンはインストールされたままです。";
 "Older %@ extensions (%@) are waiting to be removed on reboot." = "古い%@拡張機能(%@)が、再起動時に削除されるのを待っています。";
 "Older now (%lld)" = "以前のバージョン (%lld)";
+"Older releases may be missing here. The releases page has them all." = "古いリリースはここに表示されていない場合があります。リリース一覧ページにはすべてあります。";
 "On disk" = "ディスク上";
 "One brew uninstall each" = "それぞれ1回のbrew uninstall";
 "One password dialog for these apps, after the other upgrades: %@. Once started, this group can't be stopped partway: Stop Now lets it finish, and Tankard then checks each app." = "これらのアプリのパスワード入力は1回だけで、他のアップグレードの後に行います：%@。いったん開始すると、このグループは途中で停止できません。「今すぐ停止」では最後まで実行され、その後Tankardが各アプリを確認します。";
 "Online" = "オンライン";
+"Only Homebrew's packaging changed. It is still version %@." = "変更されたのはHomebrewのパッケージだけです。バージョンは%@のままです。";
 "Only available in Tankard.app." = "Tankard.appでのみ利用できます。";
 "Only if you really need this version. It downloads Homebrew's full package history, and you look after the old version yourself from then on." = "このバージョンがどうしても必要な場合のみ。Homebrewのパッケージ履歴をすべてダウンロードし、以後は古いバージョンを自分で管理することになります。";
 "Only the name matches, so this may be a different app rather than an older version of it." = "名前だけが一致しているため、古いバージョンではなく別のアプリかもしれません。";
@@ -984,6 +992,7 @@
 "Open Log" = "ログを開く";
 "Open Notification Settings" = "通知設定を開く";
 "Open Release Page" = "リリースページを開く";
+"Open Releases Page" = "リリース一覧ページを開く";
 "Open Software Update" = "ソフトウェア・アップデートを開く";
 "Open System Settings" = "システム設定を開く";
 "Open Tankard" = "Tankardを開く";
@@ -1707,6 +1716,7 @@
 "What is installed changed since this list was made. Nothing has run yet. Check the commands and click Restore again." = "このリストの作成後に、インストール済みの内容が変わりました。まだ何も実行されていません。コマンドを確認して、もう一度「復元」をクリックしてください。";
 "What this Brewfile lists" = "このBrewfileの記載内容";
 "What your packages, Homebrew's downloads and Tankard's copies use." = "パッケージ、Homebrew のダウンロード、Tankard のコピーが使っている容量です。";
+"What's Changed" = "変更点";
 "When upgrading" = "アップグレード時";
 "Where Homebrew gets formulae and casks. Click a tap to see what you installed from it." = "Homebrewがformulaとcaskを取得する場所です。tapをクリックすると、そこからインストールしたものが表示されます。";
 "Where Tankard can fix something itself, there's a button. Terminal commands are under Details." = "Tankardで直せるものにはボタンがあります。ターミナルコマンドは「詳細」にあります。";

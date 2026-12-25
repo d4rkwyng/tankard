@@ -143,6 +143,9 @@ TankardAppModel  no SwiftUI; everything the app does, tested on its own
                    state; AppStore+Storage has the flow
   WaitBeforeUpgrading  FirstSeenVersions (first-seen-versions.json: when each
                    offered version was first seen) and what waits
+  WhatsChanged     the release notes of an upgrade from GitHub: ReleaseTagStyle
+                   (which tag is which version), ReleaseNotesFeed (the requests)
+                   and WhatsChangedStore; UntrustedNotes makes them plain text
   CleanupStore     the Cleanup sheet's dry run, cache size and run (0.3)
   AppManagement    which steps need it, the block matcher, the settings links (0.3)
   ContextMenus     which right-click items appear, as pure functions (0.3)
@@ -561,6 +564,7 @@ the output.
       "autoUpdates": true,                         // casks only
       "dependencies": ["lz4"],                     // 0.2+: formulae it needs (receipt runtime deps; casks: depends_on formulae)
       "currentDependencies": ["lz4"],              // formulae: the tap's current declared dependencies (the new version's, when outdated)
+      "github": { "owner": "tukaani-project", "name": "xz", "tag": "v5.8.4" },  // when it downloads from GitHub
       "caskDependencies": [],                      // 0.2+, casks only: depends_on casks
       "caveats": "…"                               // 0.4: brew's caveats, when there are any
     }
@@ -1392,6 +1396,28 @@ response over 5 MB means "no new data": the cached copy stays, and Tankard asks 
 most once an hour (30 s timeout). The estimate is the median (else the last build),
 rounded up; hours from 90 minutes; no data means no estimate, never zero.
 
+**What's Changed** (`WhatsChanged`, `UntrustedNotes`). `Package.github` (`GitHubProject`) is the
+owner, name and tag in the download URL (`urls.stable`, with its git `tag`; a cask's `url`).
+A tap writes that URL, so only `https://github.com` with no user or port and names GitHub allows
+get through, and a saved list is checked again. A click makes one GET to
+`api.github.com/repos/<owner>/<name>/releases?per_page=30`, and one to `/releases/tags/<tag>` when
+the new version isn't among those 30. The session has no cookies, cache or credentials and sends
+`Accept-Language: en` in place of the Mac's languages; it stops at 8 MB or 30 s, uses the system
+proxy, and follows a redirect (a renamed project) only within `api.github.com`. 403 with
+`x-ratelimit-remaining: 0` or `retry-after`, and 429, are GitHub's limit.
+
+The new version's release is the one with the download's own tag, if that tag names the version
+as a whole ("1.2" is not in "v1.2.3" or "v11.2"); without such a tag, one whose whole tag is
+`1.2.3`, `v1.2.3`, `<name>-1.2.3` or `<name>-v1.2.3`. That tag gives the style (prefix, suffix,
+"." or "_" or "-", which part of a cask's `1.2.3,456`), and other releases count only if their tag
+has the same style and a plain version between the two; pre-releases don't. A formula's `_N`
+revision is dropped; when only that differs, nothing is asked. The notes are cut to 60,000
+characters, lose HTML, images, addresses, control and invisible characters, and are drawn as
+plain strings, never as Markdown. Page links are built from the owner, name
+and tag, not taken from the answer. Answers stay in memory until Tankard quits; a failure is asked
+again on the next click. `Dependencies.releaseNotes` is nil in tests (no link) and made up in the
+demo.
+
 **Check for Tankard Updates (0.8.1).** One GET to
 `api.github.com/repos/d4rkwyng/tankard/releases/latest` with a `Tankard/<version>`
 User-Agent. Not in demo mode. Upgrade with Homebrew runs `brew update`, then
@@ -1540,6 +1566,7 @@ TANKARD_DEMO=1 dist/Tankard.app/Contents/MacOS/Tankard     # same, from a termin
 | `TANKARD_DEMO_MENUBAR_SHOW=<package>\|upgrades\|vulnerable` | 0.8.3, demo only: a second after launch, does what a click on that menu-bar panel line does (selects the package in Installed, or opens the Upgrades or Vulnerable list). |
 | `TANKARD_SELF_UPDATING=1` | 0.4, demo only: "Include self-updating apps" on. |
 | `TANKARD_SNAPSHOT_VIEW=settings-upgrades` | 0.4: Settings → Upgrades. |
+| `TANKARD_SNAPSHOT_VIEW=whatschanged` | With `TANKARD_SELECT=<package>`: the What's Changed popover's content. `TANKARD_DEMO_WHATSCHANGED=1` (demo only) asks for its notes at launch. |
 | `TANKARD_DEMO_SHEET=taps` | 0.7, demo only: the Taps sheet. `TANKARD_DEMO_TAP_SELECT=<tap>` selects one, `TANKARD_DEMO_TAP_ADD=<user/repo>` opens Add's confirmation, `TANKARD_DEMO_TAP_SHOW=1` clicks Show Installed, `TANKARD_DEMO_TAP_REMOVE=1` asks to remove the selection. |
 | `TANKARD_BREW=<path>` | Use this brew instead of `/usr/local/bin/brew` or `/opt/homebrew/bin/brew`. |
 | `TANKARD_SEARCH=<text>` | 0.8.3: type this into the Installed search on launch (any mode; a pasted `brew install x` or the "Search Discover for" empty state). |

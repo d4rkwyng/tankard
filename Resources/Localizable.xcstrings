@@ -20836,6 +20836,58 @@
         }
       }
     },
+    "Asking GitHub…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub wird gefragt …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demande à GitHub…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preguntando a GitHub…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHubに問い合わせ中…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在请求 GitHub…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consultando o GitHub…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Richiesta a GitHub…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub에 요청 중…"
+          }
+        }
+      }
+    },
     "Asking brew info…": {
       "localizations": {
         "de": {
@@ -20884,6 +20936,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "brew info 요청 중…"
+          }
+        }
+      }
+    },
+    "Asks GitHub for this project's release notes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fragt GitHub nach den Versionshinweisen dieses Projekts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demande à GitHub les notes de version de ce projet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pide a GitHub las notas de la versión de este proyecto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このプロジェクトのリリースノートをGitHubに問い合わせます"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向 GitHub 请求此项目的发行说明"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pede ao GitHub as notas da versão deste projeto"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiede a GitHub le note di rilascio di questo progetto"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub에 이 프로젝트의 릴리스 노트를 요청합니다"
           }
         }
       }
@@ -26046,58 +26150,6 @@
         }
       }
     },
-    "Clean Up would free about %@, old versions and logs included.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aufräumen würde etwa %@ freigeben, alte Versionen und Protokolle eingeschlossen."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nettoyer libérerait environ %@, anciennes versions et journaux compris."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limpiar liberaría unos %@, incluidas las versiones antiguas y los registros."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "クリーンアップで約 %@ 空きます（古いバージョンとログを含む）。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "清理大约可释放 %@，包括旧版本和日志。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limpar liberaria cerca de %@, incluindo versões antigas e registros."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulisci libererebbe circa %@, comprese vecchie versioni e log."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "정리하면 이전 버전과 로그를 포함해 약 %@을(를) 확보합니다."
-          }
-        }
-      }
-    },
     "Clean Up would free about %@, logs included. Kept old versions stay.": {
       "localizations": {
         "de": {
@@ -26146,6 +26198,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "清理大约可释放 %@，包括日志。保留的旧版本不会删除。"
+          }
+        }
+      }
+    },
+    "Clean Up would free about %@, old versions and logs included.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufräumen würde etwa %@ freigeben, alte Versionen und Protokolle eingeschlossen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nettoyer libérerait environ %@, anciennes versions et journaux compris."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpiar liberaría unos %@, incluidas las versiones antiguas y los registros."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリーンアップで約 %@ 空きます（古いバージョンとログを含む）。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理大约可释放 %@，包括旧版本和日志。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpar liberaria cerca de %@, incluindo versões antigas e registros."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulisci libererebbe circa %@, comprese vecchie versioni e log."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정리하면 이전 버전과 로그를 포함해 약 %@을(를) 확보합니다."
           }
         }
       }
@@ -35980,6 +36084,110 @@
         }
       }
     },
+    "GitHub has no notes for this upgrade.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub hat keine Hinweise zu diesem Upgrade."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub n'a aucune note pour cette mise à niveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub no tiene notas para esta actualización."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHubにこのアップグレードのノートはありません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub 上没有此次升级的说明。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O GitHub não tem notas para esta atualização."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub non ha note per questo aggiornamento."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub에 이 업그레이드에 대한 노트가 없습니다."
+          }
+        }
+      }
+    },
+    "GitHub has no release that matches version %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub hat keine Veröffentlichung, die zu Version %@ passt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub n'a aucune publication correspondant à la version %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub no tiene ninguna publicación que coincida con la versión %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHubにバージョン%@と一致するリリースはありません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub 上没有与版本 %@ 匹配的发行版本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O GitHub não tem nenhum lançamento que corresponda à versão %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub non ha alcuna release corrispondente alla versione %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub에 버전 %@과(와) 일치하는 릴리스가 없습니다."
+          }
+        }
+      }
+    },
     "GitHub lists no release of Tankard.": {
       "localizations": {
         "de": {
@@ -36080,6 +36288,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "GitHub 응답을 읽을 수 없습니다."
+          }
+        }
+      }
+    },
+    "GitHub's request limit is reached for now. Try again in an hour.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Anfragelimit von GitHub ist vorerst erreicht. Versuche es in einer Stunde erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La limite de requêtes de GitHub est atteinte pour le moment. Réessayez dans une heure."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se alcanzó por ahora el límite de solicitudes de GitHub. Inténtalo de nuevo en una hora."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHubのリクエスト上限に達しました。1時間後にもう一度お試しください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前已达到 GitHub 的请求上限。请一小时后再试。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O limite de solicitações do GitHub foi atingido por enquanto. Tente de novo em uma hora."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per ora è stato raggiunto il limite di richieste di GitHub. Riprova tra un'ora."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 GitHub의 요청 한도에 도달했습니다. 한 시간 후에 다시 시도하세요."
           }
         }
       }
@@ -38997,6 +39257,58 @@
         }
       }
     },
+    "Homebrew may also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew upgradet möglicherweise auch %@ (noch in der Wartezeit von „Vor dem Upgrade warten“), weil etwas in diesem Plan davon abhängt oder dafür gebraucht wird."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew mettra peut-être aussi à niveau %@, encore en attente selon « Attendre avant la mise à niveau », car un élément de ce plan en dépend ou lui est nécessaire."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew puede actualizar también %@, todavía en espera por Esperar antes de actualizar, porque algo de este plan lo necesita o es necesario para ello."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewは「アップグレード前の待機」で待機中の%@もアップグレードする場合があります。このプランの項目と依存関係があるためです。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 可能还会升级 %@（仍因“升级前等待”而等待中），因为它与此计划中的某些项目存在依赖关系。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew também pode atualizar %@, ainda em espera por Esperar antes de atualizar, porque algo neste plano depende disso ou é necessário para isso."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew potrebbe aggiornare anche %@, ancora in attesa per Attendi prima di aggiornare, perché qualcosa in questo piano ne ha bisogno o gli è necessario."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew가 ‘업그레이드 전 대기’로 아직 대기 중인 %@도 업그레이드할 수 있습니다. 이 계획의 항목과 의존 관계가 있기 때문입니다."
+          }
+        }
+      }
+    },
     "Homebrew no longer installs or upgrades it.": {
       "localizations": {
         "de": {
@@ -39722,58 +40034,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homebrew가 다른 패키지도 제거합니다"
-          }
-        }
-      }
-    },
-    "Homebrew may also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Homebrew upgradet möglicherweise auch %@ (noch in der Wartezeit von „Vor dem Upgrade warten“), weil etwas in diesem Plan davon abhängt oder dafür gebraucht wird."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Homebrew mettra peut-être aussi à niveau %@, encore en attente selon « Attendre avant la mise à niveau », car un élément de ce plan en dépend ou lui est nécessaire."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Homebrew puede actualizar también %@, todavía en espera por Esperar antes de actualizar, porque algo de este plan lo necesita o es necesario para ello."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Homebrewは「アップグレード前の待機」で待機中の%@もアップグレードする場合があります。このプランの項目と依存関係があるためです。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Homebrew 可能还会升级 %@（仍因“升级前等待”而等待中），因为它与此计划中的某些项目存在依赖关系。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Homebrew também pode atualizar %@, ainda em espera por Esperar antes de atualizar, porque algo neste plano depende disso ou é necessário para isso."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Homebrew potrebbe aggiornare anche %@, ancora in attesa per Attendi prima di aggiornare, perché qualcosa in questo piano ne ha bisogno o gli è necessario."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Homebrew가 ‘업그레이드 전 대기’로 아직 대기 중인 %@도 업그레이드할 수 있습니다. 이 계획의 항목과 의존 관계가 있기 때문입니다."
           }
         }
       }
@@ -50771,6 +51031,58 @@
         }
       }
     },
+    "No notes for this release.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Hinweise zu dieser Version."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune note pour cette version."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay notas para esta versión."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このリリースのノートはありません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此版本没有说明。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há notas para esta versão."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna nota per questa versione."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 릴리스에는 노트가 없습니다."
+          }
+        }
+      }
+    },
     "No package matches “%@”.": {
       "localizations": {
         "de": {
@@ -55305,6 +55617,58 @@
         }
       }
     },
+    "Older releases may be missing here. The releases page has them all.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ältere Versionen können hier fehlen. Die Seite mit allen Versionen zeigt sie alle."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des versions plus anciennes peuvent manquer ici. La page des versions les contient toutes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pueden faltar versiones anteriores. La página de versiones las tiene todas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "古いリリースはここに表示されていない場合があります。リリース一覧ページにはすべてあります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此处可能缺少较早的版本。发行版本页面包含全部版本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versões mais antigas podem faltar aqui. A página de versões tem todas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui potrebbero mancare versioni precedenti. La pagina delle versioni le contiene tutte."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전 릴리스가 여기에 없을 수 있습니다. 릴리스 목록 페이지에는 모두 있습니다."
+          }
+        }
+      }
+    },
     "On disk": {
       "localizations": {
         "de": {
@@ -55509,6 +55873,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Online"
+          }
+        }
+      }
+    },
+    "Only Homebrew's packaging changed. It is still version %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur das Paket von Homebrew hat sich geändert. Es ist weiterhin Version %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seul le paquet de Homebrew a changé. C'est toujours la version %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo cambió el empaquetado de Homebrew. Sigue siendo la versión %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "変更されたのはHomebrewのパッケージだけです。バージョンは%@のままです。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅 Homebrew 的打包有变化。版本仍为 %@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só o empacotamento do Homebrew mudou. Continua sendo a versão %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È cambiato solo il pacchetto di Homebrew. La versione è ancora %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew의 패키징만 변경되었습니다. 버전은 여전히 %@입니다."
           }
         }
       }
@@ -55925,6 +56341,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "릴리스 페이지 열기"
+          }
+        }
+      }
+    },
+    "Open Releases Page": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seite mit allen Versionen öffnen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir la page des versions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir la página de versiones"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リリース一覧ページを開く"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开发行版本页面"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir a página de versões"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri la pagina delle versioni"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "릴리스 목록 페이지 열기"
           }
         }
       }
@@ -95343,6 +95811,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "패키지, Homebrew 다운로드, Tankard 사본이 사용하는 공간입니다."
+          }
+        }
+      }
+    },
+    "What's Changed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was ist neu"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveautés"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novedades"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "変更点"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新内容"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que mudou"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novità"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "변경 사항"
           }
         }
       }

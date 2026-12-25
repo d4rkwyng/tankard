@@ -92,6 +92,10 @@ public struct Package: Codable, Sendable, Identifiable, Equatable {
     /// The formula's or cask's homepage, from `brew info`. nil in reports
     /// written before Tankard 0.3, or when brew gives none.
     public var homepage: String? = nil
+    /// The GitHub project its download comes from (`urls.stable`, a cask's
+    /// `url`), for "What's Changed". nil when it comes from elsewhere, and
+    /// in older reports.
+    public var github: GitHubProject? = nil
     /// 0.4: the formulae this one declares directly (receipt entries with
     /// `declared_directly`, in brew's order), for the dependency tree. nil
     /// for casks (their `dependencies` are already direct) and in reports

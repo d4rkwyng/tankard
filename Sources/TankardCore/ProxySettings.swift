@@ -25,7 +25,7 @@ public struct ProxyURL: Sendable, Equatable {
 /// Tankard reads them from the app's environment and the shell profiles,
 /// the app's environment first, and passes the ones bin/brew keeps.
 /// Tankard's own URLSession requests (Discover's catalog, install counts,
-/// the update check) don't use them: URLSession follows the system proxy
+/// the update check, What's Changed) don't use them: URLSession follows the system proxy
 /// settings (System Settings ▸ Network ▸ Proxies, PAC files included), which
 /// is how other Mac apps behave, and a proxy the user sets only in a shell
 /// profile is for command-line tools.
