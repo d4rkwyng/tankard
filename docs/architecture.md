@@ -111,6 +111,8 @@ TankardAppModel  no SwiftUI; everything the app does, tested on its own
                    split across reads, ANSI stripped
   StatusCache      the cached StatusReport JSON
   DiscoverStore    @Observable: catalogue loading (on open, TTL), debounced search,
+                   the most installed packages before a search (from the install
+                   counts, `CatalogSearch.mostInstalled`; none in Intelbrew mode),
                    coalesced `brew info` batches for the rows on screen
   CatalogSources   APIFetcher/APICatalog (formulae.brew.sh, ETag + 1 h TTL) and
                    TapCatalog (local taps + `brew info`, Intelbrew mode)

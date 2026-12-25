@@ -858,6 +858,7 @@
 "More" = "More";
 "More filters" = "More filters";
 "More filters: Vulnerable, Pinned (packages brew won't upgrade), Installed by you (packages you installed yourself, not ones pulled in as dependencies), Has notes, Deprecated" = "More filters: Vulnerable, Pinned (packages brew won't upgrade), Installed by you (packages you installed yourself, not ones pulled in as dependencies), Has notes, Deprecated";
+"Most installed this month" = "Most installed this month";
 "Move that one to the Trash." = "Move that one to the Trash.";
 "Move the backed-up app from Caskroom back to Applications, or use Reinstall to download a fresh copy. Retrying the upgrade will not restore the app." = "Move the backed-up app from Caskroom back to Applications, or use Reinstall to download a fresh copy. Retrying the upgrade will not restore the app.";
 "Moved to the Trash (%lld)" = "Moved to the Trash (%lld)";

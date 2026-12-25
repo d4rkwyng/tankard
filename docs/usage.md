@@ -614,7 +614,10 @@ default.
 
 ## Install from Discover
 
-1. Click **Discover** (⌘2) and search. Formulae with a bottle for your Mac come first.
+1. Click **Discover** (⌘2). Before you search, it shows **Most installed this month**: the 50
+   packages with the most installs in the last 30 days (not in Intelbrew mode, or when the
+   counts can't be loaded). The kind and bottle filters apply; deprecated and disabled packages
+   are left out. Search for anything else: formulae with a bottle for your Mac come first.
 2. Select a package. The detail pane shows its homepage, license, dependencies, install
    counts for the last 30, 90 and 365 days, and the exact command.
 3. Click **Install <name>**.

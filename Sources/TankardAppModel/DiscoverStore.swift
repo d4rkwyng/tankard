@@ -41,7 +41,9 @@ public enum CatalogFailure {
 ///
 /// - The catalog loads when Discover is opened (`activate()`), never at
 ///   launch, and again only when older than the TTL.
-/// - Search is in memory, debounced, ranked by `CatalogSearch`.
+/// - Search is in memory, debounced, ranked by `CatalogSearch`. With nothing
+///   typed, the results are the most installed packages once the install
+///   counts are in (never in Intelbrew mode, which has none).
 /// - In Intelbrew mode rows start with only a name and description;
 ///   `brew info` fills in the rest in batches for the rows on screen and
 ///   the selection (`needDetails`).
@@ -76,6 +78,8 @@ public final class DiscoverStore {
     /// spaces-only field): the header says "Search N packages", not
     /// "0 results for “”".
     public var searchedNothing: Bool { resultsTerm.isEmpty }
+    /// The results are the most installed packages, not a search's.
+    public var showsMostInstalled: Bool { searchedNothing && !results.isEmpty }
     public private(set) var source = ""
     public private(set) var warning: String?
     public private(set) var casksEnabled = true
@@ -274,8 +278,9 @@ public final class DiscoverStore {
             analyticsLoadedAt = now()
             analyticsPhase = .ready
             analyticsTask = nil
-            // Re-rank what's on screen with the tie-break.
-            if !resultsQuery.isEmpty { await runSearch() }
+            // Re-ranks a search with the tie-break; with nothing typed, the
+            // most installed packages appear.
+            await runSearch()
         } catch {
             if analytics == nil { analyticsPhase = .failed(String(describing: error)) }
             analyticsTask = nil
@@ -305,11 +310,13 @@ public final class DiscoverStore {
 
     private func runSearch() async {
         let q = query, k = kind, entries = all, only = bottledOnly, pop = popularity
+        let mostInstalled = PastedCommand.searchTerm(q).isEmpty && !isLocalTaps
         // 0.8.5 (bug hunt L5): the previous search stops when a new one
         // starts (a detached task doesn't follow its caller's cancellation).
         searchWork?.cancel()
         let work = Task.detached(priority: .userInitiated) {
-            CatalogSearch.search(q, in: entries, kind: k, preferBottled: true, bottledOnly: only, popularity: pop)
+            mostInstalled ? CatalogSearch.mostInstalled(in: entries, popularity: pop, kind: k, bottledOnly: only)
+                : CatalogSearch.search(q, in: entries, kind: k, preferBottled: true, bottledOnly: only, popularity: pop)
         }
         searchWork = work
         let found = await withTaskCancellationHandler { await work.value } onCancel: { work.cancel() }

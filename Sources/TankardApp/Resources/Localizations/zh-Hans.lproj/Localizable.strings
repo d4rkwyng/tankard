@@ -858,6 +858,7 @@
 "More" = "更多";
 "More filters" = "更多筛选";
 "More filters: Vulnerable, Pinned (packages brew won't upgrade), Installed by you (packages you installed yourself, not ones pulled in as dependencies), Has notes, Deprecated" = "更多筛选：存在漏洞、已固定（brew 不会升级的软件包）、你安装的（你自己安装的软件包，而不是作为依赖项装入的）、有说明、已弃用";
+"Most installed this month" = "本月安装最多";
 "Move that one to the Trash." = "请将它移到废纸篓。";
 "Move the backed-up app from Caskroom back to Applications, or use Reinstall to download a fresh copy. Retrying the upgrade will not restore the app." = "请将 Caskroom 中备份的应用移回“应用程序”，或使用“重新安装”下载新副本。重试升级不会恢复该应用。";
 "Moved to the Trash (%lld)" = "移到废纸篓（%lld）";

@@ -89,6 +89,7 @@ struct DiscoverStrip: View {
                 Text(headline)
                     .font(.system(size: 13, weight: .medium))
                     .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
                 HStack(spacing: 6) {
                     Image(systemName: discover.isLocalTaps ? "internaldrive" : "globe")
                     Text(discover.source.isEmpty ? (discover.isLocalTaps ? String(localized: "Local taps") : "formulae.brew.sh") : discover.source)
@@ -127,6 +128,7 @@ struct DiscoverStrip: View {
         case .idle, .loading: return discover.isLocalTaps ? String(localized: "Reading the local taps…") : String(localized: "Loading Homebrew's catalog…")
         case .failed: return String(localized: "Couldn't load the catalog")
         case .ready:
+            if discover.showsMostInstalled { return String(localized: "Most installed this month") }
             // 0.9.4 (bug hunt): spaces alone searched nothing ("0 results for “”").
             if discover.searchedNothing { return String(localized: "Search \(discover.totalCount.formatted()) packages") }
             let n = discover.results.count
@@ -278,7 +280,9 @@ struct DiscoverTable: View {
                 }
             }
         case .ready:
-            if discover.query.trimmingCharacters(in: .whitespaces).isEmpty {
+            if discover.showsMostInstalled {
+                EmptyView()
+            } else if discover.query.trimmingCharacters(in: .whitespaces).isEmpty {
                 ContentUnavailableView("Search Homebrew", systemImage: "magnifyingglass",
                                        description: Text("Type a name or a word from a description."))
             } else if store.searchEmptyBecauseCasksOff {
