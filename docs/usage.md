@@ -894,6 +894,11 @@ shows the version really on disk; Details and Restore Points show both: "1.0 (Ho
 2.0)". To go forward again, click **Reinstall** in either: it unpins the app and installs the
 version Homebrew has now.
 
+To free the space a copy uses, remove it in **Homebrew ▸ Storage…** under **Kept previous
+versions**. Tankard asks first. The copy is deleted, not moved to the Trash, and Restore Points
+stops offering **Put Back…** for it. A copy an upgrade or a Put Back is using can't be removed,
+nor one whose app is put back right now: click **Reinstall** first.
+
 If Tankard quits or crashes in the middle, a whole app is still in place. The next launch says
 which version it is and where the other one is (next to it, named like
 "Firefox (Tankard 1A2B3C4D).app"), with **Show in Finder**. It deletes neither. If only part of
@@ -986,6 +991,19 @@ The **Services** tab (⌘3) lists `brew services`. Select one to see its details
   `HOMEBREW_NO_CLEANUP_FORMULAE` set to those formulae, shown in the command). Old versions
   it would remove are listed under "Removes old versions you could roll back to", and then
   Return doesn't run it: click **Clean Up**.
+- **Homebrew ▸ Storage…** shows what uses your disk: the total, then groups, biggest first.
+  Click a group to see each item in it, and a package to select it in Installed.
+  - **Apps** and **Command-line packages**, with old versions of formulae listed apart.
+  - **Download cache**, with **Clean Up…** and about how much it would free.
+  - **Kept previous versions**: the [copies for Put Back](#put-an-apps-previous-version-back).
+    **Remove…** deletes one, after a confirmation.
+  - **Safety copies** from Replace with Homebrew's Version, with **Show in Finder** only: one
+    may be the only copy of an app.
+
+  "At least" before a size means something couldn't be read or measured. Copies on the same
+  disk as their app share space with it at first, so the sizes can add up to more than is
+  really used. The line at the bottom is the total after each upgrade run, manual or automatic
+  (the last 50). It starts empty, and is saved only on this Mac.
 - **Homebrew ▸ Remove Unused Dependencies…** shows what `brew autoremove` would remove
   before it runs.
 - **File ▸ Export Brewfile…** saves a Brewfile of your taps, formulae and casks.
@@ -1168,7 +1186,7 @@ machine translations; corrections are welcome.
     Package**, grayed out, when none is),
     **Scan for Vulnerabilities**
   - **Health…**, **History…**
-  - **Clean Up…**, **Remove Unused Dependencies…**
+  - **Storage…**, **Clean Up…**, **Remove Unused Dependencies…**
   - **Taps…**, **Adopt Apps…**, **Restore Points…**
   - **Revert to Standard Homebrew…** (Intelbrew mode only), **Uninstall Homebrew…**
 - **Help:** **Tankard Help** (this page), **Homebrew Words Explained** (the

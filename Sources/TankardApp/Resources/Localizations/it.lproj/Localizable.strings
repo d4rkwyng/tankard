@@ -60,6 +60,7 @@
 "%@ has no bottle for this Mac, so brew compiles it and 1 dependency (%@). That can take a long time on older Macs." = "%@ non ha una bottle per questo Mac, quindi brew lo compila insieme a 1 dipendenza (%@). Può richiedere molto tempo sui Mac meno recenti.";
 "%@ has no bottle for this Mac, so brew compiles it. That can take a long time on older Macs." = "%@ non ha una bottle per questo Mac, quindi brew lo compila. Può richiedere molto tempo sui Mac meno recenti.";
 "%@ has nothing left to upgrade." = "%@ non ha più nulla da aggiornare.";
+"%@ in old versions" = "%@ in vecchie versioni";
 "%@ installed" = "%@ installato";
 "%@ is available, but it no longer supports macOS (it needs %@). Unpinning won't make it upgrade." = "%@ è disponibile, ma non supporta più macOS (richiede %@). Sbloccarlo non lo farà aggiornare.";
 "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Use Upgrade Anyway to unpin, upgrade, and pin it again, or unpin it to upgrade." = "%@ è disponibile, ma questo pacchetto è bloccato: brew upgrade e Aggiorna tutto lo saltano. Usa Aggiorna comunque per sbloccarlo, aggiornarlo e bloccarlo di nuovo, oppure sbloccalo per aggiornarlo.";
@@ -83,6 +84,7 @@
 "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@ è ancora in esecuzione dopo 10 minuti. Tankard non lo ha interrotto e indicherà cosa ha lasciato quando termina.";
 "%@ is still running the old version." = "%@ usa ancora la versione precedente.";
 "%@ is there but doesn't run. It said:" = "%@ è presente ma non si avvia. Ha risposto:";
+"%@ isn't installed where this copy came from, so this may be the only one you have. It is deleted, not moved to the Trash." = "%@ non è installata nella posizione da cui proviene questa copia, quindi potrebbe essere l'unica che hai. Viene eliminata, non spostata nel Cestino.";
 "%@ isn't pinned" = "%@ non è bloccata";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ non è ancora considerato attendibile. Esegui `%@` nel Terminale, oppure fai clic su Considera attendibile il tap…, poi riprova.";
 "%@ isn't where Homebrew installed it, or it can't be read. Reinstall it instead." = "%@ non è dove Homebrew l'ha installata, o non può essere letta. Reinstallala.";
@@ -113,6 +115,7 @@
 "%@ upgraded" = "%@ aggiornato";
 "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ è stata chiusa per l’aggiornamento, che non è terminato, ed è ancora chiusa. Riaprila quando vuoi.";
 "%@ was not running after the upgrade, so Tankard opened it again." = "%@ non era in esecuzione dopo l’aggiornamento, quindi Tankard l’ha riaperto.";
+"%@ was put back from this copy. Reinstall it first to get the newer version again." = "%@ è stata rimessa da questa copia. Reinstallala prima, per tornare alla versione più recente.";
 "%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again." = "%@ è stata aggiornata ed è chiusa. Riaprila quando vuoi; macOS potrebbe chiederti di nuovo l’accesso ad Accessibilità.";
 "%@ was updated to %@, but Homebrew reported an error. Tankard kept a copy of the old version at %@." = "L'app %1$@ è stata aggiornata alla versione %2$@, ma Homebrew ha segnalato un errore. Tankard ha tenuto una copia della vecchia versione in %3$@.";
 "%@ wasn't replaced." = "L'app %@ non è stata sostituita.";
@@ -230,6 +233,7 @@
 "A Terminal command you can copy to install everything in this Brewfile. Tankard doesn't run it." = "Un comando del Terminale che puoi copiare per installare tutto ciò che c'è in questo Brewfile. Tankard non lo esegue.";
 "A bottle is available for %@" = "È disponibile una bottle per %@";
 "A brew.env file also sets an Intelbrew variable. Tankard doesn't edit brew.env; remove it by hand, or brew keeps using the fork:\n" = "Anche un file brew.env imposta una variabile di Intelbrew. Tankard non modifica brew.env; rimuovila manualmente, altrimenti brew continua a usare il fork:\n";
+"A copy Tankard can't read" = "Una copia che Tankard non riesce a leggere";
 "A download didn't match its checksum" = "Un download non corrisponde al suo checksum";
 "A download failed. Check the internet connection (or a VPN or proxy), then retry." = "Un download non è riuscito. Controlla la connessione a internet (o una VPN o un proxy), poi riprova.";
 "A newer version" = "Una versione più recente";
@@ -285,12 +289,14 @@
 "Always dark." = "Sempre scuro.";
 "Always light." = "Sempre chiaro.";
 "An app that watches your keyboard (a dictation, launcher or key-remapping app) is never upgraded while it is open, even with \"Don't quit running apps\" on." = "Un’app che monitora la tastiera (dettatura, launcher o rimappatura dei tasti) non viene mai aggiornata finché è aperta, nemmeno con \"Non chiudere le app in esecuzione\" attivo.";
+"An empty copy" = "Una copia vuota";
 "An independent app for Homebrew (brew.sh)." = "Un'app indipendente per Homebrew (brew.sh).";
 "An install from your last session is still running" = "Un’installazione della tua ultima sessione è ancora in corso";
 "An older %@ (%@) is waiting to be removed on reboot." = "Una versione precedente di %@ (%@) è in attesa di essere rimossa al riavvio.";
 "An older app may not be able to open data that the newer version changed. Back up anything important first." = "Un'app meno recente potrebbe non riuscire ad aprire i dati modificati dalla versione più recente. Fai prima un backup di ciò che è importante.";
 "An older copy of Tankard is still running. Quit it to finish updating." = "Una copia precedente di Tankard è ancora aperta. Chiudila per completare l’aggiornamento.";
 "An unfinished copy is next to it, as %@." = "Una copia incompleta si trova accanto, con il nome %@.";
+"An upgrade or a Put Back is using this copy." = "Un aggiornamento o un ripristino sta usando questa copia.";
 "Another Homebrew command is running" = "È in esecuzione un altro comando Homebrew";
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "Un altro comando Homebrew teneva il blocco di brew. Riprova quando ha finito.";
 "Another Homebrew run (in Terminal, or another app) was probably installing the same package at the same moment. Retry once it has finished." = "Un’altra esecuzione di Homebrew (nel Terminale o in un’altra app) stava probabilmente installando lo stesso pacchetto nello stesso momento. Riprova quando ha finito.";
@@ -304,7 +310,10 @@
 "App can't be read: no copy kept" = "App illeggibile: nessuna copia";
 "App updates itself" = "L'app stessa";
 "Appearance" = "Aspetto";
+"Apps" = "App";
 "Apps (casks) are turned off" = "Le app (cask) sono disattivate";
+"Apps from before their last upgrade, for Put Back in Restore Points" = "App di prima dell'ultimo aggiornamento, per Rimetti in Punti di ripristino";
+"Apps installed as casks" = "App installate come cask";
 "Apps that update themselves keep doing so. Your choice of who updates each one is saved with the adoption." = "Le app che si aggiornano da sole continuano a farlo. La scelta di chi aggiorna ciascuna app viene salvata con l'adozione.";
 "Apps you installed yourself that Homebrew can manage: %lld" = "App installate da te che Homebrew può gestire: %lld";
 "Apps you installed yourself that a Homebrew cask also installs. Adopting lets brew update them, without reinstalling." = "App installate da te che un cask di Homebrew installa anche. Adottarle permette a brew di aggiornarle, senza reinstallarle.";
@@ -313,6 +322,7 @@
 "Asking brew info…" = "Richiesta a brew info…";
 "Asks first, then turns apps on" = "Chiede prima, poi attiva le app";
 "Asks for your password first, while you're still connected. The app restarts briefly afterward; your remote session may drop for a moment and reconnect." = "Chiede prima la password, mentre sei ancora connesso. Subito dopo l’app si riavvia per un attimo; la sessione remota può cadere per un momento e poi riconnettersi.";
+"At least %@" = "Almeno %@";
 "At this Mac, Tankard upgrades these as usual. From here, upgrade %@ each on its own; it may drop your connection for a moment, so do it when you can reconnect." = "Su questo Mac, Tankard li aggiorna come al solito. Da qui, aggiorna %@ ciascuno singolarmente; la connessione potrebbe cadere per un attimo, quindi fallo quando puoi riconnetterti.";
 "At this Mac, Tankard upgrades these as usual. From here, upgrade %@ on its own; it may drop your connection for a moment, so do it when you can reconnect." = "Su questo Mac, Tankard li aggiorna come al solito. Da qui, aggiorna %@ singolarmente; la connessione potrebbe cadere per un attimo, quindi fallo quando puoi riconnetterti.";
 "At this Mac, Tankard upgrades these as usual. Upgrading them from here would drop your connection." = "Su questo Mac, Tankard li aggiorna come al solito. Da qui, aggiornarli interromperebbe la connessione.";
@@ -388,6 +398,7 @@
 "Checking for updates…" = "Ricerca aggiornamenti…";
 "Checking the new app…" = "Controllo della nuova app…";
 "Checking the running app…" = "Controllo dell’app in esecuzione…";
+"Checking what Clean Up would free…" = "Verifica di quanto libererebbe Pulisci…";
 "Checking what brew upgraded…" = "Verifica di cosa ha aggiornato brew…";
 "Checking what can be removed…" = "Verifica di cosa si può rimuovere…";
 "Checking what is still installed…" = "Controllo di ciò che è ancora installato…";
@@ -402,9 +413,11 @@
 "Chromium version: reading…" = "Versione di Chromium: lettura…";
 "Chromium version: unknown" = "Versione di Chromium: sconosciuta";
 "Clean Up" = "Pulisci";
+"Clean Up has nothing to remove." = "Pulisci non ha nulla da rimuovere.";
 "Clean Up is off. Tankard can't confirm that Homebrew's autoremove stays off, so Clean Up could also uninstall formulae this preview doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "Pulisci è disattivato. Tankard non può confermare che l'autoremove di Homebrew resti disattivato, quindi Pulisci potrebbe disinstallare anche formule che questa anteprima non elenca. Controlla %@: il file deve essere leggibile, con HOMEBREW_NO_AUTOREMOVE=1 o senza quella riga, e ogni riga HOMEBREW_XDG_CONFIG_HOME deve indicare un percorso completo.";
 "Clean Up stopped: Homebrew's download cache moved to another folder after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "Pulisci si è fermato: la cache dei download di Homebrew ha cambiato cartella dopo il clic, quindi potrebbe rimuovere file diversi da quelli mostrati nell'anteprima. Apri di nuovo Pulisci per vedere che cosa rimuoverebbe ora.";
 "Clean Up stopped: brew.env changed after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "Pulisci si è fermato: brew.env è cambiato dopo il clic, quindi potrebbe rimuovere file diversi da quelli mostrati nell'anteprima. Apri di nuovo Pulisci per vedere che cosa rimuoverebbe ora.";
+"Clean Up would free about %@, old versions and logs included." = "Pulisci libererebbe circa %@, comprese vecchie versioni e log.";
 "Clean Up…" = "Pulisci…";
 "Clean up" = "Pulisci";
 "Clean up Homebrew" = "Pulisci Homebrew";
@@ -418,8 +431,10 @@
 "Close Window" = "Chiudi finestra";
 "Closing this window doesn't stop the upgrade." = "Chiudere questa finestra non interrompe l'aggiornamento.";
 "Collapse" = "Comprimi";
+"Collapsed" = "Compresso";
 "Come back and click I've done this." = "Torna qui e fai clic su L'ho fatto.";
 "Command" = "Comando";
+"Command-line packages" = "Pacchetti da riga di comando";
 "Commands in your shell may run the system's copy instead of Homebrew's. Only your shell profile changes this." = "I comandi nella tua shell potrebbero eseguire la copia del sistema invece di quella di Homebrew. Solo il profilo della shell cambia questo comportamento.";
 "Compares versions as brew does. Packages that don't qualify are skipped and logged, to upgrade by hand. Versions that can't be compared (dates, letters) upgrade automatically only under All versions." = "Confronta le versioni come fa brew. I pacchetti non idonei vengono saltati e registrati, da aggiornare manualmente. Le versioni non confrontabili (date, lettere) si aggiornano automaticamente solo con Tutte le versioni.";
 "Compiles" = "Compilazioni";
@@ -428,6 +443,7 @@
 "Continue only if you trust whoever wrote this file." = "Continua solo se ti fidi di chi ha scritto questo file.";
 "Continue without relaunching" = "Continua senza riavviare";
 "Copied" = "Copiato";
+"Copies on the same disk as their app share space with it at first, so these sizes can add up to more than is really used." = "Le copie sullo stesso disco della loro app all'inizio condividono lo spazio con essa, quindi la somma di queste dimensioni può superare lo spazio realmente usato.";
 "Copy %@ aside first, then run `brew uninstall --cask --force %@`, then put the app back." = "Copia l'app %@ da parte prima, poi esegui `brew uninstall --cask --force %@` e rimetti l'app.";
 "Copy All" = "Copia tutto";
 "Copy Brewfile" = "Copia Brewfile";
@@ -444,6 +460,7 @@
 "Core: API mode, not the Intelbrew fork" = "Core: modalità API, non il fork Intelbrew";
 "Core: Intelbrew fork · brew: upstream (%@)" = "Core: fork Intelbrew · brew: upstream (%@)";
 "Core: not the Intelbrew fork" = "Core: non il fork Intelbrew";
+"Couldn't be measured" = "Non misurabile";
 "Couldn't check for updates" = "Impossibile verificare gli aggiornamenti";
 "Couldn't check for upgrades" = "Impossibile cercare aggiornamenti";
 "Couldn't check whether %@ restarted after the update." = "Impossibile verificare se %@ si è riavviata dopo l’aggiornamento.";
@@ -467,6 +484,7 @@
 "Count %@ as an upgrade again" = "Conta di nuovo %@ come aggiornamento";
 "Critical" = "Critica";
 "Dark" = "Scuro";
+"Date" = "Data";
 "Day" = "Giorno";
 "Deep purple and amber, like the icon. Dark underneath." = "Viola intenso e ambra, come l'icona. Scuro di base.";
 "Default (Homebrew updates it)" = "Predefinito (Homebrew)";
@@ -541,6 +559,7 @@
 "Exit" = "Uscita";
 "Exit code" = "Codice di uscita";
 "Expand (%lld)" = "Espandi (%lld)";
+"Expanded" = "Espanso";
 "Explain" = "Spiega";
 "Export Brewfile" = "Esporta Brewfile";
 "Export Brewfile…" = "Esporta Brewfile…";
@@ -569,6 +588,7 @@
 "Formulae that build from source may fail. The App Store updates Xcode." = "Le formulae che si compilano dai sorgenti potrebbero non riuscire. L'App Store aggiorna Xcode.";
 "Formulae with a bottle for this Mac (Intelbrew's or Homebrew's). The rest have no bottle here." = "Formule con una bottle per questo Mac (Intelbrew o Homebrew). Le altre non hanno una bottle qui.";
 "Formulae with a bottle for this Mac. The rest have no bottle here." = "Formule con una bottle per questo Mac. Le altre non hanno una bottle qui.";
+"Formulae, with their older versions listed apart" = "Formule, con le vecchie versioni elencate a parte";
 "Free up some space (Clean Up helps), then retry." = "Libera spazio (Pulisci aiuta), poi riprova.";
 "From Homebrew's security check (OSV.dev)." = "Dal controllo di sicurezza di Homebrew (OSV.dev).";
 "From brew vulns (OSV.dev)." = "Da brew vulns (OSV.dev).";
@@ -611,6 +631,7 @@
 "Homebrew can't read this package any more, so it won't upgrade it. brew says: %@" = "Homebrew non riesce più a leggere questo pacchetto, quindi non lo aggiornerà. brew dice: %@";
 "Homebrew changed packages after this list was read. Refresh it before continuing." = "Homebrew ha modificato dei pacchetti dopo la lettura di questo elenco. Aggiornalo prima di continuare.";
 "Homebrew couldn't reach the network" = "Homebrew non è riuscito a raggiungere la rete";
+"Homebrew couldn't say what Clean Up would free." = "Homebrew non ha saputo dire quanto libererebbe Pulisci.";
 "Homebrew couldn't write to its folders" = "Homebrew non è riuscito a scrivere nelle sue cartelle";
 "Homebrew doesn't list Tankard %@ yet: the tap can take a little while after a release. Try again later, or download it." = "Homebrew non elenca ancora Tankard %@: il tap può richiedere un po’ di tempo dopo una versione. Riprova più tardi o scaricalo.";
 "Homebrew doesn't uninstall pinned packages. Unpin %@ first, or keep it." = "Homebrew non disinstalla i pacchetti bloccati. Sblocca prima %@ o tienilo.";
@@ -760,12 +781,14 @@
 "Keg-only: deliberately left out of Homebrew's shared folders, so your shell doesn't find its commands by default." = "Keg-only: di proposito non collegato alle cartelle condivise di Homebrew, quindi la shell non trova i suoi comandi di default.";
 "Kegs" = "Keg";
 "Kept" = "Conservata";
+"Kept previous versions" = "Versioni precedenti conservate";
 "Kind" = "Tipo";
 "Label" = "Etichetta";
 "Last auto-update: %@ · %@" = "Ultimo aggiornamento automatico: %@ · %@";
 "Last refresh failed" = "Ultimo aggiornamento non riuscito";
 "Later" = "Più tardi";
 "Leave %@ out of Upgrade All, the counts and auto-update. Upgrade still works by hand; a newer version clears this." = "Escludi %@ da Aggiorna tutto, dai conteggi e dall'aggiornamento automatico. L'aggiornamento manuale funziona ancora; una versione più recente annulla questa esclusione.";
+"Left from a removal" = "Resto di una rimozione";
 "Left out because you're connected remotely: %@." = "Escluso perché sei connesso da remoto: %@.";
 "Left out, changed or done since: %@" = "Esclusi, cambiati o già fatti: %@";
 "Left to the app: %@ isn't in Upgrade All or auto-update." = "Lasciata all'app: %@ non è in Aggiorna tutto né nell'aggiornamento automatico.";
@@ -787,12 +810,14 @@
 "Low" = "Bassa";
 "MB" = "MB";
 "MB/s" = "MB/s";
+"Made before Replace with Homebrew's Version. One may be the only copy of an app, so Tankard never deletes them here." = "Create prima di “Sostituisci con la versione di Homebrew”. Una potrebbe essere l'unica copia di un'app, quindi Tankard qui non le elimina mai.";
 "Made by d4rkwyng" = "Realizzato da d4rkwyng";
 "Marked from the cask's pkg artifact. Other casks may still ask for a password." = "Contrassegnato dall'artefatto pkg del cask. Altri cask potrebbero comunque chiedere una password.";
 "Matched by app ID" = "Trovata per ID app";
 "Matched by name and developer" = "Trovata per nome e sviluppatore";
 "Matched by name and website" = "Trovata per nome e sito web";
 "Matched by name only — check before adopting" = "Trovata solo per nome — controlla prima di adottare";
+"Measuring…" = "Misurazione…";
 "Medium" = "Media";
 "Menu bar and Dock" = "Barra dei menu e Dock";
 "Minor and patch only" = "Solo minori e patch";
@@ -861,6 +886,7 @@
 "No service matches “%@”." = "Nessun servizio corrisponde a “%@”.";
 "No services" = "Nessun servizio";
 "No vulnerable package has an upgrade yet." = "Nessun pacchetto vulnerabile ha ancora un aggiornamento.";
+"None" = "Nessuno";
 "None of the installed formulae has a background service." = "Nessuna delle formulae installate ha un servizio in background.";
 "None of your zsh or bash startup files sets them, so nothing is edited." = "Nessuno dei tuoi file di avvio zsh o bash le imposta, quindi non viene modificato nulla.";
 "Normally an open app is closed while it upgrades and opened again afterwards. With this on, it keeps running and the new version starts the next time you open it." = "Di solito un'app aperta viene chiusa durante l'aggiornamento e riaperta dopo. Con questa opzione attiva, resta in esecuzione e la nuova versione si avvia la prossima volta che la apri.";
@@ -922,6 +948,7 @@
 "Nothing was removed because keeping %@ failed." = "Non è stato rimosso nulla perché non è stato possibile mantenere %@.";
 "Nothing will compile from source." = "Niente verrà compilato dai sorgenti.";
 "Nothing yet" = "Ancora niente";
+"Nothing yet. Tankard adds a point after each upgrade run and keeps the last %lld." = "Ancora nulla. Tankard aggiunge un punto dopo ogni aggiornamento e conserva gli ultimi %lld.";
 "Notifications are off for Tankard, so runs are only in the Auto-update log. " = "Le notifiche per Tankard sono disattivate, quindi le esecuzioni compaiono solo nel registro dell'aggiornamento automatico. ";
 "Notify me about new upgrades" = "Avvisami dei nuovi aggiornamenti";
 "OK" = "OK";
@@ -959,6 +986,7 @@
 "Open the full log in its default app" = "Apri il registro completo nell’app predefinita";
 "Opened in Terminal. It lists the commands again and waits for Return. When it finishes, open a new terminal window and click Refresh here." = "Aperto nel Terminale. Elenca di nuovo i comandi e attende Invio. Al termine, apri una nuova finestra del terminale e clicca su Aggiorna qui.";
 "Opened in Terminal. It waits for Return, then Homebrew's uninstaller asks once more. When it finishes, quit Tankard." = "Aperto nel Terminale. Attende Invio, poi il programma di disinstallazione di Homebrew chiede ancora una volta conferma. Al termine, chiudi Tankard.";
+"Opens Clean Up with its preview. Nothing is removed yet." = "Apre Pulisci con la sua anteprima. Non viene ancora rimosso nulla.";
 "Opens System Settings, where macOS offers the Command Line Tools update" = "Apre Impostazioni di Sistema, dove macOS propone l'aggiornamento degli strumenti da riga di comando";
 "Opens Tankard when you log in, as a macOS login item." = "Apre Tankard quando accedi, come elemento di login di macOS.";
 "Opens Terminal. Nothing is typed or run for you." = "Apre il Terminale. Nulla viene digitato o eseguito al posto tuo.";
@@ -1007,6 +1035,7 @@
 "Put Back…" = "Rimetti…";
 "Put back" = "Rimessa";
 "Puts back the version Homebrew has now, which may be newer than %@." = "Ripristina la versione che Homebrew ha ora, che potrebbe essere più recente di %@.";
+"Putting %@ back was interrupted, and this copy may still be needed. Move the extra app next to it to the Trash first." = "Il ripristino di %@ è stato interrotto e questa copia potrebbe servire ancora. Sposta prima nel Cestino l'app in più accanto a essa.";
 "Putting %@ back was interrupted." = "Il ripristino di %@ è stato interrotto.";
 "Putting %@ back was interrupted. Nothing was deleted." = "Il ripristino di %@ è stato interrotto. Non è stato eliminato nulla.";
 "Quit" = "Esci";
@@ -1056,6 +1085,7 @@
 "Remove" = "Rimuovi";
 "Remove %@?" = "Rimuovere %@?";
 "Remove %lld" = "Rimuovi %lld";
+"Remove Tankard's copy of %@ %@?" = "Rimuovere la copia di %@ %@ conservata da Tankard?";
 "Remove Unused Dependencies" = "Rimuovi le dipendenze inutilizzate";
 "Remove Unused Dependencies…" = "Rimuovi le dipendenze inutilizzate…";
 "Remove tap" = "Rimuovi tap";
@@ -1074,6 +1104,7 @@
 "Removes old versions, stale downloads and old logs" = "Rimuove vecchie versioni, download obsoleti e vecchi log";
 "Remove…" = "Rimuovi…";
 "Removing tap" = "Rimozione del tap";
+"Removing the copy…" = "Rimozione della copia…";
 "Removing unused dependencies" = "Rimozione delle dipendenze inutilizzate";
 "Reopen Tankard yourself" = "Riapri Tankard manualmente";
 "Replace" = "Sostituisci";
@@ -1094,6 +1125,7 @@
 "Restore %lld packages?" = "Ripristinare %lld pacchetti?";
 "Restore Plan…" = "Piano di ripristino…";
 "Restore Points" = "Punti di ripristino";
+"Restore Points can't put this version back afterwards. The installed app stays. The copy is deleted, not moved to the Trash." = "Dopo, i Punti di ripristino non potranno più rimettere questa versione. L'app installata resta. La copia viene eliminata, non spostata nel Cestino.";
 "Restore Points can't roll back to these after Clean Up." = "Dopo Pulisci, i punti di ripristino non potranno tornare a queste versioni.";
 "Restore Points can't roll back to these after Clean Up. To keep old versions, turn on “Keep the previous version after upgrades” in Restore Points." = "Dopo Pulisci, i punti di ripristino non potranno tornare a queste versioni. Per conservare le vecchie versioni, attiva «Conserva la versione precedente dopo gli aggiornamenti» nei punti di ripristino.";
 "Restore Points…" = "Punti di ripristino…";
@@ -1134,6 +1166,7 @@
 "Runs only while Tankard is running, on AC power, after %lld minutes without keyboard or mouse input. A run that was missed (the Mac was asleep or Tankard wasn't open) happens once, at the next chance. Off by default." = "Viene eseguito solo mentre Tankard è in esecuzione, con alimentazione di rete, dopo %lld minuti senza input da tastiera o mouse. Un'esecuzione saltata (il Mac era in stop o Tankard non era aperto) avviene una sola volta, alla prima occasione utile. Disattivato per impostazione predefinita.";
 "Safe mode (always on):" = "Modalità sicura (sempre attiva):";
 "Safe mode: bottles only; skips pinned packages and running apps." = "Modalità sicura: solo bottle; salta i pacchetti bloccati e le app in esecuzione.";
+"Safety copies" = "Copie di sicurezza";
 "Save Now" = "Salva ora";
 "Saved before each upgrade and auto-update run. The last %lld are kept." = "Salvato prima di ogni aggiornamento e di ogni esecuzione dell'aggiornamento automatico. Vengono conservati gli ultimi %lld.";
 "Saved by hand" = "Salvato manualmente";
@@ -1213,6 +1246,7 @@
 "Show vulnerable packages in Tankard" = "Mostra i pacchetti vulnerabili in Tankard";
 "Showing the last data Tankard read." = "Vengono mostrati gli ultimi dati letti da Tankard.";
 "Shows a tankard icon with the number of upgrades ready. While it's on, closing the window keeps Tankard running." = "Mostra un tankard con il numero di aggiornamenti pronti. Finché è attivo, chiudere la finestra lascia Tankard in esecuzione.";
+"Shows it in Installed" = "Lo mostra in Installati";
 "Shows the Bottle available list" = "Mostra l’elenco “Bottle disponibile”";
 "Shows what a Brewfile lists, without running it" = "Mostra cosa elenca un Brewfile, senza eseguirlo";
 "Shows what will change first" = "Mostra prima cosa cambierà";
@@ -1241,6 +1275,7 @@
 "Some packages couldn't be checked: %@." = "Non è stato possibile controllare alcuni pacchetti: %@.";
 "Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated." = "Alcuni pacchetti sono stati saltati o lasciati al loro sistema di aggiornamento mentre questo era aperto. Il piano ora mostra ciò che è ancora da aggiornare.";
 "Some taps aren't trusted" = "Alcuni tap non sono attendibili";
+"Something couldn't be read, so the real total is higher." = "Qualcosa non è stato letto, quindi il totale reale è maggiore.";
 "Source" = "Origine";
 "Space used by Homebrew's downloaded files" = "Spazio occupato dai file scaricati da Homebrew";
 "Standard user account" = "Account utente standard";
@@ -1279,6 +1314,8 @@
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and the group's other apps don't get the password. Tankard then checks each app." = "Arrestare ora chiude la finestra della password, quindi Homebrew interrompe %@ con il proprio ripristino, e le altre app del gruppo non ricevono la password. Tankard controlla quindi ogni app.";
 "Stopping…" = "Arresto…";
 "Stops by itself after 60 seconds." = "Si arresta da solo dopo 60 secondi.";
+"Storage" = "Spazio";
+"Storage…" = "Spazio…";
 "Sunday" = "Domenica";
 "Swaps an install without a bottle for a bottle" = "Sostituisce un'installazione senza bottle con una bottle";
 "Swaps installs without a bottle for Intelbrew bottles" = "Sostituisce le installazioni senza bottle con le bottle di Intelbrew";
@@ -1397,10 +1434,14 @@
 "The cask names no app ID. The app's name matches, and its ID names the developer of the cask's website." = "Il cask non indica alcun ID app. Il nome dell’app corrisponde e il suo ID indica lo sviluppatore del sito web del cask.";
 "The cask says this app updates itself (auto_updates)." = "Il cask indica che questa app si aggiorna da sola (auto_updates).";
 "The copy Tankard kept of %@ isn't whole any more, so it can't be put back." = "La copia di %@ conservata da Tankard non è più integra, quindi non può essere rimessa.";
+"The copy of %@ can't be put back any more, but some of its files couldn't be deleted (%@). Tankard tries again after the next refresh." = "La copia di %@ non può più essere rimessa, ma alcuni suoi file non sono stati eliminati (%@). Tankard riproverà dopo il prossimo aggiornamento dell'elenco.";
+"The copy of %@ wasn't removed." = "La copia di %@ non è stata rimossa.";
+"The copy of %@ wasn't removed: %@" = "La copia di %@ non è stata rimossa: %@";
 "The disk is full" = "Il disco è pieno";
 "The download isn't on the server" = "Il download non è sul server";
 "The download took too long and was stopped; each upgrade downloads what's missing itself" = "Il download ha richiesto troppo tempo ed è stato interrotto; ogni aggiornamento scarica da sé ciò che manca";
 "The file brew downloaded isn't the one it expected: often an interrupted download, or a package that changed since brew last updated. Refresh (it runs brew update), then retry." = "Il file scaricato da brew non è quello atteso: spesso un download interrotto, o un pacchetto cambiato dall'ultimo brew update. Aggiorna l'elenco (esegue brew update), poi riprova.";
+"The folder can't be read." = "La cartella non può essere letta.";
 "The install from your last session has ended" = "L’installazione della tua ultima sessione è terminata";
 "The install keeps running, and Tankard checks it next launch." = "L’installazione continua, e Tankard la controlla al prossimo avvio.";
 "The installer asks for your password and runs in Terminal. When it finishes, come back and click Check Again." = "Il programma di installazione chiede la tua password e viene eseguito nel Terminale. Al termine, torna qui e clicca su Controlla di nuovo.";
@@ -1409,6 +1450,7 @@
 "The last background check for new versions failed. Tankard tries again later; Refresh checks now." = "L'ultima ricerca di nuove versioni in background non è riuscita. Tankard riproverà più tardi; Aggiorna controlla subito.";
 "The last scan (%@) found none." = "L’ultima scansione (%@) non ne ha trovate.";
 "The last upgrade didn't finish" = "L'ultimo aggiornamento non è terminato";
+"The line starts after the next upgrade run." = "La linea inizia dopo il prossimo aggiornamento.";
 "The list changed while this sheet was open, so nothing was removed. Check the new list, then click Remove again." = "L'elenco è cambiato mentre questa finestra era aperta, quindi non è stato rimosso nulla. Controlla il nuovo elenco, poi fai di nuovo clic su Rimuovi.";
 "The log below shows what brew printed" = "Il registro qui sotto mostra cosa ha stampato brew";
 "The log file is no longer there" = "Il file di registro non esiste più";
@@ -1470,6 +1512,7 @@
 "This cask runs an installer package, which can put files anywhere, so Tankard doesn't keep a copy when it upgrades." = "Questo cask esegue un pacchetto di installazione, che può mettere file ovunque, quindi Tankard non ne conserva una copia durante l'aggiornamento.";
 "This cask runs an installer package, which ignores --adopt: brew would run the installer again, with your password." = "Questo cask esegue un pacchetto di installazione, che ignora --adopt: brew rieseguirebbe il programma di installazione, con la tua password.";
 "This cask's app updates itself, so brew would adopt it without comparing it with the download. Tankard offers that only when the app's ID is one the cask names, and this app's isn't." = "L’app di questo cask si aggiorna da sola, quindi brew la adotterebbe senza confrontarla con il download. Tankard lo propone solo se l’ID dell’app è uno di quelli indicati dal cask, e qui non lo è.";
+"This copy isn't there any more." = "Questa copia non c'è più.";
 "This file is larger than %lld MB, too large for a Brewfile, so Tankard didn't read it." = "Questo file è più grande di %lld MB, troppo grande per un Brewfile, quindi Tankard non lo ha letto.";
 "This file isn't UTF-8 text, so Tankard didn't read it as a Brewfile." = "Questo file non è testo UTF-8, quindi Tankard non lo ha letto come Brewfile.";
 "This is a device, not a Brewfile, so Tankard didn't read it." = "Questo è un dispositivo, non un Brewfile, quindi Tankard non lo ha letto.";
@@ -1499,6 +1542,7 @@
 "To upgrade %@ (about %lld of %lld that need your password)." = "Per aggiornare %@ (circa %lld di %lld che richiedono la password).";
 "To upgrade %@." = "Per aggiornare %@.";
 "Top 200 results for “%@”" = "Primi 200 risultati per “%@”";
+"Total after each upgrade run" = "Totale dopo ogni aggiornamento";
 "Tries a harmless write in an app Homebrew installed, as Homebrew does, and removes it at once" = "Prova una scrittura innocua in un'app installata da Homebrew, come fa Homebrew, e la rimuove subito";
 "Trust" = "Considera attendibile";
 "Trust %@?" = "Considerare attendibile %@?";
@@ -1646,6 +1690,7 @@
 "What installing the missing items would do, before anything runs" = "Cosa farebbe l'installazione degli elementi mancanti, prima che venga eseguito qualcosa";
 "What is installed changed since this list was made. Nothing has run yet. Check the commands and click Restore again." = "Ciò che è installato è cambiato dalla creazione di questo elenco. Non è stato ancora eseguito nulla. Controlla i comandi e fai di nuovo clic su Ripristina.";
 "What this Brewfile lists" = "Cosa elenca questo Brewfile";
+"What your packages, Homebrew's downloads and Tankard's copies use." = "Quanto occupano i pacchetti, i download di Homebrew e le copie di Tankard.";
 "When upgrading" = "Durante gli aggiornamenti";
 "Where Homebrew gets formulae and casks. Click a tap to see what you installed from it." = "Da dove Homebrew prende formulae e cask. Clicca su un tap per vedere cosa hai installato da esso.";
 "Where Tankard can fix something itself, there's a button. Terminal commands are under Details." = "Dove Tankard può risolvere qualcosa da solo, c'è un pulsante. I comandi del Terminale sono in Dettagli.";

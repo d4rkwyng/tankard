@@ -463,7 +463,9 @@ public final class KeptApps: Sendable {
                 || (try? FileManager.default.attributesOfItem(atPath: Self.stagedPath(appPath: j.appPath, id: j.id))) != nil)
         }
         if open { return .unfinishedPutBack }
-        return recorded.map(c.isPutBack) == true ? .putBack : nil
+        // The list says which version is really there from this copy. A record
+        // that isn't known counts as moved on.
+        return c.onDisk && c.record.putBackOver != nil && recorded != c.record.version ? .putBack : nil
     }
 
     public func remove(_ id: String, recorded: String?) -> RemovalOutcome {

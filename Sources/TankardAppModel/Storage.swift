@@ -256,6 +256,10 @@ public final class StorageStore {
     public internal(set) var problem: String?
     public let history: StorageHistory
 
+    /// The groups shown with their items.
+    public var open: Set<StorageGroup.Kind> = []
+    /// Demo mode's copies.
+    @ObservationIgnored var demoGroups: [StorageGroup] = []
     /// A finished upgrade run whose total isn't recorded yet.
     struct Run: Equatable { var id = UUID(); var finished: Date; var automatic: Bool }
     @ObservationIgnored var pendingRun: Run?

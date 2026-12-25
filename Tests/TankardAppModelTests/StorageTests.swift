@@ -225,6 +225,7 @@ struct KeptAppRemovalTests {
         #expect(out == .done(newerLeftAt: nil) && r.version() == "1.0")
         #expect(seen.withLock { $0 } == Array(repeating: .refused(.inUse), count: 3))
         #expect(k.remove(c.id, recorded: "2.0") == .refused(.putBack), "it says which version is really there")
+        #expect(k.remove(c.id, recorded: nil) == .refused(.putBack), "nor when Homebrew's record isn't known (another Homebrew's)")
         #expect(k.list().count == 1)
     }
 
@@ -486,6 +487,17 @@ struct StorageStoreTests {
         // The same total as the sheet's.
         let g = await opened(s)
         #expect(g.total.bytes == r.bytes)
+    }
+
+    @Test func aRealAutomaticRunRecordsTheTotal() async throws {
+        let s = try await setup()
+        let p = try #require(s.store.packages.first { $0.isManualUpgradeTarget && $0.kind == .formula })
+        s.store.autoUpdate.settings.enabled = true
+        s.store.autoUpdate.settings.defaults.set([p.name], forKey: "autoUpdateOnly")
+        let run = try #require(await s.store.autoUpdate.run(store: s.store, notifier: nil))
+        #expect(run.upgraded.map(\.name) == [p.name])
+        #expect(await waitUntil(timeout: .seconds(10)) { s.store.storage.history.records.count == 1 })
+        #expect(s.store.storage.history.records.first?.automatic == true)
     }
 
     @Test func anAutomaticRunIsMarkedAndSomethingUnreadableToo() async throws {

@@ -73,6 +73,7 @@ extension AppStore {
             }
         }
         await estimate
+        storage.demoGroups.forEach(storage.set)
         if !Task.isCancelled { storage.sortGroups() }
     }
 

@@ -85,7 +85,8 @@ TankardCore      (step 1) brew JSON, status classification, versions, Intelbrew 
                  ProcessRunner, and StreamingProcessRunner (merged
                  stdout/stderr in chunks, same no-shell / clean-env / process-group rules),
                  0.4: BrewVulnsJSON and VulnerabilityScan (`brew vulns --json`, stdout
-                 only), DiskSizes (parses `brew info --sizes`), SelfUpdatingCasks
+                 only), DiskSizes (parses `brew info --sizes`), FolderSize (a folder
+                 measured the way brew does), SelfUpdatingCasks
                  (`brew outdated --greedy --cask`)
                  0.6: PackageLifecycle (deprecation/disable dates, reasons,
                  replacements), DoctorReport and its warning mapping,
@@ -137,6 +138,9 @@ TankardAppModel  no SwiftUI; everything the app does, tested on its own
                    upgrade would make brew upgrade or rebuild a dependent with
                    no bottle is skipped instead.
   BuildTimes       IntelbrewBuildTimes, BuildTimeSource (fetch, 24 h cache, bounds) (0.3)
+  Storage          StorageMeter (the groups and their sizes), StorageHistory
+                   (storage-history.json, last 50) and StorageStore, the sheet's
+                   state; AppStore+Storage has the flow
   CleanupStore     the Cleanup sheet's dry run, cache size and run (0.3)
   AppManagement    which steps need it, the block matcher, the settings links (0.3)
   ContextMenus     which right-click items appear, as pure functions (0.3)
@@ -1281,6 +1285,25 @@ brew's record keeps the newer version: `installedVersionText` shows the copy's v
 unpins first, because brew refuses to reinstall a pinned cask. Tests and the demo have no
 copies (`Dependencies.keptApps` nil).
 
+**Storage** (`Storage`, `AppStore+Storage`, Core's `FolderSize`). Apps and packages take their
+sizes from `brew info --sizes`, which the list already has; old versions, the cache, kept copies
+and safety copies are measured with `FolderSize`, which counts as brew does (every entry's own
+length, a hard link once, links not followed). A formula's old versions are taken out of its
+size, so nothing counts twice. It runs in detached tasks that closing the sheet or quitting
+cancels. What can't be read makes a size partial ("At least"), never zero.
+
+Removing a kept copy (`KeptApps.remove`) claims it in the same set Put Back does, and refuses one
+that is pending, in use by another Tankard, named by the journal of an unfinished put-back, or
+whose app is put back now (`putBackOver`: the list reads the version on disk from that copy). It
+is first renamed to `removed-<uuid>`, which needs no disk space and takes it out of every list,
+then deleted. A delete that was cut off is finished by the next `settle`.
+
+After an upgrade run in which brew ran, `pendingRun` waits for a status read and a size read begun
+after it, and for the kept copies to settle; then the same total as the sheet's is saved. A save
+starts from what is in the file, sets a damaged file aside, and doesn't write over one it can't
+read (`SafeJSONList.recover`). A run whose total was never read, because Tankard quit first, adds
+no point.
+
 **Standard-user launch check.** After the cached list is on screen, `start()` runs
 `AccountRunabilityProbe` off the main thread: whether the current user is in the `admin`
 group (`getgrnam("admin")`, `getgroups`; gid 80 if the name is missing) and POSIX
@@ -1496,6 +1519,7 @@ TANKARD_DEMO=1 dist/Tankard.app/Contents/MacOS/Tankard     # same, from a termin
 | `TANKARD_DEMO_SHEET=taps` | 0.7, demo only: the Taps sheet. `TANKARD_DEMO_TAP_SELECT=<tap>` selects one, `TANKARD_DEMO_TAP_ADD=<user/repo>` opens Add's confirmation, `TANKARD_DEMO_TAP_SHOW=1` clicks Show Installed, `TANKARD_DEMO_TAP_REMOVE=1` asks to remove the selection. |
 | `TANKARD_BREW=<path>` | Use this brew instead of `/usr/local/bin/brew` or `/opt/homebrew/bin/brew`. |
 | `TANKARD_SEARCH=<text>` | 0.8.3: type this into the Installed search on launch (any mode; a pasted `brew install x` or the "Search Discover for" empty state). |
+| `TANKARD_DEMO_STORAGE=1\|remove\|open\|empty` | Demo only: open Storage with made-up sizes, copies and history; `remove` also asks to remove a kept copy, `open` opens three groups, `empty` has no history. |
 | `TANKARD_DEMO_PASSWORD=<cask>` | 0.8.3, demo only: that cask runs a `.pkg` installer, so the upgrade plan and the uninstall sheet show "needs your administrator password". The demo's brew is fake; the dialog never appears. |
 | `TANKARD_DEMO_ELECTRON=1` | 0.8.5, demo only: act as a Mac Pro 6,1 on macOS 15 (`ElectronGPUProbe.demo`): with `TANKARD_DEMO=arm64`, Visual Studio Code and LM Studio show the Electron mark and detail section. Nothing is read from this Mac. |
 | `TANKARD_DEMO_ROWS=<n>` | 0.8.5, demo only: n more installed formulae (`demo-row-001`…), for a list as long as a real one: with the script steps `filter`/`search`/`search-burst`, the NSTableView reentrancy check runs in demo mode. |

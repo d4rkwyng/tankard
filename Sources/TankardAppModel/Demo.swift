@@ -194,6 +194,7 @@ public enum Demo {
         deps.readBrewfile = { _ in Data("tap \"hashicorp/tap\"\n".utf8) }
         // 0.8: Adopt Apps scans the fixture, never this Mac's disk.
         deps.adoptLoader = Demo.adoptLoader
+        deps.measureFolder = { Demo.folderSize($0) }
         if variant == .intelbrew {
             // Illustrative build times from a bundled file; nothing is fetched.
             let times = BuildTimeSource(fetch: { (Demo.fixtureData("demo-build-times"), 200) }, cacheURL: nil)
