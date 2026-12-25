@@ -418,6 +418,7 @@
 "Clean Up stopped: Homebrew's download cache moved to another folder after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "정리를 중단했습니다. 클릭한 뒤 Homebrew의 다운로드 캐시가 다른 폴더로 바뀌어 미리보기에 표시된 것과 다른 파일이 제거될 수 있습니다. 정리를 다시 열어 지금 무엇이 제거되는지 확인하세요.";
 "Clean Up stopped: brew.env changed after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "정리를 중단했습니다. 클릭한 뒤 brew.env가 변경되어 미리보기에 표시된 것과 다른 파일이 제거될 수 있습니다. 정리를 다시 열어 지금 무엇이 제거되는지 확인하세요.";
 "Clean Up would free about %@, old versions and logs included." = "정리하면 이전 버전과 로그를 포함해 약 %@을(를) 확보합니다.";
+"Clean Up would free about %@, logs included. Kept old versions stay." = "정리하면 로그를 포함해 약 %@을(를) 확보합니다. 보관한 이전 버전은 유지됩니다.";
 "Clean Up…" = "정리…";
 "Clean up" = "정리";
 "Clean up Homebrew" = "Homebrew 정리";

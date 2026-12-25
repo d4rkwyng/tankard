@@ -418,6 +418,7 @@
 "Clean Up stopped: Homebrew's download cache moved to another folder after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "Nettoyer s'est arrêté : le cache de téléchargement de Homebrew a changé de dossier après votre clic, et d'autres fichiers que ceux de l'aperçu auraient pu être supprimés. Ouvrez à nouveau Nettoyer pour voir ce qui serait supprimé maintenant.";
 "Clean Up stopped: brew.env changed after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "Nettoyer s'est arrêté : brew.env a changé après votre clic, et d'autres fichiers que ceux de l'aperçu auraient pu être supprimés. Ouvrez à nouveau Nettoyer pour voir ce qui serait supprimé maintenant.";
 "Clean Up would free about %@, old versions and logs included." = "Nettoyer libérerait environ %@, anciennes versions et journaux compris.";
+"Clean Up would free about %@, logs included. Kept old versions stay." = "Nettoyer libérerait environ %@, journaux compris. Les anciennes versions conservées restent.";
 "Clean Up…" = "Nettoyer…";
 "Clean up" = "Nettoyer";
 "Clean up Homebrew" = "Nettoyer Homebrew";

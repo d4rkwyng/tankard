@@ -84,7 +84,7 @@ extension AppStore {
         let run = try? await cleanup.client.cleanupDryRun(env: cleanup.dryRunEnvironment, cachePath: cache)
         guard !Task.isCancelled else { return }
         guard let (preview, code) = run, code == 0 || !preview.items.isEmpty else { return storage.cleanUp = .unknown }
-        storage.cleanUp = preview.items.isEmpty ? .nothing : .frees(preview.totalBytes)
+        storage.cleanUp = preview.items.isEmpty ? .nothing : .frees(preview.totalBytes, oldStay: cleanup.keepPrevious)
     }
 }
 

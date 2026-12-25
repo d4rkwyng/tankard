@@ -25662,6 +25662,58 @@
         }
       }
     },
+    "Clean Up would free about %@, logs included. Kept old versions stay.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufräumen würde etwa %@ freigeben, Protokolle eingeschlossen. Behaltene alte Versionen bleiben."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpiar liberaría unos %@, incluidos los registros. Las versiones antiguas conservadas se quedan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nettoyer libérerait environ %@, journaux compris. Les anciennes versions conservées restent."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulisci libererebbe circa %@, compresi i log. Le vecchie versioni conservate restano."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリーンアップで約 %@ 空きます（ログを含む）。保持している古いバージョンは残ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정리하면 로그를 포함해 약 %@을(를) 확보합니다. 보관한 이전 버전은 유지됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpar liberaria cerca de %@, incluindo registros. As versões antigas mantidas ficam."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理大约可释放 %@，包括日志。保留的旧版本不会删除。"
+          }
+        }
+      }
+    },
     "Clean Up…": {
       "localizations": {
         "de": {

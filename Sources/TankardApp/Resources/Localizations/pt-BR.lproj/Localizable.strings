@@ -418,6 +418,7 @@
 "Clean Up stopped: Homebrew's download cache moved to another folder after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "Limpar foi interrompido: o cache de downloads do Homebrew mudou de pasta depois do seu clique, então poderia remover arquivos diferentes dos mostrados na pré-visualização. Abra Limpar novamente para ver o que seria removido agora.";
 "Clean Up stopped: brew.env changed after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "Limpar foi interrompido: o brew.env mudou depois do seu clique, então poderia remover arquivos diferentes dos mostrados na pré-visualização. Abra Limpar novamente para ver o que seria removido agora.";
 "Clean Up would free about %@, old versions and logs included." = "Limpar liberaria cerca de %@, incluindo versões antigas e registros.";
+"Clean Up would free about %@, logs included. Kept old versions stay." = "Limpar liberaria cerca de %@, incluindo registros. As versões antigas mantidas ficam.";
 "Clean Up…" = "Limpar…";
 "Clean up" = "Limpar";
 "Clean up Homebrew" = "Limpar o Homebrew";

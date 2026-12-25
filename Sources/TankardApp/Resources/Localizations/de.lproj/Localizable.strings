@@ -418,6 +418,7 @@
 "Clean Up stopped: Homebrew's download cache moved to another folder after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "„Aufräumen“ wurde angehalten: Der Download-Cache von Homebrew liegt seit deinem Klick in einem anderen Ordner, daher könnten andere Dateien entfernt werden als in der Vorschau gezeigt. Öffne „Aufräumen“ erneut, um zu sehen, was jetzt entfernt würde.";
 "Clean Up stopped: brew.env changed after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "„Aufräumen“ wurde angehalten: brew.env hat sich nach deinem Klick geändert, daher könnten andere Dateien entfernt werden als in der Vorschau gezeigt. Öffne „Aufräumen“ erneut, um zu sehen, was jetzt entfernt würde.";
 "Clean Up would free about %@, old versions and logs included." = "Aufräumen würde etwa %@ freigeben, alte Versionen und Protokolle eingeschlossen.";
+"Clean Up would free about %@, logs included. Kept old versions stay." = "Aufräumen würde etwa %@ freigeben, Protokolle eingeschlossen. Behaltene alte Versionen bleiben.";
 "Clean Up…" = "Aufräumen…";
 "Clean up" = "Aufräumen";
 "Clean up Homebrew" = "Homebrew aufräumen";
