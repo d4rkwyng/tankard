@@ -37,6 +37,8 @@ public final class FirstSeenVersions {
     /// The first record of a launch always saves: it replaces what was
     /// damaged, and shows early that the file can't be written.
     @ObservationIgnored private var saved = false
+    /// `waitingUntil` added a date that isn't saved yet.
+    @ObservationIgnored private var added = false
     @ObservationIgnored private let url: URL?
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let write: (Data, URL) throws -> Void
@@ -86,11 +88,24 @@ public final class FirstSeenVersions {
         let next = Self.updated(entries, with: packages, prefix: prefix, complete: complete, now: now)
         guard let url, next != entries || !saved else { entries = next; return }
         entries = next
+        persist(to: url, now: now) { Self.updated($0, with: packages, prefix: prefix, complete: complete, now: now) }
+    }
+
+    /// Saves what `waitingUntil` had to add. A launch from the saved list may
+    /// read no Homebrew, and the next launch would start those waits again.
+    func saveAdded(now: Date) {
+        guard added else { return }
+        added = false
+        guard let url else { return }
+        persist(to: url, now: now) { Self.updated($0, with: [], prefix: "", complete: false, now: now) }
+    }
+
+    private func persist(to url: URL, now: Date, merged: ([FirstSeenVersion]) -> [FirstSeenVersion]) {
         // From the file, so another running Tankard's entries stay. A file
         // that can't be read isn't written over.
         saved = false
         if let disk = SafeJSONList.recover(FirstSeenVersion.self, from: url, now: now) {
-            entries = Self.updated(next + disk, with: packages, prefix: prefix, complete: complete, now: now)
+            entries = merged(entries + disk)
             saved = save(to: url)
         }
         if saved {
@@ -147,11 +162,12 @@ public final class FirstSeenVersions {
         guard days > 0, let v = Self.version(p), !(p.kind == .formula && p.isVulnerable) else { return nil }
         var seen = now
         if let i = entries.firstIndex(where: { $0.prefix == prefix && $0.id == p.id && $0.version == v }) {
-            if entries[i].seen > now { entries[i].seen = now; saved = false }
+            if entries[i].seen > now { entries[i].seen = now; added = true; saved = false }
             seen = entries[i].seen
         } else {
-            // A saved list, before the first read: the next read records it.
+            // A saved list, before the first read.
             entries.append(FirstSeenVersion(prefix: prefix, id: p.id, version: v, seen: now))
+            added = true
             saved = false
         }
         // Dates that can't be saved start again at each launch. They count
@@ -206,6 +222,7 @@ extension AppStore {
             guard days > 0, r.packages[i].isUpgradeTarget else { continue }
             r.packages[i].waitingUntil = firstSeen.waitingUntil(r.packages[i], prefix: r.host.prefix, days: days, now: now)
         }
+        firstSeen.saveAdded(now: now)
         return r
     }
 

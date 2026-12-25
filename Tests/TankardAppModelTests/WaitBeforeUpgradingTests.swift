@@ -169,6 +169,26 @@ private func offer(_ name: String, _ version: String?, kind: PackageKind = .form
         #expect(r.aside.count == 1)
     }
 
+    /// A launch from the saved list reads no Homebrew. Seen in a VM: the
+    /// dates weren't saved until the next read, so relaunches started the
+    /// waits again each time.
+    @Test func aWaitFoundInTheSavedListIsSavedWithoutARead() throws {
+        let r = Rig(), xz = offer("xz", "1.1")
+        try r.put("[{\"id\": \"form")
+        for launch in 0..<3 {
+            let now = t0 + Double(launch) * day, s = r.launch(now)
+            #expect(s.waitingUntil(xz, prefix: brew, days: 7, now: now) == t0 + 7 * day)
+            s.saveAdded(now: now)
+        }
+        #expect(r.aside.count == 1)
+        r.writeFails = true
+        let s = r.launch(t0 + 3 * day)
+        _ = s.waitingUntil(offer("jq", "2"), prefix: brew, days: 7, now: t0 + 3 * day)
+        s.saveAdded(now: t0 + 3 * day)
+        #expect(s.problem == .notSaved)
+        #expect(r.launch(t0 + 3 * day).entries.map(\.id) == [xz.id], "the file is as it was")
+    }
+
     @Test func oneDamagedEntryCostsOnlyItself() throws {
         let r = Rig(), xz = offer("xz", "1.1"), jq = offer("jq", "1.1")
         r.launch().record([xz, jq], prefix: brew, complete: true, now: t0)
@@ -440,6 +460,15 @@ private func offer(_ name: String, _ version: String?, kind: PackageKind = .form
         let run = try #require(s.autoUpdate.log.latest)
         #expect(run.upgraded.isEmpty)
         #expect(run.skipped.contains { $0.detail.hasPrefix("waiting until ") }, "\(run.skipped.map(\.detail))")
+    }
+
+    @Test func turningItOnSavesADateThatWasMissing() async throws {
+        let rig = Rig(), s = await store(Clock(), url: rig.url), n = s.upgradable.count
+        try FileManager.default.removeItem(at: rig.url)
+        s.firstSeen.seed([])
+        s.upgradeRules.waitDays = 7
+        #expect(s.count(.waiting) == n)
+        #expect(rig.launch().entries.count == n)
     }
 
     @Test func aReadSavesTheRecordForThisHomebrew() async throws {
