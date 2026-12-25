@@ -800,6 +800,7 @@
 "More" = "Mehr";
 "More filters" = "Weitere Filter";
 "More filters: Vulnerable, Pinned (packages brew won't upgrade), Installed by you (packages you installed yourself, not ones pulled in as dependencies), Has notes, Deprecated" = "Weitere Filter: Verwundbar, Fixiert (Pakete, die brew nicht aktualisiert), Selbst installiert (Pakete, die du selbst installiert hast, keine Abhängigkeiten), Hat Hinweise, Veraltet";
+"Move that one to the Trash." = "Lege diese in den Papierkorb.";
 "Move the backed-up app from Caskroom back to Applications, or use Reinstall to download a fresh copy. Retrying the upgrade will not restore the app." = "Verschieben Sie die gesicherte App aus dem Caskroom zurück nach Programme, oder verwenden Sie Neu installieren, um eine frische Kopie zu laden. Ein erneuter Upgrade-Versuch stellt die App nicht wieder her.";
 "Name" = "Name";
 "Name only: %@. Nothing but the name matches, so it may be a different app; if it is, brew upgrade would replace it and uninstalling the cask would delete it." = "Nur Name: %@. Nur der Name passt, es kann eine andere App sein; dann ersetzt brew upgrade sie und Deinstallieren löscht sie.";
@@ -1006,6 +1007,7 @@
 "Put Back…" = "Zurücksetzen …";
 "Put back" = "Zurückgesetzt";
 "Puts back the version Homebrew has now, which may be newer than %@." = "Holt die Version zurück, die Homebrew jetzt hat. Sie kann neuer sein als %@.";
+"Putting %@ back was interrupted." = "Das Zurücksetzen von %@ wurde unterbrochen.";
 "Putting %@ back was interrupted. Nothing was deleted." = "Das Zurücksetzen von %@ wurde unterbrochen. Es wurde nichts gelöscht.";
 "Quit" = "Beenden";
 "Quit Anyway" = "Trotzdem beenden";
@@ -1354,6 +1356,7 @@
 "Tankard update available" = "Tankard-Update verfügbar";
 "Tankard updates itself through brew" = "Tankard aktualisiert sich selbst über brew";
 "Tankard upgraded %lld packages" = "Tankard hat %lld Pakete aktualisiert";
+"Tankard was deleting the newer app; what is left of it is %@." = "Tankard war dabei, die neuere App zu löschen; der Rest davon ist %@.";
 "Tankard was interrupted while copying %@ on %@, so that copy isn't complete. The app itself wasn't changed." = "Tankard wurde beim Kopieren von %1$@ am %2$@ unterbrochen, daher ist diese Kopie unvollständig. Die App selbst wurde nicht verändert.";
 "Tankard was updated during this run, so it can't ask for your password until it restarts: the new version isn't running until you relaunch Tankard. Relaunch Tankard, then retry, or run this in Terminal:" = "Tankard wurde während dieses Laufs aktualisiert und kann erst nach einem Neustart nach deinem Passwort fragen: Die neue Version läuft erst, wenn du Tankard neu startest. Starte Tankard neu und versuche es dann erneut, oder führe dies im Terminal aus:";
 "Tankard was upgraded" = "Tankard wurde aktualisiert";

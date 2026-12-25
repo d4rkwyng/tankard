@@ -800,6 +800,7 @@
 "More" = "더 보기";
 "More filters" = "필터 더 보기";
 "More filters: Vulnerable, Pinned (packages brew won't upgrade), Installed by you (packages you installed yourself, not ones pulled in as dependencies), Has notes, Deprecated" = "필터 더 보기: 취약함, 고정됨(brew가 업그레이드하지 않는 패키지), 직접 설치함(의존성이 아니라 직접 설치한 패키지), 노트 있음, 지원 중단됨";
+"Move that one to the Trash." = "그 항목은 휴지통으로 옮기세요.";
 "Move the backed-up app from Caskroom back to Applications, or use Reinstall to download a fresh copy. Retrying the upgrade will not restore the app." = "Caskroom에 백업된 앱을 응용 프로그램 폴더로 다시 옮기거나, 재설치로 새 복사본을 다운로드하세요. 업그레이드를 다시 시도해도 앱은 복원되지 않습니다.";
 "Name" = "이름";
 "Name only: %@. Nothing but the name matches, so it may be a different app; if it is, brew upgrade would replace it and uninstalling the cask would delete it." = "이름만 일치: %@. 이름만 같으므로 다른 앱일 수 있습니다. 그렇다면 brew upgrade가 앱을 교체하고 Cask를 제거하면 앱이 삭제됩니다.";
@@ -1006,6 +1007,7 @@
 "Put Back…" = "되돌리기…";
 "Put back" = "되돌림";
 "Puts back the version Homebrew has now, which may be newer than %@." = "Homebrew의 현재 버전으로 되돌립니다. %@보다 새로울 수 있습니다.";
+"Putting %@ back was interrupted." = "%@ 되돌리기가 중단되었습니다.";
 "Putting %@ back was interrupted. Nothing was deleted." = "%@ 되돌리기가 중단되었습니다. 삭제된 항목은 없습니다.";
 "Quit" = "종료";
 "Quit Anyway" = "그래도 종료";
@@ -1354,6 +1356,7 @@
 "Tankard update available" = "Tankard 업데이트 사용 가능";
 "Tankard updates itself through brew" = "Tankard는 brew를 통해 스스로 업데이트합니다";
 "Tankard upgraded %lld packages" = "Tankard가 패키지 %lld개를 업그레이드함";
+"Tankard was deleting the newer app; what is left of it is %@." = "Tankard가 새 버전의 앱을 삭제하던 중이었습니다. 남은 부분은 %@입니다.";
 "Tankard was interrupted while copying %@ on %@, so that copy isn't complete. The app itself wasn't changed." = "%2$@에 %1$@을(를) 복사하던 중 Tankard가 중단되어 해당 복사본이 완전하지 않습니다. 앱 자체는 변경되지 않았습니다.";
 "Tankard was updated during this run, so it can't ask for your password until it restarts: the new version isn't running until you relaunch Tankard. Relaunch Tankard, then retry, or run this in Terminal:" = "이번 실행 중에 Tankard가 업데이트되어 다시 시작하기 전까지 암호를 요청할 수 없습니다. 새 버전은 Tankard를 다시 시작해야 실행됩니다. Tankard를 다시 시작한 다음 재시도하거나 터미널에서 다음을 실행하세요:";
 "Tankard was upgraded" = "Tankard가 업그레이드됨";

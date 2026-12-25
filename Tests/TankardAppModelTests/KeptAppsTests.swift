@@ -401,6 +401,48 @@ struct KeptAppsPutBackTests {
         }
     }
 
+    /// Killed while the older app was being copied (seen in a macOS 26 VM):
+    /// Info.plist and the program are there, other files aren't. That is no
+    /// app to keep, so it has no version, and the message says so.
+    @Test func aHalfCopiedAppIsNotOfferedAsAVersion() async throws {
+        let (r, k, c) = try upgraded()
+        r.fail(.swap)
+        r.fail(.remove)
+        _ = await k.putBack(c, recorded: "2.0") { false }
+        let other = (r.app as NSString).deletingLastPathComponent + "/" + (try #require(r.apps.first { $0 != "Foo.app" }))
+        try FileManager.default.removeItem(atPath: other + "/Contents/Link")
+        try r.orphanJournals()
+        let i = try #require(r.kept().interrupted().first)
+        #expect(r.version(other) == "1.0", "it still looks like one")
+        #expect(i.versionInPlace == "2.0" && i.otherPath == other && i.otherVersion == nil)
+        let text = await AppStore.interruptedText(i)
+        #expect(!text.contains("Keep the one you want") && text.contains("Nothing was deleted"), "\(text)")
+    }
+
+    /// Killed while the newer app was being deleted: what is left isn't an
+    /// app to go back to, and something was deleted.
+    @Test func aHalfDeletedNewerAppIsNotOfferedAsAVersion() async throws {
+        let (r, k, c) = try upgraded()
+        r.fail(.remove)
+        guard case .done(let other?) = await k.putBack(c, recorded: "2.0", isOpen: { false }) else { Issue.record("not left"); return }
+        try FileManager.default.removeItem(atPath: other + "/Contents/Link")
+        try r.orphanJournals()
+        let i = try #require(r.kept().interrupted().first)
+        #expect(i.versionInPlace == "1.0" && i.olderInPlace && i.otherPath == other && i.otherVersion == nil)
+        let text = await AppStore.interruptedText(i)
+        #expect(!text.contains("Keep the one you want") && !text.contains("Nothing was deleted"), "\(text)")
+    }
+
+    /// No record that the delete starts, no delete.
+    @Test(arguments: KeptRig.Fault.allCases)
+    func theNewerAppStaysWhenItsDeleteCannotBeRecorded(_ fault: KeptRig.Fault) async throws {
+        let (r, k, c) = try upgraded()
+        // The journal and the copy's record are written first.
+        r.fail(.write, fault, after: 2)
+        guard case .done(let left?) = await k.putBack(c, recorded: "2.0", isOpen: { false }) else { Issue.record("deleted"); return }
+        #expect(r.version() == "1.0" && r.version(left) == "2.0")
+    }
+
     /// The app that was put back is upgraded again: its copy is used as it
     /// is, under its own version, and stays the previous version.
     @Test func upgradingAPutBackAppReusesItsCopy() async throws {
@@ -655,7 +697,8 @@ struct KeptAppsStoreTests {
 
     @Test func aLaunchReportsAnInterruptedPutBack() async throws {
         let (s, copy) = try await upgradedSetup()
-        s.rig.fail(.remove)
+        // Cut off before the newer app's delete began.
+        s.rig.fail(.write, after: 2)
         _ = await s.kept.putBack(copy, recorded: "2.0") { false }
         s.rig.heal()
         try s.rig.orphanJournals()

@@ -318,7 +318,9 @@ extension AppStore {
     }
 
     static func interruptedText(_ i: KeptApps.Interrupted) -> String {
-        var parts = [String(localized: "Putting \(i.appName) back was interrupted. Nothing was deleted.")]
+        let deleting = i.olderInPlace && i.otherPath != nil && i.otherVersion == nil
+        var parts = [deleting ? String(localized: "Putting \(i.appName) back was interrupted.")
+            : String(localized: "Putting \(i.appName) back was interrupted. Nothing was deleted.")]
         if let v = i.versionInPlace {
             parts.append(String(localized: "Version \(v) is in place."))
         } else {
@@ -326,9 +328,16 @@ extension AppStore {
         }
         if let other = i.otherPath {
             let file = (other as NSString).lastPathComponent
-            parts.append(i.otherVersion.map { String(localized: "Version \($0) is next to it, as \(file).") }
-                ?? String(localized: "An unfinished copy is next to it, as \(file)."))
-            parts.append(String(localized: "Keep the one you want and move the other to the Trash."))
+            if let v = i.otherVersion {
+                parts.append(String(localized: "Version \(v) is next to it, as \(file)."))
+                parts.append(String(localized: "Keep the one you want and move the other to the Trash."))
+            } else {
+                parts.append(deleting ? String(localized: "Tankard was deleting the newer app; what is left of it is \(file).")
+                    : String(localized: "An unfinished copy is next to it, as \(file)."))
+                // Never the choice between a whole app and half of one.
+                parts.append(i.versionInPlace != nil ? String(localized: "Move that one to the Trash.")
+                    : String(localized: "Tankard still has its copy of the older version."))
+            }
         } else {
             parts.append(String(localized: "Tankard still has its copy of the older version."))
         }

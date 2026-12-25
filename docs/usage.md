@@ -894,9 +894,10 @@ shows the version really on disk; Details and Restore Points show both: "1.0 (Ho
 2.0)". To go forward again, click **Reinstall** in either: it unpins the app and installs the
 version Homebrew has now.
 
-If Tankard quits or crashes in the middle, both apps are still there. The next launch says
-which version is in place and where the other one is (next to it, named like
-"Firefox (Tankard 1A2B3C4D).app"), with **Show in Finder**. It deletes neither.
+If Tankard quits or crashes in the middle, a whole app is still in place. The next launch says
+which version it is and where the other one is (next to it, named like
+"Firefox (Tankard 1A2B3C4D).app"), with **Show in Finder**. It deletes neither. If only part of
+the other app is there, the message says so: move that one to the Trash.
 
 No copy is kept, and the upgrade runs as usual, for:
 

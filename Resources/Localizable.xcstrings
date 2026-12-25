@@ -46019,6 +46019,58 @@
         }
       }
     },
+    "Move that one to the Trash.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lege diese in den Papierkorb."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placez celle-ci dans la corbeille."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mueve esa a la papelera."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そちらはゴミ箱に入れてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请将它移到废纸篓。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mova esse para o Lixo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sposta quella nel Cestino."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 항목은 휴지통으로 옮기세요."
+          }
+        }
+      }
+    },
     "Move the backed-up app from Caskroom back to Applications, or use Reinstall to download a fresh copy. Retrying the upgrade will not restore the app.": {
       "localizations": {
         "de": {
@@ -56955,6 +57007,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restaura a versão que o Homebrew tem agora, que pode ser mais nova que %@."
+          }
+        }
+      }
+    },
+    "Putting %@ back was interrupted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Zurücksetzen von %@ wurde unterbrochen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La remise en place de %@ a été interrompue."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se interrumpió la vuelta atrás de %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を戻す処理が中断されました。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放回 %@ 的过程被中断。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A reposição de %@ foi interrompida."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il ripristino di %@ è stato interrotto."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 되돌리기가 중단되었습니다."
           }
         }
       }
@@ -75902,6 +76006,58 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Tankard was deleting the newer app; what is left of it is %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard war dabei, die neuere App zu löschen; der Rest davon ist %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard supprimait l'app plus récente ; ce qu'il en reste est %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard estaba eliminando la app más nueva; lo que queda de ella es %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard は新しいほうのアプリを削除中でした。残りは %@ です。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 当时正在删除较新的 App；剩余部分是 %@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard estava apagando o app mais novo; o que resta dele é %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard stava eliminando l'app più recente; ciò che ne resta è %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 새 버전의 앱을 삭제하던 중이었습니다. 남은 부분은 %@입니다."
           }
         }
       }

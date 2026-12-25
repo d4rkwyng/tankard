@@ -800,6 +800,7 @@
 "More" = "更多";
 "More filters" = "更多筛选";
 "More filters: Vulnerable, Pinned (packages brew won't upgrade), Installed by you (packages you installed yourself, not ones pulled in as dependencies), Has notes, Deprecated" = "更多筛选：存在漏洞、已固定（brew 不会升级的软件包）、你安装的（你自己安装的软件包，而不是作为依赖项装入的）、有说明、已弃用";
+"Move that one to the Trash." = "请将它移到废纸篓。";
 "Move the backed-up app from Caskroom back to Applications, or use Reinstall to download a fresh copy. Retrying the upgrade will not restore the app." = "请将 Caskroom 中备份的应用移回“应用程序”，或使用“重新安装”下载新副本。重试升级不会恢复该应用。";
 "Name" = "名称";
 "Name only: %@. Nothing but the name matches, so it may be a different app; if it is, brew upgrade would replace it and uninstalling the cask would delete it." = "仅名称匹配：%@。只有名称一致，可能是另一个 App；若是如此，brew upgrade 会替换它，卸载该 Cask 会删除它。";
@@ -1006,6 +1007,7 @@
 "Put Back…" = "放回…";
 "Put back" = "已放回";
 "Puts back the version Homebrew has now, which may be newer than %@." = "恢复 Homebrew 当前提供的版本，可能比 %@ 更新。";
+"Putting %@ back was interrupted." = "放回 %@ 的过程被中断。";
 "Putting %@ back was interrupted. Nothing was deleted." = "放回 %@ 的过程被中断。未删除任何内容。";
 "Quit" = "退出";
 "Quit Anyway" = "仍然退出";
@@ -1354,6 +1356,7 @@
 "Tankard update available" = "Tankard 有可用更新";
 "Tankard updates itself through brew" = "Tankard 通过 brew 自行更新";
 "Tankard upgraded %lld packages" = "Tankard 已升级 %lld 个软件包";
+"Tankard was deleting the newer app; what is left of it is %@." = "Tankard 当时正在删除较新的 App；剩余部分是 %@。";
 "Tankard was interrupted while copying %@ on %@, so that copy isn't complete. The app itself wasn't changed." = "Tankard 在 %2$@ 拷贝 %1$@ 时被中断，因此该副本不完整。App 本身未被更改。";
 "Tankard was updated during this run, so it can't ask for your password until it restarts: the new version isn't running until you relaunch Tankard. Relaunch Tankard, then retry, or run this in Terminal:" = "Tankard 在这次运行中已更新，在重新启动之前无法请求你的密码：新版本要在你重新启动 Tankard 后才会运行。请重新启动 Tankard 后重试，或在“终端”中运行：";
 "Tankard was upgraded" = "Tankard 已升级";

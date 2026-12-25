@@ -180,7 +180,8 @@ public final class KeptApps: Sendable {
         public var versionInPlace: String?
         /// The app in place is the older one.
         public var olderInPlace: Bool
-        /// The other app, and its version (nil: it isn't whole).
+        /// The other app, and its version (nil: it isn't whole, or with the
+        /// older app in place, its delete had begun).
         public var otherPath: String?
         public var otherVersion: String?
         public var copyPath: String
@@ -193,6 +194,8 @@ public final class KeptApps: Sendable {
         var newer: Version
         var recorded: String
         var owner: ProcessMark
+        /// The older app checked out, and the newer one is being deleted.
+        var deleting: Bool?
 
         struct Version: Codable, Sendable, Equatable {
             var bundleID: String?
@@ -435,8 +438,8 @@ public final class KeptApps: Sendable {
             }
             try? files.remove(journal.path)
         }
+        var j = Journal(id: id, copyID: copy.id, appPath: appPath, newer: .init(newer), recorded: recorded, owner: .current())
         do {
-            let j = Journal(id: id, copyID: copy.id, appPath: appPath, newer: .init(newer), recorded: recorded, owner: .current())
             try files.write(try JSONEncoder().encode(j), journal)
         } catch {
             return .unchanged(.journal(error.localizedDescription))
@@ -489,6 +492,9 @@ public final class KeptApps: Sendable {
             return .unchanged(failure)
         }
         do {
+            // First, so what a cut-off delete leaves isn't taken for an app.
+            j.deleting = true
+            try files.write(try JSONEncoder().encode(j), journal)
             try files.remove(staged)
         } catch {
             return .done(newerLeftAt: staged)
@@ -516,12 +522,21 @@ public final class KeptApps: Sendable {
                 copy?.record.putBackOver = j.recorded
                 if let copy { try? save(copy.record, in: copy.id) }
             }
-            let other = stagedThere ? AppReplaceSafety.info(at: staged) : nil
+            let other = stagedThere ? AppReplaceSafety.info(at: staged).flatMap { isUsable($0, at: staged, j, copy) ? $0 : nil } : nil
             return Interrupted(appName: Self.appName(j.appPath), appPath: j.appPath,
                                versionInPlace: inPlace.map(Self.versionText), olderInPlace: older,
                                otherPath: stagedThere ? staged : nil, otherVersion: other.map(Self.versionText),
                                copyPath: copy?.path ?? folder(j.copyID).path)
         }
+    }
+
+    /// Half an app can still have its Info.plist and program. The older app
+    /// counts when it is all of the copy, the newer one until its delete began.
+    private func isUsable(_ info: AppReplaceSafety.BundleInfo, at staged: String, _ j: Journal, _ copy: KeptApp?) -> Bool {
+        if j.deleting == true { return false }
+        if let copy, AppReplaceSafety.isReliableCopy(staged, of: copy.path) { return true }
+        // Of the same version, half of the copy can't be told from the newer app.
+        return Journal.Version(info) == j.newer && copy.flatMap { AppReplaceSafety.info(at: $0.path) } != info
     }
 
     private static func versionText(_ i: AppReplaceSafety.BundleInfo) -> String { i.shortVersion ?? i.bundleVersion ?? "?" }
