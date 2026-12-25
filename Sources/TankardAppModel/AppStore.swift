@@ -103,6 +103,9 @@ public final class AppStore {
         /// brew runs (nil: none, as in tests and demo mode; `live()` sets
         /// `.live()`).
         public var appReplaceSafety: AppReplaceSafety?
+        /// Copies of apps from before their upgrade (nil: none are made, as
+        /// in tests and demo mode; `live()` sets the real folder).
+        public var keptApps: KeptApps?
         /// 0.8: whether the background `brew update` may run at all. Only the
         /// real app (`live()`) turns it on: never demo mode, tests opt in.
         public var backgroundUpdates = false
@@ -308,6 +311,7 @@ public final class AppStore {
             d.historyURL = HistoryLog.defaultURL
             d.restorePointsURL = RestorePointStore.defaultDirectory
             d.appReplaceSafety = .live()
+            d.keptApps = KeptApps()
             d.backgroundUpdates = true
             d.downloadMonitor = { client, env in DownloadMonitor.live(client: client, env: env) }
             d.askpassHelper = AdminPassword.liveHelper()
@@ -819,6 +823,14 @@ public final class AppStore {
     /// Support, or an older copy still under Caches). One notice, with
     /// Show in Finder. Nothing is moved. Nil when there is none.
     public internal(set) var replaceLeftoverNotice: ReplaceLeftoverNotice?
+    /// Previous versions of apps, as of the last look (AppStore+KeptApps.swift).
+    public internal(set) var keptApps = KeptAppsStatus()
+    /// Copies and put-backs the user should know about, until closed.
+    public internal(set) var keptAppNotices: [ReplaceLeftoverNotice] = []
+    /// The Put Back confirmation in Restore Points.
+    public internal(set) var pendingPutBack: PutBackRequest?
+    public internal(set) var putBackRunning = false
+    @ObservationIgnored var keptAppsTask: Task<Void, Never>?
     /// Formulae built from source that newly have a bottle, named by the
     /// window's banner and the menu-bar notice. See AppStore+BottleNotice.swift.
     public internal(set) var bottleNotice: BottleNotice?
@@ -1125,7 +1137,8 @@ public final class AppStore {
         // (it is offered against what brew says now, not the saved list).
         let pendingRetry = settings.appManagementPendingRetry != nil
         let unlinked = settings.defaults.data(forKey: UnlinkedRollback.key) != nil
-        if stale || changed || journal || pendingRetry || unlinked || gate.mustReread {
+        let keptUnfinished = await hasUnfinishedKeptApps()
+        if stale || changed || journal || pendingRetry || unlinked || gate.mustReread || keptUnfinished {
             LaunchTiming.note("launch read: stale=\(stale) changed=\(changed) journal=\(journal) retry=\(pendingRetry)")
             await refresh(manual: false)
         } else {
@@ -1136,6 +1149,7 @@ public final class AppStore {
         if pendingRetry { resumeAppManagementRetry() }
         if let held { await finishLastSessionInstall(held) }
         reportUnlinkedRollbacks()
+        await reportInterruptedPutBacks()
         // Prefix folders may have been unknown before brew was located.
         await refreshAccountRunability()
         await restorePendingPinAfterLaunch()
@@ -1493,6 +1507,7 @@ public final class AppStore {
             try? deps.cache?.save(fresh)
             error = updateFailure.map(Self.refreshFailure)
             homebrewState = .ready
+            settleKeptApps()
             startInsights(force: kind != .afterUpdate, measureSizes: false)
             // 0.8.1: relaunched for App Management: the operation it was
             // for. 0.8.8: offered by the launch (start()) once its read has
@@ -3032,7 +3047,8 @@ public final class AppStore {
             // 0.9.4 (QA hold A1, round 2): the same, right before every start of brew.
             launchCheck: proofCheck,
             // 0.9.12: an input-hook app that is open is quit before its step.
-            skipCheck: inputHookSkipCheck(action, then: vettedSkipCheck),
+            // Then the app is copied, when its previous version is kept.
+            skipCheck: inputHookSkipCheck(action, then: keptAppSkipCheck(action, then: vettedSkipCheck)),
             downloads: deps.downloadMonitor?(client, env),
             // 0.8.3: several packages: one `brew fetch` downloads them all first, in parallel.
             prefetch: Prefetch.steps(action, targets) { [concurrency = Prefetch.environment(brewSources)] args in
@@ -3210,6 +3226,7 @@ public final class AppStore {
         // 0.9.4 (bug hunt R6): the change boundary. Until a read begun from
         // here succeeds, Clean Up waits (the run's own retries don't).
         markInventoryUnsettled()
+        releaseKeptApps(session.items.map(\.package))
         if session.action == .adopt { adoptSessionFinished(session) }
         // A Replace settled its copy before this, in `setReplaceCheck`:
         // the signature read is awaited there, off the main actor.

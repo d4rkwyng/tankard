@@ -273,7 +273,7 @@ extension AppStore {
     /// The plan page's password group: what Start would run as one brew
     /// (empty: none, or the setting is off).
     public func planPasswordGroup(_ plan: UpgradePlan) -> [Package] {
-        insights.settings.askPasswordOnce && deps.askpassHelper != nil ? AdminPassword.passwordGroup(plan.toRun) : []
+        insights.settings.askPasswordOnce && deps.askpassHelper != nil ? AdminPassword.passwordGroup(plan.toRun.filter { !keepsCopy(of: $0) }) : []
     }
 
     /// The group for a session: every cask that needs the password, when
@@ -283,7 +283,8 @@ extension AppStore {
                            foreign: ForeignAskpass?, remote: RemotePolicy = .off) -> PasswordGroupPlan? {
         guard action == .upgrade, insights.settings.askPasswordOnce, foreign == nil,
               let helper = deps.askpassHelper else { return nil }
-        let members = AdminPassword.passwordGroup(ordered)
+        // Nor one to copy an app before: those run as steps of their own too.
+        let members = AdminPassword.passwordGroup(ordered.filter { !keepsCopy(of: $0) })
         guard members.count >= 2 else { return nil }
         // 0.9.12: one brew for the group has no step of its own to quit an
         // input-hook app before: such a cask runs as a single step.

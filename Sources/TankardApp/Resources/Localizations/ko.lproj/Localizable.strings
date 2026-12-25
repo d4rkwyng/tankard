@@ -12,7 +12,12 @@
 " · source" = " · 소스";
 "%@ %@" = "%@ %@";
 "%@ %@ failed (exit %d)" = "%@ %@ 실패(종료 코드 %d)";
+"%@ %@ is back and pinned." = "%@ %@(으)로 되돌리고 고정했습니다.";
+"%@ %@ is back, but it isn't pinned, so the next upgrade can replace it. Pin it from its details." = "%@ %@(으)로 되돌렸지만 고정되지 않아 다음 업그레이드에서 바뀔 수 있습니다. 세부사항에서 고정하세요.";
+"%@ %@ is back. The newer app couldn't be deleted; it is next to it, as %@." = "%@ %@(으)로 되돌렸습니다. 새 버전의 앱은 삭제할 수 없었으며, 같은 위치에 %@(으)로 있습니다.";
+"%@ %@ is in place but didn't check out, and Tankard couldn't switch back (%@). The newer app is next to it, as %@." = "%@ %@이(가) 제자리에 있지만 확인을 통과하지 못했고, Tankard가 되돌리지 못했습니다(%@). 새 버전의 앱은 같은 위치에 %@(으)로 있습니다.";
 "%@ %@ is installed but not linked, so its commands may not work in Terminal. To link it, run: brew link %@" = "%1$@ %2$@이(가) 설치되어 있지만 링크되지 않아 터미널에서 명령이 작동하지 않을 수 있습니다. 링크하려면 다음을 실행하세요: brew link %3$@";
+"%@ %@ is replaced by the copy Tankard kept of %@, and the newer app is deleted." = "%@ %@을(를) Tankard가 보관한 %@ 사본으로 바꾸고, 새 버전의 앱은 삭제합니다.";
 "%@ %@ needs administrator rights" = "%@ %@에는 관리자 권한이 필요합니다";
 "%@ %@ so far" = "%@ %@ 받음";
 "%@ %@ still installed" = "%1$@ %2$@ 아직 설치됨";
@@ -31,6 +36,7 @@
 "%@ can't be uninstalled" = "%@을(를) 제거할 수 없음";
 "%@ cancelled" = "%@ 취소됨";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "%1$@이(가) 스캔 이후 변경되어(현재 버전 %2$@) Tankard가 교체하지 않았습니다. 다시 스캔을 클릭해 Homebrew로 할 수 있는 작업을 확인하세요.";
+"%@ changed while Tankard was getting ready." = "Tankard가 준비하는 동안 %@이(가) 변경되었습니다.";
 "%@ complete" = "%@ 완료";
 "%@ conflicts with %@, which are already installed. Homebrew won't install it until the conflicting packages are removed." = "%@은(는) 이미 설치된 %@와(과) 충돌합니다. 충돌하는 패키지를 제거하기 전에는 Homebrew가 설치하지 않습니다.";
 "%@ conflicts with %@, which is already installed. Homebrew won't install it until the conflicting package is removed." = "%@은(는) 이미 설치된 %@와(과) 충돌합니다. 충돌하는 패키지를 제거하기 전에는 Homebrew가 설치하지 않습니다.";
@@ -64,6 +70,7 @@
 "%@ is not running and Tankard could not open it again. Open it from the Applications folder when you are at this Mac." = "%@이(가) 실행 중이 아니며 Tankard도 다시 열지 못했습니다. 이 Mac 앞에 있을 때 응용 프로그램 폴더에서 여세요.";
 "%@ is now %@: it was already being changed, so Tankard let it finish." = "%@이(가) 이제 %@입니다. 이미 변경 중이었으므로 Tankard가 완료되도록 두었습니다.";
 "%@ is open, so its upgrade will be held. The result will say how to upgrade it." = "%@이(가) 열려 있어 업그레이드가 보류됩니다. 업그레이드 방법은 결과에 표시됩니다.";
+"%@ is open." = "%@이(가) 열려 있습니다.";
 "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you." = "%@이(가) 열려 있습니다. 먼저 종료한 다음 다시 확인을 클릭하세요. Tankard가 대신 종료하지 않습니다.";
 "%@ is partly installed: Homebrew lists %@, but the macOS installer's record is missing. Run it again to finish it." = "%@이(가) 일부만 설치되었습니다. Homebrew에는 %@(으)로 표시되지만 macOS 설치 프로그램의 기록이 없습니다. 완료하려면 다시 실행하세요.";
 "%@ is partly installed: Homebrew lists %@, but the macOS installer's record is newer. Run it again to finish it." = "%@이(가) 일부만 설치되었습니다. Homebrew에는 %@(으)로 표시되지만 macOS 설치 프로그램의 기록이 더 최신입니다. 완료하려면 다시 실행하세요.";
@@ -76,7 +83,9 @@
 "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@이(가) 10분이 지나도 계속 실행 중입니다. Tankard는 중단하지 않았으며 끝나면 결과를 알려드립니다.";
 "%@ is still running the old version." = "%@은(는) 아직 이전 버전으로 실행 중입니다.";
 "%@ is there but doesn't run. It said:" = "%@이(가) 있지만 실행되지 않습니다. 출력:";
+"%@ isn't pinned" = "%@이(가) 고정되지 않음";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@은(는) 아직 신뢰되지 않았습니다. 터미널에서 `%@`을(를) 실행하거나 'Tap 신뢰…'를 클릭한 다음 다시 시도하십시오.";
+"%@ isn't where Homebrew installed it, or it can't be read. Reinstall it instead." = "%@이(가) Homebrew가 설치한 위치에 없거나 읽을 수 없습니다. 대신 재설치하세요.";
 "%@ keep running during the upgrade and will keep running the old version until you restart them." = "%@은(는) 업그레이드 중에도 계속 실행되며, 다시 시작하기 전까지 이전 버전으로 유지됩니다.";
 "%@ keeps running during the upgrade and will keep running the old version until you restart it." = "%@은(는) 업그레이드 중에도 계속 실행되며, 다시 시작하기 전까지 이전 버전으로 유지됩니다.";
 "%@ kilobytes per second" = "초당 %@킬로바이트";
@@ -99,6 +108,7 @@
 "%@ timed out. Tankard stopped it so other Homebrew commands can run." = "%@이(가) 시간 초과되었습니다. 다른 Homebrew 명령을 실행할 수 있도록 Tankard가 중지했습니다.";
 "%@ uninstalled" = "%@ 제거됨";
 "%@ upgrade held: Tankard can't safely tell if it's running. Quit it if it's open, then run in Terminal: brew upgrade --cask %@" = "%1$@ 업그레이드를 보류했습니다. 앱이 실행 중인지 Tankard가 확실하게 확인할 수 없습니다. 열려 있으면 종료한 후 터미널에서 다음 명령을 실행하세요: brew upgrade --cask %2$@";
+"%@ upgrade held: Tankard couldn't keep a copy of the current version (%@). Upgrade it again, or turn off \"Keep the previous version after upgrades\" first." = "%@ 업그레이드 보류됨: Tankard가 현재 버전의 사본을 보관하지 못했습니다(%@). 다시 업그레이드하거나 먼저 \"업그레이드 후 이전 버전 유지\"를 끄세요.";
 "%@ upgrade held: it is running. Quit it, then run in Terminal: brew upgrade --cask %@" = "%1$@ 업그레이드를 보류했습니다. 앱이 실행 중입니다. 종료한 후 터미널에서 다음 명령을 실행하세요: brew upgrade --cask %2$@";
 "%@ upgraded" = "%@ 업그레이드됨";
 "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@이(가) 업그레이드를 위해 종료되었지만 업그레이드가 끝나지 않았고 여전히 닫혀 있습니다. 준비되면 다시 여세요.";
@@ -278,7 +288,9 @@
 "An independent app for Homebrew (brew.sh)." = "Homebrew용 독립 앱(brew.sh).";
 "An install from your last session is still running" = "지난 세션의 설치가 아직 실행 중입니다";
 "An older %@ (%@) is waiting to be removed on reboot." = "이전 %@(%@)이(가) 재부팅 시 제거되기를 기다리고 있습니다.";
+"An older app may not be able to open data that the newer version changed. Back up anything important first." = "이전 버전의 앱은 새 버전이 변경한 데이터를 열지 못할 수 있습니다. 중요한 항목은 먼저 백업하세요.";
 "An older copy of Tankard is still running. Quit it to finish updating." = "이전 Tankard가 아직 실행 중입니다. 업데이트를 마치려면 종료하세요.";
+"An unfinished copy is next to it, as %@." = "완료되지 않은 사본이 같은 위치에 %@(으)로 있습니다.";
 "Another Homebrew command is running" = "다른 Homebrew 명령이 실행 중입니다";
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "다른 Homebrew 명령이 brew 잠금을 쥐고 있었습니다. 끝난 뒤 다시 시도하세요.";
 "Another Homebrew run (in Terminal, or another app) was probably installing the same package at the same moment. Retry once it has finished." = "다른 Homebrew 실행(터미널 또는 다른 앱)이 같은 순간에 같은 패키지를 설치하고 있었을 가능성이 높습니다. 그 작업이 끝나면 다시 시도하십시오.";
@@ -286,8 +298,10 @@
 "Another installer put files in Homebrew's prefix. They can confuse builds from source." = "다른 설치 프로그램이 Homebrew의 prefix에 파일을 넣었습니다. 소스 빌드에 문제가 생길 수 있습니다.";
 "Another old version is installed" = "다른 이전 버전이 설치되어 있음";
 "Another older version is also on this Mac, and Homebrew would switch to that one instead." = "이 Mac에 다른 이전 버전도 있어서, Homebrew가 대신 그 버전으로 전환하게 됩니다.";
+"Another version was kept" = "다른 버전이 보관됨";
 "App Management is being checked. Try %@ again when the check finishes." = "앱 관리를 확인하는 중입니다. 확인이 끝나면 %@을(를) 다시 시도하세요.";
 "App Store apps" = "App Store 앱";
+"App can't be read: no copy kept" = "앱을 읽을 수 없음: 사본 없음";
 "App updates itself" = "앱이 직접 업데이트";
 "Appearance" = "외관";
 "Apps (casks) are turned off" = "앱(cask)이 꺼져 있습니다";
@@ -426,6 +440,7 @@
 "Copy Upgrade Command" = "업그레이드 명령 복사";
 "Copy command" = "명령 복사";
 "Copy the commands" = "명령 복사";
+"Copying and checking the app…" = "앱 복사 및 확인 중…";
 "Core: API mode, not the Intelbrew fork" = "Core: API 모드, Intelbrew 포크 아님";
 "Core: Intelbrew fork · brew: upstream (%@)" = "Core: Intelbrew 포크 · brew: upstream(%@)";
 "Core: not the Intelbrew fork" = "Core: Intelbrew 포크 아님";
@@ -589,6 +604,7 @@
 "Homebrew Words Explained" = "Homebrew 용어 설명";
 "Homebrew bottle" = "Homebrew bottle";
 "Homebrew can also remove leftover downloads that its preview doesn't list." = "Homebrew는 미리보기에 표시되지 않는 남은 다운로드도 제거할 수 있습니다.";
+"Homebrew can't install an older version of an app, and Tankard has no copy of this one. Turn on \"Keep the previous version after upgrades\" to keep a copy next time." = "Homebrew는 앱의 이전 버전을 설치할 수 없고, Tankard에도 이 버전의 사본이 없습니다. 다음에 사본을 보관하려면 \"업그레이드 후 이전 버전 유지\"를 켜세요.";
 "Homebrew can't read %@ any more, so brew itself wouldn't stop the removal; Tankard does, because the package would be left with nothing to upgrade or reinstall it from." = "Homebrew가 더 이상 %@을(를) 읽을 수 없어 brew 자체는 제거를 막지 않습니다. Tankard가 막습니다. 제거하면 그 패키지를 업그레이드하거나 다시 설치할 곳이 없어지기 때문입니다.";
 "Homebrew can't read this package" = "Homebrew가 이 패키지를 읽을 수 없습니다";
 "Homebrew can't read this package any more, so it won't upgrade it." = "Homebrew가 더 이상 이 패키지를 읽을 수 없어 업그레이드하지 않습니다.";
@@ -611,6 +627,7 @@
 "Homebrew installs the cask's newer version in place of this app, and manages it from then on. Your settings and data in ~/Library are not touched." = "Homebrew가 이 앱 대신 cask의 최신 버전을 설치하고 이후 관리합니다. ~/Library에 있는 설정과 데이터는 건드리지 않습니다.";
 "Homebrew is busy (for example a Terminal brew or an install from your last session). You can keep browsing; refresh, upgrades, installs and removals wait until it's done." = "Homebrew가 사용 중입니다(예: 터미널의 brew 또는 지난 세션의 설치). 계속 둘러볼 수 있으며, 새로 고침, 업그레이드, 설치, 제거는 끝날 때까지 기다립니다.";
 "Homebrew is busy with an automatic update. This can run once it finishes." = "Homebrew가 자동 업데이트 중입니다. 완료되면 실행할 수 있습니다.";
+"Homebrew is busy, or %@ changed. Nothing was changed. Try again in a moment." = "Homebrew가 사용 중이거나 %@이(가) 변경되었습니다. 변경된 내용은 없습니다. 잠시 후 다시 시도하세요.";
 "Homebrew is busy; try again in a moment." = "Homebrew가 바쁩니다. 잠시 후 다시 시도하세요.";
 "Homebrew is still upgrading %@ (%lld of %lld)." = "Homebrew가 아직 %@을(를) 업그레이드하고 있습니다(%lld/%lld).";
 "Homebrew is still upgrading %@." = "Homebrew가 아직 %@을(를) 업그레이드하고 있습니다.";
@@ -622,7 +639,6 @@
 "Homebrew isn't installed" = "Homebrew가 설치되어 있지 않음";
 "Homebrew isn't ready yet." = "Homebrew가 아직 준비되지 않았습니다.";
 "Homebrew isn't working" = "Homebrew가 작동하지 않음";
-"Homebrew keeps only the current cask definition, so it can't install an older version of an app." = "Homebrew는 현재 cask 정의만 유지하므로 앱의 이전 버전을 설치할 수 없습니다.";
 "Homebrew loads formulae and casks from a third-party tap only once you trust the tap (brew trust). Trust it if you trust its author, then try again." = "Homebrew는 서드파티 Tap을 신뢰한 후에만(brew trust) 그 Tap의 포뮬러와 Cask를 불러옵니다. 작성자를 신뢰한다면 Tap을 신뢰한 다음 다시 시도하십시오.";
 "Homebrew no longer installs or upgrades it." = "Homebrew가 더 이상 설치하거나 업그레이드하지 않습니다.";
 "Homebrew no longer maintains them, or soon won't. The Deprecated filter lists them, with the replacement when brew names one." = "Homebrew가 더 이상 유지 관리하지 않거나 곧 중단합니다. 지원 중단됨 필터에 나열되며, brew가 대체 항목을 알려주면 함께 표시됩니다.";
@@ -649,6 +665,7 @@
 "Homebrew's official uninstaller" = "Homebrew 공식 제거 프로그램";
 "Homebrew's own check-up. Looking changes nothing." = "Homebrew 자체 점검입니다. 살펴보기만 하며 아무것도 바꾸지 않습니다.";
 "Homebrew's own files have local changes" = "Homebrew 자체 파일에 로컬 변경 사항이 있음";
+"Homebrew's record keeps saying %@. Tankard pins the app so it isn't upgraded again; Reinstall gets the newer version back." = "Homebrew 기록에는 계속 %@(으)로 표시됩니다. Tankard가 앱을 고정해 다시 업그레이드되지 않게 합니다. 재설치하면 새 버전으로 돌아갑니다.";
 "Homebrew's sbin folder isn't in your PATH" = "Homebrew의 sbin 폴더가 PATH에 없음";
 "How adopting works" = "가져오기 작동 방식";
 "How often" = "빈도";
@@ -695,6 +712,7 @@
 "Installed without a bottle, but %@ has a bottle for this Mac (%@). Replacing it pours the bottle instead; the version stays the same." = "bottle 없이 설치되었지만 %@에는 이 Mac용 bottle(%@)이 있습니다. 교체하면 대신 bottle을 사용하며 버전은 그대로입니다.";
 "Installed without a bottle, but %@ has a bottle for this Mac. Replacing it pours the bottle instead; the version stays the same." = "bottle 없이 설치되었지만 %@에는 이 Mac용 bottle이 있습니다. 교체하면 대신 bottle을 사용하며 버전은 그대로입니다.";
 "Installed without a bottle; a bottle exists for the current version" = "bottle 없이 설치됨; 현재 버전의 bottle이 있음";
+"Installer package: no copy kept" = "설치 패키지: 사본 없음";
 "Installing" = "설치 중";
 "Installing Homebrew needs an administrator account. This account is a standard user, so the installer will fail unless an administrator runs it." = "Homebrew를 설치하려면 관리자 계정이 필요합니다. 이 계정은 표준 사용자이므로 관리자가 실행하지 않으면 설치 프로그램이 실패합니다.";
 "Installing compiles from source, which can take a long time on older Macs." = "설치하면 소스에서 컴파일되며 오래된 Mac에서는 오래 걸릴 수 있습니다.";
@@ -702,6 +720,7 @@
 "Installing runs code from the tap %@ and trusts it for this formula." = "설치하면 탭 %@의 코드가 실행되고, 이 포뮬러에 대해 그 탭을 신뢰하게 됩니다.";
 "Installs" = "설치 횟수";
 "Installs each missing package, one at a time. Add any extra catalogs (taps) first with Add Tap…." = "없는 패키지를 하나씩 설치합니다. 추가 카탈로그(tap)가 있다면 먼저 tap 추가…로 추가하세요.";
+"Installs more than an app: no copy kept" = "앱 외 항목도 설치: 사본 없음";
 "Installs, upgrades, pins and more appear here." = "설치, 업그레이드, 고정 등이 여기에 표시됩니다.";
 "Intel bottles for macOS 14+" = "macOS 14+용 Intel bottle";
 "Intelbrew" = "Intelbrew";
@@ -732,9 +751,10 @@
 "Keep Old Versions" = "이전 버전 유지";
 "Keep Open" = "열어 두기";
 "Keep Running" = "계속 실행";
+"Keep the one you want and move the other to the Trash." = "원하는 앱을 남기고 다른 하나는 휴지통으로 옮기세요.";
 "Keep the previous version after upgrades" = "업그레이드 후 이전 버전 유지";
 "Keeps %@; upgrades skip it" = "%@ 유지; 업그레이드에서 건너뜀";
-"Keeps the old version on disk after an upgrade, so Restore Points can switch back to it. Uses extra space. Clean Up leaves these old versions alone while this is on; turn it off first to remove them. Apps (casks) always replace the old version. Off by default." = "업그레이드 후에도 이전 버전을 디스크에 남겨 복원 지점에서 그 버전으로 되돌릴 수 있게 합니다. 추가 공간을 차지합니다. 이 설정이 켜져 있는 동안 정리는 이 이전 버전들을 건드리지 않습니다. 제거하려면 먼저 이 설정을 끄세요. 앱(cask)은 항상 이전 버전을 교체합니다. 기본적으로 꺼져 있습니다.";
+"Keeps the old version on disk after an upgrade, so Restore Points can switch back to it. Uses extra space. Clean Up leaves these old versions alone while this is on; turn it off first to remove them. For apps (casks), Tankard copies the app before its upgrade and keeps one copy; if it can't, that upgrade waits. Casks that run an installer or install more than an app are upgraded without a copy. Off by default." = "업그레이드 후 이전 버전을 디스크에 보관해 복원 지점에서 되돌릴 수 있게 합니다. 추가 공간을 사용합니다. 켜져 있는 동안 정리는 이 이전 버전을 건드리지 않습니다. 제거하려면 먼저 끄세요. 앱(Cask)은 Tankard가 업그레이드 전에 앱을 복사해 사본 하나를 보관합니다. 복사할 수 없으면 해당 업그레이드는 보류됩니다. 설치 프로그램을 실행하거나 앱 외의 항목도 설치하는 Cask는 사본 없이 업그레이드됩니다. 기본값은 꺼짐입니다.";
 "Keeps the old versions of %@ for Restore Points, because “Keep the previous version after upgrades” is on." = "\"업그레이드 후 이전 버전 유지\"가 켜져 있으므로 복원 지점을 위해 %@의 이전 버전을 남겨 둡니다.";
 "Keg-only: %@. Deliberately left out of Homebrew's shared folders, so your shell doesn't find its commands by default." = "Keg-only: %@. 의도적으로 Homebrew 공유 폴더에 링크되지 않아, 셸이 기본적으로 해당 명령을 찾지 못합니다.";
 "Keg-only: deliberately left out of Homebrew's shared folders, so your shell doesn't find its commands by default." = "Keg-only: 의도적으로 Homebrew 공유 폴더에 링크되지 않아, 셸이 기본적으로 해당 명령을 찾지 못합니다.";
@@ -780,6 +800,7 @@
 "More" = "더 보기";
 "More filters" = "필터 더 보기";
 "More filters: Vulnerable, Pinned (packages brew won't upgrade), Installed by you (packages you installed yourself, not ones pulled in as dependencies), Has notes, Deprecated" = "필터 더 보기: 취약함, 고정됨(brew가 업그레이드하지 않는 패키지), 직접 설치함(의존성이 아니라 직접 설치한 패키지), 노트 있음, 지원 중단됨";
+"Move that one to the Trash." = "그 항목은 휴지통으로 옮기세요.";
 "Move the backed-up app from Caskroom back to Applications, or use Reinstall to download a fresh copy. Retrying the upgrade will not restore the app." = "Caskroom에 백업된 앱을 응용 프로그램 폴더로 다시 옮기거나, 재설치로 새 복사본을 다운로드하세요. 업그레이드를 다시 시도해도 앱은 복원되지 않습니다.";
 "Name" = "이름";
 "Name only: %@. Nothing but the name matches, so it may be a different app; if it is, brew upgrade would replace it and uninstalling the cask would delete it." = "이름만 일치: %@. 이름만 같으므로 다른 앱일 수 있습니다. 그렇다면 brew upgrade가 앱을 교체하고 Cask를 제거하면 앱이 삭제됩니다.";
@@ -823,6 +844,7 @@
 "No data yet" = "아직 데이터 없음";
 "No dependencies" = "종속 항목 없음";
 "No fix listed" = "나열된 수정 없음";
+"No fixed version: no copy kept" = "고정된 버전 없음: 사본 없음";
 "No installed package matches “%@”." = "“%@”와(과) 일치하는 설치된 패키지가 없습니다.";
 "No installs recorded" = "설치 기록 없음";
 "No known vulnerabilities" = "알려진 취약점 없음";
@@ -854,6 +876,7 @@
 "Not edited: removing line %@ would leave an empty if, loop or { } block, which bash rejects. Remove the lines by hand (or put : in the block) after the revert." = "편집되지 않음: %@번째 줄을 제거하면 빈 if, 반복문 또는 { } 블록이 남아 bash가 거부합니다. 되돌린 후 줄을 직접 제거하세요(또는 블록에 :를 넣으세요).";
 "Not in Intelbrew mode: nothing to revert." = "Intelbrew 모드가 아님: 되돌릴 것이 없습니다.";
 "Not included, can't roll back automatically: %@" = "포함되지 않음, 자동으로 되돌릴 수 없음: %@";
+"Not included, use Put Back next to the app: %@" = "포함되지 않음, 앱 옆의 되돌리기를 사용하세요: %@";
 "Not installed" = "설치되지 않음";
 "Not linked into Terminal" = "터미널에 링크되지 않음";
 "Not linked: its commands aren't in Homebrew's bin. `brew link %@` links it." = "링크되지 않음: 명령이 Homebrew의 bin에 없습니다. `brew link %@`로 링크하세요.";
@@ -895,6 +918,7 @@
 "Nothing to upgrade" = "업그레이드할 항목 없음";
 "Nothing to upgrade from here" = "여기서는 업그레이드할 항목이 없습니다";
 "Nothing upgraded" = "업그레이드된 항목 없음";
+"Nothing was changed." = "변경된 내용은 없습니다.";
 "Nothing was removed because keeping %@ failed." = "%@ 유지에 실패하여 아무것도 제거되지 않았습니다.";
 "Nothing will compile from source." = "소스에서 컴파일할 항목이 없습니다.";
 "Nothing yet" = "아직 없음";
@@ -960,6 +984,7 @@
 "Pin %@ again so Upgrade All and automatic updates leave it out." = "%@을(를) 다시 고정해 모두 업그레이드와 자동 업데이트가 건너뛰게 하세요.";
 "Pin %lld Selected" = "선택한 %lld개 고정";
 "Pin it (right-click ▸ Pin) so Tankard stops offering this update. The version you have keeps working." = "Tankard가 이 업데이트를 더 이상 제안하지 않도록 고정하세요(오른쪽 클릭 ▸ 고정). 현재 버전은 계속 작동합니다.";
+"Pin it if you want to stay on this version." = "이 버전을 계속 쓰려면 고정하세요.";
 "Pin rolled-back formulae" = "롤백한 formulae 고정";
 "Pinned" = "고정됨";
 "Pinned at %@" = "%@에 고정됨";
@@ -976,8 +1001,14 @@
 "Preview from %@ (changes nothing)." = "%@의 미리보기(변경 사항 없음).";
 "Preview of the %@ theme" = "%@ 테마 미리보기";
 "Private" = "비공개";
+"Put %@ %@ back?" = "%@을(를) %@(으)로 되돌릴까요?";
 "Put %@ back" = "%@ 되돌리기";
+"Put Back" = "되돌리기";
+"Put Back…" = "되돌리기…";
+"Put back" = "되돌림";
 "Puts back the version Homebrew has now, which may be newer than %@." = "Homebrew의 현재 버전으로 되돌립니다. %@보다 새로울 수 있습니다.";
+"Putting %@ back was interrupted." = "%@ 되돌리기가 중단되었습니다.";
+"Putting %@ back was interrupted. Nothing was deleted." = "%@ 되돌리기가 중단되었습니다. 삭제된 항목은 없습니다.";
 "Quit" = "종료";
 "Quit Anyway" = "그래도 종료";
 "Quit Now" = "지금 종료";
@@ -1268,6 +1299,8 @@
 "Tankard can only replace a regular Brewfile that you own. Nothing was changed." = "Tankard는 본인이 소유한 일반 Brewfile만 교체할 수 있습니다. 변경된 내용은 없습니다.";
 "Tankard can't ask for it here, so the sheet will show the command for Terminal." = "여기서는 암호를 물을 수 없으므로 시트에 터미널용 명령이 표시됩니다.";
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard는 여기서 암호를 물을 수 없습니다. 대신 할 일은 세부사항을 참고하세요.";
+"Tankard can't find or read this cask's app, so it doesn't keep a copy when it upgrades." = "Tankard가 이 Cask의 앱을 찾거나 읽을 수 없어 업그레이드할 때 사본을 보관하지 않습니다.";
+"Tankard can't replace itself while it's open, so it keeps no copy of itself." = "Tankard는 열려 있는 동안 스스로를 바꿀 수 없으므로 자신의 사본을 보관하지 않습니다.";
 "Tankard cannot manage Homebrew on this account" = "이 계정에서 Tankard는 Homebrew를 관리할 수 없습니다";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard는 각 앱의 버전을 Homebrew의 버전과 비교합니다. 일치하면 앱을 옮기지 않고 Homebrew가 업데이트를 맡습니다.";
 "Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed." = "Tankard가 기존 Brewfile을 백업하지 못해 교체하지 않았습니다. 변경된 내용은 없습니다.";
@@ -1276,6 +1309,7 @@
 "Tankard couldn't check the safety copy of %@ (it has too many files), so it didn't replace it." = "Tankard가 %@의 안전 사본을 확인할 수 없어(파일이 너무 많음) 교체하지 않았습니다.";
 "Tankard couldn't check whether %@ has a bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard가 이 Mac용 %@의 보틀이 있는지 확인하지 못했습니다. 없으면 brew가 컴파일하며, 오래된 Mac에서는 시간이 오래 걸릴 수 있습니다.";
 "Tankard couldn't check whether %@ has an Intelbrew bottle for this Mac. If it has none, brew compiles it, which can take a long time on older Macs." = "Tankard가 이 Mac용 %@의 Intelbrew 보틀이 있는지 확인하지 못했습니다. 없으면 brew가 컴파일하며, 오래된 Mac에서는 시간이 오래 걸릴 수 있습니다.";
+"Tankard couldn't get ready to put %@ back: %@" = "Tankard가 %@ 되돌리기를 준비하지 못했습니다: %@";
 "Tankard couldn't hand the install off, so it will stay open until the install finishes." = "Tankard가 설치를 넘겨줄 수 없어서, 설치가 끝날 때까지 열려 있습니다.";
 "Tankard couldn't load Homebrew's list of packages. Try again in a moment." = "Tankard가 Homebrew의 패키지 목록을 불러오지 못했습니다. 잠시 후 다시 시도하세요.";
 "Tankard couldn't make a reliable safety copy of %@, so it didn't replace it." = "Tankard가 %@의 신뢰할 수 있는 안전 사본을 만들 수 없어 교체하지 않았습니다.";
@@ -1287,14 +1321,19 @@
 "Tankard couldn't read this Brewfile: %@." = "Tankard가 이 Brewfile을 읽지 못했습니다: %@.";
 "Tankard couldn't read this file as a Brewfile." = "Tankard가 이 파일을 Brewfile로 읽을 수 없습니다.";
 "Tankard couldn't read where this tap comes from in the Brewfile. Use the Terminal command below." = "Tankard가 Brewfile에서 이 tap의 출처를 읽지 못했습니다. 아래의 터미널 명령을 사용하세요.";
+"Tankard couldn't replace %@: %@. If macOS blocked it, allow Tankard in System Settings ▸ Privacy & Security ▸ App Management." = "Tankard가 %@을(를) 바꾸지 못했습니다: %@. macOS가 차단했다면 시스템 설정 ▸ 개인정보 보호 및 보안 ▸ 앱 관리에서 Tankard를 허용하세요.";
 "Tankard couldn't replace the Brewfile. The old one is unchanged." = "Tankard가 Brewfile을 교체하지 못했습니다. 기존 파일은 그대로입니다.";
 "Tankard does these one at a time. Each is recorded in History." = "Tankard는 이 작업을 하나씩 수행합니다. 각 작업은 기록에 남습니다.";
+"Tankard has no copy of this version. It copies an app right before upgrading it, and only when Tankard runs the upgrade." = "Tankard에 이 버전의 사본이 없습니다. Tankard가 업그레이드를 실행할 때만 업그레이드 직전에 앱을 복사합니다.";
 "Tankard hasn't read this Mac's Homebrew prefix yet. Refresh first." = "Tankard가 아직 이 Mac의 Homebrew 접두사를 읽지 않았습니다. 먼저 새로 고치세요.";
 "Tankard is downloading %lld packages automatically." = "Tankard가 패키지 %lld개를 자동으로 다운로드하고 있습니다.";
 "Tankard is downloading a package automatically." = "Tankard가 패키지를 자동으로 다운로드하고 있습니다.";
 "Tankard is upgrading %@ automatically (%lld of %lld)." = "Tankard가 %@을(를) 자동으로 업그레이드하고 있습니다(%lld/%lld).";
 "Tankard is upgrading %@ automatically." = "Tankard가 %@을(를) 자동으로 업그레이드하고 있습니다.";
 "Tankard itself is never upgraded automatically: use brew upgrade --cask tankard." = "Tankard 자체는 자동으로 업그레이드되지 않습니다. brew upgrade --cask tankard를 사용하세요.";
+"Tankard itself: no copy kept" = "Tankard 자체: 사본 없음";
+"Tankard keeps one copy of each app: the version before its last upgrade. This restore point has another version." = "Tankard는 앱마다 사본 하나, 즉 마지막 업그레이드 이전 버전을 보관합니다. 이 복원 지점에는 다른 버전이 있습니다.";
+"Tankard kept a copy of %@ %@. Asks before it changes anything." = "Tankard가 %@ %@의 사본을 보관했습니다. 변경하기 전에 확인합니다.";
 "Tankard kept a safety copy of %@ from %@." = "Tankard가 %1$@의 안전 사본(%2$@)을 보관했습니다.";
 "Tankard kept what Homebrew left of %@ from %@." = "Tankard가 Homebrew가 %1$@에서 남긴 것(%2$@)을 보관했습니다.";
 "Tankard leaves this app's upgrades out of Upgrade All, the counts and auto-update. Its own updater keeps it current. brew upgrade in Terminal can still upgrade it." = "Tankard는 이 앱의 업그레이드를 모두 업그레이드, 개수 표시, 자동 업데이트에서 제외합니다. 앱 자체 업데이터가 최신 상태로 유지합니다. 터미널의 brew upgrade로는 여전히 업그레이드할 수 있습니다.";
@@ -1313,9 +1352,11 @@
 "Tankard runs:" = "Tankard가 실행하는 명령:";
 "Tankard starts nothing until it ends (%@)." = "끝날 때까지 Tankard는 아무것도 시작하지 않습니다(%@).";
 "Tankard stays open while Homebrew replaces it, then offers to relaunch into the new version." = "Homebrew가 Tankard를 교체하는 동안 Tankard는 열린 상태로 유지되며, 완료 후 새 버전으로 다시 시작할지 묻습니다.";
+"Tankard still has its copy of the older version." = "Tankard에 이전 버전의 사본이 아직 있습니다.";
 "Tankard update available" = "Tankard 업데이트 사용 가능";
 "Tankard updates itself through brew" = "Tankard는 brew를 통해 스스로 업데이트합니다";
 "Tankard upgraded %lld packages" = "Tankard가 패키지 %lld개를 업그레이드함";
+"Tankard was deleting the newer app; what is left of it is %@." = "Tankard가 새 버전의 앱을 삭제하던 중이었습니다. 남은 부분은 %@입니다.";
 "Tankard was interrupted while copying %@ on %@, so that copy isn't complete. The app itself wasn't changed." = "%2$@에 %1$@을(를) 복사하던 중 Tankard가 중단되어 해당 복사본이 완전하지 않습니다. 앱 자체는 변경되지 않았습니다.";
 "Tankard was updated during this run, so it can't ask for your password until it restarts: the new version isn't running until you relaunch Tankard. Relaunch Tankard, then retry, or run this in Terminal:" = "이번 실행 중에 Tankard가 업데이트되어 다시 시작하기 전까지 암호를 요청할 수 없습니다. 새 버전은 Tankard를 다시 시작해야 실행됩니다. Tankard를 다시 시작한 다음 재시도하거나 터미널에서 다음을 실행하세요:";
 "Tankard was upgraded" = "Tankard가 업그레이드됨";
@@ -1355,6 +1396,7 @@
 "The cask names no app ID, so only the app's name could be compared. It may be a different app with the same name: check before adopting." = "cask에 앱 ID가 없어 앱 이름만 비교할 수 있었습니다. 이름이 같은 다른 앱일 수 있으니 가져오기 전에 확인하세요.";
 "The cask names no app ID. The app's name matches, and its ID names the developer of the cask's website." = "cask에 앱 ID가 없습니다. 앱 이름이 같고, 앱 ID가 cask 웹사이트의 개발자를 가리킵니다.";
 "The cask says this app updates itself (auto_updates)." = "cask에 따르면 이 앱은 자체 업데이트합니다(auto_updates).";
+"The copy Tankard kept of %@ isn't whole any more, so it can't be put back." = "Tankard가 보관한 %@ 사본이 더 이상 온전하지 않아 되돌릴 수 없습니다.";
 "The disk is full" = "디스크가 가득 찼습니다";
 "The download isn't on the server" = "서버에 다운로드 파일이 없습니다";
 "The download took too long and was stopped; each upgrade downloads what's missing itself" = "다운로드가 너무 오래 걸려 중지되었습니다. 각 업그레이드가 부족한 항목을 직접 다운로드합니다";
@@ -1377,6 +1419,7 @@
 "The new version needs Linux, so Homebrew can't install it on this Mac. The version you have keeps working. Pin it to stop Tankard offering this update." = "새 버전에는 Linux가 필요해서 Homebrew가 이 Mac에 설치할 수 없습니다. 현재 버전은 계속 작동합니다. Tankard가 이 업데이트를 더 이상 제안하지 않도록 고정하세요.";
 "The official installer from brew.sh." = "brew.sh의 공식 설치 프로그램입니다.";
 "The old versions were removed by cleanup, so nothing here can be rolled back." = "이전 버전이 정리로 삭제되어 여기서는 되돌릴 수 있는 항목이 없습니다.";
+"The older %@ didn't check out once it was in place, so Tankard put the newer one back." = "이전 버전의 %@이(가) 제자리에 놓인 뒤 확인을 통과하지 못해 Tankard가 새 버전으로 되돌렸습니다.";
 "The older version is still on this Mac, so Tankard can switch back to it." = "이전 버전이 아직 이 Mac에 있어서 Tankard가 그 버전으로 되돌릴 수 있습니다.";
 "The older version was removed after the upgrade. Turn on \"Keep the previous version after upgrades\" to keep it next time." = "이전 버전은 업그레이드 후 제거되었습니다. 다음에 남기려면 \"업그레이드 후 이전 버전 유지\"를 켜세요.";
 "The older version was removed by a clean-up (Tankard's Clean Up, or Homebrew outside Tankard)." = "이전 버전은 정리로 제거되었습니다(Tankard의 정리 또는 Tankard 밖의 Homebrew).";
@@ -1390,11 +1433,13 @@
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "패키지 다운로드에 대해 서버가 404(찾을 수 없음)로 응답했습니다. 같은 주소로 다시 시도해도 똑같이 실패합니다. brew update로 새 주소를 받을 수 있습니다.";
 "The upgrade finished" = "업그레이드가 끝났습니다";
 "The upgrade finished with problems" = "업그레이드가 문제와 함께 끝났습니다";
+"The upgrade of %@ didn't finish cleanly. Tankard kept its copy of %@." = "%@ 업그레이드가 제대로 끝나지 않았습니다. Tankard가 %@ 사본을 보관했습니다.";
 "The upgrade window is open. Close it, or click Show in Tankard, first." = "업그레이드 윈도우가 열려 있습니다. 먼저 닫거나 'Tankard에서 보기'를 클릭하세요.";
 "The variables are unset first, so this brew update doesn't put the fork back." = "변수를 먼저 해제하므로 이 brew update가 fork를 되돌려 놓지 않습니다.";
 "Their commands and libraries aren't in Homebrew's prefix. Usually an install or upgrade was interrupted." = "이들의 명령과 라이브러리가 Homebrew 접두사에 없습니다. 보통 설치나 업그레이드가 중단되었기 때문입니다.";
 "Theme" = "테마";
 "There are broken links in Homebrew's folders" = "Homebrew 폴더에 깨진 링크가 있습니다";
+"There is no working app in its place." = "제자리에 작동하는 앱이 없습니다.";
 "There's no space left to download or unpack. Free some space (Clean Up helps), then retry." = "다운로드하거나 압축을 풀 공간이 없습니다. 공간을 확보한 다음(정리가 도움이 됩니다) 다시 시도하세요.";
 "These apps will be closed during the upgrade and opened again afterwards: %@. Save your work in them first." = "다음 앱은 업그레이드하는 동안 닫혔다가 다시 열립니다: %@. 먼저 작업을 저장하세요.";
 "These installed packages need it. Uninstall them first, or keep %@." = "설치된 이 패키지들이 필요로 합니다. 먼저 제거하거나 %@을(를) 유지하세요.";
@@ -1420,6 +1465,9 @@
 "This app is built with Electron. On this Mac's graphics card, with a newer macOS installed by OpenCore Legacy Patcher, apps like it may draw incorrectly: blank, black or flickering windows, or garbled text. Tankard doesn't change the app." = "이 앱은 Electron으로 만들어졌습니다. 이 Mac의 그래픽 카드에서 OpenCore Legacy Patcher로 설치한 최신 macOS를 사용하면 이런 앱이 제대로 표시되지 않을 수 있습니다(빈 창, 검은 창, 깜박이는 창 또는 깨진 글자). Tankard는 앱을 변경하지 않습니다.";
 "This app will be closed during the upgrade and opened again afterwards: %@. Save your work in it first." = "이 앱은 업그레이드하는 동안 닫혔다가 다시 열립니다: %@. 먼저 작업을 저장하세요.";
 "This brew has no `brew vulns` (it is new in Homebrew 7). Run `brew update` to get it." = "이 brew에는 `brew vulns`가 없습니다(Homebrew 7에서 새로 추가됨). `brew update`를 실행하여 받으세요.";
+"This cask has no version number, so Tankard couldn't tell which version a copy is." = "이 Cask에는 버전 번호가 없어 사본이 어떤 버전인지 Tankard가 알 수 없습니다.";
+"This cask installs more than one item, and an older app may not work with the other newer ones, so Tankard doesn't keep a copy when it upgrades." = "이 Cask는 둘 이상의 항목을 설치하며, 이전 버전의 앱은 새 버전인 다른 항목과 작동하지 않을 수 있어 Tankard는 업그레이드할 때 사본을 보관하지 않습니다.";
+"This cask runs an installer package, which can put files anywhere, so Tankard doesn't keep a copy when it upgrades." = "이 Cask는 어디에나 파일을 둘 수 있는 설치 패키지를 실행하므로 Tankard는 업그레이드할 때 사본을 보관하지 않습니다.";
 "This cask runs an installer package, which ignores --adopt: brew would run the installer again, with your password." = "이 cask는 설치 패키지를 실행하며, 설치 패키지는 --adopt를 무시합니다. brew가 사용자 암호로 설치 프로그램을 다시 실행하게 됩니다.";
 "This cask's app updates itself, so brew would adopt it without comparing it with the download. Tankard offers that only when the app's ID is one the cask names, and this app's isn't." = "이 cask의 앱은 스스로 업데이트하므로 brew가 다운로드와 비교하지 않고 가져옵니다. Tankard는 앱 ID가 cask에 적힌 ID일 때만 제안하며, 이 앱은 그렇지 않습니다.";
 "This file is larger than %lld MB, too large for a Brewfile, so Tankard didn't read it." = "이 파일은 %lld MB보다 커서 Brewfile로 쓰기에는 너무 크므로 Tankard가 읽지 않았습니다.";
@@ -1501,6 +1549,7 @@
 "Unpin %lld Selected" = "선택한 %lld개 고정 해제";
 "Unpin and Uninstall" = "고정 해제 후 제거";
 "Unpin pinned packages, or uninstall what needs them first." = "고정된 패키지의 고정을 해제하거나, 먼저 그것을 필요로 하는 항목을 제거하십시오.";
+"Unpins the app and installs the version Homebrew has now." = "앱 고정을 해제하고 Homebrew의 현재 버전을 설치합니다.";
 "Untick any you want to keep. Tankard marks those as installed by you, so later clean-ups leave them (and what they need) too." = "남기고 싶은 항목은 체크를 해제하세요. Tankard가 이를 직접 설치한 항목으로 표시하므로, 이후 정리에서도 해당 항목(과 그것이 필요로 하는 항목)은 남습니다.";
 "Until Turned Back On" = "다시 켤 때까지";
 "Untrust" = "신뢰 중단";
@@ -1575,6 +1624,8 @@
 "VS Code extensions and Mac App Store apps are left out." = "VS Code 확장 프로그램과 Mac App Store 앱은 제외됩니다.";
 "Version" = "버전";
 "Version %@" = "버전 %@";
+"Version %@ is in place." = "버전 %@이(가) 제자리에 있습니다.";
+"Version %@ is next to it, as %@." = "버전 %@은(는) 같은 위치에 %@(으)로 있습니다.";
 "Version %@ is skipped" = "버전 %@ 건너뜀";
 "Version %@ to %@" = "버전 %1$@에서 %2$@(으)로";
 "View" = "보기";
@@ -1761,6 +1812,8 @@
 "tap no longer in use" = "더 이상 사용하지 않는 tap";
 "tap now in use" = "현재 사용 중인 tap";
 "tapped" = "탭됨";
+"the app has too many files to check" = "앱의 파일이 너무 많아 확인할 수 없음";
+"the copy didn't match the app" = "사본이 앱과 일치하지 않음";
 "the new version no longer supports macOS (it needs %@)" = "새 버전은 더 이상 macOS를 지원하지 않습니다(%@ 필요)";
 "timed out" = "시간 초과";
 "today %@" = "오늘 %@";

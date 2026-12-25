@@ -260,7 +260,8 @@ Tankard's own requests use the proxy in **System Settings ▸ Network**. See
 Turn on **Settings ▸ Upgrades ▸ Keep the previous version after upgrades** *before* you
 upgrade. Then **Homebrew ▸ Restore Points…**, choose the point from before the upgrade and
 click **Restore…**; the plan shows every command first. Only formulae whose old version is
-still installed can be rolled back; casks can't. See
+still installed can be rolled back this way. An app (cask) has its own **Put Back…** button
+there, when Tankard kept a copy of that version. See
 [Restore points and rollback](#restore-points-and-rollback).
 
 ### Tankard says "macOS blocked changing an app"
@@ -841,7 +842,7 @@ While **Keep the previous version after upgrades** is off, Restore Points says s
 top, with **Keep Old Versions** to turn it on. An upgrade whose old version is gone says
 "Old version removed by cleanup".
 
-Only formulae whose old version is still installed can be rolled back. Casks, keg-only and
+Only formulae whose old version is still installed can be rolled back this way. Keg-only and
 pinned formulae, HEAD builds, formulae other packages depend on and formulae with another old version installed can't. Tankard marks
 those and shows the commands to do it by hand. A restore never uninstalls what was added
 since.
@@ -864,6 +865,53 @@ and before the link (**Stop Now**, a quit, or a link Homebrew refused), the shee
 message at the next launch, names the package and the `brew link` command. A failed reinstall cancels the
 rollback steps after it. An open restore confirmation stays on the restore point you
 opened it from, even when another point is saved.
+
+### Put an app's previous version back
+
+Homebrew keeps nothing of an app (cask) it upgrades. With **Keep the previous version after
+upgrades** on, Tankard copies the app right before its upgrade, in manual and automatic runs,
+and checks the copy. If the copy can't be made or checked (a full disk, for example), that
+app's upgrade is held and the run says why. Upgrade it again, or turn the setting off first.
+
+Tankard keeps one copy of each app: the version before its last upgrade. The older copy is
+deleted only after the new one is checked and the upgrade worked. If the upgrade fails, the
+older copy stays. If it is unclear what happened, both stay, and a message says where the new one is.
+
+**Put it back:**
+
+1. Quit the app. Tankard never quits it for this.
+2. In **Homebrew ▸ Restore Points…**, choose a point from before the upgrade and click
+   **Put Back…** next to the app. It shows only when the copy is of that point's version.
+3. Read the confirmation, then click **Put Back**. An older app may not be able to open data
+   that the newer version changed, so back up anything important first.
+
+Tankard puts the older app in place, checks its version and signature, deletes the newer
+app, and pins the cask so it isn't upgraded again. If any check fails, the newer app goes back.
+macOS may ask for App Management permission. The copy stays, so you can do this again later.
+
+Homebrew isn't part of this, so its record still names the newer version. The Installed list
+shows the version really on disk; Details and Restore Points show both: "1.0 (Homebrew record:
+2.0)". To go forward again, click **Reinstall** in either: it unpins the app and installs the
+version Homebrew has now.
+
+If Tankard quits or crashes in the middle, a whole app is still in place. The next launch says
+which version it is and where the other one is (next to it, named like
+"Firefox (Tankard 1A2B3C4D).app"), with **Show in Finder**. It deletes neither. If only part of
+the other app is there, the message says so: move that one to the Trash.
+
+No copy is kept, and the upgrade runs as usual, for:
+
+- casks that run an installer package;
+- casks that install more than an app, a command-line tool among them (Visual Studio Code);
+- apps Tankard can't find or read, casks without a version number ("latest"), and Tankard itself.
+
+Restore Points says so next to each. Apps that need your administrator password and get a
+copy are upgraded one at a time, so each one asks for the password.
+
+The copies are in `~/Library/Application Support/net.mindtricks.tankard/previous-apps`. On
+the same disk as the app, a copy shares its data and takes little space until the app
+changes. Tankard doesn't delete the last copy when you turn the setting off or uninstall the
+app; delete its folder there to get the space back.
 
 ## Vulnerability scan
 
@@ -1070,8 +1118,8 @@ Open with **Tankard ▸ Settings…** (⌘,). Each setting has an ⓘ button wit
 |---|---|---|
 | Include self-updating apps | off | Counts and upgrades apps that update themselves. Off, Tankard leaves them to their own updater. |
 | Don't quit running apps during upgrades | off | brew upgrades a running app without quitting it. |
-| Ask for my password once for apps that need it | on | Upgrades two or more apps that need your administrator password together, with one dialog instead of one per app. Once started, that group can't be stopped partway. Off: each app asks separately. |
-| Keep the previous version after upgrades | off | Needed for rollback. Uses disk space. |
+| Ask for my password once for apps that need it | on | Upgrades two or more apps that need your administrator password together, with one dialog instead of one per app. Once started, that group can't be stopped partway. Off: each app asks separately, as do apps whose previous version is kept. |
+| Keep the previous version after upgrades | off | Needed for rollback, and for putting back an app. Uses disk space. |
 | Upgrade packages automatically | off | Schedule, version rule and Snooze. See [Automatic updates](#automatic-updates). |
 | Automatically upgrade | All versions | Or Minor and patch only, or Patch only. |
 | Scan for vulnerabilities when refreshing | off | Sends each formula's source repository URL and version tag to OSV.dev. |
@@ -1093,7 +1141,8 @@ Open with **Tankard ▸ Settings…** (⌘,). Each setting has an ⓘ button wit
   again afterwards, and Tankard's upgrade plan names the open apps before it starts.
 - **Keep the previous version after upgrades** runs Tankard's upgrades, installs and reinstalls (manual and
   automatic) with `HOMEBREW_NO_INSTALL_CLEANUP=1`. brew's own periodic cleanup, run by brew outside Tankard, can
-  still remove old versions.
+  still remove old versions. For apps (casks), Tankard makes its own copy before the upgrade: see
+  [Put an app's previous version back](#put-an-apps-previous-version-back).
 - **Scan for vulnerabilities when refreshing** runs `brew vulns`; a scan that runs longer than a minute is
   stopped. Casks aren't checked.
 - A brew.env `SUDO_ASKPASS` that points to another program, or one that clears `HOMEBREW_NO_SUDO`, makes Tankard
@@ -1546,6 +1595,6 @@ Help ▸ **Homebrew Words Explained** opens this section.
 | **Keg-only** | Installed but deliberately not linked, so typing its command in Terminal won't find it (usually to avoid clashing with macOS's own copy). |
 | **Linked** | A formula's commands are available in Terminal. "Not linked" means installed but hidden. |
 | **Updates itself** | An app with its own updater (Chrome, VS Code). By default Homebrew leaves updating it to the app. |
-| **Restore Point** | A record of what was installed, saved before each upgrade. Tankard can put removed packages back from it, and switch formulae back to an older version if that version is still on this Mac. |
+| **Restore Point** | A record of what was installed, saved before each upgrade. Tankard can put removed packages back from it, and switch formulae and apps back to an older version if that version is still on this Mac. |
 | **Administrator password (sudo)** | Some apps install with a system installer that needs your Mac login password, the same one you use to install any app. |
 | **Intelbrew** | A version of Homebrew that still provides bottles for Intel Macs. |

@@ -24,7 +24,9 @@ struct DetailPane: View {
                           analyticsEndDate: store.discover?.analytics?.endDate,
                           selfUpdate: p.kind == .cask && p.autoUpdates == true
                               ? (store.selfUpdatePolicy(p), { store.setSelfUpdatePolicy(p, $0) }) : nil,
-                          safetyNotices: store.packageNotices(for: p))
+                          safetyNotices: store.packageNotices(for: p),
+                          installedText: store.installedVersionText(p),
+                          reinstallNewer: store.putBackCopy(p) == nil ? nil : { Task { await store.reinstallAfterPutBack(p) } })
             .id(p.id)
             .environment(store)
             .task(id: p.id) { if store.deps.classifier.upgradeWarning(p) != nil { store.compileWarningShown() } }
@@ -67,6 +69,10 @@ struct PackageDetail: View {
     var selfUpdate: (policy: SelfUpdatePolicy, set: (SelfUpdatePolicy) -> Void)? = nil
     /// Homebrew safety notices for this installed package.
     var safetyNotices: [PackageSafety.Notice] = []
+    /// The version really on disk, when an app was put back.
+    var installedText: String? = nil
+    /// The way forward from an app that was put back.
+    var reinstallNewer: (() -> Void)? = nil
     @Environment(\.theme) private var theme
 
     private static let dateFormat: Date.FormatStyle = .dateTime.month(.abbreviated).day().year()
@@ -129,7 +135,17 @@ struct PackageDetail: View {
                 }
 
                 Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 7) {
-                    row(String(localized: "Installed"), p.installedVersionDisplay)
+                    row(String(localized: "Installed"), installedText ?? p.installedVersionDisplay)
+                    if let reinstallNewer {
+                        GridRow {
+                            Text(verbatim: "")
+                            Button("Reinstall", action: reinstallNewer)
+                                .controlSize(.small)
+                                .disabled(!canUpgrade)
+                                .help("Unpins the app and installs the version Homebrew has now.")
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                        }
+                    }
                     if p.installedVersions.count > 1 {
                         row(String(localized: "Kegs"), p.installedVersions.joined(separator: ", "))
                     }
@@ -237,6 +253,7 @@ struct PackageDetail: View {
                 .monospacedDigit()
                 .lineLimit(2)
                 .truncationMode(.middle)
+                .multilineTextAlignment(.trailing)
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .textSelection(.enabled)
         }

@@ -30,7 +30,7 @@ struct RestorePointsSheet: View {
     private var selection: Binding<RestorePoint.ID?> {
         Binding(get: { points.pendingPointID ?? points.selected?.id }, set: { v in
             // A confirmation stays on the restore point that opened it.
-            if points.pendingPointID != nil { return }
+            if points.pendingPointID != nil || store.pendingPutBack != nil { return }
             if points.selection != v { points.selection = v }
         })
     }
@@ -71,7 +71,9 @@ struct RestorePointsSheet: View {
                         RestorePointRow(point: p).tag(p.id)
                     }
                     .frame(width: 220)
-                    if let plan = points.pendingPlan {
+                    if let request = store.pendingPutBack {
+                        PutBackConfirmView(store: store, request: request)
+                    } else if let plan = points.pendingPlan {
                         RestoreConfirmView(store: store, plan: plan)
                             .id(plan.source?.point.id)
                     } else if let p = points.selected {
@@ -86,6 +88,7 @@ struct RestorePointsSheet: View {
                 Spacer()
                 Button("Done") { points.isShowing = false; store.cancelRestore() }
                     .keyboardShortcut(.cancelAction)
+                    .disabled(store.putBackRunning)
             }
         }
         .padding(.horizontal, 20)
@@ -118,7 +121,7 @@ struct RestoreDiffView: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let plan = RestorePlan.make(diff, installed: store.packages, pinAfter: pinAfter)
+        let plan = RestorePlan.make(diff, installed: store.packages, pinAfter: pinAfter, kept: store.keptApps)
         let elsewhere = store.otherHomebrewNote(point)
         VStack(alignment: .leading, spacing: 8) {
             Text(diff.isEmpty ? String(localized: "Nothing changed since then") : String(localized: "Changes since then"))
@@ -134,8 +137,9 @@ struct RestoreDiffView: View {
                     if !diff.upgraded.isEmpty {
                         DiffSection(title: String(localized: "Upgraded (\(diff.upgraded.count))")) {
                             ForEach(diff.upgraded) { c in
-                                UpgradedRow(change: c, eligibility: RollbackPolicy.eligibility(c, installed: store.packages),
-                                            keepPrevious: store.restorePoints.settings.keepPreviousVersion)
+                                UpgradedRow(store: store, change: c,
+                                            eligibility: RollbackPolicy.eligibility(c, installed: store.packages, kept: store.keptApps),
+                                            keepPrevious: store.restorePoints.settings.keepPreviousVersion, blocked: elsewhere != nil)
                             }
                         }
                     }
@@ -221,9 +225,11 @@ private struct PlainDiffRow: View {
 }
 
 private struct UpgradedRow: View {
+    var store: AppStore
     var change: RestoreDiff.Change
     var eligibility: RollbackEligibility
     var keepPrevious = false
+    var blocked = false
     @Environment(\.theme) private var theme
     @Environment(\.colorScheme) private var scheme
 
@@ -231,13 +237,24 @@ private struct UpgradedRow: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 8) {
                 Text(change.now.name).font(.system(size: 12, weight: .medium))
-                Text(verbatim: "\(change.then.version) → \(change.now.installedVersion)")
+                Text(verbatim: "\(change.then.version) → \(store.installedVersionText(change.now))")
                     .font(.system(size: 11.5, design: .monospaced)).foregroundStyle(.secondary)
                 Spacer(minLength: 0)
                 switch eligibility {
                 case .automatic:
                     Text("Can roll back").font(.system(size: 11, weight: .semibold)).foregroundStyle(theme.accent)
                         .help("The older version is still on this Mac, so Tankard can switch back to it.")
+                case .putBack(let copy):
+                    Button("Put Back…") { store.requestPutBack(copy, of: change.now) }
+                        .controlSize(.small)
+                        .disabled(blocked || store.isBusy)
+                        .help(String(localized: "Tankard kept a copy of \(copy.appName) \(copy.displayVersion). Asks before it changes anything."))
+                case .isPutBack:
+                    Text("Put back").font(.system(size: 11, weight: .semibold)).foregroundStyle(theme.accent)
+                    Button("Reinstall") { Task { await store.reinstallAfterPutBack(change.now) } }
+                        .controlSize(.small)
+                        .disabled(blocked || store.isBusy)
+                        .help("Unpins the app and installs the version Homebrew has now.")
                 case .manual(let block):
                     Text(block.title).font(.system(size: 11)).foregroundStyle(theme.warning(scheme).text)
                         .help(String(localized: "Can't roll back automatically: \(block.explanation(keepPrevious: keepPrevious))"))
@@ -255,6 +272,48 @@ private struct UpgradedRow: View {
                 }
             }
         }
+    }
+}
+
+/// Asks before an app's kept copy goes in the place of the newer one.
+struct PutBackConfirmView: View {
+    var store: AppStore
+    var request: PutBackRequest
+    @Environment(\.theme) private var theme
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(request.title).font(.system(size: 16, weight: .bold))
+            ForEach(request.lines, id: \.self) {
+                Text($0).font(.system(size: 12.5)).fixedSize(horizontal: false, vertical: true)
+            }
+            if request.isOpen {
+                warning(request.runningNote)
+                Button("Check Again") { store.checkPutBackAppOpen() }
+            }
+            if let problem = request.problem { warning(problem) }
+            Spacer(minLength: 0)
+            HStack {
+                if store.putBackRunning {
+                    ProgressView().controlSize(.small)
+                    Text("Copying and checking the app…").font(.system(size: 11.5)).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button("Back") { store.cancelPutBack() }.disabled(store.putBackRunning)
+                // Not the default button: the newer app is deleted.
+                Button("Put Back") { Task { await store.confirmPutBack() } }
+                    .disabled(request.isOpen || store.isBusy)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func warning(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 11.5, weight: .medium)).foregroundStyle(theme.warning(scheme).text)
+            .textSelection(.enabled)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -295,10 +354,12 @@ struct RestoreConfirmView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            if let notIncluded = plan.notIncludedText, !plan.steps.isEmpty {
-                Text(notIncluded)
-                    .font(.system(size: 11)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            if !plan.steps.isEmpty {
+                ForEach([plan.notIncludedText, plan.putBackText].compactMap { $0 }, id: \.self) {
+                    Text($0)
+                        .font(.system(size: 11)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer(minLength: 0)
             HStack {
