@@ -54,9 +54,20 @@ public enum VulnerableScanStatus: Equatable, Sendable {
         switch self {
         case .running: return String(localized: "Scanning…")
         case .notScanned: return String(localized: "No scan yet")
+        // brew vulns checked nothing (every package skipped, or none installed): not a clean result.
+        case .scanned(checked: 0, _, _, _, _): return String(localized: "No packages checked")
         case .scanned: return String(localized: "No known vulnerabilities")
         case .failed(_, let timedOut): return timedOut ? String(localized: "Scan timed out") : String(localized: "Scan failed")
         case .unsupported: return String(localized: "Security check not available")
+        }
+    }
+
+    /// The empty list's icon: the checkmark only when something was checked.
+    public var emptyIcon: String {
+        switch self {
+        case .running, .notScanned, .scanned(checked: 0, _, _, _, _): return "shield"
+        case .scanned: return "checkmark.shield"
+        case .failed, .unsupported: return "exclamationmark.shield"
         }
     }
 
@@ -68,8 +79,10 @@ public enum VulnerableScanStatus: Equatable, Sendable {
         case .notScanned:
             return String(localized: "Scan Now runs brew vulns to find installed formulae with known vulnerabilities.")
                 + " " + InsightSettings.scanPrivacyNote
-        case .scanned(_, _, let complete, let reason, let at):
-            var s = String(localized: "The last scan (\(updatedAgo(at, now: now))) found none.")
+        case .scanned(let checked, _, let complete, let reason, let at):
+            var s = checked == 0
+                ? String(localized: "The last scan (\(updatedAgo(at, now: now))) had nothing it could check.")
+                : String(localized: "The last scan (\(updatedAgo(at, now: now))) found none.")
             if !complete, let reason { s += " " + String(localized: "brew says the scan is incomplete: \(reason).") }
             return s
         case .failed(let s, _), .unsupported(let s):

@@ -879,6 +879,7 @@
 "No matches" = "Keine Treffer";
 "No new upgrades" = "Keine neuen Upgrades";
 "No package matches “%@”." = "Kein Paket passt zu „%@“.";
+"No packages checked" = "Keine Pakete geprüft";
 "No packages in this group." = "Keine Pakete in dieser Gruppe.";
 "No packages listed." = "Keine Pakete aufgeführt.";
 "No restore points yet. One is saved before the next upgrade." = "Noch keine Wiederherstellungspunkte. Vor dem nächsten Upgrade wird einer gesichert.";
@@ -1449,6 +1450,7 @@
 "The last %lld automatic runs. brew's full output is in %@." = "Die letzten %lld automatischen Läufe. Die vollständige Ausgabe von brew liegt in %@.";
 "The last background check for new versions failed. Tankard tries again later; Refresh checks now." = "Die letzte Suche nach neuen Versionen im Hintergrund ist fehlgeschlagen. Tankard versucht es später erneut; „Aktualisieren“ sucht sofort.";
 "The last scan (%@) found none." = "Der letzte Scan (%@) hat keine gefunden.";
+"The last scan (%@) had nothing it could check." = "Der letzte Scan (%@) konnte nichts prüfen.";
 "The last upgrade didn't finish" = "Die letzte Aktualisierung wurde nicht fertig";
 "The line starts after the next upgrade run." = "Die Linie beginnt nach dem nächsten Upgrade-Lauf.";
 "The list changed while this sheet was open, so nothing was removed. Check the new list, then click Remove again." = "Die Liste hat sich geändert, während dieses Fenster offen war, deshalb wurde nichts entfernt. Sieh dir die neue Liste an und klicke dann erneut auf Entfernen.";

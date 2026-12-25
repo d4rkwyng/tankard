@@ -15,6 +15,7 @@ are its section below (`Scripts/changelog-section.sh`).
 - **The upgrade plan names only the open apps Homebrew will close.** It said every open app "will be closed and opened again", but Homebrew closes an app only when its cask says how. The others keep running their old version, and the plan now says that, with Restart after the upgrade as before.
 - **Upgrades that download a ready-made program are counted.** "37 upgrades ready" could be followed by numbers that added up to 35.
 - The plan no longer says "Bottle" for a package that has none and downloads a ready-made program.
+- **A security check that checked nothing no longer looks clean.** When Homebrew couldn't check any of the installed packages, the Vulnerable list said "No known vulnerabilities". It now says "No packages checked", and a failed check no longer shows a checkmark.
 - Notes from Homebrew no longer show color codes such as `[32m`.
 - Stop Now works on the first click while the password dialog is open.
 - A row's note that has room for only a word ("Upgrade…") shows as an icon, with the whole text in its tooltip.
