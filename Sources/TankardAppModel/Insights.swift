@@ -507,6 +507,8 @@ public final class InsightsStore {
         await sizesTask?.value
     }
 
+    func waitForSizes() async { await sizesTask?.value }
+
     func scanFinished(_ scan: VulnerabilityScan) {
         vulnerabilityScan = scan
         scanEnded(.idle, outcome: .done(checked: scan.checked, found: VulnerabilityCount.installed(scan, inventory: installedPackages()),

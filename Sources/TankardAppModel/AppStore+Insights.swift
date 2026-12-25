@@ -35,6 +35,7 @@ extension AppStore {
     func applyInsights() {
         if let r = report { report = insights.decorate(r) }
         reconcileSelectionWithVisibleRows()
+        recordStorageIfDue()
     }
 
     /// Starts the background reads for this brew (sizes; the vulnerability
@@ -65,7 +66,10 @@ extension AppStore {
 
     /// Tankard is about to exit: ends the background reads it started, and
     /// nothing that changes packages (the queue is the quit guard's).
-    public func stopBackgroundReadsForQuit() { insights.stopForQuit() }
+    public func stopBackgroundReadsForQuit() {
+        insights.stopForQuit()
+        storage.stop()
+    }
 
     /// "Scan now": `brew vulns --json`, whatever the setting.
     public func scanVulnerabilitiesNow() {

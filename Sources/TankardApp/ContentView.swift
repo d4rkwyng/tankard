@@ -241,6 +241,9 @@ struct ContentView: View {
         .sheet(isPresented: $store.showCleanupSheet) {
             if let c = store.cleanup { CleanupSheet(store: store, cleanup: c).themed(theme) }
         }
+        .sheet(isPresented: StorageSheet.binding(store), onDismiss: { store.storageSheetClosed() }) {
+            StorageSheet(store: store, storage: store.storage).themed(theme)
+        }
         .sheet(item: $store.managementSheet) { kind in
             HomebrewManagementSheet(store: store, kind: kind, isDemo: options.isDemo).themed(theme)
         }
@@ -320,6 +323,15 @@ struct ContentView: View {
             Demo.seedRestorePoints(store)
             store.openRestorePoints()
             if mode == "confirm", let p = store.restorePoints.points.first { store.requestRestore(p, pinAfter: true) }
+        }
+        // TANKARD_DEMO_STORAGE=1 opens Storage; =remove also asks to remove a kept copy, =open opens groups, =empty has no history.
+        if options.demo != nil, let mode = ProcessInfo.processInfo.environment["TANKARD_DEMO_STORAGE"], !mode.isEmpty {
+            await store.insights.waitForIdle()
+            Demo.seedStorage(store, history: mode != "empty")
+            if mode == "open" { store.storage.open = [.packages, .kept, .safety] }
+            store.openStorage()
+            while store.storage.isMeasuring { try? await Task.sleep(for: .milliseconds(100)) }
+            if mode == "remove", let copy = store.storage.groups.first(where: { $0.kind == .kept })?.items.first { store.requestKeptRemoval(copy) }
         }
         if options.demo != nil, let mode = options.demoAutoUpdate {
             await AutoUpdateDemo.apply(mode, store: store)

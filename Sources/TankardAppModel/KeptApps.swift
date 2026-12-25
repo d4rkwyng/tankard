@@ -118,6 +118,10 @@ public struct KeptAppFiles: Sendable {
     public var write: @Sendable (_ data: Data, _ url: URL) throws -> Void
     /// Off the main thread only.
     public var signature: @Sendable (_ path: String) -> AppReplaceSafety.CodeSignature
+    /// Renames within one folder: needs no space, and is done or not done.
+    public var move: @Sendable (_ from: String, _ to: String) throws -> Void = { a, b in
+        guard rename(a, b) == 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
+    }
 
     public static let live = KeptAppFiles(
         copy: { try AppReplaceSafety.copyApp(from: $0, to: $1, clone: $2) },
@@ -213,11 +217,13 @@ public final class KeptApps: Sendable {
 
     static let recordFile = "copy.json"
     static let journalPrefix = "putback-"
+    /// A copy on its way out. Not a UUID, so nothing takes it for a copy.
+    static let removedPrefix = "removed-"
 
     public let root: URL
     private let files: KeptAppFiles
     private let now: @Sendable () -> Date
-    private struct Live { var active: Set<String> = []; var touched: Set<String> = [] }
+    private struct Live { var active: Set<String> = []; var touched: Set<String> = []; var removing: Set<String> = [] }
     /// Copies in use by a run or a put-back of this process, and packages a
     /// finished run changed.
     private let live = OSAllocatedUnfairLock(initialState: Live())
@@ -345,6 +351,7 @@ public final class KeptApps: Sendable {
     public func settle(installed: [String: String], prefix: String) -> [KeptApp] {
         work.withLock {
             var stranded: [KeptApp] = []
+            sweepRemoved()
             let touched = live.withLock { l in defer { l.touched = [] }; return l.touched }
             for var c in list() where c.record.prefix == prefix && !isActive(c.id) && !c.record.owner.isOtherLiveProcess {
                 if c.record.state == .kept {
@@ -398,6 +405,101 @@ public final class KeptApps: Sendable {
         }
     }
 
+    // MARK: removing one
+
+    /// Why a copy can't be removed now.
+    public enum RemovalRefusal: Sendable, Equatable {
+        /// An upgrade or a put-back is using it, or its result isn't known yet.
+        case inUse
+        /// A put-back was cut off, and both apps are still there.
+        case unfinishedPutBack
+        /// Its app was put back and is the one in place.
+        case putBack
+        /// It isn't there any more.
+        case gone
+    }
+
+    public enum RemovalOutcome: Sendable, Equatable {
+        case removed
+        case refused(RemovalRefusal)
+        /// Nothing changed.
+        case failed(String)
+        /// It is no longer kept, but some of its files are still at `leftAt`.
+        case partly(leftAt: String, error: String)
+    }
+
+    /// A folder in `root`, for the Storage view. `app` nil: its record or its
+    /// app can't be read, or it is what a removal left.
+    public struct Stored: Sendable, Equatable {
+        public var path: String
+        public var app: KeptApp?
+        public var refusal: RemovalRefusal?
+        /// Left by a removal that couldn't delete everything.
+        public var isRemnant = false
+    }
+
+    /// Throws when the folder is there and can't be read.
+    public func stored(recorded: [String: String]) throws -> [Stored] {
+        let names: [String]
+        do {
+            names = try FileManager.default.contentsOfDirectory(atPath: root.path)
+        } catch where SafeJSONList.isMissingFileError(error) {
+            return []
+        }
+        return names.sorted().compactMap { name in
+            let path = folder(name).path
+            if name.hasPrefix(Self.removedPrefix) { return Stored(path: path, app: nil, isRemnant: true) }
+            guard UUID(uuidString: name) != nil else { return nil }
+            guard let c = read(name) else { return Stored(path: path, app: nil) }
+            return Stored(path: c.path, app: c, refusal: isActive(name) ? .inUse : refusal(c, recorded: recorded[c.record.packageID]))
+        }
+    }
+
+    private func refusal(_ c: KeptApp, recorded: String?) -> RemovalRefusal? {
+        if c.record.state == .pending || c.record.owner.isOtherLiveProcess { return .inUse }
+        // The leftover app may have been moved away since the launch.
+        let open = journals().contains { j in
+            j.copyID == c.id && (j.owner == .current() || j.owner.isOtherLiveProcess || AppReplaceSafety.info(at: j.appPath) == nil
+                || (try? FileManager.default.attributesOfItem(atPath: Self.stagedPath(appPath: j.appPath, id: j.id))) != nil)
+        }
+        if open { return .unfinishedPutBack }
+        // The list says which version is really there from this copy. A record
+        // that isn't known counts as moved on.
+        return c.onDisk && c.record.putBackOver != nil && recorded != c.record.version ? .putBack : nil
+    }
+
+    public func remove(_ id: String, recorded: String?) -> RemovalOutcome {
+        work.withLock {
+            guard let c = read(id) else { return .refused(.gone) }
+            // From here no put-back can start on it.
+            let claimed = live.withLock { l in l.active.contains(id) ? false : l.removing.insert(id).inserted }
+            guard claimed else { return .refused(.inUse) }
+            defer { _ = live.withLock { $0.removing.remove(id) } }
+            if let why = refusal(c, recorded: recorded) { return .refused(why) }
+            // Renamed first: half a copy is never taken for one, and a full
+            // disk doesn't matter.
+            let gone = folder(Self.removedPrefix + id).path
+            do {
+                try files.move(folder(id).path, gone)
+            } catch {
+                return .failed(error.localizedDescription)
+            }
+            do {
+                try files.remove(gone)
+            } catch {
+                return .partly(leftAt: gone, error: error.localizedDescription)
+            }
+            return .removed
+        }
+    }
+
+    /// What a removal couldn't delete, or was cut off before.
+    private func sweepRemoved() {
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? [] where name.hasPrefix(Self.removedPrefix) {
+            try? files.remove(folder(name).path)
+        }
+    }
+
     // MARK: putting back
 
     /// Where the older app is staged and the newer one waits: next to the
@@ -421,7 +523,12 @@ public final class KeptApps: Sendable {
     /// Puts `copy` in the place of the app Homebrew installed (`recorded`).
     /// `isOpen` is asked right before the apps change places, and after.
     public func putBack(_ copy: KeptApp, recorded: String, isOpen: @escaping @Sendable () async -> Bool) async -> PutBackOutcome {
-        _ = live.withLock { $0.active.insert(copy.id) }
+        let claimed = live.withLock { l in
+            guard !l.removing.contains(copy.id) else { return false }
+            l.active.insert(copy.id)
+            return true
+        }
+        guard claimed else { return .unchanged(.copyDamaged) }
         defer { _ = live.withLock { $0.active.remove(copy.id) } }
         let appPath = copy.record.appPath
         guard isWhole(copy) else { return .unchanged(.copyDamaged) }

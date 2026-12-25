@@ -19,7 +19,7 @@ final class KeptRig: @unchecked Sendable {
             return NSError(domain: NSPOSIXErrorDomain, code: Int(code))
         }
     }
-    enum Step: Hashable, CaseIterable { case copy, swap, remove, write }
+    enum Step: Hashable, CaseIterable { case copy, swap, remove, write, move }
     struct Plan { var fault: Fault; var after = 0; var times = Int.max; var partial = false }
 
     let base: URL
@@ -84,7 +84,8 @@ final class KeptRig: @unchecked Sendable {
                 try live.remove(path)
             },
             write: { d, u in if let p = self.hit(.write) { throw p.fault.error }; try live.write(d, u) },
-            signature: { path in self.state.withLock { $0.signature[path] } ?? .unsigned }), now: now)
+            signature: { path in self.state.withLock { $0.signature[path] } ?? .unsigned },
+            move: { a, b in if let p = self.hit(.move) { throw p.fault.error }; try live.move(a, b) }), now: now)
     }
 
     func request(_ version: String = "1.0") -> KeptApps.Request {

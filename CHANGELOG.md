@@ -8,6 +8,7 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ### Added
 - **An app's previous version can be put back.** With "Keep the previous version after upgrades" on, Tankard copies an app (cask) before upgrading it and keeps one copy. Restore Points then shows **Put Back…** next to it: quit the app, confirm, and the older version goes back in and is pinned. If the copy can't be made, that app's upgrade waits and says why. Casks that run an installer or install more than an app are upgraded as before, without a copy.
+- **Homebrew ▸ Storage… shows what uses your disk.** The total is on top, then apps, command-line packages (old versions apart), the download cache with what Clean Up would free, the previous versions of apps Tankard keeps, and the safety copies from Replace with Homebrew's Version. Click a package to select it in Installed. A kept previous version can be removed there, after a confirmation. A small line shows the total after each of the last 50 upgrade runs.
 
 ### Fixed
 - **The first click on a search result selects it.** After typing in the search field of Installed or Discover, the first click on a row only left the field, and a second one was needed.

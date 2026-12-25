@@ -433,7 +433,9 @@ struct HomebrewCommands: View {
         // Look: what brew says about this Mac, and what Tankard ran.
         HealthCommands(store: store)
         Divider()
-        // Free space: old versions and caches, then unused dependencies.
+        // Free space: what uses it, old versions and caches, then unused dependencies.
+        Button("Storage…") { store.openStorage() }
+            .disabled(store.menuActionsBlocked || store.report == nil)
         Button("Clean Up…") { store.openCleanup() }
             .disabled(store.menuActionsBlocked || store.report == nil)
         Button("Remove Unused Dependencies…") { store.openAutoremove() }
