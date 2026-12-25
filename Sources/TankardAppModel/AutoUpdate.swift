@@ -1388,6 +1388,7 @@ public final class AutoUpdater {
         // upgrade plan, an App Management handoff and Clean Up wait.
         if !plan.run.isEmpty { store.markStatusStale() }
         store.releaseKeptApps(plan.run)
+        if !(record.upgraded + record.failed).isEmpty { store.noteUpgradeRunForStorage(automatic: true) }
         if stopNowRequested {
             let done = Set((record.upgraded + record.failed + record.skipped).map(\.name))
             for p in plan.run where !done.contains(p.name) {

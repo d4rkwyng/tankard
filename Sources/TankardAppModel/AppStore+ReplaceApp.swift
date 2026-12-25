@@ -174,6 +174,8 @@ public struct AppReplaceSafety: Sendable {
     /// Reads the app's Info.plist (nil: it can't be read). nil: no check
     /// (tests, demo).
     public var readApp: (@Sendable (_ appPath: String) -> BundleInfo?)?
+    /// The folders the copies are in, for the Storage view.
+    public var roots: [URL] = []
 
     public init(backup: @escaping @Sendable (String) throws -> String,
                 finish: @escaping @Sendable (String, String, Bool, String) async -> Outcome,
@@ -463,7 +465,7 @@ public struct AppReplaceSafety: Sendable {
         let sign: @Sendable (String) -> CodeSignature = signature ?? { path in
             codeSignature(at: path)
         }
-        return AppReplaceSafety(
+        var safety = AppReplaceSafety(
             backup: { appPath in
                 let fm = FileManager.default
                 let dir = root.appendingPathComponent(UUID().uuidString)
@@ -515,6 +517,8 @@ public struct AppReplaceSafety: Sendable {
             },
             leftovers: { leftoverCopies(roots: roots) },
             readApp: { info(at: $0) })
+        safety.roots = roots
+        return safety
     }
 
     /// What is at a path, for deciding what to do with the copy.

@@ -106,6 +106,11 @@ public final class AppStore {
         /// Copies of apps from before their upgrade (nil: none are made, as
         /// in tests and demo mode; `live()` sets the real folder).
         public var keptApps: KeptApps?
+        /// Reads a folder's size for the Storage view (nil: tests and demo
+        /// mode, which never look at this Mac's folders).
+        public var measureFolder: (@Sendable (String) throws -> FolderSize?)?
+        /// The totals after each upgrade run (nil: memory only).
+        public var storageHistoryURL: URL?
         /// 0.8: whether the background `brew update` may run at all. Only the
         /// real app (`live()`) turns it on: never demo mode, tests opt in.
         public var backgroundUpdates = false
@@ -312,6 +317,8 @@ public final class AppStore {
             d.restorePointsURL = RestorePointStore.defaultDirectory
             d.appReplaceSafety = .live()
             d.keptApps = KeptApps()
+            d.measureFolder = { try FolderSize.measure($0) }
+            d.storageHistoryURL = StorageHistory.defaultURL
             d.backgroundUpdates = true
             d.downloadMonitor = { client, env in DownloadMonitor.live(client: client, env: env) }
             d.askpassHelper = AdminPassword.liveHelper()
@@ -830,6 +837,8 @@ public final class AppStore {
     /// The Put Back confirmation in Restore Points.
     public internal(set) var pendingPutBack: PutBackRequest?
     public internal(set) var putBackRunning = false
+    /// Homebrew ▸ Storage… (Storage.swift).
+    @ObservationIgnored public let storage: StorageStore
     @ObservationIgnored var keptAppsTask: Task<Void, Never>?
     /// Formulae built from source that newly have a bottle, named by the
     /// window's banner and the menu-bar notice. See AppStore+BottleNotice.swift.
@@ -975,6 +984,7 @@ public final class AppStore {
             recorder.observe(id, command, event)
         }, ownAskpass: deps.askpassHelper)
         self.history = HistoryLog(url: deps.historyURL)
+        self.storage = StorageStore(history: StorageHistory(url: deps.storageHistoryURL))
         self.system = ScheduleConditions()
         self.electron = ElectronGPUStore(probe: deps.electronGPU)
         // No settings (tests only; the app always passes them): a private
@@ -1508,6 +1518,7 @@ public final class AppStore {
             error = updateFailure.map(Self.refreshFailure)
             homebrewState = .ready
             settleKeptApps()
+            recordStorageIfDue()
             startInsights(force: kind != .afterUpdate, measureSizes: false)
             // 0.8.1: relaunched for App Management: the operation it was
             // for. 0.8.8: offered by the launch (start()) once its read has
@@ -2487,7 +2498,7 @@ public final class AppStore {
 
     /// A Cleanup store (not loaded) for the packages, settings and
     /// environment now, and the inputs it was made from.
-    private func cleanupStoreNow() -> (CleanupStore, CleanupInputs)? {
+    func cleanupStoreNow() -> (CleanupStore, CleanupInputs)? {
         guard let client = try? resolvedClient(), let detection = report?.intelbrew,
               let inputs = currentCleanupInputs() else { return nil }
         // 0.8.5 (M1): the old versions kept for Restore Points stay.
@@ -3227,6 +3238,9 @@ public final class AppStore {
         // here succeeds, Clean Up waits (the run's own retries don't).
         markInventoryUnsettled()
         releaseKeptApps(session.items.map(\.package))
+        if session.action == .upgrade, session.items.contains(where: { $0.state != .skipped && $0.state != .waiting }) {
+            noteUpgradeRunForStorage(automatic: false)
+        }
         if session.action == .adopt { adoptSessionFinished(session) }
         // A Replace settled its copy before this, in `setReplaceCheck`:
         // the signature read is awaited there, off the main actor.

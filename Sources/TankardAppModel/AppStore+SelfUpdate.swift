@@ -118,6 +118,7 @@ extension AppStore {
         reinstallConfirmation = nil
         cancelUninstallAutoremoveReview()
         showCleanupSheet = false
+        closeStorage()
         managementSheet = nil
         showAutoUpdateLog = false
         toolSheet = nil

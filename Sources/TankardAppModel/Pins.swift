@@ -167,7 +167,7 @@ public extension AppStore {
     /// DiscoverView and selfUpdateSheets attach), so it is modal and a menu
     /// item that opens another sheet or starts brew must wait.
     var isSheetPresented: Bool {
-        showUpgradeSheet || uninstallCandidate != nil || pinnedUpgradeConfirmation != nil || reinstallConfirmation != nil || uninstallAutoremoveReview != nil || showCleanupSheet || managementSheet != nil
+        showUpgradeSheet || uninstallCandidate != nil || pinnedUpgradeConfirmation != nil || reinstallConfirmation != nil || uninstallAutoremoveReview != nil || showCleanupSheet || storage.isShowing || managementSheet != nil
             || brewfile.isPresented || showAutoUpdateLog || restorePoints.isShowing || toolSheet != nil
             || insights.postInstallNotes != nil || showSelfUpdate || discover?.confirmInstall != nil
     }
