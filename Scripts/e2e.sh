@@ -1022,7 +1022,13 @@ RUBY
         git -C "$taps_dir/tankard-e2e/homebrew-probe" pull -q --ff-only
         # The shell install changed brew after the cache was written, so
         # the launch reads brew live (0.8.6 change detection, no cache); the
-        # update 5 s later is the one clicked into.
+        # second update is the one clicked into.
+        # The step then checks that no update is running. With phase 3's 5 s
+        # a third one can start as soon as the upgrade ends and fail that
+        # check. 40 s after a 45 s wait: the first is due at launch, the
+        # second 40 s later, and no third before the check.
+        defaults write "$SUITE" e2eBackgroundUpdateInterval -float 40
+        sleep 45
         run_phase background 4-upgrade-during-update TANKARD_E2E_BACKGROUND=1 <<STEPS
 expect-ready
 wait-background-update
