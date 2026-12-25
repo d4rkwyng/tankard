@@ -163,7 +163,11 @@ struct ContentView: View {
                 Divider()
             }
             if let notice = store.replaceLeftoverNotice {
-                ReplaceLeftoverBanner(store: store, notice: notice)
+                ReplaceLeftoverBanner(notice: notice) { store.dismissReplaceLeftoverNotice() }
+                Divider()
+            }
+            ForEach(Array(store.keptAppNotices.enumerated()), id: \.offset) { _, notice in
+                ReplaceLeftoverBanner(notice: notice) { store.dismissKeptAppNotice(notice) }
                 Divider()
             }
             if let text = store.bottleNoticeText {
@@ -556,8 +560,8 @@ struct AccountRunabilityBanner: View {
 /// from Replace. One notice, not a sheet. Show in Finder selects the
 /// paths from the backup folder, never a path read from `.origin`.
 struct ReplaceLeftoverBanner: View {
-    var store: AppStore
     var notice: ReplaceLeftoverNotice
+    var dismiss: () -> Void
 
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
@@ -572,7 +576,7 @@ struct ReplaceLeftoverBanner: View {
             }
             .controlSize(.small)
             Button {
-                store.dismissReplaceLeftoverNotice()
+                dismiss()
             } label: {
                 Image(systemName: "xmark").font(.system(size: 10, weight: .semibold))
             }
@@ -846,7 +850,7 @@ struct PackageTable: View {
             .width(min: 150, ideal: 180)
 
             TableColumn("Installed", value: \Package.installedVersion, comparator: .localizedStandard) { p in
-                VersionText(text: p.installedVersionDisplay)
+                VersionText(text: store.installedVersionText(p))
             }
             .width(min: 80, ideal: 130)
 

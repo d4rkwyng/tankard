@@ -677,6 +677,214 @@
         }
       }
     },
+    "%@ %@ is back and pinned.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ ist zurück und fixiert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ est de retour et épinglée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ ha vuelto y está fijada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ に戻し、ピン留めしました。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ 已恢复并固定。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ voltou e está fixado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ è stata ripristinata e bloccata."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@(으)로 되돌리고 고정했습니다."
+          }
+        }
+      }
+    },
+    "%@ %@ is back, but it isn't pinned, so the next upgrade can replace it. Pin it from its details.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ ist zurück, aber nicht fixiert. Das nächste Upgrade kann die App also ersetzen. Fixiere sie in den Details."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ est de retour, mais n'est pas épinglée : la prochaine mise à niveau peut la remplacer. Épinglez-la depuis ses détails."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ ha vuelto, pero no está fijada, así que la próxima actualización puede reemplazarla. Fíjala desde sus detalles."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ に戻しましたが、ピン留めされていないため、次のアップグレードで置き換えられることがあります。詳細からピン留めしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ 已恢复，但尚未固定，下次升级可能会替换它。请在详细信息中固定它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ voltou, mas não está fixado, então a próxima atualização pode substituí-lo. Fixe-o nos detalhes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ è stata ripristinata, ma non è bloccata, quindi il prossimo aggiornamento può sostituirla. Bloccala dai suoi dettagli."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@(으)로 되돌렸지만 고정되지 않아 다음 업그레이드에서 바뀔 수 있습니다. 세부사항에서 고정하세요."
+          }
+        }
+      }
+    },
+    "%@ %@ is back. The newer app couldn't be deleted; it is next to it, as %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ ist zurück. Die neuere App konnte nicht gelöscht werden; sie liegt daneben als %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ est de retour. L'app plus récente n'a pas pu être supprimée ; elle se trouve à côté, sous le nom %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ ha vuelto. No se pudo eliminar la app más nueva; está al lado, con el nombre %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ に戻しました。新しいほうのアプリは削除できず、同じ場所に %@ として残っています。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ 已恢复。无法删除较新的 App；它就在旁边，名为 %@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ voltou. Não foi possível apagar o app mais novo; ele está ao lado, como %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ è stata ripristinata. Non è stato possibile eliminare l'app più recente; si trova accanto, con il nome %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@(으)로 되돌렸습니다. 새 버전의 앱은 삭제할 수 없었으며, 같은 위치에 %@(으)로 있습니다."
+          }
+        }
+      }
+    },
+    "%@ %@ is in place but didn't check out, and Tankard couldn't switch back (%@). The newer app is next to it, as %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ ist an Ort und Stelle, hat die Prüfung aber nicht bestanden, und Tankard konnte nicht zurückwechseln (%@). Die neuere App liegt daneben als %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ est en place mais n'a pas passé la vérification, et Tankard n'a pas pu revenir en arrière (%@). L'app plus récente se trouve à côté, sous le nom %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ está en su sitio, pero no superó la comprobación, y Tankard no pudo volver atrás (%@). La app más nueva está al lado, con el nombre %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ は配置されましたが、確認で問題が見つかり、Tankard は元に戻せませんでした（%@）。新しいほうのアプリは同じ場所に %@ としてあります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ 已就位，但未通过检查，Tankard 也无法换回（%@）。较新的 App 就在旁边，名为 %@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ está no lugar, mas não passou na verificação, e o Tankard não conseguiu voltar atrás (%@). O app mais novo está ao lado, como %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ è al suo posto ma non ha superato il controllo, e Tankard non è riuscito a tornare indietro (%@). L'app più recente si trova accanto, con il nome %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@이(가) 제자리에 있지만 확인을 통과하지 못했고, Tankard가 되돌리지 못했습니다(%@). 새 버전의 앱은 같은 위치에 %@(으)로 있습니다."
+          }
+        }
+      }
+    },
     "%@ %@ is installed but not linked, so its commands may not work in Terminal. To link it, run: brew link %@": {
       "localizations": {
         "de": {
@@ -725,6 +933,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ %2$@이(가) 설치되어 있지만 링크되지 않아 터미널에서 명령이 작동하지 않을 수 있습니다. 링크하려면 다음을 실행하세요: brew link %3$@"
+          }
+        }
+      }
+    },
+    "%@ %@ is replaced by the copy Tankard kept of %@, and the newer app is deleted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ wird durch die Kopie von %@ ersetzt, die Tankard behalten hat, und die neuere App wird gelöscht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ est remplacée par la copie de %@ que Tankard a conservée, et l'app plus récente est supprimée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ se reemplaza por la copia de %@ que guardó Tankard, y la app más nueva se elimina."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ を Tankard が残した %@ のコピーで置き換え、新しいほうのアプリを削除します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ 将被 Tankard 保留的 %@ 副本替换，较新的 App 会被删除。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ é substituído pela cópia de %@ que o Tankard guardou, e o app mais novo é apagado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ viene sostituita dalla copia di %@ conservata da Tankard, e l'app più recente viene eliminata."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@을(를) Tankard가 보관한 %@ 사본으로 바꾸고, 새 버전의 앱은 삭제합니다."
           }
         }
       }
@@ -1661,6 +1921,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@이(가) 스캔 이후 변경되어(현재 버전 %2$@) Tankard가 교체하지 않았습니다. 다시 스캔을 클릭해 Homebrew로 할 수 있는 작업을 확인하세요."
+          }
+        }
+      }
+    },
+    "%@ changed while Tankard was getting ready.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ hat sich während der Vorbereitung geändert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a changé pendant la préparation."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ cambió mientras Tankard se preparaba."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard の準備中に %@ が変更されました。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Tankard 准备期间，%@ 发生了变化。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ mudou enquanto o Tankard se preparava."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è cambiata mentre Tankard si preparava."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 준비하는 동안 %@이(가) 변경되었습니다."
           }
         }
       }
@@ -3434,6 +3746,58 @@
         }
       }
     },
+    "%@ is open.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist geöffnet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'app %@ est ouverte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La app %@ está abierta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ が開いています。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 正在运行。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está aberto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'app %@ è aperta."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 열려 있습니다."
+          }
+        }
+      }
+    },
     "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you.": {
       "localizations": {
         "de": {
@@ -4058,6 +4422,58 @@
         }
       }
     },
+    "%@ isn't pinned": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist nicht fixiert"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ n'est pas épinglée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ no está fijada"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ はピン留めされていません"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 未固定"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ não está fixado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ non è bloccata"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 고정되지 않음"
+          }
+        }
+      }
+    },
     "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again.": {
       "localizations": {
         "de": {
@@ -4106,6 +4522,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@은(는) 아직 신뢰되지 않았습니다. 터미널에서 `%@`을(를) 실행하거나 'Tap 신뢰…'를 클릭한 다음 다시 시도하십시오."
+          }
+        }
+      }
+    },
+    "%@ isn't where Homebrew installed it, or it can't be read. Reinstall it instead.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist nicht dort, wo Homebrew die App installiert hat, oder kann nicht gelesen werden. Installiere sie stattdessen neu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ n'est pas là où Homebrew l'a installée, ou ne peut pas être lue. Réinstallez-la plutôt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ no está donde la instaló Homebrew, o no se puede leer. Reinstálala en su lugar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ が Homebrew のインストール先にないか、読み取れません。代わりに再インストールしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 不在 Homebrew 安装它的位置，或无法读取。请改为重新安装。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ não está onde o Homebrew o instalou, ou não pode ser lido. Reinstale-o."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ non è dove Homebrew l'ha installata, o non può essere letta. Reinstallala."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) Homebrew가 설치한 위치에 없거나 읽을 수 없습니다. 대신 재설치하세요."
           }
         }
       }
@@ -5306,6 +5774,58 @@
         }
       },
       "extractionState": "stale"
+    },
+    "%@ upgrade held: Tankard couldn't keep a copy of the current version (%@). Upgrade it again, or turn off \"Keep the previous version after upgrades\" first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upgrade von %@ angehalten: Tankard konnte keine Kopie der aktuellen Version behalten (%@). Starte das Upgrade erneut oder schalte zuerst „Vorherige Version nach Upgrades behalten“ aus."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à niveau de %@ suspendue : Tankard n'a pas pu conserver une copie de la version actuelle (%@). Relancez la mise à niveau, ou désactivez d'abord « Conserver la version précédente après les mises à niveau »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualización de %@ en espera: Tankard no pudo guardar una copia de la versión actual (%@). Actualízala de nuevo o desactiva antes «Conservar la versión anterior tras las actualizaciones»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ のアップグレードを保留しました: Tankard は現在のバージョンのコピーを残せませんでした（%@）。もう一度アップグレードするか、先に「アップグレード後も以前のバージョンを残す」をオフにしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 的升级已暂停：Tankard 无法保留当前版本的副本（%@）。请再次升级，或先关闭“升级后保留上一个版本”。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualização de %@ suspensa: o Tankard não conseguiu guardar uma cópia da versão atual (%@). Atualize de novo ou desative antes \"Manter a versão anterior após as atualizações\"."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiornamento di %@ sospeso: Tankard non è riuscito a conservare una copia della versione attuale (%@). Riprova l'aggiornamento o disattiva prima \"Conserva la versione precedente dopo gli aggiornamenti\"."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 업그레이드 보류됨: Tankard가 현재 버전의 사본을 보관하지 못했습니다(%@). 다시 업그레이드하거나 먼저 \"업그레이드 후 이전 버전 유지\"를 끄세요."
+          }
+        }
+      }
     },
     "%@ upgrade held: it is running. Quit it, then run in Terminal: brew upgrade --cask %@": {
       "localizations": {
@@ -18268,6 +18788,58 @@
         }
       }
     },
+    "An older app may not be able to open data that the newer version changed. Back up anything important first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine ältere App kann Daten, die die neuere Version geändert hat, möglicherweise nicht öffnen. Sichere vorher alles Wichtige."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une app plus ancienne peut ne pas pouvoir ouvrir des données modifiées par la version plus récente. Sauvegardez d'abord tout ce qui est important."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es posible que una app más antigua no pueda abrir datos que cambió la versión más nueva. Haz antes una copia de seguridad de lo importante."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいバージョンが変更したデータを、古いアプリでは開けないことがあります。大切なものは先にバックアップしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "较旧的 App 可能无法打开被较新版本更改过的数据。请先备份重要内容。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um app mais antigo pode não conseguir abrir dados que a versão mais nova alterou. Faça antes um backup do que for importante."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un'app meno recente potrebbe non riuscire ad aprire i dati modificati dalla versione più recente. Fai prima un backup di ciò che è importante."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전 버전의 앱은 새 버전이 변경한 데이터를 열지 못할 수 있습니다. 중요한 항목은 먼저 백업하세요."
+          }
+        }
+      }
+    },
     "An older copy of Tankard is still running. Quit it to finish updating.": {
       "localizations": {
         "de": {
@@ -18316,6 +18888,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "이전 Tankard가 아직 실행 중입니다. 업데이트를 마치려면 종료하세요."
+          }
+        }
+      }
+    },
+    "An unfinished copy is next to it, as %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine unfertige Kopie liegt daneben als %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une copie inachevée se trouve à côté, sous le nom %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay una copia sin terminar al lado, con el nombre %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未完成のコピーが同じ場所に %@ としてあります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "旁边有一个未完成的副本，名为 %@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma cópia inacabada está ao lado, como %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una copia incompleta si trova accanto, con il nome %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "완료되지 않은 사본이 같은 위치에 %@(으)로 있습니다."
           }
         }
       }
@@ -18684,6 +19308,58 @@
         }
       }
     },
+    "Another version was kept": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Version behalten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une autre version a été conservée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se conservó otra versión"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のバージョンを保存済み"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留的是其他版本"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outra versão foi mantida"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È stata conservata un'altra versione"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 버전이 보관됨"
+          }
+        }
+      }
+    },
     "App Management is being checked. Try %@ again when the check finishes.": {
       "localizations": {
         "de": {
@@ -18784,6 +19460,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "App Store 앱"
+          }
+        }
+      }
+    },
+    "App can't be read: no copy kept": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App nicht lesbar: keine Kopie"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App illisible : aucune copie conservée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App ilegible: sin copia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリを読み取れません: コピーなし"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取 App：未保留副本"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App ilegível: sem cópia"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App illeggibile: nessuna copia"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱을 읽을 수 없음: 사본 없음"
           }
         }
       }
@@ -26074,6 +26802,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "명령 복사"
+          }
+        }
+      }
+    },
+    "Copying and checking the app…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App wird kopiert und geprüft …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copie et vérification de l'app…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiando y comprobando la app…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリをコピーして確認中…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在拷贝并检查 App…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiando e verificando o app…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia e controllo dell'app…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱 복사 및 확인 중…"
           }
         }
       }
@@ -34660,6 +35440,58 @@
         }
       }
     },
+    "Homebrew can't install an older version of an app, and Tankard has no copy of this one. Turn on \"Keep the previous version after upgrades\" to keep a copy next time.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew kann keine ältere Version einer App installieren, und Tankard hat keine Kopie dieser Version. Schalte „Vorherige Version nach Upgrades behalten“ ein, um beim nächsten Mal eine Kopie zu behalten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew ne peut pas installer une version antérieure d'une app, et Tankard n'a pas de copie de celle-ci. Activez « Conserver la version précédente après les mises à niveau » pour en garder une la prochaine fois."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew no puede instalar una versión anterior de una app, y Tankard no tiene una copia de esta. Activa «Conservar la versión anterior tras las actualizaciones» para guardar una la próxima vez."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew はアプリの古いバージョンをインストールできず、Tankard にもこのバージョンのコピーがありません。次回コピーを残すには「アップグレード後も以前のバージョンを残す」をオンにしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 无法安装 App 的旧版本，Tankard 也没有此版本的副本。打开“升级后保留上一个版本”，下次即可保留副本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew não consegue instalar uma versão mais antiga de um app, e o Tankard não tem uma cópia desta. Ative \"Manter a versão anterior após as atualizações\" para guardar uma da próxima vez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew non può installare una versione precedente di un'app, e Tankard non ha una copia di questa. Attiva \"Conserva la versione precedente dopo gli aggiornamenti\" per conservarne una la prossima volta."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew는 앱의 이전 버전을 설치할 수 없고, Tankard에도 이 버전의 사본이 없습니다. 다음에 사본을 보관하려면 \"업그레이드 후 이전 버전 유지\"를 켜세요."
+          }
+        }
+      }
+    },
     "Homebrew can't read %@ any more, so brew itself wouldn't stop the removal; Tankard does, because the package would be left with nothing to upgrade or reinstall it from.": {
       "localizations": {
         "de": {
@@ -35804,6 +36636,58 @@
         }
       }
     },
+    "Homebrew is busy, or %@ changed. Nothing was changed. Try again in a moment.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew ist beschäftigt oder %@ hat sich geändert. Es wurde nichts geändert. Versuche es gleich noch einmal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew est occupé, ou %@ a changé. Rien n'a été modifié. Réessayez dans un instant."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew está ocupado, o %@ cambió. No se modificó nada. Inténtalo de nuevo en un momento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew が使用中か、%@ が変更されました。何も変更していません。少し待ってからもう一度お試しください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 正忙，或 %@ 发生了变化。未做任何更改。请稍后再试。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew está ocupado, ou %@ mudou. Nada foi alterado. Tente de novo em instantes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew è occupato, oppure %@ è cambiata. Non è stato modificato nulla. Riprova tra un momento."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew가 사용 중이거나 %@이(가) 변경되었습니다. 변경된 내용은 없습니다. 잠시 후 다시 시도하세요."
+          }
+        }
+      }
+    },
     "Homebrew is busy; try again in a moment.": {
       "localizations": {
         "de": {
@@ -36426,7 +37310,8 @@
             "value": "Homebrew는 현재 cask 정의만 유지하므로 앱의 이전 버전을 설치할 수 없습니다."
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "Homebrew loads formulae and casks from a third-party tap only once you trust the tap (brew trust). Trust it if you trust its author, then try again.": {
       "localizations": {
@@ -38057,6 +38942,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homebrew 자체 파일에 로컬 변경 사항이 있음"
+          }
+        }
+      }
+    },
+    "Homebrew's record keeps saying %@. Tankard pins the app so it isn't upgraded again; Reinstall gets the newer version back.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Homebrews Eintrag steht weiterhin %@. Tankard fixiert die App, damit sie nicht wieder ein Upgrade erhält; „Neu installieren“ holt die neuere Version zurück."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'enregistrement de Homebrew indique toujours %@. Tankard épingle l'app pour qu'elle ne soit pas remise à niveau ; Réinstaller rétablit la version plus récente."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El registro de Homebrew sigue diciendo %@. Tankard fija la app para que no se actualice de nuevo; Reinstalar recupera la versión más nueva."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew の記録は %@ のままです。再びアップグレードされないよう、Tankard がアプリをピン留めします。「再インストール」で新しいバージョンに戻せます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 的记录仍为 %@。Tankard 会固定该 App，避免再次升级；“重新安装”可恢复较新的版本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O registro do Homebrew continua dizendo %@. O Tankard fixa o app para que não seja atualizado de novo; Reinstalar traz a versão mais nova de volta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il registro di Homebrew continua a indicare %@. Tankard blocca l'app perché non venga aggiornata di nuovo; Reinstalla ripristina la versione più recente."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 기록에는 계속 %@(으)로 표시됩니다. Tankard가 앱을 고정해 다시 업그레이드되지 않게 합니다. 재설치하면 새 버전으로 돌아갑니다."
           }
         }
       }
@@ -40453,6 +41390,58 @@
         }
       }
     },
+    "Installer package: no copy kept": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installationspaket: keine Kopie"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paquet d'installation : aucune copie conservée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paquete instalador: sin copia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インストーラパッケージ: コピーなし"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装器软件包：未保留副本"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pacote instalador: sem cópia"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pacchetto di installazione: nessuna copia"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설치 패키지: 사본 없음"
+          }
+        }
+      }
+    },
     "Installing": {
       "localizations": {
         "de": {
@@ -40813,6 +41802,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Instala cada pacote que falta, um de cada vez. Adicione antes os catálogos extras (taps) com Adicionar Tap…."
+          }
+        }
+      }
+    },
+    "Installs more than an app: no copy kept": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installiert mehr als eine App: keine Kopie"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installe plus qu'une app : aucune copie conservée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instala más que una app: sin copia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリ以外もインストール: コピーなし"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装的不止一个 App：未保留副本"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instala mais que um app: sem cópia"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installa più di un'app: nessuna copia"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱 외 항목도 설치: 사본 없음"
           }
         }
       }
@@ -42377,6 +43418,58 @@
         }
       }
     },
+    "Keep the one you want and move the other to the Trash.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behalte die gewünschte App und lege die andere in den Papierkorb."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gardez celle que vous voulez et placez l'autre dans la corbeille."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quédate con la que quieras y mueve la otra a la papelera."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "残したいほうを残し、もう一方をゴミ箱に入れてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留你想要的那个，将另一个移到废纸篓。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fique com o que quiser e mova o outro para o Lixo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tieni quella che vuoi e sposta l'altra nel Cestino."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원하는 앱을 남기고 다른 하나는 휴지통으로 옮기세요."
+          }
+        }
+      }
+    },
     "Keep the previous version after upgrades": {
       "localizations": {
         "de": {
@@ -42529,6 +43622,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mantém a versão antiga no disco após uma atualização, para que os Pontos de Restauração possam voltar a ela. Usa espaço extra. Limpar não mexe nessas versões antigas enquanto isto estiver ativado; desative primeiro para removê-las. Apps (casks) sempre substituem a versão antiga. Desativado por padrão."
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "Keeps the old version on disk after an upgrade, so Restore Points can switch back to it. Uses extra space. Clean Up leaves these old versions alone while this is on; turn it off first to remove them. For apps (casks), Tankard copies the app before its upgrade and keeps one copy; if it can't, that upgrade waits. Casks that run an installer or install more than an app are upgraded without a copy. Off by default.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behält die alte Version nach einem Upgrade auf der Festplatte, damit Wiederherstellungspunkte zu ihr zurückwechseln können. Braucht zusätzlichen Platz. „Aufräumen“ lässt diese alten Versionen in Ruhe, solange dies eingeschaltet ist; schalte es zuerst aus, um sie zu entfernen. Bei Apps (Casks) kopiert Tankard die App vor dem Upgrade und behält eine Kopie; gelingt das nicht, wartet das Upgrade. Casks, die ein Installationsprogramm ausführen oder mehr als eine App installieren, erhalten ihr Upgrade ohne Kopie. Standardmäßig aus."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserve l'ancienne version sur le disque après une mise à niveau, pour que les points de restauration puissent y revenir. Utilise de l'espace supplémentaire. Le nettoyage ne touche pas à ces anciennes versions tant que cette option est activée ; désactivez-la d'abord pour les supprimer. Pour les apps (casks), Tankard copie l'app avant sa mise à niveau et garde une copie ; s'il n'y arrive pas, cette mise à niveau attend. Les casks qui lancent un programme d'installation ou installent plus qu'une app sont mis à niveau sans copie. Désactivé par défaut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserva la versión antigua en el disco tras una actualización, para que los puntos de restauración puedan volver a ella. Usa espacio adicional. Limpiar no toca estas versiones antiguas mientras esté activado; desactívalo antes para eliminarlas. En el caso de las apps (casks), Tankard copia la app antes de actualizarla y guarda una copia; si no puede, esa actualización espera. Los casks que ejecutan un instalador o instalan más que una app se actualizan sin copia. Desactivado de forma predeterminada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップグレード後も古いバージョンをディスクに残し、復元ポイントから戻せるようにします。追加の容量を使います。オンの間、クリーンアップはこれらの古いバージョンに触れません。削除するには先にオフにしてください。アプリ（Cask）は、アップグレード前に Tankard がアプリをコピーし、1つだけ残します。コピーできない場合、そのアップグレードは保留されます。インストーラを実行する Cask や、アプリ以外もインストールする Cask は、コピーなしでアップグレードします。デフォルトはオフです。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升级后在磁盘上保留旧版本，以便恢复点可以切换回去。会占用额外空间。打开时，清理不会动这些旧版本；要移除它们，请先关闭此项。对于 App（Cask），Tankard 会在升级前拷贝 App 并保留一个副本；如果无法拷贝，该升级会等待。运行安装器或安装的不止一个 App 的 Cask 会直接升级，不保留副本。默认关闭。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantém a versão antiga no disco após uma atualização, para que os Pontos de Restauração possam voltar a ela. Usa espaço extra. A Limpeza não mexe nessas versões antigas enquanto isto estiver ativado; desative antes para removê-las. No caso de apps (casks), o Tankard copia o app antes de atualizá-lo e guarda uma cópia; se não conseguir, essa atualização espera. Casks que executam um instalador ou instalam mais que um app são atualizados sem cópia. Desativado por padrão."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserva la vecchia versione sul disco dopo un aggiornamento, così i punti di ripristino possono tornarci. Usa spazio aggiuntivo. La pulizia non tocca queste vecchie versioni finché l'opzione è attiva; disattivala prima per rimuoverle. Per le app (cask), Tankard copia l'app prima dell'aggiornamento e ne conserva una copia; se non ci riesce, quell'aggiornamento aspetta. I cask che eseguono un programma di installazione o installano più di un'app vengono aggiornati senza copia. Disattivata per impostazione predefinita."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업그레이드 후 이전 버전을 디스크에 보관해 복원 지점에서 되돌릴 수 있게 합니다. 추가 공간을 사용합니다. 켜져 있는 동안 정리는 이 이전 버전을 건드리지 않습니다. 제거하려면 먼저 끄세요. 앱(Cask)은 Tankard가 업그레이드 전에 앱을 복사해 사본 하나를 보관합니다. 복사할 수 없으면 해당 업그레이드는 보류됩니다. 설치 프로그램을 실행하거나 앱 외의 항목도 설치하는 Cask는 사본 없이 업그레이드됩니다. 기본값은 꺼짐입니다."
           }
         }
       }
@@ -47109,6 +48255,58 @@
         }
       }
     },
+    "No fixed version: no copy kept": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine feste Version: keine Kopie"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de version fixe : aucune copie conservée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin versión fija: sin copia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "固定バージョンなし: コピーなし"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无固定版本：未保留副本"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem versão fixa: sem cópia"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna versione fissa: nessuna copia"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "고정된 버전 없음: 사본 없음"
+          }
+        }
+      }
+    },
     "No installed package matches “%@”.": {
       "localizations": {
         "de": {
@@ -48717,6 +49915,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "포함되지 않음, 자동으로 되돌릴 수 없음: %@"
+          }
+        }
+      }
+    },
+    "Not included, use Put Back next to the app: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht enthalten, nutze „Zurücksetzen“ neben der App: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non inclus, utilisez Remettre à côté de l'app : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No incluido, usa Volver a poner junto a la app: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "含まれません。アプリの横の「元に戻す」を使ってください: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未包含，请使用 App 旁边的“放回”：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não incluído, use Repor ao lado do app: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non incluso, usa Rimetti accanto all'app: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "포함되지 않음, 앱 옆의 되돌리기를 사용하세요: %@"
           }
         }
       }
@@ -50963,6 +52213,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "업그레이드된 항목 없음"
+          }
+        }
+      }
+    },
+    "Nothing was changed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es wurde nichts geändert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien n'a été modifié."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se modificó nada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "何も変更していません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未做任何更改。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada foi alterado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato modificato nulla."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "변경된 내용은 없습니다."
           }
         }
       }
@@ -54461,6 +55763,58 @@
         }
       }
     },
+    "Pin it if you want to stay on this version.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fixiere sie, wenn du bei dieser Version bleiben möchtest."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Épinglez-la si vous voulez rester sur cette version."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fíjala si quieres quedarte en esta versión."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このバージョンのままにするにはピン留めしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果想停留在此版本，请固定它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fixe-o se quiser ficar nesta versão."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloccala se vuoi restare su questa versione."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 버전을 계속 쓰려면 고정하세요."
+          }
+        }
+      }
+    },
     "Pin rolled-back formulae": {
       "localizations": {
         "de": {
@@ -55293,6 +56647,58 @@
         }
       }
     },
+    "Put %@ %@ back?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ auf %@ zurücksetzen?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remettre %@ %@ ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Volver a poner %@ %@?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を %@ に戻しますか？"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放回 %@ %@？"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repor %@ %@?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimettere %@ %@?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@을(를) %@(으)로 되돌릴까요?"
+          }
+        }
+      }
+    },
     "Put %@ back": {
       "localizations": {
         "de": {
@@ -55345,6 +56751,162 @@
         }
       }
     },
+    "Put Back": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurücksetzen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remettre"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a poner"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元に戻す"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放回"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repor"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimetti"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "되돌리기"
+          }
+        }
+      }
+    },
+    "Put Back…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurücksetzen …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remettre…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a poner…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元に戻す…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放回…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repor…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimetti…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "되돌리기…"
+          }
+        }
+      }
+    },
+    "Put back": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurückgesetzt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remise en place"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puesta de nuevo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戻しました"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已放回"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reposto"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimessa"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "되돌림"
+          }
+        }
+      }
+    },
     "Puts back the version Homebrew has now, which may be newer than %@.": {
       "localizations": {
         "de": {
@@ -55393,6 +56955,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restaura a versão que o Homebrew tem agora, que pode ser mais nova que %@."
+          }
+        }
+      }
+    },
+    "Putting %@ back was interrupted. Nothing was deleted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Zurücksetzen von %@ wurde unterbrochen. Es wurde nichts gelöscht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La remise en place de %@ a été interrompue. Rien n'a été supprimé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se interrumpió la vuelta atrás de %@. No se eliminó nada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を戻す処理が中断されました。何も削除していません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放回 %@ 的过程被中断。未删除任何内容。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A reposição de %@ foi interrompida. Nada foi apagado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il ripristino di %@ è stato interrotto. Non è stato eliminato nulla."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 되돌리기가 중단되었습니다. 삭제된 항목은 없습니다."
           }
         }
       }
@@ -71214,6 +72828,110 @@
         }
       }
     },
+    "Tankard can't find or read this cask's app, so it doesn't keep a copy when it upgrades.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard kann die App dieses Casks nicht finden oder lesen und behält deshalb beim Upgrade keine Kopie."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard ne trouve pas ou ne peut pas lire l'app de ce cask, et n'en garde donc pas de copie lors des mises à niveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard no encuentra o no puede leer la app de este cask, así que no guarda una copia al actualizar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard はこの Cask のアプリを見つけられないか読み取れないため、アップグレード時にコピーを残しません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 找不到或无法读取此 Cask 的 App，因此升级时不保留副本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard não encontra ou não consegue ler o app deste cask, então não guarda uma cópia ao atualizar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard non trova o non riesce a leggere l'app di questo cask, quindi non ne conserva una copia durante l'aggiornamento."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 이 Cask의 앱을 찾거나 읽을 수 없어 업그레이드할 때 사본을 보관하지 않습니다."
+          }
+        }
+      }
+    },
+    "Tankard can't replace itself while it's open, so it keeps no copy of itself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard kann sich nicht selbst ersetzen, solange es geöffnet ist, und behält deshalb keine Kopie von sich."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard ne peut pas se remplacer lui-même pendant qu'il est ouvert, et ne garde donc pas de copie de lui-même."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard no puede reemplazarse a sí mismo mientras está abierto, así que no guarda una copia de sí mismo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard は開いている間に自分自身を置き換えられないため、自身のコピーは残しません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 在运行时无法替换自身，因此不保留自己的副本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard não consegue substituir a si mesmo enquanto está aberto, então não guarda uma cópia de si."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard non può sostituire sé stesso mentre è aperto, quindi non conserva una copia di sé."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard는 열려 있는 동안 스스로를 바꿀 수 없으므로 자신의 사본을 보관하지 않습니다."
+          }
+        }
+      }
+    },
     "Tankard cannot manage Homebrew on this account": {
       "localizations": {
         "de": {
@@ -71626,6 +73344,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tankard가 이 Mac용 %@의 Intelbrew 보틀이 있는지 확인하지 못했습니다. 없으면 brew가 컴파일하며, 오래된 Mac에서는 시간이 오래 걸릴 수 있습니다."
+          }
+        }
+      }
+    },
+    "Tankard couldn't get ready to put %@ back: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard konnte das Zurücksetzen von %@ nicht vorbereiten: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard n'a pas pu préparer la remise en place de %@ : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard no pudo preparar la vuelta atrás de %@: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard は %@ を戻す準備ができませんでした: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 无法为放回 %@ 做好准备：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard não conseguiu preparar a reposição de %@: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard non è riuscito a preparare il ripristino di %@: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 %@ 되돌리기를 준비하지 못했습니다: %@"
           }
         }
       }
@@ -72202,6 +73972,58 @@
         }
       }
     },
+    "Tankard couldn't replace %@: %@. If macOS blocked it, allow Tankard in System Settings ▸ Privacy & Security ▸ App Management.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard konnte %@ nicht ersetzen: %@. Falls macOS es blockiert hat, erlaube Tankard in Systemeinstellungen ▸ Datenschutz & Sicherheit ▸ App-Verwaltung."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard n'a pas pu remplacer %@ : %@. Si macOS l'a bloqué, autorisez Tankard dans Réglages Système ▸ Confidentialité et sécurité ▸ Gestion des apps."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard no pudo reemplazar %@: %@. Si macOS lo bloqueó, permite Tankard en Ajustes del Sistema ▸ Privacidad y seguridad ▸ Gestión de apps."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard は %@ を置き換えられませんでした: %@。macOS がブロックした場合は、システム設定 ▸ プライバシーとセキュリティ ▸ アプリの管理で Tankard を許可してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 无法替换 %@：%@。如果是 macOS 阻止了操作，请在“系统设置 ▸ 隐私与安全性 ▸ App 管理”中允许 Tankard。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard não conseguiu substituir %@: %@. Se o macOS bloqueou, permita o Tankard em Ajustes do Sistema ▸ Privacidade e Segurança ▸ Gerenciamento de Apps."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard non è riuscito a sostituire %@: %@. Se macOS l'ha bloccato, consenti Tankard in Impostazioni di Sistema ▸ Privacy e sicurezza ▸ Gestione app."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 %@을(를) 바꾸지 못했습니다: %@. macOS가 차단했다면 시스템 설정 ▸ 개인정보 보호 및 보안 ▸ 앱 관리에서 Tankard를 허용하세요."
+          }
+        }
+      }
+    },
     "Tankard couldn't replace the Brewfile. The old one is unchanged.": {
       "localizations": {
         "de": {
@@ -72302,6 +74124,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "O Tankard faz isso um de cada vez. Cada um fica registrado no Histórico."
+          }
+        }
+      }
+    },
+    "Tankard has no copy of this version. It copies an app right before upgrading it, and only when Tankard runs the upgrade.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard hat keine Kopie dieser Version. Tankard kopiert eine App direkt vor ihrem Upgrade, und nur, wenn Tankard das Upgrade ausführt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard n'a pas de copie de cette version. Il copie une app juste avant sa mise à niveau, et seulement quand c'est lui qui l'effectue."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard no tiene una copia de esta versión. Copia una app justo antes de actualizarla, y solo cuando es Tankard quien la actualiza."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard にこのバージョンのコピーはありません。コピーするのはアップグレードの直前で、Tankard がアップグレードを実行するときだけです。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 没有此版本的副本。它只在由 Tankard 执行升级时，于升级前拷贝 App。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard não tem uma cópia desta versão. Ele copia um app logo antes de atualizá-lo, e só quando é o Tankard que faz a atualização."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard non ha una copia di questa versione. Copia un'app subito prima di aggiornarla, e solo quando è Tankard a eseguire l'aggiornamento."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard에 이 버전의 사본이 없습니다. Tankard가 업그레이드를 실행할 때만 업그레이드 직전에 앱을 복사합니다."
           }
         }
       }
@@ -72614,6 +74488,162 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tankard 자체는 자동으로 업그레이드되지 않습니다. brew upgrade --cask tankard를 사용하세요."
+          }
+        }
+      }
+    },
+    "Tankard itself: no copy kept": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard selbst: keine Kopie"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard lui-même : aucune copie conservée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El propio Tankard: sin copia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 自身: コピーなし"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 自身：未保留副本"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O próprio Tankard: sem cópia"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard stesso: nessuna copia"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 자체: 사본 없음"
+          }
+        }
+      }
+    },
+    "Tankard keeps one copy of each app: the version before its last upgrade. This restore point has another version.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard behält von jeder App eine Kopie: die Version vor ihrem letzten Upgrade. Dieser Wiederherstellungspunkt hat eine andere Version."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard garde une copie de chaque app : la version d'avant sa dernière mise à niveau. Ce point de restauration a une autre version."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard guarda una copia de cada app: la versión anterior a su última actualización. Este punto de restauración tiene otra versión."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard は各アプリのコピーを1つ、最後のアップグレード前のバージョンだけ残します。この復元ポイントは別のバージョンです。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 为每个 App 保留一个副本：最近一次升级之前的版本。此恢复点是其他版本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard guarda uma cópia de cada app: a versão anterior à última atualização. Este ponto de restauração tem outra versão."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard conserva una copia di ogni app: la versione precedente all'ultimo aggiornamento. Questo punto di ripristino ha un'altra versione."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard는 앱마다 사본 하나, 즉 마지막 업그레이드 이전 버전을 보관합니다. 이 복원 지점에는 다른 버전이 있습니다."
+          }
+        }
+      }
+    },
+    "Tankard kept a copy of %@ %@. Asks before it changes anything.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard hat eine Kopie von %@ %@ behalten. Fragt nach, bevor etwas geändert wird."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard a conservé une copie de %@ %@. Demande confirmation avant toute modification."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard guardó una copia de %@ %@. Pregunta antes de cambiar nada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard は %@ %@ のコピーを残しています。変更する前に確認します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 保留了 %@ %@ 的副本。更改前会先询问。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard guardou uma cópia de %@ %@. Pergunta antes de alterar qualquer coisa."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard ha conservato una copia di %@ %@. Chiede conferma prima di modificare qualcosa."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 %@ %@의 사본을 보관했습니다. 변경하기 전에 확인합니다."
           }
         }
       }
@@ -73550,6 +75580,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homebrew가 Tankard를 교체하는 동안 Tankard는 열린 상태로 유지되며, 완료 후 새 버전으로 다시 시작할지 묻습니다."
+          }
+        }
+      }
+    },
+    "Tankard still has its copy of the older version.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard hat seine Kopie der älteren Version noch."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard a toujours sa copie de la version antérieure."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard aún tiene su copia de la versión anterior."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "古いバージョンのコピーは Tankard に残っています。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 仍有旧版本的副本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard ainda tem a cópia da versão mais antiga."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard ha ancora la sua copia della versione precedente."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard에 이전 버전의 사본이 아직 있습니다."
           }
         }
       }
@@ -75852,6 +77934,58 @@
         }
       }
     },
+    "The copy Tankard kept of %@ isn't whole any more, so it can't be put back.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Kopie, die Tankard von %@ behalten hat, ist nicht mehr vollständig und kann deshalb nicht zurückgesetzt werden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La copie de %@ conservée par Tankard n'est plus entière, elle ne peut donc pas être remise en place."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La copia de %@ que guardó Tankard ya no está completa, así que no se puede volver a poner."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard が残した %@ のコピーが完全ではなくなっているため、戻せません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 保留的 %@ 副本已不完整，因此无法放回。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cópia de %@ que o Tankard guardou não está mais inteira, então não pode ser reposta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La copia di %@ conservata da Tankard non è più integra, quindi non può essere rimessa."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 보관한 %@ 사본이 더 이상 온전하지 않아 되돌릴 수 없습니다."
+          }
+        }
+      }
+    },
     "The disk is full": {
       "localizations": {
         "de": {
@@ -76996,6 +79130,58 @@
         }
       }
     },
+    "The older %@ didn't check out once it was in place, so Tankard put the newer one back.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die ältere Version von %@ hat die Prüfung an Ort und Stelle nicht bestanden, deshalb hat Tankard die neuere wiederhergestellt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'ancienne version de %@ n'a pas passé la vérification une fois en place ; Tankard a donc remis la plus récente."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La versión anterior de %@ no superó la comprobación una vez en su sitio, así que Tankard volvió a poner la más nueva."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "古い %@ は配置後の確認で問題が見つかったため、Tankard が新しいほうに戻しました。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "较旧的 %@ 就位后未通过检查，因此 Tankard 换回了较新的版本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %@ mais antigo não passou na verificação depois de colocado no lugar, então o Tankard repôs o mais novo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La versione precedente di %@ non ha superato il controllo una volta al suo posto, quindi Tankard ha rimesso quella più recente."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전 버전의 %@이(가) 제자리에 놓인 뒤 확인을 통과하지 못해 Tankard가 새 버전으로 되돌렸습니다."
+          }
+        }
+      }
+    },
     "The older version is still on this Mac, so Tankard can switch back to it.": {
       "localizations": {
         "de": {
@@ -77672,6 +79858,58 @@
         }
       }
     },
+    "The upgrade of %@ didn't finish cleanly. Tankard kept its copy of %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Upgrade von %@ wurde nicht sauber abgeschlossen. Tankard hat seine Kopie von %@ behalten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mise à niveau de %@ ne s'est pas terminée proprement. Tankard a conservé sa copie de %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La actualización de %@ no terminó correctamente. Tankard conservó su copia de %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ のアップグレードが正常に終わりませんでした。Tankard は %@ のコピーを残しています。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 的升级未正常完成。Tankard 保留了 %@ 的副本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A atualização de %@ não terminou corretamente. O Tankard manteve a cópia de %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'aggiornamento di %@ non si è concluso correttamente. Tankard ha conservato la sua copia di %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 업그레이드가 제대로 끝나지 않았습니다. Tankard가 %@ 사본을 보관했습니다."
+          }
+        }
+      }
+    },
     "The upgrade window is open. Close it, or click Show in Tankard, first.": {
       "localizations": {
         "de": {
@@ -77928,6 +80166,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homebrew 폴더에 깨진 링크가 있습니다"
+          }
+        }
+      }
+    },
+    "There is no working app in its place.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An ihrem Platz liegt keine funktionierende App."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n'y a pas d'app fonctionnelle à sa place."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay ninguna app que funcione en su sitio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元の場所に動作するアプリがありません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原位置没有可用的 App。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há um app funcional no lugar dele."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al suo posto non c'è un'app funzionante."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제자리에 작동하는 앱이 없습니다."
           }
         }
       }
@@ -79228,6 +81518,162 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 brew에는 `brew vulns`가 없습니다(Homebrew 7에서 새로 추가됨). `brew update`를 실행하여 받으세요."
+          }
+        }
+      }
+    },
+    "This cask has no version number, so Tankard couldn't tell which version a copy is.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Cask hat keine Versionsnummer, deshalb könnte Tankard nicht sagen, welche Version eine Kopie ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce cask n'a pas de numéro de version : Tankard ne pourrait pas dire à quelle version correspond une copie."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este cask no tiene número de versión, así que Tankard no podría saber de qué versión es una copia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Cask にはバージョン番号がないため、コピーがどのバージョンか Tankard には判断できません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Cask 没有版本号，因此 Tankard 无法判断副本是哪个版本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este cask não tem número de versão, então o Tankard não saberia de qual versão é uma cópia."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo cask non ha un numero di versione, quindi Tankard non potrebbe sapere di quale versione è una copia."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Cask에는 버전 번호가 없어 사본이 어떤 버전인지 Tankard가 알 수 없습니다."
+          }
+        }
+      }
+    },
+    "This cask installs more than one item, and an older app may not work with the other newer ones, so Tankard doesn't keep a copy when it upgrades.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Cask installiert mehr als ein Objekt, und eine ältere App funktioniert mit den anderen, neueren möglicherweise nicht. Deshalb behält Tankard beim Upgrade keine Kopie."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce cask installe plus d'un élément, et une app plus ancienne pourrait ne pas fonctionner avec les autres, plus récents. Tankard n'en garde donc pas de copie lors des mises à niveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este cask instala más de un elemento, y una app más antigua podría no funcionar con los demás, más nuevos, así que Tankard no guarda una copia al actualizar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Cask は複数の項目をインストールします。古いアプリはほかの新しい項目と動かないことがあるため、Tankard はアップグレード時にコピーを残しません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Cask 会安装多个项目，较旧的 App 可能无法与其他较新的项目配合使用，因此 Tankard 升级时不保留副本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este cask instala mais de um item, e um app mais antigo pode não funcionar com os outros, mais novos, então o Tankard não guarda uma cópia ao atualizar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo cask installa più di un elemento, e un'app meno recente potrebbe non funzionare con gli altri, più recenti, quindi Tankard non ne conserva una copia durante l'aggiornamento."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Cask는 둘 이상의 항목을 설치하며, 이전 버전의 앱은 새 버전인 다른 항목과 작동하지 않을 수 있어 Tankard는 업그레이드할 때 사본을 보관하지 않습니다."
+          }
+        }
+      }
+    },
+    "This cask runs an installer package, which can put files anywhere, so Tankard doesn't keep a copy when it upgrades.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Cask führt ein Installationspaket aus, das Dateien überall ablegen kann. Deshalb behält Tankard beim Upgrade keine Kopie."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce cask lance un paquet d'installation, qui peut placer des fichiers n'importe où. Tankard n'en garde donc pas de copie lors des mises à niveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este cask ejecuta un paquete instalador, que puede poner archivos en cualquier sitio, así que Tankard no guarda una copia al actualizar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Cask はインストーラパッケージを実行し、ファイルをどこにでも置けるため、Tankard はアップグレード時にコピーを残しません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Cask 会运行安装器软件包，可能在任何位置放置文件，因此 Tankard 升级时不保留副本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este cask executa um pacote instalador, que pode colocar arquivos em qualquer lugar, então o Tankard não guarda uma cópia ao atualizar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo cask esegue un pacchetto di installazione, che può mettere file ovunque, quindi Tankard non ne conserva una copia durante l'aggiornamento."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Cask는 어디에나 파일을 둘 수 있는 설치 패키지를 실행하므로 Tankard는 업그레이드할 때 사본을 보관하지 않습니다."
           }
         }
       }
@@ -83839,6 +86285,58 @@
         }
       }
     },
+    "Unpins the app and installs the version Homebrew has now.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löst die Fixierung der App und installiert die Version, die Homebrew jetzt hat."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désépingle l'app et installe la version que Homebrew propose maintenant."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja de fijar la app e instala la versión que tiene Homebrew ahora."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリのピン留めを解除し、Homebrew の現在のバージョンをインストールします。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消固定该 App，并安装 Homebrew 现有的版本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desafixa o app e instala a versão que o Homebrew tem agora."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sblocca l'app e installa la versione che Homebrew ha ora."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱 고정을 해제하고 Homebrew의 현재 버전을 설치합니다."
+          }
+        }
+      }
+    },
     "Untick any you want to keep. Tankard marks those as installed by you, so later clean-ups leave them (and what they need) too.": {
       "localizations": {
         "de": {
@@ -88145,6 +90643,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "버전 %@"
+          }
+        }
+      }
+    },
+    "Version %@ is in place.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@ ist an Ort und Stelle."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La version %@ est en place."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La versión %@ está en su sitio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バージョン %@ が配置されています。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本 %@ 已就位。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A versão %@ está no lugar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La versione %@ è al suo posto."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "버전 %@이(가) 제자리에 있습니다."
+          }
+        }
+      }
+    },
+    "Version %@ is next to it, as %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@ liegt daneben als %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La version %@ se trouve à côté, sous le nom %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La versión %@ está al lado, con el nombre %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バージョン %@ は同じ場所に %@ としてあります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本 %@ 就在旁边，名为 %@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A versão %@ está ao lado, como %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La versione %@ si trova accanto, con il nome %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "버전 %@은(는) 같은 위치에 %@(으)로 있습니다."
           }
         }
       }
@@ -99116,6 +101718,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "탭됨"
+          }
+        }
+      }
+    },
+    "the app has too many files to check": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "die App hat zu viele Dateien zum Prüfen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "l'app contient trop de fichiers à vérifier"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la app tiene demasiados archivos para comprobarlos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリのファイルが多すぎて確認できません"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 的文件太多，无法检查"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o app tem arquivos demais para verificar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "l'app ha troppi file da controllare"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱의 파일이 너무 많아 확인할 수 없음"
+          }
+        }
+      }
+    },
+    "the copy didn't match the app": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "die Kopie stimmte nicht mit der App überein"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la copie ne correspondait pas à l'app"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la copia no coincidía con la app"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コピーがアプリと一致しませんでした"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "副本与 App 不一致"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a cópia não era igual ao app"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la copia non corrispondeva all'app"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사본이 앱과 일치하지 않음"
           }
         }
       }

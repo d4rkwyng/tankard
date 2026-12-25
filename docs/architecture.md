@@ -1250,6 +1250,37 @@ sheet). Tests and the demo have no copy (`Dependencies.appReplaceSafety` nil). b
 doesn't compare the download with the installed app for `auto_updates` casks. Not
 available with `HOMEBREW_NO_INSTALL_FROM_API` set.
 
+**An app's previous version** (`KeptApps`, `AppStore+KeptApps`). With "Keep the previous
+version after upgrades" on, the last thing before a cask's `brew upgrade` is a copy of its
+app: a skip check on the step (`keptAppSkipCheck`, after the input-hook quit) or, in an
+automatic run, a check in the loop. Both call `keepCopyBeforeUpgrade`; a reason back means
+brew doesn't start for that cask. The copy is `AppReplaceSafety.live(root:).backup`, in
+~/Library/Application Support/net.mindtricks.tankard/previous-apps/<uuid>/, with `copy.json`
+beside it (`KeptAppRecord`: package id, app path, prefix, brew's recorded version, the
+app's own versions, `state`, the owning process). A password group is one brew for several
+casks, with no step to copy before, so casks that get a copy are left out of it. Which casks
+get one: `KeptAppsStatus.block`.
+
+What the upgrade did is read from disk, not from an exit code. After a run its copies are
+released, and the next status read begun after the change settles them (`settle`): the app is
+still exactly the copied one, the copy is dropped; brew's record moved on and another whole
+app with a signature as good is in place, the copy becomes `kept`, that is saved, and only
+then do older copies of the cask go; anything else, it is `stranded`, both stay, and one
+notice says where. A copy left `pending` by a crash makes the next launch read status now.
+
+Put Back (`KeptApps.putBack`) runs with `putBackRunning` set, which blocks every other run.
+It checks the copy, writes `putback-<uuid>.json`, clones the copy next to the app
+(`stagedPath`), checks the clone, looks again that the app is unchanged and closed, and
+exchanges the two with `renamex_np(RENAME_SWAP)`: the app's place is never empty, and a
+volume without that call refuses before anything moved. Then the app in place is checked
+(tree, signature, not open) and `putBackOver` saved in `copy.json`; a failure swaps back.
+Only then is the newer app deleted, the journal removed and the cask pinned. A journal found
+at launch is reported from what is at both paths (`interrupted`), and no app is deleted.
+brew's record keeps the newer version: `installedVersionText` shows the copy's version while
+`putBackOver` matches that record and the app on disk is still the copy's version. Reinstall
+unpins first, because brew refuses to reinstall a pinned cask. Tests and the demo have no
+copies (`Dependencies.keptApps` nil).
+
 **Standard-user launch check.** After the cached list is on screen, `start()` runs
 `AccountRunabilityProbe` off the main thread: whether the current user is in the `admin`
 group (`getgrnam("admin")`, `getgroups`; gid 80 if the name is missing) and POSIX

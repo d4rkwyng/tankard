@@ -25,7 +25,9 @@ import os
 //   keg-only (link would need --force) or pinned, and nothing installed
 //   depends on it (brew refuses that uninstall, and Homebrew doesn't support
 //   mixing versions under dependents).
-// - Anything else (a cleaned-up keg, a cask, a dependency) is marked "can't
+// - An upgraded app (cask), only when Tankard kept a copy of that version
+//   (KeptApps.swift). Put Back swaps it in; brew has no part in that.
+// - Anything else (a cleaned-up keg, a dependency) is marked "can't
 //   roll back automatically", with the manual path shown, never run.
 
 /// One package as it was.
@@ -214,18 +216,35 @@ public struct RestoreDiff: Sendable, Equatable {
 public enum RollbackEligibility: Sendable, Equatable {
     /// The old keg is on disk and `brew uninstall` + `brew link` bring it back.
     case automatic
+    /// Tankard kept a copy of that version of the app: Put Back.
+    case putBack(KeptApp)
+    /// That version was put back and is the app on disk; only Homebrew's
+    /// record says the newer one.
+    case isPutBack(KeptApp)
     case manual(RollbackBlock)
 
     public var isAutomatic: Bool { self == .automatic }
 }
 
 public enum RollbackBlock: String, Sendable, Equatable, CaseIterable {
-    case cask, cleanedUp, kegOnly, pinned, hasDependents, otherKegWouldLink, headVersion
+    /// No copy of the app: none was made for that upgrade.
+    case cask
+    /// Casks Tankard keeps no copy of.
+    case caskInstaller, caskSeveral, caskUnreadable, caskNoVersion, caskTankard
+    /// The copy kept is of another version.
+    case caskOtherCopy
+    case cleanedUp, kegOnly, pinned, hasDependents, otherKegWouldLink, headVersion
 
     /// Short, for the row.
     public var title: String {
         switch self {
         case .cask: return String(localized: "Cask: no older version")
+        case .caskInstaller: return String(localized: "Installer package: no copy kept")
+        case .caskSeveral: return String(localized: "Installs more than an app: no copy kept")
+        case .caskUnreadable: return String(localized: "App can't be read: no copy kept")
+        case .caskNoVersion: return String(localized: "No fixed version: no copy kept")
+        case .caskTankard: return String(localized: "Tankard itself: no copy kept")
+        case .caskOtherCopy: return String(localized: "Another version was kept")
         case .cleanedUp: return String(localized: "Old version removed by cleanup")
         case .kegOnly: return String(localized: "Not linked into Terminal")
         case .pinned: return String(localized: "Pinned")
@@ -238,6 +257,9 @@ public enum RollbackBlock: String, Sendable, Equatable, CaseIterable {
     /// 0.8.5: the detail, saying how to keep old versions only while
     /// Tankard isn't keeping them.
     public func explanation(keepPrevious: Bool) -> String {
+        if self == .cask && keepPrevious {
+            return String(localized: "Tankard has no copy of this version. It copies an app right before upgrading it, and only when Tankard runs the upgrade.")
+        }
         if self == .cleanedUp && keepPrevious {
             return String(localized: "The older version was removed by a clean-up (Tankard's Clean Up, or Homebrew outside Tankard).")
         }
@@ -248,7 +270,19 @@ public enum RollbackBlock: String, Sendable, Equatable, CaseIterable {
     public var explanation: String {
         switch self {
         case .cask:
-            return String(localized: "Homebrew keeps only the current cask definition, so it can't install an older version of an app.")
+            return String(localized: "Homebrew can't install an older version of an app, and Tankard has no copy of this one. Turn on \"Keep the previous version after upgrades\" to keep a copy next time.")
+        case .caskInstaller:
+            return String(localized: "This cask runs an installer package, which can put files anywhere, so Tankard doesn't keep a copy when it upgrades.")
+        case .caskSeveral:
+            return String(localized: "This cask installs more than one item, and an older app may not work with the other newer ones, so Tankard doesn't keep a copy when it upgrades.")
+        case .caskUnreadable:
+            return String(localized: "Tankard can't find or read this cask's app, so it doesn't keep a copy when it upgrades.")
+        case .caskNoVersion:
+            return String(localized: "This cask has no version number, so Tankard couldn't tell which version a copy is.")
+        case .caskTankard:
+            return String(localized: "Tankard can't replace itself while it's open, so it keeps no copy of itself.")
+        case .caskOtherCopy:
+            return String(localized: "Tankard keeps one copy of each app: the version before its last upgrade. This restore point has another version.")
         case .cleanedUp:
             return String(localized: "The older version was removed after the upgrade. Turn on \"Keep the previous version after upgrades\" to keep it next time.")
         case .kegOnly:
@@ -272,10 +306,17 @@ public enum RollbackPolicy {
     }
 
     /// Can `change` (an upgrade from the diff) be undone automatically?
-    public static func eligibility(_ change: RestoreDiff.Change, installed: [Package]) -> RollbackEligibility {
+    public static func eligibility(_ change: RestoreDiff.Change, installed: [Package],
+                                   kept: KeptAppsStatus = KeptAppsStatus()) -> RollbackEligibility {
         let p = change.now
         let want = change.then.version
-        if p.kind == .cask { return .manual(.cask) }
+        if p.kind == .cask {
+            if let copy = kept.copy(of: p, version: want) {
+                return copy.isPutBack(recorded: p.installedVersion) ? .isPutBack(copy) : .putBack(copy)
+            }
+            if let block = KeptAppsStatus.block(p) ?? (kept.unreadable.contains(p.id) ? .caskUnreadable : nil) { return .manual(block) }
+            return .manual(kept.copy(of: p) == nil ? .cask : .caskOtherCopy)
+        }
         if want.hasPrefix("HEAD") || p.installedVersion.hasPrefix("HEAD") { return .manual(.headVersion) }
         guard p.installedVersions.contains(want) else { return .manual(.cleanedUp) }
         if p.kegOnly == true { return .manual(.kegOnly) }
@@ -295,7 +336,7 @@ public enum RollbackPolicy {
         let name = change.now.name
         let v = change.then.version
         switch block {
-        case .cask, .headVersion:
+        case .cask, .caskInstaller, .caskSeveral, .caskUnreadable, .caskNoVersion, .caskTankard, .caskOtherCopy, .headVersion:
             return []
         case .cleanedUp:
             // brew version-install extracts the old formula into a personal
@@ -360,6 +401,7 @@ public struct RestorePlan: Sendable, Equatable {
         public var point: RestorePoint
         public var pinAfter: Bool
         public var keepPrevious: Bool
+        public var kept = KeptAppsStatus()
     }
 
     public var steps: [RestoreStep] = []
@@ -406,6 +448,15 @@ public struct RestorePlan: Sendable, Equatable {
     /// Upgrades that need the manual route.
     public var manual: [(change: RestoreDiff.Change, block: RollbackBlock)] = []
     public var source: Source?
+    /// Apps with their own Put Back button: brew has no part in it, so
+    /// Restore leaves them alone.
+    public var putBackNames: [String] = []
+
+    /// "Put back apps with their own button…", under the plan.
+    public var putBackText: String? {
+        guard !putBackNames.isEmpty else { return nil }
+        return String(localized: "Not included, use Put Back next to the app: \(putBackNames.joined(separator: ", "))")
+    }
 
     /// 0.8.5: what the confirmation leaves out, each with its reason:
     /// "Not included, can't roll back automatically: xz (Old version
@@ -419,6 +470,7 @@ public struct RestorePlan: Sendable, Equatable {
     /// 0.8.5: why Restore… is off when there is nothing to run; the
     /// cleanup reason when that is what happened to every old version.
     public var nothingToRestoreReason: String {
+        if let putBackText { return putBackText }
         if !manual.isEmpty && manual.allSatisfy({ $0.block == .cleanedUp }) {
             return String(localized: "The old versions were removed by cleanup, so nothing here can be rolled back.")
         }
@@ -468,11 +520,14 @@ public struct RestorePlan: Sendable, Equatable {
     /// need. So they run with HOMEBREW_NO_INSTALL_CLEANUP=1 whenever the
     /// plan rolls something back, or "Keep the previous version" is on.
     public static func make(_ diff: RestoreDiff, installed: [Package], pinAfter: Bool, keepPrevious: Bool = false,
+                            kept: KeptAppsStatus = KeptAppsStatus(),
                             rollback: Set<String>? = nil, reinstall: Set<String>? = nil) -> RestorePlan {
         var plan = RestorePlan()
         var rollbacks: [RestoreStep] = []
         for c in diff.upgraded {
-            switch RollbackPolicy.eligibility(c, installed: installed) {
+            switch RollbackPolicy.eligibility(c, installed: installed, kept: kept) {
+            case .putBack: plan.putBackNames.append(c.now.name)
+            case .isPutBack: break
             case .automatic:
                 guard rollback?.contains(c.id) ?? true else { continue }
                 let q = c.now.qualifiedName
@@ -519,10 +574,11 @@ public struct RestorePlan: Sendable, Equatable {
                 return q
             }
             let again = RestorePlan.make(RestoreDiff.between(src.point, onDisk), installed: onDisk,
-                                         pinAfter: src.pinAfter, keepPrevious: src.keepPrevious)
+                                         pinAfter: src.pinAfter, keepPrevious: src.keepPrevious, kept: src.kept)
             let shown = Set(steps.map(\.id))
             plan.steps = again.steps.filter { shown.contains($0.id) }
             plan.manual = again.manual
+            plan.putBackNames = again.putBackNames
         }
         // Also for a plan without a source: the kegs themselves decide.
         let gone = Set(plan.steps.compactMap { s in s.keg.flatMap { kegExists($0) ? nil : s.package } })

@@ -19,6 +19,7 @@ extension AppStore {
     /// Homebrew → Restore Points…
     public func openRestorePoints() {
         restorePoints.isShowing = true
+        reloadKeptApps()
     }
 
     /// What changed since `point`.
@@ -45,8 +46,8 @@ extension AppStore {
         let keep = restorePoints.settings.keepPreviousVersion
         let elsewhere = otherHomebrewNote(point)
         var plan = elsewhere.map { RestorePlan(notice: $0) }
-            ?? RestorePlan.make(restoreDiff(point), installed: packages, pinAfter: pinAfter, keepPrevious: keep)
-        plan.source = RestorePlan.Source(point: point, pinAfter: pinAfter, keepPrevious: keep)
+            ?? RestorePlan.make(restoreDiff(point), installed: packages, pinAfter: pinAfter, keepPrevious: keep, kept: keptApps)
+        plan.source = RestorePlan.Source(point: point, pinAfter: pinAfter, keepPrevious: keep, kept: keptApps)
         restorePoints.pendingPlan = plan
         restorePoints.selection = point.id
     }
@@ -95,6 +96,7 @@ extension AppStore {
     }
 
     public func cancelRestore() {
+        cancelPutBack()
         restorePoints.pendingPlan = nil
     }
 

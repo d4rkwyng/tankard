@@ -1325,6 +1325,13 @@ public final class AutoUpdater {
                 logFile?.append(["tankard: skipped \(p.name): \(skip.text)"])
                 continue
             }
+            // The last thing before brew: the copy of the app, when its previous
+            // version is kept. No copy, no upgrade.
+            if let held = await store.keepCopyBeforeUpgrade(p) {
+                record.skipped.append(.init(name: p.name, isCask: p.kind == .cask, detail: held))
+                logFile?.append(["tankard: skipped \(p.name): \(held)"])
+                continue
+            }
             var item = AutoUpdateRun.Item(name: p.name, isCask: p.kind == .cask, detail: Self.versions(p))
             activity = String(localized: "Auto-update: upgrading \(p.name)")
             step = AutoUpdateStep(name: p.name, index: n + 1, total: plan.run.count)
@@ -1380,6 +1387,7 @@ public final class AutoUpdater {
         // screen began. Until a read started after this succeeds, an open
         // upgrade plan, an App Management handoff and Clean Up wait.
         if !plan.run.isEmpty { store.markStatusStale() }
+        store.releaseKeptApps(plan.run)
         if stopNowRequested {
             let done = Set((record.upgraded + record.failed + record.skipped).map(\.name))
             for p in plan.run where !done.contains(p.name) {

@@ -6,6 +6,9 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+### Added
+- **An app's previous version can be put back.** With "Keep the previous version after upgrades" on, Tankard copies an app (cask) before upgrading it and keeps one copy. Restore Points then shows **Put Back…** next to it: quit the app, confirm, and the older version goes back in and is pinned. If the copy can't be made, that app's upgrade waits and says why. Casks that run an installer or install more than an app are upgraded as before, without a copy.
+
 ### Fixed
 - **The first click on a search result selects it.** After typing in the search field of Installed or Discover, the first click on a row only left the field, and a second one was needed.
 - **The upgrade plan names only the open apps Homebrew will close.** It said every open app "will be closed and opened again", but Homebrew closes an app only when its cask says how. The others keep running their old version, and the plan now says that, with Restart after the upgrade as before.
