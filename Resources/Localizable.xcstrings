@@ -39674,54 +39674,54 @@
         }
       }
     },
-    "Homebrew will also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it.": {
+    "Homebrew may also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Homebrew upgradet auch %@ (noch in der Wartezeit von „Vor dem Upgrade warten“), weil etwas in diesem Plan davon abhängt oder dafür gebraucht wird."
+            "value": "Homebrew upgradet möglicherweise auch %@ (noch in der Wartezeit von „Vor dem Upgrade warten“), weil etwas in diesem Plan davon abhängt oder dafür gebraucht wird."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Homebrew mettra aussi à niveau %@, encore en attente selon « Attendre avant la mise à niveau », car un élément de ce plan en dépend ou lui est nécessaire."
+            "value": "Homebrew mettra peut-être aussi à niveau %@, encore en attente selon « Attendre avant la mise à niveau », car un élément de ce plan en dépend ou lui est nécessaire."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Homebrew también actualizará %@, todavía en espera por Esperar antes de actualizar, porque algo de este plan lo necesita o es necesario para ello."
+            "value": "Homebrew puede actualizar también %@, todavía en espera por Esperar antes de actualizar, porque algo de este plan lo necesita o es necesario para ello."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Homebrewは「アップグレード前の待機」で待機中の%@もアップグレードします。このプランの項目と依存関係があるためです。"
+            "value": "Homebrewは「アップグレード前の待機」で待機中の%@もアップグレードする場合があります。このプランの項目と依存関係があるためです。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Homebrew 还会升级 %@（仍因“升级前等待”而等待中），因为它与此计划中的某些项目存在依赖关系。"
+            "value": "Homebrew 可能还会升级 %@（仍因“升级前等待”而等待中），因为它与此计划中的某些项目存在依赖关系。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Homebrew também vai atualizar %@, ainda em espera por Esperar antes de atualizar, porque algo neste plano depende disso ou é necessário para isso."
+            "value": "O Homebrew também pode atualizar %@, ainda em espera por Esperar antes de atualizar, porque algo neste plano depende disso ou é necessário para isso."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Homebrew aggiornerà anche %@, ancora in attesa per Attendi prima di aggiornare, perché qualcosa in questo piano ne ha bisogno o gli è necessario."
+            "value": "Homebrew potrebbe aggiornare anche %@, ancora in attesa per Attendi prima di aggiornare, perché qualcosa in questo piano ne ha bisogno o gli è necessario."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Homebrew가 ‘업그레이드 전 대기’로 아직 대기 중인 %@도 업그레이드합니다. 이 계획의 항목과 의존 관계가 있기 때문입니다."
+            "value": "Homebrew가 ‘업그레이드 전 대기’로 아직 대기 중인 %@도 업그레이드할 수 있습니다. 이 계획의 항목과 의존 관계가 있기 때문입니다."
           }
         }
       }

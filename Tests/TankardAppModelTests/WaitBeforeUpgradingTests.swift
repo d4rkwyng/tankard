@@ -255,6 +255,18 @@ private func offer(_ name: String, _ version: String?, kind: PackageKind = .form
         #expect(UpgradePlan(packages: [app, lib], classifier: CompileClassifier(), among: all).waitingAlong.isEmpty, "picked by hand")
     }
 
+    /// brew looks for the dependents of what it was asked to upgrade, not of
+    /// their dependencies (seen in a VM: pkgconf took ruby-build and
+    /// openssl@4 along, not curl, which also needs openssl@4).
+    @Test func thePlanDoesNotNameWhatBrewLeavesAlone() {
+        func waiting(_ name: String, deps: [String] = []) -> Package { var p = offer(name, "1.1", deps: deps); p.waitingUntil = t0; return p }
+        let tool = offer("tool", "1.1")
+        let all = [tool, waiting("ssl"), waiting("build", deps: ["tool", "ssl"]), waiting("curl", deps: ["ssl"])]
+        let plan = UpgradePlan(packages: [tool], classifier: CompileClassifier(), among: all)
+        #expect(Set(plan.waitingAlong.map(\.name)) == ["build", "ssl"])
+        #expect(plan.waitingAlongNote?.contains("may also upgrade") == true)
+    }
+
     @Test func theFilterShowsHowManyWait() throws {
         #expect(PackageFilter.segmented.firstIndex(of: .waiting) == 2)
         #expect(PackageFilter.visibleSegmented(selected: .all) { $0 == .waiting ? 2 : 0 } == [.all, .upgrades, .waiting])

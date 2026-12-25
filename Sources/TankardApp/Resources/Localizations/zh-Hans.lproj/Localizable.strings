@@ -679,7 +679,7 @@
 "Homebrew updates it" = "由 Homebrew 更新";
 "Homebrew was busy" = "Homebrew 正忙";
 "Homebrew will also remove other packages" = "Homebrew 还会移除其他软件包";
-"Homebrew will also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it." = "Homebrew 还会升级 %@（仍因“升级前等待”而等待中），因为它与此计划中的某些项目存在依赖关系。";
+"Homebrew may also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it." = "Homebrew 可能还会升级 %@（仍因“升级前等待”而等待中），因为它与此计划中的某些项目存在依赖关系。";
 "Homebrew © Homebrew contributors, BSD-2-Clause." = "Homebrew © Homebrew 贡献者，BSD-2-Clause。";
 "Homebrew ▸ Health shows which folder isn't writable and how to fix it." = "Homebrew ▸ 健康状况会显示哪个文件夹不可写以及如何修复。";
 "Homebrew's API (formulae.brew.sh)" = "Homebrew 的 API（formulae.brew.sh）";

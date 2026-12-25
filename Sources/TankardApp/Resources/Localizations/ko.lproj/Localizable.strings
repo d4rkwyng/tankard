@@ -679,7 +679,7 @@
 "Homebrew updates it" = "Homebrew가 업데이트";
 "Homebrew was busy" = "Homebrew가 사용 중이었습니다";
 "Homebrew will also remove other packages" = "Homebrew가 다른 패키지도 제거합니다";
-"Homebrew will also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it." = "Homebrew가 ‘업그레이드 전 대기’로 아직 대기 중인 %@도 업그레이드합니다. 이 계획의 항목과 의존 관계가 있기 때문입니다.";
+"Homebrew may also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it." = "Homebrew가 ‘업그레이드 전 대기’로 아직 대기 중인 %@도 업그레이드할 수 있습니다. 이 계획의 항목과 의존 관계가 있기 때문입니다.";
 "Homebrew © Homebrew contributors, BSD-2-Clause." = "Homebrew © Homebrew contributors, BSD-2-Clause.";
 "Homebrew ▸ Health shows which folder isn't writable and how to fix it." = "Homebrew ▸ 상태에서 쓸 수 없는 폴더와 해결 방법을 볼 수 있습니다.";
 "Homebrew's API (formulae.brew.sh)" = "Homebrew API(formulae.brew.sh)";

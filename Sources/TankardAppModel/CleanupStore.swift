@@ -325,7 +325,7 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     public var waitingAlongNote: String? {
         let names = waitingAlong.map(\.name)
         guard !names.isEmpty else { return nil }
-        return String(localized: "Homebrew will also upgrade \(UpgradeMenu.limitedNameList(names)), still waiting under Wait before upgrading, because something in this plan needs it or is needed by it.",
+        return String(localized: "Homebrew may also upgrade \(UpgradeMenu.limitedNameList(names)), still waiting under Wait before upgrading, because something in this plan needs it or is needed by it.",
                       bundle: L10n.bundle)
     }
     static var waitStartedNote: String {

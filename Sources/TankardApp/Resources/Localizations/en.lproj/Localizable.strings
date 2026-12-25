@@ -679,7 +679,7 @@
 "Homebrew updates it" = "Homebrew updates it";
 "Homebrew was busy" = "Homebrew was busy";
 "Homebrew will also remove other packages" = "Homebrew will also remove other packages";
-"Homebrew will also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it." = "Homebrew will also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it.";
+"Homebrew may also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it." = "Homebrew may also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it.";
 "Homebrew © Homebrew contributors, BSD-2-Clause." = "Homebrew © Homebrew contributors, BSD-2-Clause.";
 "Homebrew ▸ Health shows which folder isn't writable and how to fix it." = "Homebrew ▸ Health shows which folder isn't writable and how to fix it.";
 "Homebrew's API (formulae.brew.sh)" = "Homebrew's API (formulae.brew.sh)";

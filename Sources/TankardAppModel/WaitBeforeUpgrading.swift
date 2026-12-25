@@ -234,17 +234,16 @@ extension AppStore {
 }
 
 extension UpgradePlan {
-    /// Waiting packages `brew upgrade` takes along with `p` (outdated
-    /// dependencies and dependents, and theirs), not `p` itself.
+    /// Waiting packages `brew upgrade` takes along with `p`: its outdated
+    /// dependencies, its outdated dependents, and their dependencies. brew
+    /// looks for dependents once, of what it was asked to upgrade, so the
+    /// other users of a dependency stay as they are. (An automatic run holds
+    /// back for the whole chain: `AutoUpdateSafeMode.dependentHeldByRules`.)
     static func waitingAlong(_ p: Package, graph: DependencyGraph) -> [Package] {
-        var seen: Set<Package.ID> = [p.id], queue = [p], out: [Package] = []
-        while !queue.isEmpty {
-            for y in UpgradeCompileGraph.chainNeighbors(queue.removeFirst(), graph: graph) where seen.insert(y.id).inserted {
-                if y.waitingUntil != nil { out.append(y) }
-                queue.append(y)
-            }
-        }
-        return out
+        let users = p.kind == .formula ? graph.dependents(of: p).filter { $0.kind == .formula && $0.upgradeAvailable && !$0.pinned } : []
+        var seen: Set<Package.ID> = [p.id]
+        return ([p] + users).flatMap { [$0] + UpgradeCompileGraph.dependencyClosure($0, graph: graph).packages }
+            .filter { $0.waitingUntil != nil && seen.insert($0.id).inserted }
     }
 }
 
