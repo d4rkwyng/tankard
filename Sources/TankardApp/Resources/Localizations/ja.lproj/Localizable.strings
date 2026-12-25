@@ -73,6 +73,7 @@
 "%@ is open, so its upgrade will be held. The result will say how to upgrade it." = "%@が開いているため、アップグレードは保留されます。アップグレード方法は結果に表示されます。";
 "%@ is open." = "%@ が開いています。";
 "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you." = "%@ が開いています。先に終了してから「再確認」をクリックしてください。Tankard がアプリを終了することはありません。";
+"%@ is open. Quit it, then click Uninstall." = "%@が開いています。終了してから「アンインストール」をクリックしてください。";
 "%@ is partly installed: Homebrew lists %@, but the macOS installer's record is missing. Run it again to finish it." = "%@ は一部だけインストールされています：Homebrew では %@ ですが、macOS インストーラの記録がありません。完了するにはもう一度実行してください。";
 "%@ is partly installed: Homebrew lists %@, but the macOS installer's record is newer. Run it again to finish it." = "%@ は一部だけインストールされています：Homebrew では %@ ですが、macOS インストーラの記録のほうが新しくなっています。完了するにはもう一度実行してください。";
 "%@ is partly installed: the macOS installer ran, but Homebrew doesn't list it. Run it again to finish it." = "%@ は一部だけインストールされています：macOS のインストーラは実行されましたが、Homebrew には登録されていません。完了するにはもう一度実行してください。";
@@ -115,6 +116,9 @@
 "%@ upgraded" = "%@をアップグレードしました";
 "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@はアップグレードのために終了しましたが、アップグレードは完了せず、終了したままです。準備ができたらもう一度開いてください。";
 "%@ was not running after the upgrade, so Tankard opened it again." = "アップグレード後に%@が起動していなかったため、Tankardが再度開きました。";
+"%@ was not uninstalled: %@ was opened again. Quit it, then uninstall again." = "%1$@はアンインストールされませんでした。%2$@がまた開かれました。終了してからもう一度アンインストールしてください。";
+"%@ was not uninstalled: Tankard couldn't check again what would be removed with it." = "%@はアンインストールされませんでした。一緒に削除されるものをTankardが再確認できませんでした。";
+"%@ was not uninstalled: what would be removed with it changed since you confirmed the list. Uninstall it again to see the new list." = "%@はアンインストールされませんでした。リストを確認したあとで、一緒に削除されるものが変わりました。もう一度アンインストールすると新しいリストが表示されます。";
 "%@ was put back from this copy. Reinstall it first to get the newer version again." = "%@ はこのコピーから元に戻したものです。先に再インストールして新しいバージョンにしてください。";
 "%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again." = "%@をアップデートし、終了したままです。準備ができたらもう一度開いてください。macOSが「アクセシビリティ」の許可を再度求めることがあります。";
 "%@ was updated to %@, but Homebrew reported an error. Tankard kept a copy of the old version at %@." = "%1$@ は %2$@ に更新されましたが、Homebrew がエラーを報告しました。Tankard は古いバージョンのコピーを %3$@ に残しました。";
@@ -288,6 +292,7 @@
 "Already up to date (app updated itself)" = "すでに最新（アプリが自己更新済み）";
 "Already up to date (done elsewhere)" = "すでに最新（ほかで実行済み）";
 "Also" = "その他";
+"Also remove its settings and data" = "設定とデータも削除";
 "Also remove these" = "これらも削除";
 "Also upgrades apps that have their own updater, like Chrome, in Upgrade All and automatic updates. Off, Tankard leaves them to their own updater even when Homebrew has a newer version: they show with ⟳ but aren't counted or upgraded unless you upgrade one yourself." = "Chrome のように独自のアップデータを持つアプリも、「すべてアップグレード」と自動アップデートでアップグレードします。オフにすると、Homebrew に新しいバージョンがあっても Tankard はアプリ自身のアップデータに任せます。⟳ 付きで表示されますが、自分でアップグレードしない限り数に含めず、アップグレードもしません。";
 "Always dark." = "常にダーク。";
@@ -497,7 +502,10 @@
 "Default (Homebrew updates it)" = "デフォルト（Homebrew が更新）";
 "Default (app updates itself)" = "デフォルト（アプリが更新）";
 "Default uses Settings ▸ Upgrades ▸ Include self-updating apps." = "「デフォルト」は 設定 ▸ アップグレード ▸ 自己更新するアプリを含める に従います。";
+"Deleted for good (%lld)" = "完全に削除（%lld）";
+"Deletes %@ from Applications, and its settings and data listed below." = "「アプリケーション」から%@を削除し、下に示す設定とデータも削除します。";
 "Deletes %@ from Applications. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some." = "%@ をアプリケーションから削除します。そのアプリの設定とデータは通常このMacに残りますが、アプリ自身のアンインストール手順で一部が削除されることがあります。";
+"Deletes everything these installer packages put on this Mac: %@" = "これらのインストーラパッケージがこのMacに入れたものをすべて削除: %@";
 "Demo mode: Terminal not opened." = "デモモード: ターミナルは開きませんでした。";
 "Demo mode: no log file written" = "デモモード: ログファイルは書き込まれていません";
 "Demo · %@ casks" = "デモ · %@ 個の cask";
@@ -548,6 +556,7 @@
 "Edits in Homebrew's checkout can stop brew update. Resetting it discards them." = "Homebrewのチェックアウト内の編集は、brew update を妨げることがあります。リセットすると破棄されます。";
 "Electron app" = "Electronアプリ";
 "Electron app: may draw incorrectly on this Mac's graphics card" = "Electronアプリ: このMacのグラフィックカードでは正しく表示されないことがあります";
+"Ends processes: %@" = "プロセスを終了: %@";
 "Environment" = "環境";
 "Error" = "エラー";
 "Error (exit %lld)" = "エラー(終了コード %lld)";
@@ -582,6 +591,7 @@
 "Fixed in %@" = "%@で修正";
 "Fixed upstream in commit %@" = "アップストリームのコミット %@ で修正";
 "Fixed upstream in commit %@ (+%lld more)" = "アップストリームのコミット %@ で修正(ほか%lld件)";
+"Folders deleted if they are empty (%lld)" = "空の場合に削除されるフォルダ（%lld）";
 "Follows macOS." = "macOSに従います。";
 "For 1 Day" = "1日間";
 "For 1 Week" = "1週間";
@@ -633,6 +643,7 @@
 "Homebrew" = "Homebrew";
 "Homebrew Health" = "Homebrewのヘルスチェック";
 "Homebrew Words Explained" = "Homebrew用語の説明";
+"Homebrew also does this" = "Homebrewは次のことも行います";
 "Homebrew bottle" = "Homebrew bottle";
 "Homebrew can also remove leftover downloads that its preview doesn't list." = "プレビューに表示されない不要なダウンロードも Homebrew によって削除されることがあります。";
 "Homebrew can't install an older version of an app, and Tankard has no copy of this one. Turn on \"Keep the previous version after upgrades\" to keep a copy next time." = "Homebrew はアプリの古いバージョンをインストールできず、Tankard にもこのバージョンのコピーがありません。次回コピーを残すには「アップグレード後も以前のバージョンを残す」をオンにしてください。";
@@ -684,6 +695,8 @@
 "Homebrew still lists %@ as pinned, so it was not upgraded." = "Homebrew は %@ をまだピン留めとして表示しているため、アップグレードしませんでした。";
 "Homebrew still lists %@ as unpinned. Pin it so Upgrade All and automatic updates leave it out." = "Homebrew は %@ をまだピン留め解除のまま表示しています。「すべてアップグレード」と自動アップデートの対象外にするには、ピン留めしてください。";
 "Homebrew updates it" = "Homebrew が更新";
+"Homebrew was asked to remove these, but they are still on this Mac:\n%@" = "Homebrewに削除を依頼しましたが、このMacにまだ残っています:\n%@";
+"Homebrew was asked to remove these, but they are still on this Mac:\n%@\nand %lld more" = "Homebrewに削除を依頼しましたが、このMacにまだ残っています:\n%1$@\nほか%2$lld件";
 "Homebrew was busy" = "Homebrew が使用中でした";
 "Homebrew will also remove other packages" = "Homebrew は他のパッケージも削除します";
 "Homebrew © Homebrew contributors, BSD-2-Clause." = "Homebrew © Homebrewコントリビューター、BSD-2-Clause。";
@@ -777,6 +790,9 @@
 "It was stopped." = "停止されました。";
 "It's pinned. Unpin it first." = "ピン留めされています。先にピン留めを解除してください。";
 "Its dependencies stay installed (brew autoremove removes unused ones)" = "依存関係はインストールされたままです(brew autoremove で未使用のものを削除できます)";
+"Its settings and data can't be removed from here: Homebrew has no record of which files belong to the version you installed." = "設定とデータはここから削除できません。インストール済みバージョンのファイルについて、Homebrewに記録がありません。";
+"Its settings and data can't be removed from here: Homebrew would also remove %@, which holds other things." = "設定とデータはここから削除できません。Homebrewは、ほかのものも入っている%@も削除します。";
+"Its settings and data can't be removed from here: Tankard can't tell exactly which files Homebrew would remove." = "設定とデータはここから削除できません。Homebrewがどのファイルを削除するか、Tankardが正確に判断できません。";
 "Its tap has no bottle for this Mac, so reinstalling or upgrading builds it from source." = "この Tap にはこの Mac 用の bottle がないため、再インストールやアップグレードではソースからビルドします。";
 "Its tap has no bottle for this Mac. Reinstalling or upgrading downloads a ready-made program." = "このMac用のbottleがタップにありません。再インストールまたはアップグレードではビルド済みのプログラムをダウンロードします。";
 "KB" = "KB";
@@ -819,6 +835,7 @@
 "Log will appear when the run starts" = "実行が始まるとログが表示されます";
 "Logs and other" = "ログその他";
 "Look at the last upgrade's results first: click its button at the bottom right of this window." = "先に前回のアップグレードの結果を確認してください。このウインドウの右下にあるボタンをクリックします。";
+"Looking for its files…" = "ファイルを探しています…";
 "Low" = "低";
 "MB" = "MB";
 "MB/s" = "MB/s";
@@ -839,6 +856,7 @@
 "More filters: Vulnerable, Pinned (packages brew won't upgrade), Installed by you (packages you installed yourself, not ones pulled in as dependencies), Has notes, Deprecated" = "その他のフィルタ: 脆弱性あり、ピン留め(brewがアップグレードしないパッケージ)、自分でインストール(依存関係ではなく自分でインストールしたパッケージ)、メモあり、非推奨";
 "Move that one to the Trash." = "そちらはゴミ箱に入れてください。";
 "Move the backed-up app from Caskroom back to Applications, or use Reinstall to download a fresh copy. Retrying the upgrade will not restore the app." = "Caskroom にあるバックアップのアプリをアプリケーションフォルダに戻すか、再インストールして新しいコピーをダウンロードしてください。アップグレードを再試行してもアプリは復元されません。";
+"Moved to the Trash (%lld)" = "ゴミ箱に移動（%lld）";
 "Name" = "名前";
 "Name only: %@. Nothing but the name matches, so it may be a different app; if it is, brew upgrade would replace it and uninstalling the cask would delete it." = "名前のみ: %@。一致しているのは名前だけなので、別のアプリかもしれません。その場合、brew upgrade はそれを置き換え、Cask をアンインストールすると削除されます。";
 "Needed by other packages: %@" = "他のパッケージが必要としています: %@";
@@ -902,6 +920,7 @@
 "No services" = "サービスなし";
 "No vulnerable package has an upgrade yet." = "アップグレードのある脆弱なパッケージはまだありません。";
 "None" = "なし";
+"None of the files its cask names are on this Mac." = "caskに書かれたファイルはこのMacにありません。";
 "None of the installed formulae has a background service." = "インストール済みのformulaeにバックグラウンドサービスを持つものはありません。";
 "None of your zsh or bash startup files sets them, so nothing is edited." = "zshやbashの起動ファイルにそれらを設定しているものはないため、何も編集されません。";
 "Normally an open app is closed while it upgrades and opened again afterwards. With this on, it keeps running and the new version starts the next time you open it." = "通常、開いているアプリはアップグレード中に閉じられ、その後また開かれます。オンにすると、アプリは動作し続け、新しいバージョンは次に開いたときに起動します。";
@@ -1010,6 +1029,7 @@
 "Opens Terminal. Nothing is typed or run for you." = "ターミナルを開きます。入力や実行は自動では行われません。";
 "Optional, not run: delete the core clone with brew untap homebrew/core. Terminal windows that were already open keep the old settings until reopened. From d4rkwyng/intelbrew's README, \"How do I go back to upstream Homebrew?\"." = "任意。実行はされません: brew untap homebrew/core でcoreのクローンを削除します。すでに開いているターミナルウインドウは、開き直すまで古い設定のままです。d4rkwyng/intelbrewのREADME「How do I go back to upstream Homebrew?」より。";
 "Other" = "その他";
+"Other apps may use some of these. You can put back what is in the Trash, but not what is deleted for good." = "ほかのアプリが使っているものもあるかもしれません。ゴミ箱に入ったものは戻せますが、完全に削除したものは戻せません。";
 "Other installed packages need the current version, and Homebrew can't give them an older one." = "ほかのインストール済みパッケージが現在のバージョンを必要としており、Homebrewはそれらに古いバージョンを渡せません。";
 "Other packages need it" = "他のパッケージが必要としています";
 "PID" = "PID";
@@ -1063,6 +1083,7 @@
 "Quit Tankard and open it again to use the new version." = "新しいバージョンを使うには、Tankardを終了してもう一度開いてください。";
 "Quit Tankard and open it again, then run it again." = "Tankardを終了してもう一度開き、もう一度実行してください。";
 "Quit anyway?" = "それでも終了しますか?";
+"Quits apps: %@" = "アプリを終了: %@";
 "Quitting now cancels a download at once; a package being installed finishes first, and the rest won't run." = "今終了すると、ダウンロードはすぐに取り消され、インストール中のパッケージはまず完了し、残りは実行されません。";
 "Quitting now cancels a download at once; a package being installed finishes first, and the rest won't run. Tankard offers to upgrade what's left next time." = "今終了すると、ダウンロードはすぐに取り消され、インストール中のパッケージはまず完了し、残りは実行されません。残りのアップグレードは次回 Tankard が提案します。";
 "Quitting now cancels a download at once; a package being installed finishes first." = "今終了すると、ダウンロードはすぐに取り消され、インストール中のパッケージはまず完了します。";
@@ -1110,6 +1131,7 @@
 "Remove tap?" = "tapを削除しますか？";
 "Remove unused" = "未使用を削除";
 "Removed (%lld)" = "削除済み (%lld)";
+"Removes %@ %@, and its settings and data listed below." = "%1$@ %2$@と、下に示す設定とデータを削除します。";
 "Removes %@ %@." = "%@ %@を削除します。";
 "Removes %@ %@. Its dependencies stay installed." = "%@ %@を削除します。その依存関係はインストールされたままです。";
 "Removes %@ %@. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some." = "%1$@ %2$@ を削除します。そのアプリの設定とデータは通常このMacに残りますが、アプリ自身のアンインストール手順で一部が削除されることがあります。";
@@ -1117,6 +1139,8 @@
 "Removes Homebrew and every package installed with it: %lld formulae and %lld casks. This can't be undone." = "Homebrewと、それでインストールしたすべてのパッケージ（%lld個のformulaと%lld個のcask）を削除します。この操作は取り消せません。";
 "Removes all installed versions of %@ (%@)." = "%1$@ のインストール済みの全バージョン（%2$@）を削除します。";
 "Removes all installed versions of %@ (%@). Its dependencies stay installed." = "%1$@ のインストール済みの全バージョン（%2$@）を削除します。依存関係はそのまま残ります。";
+"Removes kernel extensions: %@" = "カーネル拡張を削除: %@";
+"Removes login items: %@" = "ログイン項目を削除: %@";
 "Removes old versions and leftover downloads, after showing what goes" = "古いバージョンと残ったダウンロードを、削除する内容を表示してから削除します";
 "Removes old versions you could roll back to" = "ロールバック先にできる古いバージョンを削除します";
 "Removes old versions, stale downloads and old logs" = "古いバージョン、不要なダウンロード、古いログを削除します";
@@ -1178,10 +1202,12 @@
 "Running brew cleanup…" = "brew cleanupを実行中…";
 "Running brew update…" = "brew updateを実行中…";
 "Runs" = "実行";
+"Runs a script: %@" = "スクリプトを実行: %@";
 "Runs as %@ (started with sudo). Tankard only controls your own services and never runs sudo. To change it, run this in Terminal:" = "%@として実行されます（sudoで開始）。Tankardは自分のサービスのみを制御し、sudoは実行しません。変更するには、ターミナルで次を実行してください:";
 "Runs brew bundle check, which runs this file's code, after you confirm" = "確認後にbrew bundle checkを実行します。このファイルのコードが実行されます";
 "Runs brew update first, then upgrades one package at a time through Tankard's queue." = "最初にbrew updateを実行し、その後Tankardのキューでパッケージを1つずつアップグレードします。";
 "Runs only while Tankard is running, on AC power, after %lld minutes without keyboard or mouse input. A run that was missed (the Mac was asleep or Tankard wasn't open) happens once, at the next chance. Off by default." = "Tankardの実行中、AC電源接続時で、キーボードやマウスの入力が%lld分間ない場合にのみ実行されます。実行できなかった場合（Macがスリープ中、またはTankardが開いていなかった）は、次の機会に1回だけ実行されます。デフォルトではオフです。";
+"Runs the cask's own uninstall commands" = "cask独自のアンインストールコマンドを実行";
 "Safe mode (always on):" = "セーフモード（常にオン）:";
 "Safe mode: bottles only; skips pinned packages and running apps." = "セーフモード: bottleのみ。ピン留めされたパッケージと実行中のアプリはスキップします。";
 "Safety copies" = "安全コピー";
@@ -1332,6 +1358,7 @@
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and nothing after it starts. Tankard then checks what is installed." = "今停止するとパスワードダイアログが閉じられ、Homebrew は独自のロールバックで %@ を中止し、その後は何も開始されません。そのあと Tankard がインストール状態を確認します。";
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and the group's other apps don't get the password. Tankard then checks each app." = "今停止するとパスワードダイアログが閉じられ、Homebrew は独自のロールバックで %@ を中止し、グループのほかのアプリにはパスワードが渡されません。そのあと Tankard が各アプリを確認します。";
 "Stopping…" = "停止中…";
+"Stops and removes background services: %@" = "バックグラウンドサービスを停止して削除: %@";
 "Stops by itself after 60 seconds." = "60秒後に自動的に停止します。";
 "Storage" = "ストレージ";
 "Storage…" = "ストレージ…";
@@ -1472,6 +1499,7 @@
 "The last upgrade didn't finish" = "前回のアップグレードは完了していません";
 "The line starts after the next upgrade run." = "次のアップグレード後に線が表示されます。";
 "The list changed while this sheet was open, so nothing was removed. Check the new list, then click Remove again." = "このシートを開いている間にリストが変わったため、何も削除されませんでした。新しいリストを確認してから、もう一度「削除」をクリックしてください。";
+"The list changed. Look at it again before you click Uninstall." = "リストが変わりました。「アンインストール」をクリックする前にもう一度確認してください。";
 "The log below shows what brew printed" = "brewの出力は下のログにあります";
 "The log file is no longer there" = "ログファイルはもう存在しません";
 "The log shows where the build stopped. A later version may build; Skip Version keeps it out of Upgrade All until then." = "ログにビルドが止まった箇所が表示されます。後のバージョンならビルドできるかもしれません。それまでは「バージョンをスキップ」で「すべてアップグレード」から外せます。";
@@ -1541,6 +1569,7 @@
 "This is a named pipe, not a Brewfile, so Tankard didn't read it." = "これは名前付きパイプであり、Brewfileではないため、Tankardは読み取りませんでした。";
 "This is a symbolic link, not the app itself. Tankard doesn't adopt links." = "これはアプリ本体ではなくシンボリックリンクです。Tankard はリンクを引き継ぎません。";
 "This isn't a regular file, so Tankard didn't read it as a Brewfile." = "これは通常ファイルではないため、TankardはBrewfileとして読み取りませんでした。";
+"This list may not be complete. macOS doesn't let Tankard look at: %@" = "このリストは完全ではない可能性があります。macOSがTankardに見せない場所: %@";
 "This macOS version isn't supported by Homebrew" = "このバージョンのmacOSはHomebrewでサポートされていません";
 "This package isn't supported on macOS %@ (it needs macOS %@)." = "このパッケージは macOS %@ ではサポートされていません（macOS %@ が必要です）。";
 "This package isn't supported on this Mac's processor (%@; it needs %@)." = "このパッケージは、この Mac のプロセッサではサポートされていません（%@。%@ が必要です）。";
@@ -1793,6 +1822,7 @@
 "brew tap-info printed something Tankard couldn't read." = "brew tap-infoがTankardで読み取れない内容を出力しました。";
 "brew tap-info printed something Tankard couldn't read:\n%@" = "brew tap-infoがTankardで読み取れない内容を出力しました:\n%@";
 "brew trust: \"Trust non-official tap formulae, casks or commands so Homebrew may load them.\" They are its author's Ruby code. Trust only taps whose author you trust." = "brew trust: 「Trust non-official tap formulae, casks or commands so Homebrew may load them.」これらは作者のRubyコードです。作者を信頼できるtapだけを信頼してください。";
+"brew uninstall --cask --zap also removes its settings and data" = "brew uninstall --cask --zapは設定とデータも削除します";
 "brew uninstall --cask removes what this cask installed" = "brew uninstall --cask はこの cask がインストールしたものを削除します";
 "brew update didn't run" = "brew updateは実行されませんでした";
 "brew update failed (exit %d)" = "brew updateに失敗しました（終了コード%d）";

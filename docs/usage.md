@@ -675,6 +675,23 @@ asks first, because the reinstall compiles.
 - **Needed by other packages:** uninstall is blocked, and the sheet lists what needs it.
 - **Pinned:** the sheet offers **Unpin and Uninstall**.
 - **Apps:** uninstalling a cask deletes its app.
+- **An app's settings and data:** for one cask that says which files belong to its app, the
+  sheet has **Also remove its settings and data** (`brew uninstall --zap`). It is off each
+  time and isn't offered for several packages, a pinned cask or Tankard itself.
+  - Turn it on to see what is on this Mac, in groups: **Deleted for good**, **Moved to the
+    Trash**, and **Folders deleted if they are empty** (a folder with only empty folders in it
+    counts as empty). **Homebrew also does this** lists what
+    isn't a file: background services it stops, scripts it runs, installer packages it removes.
+    Other apps may use some of the files, so read the list.
+  - Quit the app first. Tankard doesn't quit it for you here.
+  - Tankard looks again when you click **Uninstall**, and once more right before Homebrew
+    starts. If there is something new to remove, nothing is uninstalled: the sheet shows the
+    new list, or the log says why the step was skipped.
+  - If macOS doesn't let Tankard look into a folder, the sheet says the list may not be
+    complete. If Tankard can't tell exactly what Homebrew would remove, it says so and doesn't
+    offer the box. You can still run `brew uninstall --zap <name>` in Terminal.
+  - Files still there afterwards are named in the uninstall window. The previous versions
+    Tankard keeps are not touched.
 - **Several versions of a formula** (after an upgrade with **Keep the previous version**, or
   a rollback): the confirmation says "Removes all installed versions of x (1.0, 1.1)", and
   Tankard runs `brew uninstall` once per version. Afterwards it checks what is still

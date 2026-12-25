@@ -119,6 +119,7 @@ extension AppStore {
             requestUninstall(p)
             return
         }
+        clearLeftovers()
         uninstallRemovesOrphans = true
         uninstallPackages = live
         uninstallCandidate = live.first

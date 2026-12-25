@@ -137,6 +137,9 @@ public final class AppStore {
         /// "What's Changed": GitHub's release notes, fetched only on a
         /// click. nil: no button (tests); the demo has made-up ones.
         public var releaseNotes: ReleaseNotesFeed?
+        /// "Also remove its settings and data" in the uninstall sheet. nil:
+        /// never offered.
+        public var leftovers: LeftoverReader?
         /// 0.8.3: a sheet step that fails on brew's lock waits for it and
         /// runs again (nil: it fails, as before; `live()` sets `.live`).
         public var lockWait: BrewLockWait?
@@ -337,6 +340,7 @@ public final class AppStore {
             d.reloadSources = { EnvironmentSources.load(prefix: $0.installation.prefix, process: $0.sources.process) }
             d.updateFeed = .live()
             d.releaseNotes = .live()
+            d.leftovers = .live()
             d.lockWait = .live
             d.brewLockHeld = { LockHolders.anyHeld(prefix: $0.installation.prefix) }
             d.sudoReset = { await SudoReset.run() }
@@ -514,6 +518,11 @@ public final class AppStore {
     /// The Reinstall confirmation, when a formula would compile or a cask
     /// would ask for the password.
     public var reinstallConfirmation: ReinstallPlan?
+    /// "Also remove its settings and data": off each time the sheet opens
+    /// (AppStore+Leftovers.swift). nil: not offered for this package.
+    public internal(set) var leftoverReview: LeftoverReview?
+    public internal(set) var removesLeftovers = false
+    @ObservationIgnored var leftoverTask: Task<Void, Never>?
     /// 0.8: the uninstall sheet's "Also remove these" (its no-longer-needed dependencies).
     public var uninstallRemovesOrphans = true
     /// 0.9.15: what brew's autoremove would also remove with
@@ -1688,6 +1697,7 @@ public final class AppStore {
 
     /// Closes the uninstall confirmation without starting anything.
     public func dismissUninstallSheet() {
+        clearLeftovers()
         uninstallCandidate = nil
         uninstallPackages = []
     }
@@ -1700,6 +1710,7 @@ public final class AppStore {
         uninstallRemovesOrphans = true
         uninstallPackages = [p]
         uninstallCandidate = p
+        prepareLeftovers(for: p)
     }
 
     /// 0.8: the dependencies nothing needs once `p` is gone (the sheet
@@ -1728,6 +1739,10 @@ public final class AppStore {
         // and to its settings; casks have no dependencies to mention.
         if p.kind == .cask {
             let apps = (p.appPaths ?? []).map { (($0 as NSString).lastPathComponent as NSString).deletingPathExtension }
+            if p.confirmedZap != nil {
+                return apps.isEmpty ? String(localized: "Removes \(p.name) \(p.installedVersion), and its settings and data listed below.")
+                    : String(localized: "Deletes \(ListFormatter.localizedString(byJoining: apps)) from Applications, and its settings and data listed below.")
+            }
             if apps.isEmpty {
                 return String(localized: "Removes \(p.name) \(p.installedVersion). Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some.")
             }
@@ -1754,6 +1769,15 @@ public final class AppStore {
     /// earlier step fails.
     public func startUninstall(_ p: Package) async {
         guard appManagementGrantCheck == nil else { return }
+        var p = p
+        // "Also remove its settings and data": the list is made again, and a
+        // longer one goes back to the sheet.
+        if removesLeftovers(of: p) {
+            guard let confirmed = await confirmLeftovers(p) else { return }
+            p.confirmedZap = confirmed
+        }
+        guard appManagementGrantCheck == nil else { return }
+        clearLeftovers()
         uninstallCandidate = nil
         uninstallPackages = []
         guard !progressPanelHoldsActivity else { return }
@@ -3087,7 +3111,7 @@ public final class AppStore {
             launchCheck: proofCheck,
             // 0.9.12: an input-hook app that is open is quit before its step.
             // Then the app is copied, when its previous version is kept.
-            skipCheck: inputHookSkipCheck(action, then: keptAppSkipCheck(action, then: vettedSkipCheck)),
+            skipCheck: leftoverSkipCheck(action, then: inputHookSkipCheck(action, then: keptAppSkipCheck(action, then: vettedSkipCheck))),
             downloads: deps.downloadMonitor?(client, env),
             // 0.8.3: several packages: one `brew fetch` downloads them all first, in parallel.
             prefetch: Prefetch.steps(action, targets) { [concurrency = Prefetch.environment(brewSources)] args in
@@ -3266,6 +3290,7 @@ public final class AppStore {
         // here succeeds, Clean Up waits (the run's own retries don't).
         markInventoryUnsettled()
         releaseKeptApps(session.items.map(\.package))
+        noteLeftoversStillThere(session)
         if session.action == .upgrade, session.items.contains(where: { $0.state != .skipped && $0.state != .waiting }) {
             noteUpgradeRunForStorage(automatic: false)
         }

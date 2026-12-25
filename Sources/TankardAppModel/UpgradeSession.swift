@@ -851,6 +851,7 @@ public final class UpgradeSession: Identifiable {
             }
             // 0.8.4: one step per installed version.
             if total > 1 { return String(localized: "Every installed version, one brew uninstall each") }
+            if items.first?.package.confirmedZap != nil { return String(localized: "brew uninstall --cask --zap also removes its settings and data") }
             // 0.9.7 (gate nit): a cask has no dependencies to keep.
             if items.first?.package.kind == .cask { return String(localized: "brew uninstall --cask removes what this cask installed") }
             return String(localized: "Its dependencies stay installed (brew autoremove removes unused ones)")

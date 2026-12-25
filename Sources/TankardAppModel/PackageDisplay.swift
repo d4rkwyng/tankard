@@ -300,8 +300,9 @@ public enum BrewCommands {
 
     /// `brew uninstall --formula homebrew/core/xz` (or `--cask`). No
     /// `--ignore-dependencies`: brew refuses too if something needs it.
+    /// `--zap` only on a cask's step that carries the list the user confirmed.
     public static func uninstallArguments(for p: Package) -> [String] {
-        ["uninstall", p.kind == .cask ? "--cask" : "--formula"] + operand(p.qualifiedName)
+        ["uninstall", p.kind == .cask ? "--cask" : "--formula"] + (p.kind == .cask && p.confirmedZap != nil ? ["--zap"] : []) + operand(p.qualifiedName)
     }
 
     /// `brew reinstall --formula homebrew/core/vim` (or `--cask`).

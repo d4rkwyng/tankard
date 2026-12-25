@@ -407,6 +407,10 @@ struct ContentView: View {
            let p = store.packages.first(where: { $0.name == name }) {
             store.selection = p.id
             store.requestUninstall(p)
+            if options.demoLeftovers {
+                await store.waitForLeftovers()
+                store.setRemovesLeftovers(true)
+            }
         }
         // 0.8.3: a click on a menu-bar panel line, after a moment (so a
         // search, filter or selection set above is what it resets).

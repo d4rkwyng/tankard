@@ -29,7 +29,8 @@ public enum AdminPassword {
     /// which an upgrade runs for the old version too; hiddenbar asked
     /// without warning.
     public static func required(_ p: Package) -> Bool {
-        p.kind == .cask && (p.installsPkg == true || p.sudoInstaller == true || p.sudoUninstall == true)
+        p.kind == .cask && (p.installsPkg == true || p.sudoInstaller == true || p.sudoUninstall == true
+            || p.confirmedZap?.removal.needsPassword == true)
     }
 
     /// 0.8.8: only the uninstall stanza needs sudo (no pkg, no sudo installer).

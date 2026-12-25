@@ -214,6 +214,11 @@ public struct Package: Codable, Sendable, Identifiable, Equatable {
     /// Formula defines a `post_install` step.
     public var hasPostInstall: Bool? = nil
     public var supportedPlatforms: [String]? = nil
+    /// An uninstall step's copy only: the user confirmed "Also remove its
+    /// settings and data" for exactly this list, so the step runs with
+    /// `--zap`. Never set on a package of the list; without it an uninstall
+    /// is a plain one.
+    public var confirmedZap: ZapPlan? = nil
     /// The ids this package had before Homebrew renamed it, so what was
     /// saved under one (a skipped version) can follow. nil: never renamed.
     public var formerIDs: [String]? = nil

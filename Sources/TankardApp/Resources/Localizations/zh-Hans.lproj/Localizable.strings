@@ -73,6 +73,7 @@
 "%@ is open, so its upgrade will be held. The result will say how to upgrade it." = "%@ 已打开，因此其升级将暂缓。结果中会说明如何升级。";
 "%@ is open." = "%@ 正在运行。";
 "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you." = "%@ 正在运行。请先退出它，然后点按“再次检查”。Tankard 不会替你退出它。";
+"%@ is open. Quit it, then click Uninstall." = "%@ 已打开。请先退出，再点按“卸载”。";
 "%@ is partly installed: Homebrew lists %@, but the macOS installer's record is missing. Run it again to finish it." = "%@ 仅部分安装：Homebrew 显示为 %@，但 macOS 安装器的记录缺失。请再运行一次以完成安装。";
 "%@ is partly installed: Homebrew lists %@, but the macOS installer's record is newer. Run it again to finish it." = "%@ 仅部分安装：Homebrew 显示为 %@，但 macOS 安装器的记录更新。请再运行一次以完成安装。";
 "%@ is partly installed: the macOS installer ran, but Homebrew doesn't list it. Run it again to finish it." = "%@ 仅部分安装：macOS 安装器已运行，但 Homebrew 未列出它。请再运行一次以完成安装。";
@@ -115,6 +116,9 @@
 "%@ upgraded" = "已升级 %@";
 "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ 已为升级而关闭，但升级未完成，它仍处于关闭状态。准备好后请重新打开。";
 "%@ was not running after the upgrade, so Tankard opened it again." = "升级后 %@ 没有在运行，因此 Tankard 已将其重新打开。";
+"%@ was not uninstalled: %@ was opened again. Quit it, then uninstall again." = "%1$@ 未卸载：%2$@ 又被打开了。请先退出，再重新卸载。";
+"%@ was not uninstalled: Tankard couldn't check again what would be removed with it." = "%@ 未卸载：Tankard 无法再次检查将随之移除的内容。";
+"%@ was not uninstalled: what would be removed with it changed since you confirmed the list. Uninstall it again to see the new list." = "%@ 未卸载：自你确认列表后，将随之移除的内容发生了变化。请再次卸载以查看新列表。";
 "%@ was put back from this copy. Reinstall it first to get the newer version again." = "%@ 是从此副本放回的。请先重新安装，恢复到较新版本。";
 "%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again." = "%@ 已更新并保持关闭。准备好后请重新打开；macOS 可能会再次请求“辅助功能”权限。";
 "%@ was updated to %@, but Homebrew reported an error. Tankard kept a copy of the old version at %@." = "%1$@ 已更新到 %2$@，但 Homebrew 报告了错误。Tankard 在 %3$@ 保留了旧版本的副本。";
@@ -288,6 +292,7 @@
 "Already up to date (app updated itself)" = "已是最新（App 已自行更新）";
 "Already up to date (done elsewhere)" = "已是最新（已在别处完成）";
 "Also" = "另外";
+"Also remove its settings and data" = "同时移除其设置和数据";
 "Also remove these" = "同时移除这些";
 "Also upgrades apps that have their own updater, like Chrome, in Upgrade All and automatic updates. Off, Tankard leaves them to their own updater even when Homebrew has a newer version: they show with ⟳ but aren't counted or upgraded unless you upgrade one yourself." = "在“全部升级”和自动更新中也升级自带更新程序的 App（如 Chrome）。关闭时，即使 Homebrew 有更新的版本，Tankard 也交给 App 自己的更新程序：它们带 ⟳ 显示，但不计入数量、也不会升级，除非你自己升级某一个。";
 "Always dark." = "始终为深色。";
@@ -497,7 +502,10 @@
 "Default (Homebrew updates it)" = "默认（由 Homebrew 更新）";
 "Default (app updates itself)" = "默认（App 自行更新）";
 "Default uses Settings ▸ Upgrades ▸ Include self-updating apps." = "“默认”遵循 设置 ▸ 升级 ▸ 包含自行更新的 App。";
+"Deleted for good (%lld)" = "永久删除（%lld）";
+"Deletes %@ from Applications, and its settings and data listed below." = "从“应用程序”中删除 %@，以及下面列出的设置和数据。";
 "Deletes %@ from Applications. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some." = "从“应用程序”中删除 %@。它的设置和数据通常会保留在这台 Mac 上，但该 App 自带的卸载步骤可能会删除其中一部分。";
+"Deletes everything these installer packages put on this Mac: %@" = "删除这些安装包在此 Mac 上放置的所有内容：%@";
 "Demo mode: Terminal not opened." = "演示模式：未打开“终端”。";
 "Demo mode: no log file written" = "演示模式：未写入日志文件";
 "Demo · %@ casks" = "演示 · %@ 个 cask";
@@ -548,6 +556,7 @@
 "Edits in Homebrew's checkout can stop brew update. Resetting it discards them." = "Homebrew 检出目录中的改动可能导致 brew update 停止。重置会丢弃这些改动。";
 "Electron app" = "Electron App";
 "Electron app: may draw incorrectly on this Mac's graphics card" = "Electron App：在这台 Mac 的显卡上可能显示不正常";
+"Ends processes: %@" = "结束进程：%@";
 "Environment" = "环境";
 "Error" = "错误";
 "Error (exit %lld)" = "错误（退出码 %lld）";
@@ -582,6 +591,7 @@
 "Fixed in %@" = "已在 %@ 中修复";
 "Fixed upstream in commit %@" = "已在上游提交 %@ 中修复";
 "Fixed upstream in commit %@ (+%lld more)" = "已在上游提交 %@ 中修复（另有 +%lld 个）";
+"Folders deleted if they are empty (%lld)" = "为空时删除的文件夹（%lld）";
 "Follows macOS." = "跟随 macOS。";
 "For 1 Day" = "1 天";
 "For 1 Week" = "1 周";
@@ -633,6 +643,7 @@
 "Homebrew" = "Homebrew";
 "Homebrew Health" = "Homebrew 健康状况";
 "Homebrew Words Explained" = "Homebrew 术语解释";
+"Homebrew also does this" = "Homebrew 还会执行以下操作";
 "Homebrew bottle" = "Homebrew bottle";
 "Homebrew can also remove leftover downloads that its preview doesn't list." = "Homebrew 还可能移除预览中未列出的残留下载文件。";
 "Homebrew can't install an older version of an app, and Tankard has no copy of this one. Turn on \"Keep the previous version after upgrades\" to keep a copy next time." = "Homebrew 无法安装 App 的旧版本，Tankard 也没有此版本的副本。打开“升级后保留上一个版本”，下次即可保留副本。";
@@ -684,6 +695,8 @@
 "Homebrew still lists %@ as pinned, so it was not upgraded." = "Homebrew 仍将 %@ 列为已固定，因此未升级。";
 "Homebrew still lists %@ as unpinned. Pin it so Upgrade All and automatic updates leave it out." = "Homebrew 仍将 %@ 列为未固定。请固定它，以便“全部升级”和自动更新继续跳过它。";
 "Homebrew updates it" = "由 Homebrew 更新";
+"Homebrew was asked to remove these, but they are still on this Mac:\n%@" = "已要求 Homebrew 移除以下内容，但它们仍在此 Mac 上：\n%@";
+"Homebrew was asked to remove these, but they are still on this Mac:\n%@\nand %lld more" = "已要求 Homebrew 移除以下内容，但它们仍在此 Mac 上：\n%1$@\n以及另外 %2$lld 项";
 "Homebrew was busy" = "Homebrew 正忙";
 "Homebrew will also remove other packages" = "Homebrew 还会移除其他软件包";
 "Homebrew © Homebrew contributors, BSD-2-Clause." = "Homebrew © Homebrew 贡献者，BSD-2-Clause。";
@@ -777,6 +790,9 @@
 "It was stopped." = "已被停止。";
 "It's pinned. Unpin it first." = "它已固定。请先取消固定。";
 "Its dependencies stay installed (brew autoremove removes unused ones)" = "它的依赖项仍保持安装（brew autoremove 会移除未使用的）";
+"Its settings and data can't be removed from here: Homebrew has no record of which files belong to the version you installed." = "无法在此移除其设置和数据：Homebrew 没有记录哪些文件属于你安装的版本。";
+"Its settings and data can't be removed from here: Homebrew would also remove %@, which holds other things." = "无法在此移除其设置和数据：Homebrew 还会移除 %@，而其中有其他内容。";
+"Its settings and data can't be removed from here: Tankard can't tell exactly which files Homebrew would remove." = "无法在此移除其设置和数据：Tankard 无法准确判断 Homebrew 会移除哪些文件。";
 "Its tap has no bottle for this Mac, so reinstalling or upgrading builds it from source." = "它的 Tap 没有适用于这台 Mac 的 bottle，因此重新安装或升级都会从源码构建。";
 "Its tap has no bottle for this Mac. Reinstalling or upgrading downloads a ready-made program." = "其 tap 没有适用于这台 Mac 的 bottle。重新安装或升级会下载现成的程序。";
 "KB" = "KB";
@@ -819,6 +835,7 @@
 "Log will appear when the run starts" = "运行开始后将显示日志";
 "Logs and other" = "日志和其他";
 "Look at the last upgrade's results first: click its button at the bottom right of this window." = "请先查看上次升级的结果：点按此窗口右下角的按钮。";
+"Looking for its files…" = "正在查找其文件…";
 "Low" = "低";
 "MB" = "MB";
 "MB/s" = "MB/s";
@@ -839,6 +856,7 @@
 "More filters: Vulnerable, Pinned (packages brew won't upgrade), Installed by you (packages you installed yourself, not ones pulled in as dependencies), Has notes, Deprecated" = "更多筛选：存在漏洞、已固定（brew 不会升级的软件包）、你安装的（你自己安装的软件包，而不是作为依赖项装入的）、有说明、已弃用";
 "Move that one to the Trash." = "请将它移到废纸篓。";
 "Move the backed-up app from Caskroom back to Applications, or use Reinstall to download a fresh copy. Retrying the upgrade will not restore the app." = "请将 Caskroom 中备份的应用移回“应用程序”，或使用“重新安装”下载新副本。重试升级不会恢复该应用。";
+"Moved to the Trash (%lld)" = "移到废纸篓（%lld）";
 "Name" = "名称";
 "Name only: %@. Nothing but the name matches, so it may be a different app; if it is, brew upgrade would replace it and uninstalling the cask would delete it." = "仅名称匹配：%@。只有名称一致，可能是另一个 App；若是如此，brew upgrade 会替换它，卸载该 Cask 会删除它。";
 "Needed by other packages: %@" = "其他软件包需要：%@";
@@ -902,6 +920,7 @@
 "No services" = "无服务";
 "No vulnerable package has an upgrade yet." = "没有存在漏洞的软件包有可用升级。";
 "None" = "无";
+"None of the files its cask names are on this Mac." = "此 Mac 上没有其 cask 列出的任何文件。";
 "None of the installed formulae has a background service." = "已安装的 formula 都没有后台服务。";
 "None of your zsh or bash startup files sets them, so nothing is edited." = "你的 zsh 或 bash 启动文件都没有设置它们，因此不会编辑任何内容。";
 "Normally an open app is closed while it upgrades and opened again afterwards. With this on, it keeps running and the new version starts the next time you open it." = "通常，正在打开的 App 会在升级时关闭，并在之后重新打开。开启此项后，它会保持运行，新版本会在你下次打开时启动。";
@@ -1010,6 +1029,7 @@
 "Opens Terminal. Nothing is typed or run for you." = "打开“终端”。不会为你输入或运行任何内容。";
 "Optional, not run: delete the core clone with brew untap homebrew/core. Terminal windows that were already open keep the old settings until reopened. From d4rkwyng/intelbrew's README, \"How do I go back to upstream Homebrew?\"." = "可选，不会运行：用 brew untap homebrew/core 删除 core 克隆。已打开的终端窗口在重新打开前仍使用旧设置。摘自 d4rkwyng/intelbrew 的 README，“How do I go back to upstream Homebrew?”。";
 "Other" = "其他";
+"Other apps may use some of these. You can put back what is in the Trash, but not what is deleted for good." = "其他 App 可能也在使用其中一些。废纸篓中的内容可以放回，永久删除的则不能。";
 "Other installed packages need the current version, and Homebrew can't give them an older one." = "其他已安装的软件包需要当前版本，而 Homebrew 无法为它们提供旧版本。";
 "Other packages need it" = "其他软件包需要它";
 "PID" = "PID";
@@ -1063,6 +1083,7 @@
 "Quit Tankard and open it again to use the new version." = "退出 Tankard 并重新打开，以使用新版本。";
 "Quit Tankard and open it again, then run it again." = "请退出 Tankard 并重新打开，然后再次运行。";
 "Quit anyway?" = "仍要退出吗?";
+"Quits apps: %@" = "退出 App：%@";
 "Quitting now cancels a download at once; a package being installed finishes first, and the rest won't run." = "现在退出会立即取消下载；正在安装的软件包会先完成，其余的不会运行。";
 "Quitting now cancels a download at once; a package being installed finishes first, and the rest won't run. Tankard offers to upgrade what's left next time." = "现在退出会立即取消下载；正在安装的软件包会先完成，其余的不会运行。Tankard 下次会提供升级剩余部分。";
 "Quitting now cancels a download at once; a package being installed finishes first." = "现在退出会立即取消下载；正在安装的软件包会先完成。";
@@ -1110,6 +1131,7 @@
 "Remove tap?" = "移除 tap？";
 "Remove unused" = "移除未使用项";
 "Removed (%lld)" = "已移除 (%lld)";
+"Removes %@ %@, and its settings and data listed below." = "移除 %1$@ %2$@，以及下面列出的设置和数据。";
 "Removes %@ %@." = "移除 %@ %@。";
 "Removes %@ %@. Its dependencies stay installed." = "移除 %@ %@。其依赖项仍保持安装。";
 "Removes %@ %@. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some." = "移除 %1$@ %2$@。它的设置和数据通常会保留在这台 Mac 上，但该 App 自带的卸载步骤可能会删除其中一部分。";
@@ -1117,6 +1139,8 @@
 "Removes Homebrew and every package installed with it: %lld formulae and %lld casks. This can't be undone." = "移除 Homebrew 及用它安装的所有软件包：%lld 个 formula 和 %lld 个 cask。此操作无法撤销。";
 "Removes all installed versions of %@ (%@)." = "移除 %1$@ 的所有已安装版本（%2$@）。";
 "Removes all installed versions of %@ (%@). Its dependencies stay installed." = "移除 %1$@ 的所有已安装版本（%2$@）。其依赖项保持安装。";
+"Removes kernel extensions: %@" = "移除内核扩展：%@";
+"Removes login items: %@" = "移除登录项：%@";
 "Removes old versions and leftover downloads, after showing what goes" = "移除旧版本和残留的下载，移除前会先显示要删除的内容";
 "Removes old versions you could roll back to" = "会移除你可以回滚到的旧版本";
 "Removes old versions, stale downloads and old logs" = "移除旧版本、过期的下载和旧日志";
@@ -1178,10 +1202,12 @@
 "Running brew cleanup…" = "正在运行 brew cleanup…";
 "Running brew update…" = "正在运行 brew update…";
 "Runs" = "运行记录";
+"Runs a script: %@" = "运行脚本：%@";
 "Runs as %@ (started with sudo). Tankard only controls your own services and never runs sudo. To change it, run this in Terminal:" = "以 %@ 身份运行（通过 sudo 启动）。Tankard 只控制你自己的服务，从不运行 sudo。如需更改，请在“终端”中运行：";
 "Runs brew bundle check, which runs this file's code, after you confirm" = "确认后运行 brew bundle check，它会运行此文件的代码";
 "Runs brew update first, then upgrades one package at a time through Tankard's queue." = "先运行 brew update，然后通过 Tankard 的队列逐个升级软件包。";
 "Runs only while Tankard is running, on AC power, after %lld minutes without keyboard or mouse input. A run that was missed (the Mac was asleep or Tankard wasn't open) happens once, at the next chance. Off by default." = "仅在 Tankard 运行期间、接通电源且键盘和鼠标已闲置 %lld 分钟后运行。错过的运行（Mac 处于睡眠或 Tankard 未打开）会在下一次有机会时补运行一次。默认关闭。";
+"Runs the cask's own uninstall commands" = "运行 cask 自带的卸载命令";
 "Safe mode (always on):" = "安全模式（始终开启）：";
 "Safe mode: bottles only; skips pinned packages and running apps." = "安全模式：仅限 bottle；跳过已固定的软件包和正在运行的 App。";
 "Safety copies" = "安全副本";
@@ -1332,6 +1358,7 @@
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and nothing after it starts. Tankard then checks what is installed." = "现在停止会关闭密码对话框，因此 Homebrew 会以自身的回滚停止 %@，之后不会再开始任何操作。随后 Tankard 会检查安装情况。";
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and the group's other apps don't get the password. Tankard then checks each app." = "现在停止会关闭密码对话框，因此 Homebrew 会以自身的回滚停止 %@，该组的其他应用也不会获得密码。随后 Tankard 会逐个检查这些应用。";
 "Stopping…" = "正在停止…";
+"Stops and removes background services: %@" = "停止并移除后台服务：%@";
 "Stops by itself after 60 seconds." = "60 秒后自动停止。";
 "Storage" = "储存空间";
 "Storage…" = "储存空间…";
@@ -1472,6 +1499,7 @@
 "The last upgrade didn't finish" = "上次升级未完成";
 "The line starts after the next upgrade run." = "下次升级后开始显示折线。";
 "The list changed while this sheet was open, so nothing was removed. Check the new list, then click Remove again." = "此窗口打开期间列表发生了变化，因此没有移除任何内容。请查看新列表，然后再次点按“移除”。";
+"The list changed. Look at it again before you click Uninstall." = "列表已更改。点按“卸载”前请再看一遍。";
 "The log below shows what brew printed" = "下方日志显示了 brew 的输出";
 "The log file is no longer there" = "日志文件已不存在";
 "The log shows where the build stopped. A later version may build; Skip Version keeps it out of Upgrade All until then." = "日志显示了构建停止的位置。后续版本或许能构建成功；在此之前，“跳过此版本”可让它不进入“全部升级”。";
@@ -1541,6 +1569,7 @@
 "This is a named pipe, not a Brewfile, so Tankard didn't read it." = "这是一个命名管道，不是 Brewfile，因此 Tankard 没有读取它。";
 "This is a symbolic link, not the app itself. Tankard doesn't adopt links." = "这是一个符号链接，而不是 App 本身。Tankard 不接管链接。";
 "This isn't a regular file, so Tankard didn't read it as a Brewfile." = "这不是普通文件，因此 Tankard 没有将其作为 Brewfile 读取。";
+"This list may not be complete. macOS doesn't let Tankard look at: %@" = "此列表可能不完整。macOS 不允许 Tankard 查看：%@";
 "This macOS version isn't supported by Homebrew" = "Homebrew 不支持此 macOS 版本";
 "This package isn't supported on macOS %@ (it needs macOS %@)." = "此软件包不支持 macOS %@（需要 macOS %@）。";
 "This package isn't supported on this Mac's processor (%@; it needs %@)." = "此软件包不支持这台 Mac 的处理器（%@；需要 %@）。";
@@ -1793,6 +1822,7 @@
 "brew tap-info printed something Tankard couldn't read." = "brew tap-info 输出了 Tankard 无法读取的内容。";
 "brew tap-info printed something Tankard couldn't read:\n%@" = "brew tap-info 输出了 Tankard 无法读取的内容：\n%@";
 "brew trust: \"Trust non-official tap formulae, casks or commands so Homebrew may load them.\" They are its author's Ruby code. Trust only taps whose author you trust." = "brew trust：“Trust non-official tap formulae, casks or commands so Homebrew may load them.” 它们是作者的 Ruby 代码。请只信任你信任其作者的 tap。";
+"brew uninstall --cask --zap also removes its settings and data" = "brew uninstall --cask --zap 还会移除其设置和数据";
 "brew uninstall --cask removes what this cask installed" = "brew uninstall --cask 会移除这个 cask 安装的内容";
 "brew update didn't run" = "brew update 未运行";
 "brew update failed (exit %d)" = "brew update 失败（退出代码 %d）";
