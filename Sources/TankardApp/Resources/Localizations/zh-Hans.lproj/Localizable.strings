@@ -133,6 +133,7 @@
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@。已到期：Mac 接通交流电且空闲时运行";
 "%@. Next run: %@" = "%@。下次运行：%@";
 "%@. Upgrade All leaves out %lld of these (%@) because they’re skipped versions or self-updating apps." = "%@。“全部升级”会排除其中的 %lld 项（%@），因为它们是已跳过的版本或自行更新的 App。";
+"%@. Upgrade All leaves out %lld of these (%@) because they’re waiting or skipped versions, or self-updating apps." = "%@。“全部升级”会排除其中的 %lld 项（%@），因为它们是等待中或已跳过的版本，或自行更新的 App。";
 "%@: %@ %@." = "%@：%@ %@。";
 "%@: Homebrew lists %@. Tankard can't confirm the installer finished; run it again if the app misbehaves." = "%@：Homebrew 显示为 %@。Tankard 无法确认安装器已完成；如果应用异常，请再运行一次。";
 "%@: possibly a different app, not offered. The cask %@ is for the app ID %@; this app's ID is %@." = "%@:可能是另一个应用,未提供。cask %@ 对应的应用 ID 是 %@;此应用的 ID 是 %@。";
@@ -151,6 +152,7 @@
 "%lld casks run a pkg installer: macOS asks for an administrator password." = "%lld 个 cask 运行 pkg 安装程序：macOS 会要求输入管理员密码。";
 "%lld checked against the current formula, not the installed keg" = "%lld 个按当前 formula 检查，而非已安装的 keg";
 "%lld compile" = "%lld 个编译";
+"%lld days" = "%lld 天";
 "%lld days ago" = "%lld 天前";
 "%lld errors" = "%lld 个错误";
 "%lld failed" = "%lld 个失败";
@@ -207,8 +209,10 @@
 "%lld upgraded" = "%lld 个已升级";
 "%lld upgrades not included" = "%lld 个升级未包含";
 "%lld upgrades ready" = "%lld 个可升级";
+"%lld upgrades waiting" = "%lld 个升级等待中";
 "%lld vulnerable" = "%lld 个有漏洞";
 "%lld vulnerable packages; more filters" = "%lld 个存在漏洞的软件包；更多筛选";
+"%lld waiting" = "%lld 个等待中";
 "%lld with bottles" = "%lld 个有 bottle";
 "%lld with no source repository brew can match" = "%lld 个没有 brew 可匹配的源码仓库";
 "%lld would compile from source: no bottle for this Mac. That can take a long time." = "%lld 个将从源码编译：没有适用于这台 Mac 的 bottle。这可能需要很长时间。";
@@ -619,6 +623,7 @@
 "High" = "高";
 "History" = "历史记录";
 "History…" = "历史记录…";
+"Holds each new version for this long, so its first problems can show before you have it. Until then it stays out of Upgrade All, the counts, notifications and automatic updates; you can still upgrade it yourself. The wait starts when Tankard first sees a version, not when it was released, and a newer version starts it again. A command-line tool whose installed version has a known vulnerability doesn't wait. Off by default." = "将每个新版本搁置这么久，让最初的问题先暴露出来。在此期间，它不计入“全部升级”、计数、通知和自动更新；你仍可自行升级。等待从 Tankard 首次看到该版本时开始，而不是从发布时开始；出现更新的版本会重新开始等待。已安装版本存在已知漏洞的命令行工具不会等待。默认关闭。";
 "Homebrew" = "Homebrew";
 "Homebrew Health" = "Homebrew 健康状况";
 "Homebrew Words Explained" = "Homebrew 术语解释";
@@ -674,6 +679,7 @@
 "Homebrew updates it" = "由 Homebrew 更新";
 "Homebrew was busy" = "Homebrew 正忙";
 "Homebrew will also remove other packages" = "Homebrew 还会移除其他软件包";
+"Homebrew will also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it." = "Homebrew 还会升级 %@（仍因“升级前等待”而等待中），因为它与此计划中的某些项目存在依赖关系。";
 "Homebrew © Homebrew contributors, BSD-2-Clause." = "Homebrew © Homebrew 贡献者，BSD-2-Clause。";
 "Homebrew ▸ Health shows which folder isn't writable and how to fix it." = "Homebrew ▸ 健康状况会显示哪个文件夹不可写以及如何修复。";
 "Homebrew's API (formulae.brew.sh)" = "Homebrew 的 API（formulae.brew.sh）";
@@ -834,6 +840,7 @@
 "Needs your password to install" = "安装需要你的密码";
 "Needs your password to upgrade" = "升级需要你的密码";
 "Never quits an app: a cask whose app is running is skipped, unless \"Don't quit running apps\" is on (then it upgrades and the new version opens next time)." = "绝不退出 App：正在运行的 cask 会被跳过，除非开启了“不退出正在运行的 App”（此时会升级，新版本在下次打开时生效）。";
+"New versions held by Settings ▸ Upgrades ▸ Wait before upgrading" = "被 设置 ▸ 升级 ▸ 升级前等待 搁置的新版本";
 "New vulnerabilities" = "新漏洞";
 "New: %@" = "新增：%@";
 "New: %@ and %lld more" = "新增：%@ 及另外 %lld 个";
@@ -842,6 +849,7 @@
 "Newer than tap" = "比 tap 新";
 "Newer version: %@ → %@ (left to the app's own updater)" = "更新的版本：%@ → %@（交给 App 自己的更新程序）";
 "Newer version: %@ → %@ (pinned: upgrades leave it)" = "更新的版本：%@ → %@（已固定：升级时跳过）";
+"Newer version: %@ → %@ (waiting until %@)" = "新版本：%@ → %@（等待至 %@）";
 "Newer version: %@ → %@ (you skipped this version)" = "更新的版本：%@ → %@（你已跳过此版本）";
 "Newer version: %@ → %@. This update no longer supports macOS (it needs %@). Pin %@ to stop it being offered." = "新版本：%@ → %@。此更新不再支持 macOS（需要 %@）。固定 %@ 可停止提供此更新。";
 "Next run: %@" = "下次运行：%@";
@@ -1273,6 +1281,7 @@
 "Some packages are installed but not linked" = "部分软件包已安装但未链接";
 "Some packages are missing dependencies" = "部分软件包缺少依赖项";
 "Some packages couldn't be checked: %@." = "部分软件包无法检查：%@。";
+"Some packages have a new version that is waiting, so they left this plan. The plan now shows what is still outdated." = "部分软件包的新版本正在等待，因此已从此计划中移除。计划现在显示仍然过时的项目。";
 "Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated." = "此窗口打开期间，部分软件包被跳过或交由其自身的更新程序处理。计划现在显示仍然过时的项目。";
 "Some taps aren't trusted" = "部分 tap 不受信任";
 "Something couldn't be read, so the real total is higher." = "有内容无法读取，因此实际总量更大。";
@@ -1338,6 +1347,7 @@
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard 无法在这里询问密码。请在“详细信息”中查看替代做法。";
 "Tankard can't find or read this cask's app, so it doesn't keep a copy when it upgrades." = "Tankard 找不到或无法读取此 Cask 的 App，因此升级时不保留副本。";
 "Tankard can't replace itself while it's open, so it keeps no copy of itself." = "Tankard 在运行时无法替换自身，因此不保留自己的副本。";
+"Tankard can't save when it first saw each version. Waits count from when that began, so some versions may not wait." = "Tankard 无法保存首次看到各版本的时间。等待从此问题出现时算起，因此某些版本可能不会等待。";
 "Tankard cannot manage Homebrew on this account" = "Tankard 无法在此账户上管理 Homebrew";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard 会将每个 App 的版本与 Homebrew 的版本对比。版本一致时，Homebrew 会接管更新，而不移动该 App。";
 "Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed." = "Tankard 无法备份现有的 Brewfile，因此没有替换它。未做任何更改。";
@@ -1471,6 +1481,7 @@
 "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready." = "由于屏幕已锁定，密码请求已取消。未做任何更改；准备好后请再运行一次。";
 "The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "由于屏幕已锁定，密码请求已取消。未做任何更改；请使用“重试”。";
 "The pin command didn't start. Pin %@ so Upgrade All and automatic updates leave it out." = "固定命令未能启动。请固定 %@，以便“全部升级”和自动更新继续跳过它。";
+"The record of when each version was first seen was damaged, so some waits started again." = "首次看到各版本的时间记录已损坏，因此部分等待已重新开始。";
 "The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "回滚的卸载没有开始。Tankard 无法确认 Homebrew 的 autoremove 保持关闭，因此 brew 还可能卸载恢复列表中没有的 formula。请检查 %@：它必须可读，包含 HOMEBREW_NO_AUTOREMOVE=1 或没有这一行，并且任何 HOMEBREW_XDG_CONFIG_HOME 行都必须是完整路径。";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "服务器对该软件包的下载返回了 404（未找到）。用同一地址重试会以同样方式失败；brew update 可能会带来新的地址。";
 "The upgrade finished" = "升级已完成";
@@ -1622,6 +1633,7 @@
 "Upgrade %lld without building from source" = "升级 %lld 个（不从源码构建）";
 "Upgrade All" = "全部升级";
 "Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade." = "“全部升级”会排除已跳过的版本和自行更新的 App。你这次选择了升级 %@。";
+"Upgrade All leaves out versions that are waiting or skipped, and self-updating apps. You selected %@ for this upgrade." = "“全部升级”会排除等待中或已跳过的版本和自行更新的 App。你这次选择了升级 %@。";
 "Upgrade All…" = "全部升级…";
 "Upgrade Anyway" = "仍然升级";
 "Upgrade Anyway…" = "仍然升级…";
@@ -1650,6 +1662,7 @@
 "Upgrade the Remaining %lld Packages" = "升级剩余的 %lld 个";
 "Upgrade the Remaining Package" = "升级剩余的软件包";
 "Upgrade the casks skipped for your password now. Tankard asks for your password." = "立即升级因需要密码而跳过的 cask。Tankard 会询问你的密码。";
+"Upgrade this package without waiting" = "不再等待，立即升级此软件包";
 "Upgrade vulnerable packages. " = "升级存在漏洞的软件包。 ";
 "Upgrade when at this Mac" = "在这台 Mac 前再升级";
 "Upgrade with Homebrew" = "使用 Homebrew 升级";
@@ -1676,7 +1689,9 @@
 "Vulnerabilities: %@" = "漏洞：%@";
 "Vulnerability scan" = "漏洞扫描";
 "Vulnerable" = "存在漏洞";
+"Wait before upgrading:" = "升级前等待：";
 "Wait for the running task to finish" = "等待正在运行的任务完成";
+"Waiting" = "等待中";
 "Waiting for another Homebrew command to finish…" = "正在等待另一个 Homebrew 命令完成…";
 "Waiting for approval in System Settings → General → Login Items." = "正在等待在“系统设置 → 通用 → 登录项”中批准。";
 "Waiting for brew update to finish…" = "正在等待 brew update 完成…";
@@ -1877,6 +1892,7 @@
 "upgrading it would also upgrade %@, which is held by the upgrade rules" = "升级它还会升级 %@，而该软件包被升级规则拦住";
 "user/repo" = "user/repo";
 "waited for another Homebrew command" = "等待了另一个 Homebrew 命令";
+"waiting until %@" = "等待至 %@";
 "was built from a source file whose checksum changed upstream" = "由上游已更改校验和的源文件构建";
 "would overwrite or take over apps without confirmation" = "会在未确认的情况下覆盖或接管 App";
 "yesterday %@" = "昨天 %@";

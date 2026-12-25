@@ -119,7 +119,8 @@ extension AppStore {
             : UpgradeBarButton(scope: .selected, count: selected.count, blockedNote: windowBrewActionsNote,
                                targetIDs: selected.map(\.id),
                                hiddenNames: hiddenSelectedUpgradeTargets(among: selected).map(\.name),
-                               leftOutOfUpgradeAll: selected.filter { !$0.isUpgradeTarget }.map(\.name))
+                               leftOutOfUpgradeAll: selected.filter { !$0.isUpgradeTarget }.map(\.name),
+                               leftOutWaiting: selected.contains { $0.waitingUntil != nil })
     }
 
     /// The status bar's Upgrade, for the button the bar rendered (the one
@@ -165,15 +166,18 @@ public struct UpgradeBarButton: Equatable, Sendable {
     public var hiddenNames: [String]
     /// Selected rows Upgrade All leaves out (skipped versions or self-updating apps).
     public var leftOutOfUpgradeAll: [String]
+    /// Some of them are still waiting (Wait before upgrading).
+    public var leftOutWaiting: Bool
 
     public init(scope: Scope, count: Int, blockedNote: String? = nil, targetIDs: [Package.ID] = [],
-                hiddenNames: [String] = [], leftOutOfUpgradeAll: [String] = []) {
+                hiddenNames: [String] = [], leftOutOfUpgradeAll: [String] = [], leftOutWaiting: Bool = false) {
         self.scope = scope
         self.count = count
         self.blockedNote = blockedNote
         self.targetIDs = targetIDs
         self.hiddenNames = hiddenNames
         self.leftOutOfUpgradeAll = leftOutOfUpgradeAll
+        self.leftOutWaiting = leftOutWaiting
     }
 
     /// Nothing to upgrade: "Up to date", disabled.
@@ -209,6 +213,10 @@ public struct UpgradeBarButton: Equatable, Sendable {
                                        bundle: L10n.bundle)
             } else {
                 selectionHelp = String(localized: "Upgrade only the \(count) selected packages that have a newer version", bundle: L10n.bundle)
+            }
+            if leftOutWaiting {
+                return String(localized: "\(selectionHelp). Upgrade All leaves out \(leftOutOfUpgradeAll.count) of these (\(UpgradeMenu.limitedNameList(leftOutOfUpgradeAll))) because they’re waiting or skipped versions, or self-updating apps.",
+                              bundle: L10n.bundle)
             }
             if !leftOutOfUpgradeAll.isEmpty {
                 return String(localized: "\(selectionHelp). Upgrade All leaves out \(leftOutOfUpgradeAll.count) of these (\(UpgradeMenu.limitedNameList(leftOutOfUpgradeAll))) because they’re skipped versions or self-updating apps.",

@@ -31,6 +31,40 @@ struct SkipVersionRow: View {
     }
 }
 
+/// Settings ▸ Upgrades ▸ Wait before upgrading.
+struct WaitBeforeUpgradingRow: View {
+    @Bindable var rules: UpgradeRulesSettings
+    var record: FirstSeenVersions?
+
+    var body: some View {
+        ExplainedRow(help: SettingsHelp.waitBeforeUpgrading) {
+            let picker = Picker(selection: $rules.waitDays) {
+                ForEach(UpgradeRulesSettings.waitChoices, id: \.self) { Text(WaitText.choice($0)).tag($0) }
+            } label: { EmptyView() }
+            .labelsHidden()
+            .fixedSize()
+            .accessibilityLabel(Text("Wait before upgrading:"))
+            .accessibilityIdentifier("settings.waitBeforeUpgrading")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    Text("Wait before upgrading:").accessibilityHidden(true)
+                    picker
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Wait before upgrading:").accessibilityHidden(true)
+                        .fixedSize(horizontal: false, vertical: true)
+                    picker
+                }
+            }
+        }
+        if rules.waitDays > 0, let problem = record?.problem {
+            Text(WaitText.problem(problem))
+                .font(.system(size: 11)).foregroundStyle(.orange)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 /// Settings: the bump rule and the snooze.
 struct AutoUpdateRulesRows: View {
     @Bindable var rules: UpgradeRulesSettings

@@ -178,6 +178,7 @@ struct PlanOrigin: Equatable, Sendable {
     /// The connection-critical casks the plan named as running while someone
     /// is connected remotely (`UpgradePlan.remoteSafe`).
     var remoteNamed: Set<Package.ID> = []
+    var waitingWhenOpened: Set<Package.ID> = []
 
     /// Not Upgrade All, and nothing was already skipped or held.
     static let handPicked = PlanOrigin(isUpgradeAll: false, skippedWhenOpened: [], heldWhenOpened: [])
@@ -190,11 +191,14 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     public struct Row: Equatable, Sendable, Identifiable {
         public var package: Package
         public var warning: CompileWarning?
+        /// The waiting packages brew upgrades along with it.
+        public var waitingAlong: [Package] = []
         public var id: String { package.id }
 
-        public init(package: Package, warning: CompileWarning?) {
+        public init(package: Package, warning: CompileWarning?, waitingAlong: [Package] = []) {
             self.package = package
             self.warning = warning
+            self.waitingAlong = waitingAlong
         }
     }
 
@@ -244,6 +248,8 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     public var skippedWhenOpened: Set<Package.ID> = []
     /// Ids already left to their own updater when the plan opened.
     public var heldWhenOpened: Set<Package.ID> = []
+    /// Ids whose version was already waiting when the plan opened.
+    public var waitingWhenOpened: Set<Package.ID> = []
     /// Resume and Retry only cover the versions in the original run.
     public struct LeftOutKey: Hashable, Sendable {
         let id: Package.ID
@@ -255,7 +261,7 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     /// this plan as the same Upgrade All request.
     var origin: PlanOrigin {
         PlanOrigin(isUpgradeAll: isUpgradeAll, skippedWhenOpened: skippedWhenOpened, heldWhenOpened: heldWhenOpened,
-                   remoteNamed: Set(remoteSafe.map(\.id)))
+                   remoteNamed: Set(remoteSafe.map(\.id)), waitingWhenOpened: waitingWhenOpened)
     }
     /// 0.9.10: nothing here can run now: the only thing on offer is
     /// "Upgrade when at this Mac".
@@ -270,7 +276,11 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
         // The inventory is every installed package, so a bottled upgrade
         // that would compile a dependency is marked like one with no bottle.
         let graph = inventory ?? packages
-        rows = AdminPassword.runOrder(packages).map { Row(package: $0, warning: classifier.upgradeWarning($0, among: graph)) }
+        let waits = graph.contains { $0.waitingUntil != nil } ? DependencyGraph(graph) : nil
+        rows = AdminPassword.runOrder(packages).map { p in
+            Row(package: p, warning: classifier.upgradeWarning(p, among: graph),
+                waitingAlong: waits.map { Self.waitingAlong(p, graph: $0) } ?? [])
+        }
     }
 
     public var compiling: [Package] { rows.filter { $0.warning != nil }.map(\.package) }
@@ -283,7 +293,7 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
         hasCompiling || !needingPassword.isEmpty || !runningAppsToRun.isEmpty || !inputHookCaskAppsToRun.isEmpty || selfUpgradeNote != nil
             || !remoteSafe.isEmpty || !remoteDeferred.isEmpty || !remoteLeftOut.isEmpty
             || upgradeAllLeftOut.contains { !confirmedLeftOut.contains(Self.leftOutKey($0)) }
-            || keepsRunningNote != nil || classARestartNote != nil
+            || keepsRunningNote != nil || classARestartNote != nil || !waitingAlong.isEmpty
     }
 
     private static func isLeftOut(_ package: Package) -> Bool {
@@ -304,9 +314,31 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
         return toRun.filter(Self.isLeftOut)
     }
 
+    /// Waiting packages that aren't in this run, but that brew upgrades along
+    /// with something that is (an outdated dependency or dependent).
+    public var waitingAlong: [Package] {
+        let run = toRun
+        var seen = Set(run.map(\.id))
+        let ids = seen
+        return rows.filter { ids.contains($0.id) }.flatMap(\.waitingAlong).filter { seen.insert($0.id).inserted }
+    }
+    public var waitingAlongNote: String? {
+        let names = waitingAlong.map(\.name)
+        guard !names.isEmpty else { return nil }
+        return String(localized: "Homebrew will also upgrade \(UpgradeMenu.limitedNameList(names)), still waiting under Wait before upgrading, because something in this plan needs it or is needed by it.",
+                      bundle: L10n.bundle)
+    }
+    static var waitStartedNote: String {
+        String(localized: "Some packages have a new version that is waiting, so they left this plan. The plan now shows what is still outdated.")
+    }
+
     public var upgradeAllLeftOutNote: String? {
         let names = upgradeAllLeftOut.map(\.name)
         guard !names.isEmpty else { return nil }
+        if upgradeAllLeftOut.contains(where: { $0.waitingUntil != nil }) {
+            return String(localized: "Upgrade All leaves out versions that are waiting or skipped, and self-updating apps. You selected \(UpgradeMenu.limitedNameList(names)) for this upgrade.",
+                          bundle: L10n.bundle)
+        }
         return String(localized: "Upgrade All leaves out skipped versions and self-updating apps. You selected \(UpgradeMenu.limitedNameList(names)) for this upgrade.",
                       bundle: L10n.bundle)
     }

@@ -4,6 +4,8 @@ import TankardCore
 /// The segmented filter above the table.
 public enum PackageFilter: String, CaseIterable, Identifiable, Sendable {
     case all, upgrades, source, newer
+    /// Upgrades held by "Wait before upgrading".
+    case waiting
     /// 0.3: source builds whose version has a bottle for this Mac.
     case bottleAvailable
     /// 0.4: pinned with `brew pin`.
@@ -24,7 +26,7 @@ public enum PackageFilter: String, CaseIterable, Identifiable, Sendable {
     /// "More" menu. 0.8.2: Bottle available moved up next to Upgrades (it
     /// is the other "something to do" filter). Which of them show:
     /// `visibleSegmented`.
-    public static let segmented: [PackageFilter] = [.all, .upgrades, .bottleAvailable, .source, .newer]
+    public static let segmented: [PackageFilter] = [.all, .upgrades, .waiting, .bottleAvailable, .source, .newer]
     /// 0.4: the "More" menu next to the segmented control. 0.8.2:
     /// Vulnerable first.
     public static let more: [PackageFilter] = [.vulnerable, .pinned, .leaves, .hasNotes, .deprecated]
@@ -62,6 +64,7 @@ public enum PackageFilter: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .all: return String(localized: "All")
         case .upgrades: return String(localized: "Upgrades")
+        case .waiting: return String(localized: "Waiting")
         case .source: return String(localized: "Unbottled")
         case .newer: return String(localized: "Newer")
         case .bottleAvailable: return String(localized: "Bottle available")
@@ -78,6 +81,7 @@ public enum PackageFilter: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .leaves: return String(localized: "Packages you installed yourself, not ones pulled in as dependencies")
         case .pinned: return String(localized: "Packages brew won't upgrade (brew pin)")
+        case .waiting: return String(localized: "New versions held by Settings ▸ Upgrades ▸ Wait before upgrading")
         default: return nil
         }
     }
@@ -85,7 +89,8 @@ public enum PackageFilter: String, CaseIterable, Identifiable, Sendable {
     public func includes(_ p: Package) -> Bool {
         switch self {
         case .all: return true
-        case .upgrades: return p.upgradeAvailable
+        case .upgrades: return p.upgradeAvailable && p.waitingUntil == nil
+        case .waiting: return p.waitingUntil != nil
         case .source: return p.status == .source
         case .newer: return p.status == .newer
         case .bottleAvailable: return BottleReplacement.isEligible(p)
@@ -438,10 +443,15 @@ public enum SummaryText {
     /// 0.9.8 (gauntlet F5): `unsupported` is the updates that need another
     /// OS; the summary leaves them out, but the Upgrades tab lists them, so
     /// they count as "not included" and the two totals agree.
-    public static func upgrades(_ s: StatusSummary, targets: [Package], unsupported: Int = 0) -> (String, String)? {
+    /// `waiting`: those held by Wait before upgrading, named on their own.
+    public static func upgrades(_ s: StatusSummary, targets: [Package], unsupported: Int = 0, waiting: Int = 0) -> (String, String)? {
         let total = s.upgrades + unsupported
-        let left = max(0, total - targets.count)
+        let left = max(0, total - targets.count - waiting)
         if targets.isEmpty {
+            if waiting > 0 {
+                return (String(localized: "\(waiting) upgrades waiting", bundle: L10n.bundle),
+                        left > 0 ? "(" + String(localized: "\(left) not included") + ")" : "")
+            }
             guard total > 0 else { return nil }
             if total == 1 {
                 return (String(localized: "1 upgrade not included", bundle: L10n.bundle), "")
@@ -450,6 +460,7 @@ public enum SummaryText {
         }
         guard let (ready, base) = upgrades(StatusSummary(packages: targets)) else { return nil }
         var detail = base
+        if waiting > 0 { detail += " · " + String(localized: "\(waiting) waiting") }
         if left > 0 { detail += " · " + String(localized: "\(left) not included") }
         return (ready, detail)
     }
@@ -490,6 +501,7 @@ public enum UpgradeBanner {
         if p.isUpgradeTarget { return String(localized: "Upgrade ready: \(from) → \(to)") }
         if p.pinned { return String(localized: "Newer version: \(from) → \(to) (pinned: upgrades leave it)") }
         if p.versionSkipped == true { return String(localized: "Newer version: \(from) → \(to) (you skipped this version)") }
+        if let until = p.waitingUntil { return String(localized: "Newer version: \(from) → \(to) (waiting until \(WaitText.day(until)))") }
         if p.selfUpdateHeld == true { return String(localized: "Newer version: \(from) → \(to) (left to the app's own updater)") }
         return String(localized: "Upgrade ready: \(from) → \(to)")
     }

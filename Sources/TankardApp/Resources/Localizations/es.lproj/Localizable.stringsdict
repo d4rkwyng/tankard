@@ -130,6 +130,22 @@
 			<string>%lld compilación</string>
 		</dict>
 	</dict>
+	<key>%lld days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld día</string>
+			<key>other</key>
+			<string>%lld días</string>
+		</dict>
+	</dict>
 	<key>%lld days ago</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -448,6 +464,22 @@
 			<string>%lld actualización lista</string>
 			<key>other</key>
 			<string>%lld actualizaciones listas</string>
+		</dict>
+	</dict>
+	<key>%lld upgrades waiting</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld actualización en espera</string>
+			<key>other</key>
+			<string>%lld actualizaciones en espera</string>
 		</dict>
 	</dict>
 	<key>%lld vulnerable packages; more filters</key>

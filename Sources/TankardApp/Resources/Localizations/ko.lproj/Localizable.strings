@@ -133,6 +133,7 @@
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@. 실행 시점: Mac이 AC 전원에 연결되어 유휴 상태일 때 실행됩니다";
 "%@. Next run: %@" = "%@. 다음 실행: %@";
 "%@. Upgrade All leaves out %lld of these (%@) because they’re skipped versions or self-updating apps." = "%@. ‘모두 업그레이드’에서는 건너뛴 버전이나 자체 업데이트 기능이 있는 앱에 해당하는 %lld개(%@)를 제외합니다.";
+"%@. Upgrade All leaves out %lld of these (%@) because they’re waiting or skipped versions, or self-updating apps." = "%@. ‘모두 업그레이드’에서는 대기 중이거나 건너뛴 버전 또는 자체 업데이트 기능이 있는 앱에 해당하는 %lld개(%@)를 제외합니다.";
 "%@: %@ %@." = "%@: %@ %@.";
 "%@: Homebrew lists %@. Tankard can't confirm the installer finished; run it again if the app misbehaves." = "%@: Homebrew에는 %@(으)로 표시됩니다. Tankard는 설치 프로그램이 완료되었는지 확인할 수 없습니다. 앱에 문제가 있으면 다시 실행하세요.";
 "%@: possibly a different app, not offered. The cask %@ is for the app ID %@; this app's ID is %@." = "%@: 다른 앱일 수 있어 제안하지 않습니다. cask %@의 앱 ID는 %@이고, 이 앱의 ID는 %@입니다.";
@@ -151,6 +152,7 @@
 "%lld casks run a pkg installer: macOS asks for an administrator password." = "cask %lld개가 pkg 설치 프로그램을 실행합니다: macOS가 관리자 암호를 요청합니다.";
 "%lld checked against the current formula, not the installed keg" = "설치된 keg가 아닌 현재 formula 기준으로 확인한 항목 %lld개";
 "%lld compile" = "컴파일 %lld개";
+"%lld days" = "%lld일";
 "%lld days ago" = "%lld일 전";
 "%lld errors" = "오류 %lld개";
 "%lld failed" = "실패 %lld개";
@@ -207,8 +209,10 @@
 "%lld upgraded" = "업그레이드됨 %lld개";
 "%lld upgrades not included" = "업그레이드 %lld개 제외됨";
 "%lld upgrades ready" = "업그레이드 %lld개 준비됨";
+"%lld upgrades waiting" = "업그레이드 %lld개 대기 중";
 "%lld vulnerable" = "취약 %lld개";
 "%lld vulnerable packages; more filters" = "취약한 패키지 %lld개; 필터 더 보기";
+"%lld waiting" = "%lld개 대기 중";
 "%lld with bottles" = "bottle 있음 %lld개";
 "%lld with no source repository brew can match" = "brew가 일치시킬 소스 저장소가 없는 항목 %lld개";
 "%lld would compile from source: no bottle for this Mac. That can take a long time." = "소스에서 컴파일될 항목 %lld개: 이 Mac용 bottle이 없습니다. 오래 걸릴 수 있습니다.";
@@ -619,6 +623,7 @@
 "High" = "높음";
 "History" = "기록";
 "History…" = "기록…";
+"Holds each new version for this long, so its first problems can show before you have it. Until then it stays out of Upgrade All, the counts, notifications and automatic updates; you can still upgrade it yourself. The wait starts when Tankard first sees a version, not when it was released, and a newer version starts it again. A command-line tool whose installed version has a known vulnerability doesn't wait. Off by default." = "새 버전을 이 기간 동안 보류하여 초기 문제가 먼저 드러나게 합니다. 그동안 모두 업그레이드, 개수, 알림, 자동 업데이트에서 제외되지만 직접 업그레이드할 수는 있습니다. 대기는 출시일이 아니라 Tankard가 버전을 처음 확인한 때부터 시작되며, 더 새로운 버전이 나오면 다시 시작됩니다. 설치된 버전에 알려진 취약점이 있는 명령줄 도구는 기다리지 않습니다. 기본값은 꺼짐입니다.";
 "Homebrew" = "Homebrew";
 "Homebrew Health" = "Homebrew 상태";
 "Homebrew Words Explained" = "Homebrew 용어 설명";
@@ -674,6 +679,7 @@
 "Homebrew updates it" = "Homebrew가 업데이트";
 "Homebrew was busy" = "Homebrew가 사용 중이었습니다";
 "Homebrew will also remove other packages" = "Homebrew가 다른 패키지도 제거합니다";
+"Homebrew will also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it." = "Homebrew가 ‘업그레이드 전 대기’로 아직 대기 중인 %@도 업그레이드합니다. 이 계획의 항목과 의존 관계가 있기 때문입니다.";
 "Homebrew © Homebrew contributors, BSD-2-Clause." = "Homebrew © Homebrew contributors, BSD-2-Clause.";
 "Homebrew ▸ Health shows which folder isn't writable and how to fix it." = "Homebrew ▸ 상태에서 쓸 수 없는 폴더와 해결 방법을 볼 수 있습니다.";
 "Homebrew's API (formulae.brew.sh)" = "Homebrew API(formulae.brew.sh)";
@@ -834,6 +840,7 @@
 "Needs your password to install" = "설치하려면 암호가 필요합니다";
 "Needs your password to upgrade" = "업그레이드하려면 암호가 필요합니다";
 "Never quits an app: a cask whose app is running is skipped, unless \"Don't quit running apps\" is on (then it upgrades and the new version opens next time)." = "앱을 종료하지 않습니다: 앱이 실행 중인 cask는 \"실행 중인 앱 종료 안 함\"이 켜져 있지 않으면 건너뜁니다(켜져 있으면 업그레이드되고 새 버전은 다음에 열립니다).";
+"New versions held by Settings ▸ Upgrades ▸ Wait before upgrading" = "설정 ▸ 업그레이드 ▸ 업그레이드 전 대기로 보류된 새 버전";
 "New vulnerabilities" = "새 취약점";
 "New: %@" = "새로움: %@";
 "New: %@ and %lld more" = "새로움: %@ 외 %lld개";
@@ -842,6 +849,7 @@
 "Newer than tap" = "tap보다 최신";
 "Newer version: %@ → %@ (left to the app's own updater)" = "새 버전: %@ → %@ (앱 자체 업데이트에 맡김)";
 "Newer version: %@ → %@ (pinned: upgrades leave it)" = "새 버전: %@ → %@ (고정됨: 업그레이드에서 제외)";
+"Newer version: %@ → %@ (waiting until %@)" = "새 버전: %@ → %@(%@까지 대기)";
 "Newer version: %@ → %@ (you skipped this version)" = "새 버전: %@ → %@ (이 버전을 건너뜀)";
 "Newer version: %@ → %@. This update no longer supports macOS (it needs %@). Pin %@ to stop it being offered." = "새 버전: %@ → %@. 이 업데이트는 더 이상 macOS를 지원하지 않습니다(%@ 필요). 제안되지 않게 하려면 %@을(를) 고정하세요.";
 "Next run: %@" = "다음 실행: %@";
@@ -1273,6 +1281,7 @@
 "Some packages are installed but not linked" = "일부 패키지가 설치되었지만 링크되지 않음";
 "Some packages are missing dependencies" = "일부 패키지에 의존성이 없음";
 "Some packages couldn't be checked: %@." = "일부 패키지를 확인할 수 없었습니다: %@.";
+"Some packages have a new version that is waiting, so they left this plan. The plan now shows what is still outdated." = "일부 패키지는 새 버전이 대기 중이어서 이 계획에서 빠졌습니다. 이제 계획에는 아직 오래된 항목이 표시됩니다.";
 "Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated." = "이 창이 열려 있는 동안 일부 패키지가 건너뛰어졌거나 자체 업데이터에 맡겨졌습니다. 이제 계획에는 아직 오래된 항목이 표시됩니다.";
 "Some taps aren't trusted" = "일부 tap을 신뢰하지 않음";
 "Something couldn't be read, so the real total is higher." = "읽지 못한 항목이 있어 실제 합계는 더 큽니다.";
@@ -1338,6 +1347,7 @@
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard는 여기서 암호를 물을 수 없습니다. 대신 할 일은 세부사항을 참고하세요.";
 "Tankard can't find or read this cask's app, so it doesn't keep a copy when it upgrades." = "Tankard가 이 Cask의 앱을 찾거나 읽을 수 없어 업그레이드할 때 사본을 보관하지 않습니다.";
 "Tankard can't replace itself while it's open, so it keeps no copy of itself." = "Tankard는 열려 있는 동안 스스로를 바꿀 수 없으므로 자신의 사본을 보관하지 않습니다.";
+"Tankard can't save when it first saw each version. Waits count from when that began, so some versions may not wait." = "Tankard가 각 버전을 처음 확인한 시점을 저장할 수 없습니다. 대기 기간은 이 문제가 시작된 때부터 계산되므로 일부 버전은 대기하지 않을 수 있습니다.";
 "Tankard cannot manage Homebrew on this account" = "이 계정에서 Tankard는 Homebrew를 관리할 수 없습니다";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard는 각 앱의 버전을 Homebrew의 버전과 비교합니다. 일치하면 앱을 옮기지 않고 Homebrew가 업데이트를 맡습니다.";
 "Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed." = "Tankard가 기존 Brewfile을 백업하지 못해 교체하지 않았습니다. 변경된 내용은 없습니다.";
@@ -1471,6 +1481,7 @@
 "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready." = "화면이 잠겨서 암호 요청이 취소되었습니다. 변경된 내용은 없습니다. 준비되면 다시 실행하세요.";
 "The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "화면이 잠겨서 암호 요청이 취소되었습니다. 변경된 내용은 없습니다. ‘다시 시도’를 사용하세요.";
 "The pin command didn't start. Pin %@ so Upgrade All and automatic updates leave it out." = "고정 명령이 시작되지 않았습니다. 모두 업그레이드와 자동 업데이트가 건너뛰도록 %@을(를) 고정하세요.";
+"The record of when each version was first seen was damaged, so some waits started again." = "각 버전을 처음 확인한 시점의 기록이 손상되어 일부 대기가 다시 시작되었습니다.";
 "The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "롤백의 제거가 시작되지 않았습니다. Tankard는 Homebrew의 autoremove가 꺼진 상태로 유지되는지 확인할 수 없어, brew가 복원 목록에 없는 formula도 제거할 수 있습니다. %@을(를) 확인하세요. 읽을 수 있어야 하고, HOMEBREW_NO_AUTOREMOVE=1이 있거나 해당 줄이 없어야 하며, HOMEBREW_XDG_CONFIG_HOME 줄은 전체 경로여야 합니다.";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "패키지 다운로드에 대해 서버가 404(찾을 수 없음)로 응답했습니다. 같은 주소로 다시 시도해도 똑같이 실패합니다. brew update로 새 주소를 받을 수 있습니다.";
 "The upgrade finished" = "업그레이드가 끝났습니다";
@@ -1622,6 +1633,7 @@
 "Upgrade %lld without building from source" = "소스 빌드 없이 %lld개 업그레이드";
 "Upgrade All" = "모두 업그레이드";
 "Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade." = "‘모두 업그레이드’에서는 건너뛴 버전과 자체 업데이트 기능이 있는 앱을 제외합니다. 이번 업그레이드 대상으로 %@ 항목을 선택했습니다.";
+"Upgrade All leaves out versions that are waiting or skipped, and self-updating apps. You selected %@ for this upgrade." = "‘모두 업그레이드’에서는 대기 중이거나 건너뛴 버전과 자체 업데이트 기능이 있는 앱을 제외합니다. 이번 업그레이드 대상으로 %@ 항목을 선택했습니다.";
 "Upgrade All…" = "모두 업그레이드…";
 "Upgrade Anyway" = "그래도 업그레이드";
 "Upgrade Anyway…" = "그래도 업그레이드…";
@@ -1650,6 +1662,7 @@
 "Upgrade the Remaining %lld Packages" = "남은 %lld개 업그레이드";
 "Upgrade the Remaining Package" = "남은 패키지 업그레이드";
 "Upgrade the casks skipped for your password now. Tankard asks for your password." = "암호 때문에 건너뛴 cask를 지금 업그레이드합니다. Tankard가 암호를 묻습니다.";
+"Upgrade this package without waiting" = "기다리지 않고 이 패키지 업그레이드";
 "Upgrade vulnerable packages. " = "취약한 패키지를 업그레이드합니다. ";
 "Upgrade when at this Mac" = "이 Mac 앞에 있을 때 업그레이드";
 "Upgrade with Homebrew" = "Homebrew로 업그레이드";
@@ -1676,7 +1689,9 @@
 "Vulnerabilities: %@" = "취약점: %@";
 "Vulnerability scan" = "취약점 검사";
 "Vulnerable" = "취약함";
+"Wait before upgrading:" = "업그레이드 전 대기:";
 "Wait for the running task to finish" = "실행 중인 작업이 끝날 때까지 기다리세요";
+"Waiting" = "대기 중";
 "Waiting for another Homebrew command to finish…" = "다른 Homebrew 명령이 끝나기를 기다리는 중…";
 "Waiting for approval in System Settings → General → Login Items." = "시스템 설정 → 일반 → 로그인 항목에서 승인을 기다리는 중입니다.";
 "Waiting for brew update to finish…" = "brew update가 끝나기를 기다리는 중…";
@@ -1877,6 +1892,7 @@
 "upgrading it would also upgrade %@, which is held by the upgrade rules" = "업그레이드하면 %@도 업그레이드되지만 업그레이드 규칙에 의해 보류됩니다";
 "user/repo" = "user/repo";
 "waited for another Homebrew command" = "다른 Homebrew 명령을 기다렸습니다";
+"waiting until %@" = "%@까지 대기 중";
 "was built from a source file whose checksum changed upstream" = "업스트림에서 체크섬이 바뀐 소스 파일로 빌드되었음";
 "would overwrite or take over apps without confirmation" = "확인 없이 앱을 덮어쓰거나 가져옵니다";
 "yesterday %@" = "어제 %@";

@@ -518,6 +518,9 @@ struct UpgradeSettings: View {
         ExplainedRow(help: SettingsHelp.askPasswordOnce) {
             Toggle("Ask for my password once for apps that need it", isOn: $settings.askPasswordOnce)
         }
+        if let autoUpdater {
+            WaitBeforeUpgradingRow(rules: autoUpdater.rules, record: store?.firstSeen)
+        }
         if let rollbackSettings {
             KeepPreviousVersionToggle(settings: rollbackSettings)
         }

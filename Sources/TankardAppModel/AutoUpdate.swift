@@ -234,6 +234,8 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
     case tankardItself
     /// 0.6: the user skipped exactly this version.
     case versionSkipped(String)
+    /// Wait before upgrading: this version is held until then.
+    case waiting(Date)
     /// 0.6: the bump rule leaves it out ("major", or "unknown" when the
     /// versions can't be compared).
     case bumpRule(from: String, to: String, bump: String)
@@ -292,6 +294,7 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
         case .appUnknown: return String(localized: "couldn't tell whether its app is running; upgrade it by hand")
         case .tankardItself: return String(localized: "Tankard updates itself through brew")
         case .versionSkipped(let v): return String(localized: "you chose to skip \(v)")
+        case .waiting(let until): return String(localized: "waiting until \(WaitText.day(until))")
         case .remoteSessionConnected: return String(localized: "a remote session is connected")
         case .remoteCheckFailed: return String(localized: "couldn't check for remote sessions")
         case .appUpdatesItself: return String(localized: "set to update itself")

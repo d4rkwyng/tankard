@@ -333,6 +333,10 @@ struct ContentView: View {
             while store.storage.isMeasuring { try? await Task.sleep(for: .milliseconds(100)) }
             if mode == "remove", let copy = store.storage.groups.first(where: { $0.kind == .kept })?.items.first { store.requestKeptRemoval(copy) }
         }
+        // TANKARD_DEMO_WAIT=7: half of the upgrades wait that many days.
+        if options.demo != nil, let days = ProcessInfo.processInfo.environment["TANKARD_DEMO_WAIT"].flatMap(Int.init) {
+            Demo.seedWaiting(store, days: days)
+        }
         if options.demo != nil, let mode = options.demoAutoUpdate {
             await AutoUpdateDemo.apply(mode, store: store)
         }
@@ -491,7 +495,7 @@ struct SummaryStrip: View {
     @ViewBuilder
     private func upgradesLine(_ summary: StatusSummary, detail showDetail: Bool, disk: Bool) -> some View {
         HStack(spacing: 6) {
-            if let (ready, detail) = SummaryText.upgrades(summary, targets: store.upgradable, unsupported: store.unsupportedUpgradeCount) {
+            if let (ready, detail) = SummaryText.upgrades(summary, targets: store.upgradable, unsupported: store.unsupportedUpgradeCount, waiting: store.count(.waiting)) {
                 Circle().fill(theme.upgrade).frame(width: 7, height: 7)
                 Text(ready).fontWeight(.semibold).foregroundStyle(theme.upgrade)
                 if showDetail, !detail.isEmpty { Text(detail).foregroundStyle(.secondary) }
@@ -524,7 +528,7 @@ struct SummaryStrip: View {
     /// Everything the strip's left side says, unshortened, for its tooltip.
     private var fullText: String {
         guard let report = store.report else { return "" }
-        var second = SummaryText.upgrades(report.summary, targets: store.upgradable, unsupported: store.unsupportedUpgradeCount).map {
+        var second = SummaryText.upgrades(report.summary, targets: store.upgradable, unsupported: store.unsupportedUpgradeCount, waiting: store.count(.waiting)).map {
             $0.1.isEmpty ? $0.0 : "\($0.0) \($0.1)"
         }
             ?? (store.upgradeCheckFailed ? String(localized: "Couldn't check for upgrades") : String(localized: "Everything is up to date"))
@@ -1252,7 +1256,17 @@ struct AvailableCell: View {
 
     var body: some View {
         let v = package.currentVersion ?? "–"
-        if package.upgradeAvailable {
+        if package.waitingUntil != nil {
+            HStack(spacing: 3) {
+                Image(systemName: "clock").font(.system(size: 10, weight: .bold))
+                Text(v).monospacedDigit().truncationMode(.middle)
+            }
+            .foregroundStyle(prominence == .increased && !theme.isCustom ? Color.white : Color.secondary)
+            .lineLimit(1)
+            .help(UpgradeBanner.text(package))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(UpgradeBanner.text(package)))
+        } else if package.upgradeAvailable {
             HStack(spacing: 3) {
                 Image(systemName: "arrow.up").font(.system(size: 10, weight: .bold))
                 Text(v).fontWeight(.semibold).monospacedDigit()

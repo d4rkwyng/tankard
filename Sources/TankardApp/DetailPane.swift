@@ -20,6 +20,7 @@ struct DetailPane: View {
                           replaceWithBottle: { Task { await store.startReplaceWithBottle([p]) } },
                           insights: store.insights, prefix: store.report?.host.prefix,
                           skipVersion: { store.setVersionSkipped(p, $0) },
+                          upgradeNow: { Task { await store.upgradeNow(p) } },
                           installCounts: store.discover?.installCounts(p.id),
                           analyticsEndDate: store.discover?.analytics?.endDate,
                           selfUpdate: p.kind == .cask && p.autoUpdates == true
@@ -61,6 +62,8 @@ struct PackageDetail: View {
     var prefix: String? = nil
     /// 0.6: "Skip Version 1.1" (true) or "Don't Skip" (false).
     var skipVersion: ((Bool) -> Void)? = nil
+    /// A waiting version: upgrade it anyway.
+    var upgradeNow: (() -> Void)? = nil
     /// 0.8: formulae.brew.sh's install counts, when Discover has loaded
     /// them this session (the Installed tab never fetches them itself).
     var installCounts: InstallCounts? = nil
@@ -102,12 +105,20 @@ struct PackageDetail: View {
 
                 if p.upgradeAvailable {
                     HStack(spacing: 8) {
-                        Image(systemName: "arrow.up.circle").foregroundStyle(theme.upgrade)
-                        Text(UpgradeBanner.text(p))
-                            .foregroundStyle(p.isUpgradeTarget ? theme.upgrade : Color.primary)
-                            .fontWeight(p.isUpgradeTarget ? .semibold : .regular)
-                            .font(.system(size: 12))
-                            .fixedSize(horizontal: false, vertical: true)
+                        Image(systemName: p.waitingUntil == nil ? "arrow.up.circle" : "clock").foregroundStyle(theme.upgrade)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(UpgradeBanner.text(p))
+                                .foregroundStyle(p.isUpgradeTarget ? theme.upgrade : Color.primary)
+                                .fontWeight(p.isUpgradeTarget ? .semibold : .regular)
+                                .font(.system(size: 12))
+                                .fixedSize(horizontal: false, vertical: true)
+                            if p.waitingUntil != nil, let upgradeNow {
+                                Button("Upgrade Now", action: upgradeNow)
+                                    .controlSize(.small)
+                                    .disabled(!canUpgrade)
+                                    .help("Upgrade this package without waiting")
+                            }
+                        }
                     }
                     .padding(.horizontal, 10)
                     .padding(.vertical, 8)

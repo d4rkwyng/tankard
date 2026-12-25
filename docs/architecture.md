@@ -141,6 +141,8 @@ TankardAppModel  no SwiftUI; everything the app does, tested on its own
   Storage          StorageMeter (the groups and their sizes), StorageHistory
                    (storage-history.json, last 50) and StorageStore, the sheet's
                    state; AppStore+Storage has the flow
+  WaitBeforeUpgrading  FirstSeenVersions (first-seen-versions.json: when each
+                   offered version was first seen) and what waits
   CleanupStore     the Cleanup sheet's dry run, cache size and run (0.3)
   AppManagement    which steps need it, the block matcher, the settings links (0.3)
   ContextMenus     which right-click items appear, as pure functions (0.3)
@@ -1285,6 +1287,25 @@ brew's record keeps the newer version: `installedVersionText` shows the copy's v
 unpins first, because brew refuses to reinstall a pinned cask. Tests and the demo have no
 copies (`Dependencies.keptApps` nil).
 
+**Wait before upgrading** (`WaitBeforeUpgrading`). Every successful status read records the
+version each outdated package offers, whether or not the setting is on: one entry per Homebrew
+prefix, package id and version, with the earliest date, at most five versions per package.
+Entries go when a complete, current read no longer has the package (the rule `prune` uses for
+skips); a renamed package takes them along. `markWaiting` runs after `UpgradeRulesSettings.decorate`
+and sets `Package.waitingUntil` only on what nothing else holds, and `isUpgradeTarget` leaves
+those out, so everything built on it (Upgrade All, the menu bar, notifications) does too. A
+formula with a known vulnerability, and a version that is missing or `latest`, never waits.
+A task re-decorates when the next wait ends. Auto-update skips it as `AutoUpdateSkip.waiting`,
+and the closure rules for skipped versions cover its dependencies and dependents;
+`UpgradePlan.waitingAlong` names them in a manual plan. An Upgrade All plan drops a package that
+started waiting while it was open (`waitingWhenOpened`, as `skippedWhenOpened`).
+
+The dates can't hold a version longer than its days: one in the future (the clock was set back)
+becomes now, and a clock set forward ends waits early. If the file can't be read or written, the
+dates stay in memory and count from when that began (`firstSeenNotSavedSince`), or each launch
+would start them again. A damaged file is set aside once and what could be read is saved back at
+once; Settings says so for 14 days. The CLI reads brew and shows every upgrade.
+
 **Storage** (`Storage`, `AppStore+Storage`, Core's `FolderSize`). Apps and packages take their
 sizes from `brew info --sizes`, which the list already has; old versions, the cache, kept copies
 and safety copies are measured with `FolderSize`, which counts as brew does (every entry's own
@@ -1510,7 +1531,8 @@ TANKARD_DEMO=1 dist/Tankard.app/Contents/MacOS/Tankard     # same, from a termin
 | `TANKARD_DEMO_PINNED=a,b` | Demo only: these start pinned. |
 | `TANKARD_DEMO_REPLACED=a,b` | 0.8.2, demo only: these source builds start reinstalled from a bottle (`vim` gives Bottle available 0, hidden in the bar). |
 | `TANKARD_DEMO_MANAGE=revert\|uninstall` | Demo only: open that Homebrew menu sheet; `TANKARD_DEMO_TYPED=<word>` pre-types the confirmation. |
-| `TANKARD_FILTER=vulnerable\|notes` | 0.4: the Vulnerable or Has notes filter on launch. |
+| `TANKARD_FILTER=vulnerable\|notes\|waiting` | 0.4: the Vulnerable, Has notes or Waiting filter on launch. |
+| `TANKARD_DEMO_WAIT=<days>` | Demo only: Wait before upgrading is on, and every other upgrade waits (1, 3, 7 or 14 days). |
 | `TANKARD_DEMO_SCAN=1\|slow\|off` | Demo only: scan for vulnerabilities at launch (`slow`: the scan takes 30 s, to show its progress); `off`: no scan at all, not even on refresh (the Vulnerable filter's "No scan yet"). |
 | `TANKARD_DEMO_NOTES=1` | 0.4, demo only: upgrade everything, close the finished sheet; the post-install notes follow. |
 | `TANKARD_DEMO_VULN_NOTICE=1` | 0.4, demo only: the menu-bar vulnerability notice on, with nothing seen yet. |

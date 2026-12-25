@@ -16,7 +16,8 @@ extension AppStore {
             // never here: a decoration also runs on an unmarked report (setting
             // off, failed --greedy read, cache load) and would erase them.
             // 0.8.6 (M5): "Include self-updating apps" off leaves them all to the app.
-            return rules.decorate(r, includeSelfUpdating: self?.insights.settings.includeSelfUpdatingApps ?? true)
+            let marked = rules.decorate(r, includeSelfUpdating: self?.insights.settings.includeSelfUpdatingApps ?? true)
+            return self?.markWaiting(marked) ?? marked
         }
         rules.onSkipsChange = { [weak self] in self?.applyInsights() }
         // 0.8: per-app self-update choices.

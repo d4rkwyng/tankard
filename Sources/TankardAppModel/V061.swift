@@ -25,6 +25,7 @@ public enum SettingsHelp {
     /// 0.9.7 (option A).
     public static let askPasswordOnce = String(localized: "Upgrades the apps that need your administrator password together, with one dialog instead of one per app. Once started, that group can't be stopped partway. Turn it off to be asked separately for each.")
     public static let dontQuitApps = String(localized: "Normally an open app is closed while it upgrades and opened again afterwards. With this on, it keeps running and the new version starts the next time you open it.")
+    public static let waitBeforeUpgrading = String(localized: "Holds each new version for this long, so its first problems can show before you have it. Until then it stays out of Upgrade All, the counts, notifications and automatic updates; you can still upgrade it yourself. The wait starts when Tankard first sees a version, not when it was released, and a newer version starts it again. A command-line tool whose installed version has a known vulnerability doesn't wait. Off by default.")
     public static let scanOnRefresh = String(localized: "Checks your command-line tools for known security problems after each refresh. ") + InsightSettings.scanPrivacyNote + String(localized: " Apps aren't checked. Scan Now checks once, whenever you ask. Off by default.")
     /// 0.7: Keep the previous version after upgrades.
     public static let keepPreviousVersion = String(localized: "Keeps the old version on disk after an upgrade, so Restore Points can switch back to it. Uses extra space. Clean Up leaves these old versions alone while this is on; turn it off first to remove them. For apps (casks), Tankard copies the app before its upgrade and keeps one copy; if it can't, that upgrade waits. Casks that run an installer or install more than an app are upgraded without a copy. Off by default.")
@@ -38,7 +39,7 @@ public enum SettingsHelp {
     /// Every explanation (tests: none is empty).
     public static var all: [String] {
         [showMenuBarIcon, hideDockIcon, backgroundUpdate, notifyNewUpgrades, checkInterval, openAtLogin,
-         includeSelfUpdatingApps, dontQuitApps, keepPreviousVersion, scanOnRefresh, notifyNewVulnerabilities,
+         includeSelfUpdatingApps, dontQuitApps, waitBeforeUpgrading, keepPreviousVersion, scanOnRefresh, notifyNewVulnerabilities,
          autoUpgrade, safeMode, bumpRule]
     }
 }
