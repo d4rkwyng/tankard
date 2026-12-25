@@ -124,7 +124,7 @@ struct StorageMeter: Sendable {
             for v in Set(p.installedVersions).subtracting([p.installedVersion]).sorted() {
                 // Gone since the list was read: nothing to show.
                 guard let s = try measure("\(cellar)/\(p.name)/\(v)") else { continue }
-                old.append(StorageItem(id: "\(p.id)@\(v)", name: p.name, detail: v, bytes: s.bytes, partial: s.unreadable > 0, packageID: p.id))
+                old.append(StorageItem(id: "\(p.id)@\(v)", name: p.name, detail: v, bytes: s.known, partial: s.unreadable > 0, packageID: p.id))
                 current = current.map { max(0, $0 - s.bytes) }
             }
             items.append(Self.item(p, current))
@@ -135,7 +135,7 @@ struct StorageMeter: Sendable {
     private func cache(_ path: String?) throws -> StorageGroup {
         guard let path else { return StorageGroup(kind: .cache, items: [], folderUnreadable: true) }
         guard let s = try measure(path) else { return StorageGroup(kind: .cache, items: []) }
-        return StorageGroup(kind: .cache, items: [StorageItem(id: path, name: AppPaths.tildePath(path), bytes: s.bytes, partial: s.unreadable > 0, path: path)])
+        return StorageGroup(kind: .cache, items: [StorageItem(id: path, name: AppPaths.tildePath(path), bytes: s.known, partial: s.unreadable > 0, path: path)])
     }
 
     private func keptCopies() throws -> StorageGroup {
@@ -146,7 +146,7 @@ struct StorageMeter: Sendable {
             let folder = c.app == nil ? c.path : (c.path as NSString).deletingLastPathComponent
             guard let s = try measure(folder) else { return nil }
             let name = c.app?.appName ?? (c.isRemnant ? String(localized: "Left from a removal") : String(localized: "A copy Tankard can't read"))
-            return StorageItem(id: folder, name: name, detail: c.app?.displayVersion ?? "", bytes: s.bytes, partial: s.unreadable > 0,
+            return StorageItem(id: folder, name: name, detail: c.app?.displayVersion ?? "", bytes: s.known, partial: s.unreadable > 0,
                                path: c.path, keptID: c.app?.id, refusal: c.refusal,
                                appMissing: c.app.map { AppReplaceSafety.info(at: $0.record.appPath) == nil } ?? false)
         }))
@@ -169,7 +169,7 @@ struct StorageMeter: Sendable {
                 let path = inside.map { dir + "/" + $0 } ?? dir
                 let made = AppReplaceSafety.describe(path)
                 items.append(StorageItem(id: dir, name: inside == nil ? String(localized: "An empty copy") : made.appName,
-                                         detail: made.made.formatted(date: .abbreviated, time: .omitted), bytes: s.bytes, partial: s.unreadable > 0, path: path))
+                                         detail: made.made.formatted(date: .abbreviated, time: .omitted), bytes: s.known, partial: s.unreadable > 0, path: path))
             }
         }
         return StorageGroup(kind: .safety, items: Self.sorted(items), folderUnreadable: unreadable)

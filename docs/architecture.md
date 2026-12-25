@@ -1291,6 +1291,8 @@ and safety copies are measured with `FolderSize`, which counts as brew does (eve
 length, a hard link once, links not followed). A formula's old versions are taken out of its
 size, so nothing counts twice. It runs in detached tasks that closing the sheet or quitting
 cancels. What can't be read makes a size partial ("At least"), never zero.
+A measured folder may itself be a link (a cache moved to another disk): its target is measured,
+and one that can't be reached shows as unreadable. Links inside are never followed.
 
 Removing a kept copy (`KeptApps.remove`) claims it in the same set Put Back does, and refuses one
 that is pending, in use by another Tankard, named by the journal of an unfinished put-back, or

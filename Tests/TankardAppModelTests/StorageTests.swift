@@ -58,6 +58,29 @@ struct FolderSizeTests {
         #expect(s.unreadable == 1 && s.bytes >= 2_000 && s.bytes < 9_000, "\(s)")
     }
 
+    /// ~/Library/Caches/Homebrew moved to another disk and linked back.
+    @Test func aLinkedFolderGivesTheRealFoldersSize() throws {
+        let f = try Folder(), real = try Folder(), other = try Folder()
+        try real.file("downloads/x", 3_000_000)
+        try other.file("big", 5_000_000)
+        try FileManager.default.createSymbolicLink(atPath: real.path + "/out", withDestinationPath: other.path)
+        let link = f.path + "/Homebrew"
+        try FileManager.default.createSymbolicLink(atPath: link, withDestinationPath: real.path)
+        let direct = try #require(try FolderSize.measure(real.path))
+        #expect(try FolderSize.measure(link) == direct)
+        #expect(direct.bytes >= 3_000_000 && direct.bytes < 3_100_000, "a link inside is only a link: \(direct)")
+    }
+
+    @Test func aLinkThatLeadsNowhereIsUnreadable() throws {
+        let f = try Folder()
+        try FileManager.default.createSymbolicLink(atPath: f.path + "/gone", withDestinationPath: f.path + "/unplugged")
+        #expect(try FolderSize.measure(f.path + "/gone") == FolderSize(bytes: 0, unreadable: 1))
+        try f.file("locked/x", 9_000)
+        try FileManager.default.createSymbolicLink(atPath: f.path + "/shut", withDestinationPath: f.path + "/locked")
+        chmod(f.path + "/locked", 0)
+        #expect(try FolderSize.measure(f.path + "/shut") == FolderSize(bytes: 0, unreadable: 1))
+    }
+
     @Test func cancellingStopsIt() async throws {
         let f = try Folder()
         try f.file("a", 1)
@@ -127,6 +150,10 @@ struct StorageMeterTests {
         #expect(try #require(g.bytes) >= 30_000 && !g.isPartial && g.items.first?.path == f.path)
         let none = try await meter([], cache: "/nonexistent-\(UUID().uuidString)").group(.cache)
         #expect(none.bytes == 0 && !none.isPartial, "no downloads yet")
+        let link = f.path + "/link"
+        try FileManager.default.createSymbolicLink(atPath: link, withDestinationPath: f.path + "/unplugged")
+        let gone = try await meter([], cache: link).group(.cache)
+        #expect(gone.bytes == nil && gone.isPartial, "linked to a disk that isn't there")
         let unknown = try await meter([], cache: nil).group(.cache)
         #expect(unknown.bytes == nil && unknown.isPartial, "brew didn't say where it is")
     }

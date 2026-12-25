@@ -3,6 +3,8 @@ import Foundation
 
 /// The size of a folder (or a file), counted as brew counts packages: every
 /// entry's own length, links not followed, a file with several names once.
+/// The path itself may be a link (a cache moved to another disk): its target
+/// is measured.
 public struct FolderSize: Sendable, Equatable {
     public var bytes: Int64
     /// Entries that couldn't be read. Their size is missing from `bytes`.
@@ -13,6 +15,9 @@ public struct FolderSize: Sendable, Equatable {
         self.unreadable = unreadable
     }
 
+    /// nil when nothing at all could be read, which is not a size of zero.
+    public var known: Int64? { bytes == 0 && unreadable > 0 ? nil : bytes }
+
     /// nil: nothing is there. Throws `CancellationError` when the task it
     /// runs in is cancelled. Off the main thread: a big folder takes seconds.
     public static func measure(_ path: String) throws -> FolderSize? {
@@ -20,7 +25,7 @@ public struct FolderSize: Sendable, Equatable {
         guard let start = strdup(path) else { return nil }
         defer { free(start) }
         var paths: [UnsafeMutablePointer<CChar>?] = [start, nil]
-        guard let walk = fts_open(&paths, FTS_PHYSICAL | FTS_NOCHDIR, nil) else { return FolderSize(bytes: 0, unreadable: 1) }
+        guard let walk = fts_open(&paths, FTS_PHYSICAL | FTS_COMFOLLOW | FTS_NOCHDIR, nil) else { return FolderSize(bytes: 0, unreadable: 1) }
         defer { fts_close(walk) }
         struct File: Hashable { var device: dev_t; var inode: ino_t }
         var size = FolderSize(bytes: 0), named: Set<File> = [], seen = 0
@@ -34,9 +39,14 @@ public struct FolderSize: Sendable, Equatable {
                 // Gone since its folder was listed: nothing to count.
                 if entry.pointee.fts_errno == ENOENT {
                     if entry.pointee.fts_level == 0 { return nil }
+                } else if entry.pointee.fts_level == 0 {
+                    return FolderSize(bytes: 0, unreadable: 1)
                 } else {
                     size.unreadable += 1
                 }
+            case FTS_SLNONE where entry.pointee.fts_level == 0:
+                // A link whose target is gone (a disk not connected) or out of reach.
+                return FolderSize(bytes: 0, unreadable: 1)
             default:
                 guard let st = entry.pointee.fts_statp?.pointee else { size.unreadable += 1; continue }
                 if st.st_mode & S_IFMT != S_IFDIR, st.st_nlink > 1,
