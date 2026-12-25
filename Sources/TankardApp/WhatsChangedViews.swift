@@ -12,6 +12,7 @@ struct WhatsChangedButton: View {
     /// In the upgrade plan: the smaller text of its rows.
     var plan = false
     private let shown = State(initialValue: false)
+    @Environment(\.theme) private var theme
 
     var body: some View {
         if let store, let q = WhatsChangedQuestion(package) {
@@ -20,6 +21,8 @@ struct WhatsChangedButton: View {
                 Task { await store.ask(q) }
             }
             .buttonStyle(.link)
+            // A theme's text color would hide that it can be clicked.
+            .foregroundStyle(theme.accent)
             .font(.system(size: plan ? 11 : 12))
             .fixedSize()
             .help("Asks GitHub for this project's release notes")
@@ -37,6 +40,7 @@ struct WhatsChangedButton: View {
 struct WhatsChangedList: View {
     var question: WhatsChangedQuestion
     var store: WhatsChangedStore
+    @Environment(\.theme) private var theme
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -104,6 +108,7 @@ struct WhatsChangedList: View {
     private func page(_ title: String, _ url: URL) -> some View {
         Button(title) { if WebURL.isWeb(url) { NSWorkspace.shared.open(url) } }
             .buttonStyle(.link)
+            .foregroundStyle(theme.accent)
             .font(.system(size: 11))
             .help(url.absoluteString)
     }
