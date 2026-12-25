@@ -196,6 +196,23 @@ public final class UpgradeSession: Identifiable {
     /// 0.9.12: lines for the sheet about apps Tankard quit for their upgrade
     /// (an input-hook app, `InputHookApps`) or held because one wouldn't quit.
     public internal(set) var appNotices: [String] = []
+    /// brew uninstalled, exited 0, and could not remove something that goes
+    /// with it; `appNotices` names it.
+    public private(set) var leftBehind = false
+
+    func noteLeftBehind(_ line: String) {
+        leftBehind = true
+        appNotices.append(line)
+    }
+
+    private func noteCouldNotRemove(_ w: UninstallWarnings, _ p: Package) {
+        var w = w
+        // The confirmed list is looked at on the disk after the run.
+        let listed = Set(p.confirmedZap?.items.map(\.path) ?? [])
+        w.files.removeAll { listed.contains($0) }
+        LeftoverText.couldNotRemove(w).forEach(noteLeftBehind)
+    }
+
     /// 0.9.12: the notice for a finished step (`succeeded` or not) of a
     /// package whose app Tankard quit; nil for any other. Set by the store.
     @ObservationIgnored var appNoticeAfter: (@MainActor (Package, _ succeeded: Bool) -> String?)?
@@ -679,7 +696,7 @@ public final class UpgradeSession: Identifiable {
     /// and no replace that brew reported an error for after the app was replaced.
     public var hasProblems: Bool {
         !failedItems.isEmpty || !stillInstalled.isEmpty || !replacedDespiteError.isEmpty || stopLeftProblems
-            || !unlinkedLines.isEmpty
+            || !unlinkedLines.isEmpty || leftBehind
     }
     public var succeededCount: Int { items.filter { $0.state == .done && !unchanged.contains($0.id) }.count }
     /// 0.8.6 (M3): steps brew found already done ("already installed",
@@ -805,6 +822,7 @@ public final class UpgradeSession: Identifiable {
             // 0.8.10: the app is the cask's version; brew's exit is a warning.
             if !replacedDespiteError.isEmpty { return String(localized: "\(verb) finished with a warning") }
             if !stillInstalled.isEmpty { return String(localized: "Uninstall incomplete") }
+            if leftBehind { return String(localized: "\(verb) finished with a warning") }
             // 0.9.17: every step was held (its app is open, or may be): nothing was upgraded.
             if action == .upgrade, !appNotices.isEmpty, !items.isEmpty, items.allSatisfy({ $0.state == .skipped }) {
                 return String(localized: "Upgrade held")
@@ -1134,6 +1152,9 @@ public final class UpgradeSession: Identifiable {
             if let n = appNoticeAfter?(items[i].package, code == 0 && !refused) {
                 appNotices.append(n)
                 note(n)
+            }
+            if action == .uninstall, code == 0, !refused, items[i].package.kind == .cask {
+                noteCouldNotRemove(UninstallWarnings.parse(commandLines), items[i].package)
             }
             if refused {
                 note("brew didn't do it: \(items[i].package.name) is pinned (brew still exited 0). Unpin it first.")

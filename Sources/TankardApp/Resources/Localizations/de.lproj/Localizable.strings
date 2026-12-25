@@ -652,7 +652,10 @@
 "Homebrew can't read this package any more, so it won't upgrade it." = "Homebrew kann dieses Paket nicht mehr lesen und aktualisiert es deshalb nicht.";
 "Homebrew can't read this package any more, so it won't upgrade it. brew says: %@" = "Homebrew kann dieses Paket nicht mehr lesen und aktualisiert es deshalb nicht. brew meldet: %@";
 "Homebrew changed packages after this list was read. Refresh it before continuing." = "Homebrew hat nach dem Lesen dieser Liste Pakete geändert. Aktualisiere sie, bevor du fortfährst.";
+"Homebrew couldn't move these to the Trash:\n%@" = "Homebrew konnte Folgendes nicht in den Papierkorb legen:\n%@";
+"Homebrew couldn't quit: %@" = "Homebrew konnte Folgendes nicht beenden: %@";
 "Homebrew couldn't reach the network" = "Homebrew konnte das Netzwerk nicht erreichen";
+"Homebrew couldn't remove from your login items: %@. Remove what is still listed in System Settings ▸ General ▸ Login Items." = "Homebrew konnte Folgendes nicht aus deinen Anmeldeobjekten entfernen: %@. Entferne unter Systemeinstellungen ▸ Allgemein ▸ Anmeldeobjekte, was dort noch aufgeführt ist.";
 "Homebrew couldn't say what Clean Up would free." = "Homebrew konnte nicht sagen, was Aufräumen freigeben würde.";
 "Homebrew couldn't write to its folders" = "Homebrew konnte nicht in seine Ordner schreiben";
 "Homebrew doesn't list Tankard %@ yet: the tap can take a little while after a release. Try again later, or download it." = "Homebrew führt Tankard %@ noch nicht: Der Tap braucht nach einem Release etwas Zeit. Versuche es später erneut oder lade es herunter.";
@@ -695,6 +698,7 @@
 "Homebrew still lists %@ as pinned, so it was not upgraded." = "Homebrew führt %@ weiterhin als angepinnt, daher wurde es nicht upgegradet.";
 "Homebrew still lists %@ as unpinned. Pin it so Upgrade All and automatic updates leave it out." = "Homebrew führt %@ weiterhin als nicht angepinnt. Pinnen Sie es, damit Alle upgraden und automatische Updates es auslassen.";
 "Homebrew updates it" = "Homebrew";
+"Homebrew warned: %@" = "Homebrew warnt: %@";
 "Homebrew was asked to remove these, but they are still on this Mac:\n%@" = "Homebrew sollte dies entfernen, aber es ist noch auf diesem Mac:\n%@";
 "Homebrew was asked to remove these, but they are still on this Mac:\n%@\nand %lld more" = "Homebrew sollte dies entfernen, aber es ist noch auf diesem Mac:\n%1$@\nund %2$lld weitere";
 "Homebrew was busy" = "Homebrew war beschäftigt";
@@ -1881,6 +1885,7 @@
 "macOS blocked changing apps: allow Tankard in Privacy & Security → App Management, then relaunch it." = "macOS hat App-Änderungen blockiert: Tankard unter „App-Verwaltung“ erlauben, dann neu starten.";
 "macOS didn't accept the password. To try again, run the step again, or run this in Terminal:" = "macOS hat das Passwort nicht akzeptiert. Führe den Schritt erneut aus, um es nochmal zu versuchen, oder führe dies im Terminal aus:";
 "macOS may apply it only after Tankard relaunches." = "macOS wendet es evtl. erst nach einem Neustart von Tankard an.";
+"macOS may ask to let Tankard control System Events. Homebrew uses that to remove the login item, and waits up to a few minutes for your answer. If you don't allow it, the rest is still removed. You can remove the login item yourself in System Settings ▸ General ▸ Login Items." = "macOS fragt eventuell, ob Tankard „System Events“ steuern darf. Homebrew entfernt damit das Anmeldeobjekt und wartet bis zu einigen Minuten auf deine Antwort. Wenn du es nicht erlaubst, wird der Rest trotzdem entfernt. Das Anmeldeobjekt kannst du selbst unter Systemeinstellungen ▸ Allgemein ▸ Anmeldeobjekte entfernen.";
 "macOS provides a similar version, which this would shadow" = "macOS stellt eine ähnliche Version bereit, die dadurch überdeckt würde";
 "macOS refused: %@" = "macOS hat abgelehnt: %@";
 "macOS stopped %@. Tankard will try once more after you allow it." = "macOS hat %@ gestoppt. Tankard versucht es noch einmal, nachdem du es erlaubt hast.";

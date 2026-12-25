@@ -1443,7 +1443,13 @@ does and leaves the removing to brew.
   losing it means a plain uninstall. The definition and files are read again on the click
   (`confirmLeftovers`) and as the step's last skip check (`leftoverSkipCheck`), where
   `ZapPlan.needsNewConsent` stops anything new or worse. An open app stops both. brew exits 0 even
-  if a file couldn't be removed, so the confirmed paths are looked at after the run.
+  if a file couldn't be removed, so the confirmed paths are looked at after the run, before the
+  sheet says it is finished.
+- *What brew couldn't do.* `UninstallWarnings` reads brew's `Warning:` lines of every cask
+  uninstall (login items, apps that didn't quit, files not trashed, any other but deprecations).
+  `UpgradeSession.leftBehind` turns the title into "finished with a warning"; `appNotices` names
+  them. macOS asks about System Events in Tankard's name, since brew's `osascript` is its child; the
+  hardened runtime needs no entitlement for that (checked on macOS 26).
 - `Dependencies.leftovers` is nil in tests (no box) and made up in the demo.
 
 **Check for Tankard Updates (0.8.1).** One GET to

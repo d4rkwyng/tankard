@@ -652,7 +652,10 @@
 "Homebrew can't read this package any more, so it won't upgrade it." = "Homebrew가 더 이상 이 패키지를 읽을 수 없어 업그레이드하지 않습니다.";
 "Homebrew can't read this package any more, so it won't upgrade it. brew says: %@" = "Homebrew가 더 이상 이 패키지를 읽을 수 없어 업그레이드하지 않습니다. brew 메시지: %@";
 "Homebrew changed packages after this list was read. Refresh it before continuing." = "이 목록을 읽은 뒤 Homebrew가 패키지를 변경했습니다. 계속하기 전에 새로 고치세요.";
+"Homebrew couldn't move these to the Trash:\n%@" = "Homebrew가 다음을 휴지통으로 옮기지 못했습니다:\n%@";
+"Homebrew couldn't quit: %@" = "Homebrew가 다음을 종료하지 못했습니다: %@";
 "Homebrew couldn't reach the network" = "Homebrew가 네트워크에 연결할 수 없음";
+"Homebrew couldn't remove from your login items: %@. Remove what is still listed in System Settings ▸ General ▸ Login Items." = "Homebrew가 로그인 항목에서 다음을 제거하지 못했습니다: %@. 시스템 설정 ▸ 일반 ▸ 로그인 항목에 아직 남아 있는 항목을 제거하세요.";
 "Homebrew couldn't say what Clean Up would free." = "정리로 확보할 공간을 Homebrew에서 알아내지 못했습니다.";
 "Homebrew couldn't write to its folders" = "Homebrew가 폴더에 쓸 수 없음";
 "Homebrew doesn't list Tankard %@ yet: the tap can take a little while after a release. Try again later, or download it." = "Homebrew에 아직 Tankard %@이(가) 없습니다. 릴리스 후 tap에 반영되기까지 시간이 걸릴 수 있습니다. 나중에 다시 시도하거나 다운로드하세요.";
@@ -695,6 +698,7 @@
 "Homebrew still lists %@ as pinned, so it was not upgraded." = "Homebrew가 %@을(를) 여전히 고정된 것으로 표시하므로 업그레이드하지 않았습니다.";
 "Homebrew still lists %@ as unpinned. Pin it so Upgrade All and automatic updates leave it out." = "Homebrew가 %@을(를) 여전히 고정 해제된 것으로 표시합니다. 모두 업그레이드와 자동 업데이트가 건너뛰도록 고정하세요.";
 "Homebrew updates it" = "Homebrew가 업데이트";
+"Homebrew warned: %@" = "Homebrew 경고: %@";
 "Homebrew was asked to remove these, but they are still on this Mac:\n%@" = "Homebrew에 제거를 요청했지만 이 Mac에 아직 남아 있습니다:\n%@";
 "Homebrew was asked to remove these, but they are still on this Mac:\n%@\nand %lld more" = "Homebrew에 제거를 요청했지만 이 Mac에 아직 남아 있습니다:\n%1$@\n외 %2$lld개";
 "Homebrew was busy" = "Homebrew가 사용 중이었습니다";
@@ -1881,6 +1885,7 @@
 "macOS blocked changing apps: allow Tankard in Privacy & Security → App Management, then relaunch it." = "macOS가 앱 변경을 차단했습니다: 개인정보 보호 및 보안 → 앱 관리에서 Tankard를 허용한 다음 다시 시작하세요.";
 "macOS didn't accept the password. To try again, run the step again, or run this in Terminal:" = "macOS가 암호를 받아들이지 않았습니다. 다시 시도하려면 이 단계를 다시 실행하거나 터미널에서 다음을 실행하세요:";
 "macOS may apply it only after Tankard relaunches." = "macOS는 Tankard를 다시 시작한 후에만 적용할 수 있습니다.";
+"macOS may ask to let Tankard control System Events. Homebrew uses that to remove the login item, and waits up to a few minutes for your answer. If you don't allow it, the rest is still removed. You can remove the login item yourself in System Settings ▸ General ▸ Login Items." = "macOS가 Tankard의 System Events 제어를 허용할지 물을 수 있습니다. Homebrew는 이를 사용해 로그인 항목을 제거하며 최대 몇 분 동안 응답을 기다립니다. 허용하지 않아도 나머지는 제거됩니다. 로그인 항목은 시스템 설정 ▸ 일반 ▸ 로그인 항목에서 직접 제거할 수 있습니다.";
 "macOS provides a similar version, which this would shadow" = "macOS가 비슷한 버전을 제공하며, 이 항목이 그것을 가리게 됩니다";
 "macOS refused: %@" = "macOS가 거부함: %@";
 "macOS stopped %@. Tankard will try once more after you allow it." = "macOS가 %@을(를) 중지했습니다. 허용하면 Tankard가 한 번 더 시도합니다.";

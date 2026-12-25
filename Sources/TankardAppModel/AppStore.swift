@@ -1842,6 +1842,7 @@ public final class AppStore {
         let env = client.environment(for: detection)
         let classifier = StatusClassifier(platform: client.platform, intelbrewMode: detection.detected)
         Task {
+            await noteLeftoversStillThere(session)
             do {
                 let live = classifier.classify(info: try await client.installedInfo(env: env))
                 var left: [String: [String]] = [:]
@@ -3290,7 +3291,6 @@ public final class AppStore {
         // here succeeds, Clean Up waits (the run's own retries don't).
         markInventoryUnsettled()
         releaseKeptApps(session.items.map(\.package))
-        noteLeftoversStillThere(session)
         if session.action == .upgrade, session.items.contains(where: { $0.state != .skipped && $0.state != .waiting }) {
             noteUpgradeRunForStorage(automatic: false)
         }

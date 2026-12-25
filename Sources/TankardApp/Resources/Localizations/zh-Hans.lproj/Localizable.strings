@@ -652,7 +652,10 @@
 "Homebrew can't read this package any more, so it won't upgrade it." = "Homebrew 已无法读取此软件包，因此不会升级它。";
 "Homebrew can't read this package any more, so it won't upgrade it. brew says: %@" = "Homebrew 已无法读取此软件包，因此不会升级它。brew 提示：%@";
 "Homebrew changed packages after this list was read. Refresh it before continuing." = "读取此列表后，Homebrew 更改了软件包。请先刷新再继续。";
+"Homebrew couldn't move these to the Trash:\n%@" = "Homebrew 无法将以下内容移到废纸篓：\n%@";
+"Homebrew couldn't quit: %@" = "Homebrew 无法退出：%@";
 "Homebrew couldn't reach the network" = "Homebrew 无法连接网络";
+"Homebrew couldn't remove from your login items: %@. Remove what is still listed in System Settings ▸ General ▸ Login Items." = "Homebrew 无法从登录项中移除：%@。请在“系统设置”▸“通用”▸“登录项”中移除仍列出的项目。";
 "Homebrew couldn't say what Clean Up would free." = "Homebrew 无法给出清理可释放的空间。";
 "Homebrew couldn't write to its folders" = "Homebrew 无法写入其文件夹";
 "Homebrew doesn't list Tankard %@ yet: the tap can take a little while after a release. Try again later, or download it." = "Homebrew 尚未列出 Tankard %@：发布后 tap 可能需要一点时间更新。请稍后重试，或直接下载。";
@@ -695,6 +698,7 @@
 "Homebrew still lists %@ as pinned, so it was not upgraded." = "Homebrew 仍将 %@ 列为已固定，因此未升级。";
 "Homebrew still lists %@ as unpinned. Pin it so Upgrade All and automatic updates leave it out." = "Homebrew 仍将 %@ 列为未固定。请固定它，以便“全部升级”和自动更新继续跳过它。";
 "Homebrew updates it" = "由 Homebrew 更新";
+"Homebrew warned: %@" = "Homebrew 警告：%@";
 "Homebrew was asked to remove these, but they are still on this Mac:\n%@" = "已要求 Homebrew 移除以下内容，但它们仍在此 Mac 上：\n%@";
 "Homebrew was asked to remove these, but they are still on this Mac:\n%@\nand %lld more" = "已要求 Homebrew 移除以下内容，但它们仍在此 Mac 上：\n%1$@\n以及另外 %2$lld 项";
 "Homebrew was busy" = "Homebrew 正忙";
@@ -1881,6 +1885,7 @@
 "macOS blocked changing apps: allow Tankard in Privacy & Security → App Management, then relaunch it." = "macOS 阻止了更改 App：请在“隐私与安全性”→“App 管理”中允许 Tankard，然后重新启动它。";
 "macOS didn't accept the password. To try again, run the step again, or run this in Terminal:" = "macOS 未接受该密码。要重试，请再次运行此步骤，或在“终端”中运行：";
 "macOS may apply it only after Tankard relaunches." = "macOS 可能要在 Tankard 重新启动后才会应用。";
+"macOS may ask to let Tankard control System Events. Homebrew uses that to remove the login item, and waits up to a few minutes for your answer. If you don't allow it, the rest is still removed. You can remove the login item yourself in System Settings ▸ General ▸ Login Items." = "macOS 可能会询问是否允许 Tankard 控制“System Events”。Homebrew 用它来移除登录项，并最多等待几分钟以获得你的回答。如果你不允许，其余内容仍会被移除。你可以在“系统设置”▸“通用”▸“登录项”中自行移除该登录项。";
 "macOS provides a similar version, which this would shadow" = "macOS 提供了类似的版本，此项会将其覆盖";
 "macOS refused: %@" = "macOS 已拒绝：%@";
 "macOS stopped %@. Tankard will try once more after you allow it." = "macOS 已停止 %@。你允许后，Tankard 会再试一次。";

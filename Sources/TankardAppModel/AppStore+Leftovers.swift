@@ -225,16 +225,13 @@ extension AppStore {
 
     /// brew exits 0 even when it couldn't remove a file, so the confirmed
     /// list is looked at after the run.
-    func noteLeftoversStillThere(_ session: UpgradeSession) {
+    func noteLeftoversStillThere(_ session: UpgradeSession) async {
         guard session.action == .uninstall, let reader = deps.leftovers else { return }
         let paths = session.items.filter { $0.state == .done }
             .flatMap { $0.package.confirmedZap?.items ?? [] }.filter { $0.fate != .ifEmpty }.map(\.path)
         guard !paths.isEmpty else { return }
-        Task { [weak session] in
-            let left = await Task.detached { paths.filter(reader.exists) }.value
-            guard let session, !left.isEmpty else { return }
-            session.appNotices.append(LeftoverText.stillThere(left))
-        }
+        let left = await Task.detached { paths.filter(reader.exists) }.value
+        if !left.isEmpty { session.noteLeftBehind(LeftoverText.stillThere(left)) }
     }
 }
 
@@ -244,8 +241,27 @@ public enum LeftoverText {
         path == home || path.hasPrefix(home + "/") ? "~" + path.dropFirst(home.count) : path
     }
 
+    /// brew removes login items through System Events, which macOS asks the
+    /// user about once, in Tankard's name.
+    public static func systemEvents(_ plan: ZapPlan) -> String? {
+        guard plan.removal.steps.contains(where: { $0.kind == .loginItem }) else { return nil }
+        return String(localized: "macOS may ask to let Tankard control System Events. Homebrew uses that to remove the login item, and waits up to a few minutes for your answer. If you don't allow it, the rest is still removed. You can remove the login item yourself in System Settings ▸ General ▸ Login Items.")
+    }
+
+    static func couldNotRemove(_ w: UninstallWarnings) -> [String] {
+        var out: [String] = []
+        if !w.loginItems.isEmpty {
+            out.append(String(localized: "Homebrew couldn't remove from your login items: \(w.loginItems.joined(separator: ", ")). Remove what is still listed in System Settings ▸ General ▸ Login Items."))
+        }
+        if !w.stillOpen.isEmpty { out.append(String(localized: "Homebrew couldn't quit: \(w.stillOpen.joined(separator: ", "))")) }
+        if !w.files.isEmpty { out.append(String(localized: "Homebrew couldn't move these to the Trash:\n\(list(w.files))")) }
+        return out + w.other.map { String(localized: "Homebrew warned: \($0)") }
+    }
+
+    private static func list(_ paths: [String]) -> String { paths.prefix(5).map { short($0) }.joined(separator: "\n") }
+
     static func stillThere(_ paths: [String]) -> String {
-        let shown = paths.prefix(5).map { short($0) }.joined(separator: "\n")
+        let shown = list(paths)
         return paths.count <= 5 ? String(localized: "Homebrew was asked to remove these, but they are still on this Mac:\n\(shown)")
             : String(localized: "Homebrew was asked to remove these, but they are still on this Mac:\n\(shown)\nand \(paths.count - 5) more")
     }

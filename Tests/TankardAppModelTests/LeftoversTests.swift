@@ -40,10 +40,12 @@ struct LeftoversTests {
         let runs: OSAllocatedUnfairLock<[[String]]>
         let disk: Disk
         var removes = true
+        var says = ""
         func stream(_ executable: String, _ arguments: [String], environment: [String: String],
                     output: @escaping @Sendable (Data) -> Void) async throws -> Int32 {
             runs.withLock { $0.append(arguments) }
             if removes, arguments.contains("--zap") { disk.change { $0.items = [] } }
+            if arguments.first == "uninstall", !arguments.contains("--dry-run"), !says.isEmpty { output(Data((says + "\n").utf8)) }
             return try await inner.stream(executable, arguments, environment: environment, output: output)
         }
     }
@@ -53,13 +55,13 @@ struct LeftoversTests {
         var plan: ZapPlan? { if case .ready(let p)? = store.leftoverReview?.state { p } else { nil } }
     }
 
-    func rig(_ name: String = "google-chrome", pinned: Set<String> = [], removes: Bool = true, reader: Bool = true, _ setUp: @Sendable (inout Disk.State) -> Void = { _ in }) async throws -> Rig {
+    func rig(_ name: String = "google-chrome", pinned: Set<String> = [], removes: Bool = true, reader: Bool = true, says: String = "", _ setUp: @Sendable (inout Disk.State) -> Void = { _ in }) async throws -> Rig {
         let disk = Disk(), runs = OSAllocatedUnfairLock(initialState: [[String]]())
         disk.change(setUp)
         var deps = Demo.dependencies(.arm64, pace: 0, pinned: pinned)
         deps.appManagementGate = false
         deps.leftovers = reader ? disk.reader : nil
-        deps.streamRunner = Recorder(inner: deps.streamRunner, runs: runs, disk: disk, removes: removes)
+        deps.streamRunner = Recorder(inner: deps.streamRunner, runs: runs, disk: disk, removes: removes, says: says)
         let store = AppStore(deps: deps, settings: testSettings())
         let conditions = QuitFakeConditions(apps: [])
         store.autoUpdate.conditions = conditions
@@ -74,7 +76,7 @@ struct LeftoversTests {
         try #require(await waitUntil { r.plan != nil })
     }
     func finished(_ r: Rig) async throws -> UpgradeSession {
-        try #require(await waitUntil { r.store.upgrade?.isFinished == true })
+        try #require(await waitUntil { r.store.upgrade?.isFinished == true && r.store.upgrade?.checkingInstalled == false })
         return try #require(r.store.upgrade)
     }
 
@@ -306,7 +308,74 @@ struct LeftoversTests {
         try await ticked(r)
         await r.store.startUninstall(r.cask)
         let s = try await finished(r)
-        #expect(await waitUntil { s.appNotices.contains { $0.contains("/h/Library/Foo") } })
+        #expect(s.appNotices.contains { $0.contains("/h/Library/Foo") })
+        #expect(s.title == "Uninstall finished with a warning" && s.hasProblems)
+    }
+
+    /// brew exits 0 when macOS didn't let it remove the login item.
+    @Test func aLoginItemBrewCouldNotRemoveIsNamed() async throws {
+        let warning = """
+        Warning: Removal of login item /Applications/Foo.app failed. Enable Automation access for "Terminal → System Events" in:
+          System Settings → Privacy & Security → Automation
+        if you haven't already.
+        Warning: Removal of login item Foo failed. Enable Automation access for "Terminal → System Events" in:
+        """
+        let r = try await rig(says: warning)
+        try await ticked(r)
+        await r.store.startUninstall(r.cask)
+        let s = try await finished(r)
+        #expect(s.items.map(\.state) == [.done])
+        #expect(s.appNotices == ["Homebrew couldn't remove from your login items: Foo. Remove what is still listed in System Settings ▸ General ▸ Login Items."])
+        #expect(s.title == "Uninstall finished with a warning" && s.hasProblems && !s.finishedCleanly)
+    }
+
+    /// The same without the box: the cask's own uninstall removes login items too.
+    @Test func aPlainUninstallNamesItToo() async throws {
+        let r = try await rig(says: "Warning: Removal of login item Foo failed. Enable")
+        r.store.requestUninstall(r.cask)
+        await r.store.startUninstall(r.cask)
+        let s = try await finished(r)
+        #expect(s.appNotices.count == 1 && s.title == "Uninstall finished with a warning")
+    }
+
+    @Test func otherWarningsAreShown() async throws {
+        let r = try await rig(says: """
+        Warning: Application 'com.foo.app' did not quit. Enable
+        Warning: Skipping trash for undeletable path '/h/Library'.
+        Warning: The following files could not be trashed, please do so manually:
+        /h/Library/Other
+        """)
+        try await ticked(r)
+        await r.store.startUninstall(r.cask)
+        let s = try await finished(r)
+        #expect(s.appNotices == ["Homebrew couldn't quit: com.foo.app",
+                                 "Homebrew couldn't move these to the Trash:\n/h/Library/Other",
+                                 "Homebrew warned: Skipping trash for undeletable path '/h/Library'."])
+        #expect(s.hasProblems)
+    }
+
+    /// A file on the confirmed list is looked at on the disk, and named once.
+    @Test func aFileThatStayedIsNamedOnce() async throws {
+        let r = try await rig(removes: false, says: "Warning: The following files could not be trashed, please do so manually:\n/h/Library/Foo")
+        try await ticked(r)
+        await r.store.startUninstall(r.cask)
+        let s = try await finished(r)
+        #expect(s.appNotices.count == 1 && s.appNotices[0].contains("/h/Library/Foo"))
+    }
+
+    @Test func aCleanRunHasNoWarning() async throws {
+        let r = try await rig()
+        try await ticked(r)
+        await r.store.startUninstall(r.cask)
+        let s = try await finished(r)
+        #expect(s.title == "Uninstall complete" && !s.hasProblems && s.finishedCleanly)
+    }
+
+    /// Said before the run, for a cask with login items.
+    @Test func theSheetSaysMacOSMayAsk() {
+        let asks = ZapPlan(removal: CaskRemoval(steps: [ZapStep(.loginItem, ["Foo"])], hasZap: true))
+        #expect(LeftoverText.systemEvents(asks)?.contains("System Events") == true)
+        #expect(LeftoverText.systemEvents(ZapPlan(removal: CaskRemoval(steps: [ZapStep(.quit, ["com.foo"])], hasZap: true))) == nil)
     }
 
     /// A step that carries a list but can't be checked doesn't run.

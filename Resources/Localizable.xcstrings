@@ -38164,6 +38164,110 @@
         }
       }
     },
+    "Homebrew couldn't move these to the Trash:\n%@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew konnte Folgendes nicht in den Papierkorb legen:\n%@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew n’a pas pu placer ces éléments dans la corbeille :\n%@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew no pudo mover esto a la papelera:\n%@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewは次のものをゴミ箱に移動できませんでした：\n%@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 无法将以下内容移到废纸篓：\n%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew não conseguiu mover isto para o Lixo:\n%@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew non è riuscito a spostare questi elementi nel Cestino:\n%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew가 다음을 휴지통으로 옮기지 못했습니다:\n%@"
+          }
+        }
+      }
+    },
+    "Homebrew couldn't quit: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew konnte Folgendes nicht beenden: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew n’a pas pu quitter : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew no pudo cerrar: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewは次のアプリを終了できませんでした：%@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 无法退出：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew não conseguiu encerrar: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew non è riuscito a chiudere: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew가 다음을 종료하지 못했습니다: %@"
+          }
+        }
+      }
+    },
     "Homebrew couldn't reach the network": {
       "localizations": {
         "de": {
@@ -38212,6 +38316,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homebrew가 네트워크에 연결할 수 없음"
+          }
+        }
+      }
+    },
+    "Homebrew couldn't remove from your login items: %@. Remove what is still listed in System Settings ▸ General ▸ Login Items.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew konnte Folgendes nicht aus deinen Anmeldeobjekten entfernen: %@. Entferne unter Systemeinstellungen ▸ Allgemein ▸ Anmeldeobjekte, was dort noch aufgeführt ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew n’a pas pu supprimer de vos éléments d’ouverture : %@. Supprimez ce qui figure encore dans Réglages Système ▸ Général ▸ Ouverture."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew no pudo eliminar de tus ítems de inicio: %@. Elimina lo que siga apareciendo en Ajustes del Sistema ▸ General ▸ Ítems de inicio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewはログイン項目から次のものを削除できませんでした：%@。「システム設定」▸「一般」▸「ログイン項目」にまだ表示されているものを削除してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 无法从登录项中移除：%@。请在“系统设置”▸“通用”▸“登录项”中移除仍列出的项目。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew não conseguiu remover dos seus itens de início: %@. Remova o que ainda aparecer em Ajustes do Sistema ▸ Geral ▸ Itens de Início."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew non è riuscito a rimuovere dagli elementi login: %@. Rimuovi ciò che è ancora elencato in Impostazioni di Sistema ▸ Generali ▸ Elementi login."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew가 로그인 항목에서 다음을 제거하지 못했습니다: %@. 시스템 설정 ▸ 일반 ▸ 로그인 항목에 아직 남아 있는 항목을 제거하세요."
           }
         }
       }
@@ -40502,6 +40658,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homebrew가 업데이트"
+          }
+        }
+      }
+    },
+    "Homebrew warned: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew warnt: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avertissement de Homebrew : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew avisa: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewからの警告：%@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 警告：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso do Homebrew: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avviso di Homebrew: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 경고: %@"
           }
         }
       }
@@ -105584,6 +105792,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS는 Tankard를 다시 시작한 후에만 적용할 수 있습니다."
+          }
+        }
+      }
+    },
+    "macOS may ask to let Tankard control System Events. Homebrew uses that to remove the login item, and waits up to a few minutes for your answer. If you don't allow it, the rest is still removed. You can remove the login item yourself in System Settings ▸ General ▸ Login Items.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS fragt eventuell, ob Tankard „System Events“ steuern darf. Homebrew entfernt damit das Anmeldeobjekt und wartet bis zu einigen Minuten auf deine Antwort. Wenn du es nicht erlaubst, wird der Rest trotzdem entfernt. Das Anmeldeobjekt kannst du selbst unter Systemeinstellungen ▸ Allgemein ▸ Anmeldeobjekte entfernen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS peut demander si Tankard peut contrôler System Events. Homebrew s’en sert pour supprimer l’élément d’ouverture et attend votre réponse pendant quelques minutes au plus. Si vous refusez, le reste est quand même supprimé. Vous pouvez supprimer l’élément d’ouverture vous-même dans Réglages Système ▸ Général ▸ Ouverture."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es posible que macOS pregunte si Tankard puede controlar System Events. Homebrew lo usa para eliminar el ítem de inicio y espera tu respuesta unos minutos como máximo. Si no lo permites, el resto se elimina igualmente. Puedes eliminar el ítem de inicio tú mismo en Ajustes del Sistema ▸ General ▸ Ítems de inicio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TankardによるSystem Eventsの制御を許可するか、macOSが確認することがあります。Homebrewはこれを使ってログイン項目を削除し、最大で数分間、応答を待ちます。許可しなくても、残りは削除されます。ログイン項目は「システム設定」▸「一般」▸「ログイン項目」で自分で削除できます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 可能会询问是否允许 Tankard 控制“System Events”。Homebrew 用它来移除登录项，并最多等待几分钟以获得你的回答。如果你不允许，其余内容仍会被移除。你可以在“系统设置”▸“通用”▸“登录项”中自行移除该登录项。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O macOS pode perguntar se o Tankard pode controlar o System Events. O Homebrew usa isso para remover o item de início e espera sua resposta por alguns minutos no máximo. Se você não permitir, o resto é removido mesmo assim. Você pode remover o item de início em Ajustes do Sistema ▸ Geral ▸ Itens de Início."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS potrebbe chiedere se Tankard può controllare System Events. Homebrew lo usa per rimuovere l’elemento login e attende la tua risposta per qualche minuto al massimo. Se non lo consenti, il resto viene comunque rimosso. Puoi rimuovere l’elemento login in Impostazioni di Sistema ▸ Generali ▸ Elementi login."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS가 Tankard의 System Events 제어를 허용할지 물을 수 있습니다. Homebrew는 이를 사용해 로그인 항목을 제거하며 최대 몇 분 동안 응답을 기다립니다. 허용하지 않아도 나머지는 제거됩니다. 로그인 항목은 시스템 설정 ▸ 일반 ▸ 로그인 항목에서 직접 제거할 수 있습니다."
           }
         }
       }

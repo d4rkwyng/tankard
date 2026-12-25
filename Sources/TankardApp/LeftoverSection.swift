@@ -68,6 +68,7 @@ struct LeftoverSection: View {
             }
             .frame(height: height(plan))
             .accessibilityIdentifier("uninstall.leftovers.list")
+            if let ask = LeftoverText.systemEvents(plan) { note(ask) }
             if !plan.items.isEmpty { note(String(localized: "Other apps may use some of these. You can put back what is in the Trash, but not what is deleted for good.")) }
         }
     }

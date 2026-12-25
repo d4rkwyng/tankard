@@ -690,8 +690,12 @@ asks first, because the reinstall compiles.
   - If macOS doesn't let Tankard look into a folder, the sheet says the list may not be
     complete. If Tankard can't tell exactly what Homebrew would remove, it says so and doesn't
     offer the box. You can still run `brew uninstall --zap <name>` in Terminal.
-  - Files still there afterwards are named in the uninstall window. The previous versions
-    Tankard keeps are not touched.
+  - For an app with a login item, macOS may ask to let Tankard control System Events, which
+    Homebrew uses to remove it. If you don't allow it, the rest is still removed.
+  - The previous versions Tankard keeps are not touched.
+- **What Homebrew couldn't remove:** the window says **Uninstall finished with a warning** and
+  names it: a login item (remove it in System Settings ▸ General ▸ Login Items), a file that is
+  still there, an app that didn't quit, or anything else Homebrew warned about.
 - **Several versions of a formula** (after an upgrade with **Keep the previous version**, or
   a rollback): the confirmation says "Removes all installed versions of x (1.0, 1.1)", and
   Tankard runs `brew uninstall` once per version. Afterwards it checks what is still
