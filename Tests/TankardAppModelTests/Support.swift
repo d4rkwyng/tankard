@@ -578,7 +578,11 @@ func tempDir() throws -> URL {
     return dir
 }
 
-/// Polls `condition` on the main actor until true or `timeout` passes.
+/// Polls `condition` on the main actor until true, or until `timeout` has
+/// passed and it has looked at least 100 times (about 1 s of looks when
+/// nothing else runs). Time alone isn't enough: on a slow runner the whole
+/// suite shares one main actor, and 30 s went by in only a few looks, so a
+/// wait gave up on work that had hardly had a turn (PR 162's CI run).
 /// It returns as soon as the condition holds, so the timeout costs nothing
 /// on success; it is only how long a broken test hangs. 30 s, not 5: the
 /// whole suite runs at once and on GitHub's macos-15 runner (3 slow cores)
@@ -586,9 +590,11 @@ func tempDir() throws -> URL {
 @MainActor
 func waitUntil(timeout: Duration = .seconds(30), _ condition: @MainActor () -> Bool) async -> Bool {
     let deadline = ContinuousClock.now + timeout
+    var looks = 1
     while !condition() {
-        if ContinuousClock.now > deadline { return false }
+        if looks >= 100, ContinuousClock.now > deadline { return false }
         try? await Task.sleep(for: .milliseconds(10))
+        looks += 1
     }
     return true
 }
