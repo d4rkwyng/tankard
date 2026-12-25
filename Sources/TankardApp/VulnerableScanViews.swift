@@ -96,7 +96,7 @@ struct VulnerableEmptyState: View {
                 if status == .running {
                     ProgressView().controlSize(.large)
                 } else {
-                    Image(systemName: status == .notScanned ? "shield" : "checkmark.shield")
+                    Image(systemName: status.emptyIcon)
                 }
             }
         } description: {

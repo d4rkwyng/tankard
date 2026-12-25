@@ -879,6 +879,7 @@
 "No matches" = "No matches";
 "No new upgrades" = "No new upgrades";
 "No package matches “%@”." = "No package matches “%@”.";
+"No packages checked" = "No packages checked";
 "No packages in this group." = "No packages in this group.";
 "No packages listed." = "No packages listed.";
 "No restore points yet. One is saved before the next upgrade." = "No restore points yet. One is saved before the next upgrade.";
@@ -1449,6 +1450,7 @@
 "The last %lld automatic runs. brew's full output is in %@." = "The last %lld automatic runs. brew's full output is in %@.";
 "The last background check for new versions failed. Tankard tries again later; Refresh checks now." = "The last background check for new versions failed. Tankard tries again later; Refresh checks now.";
 "The last scan (%@) found none." = "The last scan (%@) found none.";
+"The last scan (%@) had nothing it could check." = "The last scan (%@) had nothing it could check.";
 "The last upgrade didn't finish" = "The last upgrade didn't finish";
 "The line starts after the next upgrade run." = "The line starts after the next upgrade run.";
 "The list changed while this sheet was open, so nothing was removed. Check the new list, then click Remove again." = "The list changed while this sheet was open, so nothing was removed. Check the new list, then click Remove again.";

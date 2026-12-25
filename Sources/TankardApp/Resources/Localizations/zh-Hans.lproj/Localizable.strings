@@ -879,6 +879,7 @@
 "No matches" = "无匹配项";
 "No new upgrades" = "没有新的升级";
 "No package matches “%@”." = "没有与“%@”匹配的软件包。";
+"No packages checked" = "未检查任何软件包";
 "No packages in this group." = "此分组中没有软件包。";
 "No packages listed." = "未列出任何软件包。";
 "No restore points yet. One is saved before the next upgrade." = "暂无还原点。下次升级前会保存一个。";
@@ -1449,6 +1450,7 @@
 "The last %lld automatic runs. brew's full output is in %@." = "最近 %lld 次自动运行。brew 的完整输出位于 %@。";
 "The last background check for new versions failed. Tankard tries again later; Refresh checks now." = "上次在后台检查新版本失败。Tankard 稍后会重试；点按“刷新”可立即检查。";
 "The last scan (%@) found none." = "上次扫描（%@）未发现任何漏洞。";
+"The last scan (%@) had nothing it could check." = "上次扫描（%@）没有可检查的内容。";
 "The last upgrade didn't finish" = "上次升级未完成";
 "The line starts after the next upgrade run." = "下次升级后开始显示折线。";
 "The list changed while this sheet was open, so nothing was removed. Check the new list, then click Remove again." = "此窗口打开期间列表发生了变化，因此没有移除任何内容。请查看新列表，然后再次点按“移除”。";

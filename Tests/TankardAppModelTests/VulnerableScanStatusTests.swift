@@ -55,6 +55,28 @@ struct VulnerableScanStatusTests {
         #expect(s.emptyMessage(now: now).contains("brew says the scan is incomplete: 2 not checked: 2 with no source repository brew can match."))
     }
 
+    /// brew vulns can only check what it can match: with every installed
+    /// package skipped it checks none, and that isn't a clean result.
+    @Test func nothingCheckedIsNotAClearResult() {
+        let now = Date()
+        let skipped = VulnerableScanStatus(state: .idle, scan: scan(checked: 0, complete: false, at: now))
+        #expect(skipped.emptyTitle == "No packages checked")
+        #expect(skipped.emptyMessage(now: now) == "The last scan (just now) had nothing it could check. brew says the scan is incomplete: 2 not checked: 2 with no source repository brew can match.")
+        #expect(skipped.emptyIcon == "shield")
+        // Nothing installed at all.
+        let none = VulnerableScanStatus(state: .idle, scan: scan(checked: 0, at: now))
+        #expect(none.emptyTitle == "No packages checked")
+        #expect(none.emptyMessage(now: now) == "The last scan (just now) had nothing it could check.")
+    }
+
+    @Test func onlyACheckedScanGetsTheCheckmark() {
+        let now = Date()
+        #expect(VulnerableScanStatus(state: .idle, scan: scan(at: now)).emptyIcon == "checkmark.shield")
+        #expect(VulnerableScanStatus(state: .idle, scan: nil).emptyIcon == "shield")
+        #expect(VulnerableScanStatus(state: .failed("network down"), scan: nil).emptyIcon == "exclamationmark.shield")
+        #expect(VulnerableScanStatus(state: .unsupported("no vulns"), scan: nil).emptyIcon == "exclamationmark.shield")
+    }
+
     @Test func runningFailedUnsupported() {
         let last = scan(at: Date())
         let running = VulnerableScanStatus(state: .running, scan: last)
