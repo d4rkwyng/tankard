@@ -422,6 +422,7 @@
 "Clean Up stopped: Homebrew's download cache moved to another folder after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "クリーンアップを停止しました。クリック後に Homebrew のダウンロードキャッシュが別のフォルダに変わったため、プレビューに表示されたものとは別のファイルが削除される可能性があります。もう一度クリーンアップを開いて、現在削除される内容を確認してください。";
 "Clean Up stopped: brew.env changed after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "クリーンアップを停止しました。クリック後に brew.env が変更されたため、プレビューに表示されたものとは別のファイルが削除される可能性があります。もう一度クリーンアップを開いて、現在削除される内容を確認してください。";
 "Clean Up would free about %@, old versions and logs included." = "クリーンアップで約 %@ 空きます（古いバージョンとログを含む）。";
+"Clean Up would free about %@, logs included. Kept old versions stay." = "クリーンアップで約 %@ 空きます（ログを含む）。保持している古いバージョンは残ります。";
 "Clean Up…" = "クリーンアップ…";
 "Clean up" = "クリーンアップ";
 "Clean up Homebrew" = "Homebrewをクリーンアップ";

@@ -422,6 +422,7 @@
 "Clean Up stopped: Homebrew's download cache moved to another folder after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "清理已停止：Homebrew 的下载缓存在你点按后移到了另一个文件夹，因此可能会移除与预览所示不同的文件。请重新打开“清理”，查看现在会移除哪些内容。";
 "Clean Up stopped: brew.env changed after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "清理已停止：brew.env 在你点按后发生了更改，因此可能会移除与预览所示不同的文件。请重新打开“清理”，查看现在会移除哪些内容。";
 "Clean Up would free about %@, old versions and logs included." = "清理大约可释放 %@，包括旧版本和日志。";
+"Clean Up would free about %@, logs included. Kept old versions stay." = "清理大约可释放 %@，包括日志。保留的旧版本不会删除。";
 "Clean Up…" = "清理…";
 "Clean up" = "清理";
 "Clean up Homebrew" = "清理 Homebrew";

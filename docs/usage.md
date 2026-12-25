@@ -1015,7 +1015,8 @@ The **Services** tab (⌘3) lists `brew services`. Select one to see its details
 - **Homebrew ▸ Storage…** shows what uses your disk: the total, then groups, biggest first.
   Click a group to see each item in it, and a package to select it in Installed.
   - **Apps** and **Command-line packages**, with old versions of formulae listed apart.
-  - **Download cache**, with **Clean Up…** and about how much it would free.
+  - **Download cache**, with **Clean Up…** and about how much it would free. Old versions
+    aren't counted while **Keep the previous version after upgrades** is on: Clean Up leaves them.
   - **Kept previous versions**: the [copies for Put Back](#put-an-apps-previous-version-back).
     **Remove…** deletes one, after a confirmation.
   - **Safety copies** from Replace with Homebrew's Version, with **Show in Finder** only: one
