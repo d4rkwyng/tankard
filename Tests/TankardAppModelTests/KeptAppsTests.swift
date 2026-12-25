@@ -647,6 +647,8 @@ struct KeptAppsStoreTests {
         s.store.reloadKeptApps()
         await s.store.keptAppsTask?.value
         #expect(s.store.installedVersionText(s.foo) == "1.0 (Homebrew record: 2.0)")
+        // Alone, for the list's narrow column and "Pinned at": the app on disk, never the record.
+        #expect(s.store.versionOnDisk(s.foo) == "1.0")
         await s.store.reinstallAfterPutBack(s.foo)
         #expect(s.runner.log.withLock { $0.contains(["unpin", "--cask", "homebrew/cask/foo"]) })
     }

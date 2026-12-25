@@ -889,9 +889,10 @@ Tankard puts the older app in place, checks its version and signature, deletes t
 app, and pins the cask so it isn't upgraded again. If any check fails, the newer app goes back.
 macOS may ask for App Management permission. The copy stays, so you can do this again later.
 
-Homebrew isn't part of this, so its record still names the newer version. Tankard shows both:
-"1.0 (Homebrew record: 2.0)". To go forward again, click **Reinstall** there or in Restore
-Points: it unpins the app and installs the version Homebrew has now.
+Homebrew isn't part of this, so its record still names the newer version. The Installed list
+shows the version really on disk; Details and Restore Points show both: "1.0 (Homebrew record:
+2.0)". To go forward again, click **Reinstall** in either: it unpins the app and installs the
+version Homebrew has now.
 
 If Tankard quits or crashes in the middle, both apps are still there. The next launch says
 which version is in place and where the other one is (next to it, named like

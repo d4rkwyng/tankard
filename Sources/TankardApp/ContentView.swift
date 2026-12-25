@@ -850,7 +850,10 @@ struct PackageTable: View {
             .width(min: 150, ideal: 180)
 
             TableColumn("Installed", value: \Package.installedVersion, comparator: .localizedStandard) { p in
-                VersionText(text: store.installedVersionText(p))
+                // Put back: the version on disk. With Homebrew's record beside it
+                // the column cuts the text off, so that is in the help and Details.
+                VersionText(text: store.putBackCopy(p) == nil ? store.installedVersionText(p) : store.versionOnDisk(p),
+                            help: store.installedVersionText(p))
             }
             .width(min: 80, ideal: 130)
 

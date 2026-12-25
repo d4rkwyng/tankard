@@ -174,6 +174,12 @@ extension AppStore {
         return c
     }
 
+    /// The version of the app on disk, alone: where both versions don't fit
+    /// (the Installed column) or only this one is true ("Pinned at").
+    public func versionOnDisk(_ p: Package) -> String {
+        putBackCopy(p)?.displayVersion ?? p.installedVersion
+    }
+
     /// The Installed version, with what is really on disk after a put-back.
     public func installedVersionText(_ p: Package) -> String {
         guard let c = putBackCopy(p) else { return p.installedVersionDisplay }

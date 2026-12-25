@@ -138,11 +138,12 @@ struct PackageDetail: View {
                     row(String(localized: "Installed"), installedText ?? p.installedVersionDisplay)
                     if let reinstallNewer {
                         GridRow {
-                            Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+                            Text(verbatim: "")
                             Button("Reinstall", action: reinstallNewer)
                                 .controlSize(.small)
                                 .disabled(!canUpgrade)
                                 .help("Unpins the app and installs the version Homebrew has now.")
+                                .frame(maxWidth: .infinity, alignment: .trailing)
                         }
                     }
                     if p.installedVersions.count > 1 {
@@ -252,6 +253,7 @@ struct PackageDetail: View {
                 .monospacedDigit()
                 .lineLimit(2)
                 .truncationMode(.middle)
+                .multilineTextAlignment(.trailing)
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .textSelection(.enabled)
         }

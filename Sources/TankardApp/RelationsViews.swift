@@ -45,7 +45,7 @@ struct PackageRelationsSection: View {
             VStack(alignment: .leading, spacing: 12) {
                 // 0.8.6 (VM test L2): not for a package brew can't read.
                 if PinCommands.offered(for: package) {
-                    PinBox(package: package, busy: store.isBusy, running: store.quickAction,
+                    PinBox(package: package, version: store.versionOnDisk(package), busy: store.isBusy, running: store.quickAction,
                            stop: { store.stopQuickAction() }) { pin in
                         store.setPinned(package, pin)
                     }
@@ -71,6 +71,8 @@ struct PackageRelationsSection: View {
 
 struct PinBox: View {
     var package: Package
+    /// What the pin keeps: the app on disk, also after a put-back.
+    var version: String
     var busy: Bool
     var running: String?
     var stop: () -> Void
@@ -84,7 +86,7 @@ struct PinBox: View {
             VStack(alignment: .leading, spacing: 7) {
                 HStack(spacing: 6) {
                     PinnedBadge()
-                    Text("Pinned at \(p.installedVersion)").font(.system(size: 12, weight: .medium))
+                    Text("Pinned at \(version)").font(.system(size: 12, weight: .medium))
                 }
                 Text(PinnedNote.text(p))
                     .font(.system(size: 11.5))
@@ -122,12 +124,12 @@ struct PinBox: View {
                 .help("\(command): upgrades will leave it out")
                 // Wraps rather than truncating: a long version (or the
                 // narrow detail pane at 1040x620) cut the sentence off.
-                Text("Keeps \(p.installedVersion); upgrades skip it")
+                Text("Keeps \(version); upgrades skip it")
                     .font(.system(size: 11)).foregroundStyle(.secondary)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .help("Keeps \(p.installedVersion); upgrades skip it")
+                    .help("Keeps \(version); upgrades skip it")
                 if let running, running.hasPrefix("brew pin") {
                     ProgressView().controlSize(.small)
                     Button("Stop", action: stop)

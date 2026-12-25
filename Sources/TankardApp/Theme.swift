@@ -644,6 +644,8 @@ private struct SegmentActions<Value: Hashable & Identifiable>: ViewModifier {
 struct VersionText: View {
     var text: String
     var same = false
+    /// More than the text, when it says less than is known.
+    var help: String?
     @Environment(\.backgroundProminence) private var prominence
     @Environment(\.theme) private var theme
 
@@ -654,7 +656,7 @@ struct VersionText: View {
             .monospacedDigit()
             .lineLimit(1)
             .truncationMode(.middle)
-            .help(text)
+            .help(help ?? text)
     }
 }
 
