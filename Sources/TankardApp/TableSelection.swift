@@ -436,7 +436,9 @@ struct TableTypeSelect: NSViewRepresentable {
             }
             clickMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] event in
                 nonisolated(unsafe) let e = event
-                MainActor.assumeIsolated { self?.takeFocusFromSearchField(e) }
+                MainActor.assumeIsolated {
+                    if let t = self?.table { SearchFieldClick.moveFocus(to: t, for: e) }
+                }
                 return event
             }
         }
@@ -446,18 +448,6 @@ struct TableTypeSelect: NSViewRepresentable {
             if let m = clickMonitor { NSEvent.removeMonitor(m) }
             monitor = nil
             clickMonitor = nil
-        }
-
-        /// The first click on a result after typing in the search field only
-        /// ended the typing and selected nothing. The table takes the focus
-        /// before the click reaches it, so that click selects the row.
-        private func takeFocusFromSearchField(_ event: NSEvent) {
-            guard let t = table, let w = t.window, event.window === w, !t.isHiddenOrHasHiddenAncestor,
-                  let editor = w.firstResponder as? NSTextView, editor.isFieldEditor,
-                  editor.delegate is NSSearchField,
-                  let hit = w.contentView?.superview?.hitTest(event.locationInWindow) ?? w.contentView?.hitTest(event.locationInWindow),
-                  hit === t || hit.isDescendant(of: t) else { return }
-            w.makeFirstResponder(t)
         }
 
         /// 0.8.8 (gauntlet 15): the down arrow in the toolbar's search
