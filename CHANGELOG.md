@@ -6,6 +6,8 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+## [0.9.18] - 2026-12-26
+
 ### Added
 - **An app's previous version can be put back.** With "Keep the previous version after upgrades" on, Tankard copies an app (cask) before upgrading it and keeps one copy. Restore Points then shows **Put Back…** next to it: quit the app, confirm, and the older version goes back in and is pinned. If the copy can't be made, that app's upgrade waits and says why. Casks that run an installer or install more than an app are upgraded as before, without a copy.
 - **Homebrew ▸ Storage… shows what uses your disk.** The total is on top, then apps, command-line packages (old versions apart), the download cache with what Clean Up would free, the previous versions of apps Tankard keeps, and the safety copies from Replace with Homebrew's Version. Click a package to select it in Installed. A kept previous version can be removed there, after a confirmation. A small line shows the total after each of the last 50 upgrade runs.
@@ -855,7 +857,8 @@ First release.
 - Opens instantly from a cache; no telemetry; runs brew with a clean environment.
 - `tankard status` command-line tool (table or JSON).
 
-[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.17...HEAD
+[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.18...HEAD
+[0.9.18]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.18
 [0.9.17]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.17
 [0.9.16]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.16
 [0.9.15]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.15
