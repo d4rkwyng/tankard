@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import TankardCore
 
@@ -421,12 +422,46 @@ public enum LaunchServicesVersion {
     }
 
     /// Reads the loaded version for `pid`, or nil. Runs two short processes; call off the main actor.
-    public static func read(pid: Int32, timeout: TimeInterval = 3, run: (String, [String], TimeInterval) -> String? = Self.runTool) -> String? {
+    ///
+    /// A process macOS holds back ("… is an app downloaded from the
+    /// Internet", asked after a cask upgrade) has no version there yet
+    /// (measured on 26: NULL until the user answers). The kernel knows the
+    /// file it was started from: when that is still the file on disk, it
+    /// runs the version on disk. APFS doesn't use a file number twice, so an
+    /// app replaced since then never matches.
+    public static func read(pid: Int32, timeout: TimeInterval = 3, run: (String, [String], TimeInterval) -> String? = Self.runTool,
+                            started: (Int32) -> FileOnDisk? = Self.startedFrom, onDisk: (String) -> FileOnDisk? = Self.fileOnDisk,
+                            diskVersion: (String) -> String? = { InstalledBundleFacts.read($0).cfBundleVersion }) -> String? {
         guard pid > 0 else { return nil }
         guard let found = run("/usr/bin/lsappinfo", ["find", "pid=\(pid)"], timeout),
               let asn = parseASN(find: found),
               let info = run("/usr/bin/lsappinfo", ["info", "-only", "version", "-app", asn], timeout) else { return nil }
-        return parseVersion(info: info)
+        if let v = parseVersion(info: info) { return v }
+        guard let file = started(pid), file == onDisk(file.path),
+              let end = file.path.range(of: ".app/Contents/MacOS/", options: .backwards) else { return nil }
+        return diskVersion(file.path[..<end.lowerBound] + ".app")
+    }
+
+    public struct FileOnDisk: Equatable, Sendable {
+        public var path: String
+        public var number: UInt64
+        public var device: UInt32
+    }
+
+    /// The executable `pid` runs: the first file mapped into it.
+    public static func startedFrom(_ pid: Int32) -> FileOnDisk? {
+        var r = proc_regionwithpathinfo()
+        let size = Int32(MemoryLayout<proc_regionwithpathinfo>.size)
+        guard proc_pidinfo(pid, PROC_PIDREGIONPATHINFO, 0, &r, size) == size else { return nil }
+        let path = withUnsafeBytes(of: &r.prp_vip.vip_path) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        let st = r.prp_vip.vip_vi.vi_stat
+        return path.isEmpty || st.vst_ino == 0 ? nil : FileOnDisk(path: path, number: st.vst_ino, device: st.vst_dev)
+    }
+
+    public static func fileOnDisk(_ path: String) -> FileOnDisk? {
+        var st = stat()
+        guard stat(path, &st) == 0 else { return nil }
+        return FileOnDisk(path: path, number: st.st_ino, device: UInt32(bitPattern: st.st_dev))
     }
 
     public static func runTool(_ path: String, _ args: [String], _ timeout: TimeInterval) -> String? {
