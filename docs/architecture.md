@@ -1447,6 +1447,14 @@ does and leaves the removing to brew.
   `ZapPlan.needsNewConsent` stops anything new or worse. An open app stops both. brew exits 0 even
   if a file couldn't be removed, so the confirmed paths are looked at after the run, before the
   sheet says it is finished.
+- *Stopped partway.* brew moves the app into `Caskroom/<token>/<version>/` before the steps that
+  need sudo. `HalfRemovedCask.find` sees that on disk (a real app where brew keeps a link), so it
+  also works after a crash or relaunch. Put Back moves it with `RENAME_EXCL` and makes the link
+  again. Finish first moves the copy to `<version>/.tankard-kept/`, after which a plain uninstall
+  works; brew removes that folder when it succeeds. `--force` is not used: it deletes the copy
+  before the password is asked for. `brew reinstall` forces the same way inside, so Reinstall
+  and Upgrade are held. brew removes what is in Applications, so an app there
+  refuses both. Suites (`suite` in a cask) are not covered.
 - *What brew couldn't do.* `UninstallWarnings` reads brew's `Warning:` lines of every cask
   uninstall (login items, apps that didn't quit, files not trashed, any other but deprecations).
   `UpgradeSession.leftBehind` turns the title into "finished with a warning"; `appNotices` names

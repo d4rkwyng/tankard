@@ -695,7 +695,20 @@ asks first, because the reinstall compiles.
     offer the box. You can still run `brew uninstall --zap <name>` in Terminal.
   - For an app with a login item, macOS may ask to let Tankard control System Events, which
     Homebrew uses to remove it. If you don't allow it, the rest is still removed.
+  - macOS may also ask about data from other apps and your Desktop and Downloads folders. An
+    app's folder in ~/Library/Containers usually stays unless Tankard has **Full Disk Access**
+    (System Settings ▸ Privacy & Security); the result says so.
   - The previous versions Tankard keeps are not touched.
+- **An uninstall that stopped partway:** Homebrew takes an app out of Applications before it
+  asks for the password. If you cancel, the app is then in Homebrew's own folder. The finished
+  window and the app's details say where, also after you reopen Tankard, and offer:
+  - **Put Back in Applications.** Tankard checks the app's signature and version first and never
+    replaces an app that is already there. Settings or background services that were already
+    removed don't come back.
+  - **Finish Uninstalling…** runs the uninstall again, after a confirmation, and may ask for the
+    password again. If you cancel again, both choices are still there.
+  - If you installed the app again in the meantime, there are two copies. Tankard shows both
+    places and touches neither.
 - **What Homebrew couldn't remove:** the window says **Uninstall finished with a warning** and
   names it: a login item (remove it in System Settings ▸ General ▸ Login Items), a file that is
   still there, an app that didn't quit, or anything else Homebrew warned about.
