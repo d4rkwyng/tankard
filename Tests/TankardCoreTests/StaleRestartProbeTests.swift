@@ -32,9 +32,22 @@ struct StaleRestartProbeTests {
         let path = dir.appendingPathComponent("netstat").path
         try "#!/bin/sh\nsleep 30\n".write(toFile: path, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: path)
-        let started = Date()
-        let reading = await Task.detached { RemoteSessionProbe.run(netstat: path) }.value
+        let (reading, took) = await Self.timed { RemoteSessionProbe.run(netstat: path) }
         #expect(reading == nil)
-        #expect(Date().timeIntervalSince(started) < 15, "a hung netstat must time out")
+        #expect(took < 15, "a hung netstat must time out")
+    }
+
+    /// Runs `body` on a thread of its own and times only the call. In a
+    /// task, the time also held the wait for one of the pool's few threads
+    /// (17 s on GitHub's runner for a call that gives up after 4), and the
+    /// call kept that thread from the other tests.
+    static func timed<T: Sendable>(_ body: @escaping @Sendable () -> T) async -> (T, TimeInterval) {
+        await withCheckedContinuation { c in
+            Thread {
+                let started = Date()
+                let result = body()
+                c.resume(returning: (result, Date().timeIntervalSince(started)))
+            }.start()
+        }
     }
 }
