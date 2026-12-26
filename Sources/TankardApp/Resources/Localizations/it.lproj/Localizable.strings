@@ -857,6 +857,7 @@
 "More" = "Altro";
 "More filters" = "Altri filtri";
 "More filters: Vulnerable, Pinned (packages brew won't upgrade), Installed by you (packages you installed yourself, not ones pulled in as dependencies), Has notes, Deprecated" = "Altri filtri: Vulnerabili, Bloccati (pacchetti che brew non aggiorna), Installati da te (pacchetti che hai installato tu, non quelli arrivati come dipendenze), Con note, Obsoleti";
+"Most installed this month" = "I più installati questo mese";
 "Move that one to the Trash." = "Sposta quella nel Cestino.";
 "Move the backed-up app from Caskroom back to Applications, or use Reinstall to download a fresh copy. Retrying the upgrade will not restore the app." = "Sposta l’app di backup dal Caskroom di nuovo in Applicazioni, oppure usa Reinstalla per scaricare una copia nuova. Riprovare l’aggiornamento non ripristina l’app.";
 "Moved to the Trash (%lld)" = "Spostati nel Cestino (%lld)";

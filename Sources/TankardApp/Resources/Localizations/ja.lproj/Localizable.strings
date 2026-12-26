@@ -857,6 +857,7 @@
 "More" = "その他";
 "More filters" = "その他のフィルタ";
 "More filters: Vulnerable, Pinned (packages brew won't upgrade), Installed by you (packages you installed yourself, not ones pulled in as dependencies), Has notes, Deprecated" = "その他のフィルタ: 脆弱性あり、ピン留め(brewがアップグレードしないパッケージ)、自分でインストール(依存関係ではなく自分でインストールしたパッケージ)、メモあり、非推奨";
+"Most installed this month" = "今月最も多くインストールされたもの";
 "Move that one to the Trash." = "そちらはゴミ箱に入れてください。";
 "Move the backed-up app from Caskroom back to Applications, or use Reinstall to download a fresh copy. Retrying the upgrade will not restore the app." = "Caskroom にあるバックアップのアプリをアプリケーションフォルダに戻すか、再インストールして新しいコピーをダウンロードしてください。アップグレードを再試行してもアプリは復元されません。";
 "Moved to the Trash (%lld)" = "ゴミ箱に移動（%lld）";

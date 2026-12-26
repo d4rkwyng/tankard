@@ -356,6 +356,26 @@ public enum CatalogSearch {
         return hits.prefix(limit).map(\.1)
     }
 
+    /// Discover before a search: the packages with the most 30-day installs
+    /// (`popularity`, by id), most first. A package without a count, a
+    /// deprecated and a disabled one are left out; the filters are search's.
+    /// Ties: by name, then formula before cask, then by id.
+    public static func mostInstalled(in entries: [CatalogEntry], popularity: [String: Int], kind: CatalogKindFilter = .all,
+                                     bottledOnly: Bool = false, limit: Int = 50) -> [CatalogEntry] {
+        var hits: [(Int, CatalogEntry)] = []
+        for (i, e) in entries.enumerated() where kind.includes(e.kind) && !(bottledOnly && e.bottle == .fromSource) && !e.deprecated && !e.disabled {
+            if i % 512 == 0, Task.isCancelled { return [] }
+            if let n = popularity[e.id], n > 0 { hits.append((n, e)) }
+        }
+        hits.sort { a, b in
+            if a.0 != b.0 { return a.0 > b.0 }
+            if a.1.name != b.1.name { return a.1.name < b.1.name }
+            if a.1.kind != b.1.kind { return a.1.kind == .formula }
+            return a.1.id < b.1.id
+        }
+        return hits.prefix(limit).map(\.1)
+    }
+
     /// 0 pours a bottle (or is a cask), 1 not known yet, 2 compiles.
     static func bottleRank(_ e: CatalogEntry) -> Int {
         switch e.bottle {
