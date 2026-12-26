@@ -93,9 +93,6 @@ public extension AppStore {
             if !u.needsRestart.isEmpty && !u.hasProblems {
                 return String(localized: "Upgrade finished; restart needed")
             }
-            if !u.restartUnverified.isEmpty && !u.hasProblems {
-                return String(localized: "Upgrade finished; couldn't check restart")
-            }
             return u.hasProblems || !u.finishedCleanly
                 ? String(localized: "Upgrade finished with problems") : String(localized: "Upgrade finished")
         }
@@ -245,9 +242,10 @@ public extension AppStore {
 
 public extension UpgradeSession {
     /// 0.8.5: every step done, nothing failed, stopped, skipped or left
-    /// for Terminal.
+    /// for Terminal. An app whose version couldn't be read doesn't count
+    /// against it: the upgrade worked, and `restartUnverifiedLine` says it.
     var finishedCleanly: Bool {
-        isFinished && !hasProblems && needsRestart.isEmpty && restartUnverified.isEmpty && sudoCommand == nil && !items.isEmpty && items.allSatisfy { $0.state == .done }
+        isFinished && !hasProblems && needsRestart.isEmpty && sudoCommand == nil && !items.isEmpty && items.allSatisfy { $0.state == .done }
     }
 
     /// 0.8.5: what a progress panel that closed itself posts: "Tankard
@@ -275,9 +273,7 @@ public extension UpgradeSession {
         let needsRestartOnly = !needsRestart.isEmpty && !hasProblems
         let title = needsRestartOnly
             ? String(localized: "Upgrade finished; restart needed")
-            : (!hasProblems && !restartUnverified.isEmpty
-                ? String(localized: "Upgrade finished; couldn't check restart")
-                : (hasProblems || !finishedCleanly)
+            : ((hasProblems || !finishedCleanly)
                 ? String(localized: "The upgrade finished with problems")
                 : String(localized: "The upgrade finished"))
         let body = hasProblems || !finishedCleanly

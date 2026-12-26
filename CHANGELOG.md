@@ -12,6 +12,7 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ### Fixed
 - **On macOS 27, Tankard can tell again whether an open app restarted after its upgrade.** Every app that was open ended as "Couldn't check whether … restarted after the update", because macOS 27 reports a running app's version in a new format. An app still on its old version now gets its Restart button, and one that restarted is not mentioned.
+- When Tankard can't tell whether an open app is on its new version, the upgrade ends as complete, with one small line naming the apps to reopen. It used to change the title, add a count and show a warning for each app.
 - Upgrading Tankard along with other apps no longer adds a restart line for Tankard itself. Relaunch Tankard is the one to use.
 - **The first click on a search result selects it.** After typing in the search field of Installed or Discover, the first click on a row only left the field, and a second one was needed.
 - **The upgrade plan names only the open apps Homebrew will close.** It said every open app "will be closed and opened again", but Homebrew closes an app only when its cask says how. The others keep running their old version, and the plan now says that, with Restart after the upgrade as before.

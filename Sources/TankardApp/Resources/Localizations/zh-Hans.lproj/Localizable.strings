@@ -184,7 +184,6 @@
 "%lld newer" = "%lld 个较新";
 "%lld no bottle" = "%lld 个无 bottle";
 "%lld not checked" = "%lld 个未检查";
-"%lld not checked for a restart" = "%lld 个未检查是否需要重新启动";
 "%lld not included" = "%lld 个未包含";
 "%lld of %lld" = "%lld / %lld";
 "%lld of %lld versions" = "%lld / %lld 个版本";
@@ -1107,6 +1106,7 @@
 "Removing tap" = "正在移除 tap";
 "Removing the copy…" = "正在删除副本…";
 "Removing unused dependencies" = "正在移除未使用的依赖项";
+"Reopen %@ to be sure of using the new version." = "重新打开%@，以确保使用新版本。";
 "Reopen Tankard yourself" = "请自行重新打开 Tankard";
 "Replace" = "替换";
 "Replace %@ with Homebrew's version" = "用 Homebrew 的版本替换 %@";
@@ -1639,7 +1639,6 @@
 "Upgrade everything except what would build from source: %@. Shows the plan first." = "升级除需从源码构建之外的全部：%@。会先显示计划。";
 "Upgrade finished" = "升级已完成";
 "Upgrade finished with problems" = "升级已完成，但有问题";
-"Upgrade finished; couldn't check restart" = "升级已完成；无法检查是否已重新启动";
 "Upgrade finished; restart needed" = "升级已完成；需要重新启动";
 "Upgrade held" = "升级已暂缓";
 "Upgrade installs without a bottle" = "升级将在没有 bottle 的情况下安装";

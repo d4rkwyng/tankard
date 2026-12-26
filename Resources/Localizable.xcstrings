@@ -12126,58 +12126,6 @@
         }
       }
     },
-    "%lld not checked for a restart": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld nicht auf Neustart geprüft"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld sans vérification du redémarrage"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld sin comprobar el reinicio"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld件は再起動の確認ができていません"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 个未检查是否需要重新启动"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld sem verificação de reinício"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld senza verifica del riavvio"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld개는 다시 시작 여부를 확인하지 않았습니다"
-          }
-        }
-      }
-    },
     "%lld not included": {
       "localizations": {
         "de": {
@@ -62439,6 +62387,58 @@
         }
       }
     },
+    "Reopen %@ to be sure of using the new version.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne %@ neu, um sicher die neue Version zu verwenden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve a abrir %@ para asegurarte de usar la nueva versión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rouvrez %@ pour être sûr d’utiliser la nouvelle version."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riapri %@ per essere sicuro di usare la nuova versione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいバージョンを確実に使うには、%@を開き直してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 버전을 확실히 사용하려면 %@을(를) 다시 여세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reabra %@ para garantir o uso da nova versão."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新打开%@，以确保使用新版本。"
+          }
+        }
+      }
+    },
     "Reopen Tankard yourself": {
       "localizations": {
         "de": {
@@ -91465,58 +91465,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "업그레이드 완료 (문제 있음)"
-          }
-        }
-      }
-    },
-    "Upgrade finished; couldn't check restart": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Upgrade abgeschlossen; Neustart konnte nicht geprüft werden"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mise à niveau terminée ; impossible de vérifier le redémarrage"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Actualización terminada; no se pudo comprobar el reinicio"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アップグレードが完了しました。再起動を確認できませんでした"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "升级已完成；无法检查是否已重新启动"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Atualização concluída; não foi possível verificar o reinício"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aggiornamento completato; impossibile verificare il riavvio"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "업그레이드 완료; 다시 시작 여부를 확인하지 못했습니다"
           }
         }
       }

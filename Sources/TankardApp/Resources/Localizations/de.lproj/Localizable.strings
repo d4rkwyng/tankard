@@ -184,7 +184,6 @@
 "%lld newer" = "%lld neuer";
 "%lld no bottle" = "%lld ohne Bottle";
 "%lld not checked" = "%lld nicht geprüft";
-"%lld not checked for a restart" = "%lld nicht auf Neustart geprüft";
 "%lld not included" = "%lld nicht enthalten";
 "%lld of %lld" = "%lld von %lld";
 "%lld of %lld versions" = "%lld von %lld Versionen";
@@ -1107,6 +1106,7 @@
 "Removing tap" = "Tap wird entfernt";
 "Removing the copy…" = "Kopie wird entfernt …";
 "Removing unused dependencies" = "Nicht benötigte Abhängigkeiten werden entfernt";
+"Reopen %@ to be sure of using the new version." = "Öffne %@ neu, um sicher die neue Version zu verwenden.";
 "Reopen Tankard yourself" = "Öffne Tankard selbst";
 "Replace" = "Ersetzen";
 "Replace %@ with Homebrew's version" = "%@ durch die Version von Homebrew ersetzen";
@@ -1639,7 +1639,6 @@
 "Upgrade everything except what would build from source: %@. Shows the plan first." = "Alles aktualisieren außer dem, was aus Quellcode gebaut würde: %@. Zeigt zuerst den Plan.";
 "Upgrade finished" = "Upgrade fertig";
 "Upgrade finished with problems" = "Upgrade mit Problemen fertig";
-"Upgrade finished; couldn't check restart" = "Upgrade abgeschlossen; Neustart konnte nicht geprüft werden";
 "Upgrade finished; restart needed" = "Upgrade abgeschlossen; Neustart nötig";
 "Upgrade held" = "Upgrade zurückgehalten";
 "Upgrade installs without a bottle" = "Upgrade installiert ohne Bottle";

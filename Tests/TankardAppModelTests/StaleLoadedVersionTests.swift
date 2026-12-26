@@ -192,24 +192,28 @@ struct LoadedVersionVerdictTests {
 
 @MainActor
 struct UnverifiedSessionTests {
-    @Test func anUnverifiedAppIsNeverACleanUpgrade() async {
+    /// The upgrade worked: one quiet line, no warning box, title or count.
+    @Test func unverifiedAppsAreOneQuietLine() async {
         let helper = StaleUpgradeSessionTests()
-        let (s, gate) = helper.session([helper.maccy()])
-        s.staleAfterStep = { _ in
-            StaleUpgradeMark(appName: "Maccy", bundleID: "org.p0deje.Maccy", stale: false,
+        var other = pkg("obsidian", kind: .cask, apps: ["/Applications/Obsidian.app"], quit: ["md.obsidian"])
+        other.displayName = "Obsidian"
+        let (s, gate) = helper.session([helper.maccy(), other])
+        s.staleAfterStep = { p in
+            StaleUpgradeMark(appName: p.displayName ?? "", bundleID: "org.p0deje.Maccy", stale: false,
                              note: RestartCopy.cantCheck("Maccy"), restartLine: "", extensionNote: nil, unverified: true)
         }
         gate.release()
         #expect(await waitUntil { s.isFinished })
         #expect(s.items[0].state == .done)
         #expect(s.needsRestart.isEmpty)
-        #expect(s.restartUnverified == Set([s.items[0].id]))
-        #expect(s.title == "Upgrade finished; couldn't check restart")
-        #expect(!s.finishedCleanly)
-        #expect(s.doneNotification == nil)
-        #expect(s.statusLine.contains("1 not checked for a restart"))
-        #expect(s.sessionNotes.map(\.text).contains("Couldn't check whether Maccy restarted after the update."))
-        #expect(s.resultsNotification?.title == "Upgrade finished; couldn't check restart")
+        #expect(s.restartUnverified == Set(s.items.map(\.id)))
+        #expect(s.restartUnverifiedLine == "Reopen Maccy and Obsidian to be sure of using the new version.")
+        #expect(s.title == "Upgrade complete")
+        #expect(s.statusLine == "2 upgraded")
+        #expect(s.sessionNotes.isEmpty)
+        #expect(s.finishedCleanly)
+        #expect(s.doneNotification != nil)
+        #expect(s.resultsNotification?.title == "The upgrade finished")
     }
 
     private func tankard() -> Package {
@@ -249,8 +253,8 @@ struct UnverifiedSessionTests {
         #expect(s.finishedCleanly)
     }
 
-    /// Its own bundle can't be read: no Relaunch line, so it must not look clean.
-    @Test func anUnreadableTankardIsStillNotClean() async {
+    /// Its own bundle can't be read: no Relaunch line, so the quiet line names it.
+    @Test func anUnreadableTankardIsNamedInTheQuietLine() async {
         let (s, gate) = StaleUpgradeSessionTests().session([tankard()])
         s.selfReplacedCheck = { .unreadable }
         s.staleAfterStep = { p in self.staleMark(p.name) }
@@ -258,6 +262,6 @@ struct UnverifiedSessionTests {
         #expect(await waitUntil { s.isFinished })
         #expect(s.needsRestart.isEmpty)
         #expect(s.restartUnverified == Set(s.items.map(\.id)))
-        #expect(s.sessionNotes.map(\.text).contains(RestartCopy.cantCheck("Tankard")))
+        #expect(s.restartUnverifiedLine == "Reopen Tankard to be sure of using the new version.")
     }
 }
