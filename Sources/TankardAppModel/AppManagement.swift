@@ -4,7 +4,7 @@ import TankardCore
 /// macOS 13+ asks before one app can update or delete another
 /// (System Settings → Privacy & Security → App Management,
 /// kTCCServiceSystemPolicyAppBundles). Without it, a cask upgrade or
-/// uninstall that touches /Applications fails. There is no public API to
+/// uninstall can fail (`why`). There is no public API to
 /// ask whether Tankard has it, so the app explains it once before the first
 /// cask change, and again whenever brew's output shows the block.
 public enum AppManagement {
@@ -16,6 +16,14 @@ public enum AppManagement {
     public static let settingsURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AppBundles")!
     /// Fallback: Privacy & Security itself.
     public static let privacyURL = URL(string: "x-apple.systempreferences:com.apple.preference.security")!
+
+    /// The explanation. Measured with the permission denied, SIP on: an app
+    /// this account owns is upgraded without it (15 and 26), one another
+    /// account owns is not, also with the password (26); macOS 15 blocks
+    /// putting a previous version back.
+    public static var why: String {
+        String(localized: "Homebrew can usually change the apps you installed yourself without this. It needs it for apps that belong to another account on this Mac, and Tankard can need it to put an app back in Applications.")
+    }
 
     /// Cask installs, adopts, upgrades and uninstalls write into
     /// /Applications (0.8.1: install and adopt too; adopt runs

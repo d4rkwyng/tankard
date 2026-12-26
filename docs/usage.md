@@ -353,8 +353,8 @@ Homebrew 7.0.13 or newer.
   Homebrew. On Apple silicon it offers standard Homebrew. Click **Open in Terminal**, enter
   your password when the installer asks, then come back and click **Check Again**.
 - **Homebrew already installed?** A welcome sheet appears over the list until you close it:
-  - **Allow App Management.** macOS asks before Tankard can install, update or remove
-    apps. Click **Open System Settings**, turn on Tankard under Privacy & Security ▸ App
+  - **Allow App Management.** Homebrew needs it for apps that belong to another account on
+    this Mac; most upgrades work without it. Click **Open System Settings**, turn on Tankard under Privacy & Security ▸ App
     Management, then click **Check**. If it still says "Not allowed yet", click **Relaunch
     Tankard**. See [App Management](#app-management).
   - Some installs and upgrades may still ask for your administrator password; this sheet can't grant that ahead of time.
@@ -1405,11 +1405,13 @@ settings Tankard passes on from your shell profile, such as `HOMEBREW_NO_ANALYTI
 
 ## App Management
 
-macOS asks before one app installs, updates or deletes another. Tankard needs this
-permission (**System Settings ▸ Privacy & Security ▸ App Management**) for anything that
-changes an app: installing, upgrading, adopting or uninstalling a cask that has an app, a
-restore point's cask reinstall, and automatic updates. Formulae, fonts and Replace with
-Bottle don't need it.
+macOS can stop one app from changing another. Homebrew can usually change the apps you
+installed yourself without a permission. It needs **System Settings ▸ Privacy & Security ▸
+App Management** for an app that belongs to another account on this Mac, even with your
+password, and on macOS 15 Tankard needs it to put a previous version back. So Tankard asks
+for it before the first change to an app: installing, upgrading, adopting or uninstalling
+a cask that has one, a restore point's cask reinstall, and automatic updates. Formulae,
+fonts and Replace with Bottle don't need it.
 
 After you close the welcome sheet, Tankard can repeat its **Check** at later launches and
 when an app change goes through the first-use permission check. The check needs an

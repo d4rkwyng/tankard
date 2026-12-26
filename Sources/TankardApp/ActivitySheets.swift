@@ -503,7 +503,7 @@ struct AppManagementSheet: View {
                 BrandMark(size: 64, intelbrew: store.intelbrewMode)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Allow Tankard to update apps").font(.system(size: 15, weight: .bold))
-                    Text("macOS asks before one app can change other apps, so Homebrew needs this to install, update or remove apps in Applications.")
+                    Text(AppManagement.why)
                         .font(.system(size: 12)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
