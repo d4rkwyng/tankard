@@ -27,6 +27,8 @@ struct LaunchOptions {
     var demoInstall = false
     /// Demo only: TANKARD_DEMO_UNINSTALL=<name> opens the uninstall confirmation.
     var demoUninstall: String?
+    /// Demo only: TANKARD_DEMO_LEFTOVERS=1 turns "Also remove its settings and data" on in it.
+    var demoLeftovers = false
     /// TANKARD_DEMO_NOBREW=intel|arm64: the welcome screen, as on that Mac.
     var noBrew: MacHardware?
     /// 0.3, demo only: TANKARD_DEMO_UPGRADE=plan opens the upgrade sheet on
@@ -90,6 +92,7 @@ struct LaunchOptions {
             o.demoUpgrade = env["TANKARD_DEMO_UPGRADE"] == "1"
             o.demoInstall = env["TANKARD_DEMO_INSTALL"] == "1"
             o.demoUninstall = env["TANKARD_DEMO_UNINSTALL"].flatMap { $0.isEmpty ? nil : $0 }
+            o.demoLeftovers = env["TANKARD_DEMO_LEFTOVERS"] == "1"
             o.demoPlan = env["TANKARD_DEMO_UPGRADE"] == "plan"
             o.demoCleanup = env["TANKARD_DEMO_CLEANUP"] == "1"
             o.demoCleanupRun = env["TANKARD_DEMO_CLEANUP_RUN"] == "1"

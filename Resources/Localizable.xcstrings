@@ -3902,6 +3902,58 @@
         }
       }
     },
+    "%@ is open. Quit it, then click Uninstall.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist geöffnet. Beende die App und klicke dann auf „Deinstallieren“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est ouvert. Quittez-le, puis cliquez sur Désinstaller."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está abierto. Ciérralo y haz clic en Desinstalar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@が開いています。終了してから「アンインストール」をクリックしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已打开。请先退出，再点按“卸载”。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está aberto. Encerre-o e clique em Desinstalar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è aperto. Esci dall'app, poi fai clic su Disinstalla."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 열려 있습니다. 종료한 다음 제거를 클릭하세요."
+          }
+        }
+      }
+    },
     "%@ is partly installed: Homebrew lists %@, but the macOS installer's record is missing. Run it again to finish it.": {
       "localizations": {
         "de": {
@@ -6188,6 +6240,162 @@
           "stringUnit": {
             "state": "translated",
             "value": "업그레이드 후 %@이(가) 실행 중이 아니어서 Tankard가 다시 열었습니다."
+          }
+        }
+      }
+    },
+    "%@ was not uninstalled: %@ was opened again. Quit it, then uninstall again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ wurde nicht deinstalliert: %2$@ wurde wieder geöffnet. Beende die App und deinstalliere erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ n'a pas été désinstallé : %2$@ a été rouvert. Quittez-le, puis désinstallez à nouveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ no se desinstaló: %2$@ se volvió a abrir. Ciérralo y desinstala de nuevo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@はアンインストールされませんでした。%2$@がまた開かれました。終了してからもう一度アンインストールしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 未卸载：%2$@ 又被打开了。请先退出，再重新卸载。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ não foi desinstalado: %2$@ foi aberto de novo. Encerre-o e desinstale outra vez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ non è stato disinstallato: %2$@ è stato riaperto. Esci dall'app, poi disinstalla di nuovo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@을(를) 제거하지 않았습니다. %2$@이(가) 다시 열렸습니다. 종료한 다음 다시 제거하세요."
+          }
+        }
+      }
+    },
+    "%@ was not uninstalled: Tankard couldn't check again what would be removed with it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wurde nicht deinstalliert: Tankard konnte nicht noch einmal prüfen, was mit entfernt würde."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ n'a pas été désinstallé : Tankard n'a pas pu revérifier ce qui serait supprimé avec lui."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ no se desinstaló: Tankard no pudo volver a comprobar qué se eliminaría con él."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@はアンインストールされませんでした。一緒に削除されるものをTankardが再確認できませんでした。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 未卸载：Tankard 无法再次检查将随之移除的内容。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ não foi desinstalado: o Tankard não conseguiu verificar de novo o que seria removido com ele."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ non è stato disinstallato: Tankard non è riuscito a ricontrollare cosa verrebbe rimosso."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@을(를) 제거하지 않았습니다. 함께 제거될 항목을 Tankard가 다시 확인하지 못했습니다."
+          }
+        }
+      }
+    },
+    "%@ was not uninstalled: what would be removed with it changed since you confirmed the list. Uninstall it again to see the new list.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wurde nicht deinstalliert: Was mit entfernt würde, hat sich geändert, seit du die Liste bestätigt hast. Deinstalliere es erneut, um die neue Liste zu sehen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ n'a pas été désinstallé : ce qui serait supprimé avec lui a changé depuis que vous avez confirmé la liste. Désinstallez-le à nouveau pour voir la nouvelle liste."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ no se desinstaló: lo que se eliminaría con él cambió desde que confirmaste la lista. Desinstálalo de nuevo para ver la lista nueva."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@はアンインストールされませんでした。リストを確認したあとで、一緒に削除されるものが変わりました。もう一度アンインストールすると新しいリストが表示されます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 未卸载：自你确认列表后，将随之移除的内容发生了变化。请再次卸载以查看新列表。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ não foi desinstalado: o que seria removido com ele mudou desde que você confirmou a lista. Desinstale de novo para ver a nova lista."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ non è stato disinstallato: ciò che verrebbe rimosso è cambiato da quando hai confermato l'elenco. Disinstallalo di nuovo per vedere il nuovo elenco."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@을(를) 제거하지 않았습니다. 목록을 확인한 뒤에 함께 제거될 항목이 바뀌었습니다. 다시 제거하면 새 목록이 표시됩니다."
           }
         }
       }
@@ -18964,6 +19172,58 @@
         }
       }
     },
+    "Also remove its settings and data": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auch Einstellungen und Daten entfernen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer aussi ses réglages et ses données"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar también sus ajustes y datos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定とデータも削除"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同时移除其设置和数据"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover também os ajustes e dados"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi anche impostazioni e dati"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정과 데이터도 제거"
+          }
+        }
+      }
+    },
     "Also remove these": {
       "localizations": {
         "de": {
@@ -29946,6 +30206,110 @@
         }
       }
     },
+    "Deleted for good (%lld)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endgültig gelöscht (%lld)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimés définitivement (%lld)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se eliminan definitivamente (%lld)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完全に削除（%lld）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "永久删除（%lld）"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagados de vez (%lld)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminati per sempre (%lld)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "영구 삭제 (%lld)"
+          }
+        }
+      }
+    },
+    "Deletes %@ from Applications, and its settings and data listed below.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löscht %@ aus dem Ordner „Programme“ und die unten aufgeführten Einstellungen und Daten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprime %@ du dossier Applications, ainsi que ses réglages et données indiqués ci-dessous."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina %@ de Aplicaciones, y sus ajustes y datos indicados abajo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「アプリケーション」から%@を削除し、下に示す設定とデータも削除します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从“应用程序”中删除 %@，以及下面列出的设置和数据。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apaga %@ de Aplicativos e os ajustes e dados listados abaixo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina %@ da Applicazioni, e le impostazioni e i dati elencati sotto."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "응용 프로그램에서 %@을(를) 삭제하고 아래에 나온 설정 및 데이터도 제거합니다."
+          }
+        }
+      }
+    },
     "Deletes %@ from Applications. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some.": {
       "localizations": {
         "de": {
@@ -29994,6 +30358,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "응용 프로그램에서 %@을(를) 삭제합니다. 이 앱의 설정과 데이터는 보통 이 Mac에 남지만, 앱 자체의 제거 단계에서 일부가 삭제될 수 있습니다."
+          }
+        }
+      }
+    },
+    "Deletes everything these installer packages put on this Mac: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löscht alles, was diese Installationspakete auf diesem Mac abgelegt haben: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprime tout ce que ces paquets d'installation ont placé sur ce Mac : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina todo lo que estos paquetes de instalación pusieron en este Mac: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これらのインストーラパッケージがこのMacに入れたものをすべて削除: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除这些安装包在此 Mac 上放置的所有内容：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apaga tudo o que estes pacotes de instalação colocaram neste Mac: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina tutto ciò che questi pacchetti di installazione hanno messo su questo Mac: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 설치 패키지가 이 Mac에 넣은 모든 항목 삭제: %@"
           }
         }
       }
@@ -32598,6 +33014,58 @@
         }
       }
     },
+    "Ends processes: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beendet Prozesse: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Met fin à des processus : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finaliza procesos: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロセスを終了: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结束进程：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encerra processos: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termina processi: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로세스 종료: %@"
+          }
+        }
+      }
+    },
     "Environment": {
       "localizations": {
         "de": {
@@ -34362,6 +34830,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "upstream 커밋 %@에서 수정됨(+%lld개 더)"
+          }
+        }
+      }
+    },
+    "Folders deleted if they are empty (%lld)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordner, die gelöscht werden, wenn sie leer sind (%lld)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dossiers supprimés s'ils sont vides (%lld)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carpetas que se eliminan si están vacías (%lld)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空の場合に削除されるフォルダ（%lld）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为空时删除的文件夹（%lld）"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pastas apagadas se estiverem vazias (%lld)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cartelle eliminate se vuote (%lld)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비어 있으면 삭제되는 폴더 (%lld)"
           }
         }
       }
@@ -37124,6 +37644,58 @@
         }
       }
     },
+    "Homebrew also does this": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew tut außerdem Folgendes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew fait aussi ceci"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew también hace esto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewは次のことも行います"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 还会执行以下操作"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew também faz isto"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew fa anche questo"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew가 하는 다른 작업"
+          }
+        }
+      }
+    },
     "Homebrew bottle": {
       "localizations": {
         "de": {
@@ -37540,6 +38112,110 @@
         }
       }
     },
+    "Homebrew couldn't move these to the Trash:\n%@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew konnte Folgendes nicht in den Papierkorb legen:\n%@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew n’a pas pu placer ces éléments dans la corbeille :\n%@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew no pudo mover esto a la papelera:\n%@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewは次のものをゴミ箱に移動できませんでした：\n%@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 无法将以下内容移到废纸篓：\n%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew não conseguiu mover isto para o Lixo:\n%@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew non è riuscito a spostare questi elementi nel Cestino:\n%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew가 다음을 휴지통으로 옮기지 못했습니다:\n%@"
+          }
+        }
+      }
+    },
+    "Homebrew couldn't quit: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew konnte Folgendes nicht beenden: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew n’a pas pu quitter : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew no pudo cerrar: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewは次のアプリを終了できませんでした：%@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 无法退出：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew não conseguiu encerrar: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew non è riuscito a chiudere: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew가 다음을 종료하지 못했습니다: %@"
+          }
+        }
+      }
+    },
     "Homebrew couldn't reach the network": {
       "localizations": {
         "de": {
@@ -37588,6 +38264,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homebrew가 네트워크에 연결할 수 없음"
+          }
+        }
+      }
+    },
+    "Homebrew couldn't remove from your login items: %@. Remove what is still listed in System Settings ▸ General ▸ Login Items.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew konnte Folgendes nicht aus deinen Anmeldeobjekten entfernen: %@. Entferne unter Systemeinstellungen ▸ Allgemein ▸ Anmeldeobjekte, was dort noch aufgeführt ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew n’a pas pu supprimer de vos éléments d’ouverture : %@. Supprimez ce qui figure encore dans Réglages Système ▸ Général ▸ Ouverture."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew no pudo eliminar de tus ítems de inicio: %@. Elimina lo que siga apareciendo en Ajustes del Sistema ▸ General ▸ Ítems de inicio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewはログイン項目から次のものを削除できませんでした：%@。「システム設定」▸「一般」▸「ログイン項目」にまだ表示されているものを削除してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 无法从登录项中移除：%@。请在“系统设置”▸“通用”▸“登录项”中移除仍列出的项目。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew não conseguiu remover dos seus itens de início: %@. Remova o que ainda aparecer em Ajustes do Sistema ▸ Geral ▸ Itens de Início."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew non è riuscito a rimuovere dagli elementi login: %@. Rimuovi ciò che è ancora elencato in Impostazioni di Sistema ▸ Generali ▸ Elementi login."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew가 로그인 항목에서 다음을 제거하지 못했습니다: %@. 시스템 설정 ▸ 일반 ▸ 로그인 항목에 아직 남아 있는 항목을 제거하세요."
           }
         }
       }
@@ -39878,6 +40606,162 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homebrew가 업데이트"
+          }
+        }
+      }
+    },
+    "Homebrew warned: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew warnt: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avertissement de Homebrew : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew avisa: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewからの警告：%@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 警告：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso do Homebrew: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avviso di Homebrew: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 경고: %@"
+          }
+        }
+      }
+    },
+    "Homebrew was asked to remove these, but they are still on this Mac:\n%@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew sollte dies entfernen, aber es ist noch auf diesem Mac:\n%@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew devait supprimer ces éléments, mais ils sont toujours sur ce Mac :\n%@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se pidió a Homebrew que eliminara esto, pero sigue en este Mac:\n%@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewに削除を依頼しましたが、このMacにまだ残っています:\n%@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已要求 Homebrew 移除以下内容，但它们仍在此 Mac 上：\n%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew deveria remover estes itens, mas eles ainda estão neste Mac:\n%@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew doveva rimuovere questi elementi, ma sono ancora su questo Mac:\n%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew에 제거를 요청했지만 이 Mac에 아직 남아 있습니다:\n%@"
+          }
+        }
+      }
+    },
+    "Homebrew was asked to remove these, but they are still on this Mac:\n%@\nand %lld more": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew sollte dies entfernen, aber es ist noch auf diesem Mac:\n%1$@\nund %2$lld weitere"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew devait supprimer ces éléments, mais ils sont toujours sur ce Mac :\n%1$@\net %2$lld de plus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se pidió a Homebrew que eliminara esto, pero sigue en este Mac:\n%1$@\ny %2$lld más"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewに削除を依頼しましたが、このMacにまだ残っています:\n%1$@\nほか%2$lld件"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已要求 Homebrew 移除以下内容，但它们仍在此 Mac 上：\n%1$@\n以及另外 %2$lld 项"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew deveria remover estes itens, mas eles ainda estão neste Mac:\n%1$@\ne mais %2$lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew doveva rimuovere questi elementi, ma sono ancora su questo Mac:\n%1$@\ne altri %2$lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew에 제거를 요청했지만 이 Mac에 아직 남아 있습니다:\n%1$@\n외 %2$lld개"
           }
         }
       }
@@ -44946,6 +45830,162 @@
         }
       }
     },
+    "Its settings and data can't be removed from here: Homebrew has no record of which files belong to the version you installed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen und Daten lassen sich hier nicht entfernen: Homebrew hat nicht festgehalten, welche Dateien zur installierten Version gehören."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses réglages et ses données ne peuvent pas être supprimés ici : Homebrew n'a pas noté quels fichiers appartiennent à la version installée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus ajustes y datos no se pueden eliminar desde aquí: Homebrew no tiene registro de qué archivos pertenecen a la versión instalada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定とデータはここから削除できません。インストール済みバージョンのファイルについて、Homebrewに記録がありません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法在此移除其设置和数据：Homebrew 没有记录哪些文件属于你安装的版本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os ajustes e dados não podem ser removidos daqui: o Homebrew não tem registro de quais arquivos pertencem à versão instalada."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impostazioni e dati non possono essere rimossi da qui: Homebrew non ha registrato quali file appartengono alla versione installata."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기서 설정과 데이터를 제거할 수 없습니다. 설치한 버전에 속한 파일에 대한 기록이 Homebrew에 없습니다."
+          }
+        }
+      }
+    },
+    "Its settings and data can't be removed from here: Homebrew would also remove %@, which holds other things.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen und Daten lassen sich hier nicht entfernen: Homebrew würde auch %@ entfernen, und dort liegt noch anderes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses réglages et ses données ne peuvent pas être supprimés ici : Homebrew supprimerait aussi %@, qui contient autre chose."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus ajustes y datos no se pueden eliminar desde aquí: Homebrew también eliminaría %@, que contiene otras cosas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定とデータはここから削除できません。Homebrewは、ほかのものも入っている%@も削除します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法在此移除其设置和数据：Homebrew 还会移除 %@，而其中有其他内容。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os ajustes e dados não podem ser removidos daqui: o Homebrew também removeria %@, que contém outras coisas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impostazioni e dati non possono essere rimossi da qui: Homebrew rimuoverebbe anche %@, che contiene altro."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기서 설정과 데이터를 제거할 수 없습니다. Homebrew가 다른 항목도 들어 있는 %@까지 제거하게 됩니다."
+          }
+        }
+      }
+    },
+    "Its settings and data can't be removed from here: Tankard can't tell exactly which files Homebrew would remove.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen und Daten lassen sich hier nicht entfernen: Tankard kann nicht genau sagen, welche Dateien Homebrew entfernen würde."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses réglages et ses données ne peuvent pas être supprimés ici : Tankard ne peut pas dire exactement quels fichiers Homebrew supprimerait."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus ajustes y datos no se pueden eliminar desde aquí: Tankard no puede saber con exactitud qué archivos eliminaría Homebrew."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定とデータはここから削除できません。Homebrewがどのファイルを削除するか、Tankardが正確に判断できません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法在此移除其设置和数据：Tankard 无法准确判断 Homebrew 会移除哪些文件。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os ajustes e dados não podem ser removidos daqui: o Tankard não consegue saber exatamente quais arquivos o Homebrew removeria."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impostazioni e dati non possono essere rimossi da qui: Tankard non può sapere esattamente quali file rimuoverebbe Homebrew."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기서 설정과 데이터를 제거할 수 없습니다. Homebrew가 어떤 파일을 제거할지 Tankard가 정확히 알 수 없습니다."
+          }
+        }
+      }
+    },
     "Its tap has no bottle for this Mac, so reinstalling or upgrading builds it from source.": {
       "localizations": {
         "de": {
@@ -47183,6 +48223,58 @@
         }
       }
     },
+    "Looking for its files…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dateien werden gesucht …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche de ses fichiers…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscando sus archivos…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを探しています…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在查找其文件…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procurando os arquivos…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricerca dei file…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일을 찾는 중…"
+          }
+        }
+      }
+    },
     "Low": {
       "localizations": {
         "de": {
@@ -48219,6 +49311,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Caskroom에 백업된 앱을 응용 프로그램 폴더로 다시 옮기거나, 재설치로 새 복사본을 다운로드하세요. 업그레이드를 다시 시도해도 앱은 복원되지 않습니다."
+          }
+        }
+      }
+    },
+    "Moved to the Trash (%lld)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In den Papierkorb gelegt (%lld)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placés dans la corbeille (%lld)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se mueven a la papelera (%lld)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゴミ箱に移動（%lld）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移到废纸篓（%lld）"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movidos para o Lixo (%lld)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spostati nel Cestino (%lld)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴지통으로 이동 (%lld)"
           }
         }
       }
@@ -51547,6 +52691,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "없음"
+          }
+        }
+      }
+    },
+    "None of the files its cask names are on this Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine der Dateien, die der Cask nennt, ist auf diesem Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun des fichiers cités par son cask n'est sur ce Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguno de los archivos que nombra su cask está en este Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "caskに書かれたファイルはこのMacにありません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Mac 上没有其 cask 列出的任何文件。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum dos arquivos citados pelo cask está neste Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuno dei file indicati dal cask è su questo Mac."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cask에 적힌 파일이 이 Mac에 없습니다."
           }
         }
       }
@@ -57281,6 +58477,58 @@
         }
       }
     },
+    "Other apps may use some of these. You can put back what is in the Trash, but not what is deleted for good.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Apps nutzen vielleicht einiges davon. Was im Papierkorb liegt, kannst du zurücklegen, endgültig Gelöschtes nicht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D'autres apps utilisent peut-être certains de ces éléments. Vous pouvez remettre ce qui est dans la corbeille, mais pas ce qui est supprimé définitivement."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede que otras apps usen algunos de estos elementos. Puedes recuperar lo que está en la papelera, pero no lo que se elimina definitivamente."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかのアプリが使っているものもあるかもしれません。ゴミ箱に入ったものは戻せますが、完全に削除したものは戻せません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他 App 可能也在使用其中一些。废纸篓中的内容可以放回，永久删除的则不能。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outros apps podem usar alguns destes itens. Você pode recuperar o que está no Lixo, mas não o que é apagado de vez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altre app potrebbero usare alcuni di questi elementi. Puoi ripristinare ciò che è nel Cestino, ma non ciò che viene eliminato per sempre."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 앱이 일부를 사용할 수 있습니다. 휴지통에 있는 것은 되돌릴 수 있지만 영구 삭제된 것은 되돌릴 수 없습니다."
+          }
+        }
+      }
+    },
     "Other installed packages need the current version, and Homebrew can't give them an older one.": {
       "localizations": {
         "de": {
@@ -60151,6 +61399,58 @@
         }
       }
     },
+    "Quits apps: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beendet Apps: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitte des apps : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cierra apps: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリを終了: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出 App：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encerra apps: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiude app: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱 종료: %@"
+          }
+        }
+      }
+    },
     "Quitting now cancels a download at once; a package being installed finishes first, and the rest won't run.": {
       "localizations": {
         "de": {
@@ -62823,6 +64123,58 @@
         }
       }
     },
+    "Removes %@ %@, and its settings and data listed below.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernt %1$@ %2$@ und die unten aufgeführten Einstellungen und Daten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprime %1$@ %2$@, ainsi que ses réglages et données indiqués ci-dessous."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina %1$@ %2$@, y sus ajustes y datos indicados abajo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@と、下に示す設定とデータを削除します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除 %1$@ %2$@，以及下面列出的设置和数据。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %1$@ %2$@ e os ajustes e dados listados abaixo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuove %1$@ %2$@, e le impostazioni e i dati elencati sotto."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@과(와) 아래에 나온 설정 및 데이터를 제거합니다."
+          }
+        }
+      }
+    },
     "Removes %@ %@.": {
       "localizations": {
         "de": {
@@ -63183,6 +64535,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@의 설치된 모든 버전(%2$@)을 제거합니다. 의존성은 설치된 채로 남습니다."
+          }
+        }
+      }
+    },
+    "Removes kernel extensions: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernt Kernelerweiterungen: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprime des extensions du noyau : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina extensiones del kernel: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カーネル拡張を削除: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除内核扩展：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove extensões do kernel: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuove estensioni del kernel: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "커널 확장 제거: %@"
+          }
+        }
+      }
+    },
+    "Removes login items: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernt Anmeldeobjekte: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprime des éléments d'ouverture : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina ítems de inicio: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログイン項目を削除: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除登录项：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove itens de início: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuove elementi login: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인 항목 제거: %@"
           }
         }
       }
@@ -66753,6 +68209,58 @@
         }
       }
     },
+    "Runs a script: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Führt ein Skript aus: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exécute un script : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejecuta un script: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スクリプトを実行: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行脚本：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Executa um script: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esegue uno script: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스크립트 실행: %@"
+          }
+        }
+      }
+    },
     "Runs as %@ (started with sudo). Tankard only controls your own services and never runs sudo. To change it, run this in Terminal:": {
       "localizations": {
         "de": {
@@ -66957,6 +68465,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tankard가 실행 중이고 AC 전원에 연결되어 있으며 키보드나 마우스 입력 없이 %lld분이 지났을 때만 실행됩니다. 놓친 실행(Mac이 잠자기 중이거나 Tankard가 열려 있지 않았음)은 다음 기회에 한 번 수행됩니다. 기본값은 꺼짐입니다."
+          }
+        }
+      }
+    },
+    "Runs the cask's own uninstall commands": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Führt die eigenen Deinstallationsbefehle des Casks aus"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exécute les commandes de désinstallation propres au cask"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejecuta los comandos de desinstalación propios del cask"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cask独自のアンインストールコマンドを実行"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行 cask 自带的卸载命令"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Executa os comandos de desinstalação do próprio cask"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esegue i comandi di disinstallazione propri del cask"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cask 자체의 제거 명령 실행"
           }
         }
       }
@@ -74928,6 +76488,58 @@
         }
       }
     },
+    "Stops and removes background services: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beendet und entfernt Hintergrunddienste: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrête et supprime des services en arrière-plan : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detiene y elimina servicios en segundo plano: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックグラウンドサービスを停止して削除: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止并移除后台服务：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para e remove serviços em segundo plano: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferma e rimuove servizi in background: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백그라운드 서비스 중지 및 제거: %@"
+          }
+        }
+      }
+    },
     "Stops by itself after 60 seconds.": {
       "localizations": {
         "de": {
@@ -82374,6 +83986,58 @@
         }
       }
     },
+    "The list changed. Look at it again before you click Uninstall.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Liste hat sich geändert. Sieh sie dir noch einmal an, bevor du auf „Deinstallieren“ klickst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La liste a changé. Relisez-la avant de cliquer sur Désinstaller."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La lista ha cambiado. Revísala de nuevo antes de hacer clic en Desinstalar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リストが変わりました。「アンインストール」をクリックする前にもう一度確認してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列表已更改。点按“卸载”前请再看一遍。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A lista mudou. Veja-a de novo antes de clicar em Desinstalar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'elenco è cambiato. Ricontrollalo prima di fare clic su Disinstalla."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목록이 바뀌었습니다. 제거를 클릭하기 전에 다시 확인하세요."
+          }
+        }
+      }
+    },
     "The log below shows what brew printed": {
       "localizations": {
         "de": {
@@ -85958,6 +87622,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "이것은 일반 파일이 아니므로 Tankard가 Brewfile로 읽지 않았습니다."
+          }
+        }
+      }
+    },
+    "This list may not be complete. macOS doesn't let Tankard look at: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Liste ist vielleicht nicht vollständig. macOS lässt Tankard hier nicht nachsehen: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette liste est peut-être incomplète. macOS ne laisse pas Tankard regarder : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede que esta lista no esté completa. macOS no deja que Tankard mire en: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このリストは完全ではない可能性があります。macOSがTankardに見せない場所: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此列表可能不完整。macOS 不允许 Tankard 查看：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta lista pode não estar completa. O macOS não deixa o Tankard ver: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo elenco potrebbe non essere completo. macOS non permette a Tankard di guardare in: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 목록은 완전하지 않을 수 있습니다. macOS가 Tankard의 접근을 막은 위치: %@"
           }
         }
       }
@@ -101011,6 +102727,58 @@
         }
       }
     },
+    "brew uninstall --cask --zap also removes its settings and data": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew uninstall --cask --zap entfernt auch Einstellungen und Daten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew uninstall --cask --zap supprime aussi ses réglages et ses données"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew uninstall --cask --zap también elimina sus ajustes y datos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew uninstall --cask --zapは設定とデータも削除します"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew uninstall --cask --zap 还会移除其设置和数据"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew uninstall --cask --zap também remove os ajustes e dados"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew uninstall --cask --zap rimuove anche impostazioni e dati"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew uninstall --cask --zap은 설정과 데이터도 제거합니다"
+          }
+        }
+      }
+    },
     "brew uninstall --cask removes what this cask installed": {
       "localizations": {
         "de": {
@@ -104076,6 +105844,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS는 Tankard를 다시 시작한 후에만 적용할 수 있습니다."
+          }
+        }
+      }
+    },
+    "macOS may ask to let Tankard control System Events. Homebrew uses that to remove the login item, and waits up to a few minutes for your answer. If you don't allow it, the rest is still removed. You can remove the login item yourself in System Settings ▸ General ▸ Login Items.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS fragt eventuell, ob Tankard „System Events“ steuern darf. Homebrew entfernt damit das Anmeldeobjekt und wartet bis zu einigen Minuten auf deine Antwort. Wenn du es nicht erlaubst, wird der Rest trotzdem entfernt. Das Anmeldeobjekt kannst du selbst unter Systemeinstellungen ▸ Allgemein ▸ Anmeldeobjekte entfernen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS peut demander si Tankard peut contrôler System Events. Homebrew s’en sert pour supprimer l’élément d’ouverture et attend votre réponse pendant quelques minutes au plus. Si vous refusez, le reste est quand même supprimé. Vous pouvez supprimer l’élément d’ouverture vous-même dans Réglages Système ▸ Général ▸ Ouverture."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es posible que macOS pregunte si Tankard puede controlar System Events. Homebrew lo usa para eliminar el ítem de inicio y espera tu respuesta unos minutos como máximo. Si no lo permites, el resto se elimina igualmente. Puedes eliminar el ítem de inicio tú mismo en Ajustes del Sistema ▸ General ▸ Ítems de inicio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TankardによるSystem Eventsの制御を許可するか、macOSが確認することがあります。Homebrewはこれを使ってログイン項目を削除し、最大で数分間、応答を待ちます。許可しなくても、残りは削除されます。ログイン項目は「システム設定」▸「一般」▸「ログイン項目」で自分で削除できます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 可能会询问是否允许 Tankard 控制“System Events”。Homebrew 用它来移除登录项，并最多等待几分钟以获得你的回答。如果你不允许，其余内容仍会被移除。你可以在“系统设置”▸“通用”▸“登录项”中自行移除该登录项。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O macOS pode perguntar se o Tankard pode controlar o System Events. O Homebrew usa isso para remover o item de início e espera sua resposta por alguns minutos no máximo. Se você não permitir, o resto é removido mesmo assim. Você pode remover o item de início em Ajustes do Sistema ▸ Geral ▸ Itens de Início."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS potrebbe chiedere se Tankard può controllare System Events. Homebrew lo usa per rimuovere l’elemento login e attende la tua risposta per qualche minuto al massimo. Se non lo consenti, il resto viene comunque rimosso. Puoi rimuovere l’elemento login in Impostazioni di Sistema ▸ Generali ▸ Elementi login."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS가 Tankard의 System Events 제어를 허용할지 물을 수 있습니다. Homebrew는 이를 사용해 로그인 항목을 제거하며 최대 몇 분 동안 응답을 기다립니다. 허용하지 않아도 나머지는 제거됩니다. 로그인 항목은 시스템 설정 ▸ 일반 ▸ 로그인 항목에서 직접 제거할 수 있습니다."
           }
         }
       }

@@ -143,6 +143,10 @@ TankardAppModel  no SwiftUI; everything the app does, tested on its own
                    state; AppStore+Storage has the flow
   WaitBeforeUpgrading  FirstSeenVersions (first-seen-versions.json: when each
                    offered version was first seen) and what waits
+  AppStore+Leftovers  "Also remove its settings and data": LeftoverReader (the
+                   definition and the disk), the sheet's LeftoverReview and
+                   the checks before the run; Core's CaskZap and BrewGlob
+                   make the list
   WhatsChanged     the release notes of an upgrade from GitHub: ReleaseTagStyle
                    (which tag is which version), ReleaseNotesFeed (the requests)
                    and WhatsChangedStore; UntrustedNotes makes them plain text
@@ -1418,6 +1422,36 @@ and tag, not taken from the answer. Answers stay in memory until Tankard quits; 
 again on the next click. `Dependencies.releaseNotes` is nil in tests (no link) and made up in the
 demo.
 
+**An app's settings and data** (`CaskZap`, `BrewGlob`, `AppStore+Leftovers`). brew has no preview
+of a zap (`--dry-run --zap` prints only the cask's name), so Tankard makes the list the way brew
+does and leaves the removing to brew.
+
+- *Definition.* brew zaps with the cask as installed, so `CaskRemoval.installed` reads the newest
+  `Caskroom/<token>/.metadata/<version>/<time>/Casks/<token>.json`, and `uninstall_artifacts` in
+  `INSTALL_RECEIPT.json` when that file has no artifacts (brew 7 writes `{}`). For a `.rb` file,
+  which brew evaluates again, the receipt counts only if it was written on the same major macOS.
+  It never uses the tap's current definition. No record, an unknown directive, an unexpected
+  value or a leftover placeholder throws `ZapUnavailable`, and the box isn't offered.
+- *Files.* Both `uninstall` and `zap` run, so both are listed. `ZapFate`: `trash`, `delete` and a
+  `launchctl` service's plist (for good), `rmdir` (only if empty). A path in two rules, or inside
+  a folder that goes, gets the worst. `BrewGlob` expands `*` and `?` as Ruby's `Dir.glob` does on
+  the same disk (case included) and throws on every other wildcard. A folder that can't be read is
+  reported. Paths brew itself would skip as too important are not left out: a rule that reaches the
+  home folder, a shared folder in it, Homebrew's prefix or Tankard's own files throws `tooBroad`.
+- *The run.* The confirmed `ZapPlan` travels on the step's own copy of the package
+  (`Package.confirmedZap`), and only that makes `BrewCommands.uninstallArguments` add `--zap`;
+  losing it means a plain uninstall. The definition and files are read again on the click
+  (`confirmLeftovers`) and as the step's last skip check (`leftoverSkipCheck`), where
+  `ZapPlan.needsNewConsent` stops anything new or worse. An open app stops both. brew exits 0 even
+  if a file couldn't be removed, so the confirmed paths are looked at after the run, before the
+  sheet says it is finished.
+- *What brew couldn't do.* `UninstallWarnings` reads brew's `Warning:` lines of every cask
+  uninstall (login items, apps that didn't quit, files not trashed, any other but deprecations).
+  `UpgradeSession.leftBehind` turns the title into "finished with a warning"; `appNotices` names
+  them. macOS asks about System Events in Tankard's name, since brew's `osascript` is its child; the
+  hardened runtime needs no entitlement for that (checked on macOS 26).
+- `Dependencies.leftovers` is nil in tests (no box) and made up in the demo.
+
 **Check for Tankard Updates (0.8.1).** One GET to
 `api.github.com/repos/d4rkwyng/tankard/releases/latest` with a `Tankard/<version>`
 User-Agent. Not in demo mode. Upgrade with Homebrew runs `brew update`, then
@@ -1567,6 +1601,7 @@ TANKARD_DEMO=1 dist/Tankard.app/Contents/MacOS/Tankard     # same, from a termin
 | `TANKARD_SELF_UPDATING=1` | 0.4, demo only: "Include self-updating apps" on. |
 | `TANKARD_SNAPSHOT_VIEW=settings-upgrades` | 0.4: Settings → Upgrades. |
 | `TANKARD_SNAPSHOT_VIEW=whatschanged` | With `TANKARD_SELECT=<package>`: the What's Changed popover's content. `TANKARD_DEMO_WHATSCHANGED=1` (demo only) asks for its notes at launch. |
+| `TANKARD_DEMO_LEFTOVERS=1` | Demo only, with `TANKARD_DEMO_UNINSTALL=<cask>`: turns on "Also remove its settings and data", with a made-up list. |
 | `TANKARD_DEMO_SHEET=taps` | 0.7, demo only: the Taps sheet. `TANKARD_DEMO_TAP_SELECT=<tap>` selects one, `TANKARD_DEMO_TAP_ADD=<user/repo>` opens Add's confirmation, `TANKARD_DEMO_TAP_SHOW=1` clicks Show Installed, `TANKARD_DEMO_TAP_REMOVE=1` asks to remove the selection. |
 | `TANKARD_BREW=<path>` | Use this brew instead of `/usr/local/bin/brew` or `/opt/homebrew/bin/brew`. |
 | `TANKARD_SEARCH=<text>` | 0.8.3: type this into the Installed search on launch (any mode; a pasted `brew install x` or the "Search Discover for" empty state). |

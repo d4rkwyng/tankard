@@ -25,7 +25,9 @@ struct UninstallSheet: View {
         let pinned = dependents.isEmpty && package.pinned
         // 0.8: what nothing would need any more (only this package's own dependencies).
         let orphans = dependents.isEmpty ? store.uninstallOrphans(of: package) : []
-        let command = AppStore.uninstallDisplay(package)
+        // With "Also remove its settings and data" on, the step brew will get.
+        let step = store.uninstallAsConfirmed(package)
+        let command = AppStore.uninstallDisplay(step)
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 12) {
                 // 0.8.6 (UI L7): not the lock, which means "needs your password" elsewhere.
@@ -40,7 +42,7 @@ struct UninstallSheet: View {
                     Text(pinned
                          ? String(localized: "Homebrew doesn't uninstall pinned packages. Unpin \(package.name) first, or keep it.")
                          : dependents.isEmpty
-                         ? AppStore.uninstallSummary(package, dependenciesStay: orphans.isEmpty)
+                         ? AppStore.uninstallSummary(step, dependenciesStay: orphans.isEmpty)
                          : String(localized: "These installed packages need it. Uninstall them first, or keep \(package.name)."))
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
@@ -48,13 +50,14 @@ struct UninstallSheet: View {
                 }
             }
             if dependents.isEmpty {
+                if !pinned, let review = store.leftoverReview, review.packageID == package.id { LeftoverSection(store: store, review: review) }
                 if !orphans.isEmpty { orphanSection(orphans) }
                 // 0.8.5 (newbie review M3): the exact commands under Details.
                 CommandDetails(commands: (pinned ? [PinCommands.display(pin: false, for: package)] : []) + [command]
                                + (store.uninstallRemovesOrphans && !orphans.isEmpty
                                   ? [orphans.map { AppStore.uninstallDisplay($0) }.joined(separator: "\n")] : []))
                 // 0.8.3: a pkg cask's uninstall runs sudo (pkgutil, its files).
-                if AdminPassword.required(package) {
+                if AdminPassword.required(step) {
                     AdminPasswordNote(names: [package.name], helper: store.deps.askpassHelper != nil, uninstall: true,
                                       foreign: store.foreignAskpass())
                 }
@@ -86,7 +89,7 @@ struct UninstallSheet: View {
                         Button("Uninstall", role: .destructive) { Task { await store.startUninstall(package) } }
                             .buttonStyle(.borderedProminent)
                             .tint(.red)
-                            .disabled(store.windowBrewActionsBlocked)
+                            .disabled(store.windowBrewActionsBlocked || store.leftoversPending)
                     }
                 } else {
                     Button("OK") { store.dismissUninstallSheet() }

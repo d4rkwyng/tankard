@@ -196,6 +196,7 @@ public enum Demo {
         deps.adoptLoader = Demo.adoptLoader
         deps.measureFolder = { Demo.folderSize($0) }
         deps.releaseNotes = Demo.releaseNotes(info, pace: pace)
+        deps.leftovers = Demo.leftovers()
         if variant == .intelbrew {
             // Illustrative build times from a bundled file; nothing is fetched.
             let times = BuildTimeSource(fetch: { (Demo.fixtureData("demo-build-times"), 200) }, cacheURL: nil)
