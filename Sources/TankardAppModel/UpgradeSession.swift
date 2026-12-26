@@ -200,6 +200,9 @@ public final class UpgradeSession: Identifiable {
     /// with it; `appNotices` names it.
     public private(set) var leftBehind = false
 
+    /// The casks an uninstall left half removed (HalfRemovedApps.swift).
+    public internal(set) var halfRemoved: [HalfRemovedNote] = []
+
     func noteLeftBehind(_ line: String) {
         leftBehind = true
         appNotices.append(line)
@@ -809,7 +812,7 @@ public final class UpgradeSession: Identifiable {
     /// no step done.
     public var passwordCancelledOnly: Bool {
         isFinished && sudoOutcome == .cancelled && failedItems.count == 1 && !items.contains { $0.state == .done }
-            && missingAppBackups.isEmpty
+            && missingAppBackups.isEmpty && halfRemoved.isEmpty
     }
 
     /// The finished sheet's subtitle when only the password was cancelled.
@@ -1180,6 +1183,8 @@ public final class UpgradeSession: Identifiable {
                let before = cancelsAtStart, let after = cancels, after > before {
                 let services = Self.launchctlServices(commandLines)
                 sudoSkipped[items[i].id] = services
+                // Uninstalled, but not all of it: not a plain success.
+                if action == .uninstall { leftBehind = true }
                 if cancelReason(since: before) == .helperRefused {
                     // 0.9.11 (hardening): the helper refused; nobody cancelled.
                     // Refused because Tankard was replaced: named with the held
@@ -1520,6 +1525,8 @@ public final class UpgradeSession: Identifiable {
         }
         checkingInstalled = false
     }
+
+    func endInstalledCheck() { checkingInstalled = false }
 
     /// The store's Replace bookkeeping (the copy, and the new app's
     /// signature). Called before the session is finished.

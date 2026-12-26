@@ -149,8 +149,9 @@ extension AppStore {
     /// The package as its uninstall step would run it: with the list on
     /// screen when the box is on. What the sheet's command is made from.
     public func uninstallAsConfirmed(_ p: Package) -> Package {
-        guard removesLeftovers, leftoverReview?.packageID == p.id, let plan = leftoverReview?.plan else { return p }
         var out = p
+        if let c = halfRemoved[p.id], c.canRecover { out.confirmedFinish = c }
+        guard removesLeftovers, leftoverReview?.packageID == p.id, let plan = leftoverReview?.plan else { return out }
         out.confirmedZap = plan
         return out
     }
