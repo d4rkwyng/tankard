@@ -142,7 +142,7 @@ public extension Package {
     /// 0.8: a self-updating cask left to its own updater is out too.
     /// 0.9.8: an upgrade whose new version needs another OS is not a target:
     /// it would fail ("Linux is required for this software").
-    var isUpgradeTarget: Bool { upgradeAvailable && !isHeld && versionSkipped != true && selfUpdateHeld != true && !upgradeUnsupportedHere }
+    var isUpgradeTarget: Bool { upgradeAvailable && !isHeld && versionSkipped != true && selfUpdateHeld != true && waitingUntil == nil && !upgradeUnsupportedHere }
 
     /// 0.6: what a manual Upgrade of this one package takes: a skipped
     /// version still upgrades by hand.

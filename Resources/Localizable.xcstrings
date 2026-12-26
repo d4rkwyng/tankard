@@ -7134,6 +7134,58 @@
         }
       }
     },
+    "%@. Upgrade All leaves out %lld of these (%@) because they’re waiting or skipped versions, or self-updating apps.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. „Alle upgraden“ lässt %lld davon aus (%@), weil es sich um wartende oder übersprungene Versionen oder um Apps mit eigener Update-Funktion handelt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. « Tout mettre à niveau » en exclut %lld (%@), car il s’agit de versions en attente ou ignorées, ou d’apps qui se mettent à jour elles-mêmes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. Actualizar todo excluye %lld de la selección (%@) porque son versiones en espera u omitidas, o apps que se actualizan solas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@。「すべてアップグレード」では、待機中またはスキップしたバージョンや独自の更新機能を持つアプリに該当する%lld件（%@）を除外します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@。“全部升级”会排除其中的 %lld 项（%@），因为它们是等待中或已跳过的版本，或自行更新的 App。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. Atualizar tudo exclui %lld da seleção (%@), pois são versões em espera ou ignoradas, ou apps que se atualizam sozinhos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. Aggiorna tutto ne esclude %lld (%@) perché si tratta di versioni in attesa o saltate, o di app che si aggiornano da sole."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. ‘모두 업그레이드’에서는 대기 중이거나 건너뛴 버전 또는 자체 업데이트 기능이 있는 앱에 해당하는 %lld개(%@)를 제외합니다."
+          }
+        }
+      }
+    },
     "%@: %@ %@.": {
       "localizations": {
         "de": {
@@ -8975,6 +9027,172 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld compile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld days": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Tag"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Tage"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld día"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld días"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld jour"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld jours"
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld giorno"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld giorni"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld日"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld日"
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld일"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld일"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld dia"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld dias"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld 天"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld 天"
                 }
               }
             }
@@ -14120,6 +14338,172 @@
         }
       }
     },
+    "%lld upgrades waiting": {
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Upgrade in Wartezeit"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Upgrades in Wartezeit"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld upgrade waiting"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld upgrades waiting"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld actualización en espera"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld actualizaciones en espera"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld mise à niveau en attente"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld mises à niveau en attente"
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld aggiornamento in attesa"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld aggiornamenti in attesa"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld件のアップグレードが待機中"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld件のアップグレードが待機中"
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "업그레이드 %lld개 대기 중"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "업그레이드 %lld개 대기 중"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld atualização em espera"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld atualizações em espera"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld 个升级等待中"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld 个升级等待中"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld vulnerable": {
       "localizations": {
         "de": {
@@ -14334,6 +14718,58 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld waiting": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld in Wartezeit"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld en attente"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld en espera"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個は待機中"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个等待中"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld em espera"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld in attesa"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld개 대기 중"
           }
         }
       }
@@ -25662,6 +26098,58 @@
         }
       }
     },
+    "Clean Up would free about %@, logs included. Kept old versions stay.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufräumen würde etwa %@ freigeben, Protokolle eingeschlossen. Behaltene alte Versionen bleiben."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpiar liberaría unos %@, incluidos los registros. Las versiones antiguas conservadas se quedan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nettoyer libérerait environ %@, journaux compris. Les anciennes versions conservées restent."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulisci libererebbe circa %@, compresi i log. Le vecchie versioni conservate restano."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリーンアップで約 %@ 空きます（ログを含む）。保持している古いバージョンは残ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정리하면 로그를 포함해 약 %@을(를) 확보합니다. 보관한 이전 버전은 유지됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpar liberaria cerca de %@, incluindo registros. As versões antigas mantidas ficam."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理大约可释放 %@，包括日志。保留的旧版本不会删除。"
+          }
+        }
+      }
+    },
     "Clean Up…": {
       "localizations": {
         "de": {
@@ -36220,6 +36708,58 @@
         }
       }
     },
+    "Holds each new version for this long, so its first problems can show before you have it. Until then it stays out of Upgrade All, the counts, notifications and automatic updates; you can still upgrade it yourself. The wait starts when Tankard first sees a version, not when it was released, and a newer version starts it again. A command-line tool whose installed version has a known vulnerability doesn't wait. Off by default.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hält jede neue Version so lange zurück, damit sich erste Probleme zeigen können, bevor du sie hast. Bis dahin fehlt sie bei „Alle upgraden“, in den Zählern, Mitteilungen und automatischen Updates; du kannst sie trotzdem selbst upgraden. Die Wartezeit beginnt, wenn Tankard eine Version zum ersten Mal sieht, nicht mit ihrer Veröffentlichung, und eine neuere Version startet sie neu. Ein Befehlszeilenwerkzeug, dessen installierte Version eine bekannte Schwachstelle hat, wartet nicht. Standardmäßig aus."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retient chaque nouvelle version pendant cette durée, pour que ses premiers problèmes apparaissent avant que vous ne l'ayez. D'ici là, elle est exclue de « Tout mettre à niveau », des compteurs, des notifications et des mises à jour automatiques ; vous pouvez toujours la mettre à niveau vous-même. L'attente commence quand Tankard voit une version pour la première fois, pas à sa publication, et une version plus récente la fait recommencer. Un outil en ligne de commande dont la version installée a une vulnérabilité connue n'attend pas. Désactivé par défaut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retiene cada versión nueva durante este tiempo, para que sus primeros problemas se vean antes de que la tengas. Hasta entonces queda fuera de Actualizar todo, los recuentos, las notificaciones y las actualizaciones automáticas; puedes actualizarla tú de todos modos. La espera empieza cuando Tankard ve una versión por primera vez, no cuando se publicó, y una versión más nueva la reinicia. Una herramienta de línea de comandos cuya versión instalada tiene una vulnerabilidad conocida no espera. Desactivado de forma predeterminada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいバージョンをこの期間だけ保留し、最初の不具合が見つかる時間を取ります。その間は「すべてアップグレード」、カウント、通知、自動アップデートの対象外ですが、自分でアップグレードすることはできます。待機は公開日ではなく、Tankardがそのバージョンを初めて確認したときに始まり、さらに新しいバージョンが出るとやり直しになります。インストール済みのバージョンに既知の脆弱性があるコマンドラインツールは待機しません。デフォルトはオフです。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将每个新版本搁置这么久，让最初的问题先暴露出来。在此期间，它不计入“全部升级”、计数、通知和自动更新；你仍可自行升级。等待从 Tankard 首次看到该版本时开始，而不是从发布时开始；出现更新的版本会重新开始等待。已安装版本存在已知漏洞的命令行工具不会等待。默认关闭。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segura cada versão nova por esse tempo, para que os primeiros problemas apareçam antes de você tê-la. Até lá, ela fica fora de Atualizar tudo, das contagens, das notificações e das atualizações automáticas; você ainda pode atualizá-la por conta própria. A espera começa quando o Tankard vê uma versão pela primeira vez, não quando ela foi lançada, e uma versão mais nova a reinicia. Uma ferramenta de linha de comando cuja versão instalada tem uma vulnerabilidade conhecida não espera. Desativado por padrão."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trattiene ogni nuova versione per questo tempo, così i primi problemi emergono prima che tu la abbia. Fino ad allora resta fuori da Aggiorna tutto, dai conteggi, dalle notifiche e dagli aggiornamenti automatici; puoi comunque aggiornarla tu. L'attesa inizia quando Tankard vede una versione per la prima volta, non quando è stata pubblicata, e una versione più recente la fa ricominciare. Uno strumento da riga di comando la cui versione installata ha una vulnerabilità nota non attende. Disattivato per impostazione predefinita."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 버전을 이 기간 동안 보류하여 초기 문제가 먼저 드러나게 합니다. 그동안 모두 업그레이드, 개수, 알림, 자동 업데이트에서 제외되지만 직접 업그레이드할 수는 있습니다. 대기는 출시일이 아니라 Tankard가 버전을 처음 확인한 때부터 시작되며, 더 새로운 버전이 나오면 다시 시작됩니다. 설치된 버전에 알려진 취약점이 있는 명령줄 도구는 기다리지 않습니다. 기본값은 꺼짐입니다."
+          }
+        }
+      }
+    },
     "Homebrew": {
       "localizations": {
         "de": {
@@ -39182,6 +39722,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homebrew가 다른 패키지도 제거합니다"
+          }
+        }
+      }
+    },
+    "Homebrew may also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew upgradet möglicherweise auch %@ (noch in der Wartezeit von „Vor dem Upgrade warten“), weil etwas in diesem Plan davon abhängt oder dafür gebraucht wird."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew mettra peut-être aussi à niveau %@, encore en attente selon « Attendre avant la mise à niveau », car un élément de ce plan en dépend ou lui est nécessaire."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew puede actualizar también %@, todavía en espera por Esperar antes de actualizar, porque algo de este plan lo necesita o es necesario para ello."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewは「アップグレード前の待機」で待機中の%@もアップグレードする場合があります。このプランの項目と依存関係があるためです。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 可能还会升级 %@（仍因“升级前等待”而等待中），因为它与此计划中的某些项目存在依赖关系。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew também pode atualizar %@, ainda em espera por Esperar antes de atualizar, porque algo neste plano depende disso ou é necessário para isso."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew potrebbe aggiornare anche %@, ancora in attesa per Attendi prima di aggiornare, perché qualcosa in questo piano ne ha bisogno o gli è necessario."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew가 ‘업그레이드 전 대기’로 아직 대기 중인 %@도 업그레이드할 수 있습니다. 이 계획의 항목과 의존 관계가 있기 때문입니다."
           }
         }
       }
@@ -47787,6 +48379,58 @@
         }
       }
     },
+    "New versions held by Settings ▸ Upgrades ▸ Wait before upgrading": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Versionen, die Einstellungen ▸ Upgrades ▸ Vor dem Upgrade warten zurückhält"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelles versions retenues par Réglages ▸ Mises à niveau ▸ Attendre avant la mise à niveau"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versiones nuevas retenidas por Ajustes ▸ Actualizaciones ▸ Esperar antes de actualizar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定 ▸ アップグレード ▸ アップグレード前の待機 で保留中の新しいバージョン"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "被 设置 ▸ 升级 ▸ 升级前等待 搁置的新版本"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versões novas retidas por Ajustes ▸ Atualizações ▸ Esperar antes de atualizar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuove versioni trattenute da Impostazioni ▸ Aggiornamenti ▸ Attendi prima di aggiornare"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정 ▸ 업그레이드 ▸ 업그레이드 전 대기로 보류된 새 버전"
+          }
+        }
+      }
+    },
     "New vulnerabilities": {
       "localizations": {
         "de": {
@@ -48199,6 +48843,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "새 버전: %@ → %@ (고정됨: 업그레이드에서 제외)"
+          }
+        }
+      }
+    },
+    "Newer version: %@ → %@ (waiting until %@)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuere Version: %@ → %@ (wartet bis %@)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle version : %@ → %@ (en attente jusqu'au %@)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión más nueva: %@ → %@ (en espera hasta el %@)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいバージョン: %@ → %@（%@まで待機）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新版本：%@ → %@（等待至 %@）"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versão mais nova: %@ → %@ (em espera até %@)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versione più recente: %@ → %@ (in attesa fino al %@)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 버전: %@ → %@(%@까지 대기)"
           }
         }
       }
@@ -71579,6 +72275,58 @@
         }
       }
     },
+    "Some packages have a new version that is waiting, so they left this plan. The plan now shows what is still outdated.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einige Pakete haben eine neue Version, die noch wartet. Sie sind deshalb nicht mehr in diesem Plan. Der Plan zeigt jetzt, was noch veraltet ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains paquets ont une nouvelle version en attente et ont donc quitté ce plan. Le plan montre maintenant ce qui est encore obsolète."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunos paquetes tienen una versión nueva en espera, así que salieron de este plan. El plan muestra ahora lo que sigue desactualizado."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一部のパッケージは新しいバージョンが待機中のため、このプランから外れました。プランには、まだ古いものが表示されています。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分软件包的新版本正在等待，因此已从此计划中移除。计划现在显示仍然过时的项目。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alguns pacotes têm uma versão nova em espera e saíram deste plano. O plano agora mostra o que ainda está desatualizado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcuni pacchetti hanno una nuova versione in attesa, quindi non sono più in questo piano. Il piano ora mostra ciò che è ancora da aggiornare."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일부 패키지는 새 버전이 대기 중이어서 이 계획에서 빠졌습니다. 이제 계획에는 아직 오래된 항목이 표시됩니다."
+          }
+        }
+      }
+    },
     "Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated.": {
       "localizations": {
         "de": {
@@ -75008,6 +75756,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tankard는 열려 있는 동안 스스로를 바꿀 수 없으므로 자신의 사본을 보관하지 않습니다."
+          }
+        }
+      }
+    },
+    "Tankard can't save when it first saw each version. Waits count from when that began, so some versions may not wait.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard kann nicht speichern, wann es jede Version zum ersten Mal gesehen hat. Wartezeiten zählen ab dem Beginn dieses Problems, manche Versionen warten also vielleicht nicht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard ne peut pas enregistrer quand il a vu chaque version pour la première fois. Les attentes comptent à partir du début de ce problème : certaines versions peuvent donc ne pas attendre."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard no puede guardar cuándo vio cada versión por primera vez. Las esperas cuentan desde que empezó este problema, así que algunas versiones pueden no esperar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各バージョンを初めて確認した日時を保存できません。待機はこの問題が始まった時点から数えるため、待機しないバージョンがある場合があります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 无法保存首次看到各版本的时间。等待从此问题出现时算起，因此某些版本可能不会等待。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard não consegue salvar quando viu cada versão pela primeira vez. As esperas contam a partir do início desse problema, então algumas versões podem não esperar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard non riesce a salvare quando ha visto ogni versione per la prima volta. Le attese contano dall'inizio di questo problema, quindi alcune versioni potrebbero non attendere."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 각 버전을 처음 확인한 시점을 저장할 수 없습니다. 대기 기간은 이 문제가 시작된 때부터 계산되므로 일부 버전은 대기하지 않을 수 있습니다."
           }
         }
       }
@@ -82090,6 +82890,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "고정 명령이 시작되지 않았습니다. 모두 업그레이드와 자동 업데이트가 건너뛰도록 %@을(를) 고정하세요."
+          }
+        }
+      }
+    },
+    "The record of when each version was first seen was damaged, so some waits started again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Aufzeichnung, wann jede Version zum ersten Mal gesehen wurde, war beschädigt. Einige Wartezeiten haben deshalb neu begonnen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'enregistrement des premières apparitions de chaque version était endommagé ; certaines attentes ont donc recommencé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El registro de cuándo se vio cada versión por primera vez estaba dañado, así que algunas esperas empezaron de nuevo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各バージョンを初めて確認した日時の記録が壊れていたため、一部の待機がやり直しになりました。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首次看到各版本的时间记录已损坏，因此部分等待已重新开始。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O registro de quando cada versão foi vista pela primeira vez estava danificado, então algumas esperas recomeçaram."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il registro di quando ogni versione è stata vista per la prima volta era danneggiato, quindi alcune attese sono ricominciate."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "각 버전을 처음 확인한 시점의 기록이 손상되어 일부 대기가 다시 시작되었습니다."
           }
         }
       }
@@ -90575,6 +91427,58 @@
         }
       }
     },
+    "Upgrade All leaves out versions that are waiting or skipped, and self-updating apps. You selected %@ for this upgrade.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Alle upgraden“ lässt wartende und übersprungene Versionen sowie Apps mit eigener Update-Funktion aus. Für dieses Upgrade hast du %@ ausgewählt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Tout mettre à niveau » exclut les versions en attente ou ignorées et les apps qui se mettent à jour elles-mêmes. Vous avez sélectionné %@ pour cette mise à niveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Actualizar todo» excluye las versiones en espera u omitidas y las apps que se actualizan solas. Seleccionaste %@ para esta actualización."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「すべてアップグレード」では、待機中またはスキップしたバージョンや独自の更新機能を持つアプリは対象外です。今回はアップグレードの対象に%@を選択しました。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“全部升级”会排除等待中或已跳过的版本和自行更新的 App。你这次选择了升级 %@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Atualizar tudo” exclui versões em espera ou ignoradas e apps que se atualizam sozinhos. Você selecionou %@ para esta atualização."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Aggiorna tutto” esclude le versioni in attesa o saltate e le app che si aggiornano da sole. Hai selezionato %@ per questo aggiornamento."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘모두 업그레이드’에서는 대기 중이거나 건너뛴 버전과 자체 업데이트 기능이 있는 앱을 제외합니다. 이번 업그레이드 대상으로 %@ 항목을 선택했습니다."
+          }
+        }
+      }
+    },
     "Upgrade All…": {
       "localizations": {
         "de": {
@@ -92259,6 +93163,58 @@
         }
       }
     },
+    "Upgrade this package without waiting": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Paket ohne Wartezeit upgraden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à niveau ce paquet sans attendre"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar este paquete sin esperar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待たずにこのパッケージをアップグレード"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不再等待，立即升级此软件包"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualizar este pacote sem esperar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna questo pacchetto senza attendere"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기다리지 않고 이 패키지 업그레이드"
+          }
+        }
+      }
+    },
     "Upgrade vulnerable packages. ": {
       "localizations": {
         "de": {
@@ -93611,6 +94567,58 @@
         }
       }
     },
+    "Wait before upgrading:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vor dem Upgrade warten:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attendre avant la mise à niveau :"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperar antes de actualizar:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップグレード前の待機:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升级前等待："
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperar antes de atualizar:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attendi prima di aggiornare:"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업그레이드 전 대기:"
+          }
+        }
+      }
+    },
     "Wait for the running task to finish": {
       "localizations": {
         "de": {
@@ -93659,6 +94667,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aguardar a tarefa em andamento terminar"
+          }
+        }
+      }
+    },
+    "Waiting": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wartend"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En espera"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待機中"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待中"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em espera"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In attesa"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대기 중"
           }
         }
       }
@@ -105358,6 +106418,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "다른 Homebrew 명령을 기다렸습니다"
+          }
+        }
+      }
+    },
+    "waiting until %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wartet bis %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en attente jusqu'au %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en espera hasta el %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@まで待機中"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待至 %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "em espera até %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in attesa fino al %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@까지 대기 중"
           }
         }
       }

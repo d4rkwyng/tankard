@@ -111,6 +111,8 @@ public final class AppStore {
         public var measureFolder: (@Sendable (String) throws -> FolderSize?)?
         /// The totals after each upgrade run (nil: memory only).
         public var storageHistoryURL: URL?
+        /// When each offered version was first seen (nil: memory only).
+        public var firstSeenURL: URL?
         /// 0.8: whether the background `brew update` may run at all. Only the
         /// real app (`live()`) turns it on: never demo mode, tests opt in.
         public var backgroundUpdates = false
@@ -319,6 +321,7 @@ public final class AppStore {
             d.keptApps = KeptApps()
             d.measureFolder = { try FolderSize.measure($0) }
             d.storageHistoryURL = StorageHistory.defaultURL
+            d.firstSeenURL = FirstSeenVersions.defaultURL
             d.backgroundUpdates = true
             d.downloadMonitor = { client, env in DownloadMonitor.live(client: client, env: env) }
             d.askpassHelper = AdminPassword.liveHelper()
@@ -362,6 +365,7 @@ public final class AppStore {
         // 0.8.5: a no-op unless the casks changed (and on an affected Mac).
         didSet {
             electron.update(packages: report?.packages ?? [])
+            scheduleWaitEnd()
             // 0.9.4 (bug hunt R1 review): an open plan follows the new read
             // (an automatic update upgraded some of it, or brew update moved
             // a version), so Upgrade runs what the sheet shows now.
@@ -839,6 +843,9 @@ public final class AppStore {
     public internal(set) var putBackRunning = false
     /// Homebrew ▸ Storage… (Storage.swift).
     @ObservationIgnored public let storage: StorageStore
+    /// When each offered version was first seen (WaitBeforeUpgrading.swift).
+    @ObservationIgnored public let firstSeen: FirstSeenVersions
+    @ObservationIgnored var waitEndTask: Task<Void, Never>?
     @ObservationIgnored var keptAppsTask: Task<Void, Never>?
     /// Formulae built from source that newly have a bottle, named by the
     /// window's banner and the menu-bar notice. See AppStore+BottleNotice.swift.
@@ -992,6 +999,7 @@ public final class AppStore {
         // other's run journal and App Management retry (an interrupted-run
         // offer opened the sheet in an unrelated test).
         self.settings = settings ?? AppSettings.ephemeral("net.mindtricks.tankard.ephemeral.\(UUID().uuidString)")
+        self.firstSeen = FirstSeenVersions(url: deps.firstSeenURL, defaults: self.settings.defaults, now: deps.now())
         self.restorePoints = RestorePointStore(directory: deps.restorePointsURL,
                                                settings: RollbackSettings(defaults: self.settings.defaults))
         self.insights = InsightsStore(settings: InsightSettings(defaults: self.settings.defaults),
@@ -1503,7 +1511,11 @@ public final class AppStore {
                 greedyCasks = Set(list.casks.map { ($0.name as NSString).lastPathComponent.lowercased() })
             }
             let greedyTrusted = !wantsGreedy || (greedyRead?.exitedCleanly == true && plainCasks.isSubset(of: greedyCasks))
-            if readID > staleBeforeRead, readID > unsettledBeforeRead, greedyTrusted {
+            let proven = readID > staleBeforeRead && readID > unsettledBeforeRead && greedyTrusted
+            // Wait before upgrading: noted whether or not the setting is on.
+            firstSeen.record(SelfUpdatingCasks.recoverFromInfoVersions(fresh).packages, prefix: fresh.host.prefix,
+                             complete: proven && fresh.inventoryComplete, now: deps.now())
+            if proven {
                 let greedyComplete = insights.settings.includeSelfUpdatingApps && greedyRead?.exitedCleanly == true
                 let untrustedTaps = Set(taps.taps.compactMap { $0.trusted == false ? $0.name.lowercased() : nil })
                 upgradeRules.prune(SelfUpdatingCasks.recoverFromInfoVersions(fresh).packages, greedyComplete: greedyComplete,
@@ -2057,7 +2069,7 @@ public final class AppStore {
         let now = Dictionary(packages.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         // A skip or hold gained since open, as opposed to a package upgraded
         // or removed meanwhile. The note below says which.
-        var droppedForNewFlag = false
+        var droppedForNewFlag = false, droppedForWait = false
         func stillPlanned(_ captured: Package) -> Package? {
             guard let current = now[captured.id], current.isManualUpgradeTarget else { return nil }
             guard plan.isUpgradeAll else { return current }
@@ -2067,6 +2079,10 @@ public final class AppStore {
             }
             if current.selfUpdateHeld == true, !plan.heldWhenOpened.contains(captured.id) {
                 droppedForNewFlag = true
+                return nil
+            }
+            if current.waitingUntil != nil, !plan.waitingWhenOpened.contains(captured.id) {
+                droppedForWait = true
                 return nil
             }
             return current
@@ -2088,6 +2104,7 @@ public final class AppStore {
         fresh.isUpgradeAll = plan.isUpgradeAll
         fresh.skippedWhenOpened = plan.skippedWhenOpened
         fresh.heldWhenOpened = plan.heldWhenOpened
+        fresh.waitingWhenOpened = plan.waitingWhenOpened
         fresh.skipCompiling = plan.skipCompiling
         fresh.hiddenIDs = plan.hiddenIDs
         fresh.runningApps = plan.runningApps.filter { a in kept.contains { $0.id == a.packageID } }
@@ -2107,7 +2124,9 @@ public final class AppStore {
         if targetsChanged {
             // A skip or hold (including mixed with an upgrade meanwhile)
             // is not "Homebrew's list changed" or "upgraded or removed".
-            if droppedForNewFlag {
+            if droppedForWait {
+                fresh.changedNote = UpgradePlan.waitStartedNote
+            } else if droppedForNewFlag {
                 fresh.changedNote = String(localized: "Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated.")
             } else {
                 fresh.changedNote = kept.isEmpty
@@ -2194,11 +2213,12 @@ public final class AppStore {
         // Confirm, so a skip or hold gained while the prompt (or the grant
         // check) was up is checked here, as revalidateUpgradePlan does.
         // The baselines say what was already skipped or held when it opened.
-        var droppedForNewFlag = false
+        var droppedForNewFlag = false, droppedForWait = false
         let kept = run.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget).filter { p in
             guard origin.isUpgradeAll else { return true }
             if p.versionSkipped == true, !origin.skippedWhenOpened.contains(p.id) { droppedForNewFlag = true; return false }
             if p.selfUpdateHeld == true, !origin.heldWhenOpened.contains(p.id) { droppedForNewFlag = true; return false }
+            if p.waitingUntil != nil, !origin.waitingWhenOpened.contains(p.id) { droppedForWait = true; return false }
             return true
         }
         // The origin is the plan Confirm started. Upgrade All keeps its
@@ -2209,6 +2229,7 @@ public final class AppStore {
         fresh.isUpgradeAll = origin.isUpgradeAll
         fresh.skippedWhenOpened = origin.skippedWhenOpened
         fresh.heldWhenOpened = origin.heldWhenOpened
+        fresh.waitingWhenOpened = origin.waitingWhenOpened
         fresh.runningApps = runningCaskApps(kept)
         noteAppsThatStayOpen(&fresh)
         let targetsChanged = !fresh.sameTargets(as: asked)
@@ -2217,7 +2238,7 @@ public final class AppStore {
         let newlyOpen = !Set(fresh.runningApps).isSubset(of: acknowledgedApps)
         guard targetsChanged || newlyOpen else { return true }
         if targetsChanged {
-            fresh.changedNote = droppedForNewFlag
+            fresh.changedNote = droppedForWait ? UpgradePlan.waitStartedNote : droppedForNewFlag
                 ? String(localized: "Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated.")
                 : kept.isEmpty
                 ? String(localized: "Everything in this plan was upgraded or removed meanwhile. Nothing is left to upgrade.")

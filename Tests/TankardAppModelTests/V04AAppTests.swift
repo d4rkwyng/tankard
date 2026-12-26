@@ -176,7 +176,7 @@ struct LeavesAndLinksTests {
         // A dependency brew installed for something else isn't in it.
         #expect(store.packages.contains { !$0.requested })
         #expect(PackageFilter.leaves.title == "Installed by you")
-        #expect(PackageFilter.segmented.count == 5)
+        #expect(PackageFilter.segmented.count == 6)
         #expect(Set(PackageFilter.segmented + PackageFilter.more) == Set(PackageFilter.allCases))
     }
 

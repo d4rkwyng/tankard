@@ -242,7 +242,9 @@ public final class StorageStore {
     /// What Clean Up would free.
     public enum CleanUp: Sendable, Equatable {
         case measuring, nothing, unknown
-        case frees(Int64)
+        /// `oldStay`: "Keep the previous version" is on, so old versions
+        /// aren't in it.
+        case frees(Int64, oldStay: Bool)
     }
 
     public internal(set) var isShowing = false

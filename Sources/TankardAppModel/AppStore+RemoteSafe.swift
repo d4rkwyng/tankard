@@ -84,6 +84,7 @@ extension AppStore {
         plan.isUpgradeAll = explicit == false
         plan.skippedWhenOpened = Set(targets.filter { $0.versionSkipped == true }.map(\.id))
         plan.heldWhenOpened = Set(targets.filter { $0.selfUpdateHeld == true }.map(\.id))
+        plan.waitingWhenOpened = Set(targets.filter { $0.waitingUntil != nil }.map(\.id))
         return plan
     }
 
@@ -115,6 +116,7 @@ extension AppStore {
         fresh.isUpgradeAll = plan.isUpgradeAll
         fresh.skippedWhenOpened = plan.skippedWhenOpened
         fresh.heldWhenOpened = plan.heldWhenOpened
+        fresh.waitingWhenOpened = plan.waitingWhenOpened
         fresh.runningApps = runningCaskApps(fresh.rows.map(\.package))
         noteAppsThatStayOpen(&fresh)
         return fresh
@@ -134,6 +136,7 @@ extension AppStore {
                                     explicit: !origin.isUpgradeAll)
         fresh.skippedWhenOpened = origin.skippedWhenOpened
         fresh.heldWhenOpened = origin.heldWhenOpened
+        fresh.waitingWhenOpened = origin.waitingWhenOpened
         fresh.runningApps = runningCaskApps(fresh.rows.map(\.package))
         noteAppsThatStayOpen(&fresh)
         upgradePlan = fresh

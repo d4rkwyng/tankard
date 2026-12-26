@@ -188,7 +188,8 @@ private struct StorageGroupView: View {
         case .measuring: return String(localized: "Checking what Clean Up would free…")
         case .nothing: return String(localized: "Clean Up has nothing to remove.")
         case .unknown: return String(localized: "Homebrew couldn't say what Clean Up would free.")
-        case .frees(let b): return String(localized: "Clean Up would free about \(DiskSizes.format(b)), old versions and logs included.")
+        case .frees(let b, true): return String(localized: "Clean Up would free about \(DiskSizes.format(b)), logs included. Kept old versions stay.")
+        case .frees(let b, false): return String(localized: "Clean Up would free about \(DiskSizes.format(b)), old versions and logs included.")
         }
     }
 }

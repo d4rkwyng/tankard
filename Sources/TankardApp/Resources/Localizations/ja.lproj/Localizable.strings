@@ -133,6 +133,7 @@
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@。期限到来: MacがAC電源に接続され、アイドル状態のときに実行されます";
 "%@. Next run: %@" = "%@。次回の実行: %@";
 "%@. Upgrade All leaves out %lld of these (%@) because they’re skipped versions or self-updating apps." = "%@。「すべてアップグレード」では、スキップしたバージョンや独自の更新機能を持つアプリに該当する%lld件（%@）を除外します。";
+"%@. Upgrade All leaves out %lld of these (%@) because they’re waiting or skipped versions, or self-updating apps." = "%@。「すべてアップグレード」では、待機中またはスキップしたバージョンや独自の更新機能を持つアプリに該当する%lld件（%@）を除外します。";
 "%@: %@ %@." = "%@: %@ %@。";
 "%@: Homebrew lists %@. Tankard can't confirm the installer finished; run it again if the app misbehaves." = "%@：Homebrew では %@ です。インストーラが完了したかどうか Tankard は確認できません。アプリに問題がある場合はもう一度実行してください。";
 "%@: possibly a different app, not offered. The cask %@ is for the app ID %@; this app's ID is %@." = "%@: 別のアプリの可能性があるため、候補にしません。cask %@ のアプリIDは %@ ですが、このアプリのIDは %@ です。";
@@ -151,6 +152,7 @@
 "%lld casks run a pkg installer: macOS asks for an administrator password." = "%lld個のcaskがpkgインストーラを実行します: macOSが管理者パスワードを要求します。";
 "%lld checked against the current formula, not the installed keg" = "%lld個はインストール済みkegではなく現在のformulaに対して確認されました";
 "%lld compile" = "%lld個がコンパイル";
+"%lld days" = "%lld日";
 "%lld days ago" = "%lld日前";
 "%lld errors" = "%lld件のエラー";
 "%lld failed" = "%lld件が失敗";
@@ -207,8 +209,10 @@
 "%lld upgraded" = "%lld個をアップグレード済み";
 "%lld upgrades not included" = "%lld件のアップグレードは含まれません";
 "%lld upgrades ready" = "%lld件のアップグレードが利用可能";
+"%lld upgrades waiting" = "%lld件のアップグレードが待機中";
 "%lld vulnerable" = "%lld個が脆弱";
 "%lld vulnerable packages; more filters" = "脆弱なパッケージ%lld個、他のフィルタ";
+"%lld waiting" = "%lld 個は待機中";
 "%lld with bottles" = "%lld個がbottleあり";
 "%lld with no source repository brew can match" = "%lld個はbrewが照合できるソースリポジトリがありません";
 "%lld would compile from source: no bottle for this Mac. That can take a long time." = "%lld個はソースからコンパイルされます: このMac用のbottleがありません。時間がかかる場合があります。";
@@ -418,6 +422,7 @@
 "Clean Up stopped: Homebrew's download cache moved to another folder after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "クリーンアップを停止しました。クリック後に Homebrew のダウンロードキャッシュが別のフォルダに変わったため、プレビューに表示されたものとは別のファイルが削除される可能性があります。もう一度クリーンアップを開いて、現在削除される内容を確認してください。";
 "Clean Up stopped: brew.env changed after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "クリーンアップを停止しました。クリック後に brew.env が変更されたため、プレビューに表示されたものとは別のファイルが削除される可能性があります。もう一度クリーンアップを開いて、現在削除される内容を確認してください。";
 "Clean Up would free about %@, old versions and logs included." = "クリーンアップで約 %@ 空きます（古いバージョンとログを含む）。";
+"Clean Up would free about %@, logs included. Kept old versions stay." = "クリーンアップで約 %@ 空きます（ログを含む）。保持している古いバージョンは残ります。";
 "Clean Up…" = "クリーンアップ…";
 "Clean up" = "クリーンアップ";
 "Clean up Homebrew" = "Homebrewをクリーンアップ";
@@ -619,6 +624,7 @@
 "High" = "高";
 "History" = "履歴";
 "History…" = "履歴…";
+"Holds each new version for this long, so its first problems can show before you have it. Until then it stays out of Upgrade All, the counts, notifications and automatic updates; you can still upgrade it yourself. The wait starts when Tankard first sees a version, not when it was released, and a newer version starts it again. A command-line tool whose installed version has a known vulnerability doesn't wait. Off by default." = "新しいバージョンをこの期間だけ保留し、最初の不具合が見つかる時間を取ります。その間は「すべてアップグレード」、カウント、通知、自動アップデートの対象外ですが、自分でアップグレードすることはできます。待機は公開日ではなく、Tankardがそのバージョンを初めて確認したときに始まり、さらに新しいバージョンが出るとやり直しになります。インストール済みのバージョンに既知の脆弱性があるコマンドラインツールは待機しません。デフォルトはオフです。";
 "Homebrew" = "Homebrew";
 "Homebrew Health" = "Homebrewのヘルスチェック";
 "Homebrew Words Explained" = "Homebrew用語の説明";
@@ -674,6 +680,7 @@
 "Homebrew updates it" = "Homebrew が更新";
 "Homebrew was busy" = "Homebrew が使用中でした";
 "Homebrew will also remove other packages" = "Homebrew は他のパッケージも削除します";
+"Homebrew may also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it." = "Homebrewは「アップグレード前の待機」で待機中の%@もアップグレードする場合があります。このプランの項目と依存関係があるためです。";
 "Homebrew © Homebrew contributors, BSD-2-Clause." = "Homebrew © Homebrewコントリビューター、BSD-2-Clause。";
 "Homebrew ▸ Health shows which folder isn't writable and how to fix it." = "Homebrew ▸ ヘルスチェックに、書き込めないフォルダと修正方法が表示されます。";
 "Homebrew's API (formulae.brew.sh)" = "HomebrewのAPI(formulae.brew.sh)";
@@ -834,6 +841,7 @@
 "Needs your password to install" = "インストールにパスワードが必要です";
 "Needs your password to upgrade" = "アップグレードにパスワードが必要です";
 "Never quits an app: a cask whose app is running is skipped, unless \"Don't quit running apps\" is on (then it upgrades and the new version opens next time)." = "アプリを終了することはありません: アプリが実行中のcaskはスキップされます。「実行中のアプリを終了しない」がオンの場合を除きます(その場合はアップグレードされ、新しいバージョンは次回に開きます)。";
+"New versions held by Settings ▸ Upgrades ▸ Wait before upgrading" = "設定 ▸ アップグレード ▸ アップグレード前の待機 で保留中の新しいバージョン";
 "New vulnerabilities" = "新しい脆弱性";
 "New: %@" = "新規: %@";
 "New: %@ and %lld more" = "新規: %@、ほか%lld件";
@@ -842,6 +850,7 @@
 "Newer than tap" = "tapより新しい";
 "Newer version: %@ → %@ (left to the app's own updater)" = "新しいバージョン：%@ → %@（アプリ自身のアップデータに任せています）";
 "Newer version: %@ → %@ (pinned: upgrades leave it)" = "新しいバージョン：%@ → %@（固定中：アップグレードの対象外）";
+"Newer version: %@ → %@ (waiting until %@)" = "新しいバージョン: %@ → %@（%@まで待機）";
 "Newer version: %@ → %@ (you skipped this version)" = "新しいバージョン：%@ → %@（このバージョンはスキップ済み）";
 "Newer version: %@ → %@. This update no longer supports macOS (it needs %@). Pin %@ to stop it being offered." = "新しいバージョン: %@ → %@。このアップデートはmacOSに対応しなくなりました（%@が必要）。提案されないようにするには %@ をピン留めしてください。";
 "Next run: %@" = "次回の実行: %@";
@@ -1274,6 +1283,7 @@
 "Some packages are installed but not linked" = "一部のパッケージはインストールされていますがリンクされていません";
 "Some packages are missing dependencies" = "一部のパッケージに依存関係が不足しています";
 "Some packages couldn't be checked: %@." = "確認できなかったパッケージがあります: %@。";
+"Some packages have a new version that is waiting, so they left this plan. The plan now shows what is still outdated." = "一部のパッケージは新しいバージョンが待機中のため、このプランから外れました。プランには、まだ古いものが表示されています。";
 "Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated." = "これを開いている間に、一部のパッケージがスキップされたか、独自のアップデータに任されました。プランには、まだ古いものが表示されています。";
 "Some taps aren't trusted" = "一部のtapは信頼されていません";
 "Something couldn't be read, so the real total is higher." = "読み取れないものがあったため、実際の合計はこれより大きくなります。";
@@ -1339,6 +1349,7 @@
 "Tankard can't ask for it here. Details says what to do instead." = "Tankardはここではパスワードを尋ねられません。代わりの方法は「詳細」を参照してください。";
 "Tankard can't find or read this cask's app, so it doesn't keep a copy when it upgrades." = "Tankard はこの Cask のアプリを見つけられないか読み取れないため、アップグレード時にコピーを残しません。";
 "Tankard can't replace itself while it's open, so it keeps no copy of itself." = "Tankard は開いている間に自分自身を置き換えられないため、自身のコピーは残しません。";
+"Tankard can't save when it first saw each version. Waits count from when that began, so some versions may not wait." = "各バージョンを初めて確認した日時を保存できません。待機はこの問題が始まった時点から数えるため、待機しないバージョンがある場合があります。";
 "Tankard cannot manage Homebrew on this account" = "このアカウントではTankardはHomebrewを管理できません";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankardは各アプリのバージョンをHomebrewのものと照合します。一致すれば、アプリを移動せずにHomebrewがアップデートを引き継ぎます。";
 "Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed." = "Tankard は既存の Brewfile をバックアップできなかったため、置き換えませんでした。何も変更されていません。";
@@ -1473,6 +1484,7 @@
 "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready." = "画面がロックされたため、パスワードの要求はキャンセルされました。何も変更されていません。準備ができたらもう一度実行してください。";
 "The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "画面がロックされたため、パスワードの要求はキャンセルされました。何も変更されていません。「再試行」を使ってください。";
 "The pin command didn't start. Pin %@ so Upgrade All and automatic updates leave it out." = "ピン留めコマンドを開始できませんでした。「すべてアップグレード」と自動アップデートの対象外にするには、%@ をピン留めしてください。";
+"The record of when each version was first seen was damaged, so some waits started again." = "各バージョンを初めて確認した日時の記録が壊れていたため、一部の待機がやり直しになりました。";
 "The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "ロールバックのアンインストールは開始されませんでした。Tankard は Homebrew の autoremove がオフのままであることを確認できないため、brew が復元の一覧にない formula も削除する可能性があります。%@ を確認してください。読み取り可能で、HOMEBREW_NO_AUTOREMOVE=1 があるか、その行がないこと、HOMEBREW_XDG_CONFIG_HOME の行はフルパスであることが必要です。";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "パッケージのダウンロードに対してサーバが 404（見つかりません）を返しました。同じアドレスで再試行しても同じく失敗します。brew update で新しいアドレスが得られることがあります。";
 "The upgrade finished" = "アップグレードが完了しました";
@@ -1624,6 +1636,7 @@
 "Upgrade %lld without building from source" = "ソースからビルドせずに%lld件をアップグレード";
 "Upgrade All" = "すべてアップグレード";
 "Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade." = "「すべてアップグレード」では、スキップしたバージョンや独自の更新機能を持つアプリは対象外です。今回はアップグレードの対象に%@を選択しました。";
+"Upgrade All leaves out versions that are waiting or skipped, and self-updating apps. You selected %@ for this upgrade." = "「すべてアップグレード」では、待機中またはスキップしたバージョンや独自の更新機能を持つアプリは対象外です。今回はアップグレードの対象に%@を選択しました。";
 "Upgrade All…" = "すべてアップグレード…";
 "Upgrade Anyway" = "それでもアップグレード";
 "Upgrade Anyway…" = "それでもアップグレード…";
@@ -1652,6 +1665,7 @@
 "Upgrade the Remaining %lld Packages" = "残りの %lld 件をアップグレード";
 "Upgrade the Remaining Package" = "残りのパッケージをアップグレード";
 "Upgrade the casks skipped for your password now. Tankard asks for your password." = "パスワードのためにスキップされた cask を今すぐアップグレードします。Tankard がパスワードを尋ねます。";
+"Upgrade this package without waiting" = "待たずにこのパッケージをアップグレード";
 "Upgrade vulnerable packages. " = "脆弱性のあるパッケージをアップグレードします。 ";
 "Upgrade when at this Mac" = "このMacの前に来たらアップグレード";
 "Upgrade with Homebrew" = "Homebrewでアップグレード";
@@ -1678,7 +1692,9 @@
 "Vulnerabilities: %@" = "脆弱性: %@";
 "Vulnerability scan" = "脆弱性スキャン";
 "Vulnerable" = "脆弱性あり";
+"Wait before upgrading:" = "アップグレード前の待機:";
 "Wait for the running task to finish" = "実行中の作業が終わるまでお待ちください";
+"Waiting" = "待機中";
 "Waiting for another Homebrew command to finish…" = "別の Homebrew コマンドの終了を待っています…";
 "Waiting for approval in System Settings → General → Login Items." = "システム設定 → 一般 → ログイン項目 での承認を待っています。";
 "Waiting for brew update to finish…" = "brew update の完了を待機中…";
@@ -1879,6 +1895,7 @@
 "upgrading it would also upgrade %@, which is held by the upgrade rules" = "アップグレードすると%@もアップグレードされますが、アップグレード規則により保留されています";
 "user/repo" = "user/repo";
 "waited for another Homebrew command" = "別の Homebrew コマンドを待機しました";
+"waiting until %@" = "%@まで待機中";
 "was built from a source file whose checksum changed upstream" = "上流でソースファイルのチェックサムが変更されたソースからビルドされました";
 "would overwrite or take over apps without confirmation" = "確認なしでアプリを上書きまたは引き継ぎます";
 "yesterday %@" = "昨日 %@";

@@ -585,7 +585,7 @@ default.
     receipt did not list it, and a compiling formula reached through a dependency that
     is already installed at a satisfied version.
   - Pinned packages are skipped.
-  - Skip Version and the version-bump rule also skip a formula whose upgrade would
+  - Skip Version, Wait before upgrading and the version-bump rule also skip a formula whose upgrade would
     upgrade a dependency or installed dependent those rules hold. The Auto-update log
     names the held package.
   - An app that is running is skipped, never quit.
@@ -697,6 +697,27 @@ again. If that pin fails, the result and History say so.
 menu. Upgrade N, the menu-bar count and automatic updates
 leave that version out. You can still upgrade it by hand, and the next version clears the
 skip. If Homebrew goes back to an older version, the skip stays.
+
+**Wait before upgrading:** choose 1, 3, 7 or 14 days in **Settings ▸ Upgrades ▸ Wait before
+upgrading** to hold every new version for that long. Upgrade N, the menu-bar count,
+notifications and automatic updates leave a waiting version out. The filter bar then shows
+**Waiting** with how many there are, and a package's details say "waiting until
+December 28", with **Upgrade Now** to upgrade that one anyway.
+
+- The wait starts when Tankard first sees a version on this Mac, not when it was released. A
+  Mac that has been off for a week waits longer than it needs to.
+- Tankard notes that date even while the setting is off, so turning it on works at once: a
+  version it saw long ago doesn't start waiting.
+- A newer version starts its own wait. So does a package you uninstall and install again.
+- A command-line package doesn't wait when the vulnerability scan found a known vulnerability
+  in the installed version. Scans don't cover apps, so apps always wait.
+- A cask without a version number (`latest`) never waits: Tankard can't tell when it changes.
+- brew upgrades a package's outdated dependencies with it. Automatic updates hold a package
+  that would pull in a waiting one, as with a skipped version. When you upgrade by hand, the
+  plan names it first.
+- The dates are in `~/Library/Application Support/Tankard/first-seen-versions.json`. If Tankard
+  can't save them, or the file was damaged, Settings says so; no version waits forever.
+- The `tankard` command and `brew upgrade` in Terminal don't know about the wait.
 
 **Dependencies:** the detail pane shows **Depends on** and **Used by**, with a dependency
 tree below them. Click a name to jump to that package. The right-click menu has **Show
@@ -994,7 +1015,8 @@ The **Services** tab (⌘3) lists `brew services`. Select one to see its details
 - **Homebrew ▸ Storage…** shows what uses your disk: the total, then groups, biggest first.
   Click a group to see each item in it, and a package to select it in Installed.
   - **Apps** and **Command-line packages**, with old versions of formulae listed apart.
-  - **Download cache**, with **Clean Up…** and about how much it would free.
+  - **Download cache**, with **Clean Up…** and about how much it would free. Old versions
+    aren't counted while **Keep the previous version after upgrades** is on: Clean Up leaves them.
   - **Kept previous versions**: the [copies for Put Back](#put-an-apps-previous-version-back).
     **Remove…** deletes one, after a confirmation.
   - **Safety copies** from Replace with Homebrew's Version, with **Show in Finder** only: one
@@ -1137,6 +1159,7 @@ Open with **Tankard ▸ Settings…** (⌘,). Each setting has an ⓘ button wit
 | Include self-updating apps | off | Counts and upgrades apps that update themselves. Off, Tankard leaves them to their own updater. |
 | Don't quit running apps during upgrades | off | brew upgrades a running app without quitting it. |
 | Ask for my password once for apps that need it | on | Upgrades two or more apps that need your administrator password together, with one dialog instead of one per app. Once started, that group can't be stopped partway. Off: each app asks separately, as do apps whose previous version is kept. |
+| Wait before upgrading | Off | Holds each new version for 1, 3, 7 or 14 days after Tankard first saw it. See [Pin a package or skip a version](#pin-a-package-or-skip-a-version). |
 | Keep the previous version after upgrades | off | Needed for rollback, and for putting back an app. Uses disk space. |
 | Upgrade packages automatically | off | Schedule, version rule and Snooze. See [Automatic updates](#automatic-updates). |
 | Automatically upgrade | All versions | Or Minor and patch only, or Patch only. |

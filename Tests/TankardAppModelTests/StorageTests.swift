@@ -426,6 +426,19 @@ struct StorageStoreTests {
         #expect(!g.isShowing && !s.store.isSheetPresented)
     }
 
+    /// With "Keep the previous version" on, Clean Up leaves old versions, so
+    /// the line under Download cache mustn't count them in.
+    @Test func theCleanUpLineSaysWhetherOldVersionsGo() async throws {
+        let s = try await setup()
+        for keep in [false, true] {
+            s.store.restorePoints.settings.keepPreviousVersion = keep
+            let g = await opened(s)
+            guard case .frees(_, let oldStay) = g.cleanUp else { Issue.record("\(g.cleanUp)"); return }
+            #expect(oldStay == keep)
+            s.store.closeStorage()
+        }
+    }
+
     @Test func closingStopsTheMeasuring() async throws {
         let started = Latch(), stopped = Latch()
         let s = try await setup(measure: { _ in

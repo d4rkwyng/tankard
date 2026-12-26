@@ -11,7 +11,7 @@ struct V082FilterBarTests {
     private func counts(_ d: [PackageFilter: Int]) -> (PackageFilter) -> Int { { d[$0] ?? 0 } }
 
     @Test func order() {
-        #expect(PackageFilter.segmented == [.all, .upgrades, .bottleAvailable, .source, .newer])
+        #expect(PackageFilter.segmented == [.all, .upgrades, .waiting, .bottleAvailable, .source, .newer])
         #expect(PackageFilter.more == [.vulnerable, .pinned, .leaves, .hasNotes, .deprecated])
         #expect(Set(PackageFilter.segmented + PackageFilter.more) == Set(PackageFilter.allCases))
     }
@@ -23,7 +23,7 @@ struct V082FilterBarTests {
         let some = PackageFilter.visibleSegmented(selected: .all, count: counts([.all: 9, .source: 2]))
         #expect(some == [.all, .upgrades, .source])
         let every = PackageFilter.visibleSegmented(selected: .all,
-                                                   count: counts([.all: 9, .upgrades: 1, .bottleAvailable: 1, .source: 1, .newer: 1]))
+                                                   count: counts([.all: 9, .upgrades: 1, .waiting: 1, .bottleAvailable: 1, .source: 1, .newer: 1]))
         #expect(every == PackageFilter.segmented)
     }
 

@@ -112,6 +112,7 @@ struct LaunchOptions {
         case "vulnerable": o.filter = .vulnerable
         case "notes", "hasnotes": o.filter = .hasNotes
         case "deprecated": o.filter = .deprecated
+        case "waiting": o.filter = .waiting
         default: break
         }
         o.discoverAll = env["TANKARD_DISCOVER_ALL"] == "1"

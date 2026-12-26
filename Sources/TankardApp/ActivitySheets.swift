@@ -106,6 +106,15 @@ struct UpgradePlanView: View {
                 .font(.system(size: 12))
                 .padding(.top, 12)
             }
+            if let note = plan.waitingAlongNote {
+                Label {
+                    Text(note).fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "clock").foregroundStyle(.orange)
+                }
+                .font(.system(size: 12))
+                .padding(.top, 12)
+            }
             // 0.9.4 (bug hunt R1 review): a read while it was open changed it.
             if let note = plan.changedNote {
                 Label {

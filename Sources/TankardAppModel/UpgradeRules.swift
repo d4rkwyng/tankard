@@ -162,10 +162,11 @@ public final class UpgradeRulesSettings {
         static let snoozeIndefinite = "autoUpdateSnoozeIndefinite"
         static let bumpRule = "autoUpdateBumpRule"
         static let selfUpdate = "selfUpdatePolicies"
+        static let waitDays = "upgradeWaitDays"
     }
 
     @ObservationIgnored public let defaults: UserDefaults
-    /// Told after a skip is added or removed (the store re-decorates).
+    /// Told after a skip is added or removed, or the wait is changed (the store re-decorates).
     @ObservationIgnored public var onSkipsChange: (() -> Void)?
 
     /// Package id → the exact version the user skipped.
@@ -212,6 +213,21 @@ public final class UpgradeRulesSettings {
     }
     @ObservationIgnored private var _bumpRule: BumpRule
 
+    /// Wait before upgrading: the days a version waits, counted from when
+    /// Tankard first saw it (`FirstSeenVersions`). 0: off.
+    public static let waitChoices = [0, 1, 3, 7, 14]
+    public var waitDays: Int {
+        get { access(keyPath: \.waitDays); return _waitDays }
+        set {
+            let new = Self.waitChoices.contains(newValue) ? newValue : 0
+            guard new != _waitDays else { return }
+            withMutation(keyPath: \.waitDays) { _waitDays = new }
+            defaults.set(new, forKey: Key.waitDays)
+            onSkipsChange?()
+        }
+    }
+    @ObservationIgnored private var _waitDays: Int
+
     /// 0.8: the cask's qualified name ("homebrew/cask/foo",
     /// "user/tap/foo": `SelfUpdateRule.key`) → `SelfUpdatePolicy` raw
     /// value (`app` or `homebrew`; no entry is `.automatic`).
@@ -250,6 +266,8 @@ public final class UpgradeRulesSettings {
         _snoozeUntil = defaults.object(forKey: Key.snoozeUntil) as? Date
         _snoozeIndefinite = defaults.bool(forKey: Key.snoozeIndefinite)
         _bumpRule = BumpRule(rawValue: defaults.string(forKey: Key.bumpRule) ?? "") ?? .all
+        let days = defaults.integer(forKey: Key.waitDays)
+        _waitDays = Self.waitChoices.contains(days) ? days : 0
         _selfUpdate = defaults.dictionary(forKey: Key.selfUpdate) as? [String: String] ?? [:]
     }
 
@@ -415,6 +433,7 @@ public struct UpgradeRuleSnapshot: Equatable, Sendable {
         if SelfUpdateRule.leftToApp(p, appTokens: appUpdates) { return .appUpdatesItself }
         guard let current = p.currentVersion else { return nil }
         if skipped[p.id] == current { return .versionSkipped(current) }
+        if let until = p.waitingUntil { return .waiting(until) }
         let bump = VersionBump.classify(from: p.installedVersion, to: current)
         if !bumpRule.allows(bump) {
             return .bumpRule(from: p.installedVersion, to: current, bump: bump.title)

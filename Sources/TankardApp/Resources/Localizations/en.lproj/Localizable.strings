@@ -133,6 +133,7 @@
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@. Due now: runs when the Mac is on AC power and idle";
 "%@. Next run: %@" = "%@. Next run: %@";
 "%@. Upgrade All leaves out %lld of these (%@) because they’re skipped versions or self-updating apps." = "%@. Upgrade All leaves out %lld of these (%@) because they’re skipped versions or self-updating apps.";
+"%@. Upgrade All leaves out %lld of these (%@) because they’re waiting or skipped versions, or self-updating apps." = "%@. Upgrade All leaves out %lld of these (%@) because they’re waiting or skipped versions, or self-updating apps.";
 "%@: %@ %@." = "%@: %@ %@.";
 "%@: Homebrew lists %@. Tankard can't confirm the installer finished; run it again if the app misbehaves." = "%@: Homebrew lists %@. Tankard can't confirm the installer finished; run it again if the app misbehaves.";
 "%@: possibly a different app, not offered. The cask %@ is for the app ID %@; this app's ID is %@." = "%@: possibly a different app, not offered. The cask %@ is for the app ID %@; this app's ID is %@.";
@@ -151,6 +152,7 @@
 "%lld casks run a pkg installer: macOS asks for an administrator password." = "%lld casks run a pkg installer: macOS asks for an administrator password.";
 "%lld checked against the current formula, not the installed keg" = "%lld checked against the current formula, not the installed keg";
 "%lld compile" = "%lld compile";
+"%lld days" = "%lld days";
 "%lld days ago" = "%lld days ago";
 "%lld errors" = "%lld errors";
 "%lld failed" = "%lld failed";
@@ -207,8 +209,10 @@
 "%lld upgraded" = "%lld upgraded";
 "%lld upgrades not included" = "%lld upgrades not included";
 "%lld upgrades ready" = "%lld upgrades ready";
+"%lld upgrades waiting" = "%lld upgrades waiting";
 "%lld vulnerable" = "%lld vulnerable";
 "%lld vulnerable packages; more filters" = "%lld vulnerable packages; more filters";
+"%lld waiting" = "%lld waiting";
 "%lld with bottles" = "%lld with bottles";
 "%lld with no source repository brew can match" = "%lld with no source repository brew can match";
 "%lld would compile from source: no bottle for this Mac. That can take a long time." = "%lld would compile from source: no bottle for this Mac. That can take a long time.";
@@ -418,6 +422,7 @@
 "Clean Up stopped: Homebrew's download cache moved to another folder after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "Clean Up stopped: Homebrew's download cache moved to another folder after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now.";
 "Clean Up stopped: brew.env changed after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "Clean Up stopped: brew.env changed after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now.";
 "Clean Up would free about %@, old versions and logs included." = "Clean Up would free about %@, old versions and logs included.";
+"Clean Up would free about %@, logs included. Kept old versions stay." = "Clean Up would free about %@, logs included. Kept old versions stay.";
 "Clean Up…" = "Clean Up…";
 "Clean up" = "Clean up";
 "Clean up Homebrew" = "Clean up Homebrew";
@@ -619,6 +624,7 @@
 "High" = "High";
 "History" = "History";
 "History…" = "History…";
+"Holds each new version for this long, so its first problems can show before you have it. Until then it stays out of Upgrade All, the counts, notifications and automatic updates; you can still upgrade it yourself. The wait starts when Tankard first sees a version, not when it was released, and a newer version starts it again. A command-line tool whose installed version has a known vulnerability doesn't wait. Off by default." = "Holds each new version for this long, so its first problems can show before you have it. Until then it stays out of Upgrade All, the counts, notifications and automatic updates; you can still upgrade it yourself. The wait starts when Tankard first sees a version, not when it was released, and a newer version starts it again. A command-line tool whose installed version has a known vulnerability doesn't wait. Off by default.";
 "Homebrew" = "Homebrew";
 "Homebrew Health" = "Homebrew Health";
 "Homebrew Words Explained" = "Homebrew Words Explained";
@@ -674,6 +680,7 @@
 "Homebrew updates it" = "Homebrew updates it";
 "Homebrew was busy" = "Homebrew was busy";
 "Homebrew will also remove other packages" = "Homebrew will also remove other packages";
+"Homebrew may also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it." = "Homebrew may also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it.";
 "Homebrew © Homebrew contributors, BSD-2-Clause." = "Homebrew © Homebrew contributors, BSD-2-Clause.";
 "Homebrew ▸ Health shows which folder isn't writable and how to fix it." = "Homebrew ▸ Health shows which folder isn't writable and how to fix it.";
 "Homebrew's API (formulae.brew.sh)" = "Homebrew's API (formulae.brew.sh)";
@@ -834,6 +841,7 @@
 "Needs your password to install" = "Needs your password to install";
 "Needs your password to upgrade" = "Needs your password to upgrade";
 "Never quits an app: a cask whose app is running is skipped, unless \"Don't quit running apps\" is on (then it upgrades and the new version opens next time)." = "Never quits an app: a cask whose app is running is skipped, unless \"Don't quit running apps\" is on (then it upgrades and the new version opens next time).";
+"New versions held by Settings ▸ Upgrades ▸ Wait before upgrading" = "New versions held by Settings ▸ Upgrades ▸ Wait before upgrading";
 "New vulnerabilities" = "New vulnerabilities";
 "New: %@" = "New: %@";
 "New: %@ and %lld more" = "New: %@ and %lld more";
@@ -842,6 +850,7 @@
 "Newer than tap" = "Newer than tap";
 "Newer version: %@ → %@ (left to the app's own updater)" = "Newer version: %@ → %@ (left to the app's own updater)";
 "Newer version: %@ → %@ (pinned: upgrades leave it)" = "Newer version: %@ → %@ (pinned: upgrades leave it)";
+"Newer version: %@ → %@ (waiting until %@)" = "Newer version: %@ → %@ (waiting until %@)";
 "Newer version: %@ → %@ (you skipped this version)" = "Newer version: %@ → %@ (you skipped this version)";
 "Newer version: %@ → %@. This update no longer supports macOS (it needs %@). Pin %@ to stop it being offered." = "Newer version: %@ → %@. This update no longer supports macOS (it needs %@). Pin %@ to stop it being offered.";
 "Next run: %@" = "Next run: %@";
@@ -1274,6 +1283,7 @@
 "Some packages are installed but not linked" = "Some packages are installed but not linked";
 "Some packages are missing dependencies" = "Some packages are missing dependencies";
 "Some packages couldn't be checked: %@." = "Some packages couldn't be checked: %@.";
+"Some packages have a new version that is waiting, so they left this plan. The plan now shows what is still outdated." = "Some packages have a new version that is waiting, so they left this plan. The plan now shows what is still outdated.";
 "Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated." = "Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated.";
 "Some taps aren't trusted" = "Some taps aren't trusted";
 "Something couldn't be read, so the real total is higher." = "Something couldn't be read, so the real total is higher.";
@@ -1339,6 +1349,7 @@
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard can't ask for it here. Details says what to do instead.";
 "Tankard can't find or read this cask's app, so it doesn't keep a copy when it upgrades." = "Tankard can't find or read this cask's app, so it doesn't keep a copy when it upgrades.";
 "Tankard can't replace itself while it's open, so it keeps no copy of itself." = "Tankard can't replace itself while it's open, so it keeps no copy of itself.";
+"Tankard can't save when it first saw each version. Waits count from when that began, so some versions may not wait." = "Tankard can't save when it first saw each version. Waits count from when that began, so some versions may not wait.";
 "Tankard cannot manage Homebrew on this account" = "Tankard cannot manage Homebrew on this account";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app.";
 "Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed." = "Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed.";
@@ -1473,6 +1484,7 @@
 "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready." = "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready.";
 "The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "The password request was cancelled because the screen locked. Nothing was changed; use Retry.";
 "The pin command didn't start. Pin %@ so Upgrade All and automatic updates leave it out." = "The pin command didn't start. Pin %@ so Upgrade All and automatic updates leave it out.";
+"The record of when each version was first seen was damaged, so some waits started again." = "The record of when each version was first seen was damaged, so some waits started again.";
 "The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path.";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one.";
 "The upgrade finished" = "The upgrade finished";
@@ -1624,6 +1636,7 @@
 "Upgrade %lld without building from source" = "Upgrade %lld without building from source";
 "Upgrade All" = "Upgrade All";
 "Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade." = "Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade.";
+"Upgrade All leaves out versions that are waiting or skipped, and self-updating apps. You selected %@ for this upgrade." = "Upgrade All leaves out versions that are waiting or skipped, and self-updating apps. You selected %@ for this upgrade.";
 "Upgrade All…" = "Upgrade All…";
 "Upgrade Anyway" = "Upgrade Anyway";
 "Upgrade Anyway…" = "Upgrade Anyway…";
@@ -1652,6 +1665,7 @@
 "Upgrade the Remaining %lld Packages" = "Upgrade the Remaining %lld Packages";
 "Upgrade the Remaining Package" = "Upgrade the Remaining Package";
 "Upgrade the casks skipped for your password now. Tankard asks for your password." = "Upgrade the casks skipped for your password now. Tankard asks for your password.";
+"Upgrade this package without waiting" = "Upgrade this package without waiting";
 "Upgrade vulnerable packages. " = "Upgrade vulnerable packages. ";
 "Upgrade when at this Mac" = "Upgrade when at this Mac";
 "Upgrade with Homebrew" = "Upgrade with Homebrew";
@@ -1678,7 +1692,9 @@
 "Vulnerabilities: %@" = "Vulnerabilities: %@";
 "Vulnerability scan" = "Vulnerability scan";
 "Vulnerable" = "Vulnerable";
+"Wait before upgrading:" = "Wait before upgrading:";
 "Wait for the running task to finish" = "Wait for the running task to finish";
+"Waiting" = "Waiting";
 "Waiting for another Homebrew command to finish…" = "Waiting for another Homebrew command to finish…";
 "Waiting for approval in System Settings → General → Login Items." = "Waiting for approval in System Settings → General → Login Items.";
 "Waiting for brew update to finish…" = "Waiting for brew update to finish…";
@@ -1879,6 +1895,7 @@
 "upgrading it would also upgrade %@, which is held by the upgrade rules" = "upgrading it would also upgrade %@, which is held by the upgrade rules";
 "user/repo" = "user/repo";
 "waited for another Homebrew command" = "waited for another Homebrew command";
+"waiting until %@" = "waiting until %@";
 "was built from a source file whose checksum changed upstream" = "was built from a source file whose checksum changed upstream";
 "would overwrite or take over apps without confirmation" = "would overwrite or take over apps without confirmation";
 "yesterday %@" = "yesterday %@";

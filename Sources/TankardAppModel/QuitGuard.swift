@@ -128,6 +128,7 @@ public struct InterruptedRunOffer: Equatable, Sendable {
     /// that was already skipped and picked by hand.
     var skippedWhenOpened: Set<Package.ID> = []
     var heldWhenOpened: Set<Package.ID> = []
+    var waitingWhenOpened: Set<Package.ID> = []
 }
 
 /// 0.9.8: whether a sheet may bring Tankard to the front. A sheet a
@@ -368,7 +369,8 @@ extension AppStore {
         interruptedRun = InterruptedRunOffer(
             packages: left, total: j.targets.count + (j.finished ?? 0),
             skippedWhenOpened: Set(left.filter { $0.versionSkipped == true }.map(\.id)),
-            heldWhenOpened: Set(left.filter { $0.selfUpdateHeld == true }.map(\.id)))
+            heldWhenOpened: Set(left.filter { $0.selfUpdateHeld == true }.map(\.id)),
+            waitingWhenOpened: Set(left.filter { $0.waitingUntil != nil }.map(\.id)))
         showUpgradeSheet = true
         return true
     }
@@ -393,6 +395,7 @@ extension AppStore {
             guard let c = now[p.id] else { return true }
             if c.versionSkipped == true, !offer.skippedWhenOpened.contains(p.id) { return false }
             if c.selfUpdateHeld == true, !offer.heldWhenOpened.contains(p.id) { return false }
+            if c.waitingUntil != nil, !offer.waitingWhenOpened.contains(p.id) { return false }
             return true
         }
         guard !keep.isEmpty else {
