@@ -27,7 +27,8 @@ struct DetailPane: View {
                               ? (store.selfUpdatePolicy(p), { store.setSelfUpdatePolicy(p, $0) }) : nil,
                           safetyNotices: store.packageNotices(for: p),
                           installedText: store.installedVersionText(p),
-                          reinstallNewer: store.putBackCopy(p) == nil ? nil : { Task { await store.reinstallAfterPutBack(p) } })
+                          reinstallNewer: store.putBackCopy(p) == nil ? nil : { Task { await store.reinstallAfterPutBack(p) } },
+                          whatsChanged: store.whatsChanged)
             .id(p.id)
             .environment(store)
             .task(id: p.id) { if store.deps.classifier.upgradeWarning(p) != nil { store.compileWarningShown() } }
@@ -76,6 +77,8 @@ struct PackageDetail: View {
     var installedText: String? = nil
     /// The way forward from an app that was put back.
     var reinstallNewer: (() -> Void)? = nil
+    /// "What's Changed": the release notes, when it downloads from GitHub.
+    var whatsChanged: WhatsChangedStore? = nil
     @Environment(\.theme) private var theme
 
     private static let dateFormat: Date.FormatStyle = .dateTime.month(.abbreviated).day().year()
@@ -118,6 +121,7 @@ struct PackageDetail: View {
                                     .disabled(!canUpgrade)
                                     .help("Upgrade this package without waiting")
                             }
+                            WhatsChangedButton(package: p, store: whatsChanged)
                         }
                     }
                     .padding(.horizontal, 10)

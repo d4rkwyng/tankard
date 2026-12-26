@@ -131,6 +131,12 @@ struct ContentView: View {
                     .frame(width: SettingsFit.width)
                     .themed(theme)
                     .background(theme.window ?? Color(nsColor: .windowBackgroundColor)))
+            case "whatschanged":
+                // The popover's content for TANKARD_SELECT's package.
+                guard let changed = store.whatsChanged, let q = store.selectedPackage.flatMap(WhatsChangedQuestion.init) else { return nil }
+                return AnyView(WhatsChangedList(question: q, store: changed)
+                    .themed(theme)
+                    .background(theme.window ?? Color(nsColor: .windowBackgroundColor)))
             case "autoupdate-log":
                 return AnyView(AutoUpdateLogView(log: store.autoUpdate.log, done: nil, store: store)
                     .themed(theme)
@@ -323,6 +329,13 @@ struct ContentView: View {
             Demo.seedRestorePoints(store)
             store.openRestorePoints()
             if mode == "confirm", let p = store.restorePoints.points.first { store.requestRestore(p, pinAfter: true) }
+        }
+        // TANKARD_DEMO_WHATSCHANGED=1: ask for the selected package's (made-up) notes.
+        if options.demo != nil, ProcessInfo.processInfo.environment["TANKARD_DEMO_WHATSCHANGED"] == "1" {
+            Task {
+                try? await Task.sleep(for: .seconds(2))
+                if let q = store.selectedPackage.flatMap(WhatsChangedQuestion.init) { await store.whatsChanged?.ask(q) }
+            }
         }
         // TANKARD_DEMO_STORAGE=1 opens Storage; =remove also asks to remove a kept copy, =open opens groups, =empty has no history.
         if options.demo != nil, let mode = ProcessInfo.processInfo.environment["TANKARD_DEMO_STORAGE"], !mode.isEmpty {

@@ -67,6 +67,8 @@ public struct BrewInfoJSON: Decodable, Sendable {
             public var stable: Spec?
             public struct Spec: Decodable, Sendable {
                 public var url: String?
+                /// The git tag, when `url` is a repository.
+                public var tag: String?
             }
         }
 

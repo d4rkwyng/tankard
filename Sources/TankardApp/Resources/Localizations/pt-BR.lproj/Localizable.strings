@@ -322,7 +322,9 @@
 "Apps you installed yourself that a Homebrew cask also installs. Adopting lets brew update them, without reinstalling." = "Apps que você mesmo instalou e que um cask do Homebrew também instala. Adotá-los permite que o brew os atualize, sem reinstalar.";
 "Apps your remote connection runs on" = "Apps de que sua conexão remota depende";
 "Ask for my password once for apps that need it" = "Pedir minha senha uma vez para os apps que precisam";
+"Asking GitHub…" = "Consultando o GitHub…";
 "Asking brew info…" = "Consultando brew info…";
+"Asks GitHub for this project's release notes" = "Pede ao GitHub as notas da versão deste projeto";
 "Asks first, then turns apps on" = "Pergunta primeiro e depois ativa os apps";
 "Asks for your password first, while you're still connected. The app restarts briefly afterward; your remote session may drop for a moment and reconnect." = "Pede a senha primeiro, enquanto você ainda está conectado. O app reinicia por um instante depois; a sessão remota pode cair por um momento e se reconectar.";
 "At least %@" = "Pelo menos %@";
@@ -420,8 +422,8 @@
 "Clean Up is off. Tankard can't confirm that Homebrew's autoremove stays off, so Clean Up could also uninstall formulae this preview doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "Limpar está desativado. O Tankard não consegue confirmar que o autoremove do Homebrew continua desativado, então Limpar também poderia desinstalar fórmulas que esta prévia não lista. Verifique %@: o arquivo precisa ser legível, com HOMEBREW_NO_AUTOREMOVE=1 ou sem essa linha, e qualquer linha HOMEBREW_XDG_CONFIG_HOME precisa ter um caminho completo.";
 "Clean Up stopped: Homebrew's download cache moved to another folder after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "Limpar foi interrompido: o cache de downloads do Homebrew mudou de pasta depois do seu clique, então poderia remover arquivos diferentes dos mostrados na pré-visualização. Abra Limpar novamente para ver o que seria removido agora.";
 "Clean Up stopped: brew.env changed after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "Limpar foi interrompido: o brew.env mudou depois do seu clique, então poderia remover arquivos diferentes dos mostrados na pré-visualização. Abra Limpar novamente para ver o que seria removido agora.";
-"Clean Up would free about %@, old versions and logs included." = "Limpar liberaria cerca de %@, incluindo versões antigas e registros.";
 "Clean Up would free about %@, logs included. Kept old versions stay." = "Limpar liberaria cerca de %@, incluindo registros. As versões antigas mantidas ficam.";
+"Clean Up would free about %@, old versions and logs included." = "Limpar liberaria cerca de %@, incluindo versões antigas e registros.";
 "Clean Up…" = "Limpar…";
 "Clean up" = "Limpar";
 "Clean up Homebrew" = "Limpar o Homebrew";
@@ -609,8 +611,11 @@
 "GB/s" = "GB/s";
 "General" = "Geral";
 "GitHub answered HTTP %lld." = "O GitHub respondeu HTTP %lld.";
+"GitHub has no notes for this upgrade." = "O GitHub não tem notas para esta atualização.";
+"GitHub has no release that matches version %@." = "O GitHub não tem nenhum lançamento que corresponda à versão %@.";
 "GitHub lists no release of Tankard." = "O GitHub não lista nenhuma versão do Tankard.";
 "GitHub's answer couldn't be read." = "Não foi possível ler a resposta do GitHub.";
+"GitHub's request limit is reached for now. Try again in an hour." = "O limite de solicitações do GitHub foi atingido por enquanto. Tente de novo em uma hora.";
 "Goes only to sudo, never stored." = "Vai só para o sudo, nunca é guardada.";
 "Has Intel bottle" = "Tem bottle Intel";
 "Has bottle" = "Tem bottle";
@@ -666,6 +671,7 @@
 "Homebrew isn't ready yet." = "O Homebrew ainda não está pronto.";
 "Homebrew isn't working" = "O Homebrew não está funcionando";
 "Homebrew loads formulae and casks from a third-party tap only once you trust the tap (brew trust). Trust it if you trust its author, then try again." = "O Homebrew só carrega fórmulas e casks de um tap de terceiros depois que você confia no tap (brew trust). Confie nele se confiar no autor e tente novamente.";
+"Homebrew may also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it." = "O Homebrew também pode atualizar %@, ainda em espera por Esperar antes de atualizar, porque algo neste plano depende disso ou é necessário para isso.";
 "Homebrew no longer installs or upgrades it." = "O Homebrew não o instala nem atualiza mais.";
 "Homebrew no longer maintains them, or soon won't. The Deprecated filter lists them, with the replacement when brew names one." = "O Homebrew não os mantém mais, ou logo deixará de manter. O filtro Obsoleto os lista, com a substituição quando o brew indica uma.";
 "Homebrew no longer makes bottles (prebuilt packages) for Intel Macs, so standard Homebrew compiles most packages from source here, which is slow. Intelbrew is Homebrew with Intel bottles." = "O Homebrew não oferece mais bottles (pacotes pré-compilados) para Macs Intel, então o Homebrew padrão compila a maioria dos pacotes do código-fonte aqui, o que é lento. O Intelbrew é o Homebrew com bottles Intel.";
@@ -679,7 +685,6 @@
 "Homebrew updates it" = "Homebrew";
 "Homebrew was busy" = "O Homebrew estava ocupado";
 "Homebrew will also remove other packages" = "O Homebrew também removerá outros pacotes";
-"Homebrew may also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it." = "O Homebrew também pode atualizar %@, ainda em espera por Esperar antes de atualizar, porque algo neste plano depende disso ou é necessário para isso.";
 "Homebrew © Homebrew contributors, BSD-2-Clause." = "Homebrew © colaboradores do Homebrew, BSD-2-Clause.";
 "Homebrew ▸ Health shows which folder isn't writable and how to fix it." = "Homebrew ▸ Integridade mostra qual pasta não pode ser gravada e como corrigir.";
 "Homebrew's API (formulae.brew.sh)" = "API do Homebrew (formulae.brew.sh)";
@@ -886,6 +891,7 @@
 "No longer needed by anything: %@" = "Não são mais necessárias para nada: %@";
 "No matches" = "Nenhuma correspondência";
 "No new upgrades" = "Nenhuma atualização nova";
+"No notes for this release." = "Não há notas para esta versão.";
 "No package matches “%@”." = "Nenhum pacote corresponde a “%@”.";
 "No packages checked" = "Nenhum pacote verificado";
 "No packages in this group." = "Nenhum pacote neste grupo.";
@@ -972,10 +978,12 @@
 "Old versions, stale downloads and old logs. The versions you use now stay installed." = "Versões antigas, downloads obsoletos e logs antigos. As versões que você usa agora continuam instaladas.";
 "Older %@ extensions (%@) are waiting to be removed on reboot." = "Versões anteriores das extensões de %@ (%@) aguardam remoção na reinicialização.";
 "Older now (%lld)" = "Mais antigo agora (%lld)";
+"Older releases may be missing here. The releases page has them all." = "Versões mais antigas podem faltar aqui. A página de versões tem todas.";
 "On disk" = "No disco";
 "One brew uninstall each" = "Um brew uninstall para cada";
 "One password dialog for these apps, after the other upgrades: %@. Once started, this group can't be stopped partway: Stop Now lets it finish, and Tankard then checks each app." = "Uma única caixa de senha para estes apps, depois das outras atualizações: %@. Depois de iniciado, este grupo não pode ser interrompido no meio: Parar Agora deixa terminar, e então o Tankard verifica cada app.";
 "Online" = "Online";
+"Only Homebrew's packaging changed. It is still version %@." = "Só o empacotamento do Homebrew mudou. Continua sendo a versão %@.";
 "Only available in Tankard.app." = "Disponível apenas no Tankard.app.";
 "Only if you really need this version. It downloads Homebrew's full package history, and you look after the old version yourself from then on." = "Só se você realmente precisar desta versão. Isso baixa todo o histórico de pacotes do Homebrew, e a partir daí você mesmo cuida da versão antiga.";
 "Only the name matches, so this may be a different app rather than an older version of it." = "Só o nome confere, então pode ser outro app, e não uma versão mais antiga dele.";
@@ -984,6 +992,7 @@
 "Open Log" = "Abrir registro";
 "Open Notification Settings" = "Abrir ajustes de notificações";
 "Open Release Page" = "Abrir Página da Versão";
+"Open Releases Page" = "Abrir a página de versões";
 "Open Software Update" = "Abrir Atualização de Software";
 "Open System Settings" = "Abrir Ajustes do Sistema";
 "Open Tankard" = "Abrir o Tankard";
@@ -1708,6 +1717,7 @@
 "What is installed changed since this list was made. Nothing has run yet. Check the commands and click Restore again." = "O que está instalado mudou desde que esta lista foi criada. Nada foi executado ainda. Confira os comandos e clique em Restaurar novamente.";
 "What this Brewfile lists" = "O que este Brewfile lista";
 "What your packages, Homebrew's downloads and Tankard's copies use." = "O que seus pacotes, os downloads do Homebrew e as cópias do Tankard ocupam.";
+"What's Changed" = "O que mudou";
 "When upgrading" = "Ao atualizar";
 "Where Homebrew gets formulae and casks. Click a tap to see what you installed from it." = "De onde o Homebrew obtém formulae e casks. Clique em um tap para ver o que você instalou dele.";
 "Where Tankard can fix something itself, there's a button. Terminal commands are under Details." = "Onde o Tankard pode corrigir algo sozinho, há um botão. Os comandos do Terminal ficam em Detalhes.";

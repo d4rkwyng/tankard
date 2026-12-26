@@ -698,6 +698,19 @@ menu. Upgrade N, the menu-bar count and automatic updates
 leave that version out. You can still upgrade it by hand, and the next version clears the
 skip. If Homebrew goes back to an older version, the skip stays.
 
+**What's Changed:** a package that downloads from GitHub has a **What's Changed** link beside
+its upgrade, in its details and in the upgrade plan. Click it to see the release notes from
+the version after yours up to the new one, as a short list. **Full Release Notes** opens a
+release's page in your browser, and **Open Releases Page** the project's.
+
+- Nothing is fetched until you click. Clicking asks GitHub about that project (see
+  [Privacy and network](#privacy-and-network)), and Tankard keeps the answer until you quit.
+- Tankard shows notes only when a release clearly belongs to the version. If none does, if a
+  release has no notes, or if GitHub can't be reached, it says so in a line.
+- GitHub answers a limited number of these requests an hour from one internet connection.
+  When that runs out, Tankard says so; try again in an hour or open the releases page.
+- Packages that download from somewhere else don't have the link; use **Open Homepage**.
+
 **Wait before upgrading:** choose 1, 3, 7 or 14 days in **Settings ▸ Upgrades ▸ Wait before
 upgrading** to hold every new version for that long. Upgrade N, the menu-bar count,
 notifications and automatic updates leave a waiting version out. The filter bar then shows
@@ -1256,6 +1269,10 @@ Tankard has no telemetry and no account. Its own network requests:
   bottle that step may download. For a bottle that is usually ghcr.io, asked with Homebrew's
   public anonymous token.
 - **Check for Tankard Updates…:** one request to GitHub, only when you choose it.
+- **What's Changed:** only when you click it, one or two requests to api.github.com for that
+  project's releases. They tell GitHub which project you looked up, and nothing about you or
+  your Mac beyond what any request shows (your internet address and "Tankard" with its
+  version). No sign-in, no cookies.
 - **Uninstall Homebrew…:** after you press Return in Terminal, Homebrew's official
   uninstaller script is downloaded from raw.githubusercontent.com. That request comes from
   the Terminal command, not from Tankard itself.
@@ -1283,7 +1300,7 @@ brew's own requests:
   `HTTP_PROXY` and `NO_PROXY`, so Tankard doesn't pass them either; use the lower-case
   names. A brew.env file can set the lower-case ones too.
 - **Tankard's own requests** (Discover's catalog and install counts, download sizes,
-  Check for Tankard Updates…) use the proxy in **System Settings ▸ Network ▸ Details… ▸
+  Check for Tankard Updates…, What's Changed) use the proxy in **System Settings ▸ Network ▸ Details… ▸
   Proxies**, like other Mac apps, not the shell variables above.
 
 Links (homepages, release pages) open only when you click them.

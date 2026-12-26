@@ -195,6 +195,7 @@ public enum Demo {
         // 0.8: Adopt Apps scans the fixture, never this Mac's disk.
         deps.adoptLoader = Demo.adoptLoader
         deps.measureFolder = { Demo.folderSize($0) }
+        deps.releaseNotes = Demo.releaseNotes(info, pace: pace)
         if variant == .intelbrew {
             // Illustrative build times from a bundled file; nothing is fetched.
             let times = BuildTimeSource(fetch: { (Demo.fixtureData("demo-build-times"), 200) }, cacheURL: nil)
@@ -370,6 +371,7 @@ public enum Demo {
             let stable = (formulae[i]["versions"] as? [String: Any])?["stable"] as? String ?? ""
             let revision = formulae[i]["revision"] as? Int ?? 0
             let current = revision > 0 ? "\(stable)_\(revision)" : stable
+            addDownload(&formulae[i], name: name, version: stable)
             if replaced.contains(name), var kegs = formulae[i]["installed"] as? [[String: Any]], !kegs.isEmpty {
                 kegs[0]["poured_from_bottle"] = true
                 formulae[i]["installed"] = kegs

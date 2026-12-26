@@ -322,7 +322,9 @@
 "Apps you installed yourself that a Homebrew cask also installs. Adopting lets brew update them, without reinstalling." = "你自行安装、且 Homebrew cask 也会安装的 App。接管后 brew 即可更新它们，无需重新安装。";
 "Apps your remote connection runs on" = "远程连接所依赖的应用";
 "Ask for my password once for apps that need it" = "对需要密码的 App 只询问一次密码";
+"Asking GitHub…" = "正在请求 GitHub…";
 "Asking brew info…" = "正在询问 brew info…";
+"Asks GitHub for this project's release notes" = "向 GitHub 请求此项目的发行说明";
 "Asks first, then turns apps on" = "先询问，然后开启应用";
 "Asks for your password first, while you're still connected. The app restarts briefly afterward; your remote session may drop for a moment and reconnect." = "先在连接仍然有效时询问密码。之后应用会短暂重启；远程会话可能会中断片刻，然后重新连接。";
 "At least %@" = "至少 %@";
@@ -420,8 +422,8 @@
 "Clean Up is off. Tankard can't confirm that Homebrew's autoremove stays off, so Clean Up could also uninstall formulae this preview doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "清理已关闭。Tankard 无法确认 Homebrew 的 autoremove 保持关闭，因此清理可能还会卸载此预览未列出的 formula。请检查 %@：该文件必须可读，其中 HOMEBREW_NO_AUTOREMOVE=1 或没有这一行，并且任何 HOMEBREW_XDG_CONFIG_HOME 行都必须是完整路径。";
 "Clean Up stopped: Homebrew's download cache moved to another folder after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "清理已停止：Homebrew 的下载缓存在你点按后移到了另一个文件夹，因此可能会移除与预览所示不同的文件。请重新打开“清理”，查看现在会移除哪些内容。";
 "Clean Up stopped: brew.env changed after you clicked, so it could remove other files than the preview showed. Open Clean Up again to see what it would remove now." = "清理已停止：brew.env 在你点按后发生了更改，因此可能会移除与预览所示不同的文件。请重新打开“清理”，查看现在会移除哪些内容。";
-"Clean Up would free about %@, old versions and logs included." = "清理大约可释放 %@，包括旧版本和日志。";
 "Clean Up would free about %@, logs included. Kept old versions stay." = "清理大约可释放 %@，包括日志。保留的旧版本不会删除。";
+"Clean Up would free about %@, old versions and logs included." = "清理大约可释放 %@，包括旧版本和日志。";
 "Clean Up…" = "清理…";
 "Clean up" = "清理";
 "Clean up Homebrew" = "清理 Homebrew";
@@ -609,8 +611,11 @@
 "GB/s" = "GB/s";
 "General" = "通用";
 "GitHub answered HTTP %lld." = "GitHub 返回 HTTP %lld。";
+"GitHub has no notes for this upgrade." = "GitHub 上没有此次升级的说明。";
+"GitHub has no release that matches version %@." = "GitHub 上没有与版本 %@ 匹配的发行版本。";
 "GitHub lists no release of Tankard." = "GitHub 上没有 Tankard 的发行版本。";
 "GitHub's answer couldn't be read." = "无法读取 GitHub 的响应。";
+"GitHub's request limit is reached for now. Try again in an hour." = "目前已达到 GitHub 的请求上限。请一小时后再试。";
 "Goes only to sudo, never stored." = "仅交给 sudo，从不保存。";
 "Has Intel bottle" = "有 Intel bottle";
 "Has bottle" = "有 bottle";
@@ -666,6 +671,7 @@
 "Homebrew isn't ready yet." = "Homebrew 尚未就绪。";
 "Homebrew isn't working" = "Homebrew 无法正常工作";
 "Homebrew loads formulae and casks from a third-party tap only once you trust the tap (brew trust). Trust it if you trust its author, then try again." = "只有在你信任某个第三方 Tap 之后（brew trust），Homebrew 才会加载其中的公式和 Cask。如果你信任其作者，请信任该 Tap，然后重试。";
+"Homebrew may also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it." = "Homebrew 可能还会升级 %@（仍因“升级前等待”而等待中），因为它与此计划中的某些项目存在依赖关系。";
 "Homebrew no longer installs or upgrades it." = "Homebrew 不再安装或升级它。";
 "Homebrew no longer maintains them, or soon won't. The Deprecated filter lists them, with the replacement when brew names one." = "Homebrew 已不再维护它们，或即将停止维护。“已弃用”筛选会列出它们，并在 brew 给出替代项时一并显示。";
 "Homebrew no longer makes bottles (prebuilt packages) for Intel Macs, so standard Homebrew compiles most packages from source here, which is slow. Intelbrew is Homebrew with Intel bottles." = "Homebrew 不再为 Intel Mac 提供 bottle（预构建的软件包），因此标准 Homebrew 在此会从源码编译大多数软件包，速度很慢。Intelbrew 是带有 Intel bottle 的 Homebrew。";
@@ -679,7 +685,6 @@
 "Homebrew updates it" = "由 Homebrew 更新";
 "Homebrew was busy" = "Homebrew 正忙";
 "Homebrew will also remove other packages" = "Homebrew 还会移除其他软件包";
-"Homebrew may also upgrade %@, still waiting under Wait before upgrading, because something in this plan needs it or is needed by it." = "Homebrew 可能还会升级 %@（仍因“升级前等待”而等待中），因为它与此计划中的某些项目存在依赖关系。";
 "Homebrew © Homebrew contributors, BSD-2-Clause." = "Homebrew © Homebrew 贡献者，BSD-2-Clause。";
 "Homebrew ▸ Health shows which folder isn't writable and how to fix it." = "Homebrew ▸ 健康状况会显示哪个文件夹不可写以及如何修复。";
 "Homebrew's API (formulae.brew.sh)" = "Homebrew 的 API（formulae.brew.sh）";
@@ -886,6 +891,7 @@
 "No longer needed by anything: %@" = "已不再被任何软件包需要：%@";
 "No matches" = "无匹配项";
 "No new upgrades" = "没有新的升级";
+"No notes for this release." = "此版本没有说明。";
 "No package matches “%@”." = "没有与“%@”匹配的软件包。";
 "No packages checked" = "未检查任何软件包";
 "No packages in this group." = "此分组中没有软件包。";
@@ -972,10 +978,12 @@
 "Old versions, stale downloads and old logs. The versions you use now stay installed." = "旧版本、过期的下载和旧日志。你现在使用的版本会保持安装。";
 "Older %@ extensions (%@) are waiting to be removed on reboot." = "旧版 %@ 扩展（%@）正在等待重新启动时移除。";
 "Older now (%lld)" = "现为较旧版本 (%lld)";
+"Older releases may be missing here. The releases page has them all." = "此处可能缺少较早的版本。发行版本页面包含全部版本。";
 "On disk" = "磁盘上";
 "One brew uninstall each" = "每个软件包各执行一次 brew uninstall";
 "One password dialog for these apps, after the other upgrades: %@. Once started, this group can't be stopped partway: Stop Now lets it finish, and Tankard then checks each app." = "这些 App 只需输入一次密码，在其他升级之后进行：%@。一旦开始，这组升级无法中途停止：“立即停止”会让它完成，之后 Tankard 会逐个检查这些 App。";
 "Online" = "在线";
+"Only Homebrew's packaging changed. It is still version %@." = "仅 Homebrew 的打包有变化。版本仍为 %@。";
 "Only available in Tankard.app." = "仅在 Tankard.app 中可用。";
 "Only if you really need this version. It downloads Homebrew's full package history, and you look after the old version yourself from then on." = "仅在你确实需要这个版本时使用。它会下载 Homebrew 的完整软件包历史，此后旧版本需要你自行维护。";
 "Only the name matches, so this may be a different app rather than an older version of it." = "只有名称一致,因此这可能是另一个应用,而不是它的旧版本。";
@@ -984,6 +992,7 @@
 "Open Log" = "打开日志";
 "Open Notification Settings" = "打开通知设置";
 "Open Release Page" = "打开发布页面";
+"Open Releases Page" = "打开发行版本页面";
 "Open Software Update" = "打开软件更新";
 "Open System Settings" = "打开系统设置";
 "Open Tankard" = "打开 Tankard";
@@ -1708,6 +1717,7 @@
 "What is installed changed since this list was made. Nothing has run yet. Check the commands and click Restore again." = "自此列表生成以来，已安装的内容发生了变化。尚未运行任何命令。请检查命令，然后再次点按“恢复”。";
 "What this Brewfile lists" = "此 Brewfile 列出的内容";
 "What your packages, Homebrew's downloads and Tankard's copies use." = "软件包、Homebrew 的下载内容和 Tankard 副本占用的空间。";
+"What's Changed" = "更新内容";
 "When upgrading" = "升级时";
 "Where Homebrew gets formulae and casks. Click a tap to see what you installed from it." = "Homebrew 获取 formula 和 cask 的来源。点按某个 tap 可查看你从中安装了什么。";
 "Where Tankard can fix something itself, there's a button. Terminal commands are under Details." = "Tankard 能自行修复的地方会有一个按钮。终端命令位于“详细信息”中。";
