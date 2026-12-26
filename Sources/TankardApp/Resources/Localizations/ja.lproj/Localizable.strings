@@ -186,7 +186,6 @@
 "%lld newer" = "%lld個が新しい";
 "%lld no bottle" = "%lld個はbottleなし";
 "%lld not checked" = "%lld個は未確認";
-"%lld not checked for a restart" = "%lld件は再起動の確認ができていません";
 "%lld not included" = "%lld 個は対象外";
 "%lld of %lld" = "%lld / %lld";
 "%lld of %lld versions" = "%lld/%lld バージョン";
@@ -1116,6 +1115,7 @@
 "Removing tap" = "tapを削除中";
 "Removing the copy…" = "コピーを削除中…";
 "Removing unused dependencies" = "未使用の依存関係を削除中";
+"Reopen %@ to be sure of using the new version." = "新しいバージョンを確実に使うには、%@を開き直してください。";
 "Reopen Tankard yourself" = "Tankardを自分で開き直してください";
 "Replace" = "置き換える";
 "Replace %@ with Homebrew's version" = "%@ を Homebrew のバージョンに置き換える";
@@ -1652,7 +1652,6 @@
 "Upgrade everything except what would build from source: %@. Shows the plan first." = "ソースからビルドが必要なもの以外をすべてアップグレード: %@。最初にプランを表示します。";
 "Upgrade finished" = "アップグレード完了";
 "Upgrade finished with problems" = "アップグレード完了 (問題あり)";
-"Upgrade finished; couldn't check restart" = "アップグレードが完了しました。再起動を確認できませんでした";
 "Upgrade finished; restart needed" = "アップグレードが完了しました。再起動が必要です";
 "Upgrade held" = "アップグレードを保留しました";
 "Upgrade installs without a bottle" = "アップグレードはbottleなしでインストールされます";

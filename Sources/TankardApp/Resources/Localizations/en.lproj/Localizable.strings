@@ -186,7 +186,6 @@
 "%lld newer" = "%lld newer";
 "%lld no bottle" = "%lld no bottle";
 "%lld not checked" = "%lld not checked";
-"%lld not checked for a restart" = "%lld not checked for a restart";
 "%lld not included" = "%lld not included";
 "%lld of %lld" = "%lld of %lld";
 "%lld of %lld versions" = "%lld of %lld versions";
@@ -1116,6 +1115,7 @@
 "Removing tap" = "Removing tap";
 "Removing the copy…" = "Removing the copy…";
 "Removing unused dependencies" = "Removing unused dependencies";
+"Reopen %@ to be sure of using the new version." = "Reopen %@ to be sure of using the new version.";
 "Reopen Tankard yourself" = "Reopen Tankard yourself";
 "Replace" = "Replace";
 "Replace %@ with Homebrew's version" = "Replace %@ with Homebrew's version";
@@ -1652,7 +1652,6 @@
 "Upgrade everything except what would build from source: %@. Shows the plan first." = "Upgrade everything except what would build from source: %@. Shows the plan first.";
 "Upgrade finished" = "Upgrade finished";
 "Upgrade finished with problems" = "Upgrade finished with problems";
-"Upgrade finished; couldn't check restart" = "Upgrade finished; couldn't check restart";
 "Upgrade finished; restart needed" = "Upgrade finished; restart needed";
 "Upgrade held" = "Upgrade held";
 "Upgrade installs without a bottle" = "Upgrade installs without a bottle";

@@ -57,6 +57,13 @@ struct UpgradeSheet: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("session.notes")
             }
+            if session.isFinished, let line = session.restartUnverifiedLine {
+                Text(line).font(.system(size: 11)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, 8)
+                    .accessibilityIdentifier("session.restartUnverified")
+            }
             // 0.8.5: a build from source: time so far, and an estimate from
             // this Mac's earlier builds when there is one.
             if !session.compilingItems.isEmpty, !session.isFinished {

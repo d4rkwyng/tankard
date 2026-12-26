@@ -186,7 +186,6 @@
 "%lld newer" = "더 최신 %lld개";
 "%lld no bottle" = "bottle 없음 %lld개";
 "%lld not checked" = "검사 안 됨 %lld개";
-"%lld not checked for a restart" = "%lld개는 다시 시작 여부를 확인하지 않았습니다";
 "%lld not included" = "%lld개 제외";
 "%lld of %lld" = "%lld/%lld";
 "%lld of %lld versions" = "%lld/%lld 버전";
@@ -1116,6 +1115,7 @@
 "Removing tap" = "tap 제거 중";
 "Removing the copy…" = "사본을 삭제하는 중…";
 "Removing unused dependencies" = "사용하지 않는 의존성 제거 중";
+"Reopen %@ to be sure of using the new version." = "새 버전을 확실히 사용하려면 %@을(를) 다시 여세요.";
 "Reopen Tankard yourself" = "Tankard를 직접 다시 여세요";
 "Replace" = "교체";
 "Replace %@ with Homebrew's version" = "%@을(를) Homebrew 버전으로 교체";
@@ -1652,7 +1652,6 @@
 "Upgrade everything except what would build from source: %@. Shows the plan first." = "소스에서 빌드해야 하는 것을 제외하고 모두 업그레이드: %@. 먼저 계획을 보여 줍니다.";
 "Upgrade finished" = "업그레이드 완료";
 "Upgrade finished with problems" = "업그레이드 완료 (문제 있음)";
-"Upgrade finished; couldn't check restart" = "업그레이드 완료; 다시 시작 여부를 확인하지 못했습니다";
 "Upgrade finished; restart needed" = "업그레이드 완료; 다시 시작 필요";
 "Upgrade held" = "업그레이드 보류됨";
 "Upgrade installs without a bottle" = "업그레이드가 bottle 없이 설치됩니다";
