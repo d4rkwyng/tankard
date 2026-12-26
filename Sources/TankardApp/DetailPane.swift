@@ -102,6 +102,7 @@ struct PackageDetail: View {
 
                 RetiredDetail(package: p)
                 UnreadableDetail(package: p)
+                HalfRemovedDetail(package: p)
                 if !safetyNotices.isEmpty {
                     SafetyNoticeList(notices: safetyNotices, packageName: p.name)
                 }

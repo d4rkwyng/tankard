@@ -28,6 +28,10 @@ struct UninstallSheet: View {
         // With "Also remove its settings and data" on, the step brew will get.
         let step = store.uninstallAsConfirmed(package)
         let command = AppStore.uninstallDisplay(step)
+        // An earlier uninstall stopped partway: this one finishes it, unless
+        // there is an app at its place again.
+        let half = dependents.isEmpty && !pinned ? store.halfRemoved[package.id] : nil
+        let twoCopies = half?.canRecover == false
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 12) {
                 // 0.8.6 (UI L7): not the lock, which means "needs your password" elsewhere.
@@ -37,10 +41,13 @@ struct UninstallSheet: View {
                     .frame(width: 40)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(pinned ? String(localized: "\(package.name) is pinned")
+                         : twoCopies ? half.map(HalfRemovedText.title) ?? ""
+                         : half != nil ? String(localized: "Finish uninstalling \(package.name)?")
                          : dependents.isEmpty ? String(localized: "Uninstall \(package.name)?") : String(localized: "\(package.name) can't be uninstalled"))
                         .font(.system(size: 14, weight: .bold))
                     Text(pinned
                          ? String(localized: "Homebrew doesn't uninstall pinned packages. Unpin \(package.name) first, or keep it.")
+                         : twoCopies ? half.map(HalfRemovedText.body) ?? ""
                          : dependents.isEmpty
                          ? AppStore.uninstallSummary(step, dependenciesStay: orphans.isEmpty)
                          : String(localized: "These installed packages need it. Uninstall them first, or keep \(package.name)."))
@@ -49,7 +56,9 @@ struct UninstallSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            if dependents.isEmpty {
+            if twoCopies {
+                EmptyView()
+            } else if dependents.isEmpty {
                 if !pinned, let review = store.leftoverReview, review.packageID == package.id { LeftoverSection(store: store, review: review) }
                 if !orphans.isEmpty { orphanSection(orphans) }
                 // 0.8.5 (newbie review M3): the exact commands under Details.
@@ -60,6 +69,9 @@ struct UninstallSheet: View {
                 if AdminPassword.required(step) {
                     AdminPasswordNote(names: [package.name], helper: store.deps.askpassHelper != nil, uninstall: true,
                                       foreign: store.foreignAskpass())
+                    if let line = HalfRemovedText.passwordLine(step) {
+                        Text(line).font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             } else {
                 VStack(alignment: .leading, spacing: 4) {
@@ -79,7 +91,7 @@ struct UninstallSheet: View {
             }
             HStack {
                 Spacer()
-                if dependents.isEmpty {
+                if dependents.isEmpty, !twoCopies {
                     Button("Cancel") { store.dismissUninstallSheet() }
                         .keyboardShortcut(.cancelAction)
                     if pinned {

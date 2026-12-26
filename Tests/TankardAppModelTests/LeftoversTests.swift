@@ -405,4 +405,35 @@ struct LeftoversTests {
         p.kind = .formula
         #expect(!BrewCommands.uninstallArguments(for: p).contains("--zap"))
     }
+
+    @Test func theOtherQuestionsAreNamedOnlyWhenFilesAreMoved() {
+        let removal = CaskRemoval(rules: [], hasZap: true)
+        #expect(LeftoverText.otherQuestions(ZapPlan(removal: removal, items: [])) == nil)
+        #expect(LeftoverText.otherQuestions(ZapPlan(removal: removal, items: [ZapItem(path: "/Library/x", fate: .forGood)])) == nil)
+        let text = LeftoverText.otherQuestions(ZapPlan(removal: removal, items: [ZapItem(path: "/h/Library/x", fate: .trash)]))
+        #expect(text?.contains("data from other apps") == true && text?.contains("Desktop and Downloads") == true)
+    }
+
+    /// Full Disk Access is named only for a container that stayed, and only without it.
+    @Test(arguments: [(true, false, true), (true, true, false), (false, false, false)])
+    func fullDiskAccessIsNamedOnlyWhenItIsLikelyWhatIsMissing(container: Bool, access: Bool, named: Bool) async throws {
+        let path = NSHomeDirectory() + (container ? "/Library/Containers/com.example.foo" : "/Library/Caches/com.example.foo")
+        let disk = Disk()
+        disk.change { $0.items = [ZapItem(path: path, fate: .trash)] }
+        var reader = disk.reader
+        reader.fullDiskAccess = { access }
+        var deps = Demo.dependencies(.arm64, pace: 0)
+        deps.appManagementGate = false
+        deps.leftovers = reader
+        let store = AppStore(deps: deps, settings: testSettings())
+        store.autoUpdate.conditions = QuitFakeConditions(apps: [])
+        await store.start()
+        let r = Rig(store: store, disk: disk, runs: .init(initialState: []), conditions: QuitFakeConditions(apps: []),
+                    cask: try #require(store.packages.first { $0.name == "google-chrome" }))
+        try await ticked(r)
+        await store.startUninstall(r.cask)
+        let s = try await finished(r)
+        #expect(s.leftBehind && s.appNotices.contains { $0.contains("still on this Mac") })
+        #expect(s.appNotices.contains { $0.contains("Full Disk Access") } == named)
+    }
 }

@@ -25,7 +25,7 @@ struct OnboardingSheet: View {
 
             card(icon: "lock.shield") {
                 Text("Allow App Management").font(.system(size: 13, weight: .semibold))
-                Text("macOS asks before Tankard can install, update or remove apps in Applications. Turn on Tankard in Privacy & Security → App Management.")
+                Text(AppManagement.why + " " + String(localized: "Turn on Tankard in Privacy & Security → App Management."))
                     .font(.system(size: 12)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {

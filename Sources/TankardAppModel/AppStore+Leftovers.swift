@@ -11,10 +11,13 @@ public struct LeftoverReader: Sendable {
     public var definition: @Sendable (_ token: String, _ prefix: String) throws -> CaskRemoval
     public var scan: @Sendable (_ removal: CaskRemoval, _ prefix: String) throws -> ZapPlan
     public var exists: @Sendable (_ path: String) -> Bool
+    /// Whether Tankard has Full Disk Access. Asks nothing of the user.
+    public var fullDiskAccess: @Sendable () -> Bool
 
     public init(definition: @escaping @Sendable (String, String) throws -> CaskRemoval,
                 scan: @escaping @Sendable (CaskRemoval, String) throws -> ZapPlan,
-                exists: @escaping @Sendable (String) -> Bool) {
+                exists: @escaping @Sendable (String) -> Bool, fullDiskAccess: @escaping @Sendable () -> Bool = { false }) {
+        self.fullDiskAccess = fullDiskAccess
         self.definition = definition
         self.scan = scan
         self.exists = exists
@@ -63,7 +66,9 @@ extension LeftoverReader {
             exists: { path in
                 var st = stat()
                 return lstat(path, &st) == 0
-            })
+            },
+            // A folder macOS lists only with it.
+            fullDiskAccess: { (try? FileManager.default.contentsOfDirectory(atPath: library + "Application Support/com.apple.TCC")) != nil })
     }
 
     /// The definition and the files, read now.
@@ -149,8 +154,9 @@ extension AppStore {
     /// The package as its uninstall step would run it: with the list on
     /// screen when the box is on. What the sheet's command is made from.
     public func uninstallAsConfirmed(_ p: Package) -> Package {
-        guard removesLeftovers, leftoverReview?.packageID == p.id, let plan = leftoverReview?.plan else { return p }
         var out = p
+        if let c = halfRemoved[p.id], c.canRecover { out.confirmedFinish = c }
+        guard removesLeftovers, leftoverReview?.packageID == p.id, let plan = leftoverReview?.plan else { return out }
         out.confirmedZap = plan
         return out
     }
@@ -230,8 +236,9 @@ extension AppStore {
         let paths = session.items.filter { $0.state == .done }
             .flatMap { $0.package.confirmedZap?.items ?? [] }.filter { $0.fate != .ifEmpty }.map(\.path)
         guard !paths.isEmpty else { return }
-        let left = await Task.detached { paths.filter(reader.exists) }.value
+        let (left, access) = await Task.detached { (paths.filter(reader.exists), reader.fullDiskAccess()) }.value
         if !left.isEmpty { session.noteLeftBehind(LeftoverText.stillThere(left)) }
+        if !access, let why = LeftoverText.needsFullDiskAccess(left) { session.appNotices.append(why) }
     }
 }
 
@@ -246,6 +253,20 @@ public enum LeftoverText {
     public static func systemEvents(_ plan: ZapPlan) -> String? {
         guard plan.removal.steps.contains(where: { $0.kind == .loginItem }) else { return nil }
         return String(localized: "macOS may ask to let Tankard control System Events. Homebrew uses that to remove the login item, and waits up to a few minutes for your answer. If you don't allow it, the rest is still removed. You can remove the login item yourself in System Settings ▸ General ▸ Login Items.")
+    }
+
+    /// What else macOS asks while brew moves the files (seen on 15 and 26).
+    public static func otherQuestions(_ plan: ZapPlan) -> String? {
+        guard plan.items.contains(where: { $0.fate == .trash }) else { return nil }
+        return String(localized: "macOS may also ask to let Tankard access data from other apps, and files in your Desktop and Downloads folders. If you don't allow it, some of these files can stay on this Mac.")
+    }
+
+    /// An app's container stays even when every question was allowed; only
+    /// Full Disk Access lets Homebrew remove it (measured on 26). nil:
+    /// nothing that stayed is one.
+    static func needsFullDiskAccess(_ left: [String], home: String = NSHomeDirectory()) -> String? {
+        guard left.contains(where: { $0.hasPrefix(home + "/Library/Containers/") }) else { return nil }
+        return String(localized: "What stayed in ~/Library/Containers most likely did because Tankard doesn't have Full Disk Access. You can allow it in System Settings ▸ Privacy & Security ▸ Full Disk Access before you remove another app's data.")
     }
 
     static func couldNotRemove(_ w: UninstallWarnings) -> [String] {

@@ -353,8 +353,8 @@ Homebrew 7.0.13 or newer.
   Homebrew. On Apple silicon it offers standard Homebrew. Click **Open in Terminal**, enter
   your password when the installer asks, then come back and click **Check Again**.
 - **Homebrew already installed?** A welcome sheet appears over the list until you close it:
-  - **Allow App Management.** macOS asks before Tankard can install, update or remove
-    apps. Click **Open System Settings**, turn on Tankard under Privacy & Security ▸ App
+  - **Allow App Management.** Homebrew needs it for apps that belong to another account on
+    this Mac; most upgrades work without it. Click **Open System Settings**, turn on Tankard under Privacy & Security ▸ App
     Management, then click **Check**. If it still says "Not allowed yet", click **Relaunch
     Tankard**. See [App Management](#app-management).
   - Some installs and upgrades may still ask for your administrator password; this sheet can't grant that ahead of time.
@@ -695,7 +695,20 @@ asks first, because the reinstall compiles.
     offer the box. You can still run `brew uninstall --zap <name>` in Terminal.
   - For an app with a login item, macOS may ask to let Tankard control System Events, which
     Homebrew uses to remove it. If you don't allow it, the rest is still removed.
+  - macOS may also ask about data from other apps and your Desktop and Downloads folders. An
+    app's folder in ~/Library/Containers usually stays unless Tankard has **Full Disk Access**
+    (System Settings ▸ Privacy & Security); the result says so.
   - The previous versions Tankard keeps are not touched.
+- **An uninstall that stopped partway:** Homebrew takes an app out of Applications before it
+  asks for the password. If you cancel, the app is then in Homebrew's own folder. The finished
+  window and the app's details say where, also after you reopen Tankard, and offer:
+  - **Put Back in Applications.** Tankard checks the app's signature and version first and never
+    replaces an app that is already there. Settings or background services that were already
+    removed don't come back.
+  - **Finish Uninstalling…** runs the uninstall again, after a confirmation, and may ask for the
+    password again. If you cancel again, both choices are still there.
+  - If you installed the app again in the meantime, there are two copies. Tankard shows both
+    places and touches neither.
 - **What Homebrew couldn't remove:** the window says **Uninstall finished with a warning** and
   names it: a login item (remove it in System Settings ▸ General ▸ Login Items), a file that is
   still there, an app that didn't quit, or anything else Homebrew warned about.
@@ -1405,11 +1418,13 @@ settings Tankard passes on from your shell profile, such as `HOMEBREW_NO_ANALYTI
 
 ## App Management
 
-macOS asks before one app installs, updates or deletes another. Tankard needs this
-permission (**System Settings ▸ Privacy & Security ▸ App Management**) for anything that
-changes an app: installing, upgrading, adopting or uninstalling a cask that has an app, a
-restore point's cask reinstall, and automatic updates. Formulae, fonts and Replace with
-Bottle don't need it.
+macOS can stop one app from changing another. Homebrew can usually change the apps you
+installed yourself without a permission. It needs **System Settings ▸ Privacy & Security ▸
+App Management** for an app that belongs to another account on this Mac, even with your
+password, and on macOS 15 Tankard needs it to put a previous version back. So Tankard asks
+for it before the first change to an app: installing, upgrading, adopting or uninstalling
+a cask that has one, a restore point's cask reinstall, and automatic updates. Formulae,
+fonts and Replace with Bottle don't need it.
 
 After you close the welcome sheet, Tankard can repeat its **Check** at later launches and
 when an app change goes through the first-use permission check. The check needs an

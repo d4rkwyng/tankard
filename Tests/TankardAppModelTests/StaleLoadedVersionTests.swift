@@ -71,6 +71,36 @@ struct LaunchServicesVersionTests {
         #expect(loaded == disk)
     }
 
+    /// A new app behind "… is an app downloaded from the Internet" has no
+    /// version in Launch Services until the user answers (macOS 26 VM). The
+    /// file it was started from says which one it is.
+    @Test func anAppWaitingForTheUsersOkIsKnownByItsFile() {
+        typealias File = LaunchServicesVersion.FileOnDisk
+        let exe = "/Applications/Maccy.app/Contents/MacOS/Maccy"
+        func read(_ started: File?, _ disk: File?) -> String? {
+            LaunchServicesVersion.read(pid: 7, run: { _, a, _ in a.first == "find" ? Self.findMaccy : Self.infoNull },
+                                       started: { _ in started }, onDisk: { $0 == exe ? disk : nil },
+                                       diskVersion: { $0 == "/Applications/Maccy.app" ? "63" : nil })
+        }
+        let new = File(path: exe, number: 598_085, device: 16_777_227)
+        #expect(read(new, new) == "63")
+        // Still the old one, whose file was replaced.
+        #expect(read(File(path: exe, number: 597_396, device: 16_777_227), new) == nil)
+        #expect(read(File(path: exe, number: 598_085, device: 1), new) == nil)
+        #expect(read(nil, new) == nil && read(new, nil) == nil)
+        let bare = File(path: "/usr/local/bin/maccy", number: 1, device: 1)
+        #expect(LaunchServicesVersion.read(pid: 7, run: { _, a, _ in a.first == "find" ? Self.findMaccy : Self.infoNull },
+                                           started: { _ in bare }, onDisk: { _ in bare }, diskVersion: { _ in "63" }) == nil)
+    }
+
+    @Test func theKernelNamesTheFileAProcessRuns() throws {
+        let child = try SleepChild()
+        defer { child.end() }
+        let file = try #require(LaunchServicesVersion.startedFrom(child.pid))
+        #expect(file.path == "/bin/sleep" && file == LaunchServicesVersion.fileOnDisk("/bin/sleep"))
+        #expect(LaunchServicesVersion.startedFrom(-1) == nil && LaunchServicesVersion.fileOnDisk("/nowhere") == nil)
+    }
+
     @Test func aWorkingToolGivesTheVersionThroughBothCalls() {
         var calls: [[String]] = []
         let v = LaunchServicesVersion.read(pid: 3399, timeout: 1) { path, args, _ in

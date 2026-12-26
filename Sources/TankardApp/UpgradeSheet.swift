@@ -157,7 +157,16 @@ struct UpgradeSheet: View {
                 .padding(.bottom, 8)
             }
 
-            if let sudo = session.sudoCommand {
+            // An uninstall that stopped with its app out of Applications. The
+            // Terminal command below would only fail on it.
+            if session.isFinished, !session.halfRemoved.isEmpty {
+                ForEach(session.halfRemoved, id: \.package.id) { note in
+                    HalfRemovedSection(store: store, package: note.package, note: note)
+                }
+                .padding(.bottom, 8)
+            }
+
+            if session.halfRemoved.isEmpty, let sudo = session.sudoCommand {
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: "lock.fill").foregroundStyle(.orange)
                     VStack(alignment: .leading, spacing: 4) {

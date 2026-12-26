@@ -405,4 +405,10 @@ struct V094AppManagementGrantTests {
         #expect(note.contains("Tankard never stores it"))
         #expect(note.contains("this screen can't grant it ahead of time"))
     }
+
+    /// Most upgrades work without the permission, so the page may not say otherwise.
+    @Test func theExplanationSaysWhatNeedsIt() {
+        #expect(AppManagement.why.contains("belong to another account"))
+        #expect(AppManagement.why.contains("can usually change the apps you installed yourself without this"))
+    }
 }

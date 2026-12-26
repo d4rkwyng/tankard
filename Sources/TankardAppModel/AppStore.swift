@@ -140,6 +140,8 @@ public final class AppStore {
         /// "Also remove its settings and data" in the uninstall sheet. nil:
         /// never offered.
         public var leftovers: LeftoverReader?
+        /// Finds and puts right an uninstall that stopped partway. nil: never looked for.
+        public var halfRemoved: HalfRemovedApps?
         /// 0.8.3: a sheet step that fails on brew's lock waits for it and
         /// runs again (nil: it fails, as before; `live()` sets `.live`).
         public var lockWait: BrewLockWait?
@@ -341,6 +343,7 @@ public final class AppStore {
             d.updateFeed = .live()
             d.releaseNotes = .live()
             d.leftovers = .live()
+            d.halfRemoved = HalfRemovedApps()
             d.lockWait = .live
             d.brewLockHeld = { LockHolders.anyHeld(prefix: $0.installation.prefix) }
             d.sudoReset = { await SudoReset.run() }
@@ -523,6 +526,15 @@ public final class AppStore {
     public internal(set) var leftoverReview: LeftoverReview?
     public internal(set) var removesLeftovers = false
     @ObservationIgnored var leftoverTask: Task<Void, Never>?
+    /// Casks whose uninstall stopped partway, as the disk had it at the last
+    /// look, and what came of trying to put one back.
+    public internal(set) var halfRemoved: [Package.ID: HalfRemovedCask] = [:]
+    public internal(set) var halfRemovedMessage: [Package.ID: String] = [:]
+    /// How often each was looked at by itself, so a slower look at all of them can't undo it.
+    @ObservationIgnored var halfRemovedLooks: [Package.ID: Int] = [:]
+    @ObservationIgnored var halfRemovedRetry: Duration = .seconds(5)
+    @ObservationIgnored var halfRemovedTask: Task<Void, Never>?
+    @ObservationIgnored var confirmingUninstall = false
     /// 0.8: the uninstall sheet's "Also remove these" (its no-longer-needed dependencies).
     public var uninstallRemovesOrphans = true
     /// 0.9.15: what brew's autoremove would also remove with
@@ -1546,6 +1558,7 @@ public final class AppStore {
             error = updateFailure.map(Self.refreshFailure)
             homebrewState = .ready
             settleKeptApps()
+            reloadHalfRemoved()
             recordStorageIfDue()
             startInsights(force: kind != .afterUpdate, measureSizes: false)
             // 0.8.1: relaunched for App Management: the operation it was
@@ -1738,6 +1751,7 @@ public final class AppStore {
         // 0.8.5 (newbie review M4): an app says what happens to the app
         // and to its settings; casks have no dependencies to mention.
         if p.kind == .cask {
+            if let c = p.confirmedFinish { return HalfRemovedText.summary(p, c) }
             let apps = (p.appPaths ?? []).map { (($0 as NSString).lastPathComponent as NSString).deletingPathExtension }
             if p.confirmedZap != nil {
                 return apps.isEmpty ? String(localized: "Removes \(p.name) \(p.installedVersion), and its settings and data listed below.")
@@ -1768,8 +1782,14 @@ public final class AppStore {
     /// autoremove stays off, so nothing else goes), and are skipped if an
     /// earlier step fails.
     public func startUninstall(_ p: Package) async {
-        guard appManagementGrantCheck == nil else { return }
+        guard appManagementGrantCheck == nil, !confirmingUninstall else { return }
         var p = p
+        // A state other than the sheet shows goes back to the sheet.
+        confirmingUninstall = true
+        defer { confirmingUninstall = false }
+        let asShown = await halfRemovedStillAsShown(p)
+        guard asShown, halfRemoved[p.id]?.canRecover != false else { return }
+        p.confirmedFinish = halfRemoved[p.id]
         // "Also remove its settings and data": the list is made again, and a
         // longer one goes back to the sheet.
         if removesLeftovers(of: p) {
@@ -1833,7 +1853,9 @@ public final class AppStore {
         let ran = session.packages.filter { p in
             session.items.allSatisfy { $0.package.id != p.id || $0.state == .done }
         }
-        guard !ran.isEmpty else { return }
+        // A failed or cancelled one too: its app may be gone from Applications.
+        let looks = deps.halfRemoved != nil && session.packages.contains { $0.kind == .cask }
+        guard !ran.isEmpty || looks else { return }
         guard let client = try? resolvedClient(), let detection = report?.intelbrew else {
             session.finishInstalledCheck(nil, error: "brew isn't available")
             return
@@ -1842,6 +1864,8 @@ public final class AppStore {
         let env = client.environment(for: detection)
         let classifier = StatusClassifier(platform: client.platform, intelbrewMode: detection.detected)
         Task {
+            await noteHalfRemoved(session)
+            guard !ran.isEmpty else { return session.endInstalledCheck() }
             await noteLeftoversStillThere(session)
             do {
                 let live = classifier.classify(info: try await client.installedInfo(env: env))
@@ -3112,7 +3136,7 @@ public final class AppStore {
             launchCheck: proofCheck,
             // 0.9.12: an input-hook app that is open is quit before its step.
             // Then the app is copied, when its previous version is kept.
-            skipCheck: leftoverSkipCheck(action, then: inputHookSkipCheck(action, then: keptAppSkipCheck(action, then: vettedSkipCheck))),
+            skipCheck: halfRemovedSkipCheck(action, then: leftoverSkipCheck(action, then: inputHookSkipCheck(action, then: keptAppSkipCheck(action, then: vettedSkipCheck)))),
             downloads: deps.downloadMonitor?(client, env),
             // 0.8.3: several packages: one `brew fetch` downloads them all first, in parallel.
             prefetch: Prefetch.steps(action, targets) { [concurrency = Prefetch.environment(brewSources)] args in

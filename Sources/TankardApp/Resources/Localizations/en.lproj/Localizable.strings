@@ -42,6 +42,7 @@
 "%@ conflicts with %@, which is already installed. Homebrew won't install it until the conflicting package is removed." = "%@ conflicts with %@, which is already installed. Homebrew won't install it until the conflicting package is removed.";
 "%@ conflicts with %@, which is also in this install. Homebrew won't install both." = "%@ conflicts with %@, which is also in this install. Homebrew won't install both.";
 "%@ could not be put back, so these steps did not run: %@. Restore again from Restore Points to retry." = "%@ could not be put back, so these steps did not run: %@. Restore again from Restore Points to retry.";
+"%@ couldn't be moved: %@. It is still at %@." = "%@ couldn't be moved: %@. It is still at %@.";
 "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again.";
 "%@ didn't quit; restart it yourself." = "%@ didn't quit; restart it yourself.";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ didn't start: %@ is still running. Try again when it finishes.";
@@ -64,10 +65,13 @@
 "%@ installed" = "%@ installed";
 "%@ is available, but it no longer supports macOS (it needs %@). Unpinning won't make it upgrade." = "%@ is available, but it no longer supports macOS (it needs %@). Unpinning won't make it upgrade.";
 "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Use Upgrade Anyway to unpin, upgrade, and pin it again, or unpin it to upgrade." = "%@ is available, but this package is pinned: brew upgrade and Upgrade All skip it. Use Upgrade Anyway to unpin, upgrade, and pin it again, or unpin it to upgrade.";
+"%@ is back in Applications." = "%@ is back in Applications.";
+"%@ is back in Applications. If something in it doesn't work, reinstall it." = "%@ is back in Applications. If something in it doesn't work, reinstall it.";
 "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed." = "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed.";
 "%@ is being changed now and can't be interrupted safely. The password group is one Homebrew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Tankard then checks each app." = "%@ is being changed now and can't be interrupted safely. The password group is one Homebrew command, so it may go on to the group's other apps; Tankard closes any password dialog it shows. Tankard then checks each app.";
 "%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts." = "%@ is building from source. Stopping now interrupts the build, Homebrew removes the unfinished build, and nothing after it starts.";
 "%@ is installed" = "%@ is installed";
+"%@ is no longer in Applications, but it isn't uninstalled" = "%@ is no longer in Applications, but it isn't uninstalled";
 "%@ is not running and Tankard could not open it again. Open it from the Applications folder when you are at this Mac." = "%@ is not running and Tankard could not open it again. Open it from the Applications folder when you are at this Mac.";
 "%@ is now %@: it was already being changed, so Tankard let it finish." = "%@ is now %@: it was already being changed, so Tankard let it finish.";
 "%@ is open, so its upgrade will be held. The result will say how to upgrade it." = "%@ is open, so its upgrade will be held. The result will say how to upgrade it.";
@@ -87,6 +91,7 @@
 "%@ is there but doesn't run. It said:" = "%@ is there but doesn't run. It said:";
 "%@ isn't installed where this copy came from, so this may be the only one you have. It is deleted, not moved to the Trash." = "%@ isn't installed where this copy came from, so this may be the only one you have. It is deleted, not moved to the Trash.";
 "%@ isn't pinned" = "%@ isn't pinned";
+"%@ isn't signed, so Tankard can't check that it is whole and didn't move it. It is still at %@." = "%@ isn't signed, so Tankard can't check that it is whole and didn't move it. It is still at %@.";
 "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again." = "%@ isn't trusted yet. Run `%@` in Terminal, or click Trust Tap…, then try again.";
 "%@ isn't where Homebrew installed it, or it can't be read. Reinstall it instead." = "%@ isn't where Homebrew installed it, or it can't be read. Reinstall it instead.";
 "%@ keep running during the upgrade and will keep running the old version until you restart them." = "%@ keep running during the upgrade and will keep running the old version until you restart them.";
@@ -115,9 +120,13 @@
 "%@ upgrade held: it is running. Quit it, then run in Terminal: brew upgrade --cask %@" = "%@ upgrade held: it is running. Quit it, then run in Terminal: brew upgrade --cask %@";
 "%@ upgraded" = "%@ upgraded";
 "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready." = "%@ was closed for its upgrade, which didn't finish, and is still closed. Reopen it when ready.";
+"%@ was not changed: an earlier uninstall of it stopped partway. Its details say what you can do." = "%@ was not changed: an earlier uninstall of it stopped partway. Its details say what you can do.";
 "%@ was not running after the upgrade, so Tankard opened it again." = "%@ was not running after the upgrade, so Tankard opened it again.";
+"%@ was not uninstalled." = "%@ was not uninstalled.";
 "%@ was not uninstalled: %@ was opened again. Quit it, then uninstall again." = "%@ was not uninstalled: %@ was opened again. Quit it, then uninstall again.";
 "%@ was not uninstalled: Tankard couldn't check again what would be removed with it." = "%@ was not uninstalled: Tankard couldn't check again what would be removed with it.";
+"%@ was not uninstalled: an earlier uninstall of it stopped partway. Its details say what you can do." = "%@ was not uninstalled: an earlier uninstall of it stopped partway. Its details say what you can do.";
+"%@ was not uninstalled: it changed since you confirmed. Uninstall it again." = "%@ was not uninstalled: it changed since you confirmed. Uninstall it again.";
 "%@ was not uninstalled: what would be removed with it changed since you confirmed the list. Uninstall it again to see the new list." = "%@ was not uninstalled: what would be removed with it changed since you confirmed the list. Uninstall it again to see the new list.";
 "%@ was put back from this copy. Reinstall it first to get the newer version again." = "%@ was put back from this copy. Reinstall it first to get the newer version again.";
 "%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again." = "%@ was updated and is closed. Reopen it when ready; macOS may ask you to grant Accessibility again.";
@@ -130,6 +139,7 @@
 "%@ · %lld" = "%@ · %lld";
 "%@ → %@: %@ version; upgrade by hand" = "%@ → %@: %@ version; upgrade by hand";
 "%@ → %@: versions can't be compared, so only \"All versions\" upgrades it; upgrade by hand" = "%@ → %@: versions can't be compared, so only \"All versions\" upgrades it; upgrade by hand";
+"%@'s signature doesn't check out, so Tankard didn't move it. It is still at %@." = "%@'s signature doesn't check out, so Tankard didn't move it. It is still at %@.";
 "%@'s system extension is still the old version." = "%@'s system extension is still the old version.";
 "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled." = "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled.";
 "%@, but brew skipped a step that needed your password (the password dialog was cancelled)." = "%@, but brew skipped a step that needed your password (the password dialog was cancelled).";
@@ -287,6 +297,8 @@
 "Already above in this branch" = "Already above in this branch";
 "Already have apps from the web? Once Homebrew runs, Homebrew ▸ Adopt Apps… lets brew keep them up to date." = "Already have apps from the web? Once Homebrew runs, Homebrew ▸ Adopt Apps… lets brew keep them up to date.";
 "Already installed" = "Already installed";
+"Already removed, and putting it back doesn't bring these back:\n%@" = "Already removed, and putting it back doesn't bring these back:\n%@";
+"Already removed, and putting it back doesn't bring these back:\n%@\nand %lld more" = "Already removed, and putting it back doesn't bring these back:\n%@\nand %lld more";
 "Already up to date" = "Already up to date";
 "Already up to date (app updated itself)" = "Already up to date (app updated itself)";
 "Already up to date (done elsewhere)" = "Already up to date (done elsewhere)";
@@ -297,6 +309,8 @@
 "Always dark." = "Always dark.";
 "Always light." = "Always light.";
 "An app that watches your keyboard (a dictation, launcher or key-remapping app) is never upgraded while it is open, even with \"Don't quit running apps\" on." = "An app that watches your keyboard (a dictation, launcher or key-remapping app) is never upgraded while it is open, even with \"Don't quit running apps\" on.";
+"An earlier uninstall stopped partway. This deletes the copy Homebrew kept, at %@, and its settings and data listed below." = "An earlier uninstall stopped partway. This deletes the copy Homebrew kept, at %@, and its settings and data listed below.";
+"An earlier uninstall stopped partway. This deletes the copy Homebrew kept, at %@." = "An earlier uninstall stopped partway. This deletes the copy Homebrew kept, at %@.";
 "An empty copy" = "An empty copy";
 "An independent app for Homebrew (brew.sh)." = "An independent app for Homebrew (brew.sh).";
 "An install from your last session is still running" = "An install from your last session is still running";
@@ -304,6 +318,7 @@
 "An older app may not be able to open data that the newer version changed. Back up anything important first." = "An older app may not be able to open data that the newer version changed. Back up anything important first.";
 "An older copy of Tankard is still running. Quit it to finish updating." = "An older copy of Tankard is still running. Quit it to finish updating.";
 "An unfinished copy is next to it, as %@." = "An unfinished copy is next to it, as %@.";
+"An uninstall stopped partway. Homebrew kept %@ at %@, and there is another one at %@. Tankard won't touch either. Move the one you don't want to the Trash, then refresh." = "An uninstall stopped partway. Homebrew kept %@ at %@, and there is another one at %@. Tankard won't touch either. Move the one you don't want to the Trash, then refresh.";
 "An upgrade or a Put Back is using this copy." = "An upgrade or a Put Back is using this copy.";
 "Another Homebrew command is running" = "Another Homebrew command is running";
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "Another Homebrew command kept brew's lock. Retry once it has finished.";
@@ -585,6 +600,8 @@
 "Filter" = "Filter";
 "Find" = "Find";
 "Find it again in the menu bar." = "Find it again in the menu bar.";
+"Finish Uninstalling…" = "Finish Uninstalling…";
+"Finish uninstalling %@?" = "Finish uninstalling %@?";
 "Finishing %@ before stopping (%@)" = "Finishing %@ before stopping (%@)";
 "Finishing %@ before stopping…" = "Finishing %@ before stopping…";
 "Fixed in %@" = "Fixed in %@";
@@ -645,6 +662,7 @@
 "Homebrew also does this" = "Homebrew also does this";
 "Homebrew bottle" = "Homebrew bottle";
 "Homebrew can also remove leftover downloads that its preview doesn't list." = "Homebrew can also remove leftover downloads that its preview doesn't list.";
+"Homebrew can usually change the apps you installed yourself without this. It needs it for apps that belong to another account on this Mac, and Tankard can need it to put an app back in Applications." = "Homebrew can usually change the apps you installed yourself without this. It needs it for apps that belong to another account on this Mac, and Tankard can need it to put an app back in Applications.";
 "Homebrew can't install an older version of an app, and Tankard has no copy of this one. Turn on \"Keep the previous version after upgrades\" to keep a copy next time." = "Homebrew can't install an older version of an app, and Tankard has no copy of this one. Turn on \"Keep the previous version after upgrades\" to keep a copy next time.";
 "Homebrew can't read %@ any more, so brew itself wouldn't stop the removal; Tankard does, because the package would be left with nothing to upgrade or reinstall it from." = "Homebrew can't read %@ any more, so brew itself wouldn't stop the removal; Tankard does, because the package would be left with nothing to upgrade or reinstall it from.";
 "Homebrew can't read this package" = "Homebrew can't read this package";
@@ -673,6 +691,7 @@
 "Homebrew is busy (for example a Terminal brew or an install from your last session). You can keep browsing; refresh, upgrades, installs and removals wait until it's done." = "Homebrew is busy (for example a Terminal brew or an install from your last session). You can keep browsing; refresh, upgrades, installs and removals wait until it's done.";
 "Homebrew is busy with an automatic update. This can run once it finishes." = "Homebrew is busy with an automatic update. This can run once it finishes.";
 "Homebrew is busy, or %@ changed. Nothing was changed. Try again in a moment." = "Homebrew is busy, or %@ changed. Nothing was changed. Try again in a moment.";
+"Homebrew is busy. Nothing was changed. Try again in a moment." = "Homebrew is busy. Nothing was changed. Try again in a moment.";
 "Homebrew is busy; try again in a moment." = "Homebrew is busy; try again in a moment.";
 "Homebrew is still upgrading %@ (%lld of %lld)." = "Homebrew is still upgrading %@ (%lld of %lld).";
 "Homebrew is still upgrading %@." = "Homebrew is still upgrading %@.";
@@ -722,6 +741,8 @@
 "I've done this" = "I've done this";
 "If a download doesn't match, brew stops for that app and leaves it as it was." = "If a download doesn't match, brew stops for that app and leaves it as it was.";
 "If brew fails, the app is left as it was." = "If brew fails, the app is left as it was.";
+"If macOS blocked it, allow Tankard in System Settings ▸ Privacy & Security ▸ App Management." = "If macOS blocked it, allow Tankard in System Settings ▸ Privacy & Security ▸ App Management.";
+"If you cancel the password, Homebrew may still uninstall the app, or stop partway. Tankard then says what is left." = "If you cancel the password, Homebrew may still uninstall the app, or stop partway. Tankard then says what is left.";
 "If “%@” is an app, Homebrew can't find it because apps (casks) are turned off. Turning them on is a one-time download of about 620 MB." = "If “%@” is an app, Homebrew can't find it because apps (casks) are turned off. Turning them on is a one-time download of about 620 MB.";
 "Ignored: %@ (%@)" = "Ignored: %@ (%@)";
 "Ignored: not on Tankard's list of settings it passes to brew." = "Ignored: not on Tankard's list of settings it passes to brew.";
@@ -784,6 +805,7 @@
 "Intelbrew settings found but there is no local homebrew/core tap (API mode): run `brew tap homebrew/core` and `brew update`." = "Intelbrew settings found but there is no local homebrew/core tap (API mode): run `brew tap homebrew/core` and `brew update`.";
 "Intelbrew update available (%@; %@ is out)" = "Intelbrew update available (%@; %@ is out)";
 "Intelbrew's lines stay in your shell profile (%@); remove them by hand afterwards, or use Revert to Standard Homebrew first." = "Intelbrew's lines stay in your shell profile (%@); remove them by hand afterwards, or use Revert to Standard Homebrew first.";
+"It also deletes %@ from Applications." = "It also deletes %@ from Applications.";
 "It deletes %@'s Homebrew files and every installed formula and cask, including apps installed as casks in /Applications. Another Homebrew on this Mac (in a different prefix) is left alone. It may ask for your password." = "It deletes %@'s Homebrew files and every installed formula and cask, including apps installed as casks in /Applications. Another Homebrew on this Mac (in a different prefix) is left alone. It may ask for your password.";
 "It is still installed (brew list shows it). Trusting its tap, or installing it again under its new name, lets Homebrew read it." = "It is still installed (brew list shows it). Trusting its tap, or installing it again under its new name, lets Homebrew read it.";
 "It needs a newer version of a package you pinned, so Homebrew stopped. Unpin that package, then try again. The log below names it." = "It needs a newer version of a package you pinned, so Homebrew stopped. Unpin that package, then try again. The log below names it.";
@@ -792,6 +814,7 @@
 "It was built from the latest source, so there is no fixed version to go back to." = "It was built from the latest source, so there is no fixed version to go back to.";
 "It was stopped." = "It was stopped.";
 "It's pinned. Unpin it first." = "It's pinned. Unpin it first.";
+"Its background services may already be removed. Putting it back doesn't bring those back." = "Its background services may already be removed. Putting it back doesn't bring those back.";
 "Its dependencies stay installed (brew autoremove removes unused ones)" = "Its dependencies stay installed (brew autoremove removes unused ones)";
 "Its settings and data can't be removed from here: Homebrew has no record of which files belong to the version you installed." = "Its settings and data can't be removed from here: Homebrew has no record of which files belong to the version you installed.";
 "Its settings and data can't be removed from here: Homebrew would also remove %@, which holds other things." = "Its settings and data can't be removed from here: Homebrew would also remove %@, which holds other things.";
@@ -927,6 +950,7 @@
 "None" = "None";
 "None of the files its cask names are on this Mac." = "None of the files its cask names are on this Mac.";
 "None of the installed formulae has a background service." = "None of the installed formulae has a background service.";
+"None of the settings and data on your list were removed. Its background services may be." = "None of the settings and data on your list were removed. Its background services may be.";
 "None of your zsh or bash startup files sets them, so nothing is edited." = "None of your zsh or bash startup files sets them, so nothing is edited.";
 "Normally an open app is closed while it upgrades and opened again afterwards. With this on, it keeps running and the new version starts the next time you open it." = "Normally an open app is closed while it upgrades and opened again afterwards. With this on, it keeps running and the new version starts the next time you open it.";
 "Not Now" = "Not Now";
@@ -1075,6 +1099,7 @@
 "Put %@ %@ back?" = "Put %@ %@ back?";
 "Put %@ back" = "Put %@ back";
 "Put Back" = "Put Back";
+"Put Back in Applications" = "Put Back in Applications";
 "Put Back…" = "Put Back…";
 "Put back" = "Put back";
 "Puts back the version Homebrew has now, which may be newer than %@." = "Puts back the version Homebrew has now, which may be newer than %@.";
@@ -1319,6 +1344,7 @@
 "Some Homebrew folders aren't writable" = "Some Homebrew folders aren't writable";
 "Some installed tools put commands in sbin; your shell won't find them by name until it's in PATH." = "Some installed tools put commands in sbin; your shell won't find them by name until it's in PATH.";
 "Some installs and upgrades may still ask for your administrator password. Tankard never stores it, and this screen can't grant it ahead of time." = "Some installs and upgrades may still ask for your administrator password. Tankard never stores it, and this screen can't grant it ahead of time.";
+"Some of its settings, data or background services may already be removed. Putting it back doesn't bring those back." = "Some of its settings, data or background services may already be removed. Putting it back doesn't bring those back.";
 "Some packages are deprecated or disabled" = "Some packages are deprecated or disabled";
 "Some packages are installed but not linked" = "Some packages are installed but not linked";
 "Some packages are missing dependencies" = "Some packages are missing dependencies";
@@ -1326,6 +1352,7 @@
 "Some packages have a new version that is waiting, so they left this plan. The plan now shows what is still outdated." = "Some packages have a new version that is waiting, so they left this plan. The plan now shows what is still outdated.";
 "Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated." = "Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated.";
 "Some taps aren't trusted" = "Some taps aren't trusted";
+"Something changed on disk since you looked. Nothing was moved." = "Something changed on disk since you looked. Nothing was moved.";
 "Something couldn't be read, so the real total is higher." = "Something couldn't be read, so the real total is higher.";
 "Source" = "Source";
 "Space used by Homebrew's downloaded files" = "Space used by Homebrew's downloaded files";
@@ -1389,6 +1416,7 @@
 "Tankard can't ask for it here, so the sheet will show the command for Terminal." = "Tankard can't ask for it here, so the sheet will show the command for Terminal.";
 "Tankard can't ask for it here. Details says what to do instead." = "Tankard can't ask for it here. Details says what to do instead.";
 "Tankard can't find or read this cask's app, so it doesn't keep a copy when it upgrades." = "Tankard can't find or read this cask's app, so it doesn't keep a copy when it upgrades.";
+"Tankard can't read which version %@ is, so it didn't move it. It is still at %@." = "Tankard can't read which version %@ is, so it didn't move it. It is still at %@.";
 "Tankard can't replace itself while it's open, so it keeps no copy of itself." = "Tankard can't replace itself while it's open, so it keeps no copy of itself.";
 "Tankard can't save when it first saw each version. Waits count from when that began, so some versions may not wait." = "Tankard can't save when it first saw each version. Waits count from when that began, so some versions may not wait.";
 "Tankard cannot manage Homebrew on this account" = "Tankard cannot manage Homebrew on this account";
@@ -1529,6 +1557,7 @@
 "The record of when each version was first seen was damaged, so some waits started again." = "The record of when each version was first seen was damaged, so some waits started again.";
 "The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path.";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one.";
+"The uninstall stopped partway, after Homebrew had moved it to its own folder: %@. Put it back, or finish uninstalling it." = "The uninstall stopped partway, after Homebrew had moved it to its own folder: %@. Put it back, or finish uninstalling it.";
 "The upgrade finished" = "The upgrade finished";
 "The upgrade finished with problems" = "The upgrade finished with problems";
 "The upgrade of %@ didn't finish cleanly. Tankard kept its copy of %@." = "The upgrade of %@ didn't finish cleanly. Tankard kept its copy of %@.";
@@ -1537,6 +1566,7 @@
 "Their commands and libraries aren't in Homebrew's prefix. Usually an install or upgrade was interrupted." = "Their commands and libraries aren't in Homebrew's prefix. Usually an install or upgrade was interrupted.";
 "Theme" = "Theme";
 "There are broken links in Homebrew's folders" = "There are broken links in Homebrew's folders";
+"There are two copies of %@" = "There are two copies of %@";
 "There is no working app in its place." = "There is no working app in its place.";
 "There's no space left to download or unpack. Free some space (Clean Up helps), then retry." = "There's no space left to download or unpack. Free some space (Clean Up helps), then retry.";
 "These apps will be closed during the upgrade and opened again afterwards: %@. Save your work in them first." = "These apps will be closed during the upgrade and opened again afterwards: %@. Save your work in them first.";
@@ -1611,6 +1641,7 @@
 "Try another filter." = "Try another filter.";
 "Turn On Apps…" = "Turn On Apps…";
 "Turn automatic updates back on now" = "Turn automatic updates back on now";
+"Turn on Tankard in Privacy & Security → App Management." = "Turn on Tankard in Privacy & Security → App Management.";
 "Turn on Tankard. If it isn't listed, click + and choose Tankard in Applications." = "Turn on Tankard. If it isn't listed, click + and choose Tankard in Applications.";
 "Turn on notifications in Settings ▸ General" = "Turn on notifications in Settings ▸ General";
 "Turns on \"Keep the previous version after upgrades\" (Settings ▸ Upgrades). Upgrades from now on can be rolled back." = "Turns on \"Keep the previous version after upgrades\" (Settings ▸ Upgrades). Upgrades from now on can be rolled back.";
@@ -1749,6 +1780,7 @@
 "What brew printed" = "What brew printed";
 "What installing the missing items would do, before anything runs" = "What installing the missing items would do, before anything runs";
 "What is installed changed since this list was made. Nothing has run yet. Check the commands and click Restore again." = "What is installed changed since this list was made. Nothing has run yet. Check the commands and click Restore again.";
+"What stayed in ~/Library/Containers most likely did because Tankard doesn't have Full Disk Access. You can allow it in System Settings ▸ Privacy & Security ▸ Full Disk Access before you remove another app's data." = "What stayed in ~/Library/Containers most likely did because Tankard doesn't have Full Disk Access. You can allow it in System Settings ▸ Privacy & Security ▸ Full Disk Access before you remove another app's data.";
 "What this Brewfile lists" = "What this Brewfile lists";
 "What your packages, Homebrew's downloads and Tankard's copies use." = "What your packages, Homebrew's downloads and Tankard's copies use.";
 "What's Changed" = "What's Changed";
@@ -1881,11 +1913,10 @@
 "just now" = "just now";
 "macOS already provides this software" = "macOS already provides this software";
 "macOS applies App Management the next time Tankard starts." = "macOS applies App Management the next time Tankard starts.";
-"macOS asks before Tankard can install, update or remove apps in Applications. Turn on Tankard in Privacy & Security → App Management." = "macOS asks before Tankard can install, update or remove apps in Applications. Turn on Tankard in Privacy & Security → App Management.";
-"macOS asks before one app can change other apps, so Homebrew needs this to install, update or remove apps in Applications." = "macOS asks before one app can change other apps, so Homebrew needs this to install, update or remove apps in Applications.";
 "macOS blocked changing an app" = "macOS blocked changing an app";
 "macOS blocked changing apps: allow Tankard in Privacy & Security → App Management, then relaunch it." = "macOS blocked changing apps: allow Tankard in Privacy & Security → App Management, then relaunch it.";
 "macOS didn't accept the password. To try again, run the step again, or run this in Terminal:" = "macOS didn't accept the password. To try again, run the step again, or run this in Terminal:";
+"macOS may also ask to let Tankard access data from other apps, and files in your Desktop and Downloads folders. If you don't allow it, some of these files can stay on this Mac." = "macOS may also ask to let Tankard access data from other apps, and files in your Desktop and Downloads folders. If you don't allow it, some of these files can stay on this Mac.";
 "macOS may apply it only after Tankard relaunches." = "macOS may apply it only after Tankard relaunches.";
 "macOS may ask to let Tankard control System Events. Homebrew uses that to remove the login item, and waits up to a few minutes for your answer. If you don't allow it, the rest is still removed. You can remove the login item yourself in System Settings ▸ General ▸ Login Items." = "macOS may ask to let Tankard control System Events. Homebrew uses that to remove the login item, and waits up to a few minutes for your answer. If you don't allow it, the rest is still removed. You can remove the login item yourself in System Settings ▸ General ▸ Login Items.";
 "macOS provides a similar version, which this would shadow" = "macOS provides a similar version, which this would shadow";
