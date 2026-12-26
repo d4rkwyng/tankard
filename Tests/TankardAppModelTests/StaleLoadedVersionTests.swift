@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Testing
 import TankardCore
@@ -27,6 +28,47 @@ struct LaunchServicesVersionTests {
         #expect(LaunchServicesVersion.parseVersion(info: "") == nil)
         #expect(LaunchServicesVersion.parseVersion(info: "\"CFBundleVersion\"=\"\"\n") == nil)
         #expect(LaunchServicesVersion.parseVersion(info: "garbage\n") == nil)
+    }
+
+    /// Captured on macOS 27.2: `info -only version` prints the app's whole
+    /// record with every other field empty, and the key is `Version`.
+    static func info27(_ version: String) -> String {
+        """
+        [ NULL ]  ASN:0x0-0x12012:\u{20}
+            bundleID=[ NULL ]\u{20}
+            bundle path=[ NULL ]\u{20}
+            executable path=[ NULL ]\u{20}
+         !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=\(version) Arch=!!none\u{20}
+
+        """
+    }
+
+    @Test func theVersionComesFromTheMacOS27Record() {
+        #expect(LaunchServicesVersion.parseVersion(info: Self.info27("\"1.15.1\"")) == "1.15.1")
+        #expect(LaunchServicesVersion.parseVersion(info: Self.info27("\"1.2 (34)\"")) == "1.2 (34)")
+        #expect(LaunchServicesVersion.parseVersion(info: Self.info27("[ NULL ] ")) == nil)
+        #expect(LaunchServicesVersion.parseVersion(info: Self.info27("\"\"")) == nil)
+        #expect(LaunchServicesVersion.parseVersion(info: Self.info27("\"1.15.1")) == nil)
+    }
+
+    @Test func aRecordWithTwoVersionsOrAnotherKeyIsUnknown() {
+        let two = Self.info27("\"1\"") + Self.info27("\"2\"")
+        #expect(LaunchServicesVersion.parseVersion(info: two) == nil)
+        #expect(LaunchServicesVersion.parseVersion(info: " minVersion=\"14.0\" Arch=ARM64\n") == nil)
+    }
+
+    /// The real tool on the Mac running the tests, so a macOS release that
+    /// changes its output fails here. Finder is on the sealed system volume,
+    /// so its loaded version is the one on disk. Without a login session
+    /// (no Finder, or none that Launch Services lists) there is nothing to read.
+    @Test func thisMacsToolGivesFindersVersion() throws {
+        guard let finder = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder").first,
+              let path = finder.bundleURL?.path,
+              let found = LaunchServicesVersion.runTool("/usr/bin/lsappinfo", ["find", "pid=\(finder.processIdentifier)"], 10),
+              LaunchServicesVersion.parseASN(find: found) != nil else { return }
+        let disk = try #require(InstalledBundleFacts.read(path).cfBundleVersion)
+        let loaded = LaunchServicesVersion.read(pid: finder.processIdentifier, timeout: 10)
+        #expect(loaded == disk)
     }
 
     @Test func aWorkingToolGivesTheVersionThroughBothCalls() {
@@ -168,5 +210,54 @@ struct UnverifiedSessionTests {
         #expect(s.statusLine.contains("1 not checked for a restart"))
         #expect(s.sessionNotes.map(\.text).contains("Couldn't check whether Maccy restarted after the update."))
         #expect(s.resultsNotification?.title == "Upgrade finished; couldn't check restart")
+    }
+
+    private func tankard() -> Package {
+        var p = pkg("tankard", kind: .cask, apps: ["/Applications/Tankard.app"], quit: ["net.mindtricks.tankard"])
+        p.displayName = "Tankard"
+        return p
+    }
+
+    private func staleMark(_ name: String) -> StaleUpgradeMark {
+        StaleUpgradeMark(appName: name, bundleID: nil, stale: true, note: RestartCopy.stillRunning(name),
+                         restartLine: RestartCopy.restartLine(name), extensionNote: nil)
+    }
+
+    /// The process that asks is the old Tankard: the sheet's own Relaunch
+    /// line covers it, and a Restart would quit the only process that could
+    /// open it again.
+    @Test(arguments: [SelfBundleIdentity.State.replaced, .same])
+    func tankardsOwnCaskIsNotCheckedForARestart(_ state: SelfBundleIdentity.State) async {
+        let helper = StaleUpgradeSessionTests()
+        let (s, gate) = helper.session([helper.maccy(), tankard()])
+        s.selfReplacedCheck = { state }
+        s.staleAfterStep = { p in self.staleMark(p.name) }
+        gate.release()
+        #expect(await waitUntil { s.isFinished })
+        let maccy = s.items.first { $0.package.name == "maccy" }?.id
+        #expect(s.needsRestart == Set([maccy].compactMap { $0 }))
+        #expect(s.restartUnverified.isEmpty)
+    }
+
+    @Test func tankardAloneFinishesCleanly() async {
+        let (s, gate) = StaleUpgradeSessionTests().session([tankard()])
+        s.selfReplacedCheck = { .replaced }
+        s.staleAfterStep = { p in self.staleMark(p.name) }
+        gate.release()
+        #expect(await waitUntil { s.isFinished })
+        #expect(s.title == "Upgrade complete")
+        #expect(s.finishedCleanly)
+    }
+
+    /// Its own bundle can't be read: no Relaunch line, so it must not look clean.
+    @Test func anUnreadableTankardIsStillNotClean() async {
+        let (s, gate) = StaleUpgradeSessionTests().session([tankard()])
+        s.selfReplacedCheck = { .unreadable }
+        s.staleAfterStep = { p in self.staleMark(p.name) }
+        gate.release()
+        #expect(await waitUntil { s.isFinished })
+        #expect(s.needsRestart.isEmpty)
+        #expect(s.restartUnverified == Set(s.items.map(\.id)))
+        #expect(s.sessionNotes.map(\.text).contains(RestartCopy.cantCheck("Tankard")))
     }
 }

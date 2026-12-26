@@ -1358,6 +1358,17 @@ public final class UpgradeSession: Identifiable {
         Task { @MainActor [weak self] in
             guard let self else { return }
             for (id, package) in pairs {
+                // Tankard's own cask: this process is the old one, and the
+                // sheet's Relaunch Tankard line says so. A Restart here would
+                // quit the only process that could open it again. Its bundle
+                // can't be read: no Relaunch line either, so say that.
+                if AdminPassword.isSelfCask(package) {
+                    if self.selfReplacedCheck?() == .unreadable {
+                        self.restartUnverified.insert(id)
+                        self.setRestartNote(RestartCopy.cantCheck(StaleRunningApp.displayName(package)), for: id)
+                    }
+                    continue
+                }
                 guard let mark = await hook(package) else { continue }
                 if mark.unverified {
                     self.restartUnverified.insert(id)

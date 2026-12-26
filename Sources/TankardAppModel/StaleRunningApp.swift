@@ -397,6 +397,10 @@ public enum LaunchServicesVersion {
     }
 
     /// `"CFBundleVersion"="62"` -> `62`; `"CFBundleVersion"=[ NULL ]` or anything else -> nil.
+    /// macOS 27 answers the same question with the app's whole record, every
+    /// other field empty: ` ... flavor=[ NULL ]  Version="62" Arch=!!none`.
+    /// Both are the CFBundleVersion the process loaded, also after the bundle
+    /// on disk was replaced (measured on 27.2).
     public static func parseVersion(info output: String) -> String? {
         for line in output.split(separator: "\n") {
             let t = line.trimmingCharacters(in: .whitespaces)
@@ -405,7 +409,15 @@ public enum LaunchServicesVersion {
             let v = String(t.dropFirst(key.count).dropLast())
             return v.isEmpty ? nil : v
         }
-        return nil
+        return recordVersion(output)
+    }
+
+    /// The macOS 27 record's ` Version="62"`. nil unless there is exactly one.
+    private static func recordVersion(_ output: String) -> String? {
+        let parts = output.components(separatedBy: " Version=\"")
+        guard parts.count == 2, let end = parts[1].firstIndex(of: "\"") else { return nil }
+        let v = String(parts[1][..<end])
+        return v.isEmpty || v.contains("\n") ? nil : v
     }
 
     /// Reads the loaded version for `pid`, or nil. Runs two short processes; call off the main actor.

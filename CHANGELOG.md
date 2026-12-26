@@ -11,6 +11,8 @@ are its section below (`Scripts/changelog-section.sh`).
 - **Homebrew ▸ Storage… shows what uses your disk.** The total is on top, then apps, command-line packages (old versions apart), the download cache with what Clean Up would free, the previous versions of apps Tankard keeps, and the safety copies from Replace with Homebrew's Version. Click a package to select it in Installed. A kept previous version can be removed there, after a confirmation. A small line shows the total after each of the last 50 upgrade runs.
 
 ### Fixed
+- **On macOS 27, Tankard can tell again whether an open app restarted after its upgrade.** Every app that was open ended as "Couldn't check whether … restarted after the update", because macOS 27 reports a running app's version in a new format. An app still on its old version now gets its Restart button, and one that restarted is not mentioned.
+- Upgrading Tankard along with other apps no longer adds a restart line for Tankard itself. Relaunch Tankard is the one to use.
 - **The first click on a search result selects it.** After typing in the search field of Installed or Discover, the first click on a row only left the field, and a second one was needed.
 - **The upgrade plan names only the open apps Homebrew will close.** It said every open app "will be closed and opened again", but Homebrew closes an app only when its cask says how. The others keep running their old version, and the plan now says that, with Restart after the upgrade as before.
 - **Upgrades that download a ready-made program are counted.** "37 upgrades ready" could be followed by numbers that added up to 35.
