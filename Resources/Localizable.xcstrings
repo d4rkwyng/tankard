@@ -2237,6 +2237,58 @@
         }
       }
     },
+    "%@ couldn't be moved: %@. It is still at %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ konnte nicht bewegt werden: %2$@. Es liegt weiterhin unter %3$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de déplacer %1$@ : %2$@. L’app est toujours dans %3$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo mover %1$@: %2$@. Sigue en %3$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@を移動できませんでした: %2$@。現在も%3$@にあります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法移动 %1$@：%2$@。它仍在 %3$@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível mover %1$@: %2$@. O app continua em %3$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile spostare %1$@: %2$@. Si trova ancora in %3$@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@을(를) 이동할 수 없습니다: %2$@. 아직 %3$@에 있습니다."
+          }
+        }
+      }
+    },
     "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again.": {
       "localizations": {
         "de": {
@@ -3434,6 +3486,110 @@
         }
       }
     },
+    "%@ is back in Applications.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist wieder im Ordner „Programme“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est de retour dans Applications."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ vuelve a estar en Aplicaciones."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@をアプリケーションに戻しました。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已放回“应用程序”。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está de volta em Aplicativos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è di nuovo in Applicazioni."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 응용 프로그램에 다시 있습니다."
+          }
+        }
+      }
+    },
+    "%@ is back in Applications. If something in it doesn't work, reinstall it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist wieder im Ordner „Programme“. Falls etwas darin nicht funktioniert, installiere es neu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est de retour dans Applications. Si quelque chose n’y fonctionne pas, réinstallez l’app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ vuelve a estar en Aplicaciones. Si algo no funciona, reinstálala."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@をアプリケーションに戻しました。正しく動作しない場合は、再インストールしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已放回“应用程序”。如果其中有功能无法正常使用，请重新安装。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está de volta em Aplicativos. Se algo não funcionar, reinstale o app."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è di nuovo in Applicazioni. Se qualcosa non funziona, reinstallala."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 응용 프로그램에 다시 있습니다. 제대로 작동하지 않으면 다시 설치하세요."
+          }
+        }
+      }
+    },
     "%@ is being changed now and can't be interrupted safely. If you stop, it finishes first, then nothing after it starts. Tankard then checks what is installed.": {
       "localizations": {
         "de": {
@@ -3638,6 +3794,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 설치됨"
+          }
+        }
+      }
+    },
+    "%@ is no longer in Applications, but it isn't uninstalled": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist nicht mehr im Ordner „Programme“, aber auch nicht deinstalliert"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ n’est plus dans Applications, mais n’est pas désinstallé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ya no está en Aplicaciones, pero no está desinstalada"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@はアプリケーションにありませんが、アンインストールは完了していません"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已不在“应用程序”中，但尚未卸载完成"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ não está mais em Aplicativos, mas não foi desinstalado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ non è più in Applicazioni, ma non è disinstallata"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 응용 프로그램에 없지만 제거가 끝나지 않았습니다"
           }
         }
       }
@@ -4626,6 +4834,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@이(가) 고정되지 않음"
+          }
+        }
+      }
+    },
+    "%@ isn't signed, so Tankard can't check that it is whole and didn't move it. It is still at %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ist nicht signiert. Tankard kann daher nicht prüfen, ob es vollständig ist, und hat es nicht bewegt. Es liegt weiterhin unter %2$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ n’est pas signé : Tankard ne peut pas vérifier que l’app est complète et ne l’a pas déplacée. Elle est toujours dans %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ no está firmada, así que Tankard no puede comprobar que esté completa y no la movió. Sigue en %2$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@は署名されていないため、Tankardは完全な状態か確認できず、移動しませんでした。現在も%2$@にあります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 未签名，Tankard 无法确认它是否完整，因此没有移动它。它仍在 %2$@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ não é assinado, então o Tankard não consegue verificar se está completo e não o moveu. O app continua em %2$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ non è firmata, quindi Tankard non può verificare che sia completa e non l’ha spostata. Si trova ancora in %2$@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@은(는) 서명되지 않아 Tankard가 온전한지 확인할 수 없으므로 이동하지 않았습니다. 아직 %2$@에 있습니다."
           }
         }
       }
@@ -6192,6 +6452,58 @@
         }
       }
     },
+    "%@ was not changed: an earlier uninstall of it stopped partway. Its details say what you can do.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wurde nicht geändert: Eine frühere Deinstallation wurde mittendrin abgebrochen. In den Details steht, was du tun kannst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ n’a pas été modifié : une désinstallation précédente s’est arrêtée en cours de route. Ses détails indiquent ce que vous pouvez faire."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ no se modificó: una desinstalación anterior se detuvo a medias. En sus detalles verás qué puedes hacer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@は変更されませんでした: 以前のアンインストールが途中で止まっています。できることは詳細に表示されます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 未被更改：之前的卸载中途停止了。其详细信息中会说明你可以怎么做。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ não foi alterado: uma desinstalação anterior parou no meio. Os detalhes dizem o que você pode fazer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ non è stato modificato: una disinstallazione precedente si è fermata a metà. Nei dettagli trovi cosa puoi fare."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 변경되지 않았습니다: 이전 제거가 도중에 멈췄습니다. 세부사항에서 할 수 있는 일을 확인하세요."
+          }
+        }
+      }
+    },
     "%@ was not running after the upgrade, so Tankard opened it again.": {
       "localizations": {
         "de": {
@@ -6240,6 +6552,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "업그레이드 후 %@이(가) 실행 중이 아니어서 Tankard가 다시 열었습니다."
+          }
+        }
+      }
+    },
+    "%@ was not uninstalled.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wurde nicht deinstalliert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ n’a pas été désinstallé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ no se desinstaló."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@はアンインストールされませんでした。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 未被卸载。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ não foi desinstalado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ non è stato disinstallato."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 제거되지 않았습니다."
           }
         }
       }
@@ -6344,6 +6708,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@을(를) 제거하지 않았습니다. 함께 제거될 항목을 Tankard가 다시 확인하지 못했습니다."
+          }
+        }
+      }
+    },
+    "%@ was not uninstalled: an earlier uninstall of it stopped partway. Its details say what you can do.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wurde nicht deinstalliert: Eine frühere Deinstallation wurde mittendrin abgebrochen. In den Details steht, was du tun kannst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ n’a pas été désinstallé : une désinstallation précédente s’est arrêtée en cours de route. Ses détails indiquent ce que vous pouvez faire."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ no se desinstaló: una desinstalación anterior se detuvo a medias. En sus detalles verás qué puedes hacer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@はアンインストールされませんでした: 以前のアンインストールが途中で止まっています。できることは詳細に表示されます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 未被卸载：之前的卸载中途停止了。其详细信息中会说明你可以怎么做。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ não foi desinstalado: uma desinstalação anterior parou no meio. Os detalhes dizem o que você pode fazer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ non è stato disinstallato: una disinstallazione precedente si è fermata a metà. Nei dettagli trovi cosa puoi fare."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 제거되지 않았습니다: 이전 제거가 도중에 멈췄습니다. 세부사항에서 할 수 있는 일을 확인하세요."
+          }
+        }
+      }
+    },
+    "%@ was not uninstalled: it changed since you confirmed. Uninstall it again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wurde nicht deinstalliert: Es hat sich seit deiner Bestätigung geändert. Deinstalliere es noch einmal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ n’a pas été désinstallé : quelque chose a changé depuis votre confirmation. Désinstallez-le de nouveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ no se desinstaló: algo cambió desde que confirmaste. Desinstálala de nuevo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@はアンインストールされませんでした: 確認後に変更がありました。もう一度アンインストールしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 未被卸载：在你确认之后它发生了变化。请再次卸载。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ não foi desinstalado: algo mudou desde a sua confirmação. Desinstale de novo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ non è stato disinstallato: qualcosa è cambiato dopo la tua conferma. Disinstallalo di nuovo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 제거되지 않았습니다: 확인한 뒤에 변경되었습니다. 다시 제거하세요."
           }
         }
       }
@@ -6968,6 +7436,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ → %@: 버전을 비교할 수 없어 \"모든 버전\"에서만 업그레이드됩니다. 직접 업그레이드하세요"
+          }
+        }
+      }
+    },
+    "%@'s signature doesn't check out, so Tankard didn't move it. It is still at %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Signatur von %1$@ ist ungültig, daher hat Tankard es nicht bewegt. Es liegt weiterhin unter %2$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La signature de %1$@ n’est pas valide, Tankard ne l’a donc pas déplacé. L’app est toujours dans %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La firma de %1$@ no es válida, así que Tankard no la movió. Sigue en %2$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@の署名が正しくないため、Tankardは移動しませんでした。現在も%2$@にあります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 的签名无效，因此 Tankard 没有移动它。它仍在 %2$@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A assinatura de %1$@ não é válida, então o Tankard não o moveu. O app continua em %2$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La firma di %1$@ non è valida, quindi Tankard non l’ha spostata. Si trova ancora in %2$@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@의 서명이 올바르지 않아 Tankard가 이동하지 않았습니다. 아직 %2$@에 있습니다."
           }
         }
       }
@@ -18964,6 +19484,110 @@
         }
       }
     },
+    "Already removed, and putting it back doesn't bring these back:\n%@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereits entfernt, auch das Zurücklegen bringt dies nicht zurück:\n%@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déjà supprimés, et remettre l’app en place ne les ramène pas :\n%@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya se eliminó, y devolver la app no lo recupera:\n%@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すでに削除済みで、アプリを戻しても元には戻りません:\n%@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已被移除，放回 App 也无法恢复：\n%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Já removidos, e devolver o app não os traz de volta:\n%@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Già rimossi, e rimettere l’app al suo posto non li ripristina:\n%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미 제거되었으며, 앱을 되돌려도 복구되지 않습니다:\n%@"
+          }
+        }
+      }
+    },
+    "Already removed, and putting it back doesn't bring these back:\n%@\nand %lld more": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereits entfernt, auch das Zurücklegen bringt dies nicht zurück:\n%1$@\nund %2$lld weitere"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déjà supprimés, et remettre l’app en place ne les ramène pas :\n%1$@\net %2$lld de plus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya se eliminó, y devolver la app no lo recupera:\n%1$@\ny %2$lld más"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すでに削除済みで、アプリを戻しても元には戻りません:\n%1$@\nほか%2$lld件"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已被移除，放回 App 也无法恢复：\n%1$@\n以及另外 %2$lld 项"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Já removidos, e devolver o app não os traz de volta:\n%1$@\ne mais %2$lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Già rimossi, e rimettere l’app al suo posto non li ripristina:\n%1$@\ne altri %2$lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미 제거되었으며, 앱을 되돌려도 복구되지 않습니다:\n%1$@\n외 %2$lld개"
+          }
+        }
+      }
+    },
     "Already up to date": {
       "localizations": {
         "de": {
@@ -19484,6 +20108,110 @@
         }
       }
     },
+    "An earlier uninstall stopped partway. This deletes the copy Homebrew kept, at %@, and its settings and data listed below.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine frühere Deinstallation wurde mittendrin abgebrochen. Dies löscht die Kopie, die Homebrew unter %@ behalten hat, sowie die unten aufgeführten Einstellungen und Daten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une désinstallation précédente s’est arrêtée en cours de route. Ceci supprime la copie que Homebrew a gardée dans %@, ainsi que ses réglages et données listés ci-dessous."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una desinstalación anterior se detuvo a medias. Esto elimina la copia que Homebrew guardó en %@, y sus ajustes y datos indicados abajo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以前のアンインストールが途中で止まっています。Homebrewが%@に残したコピーと、下に表示された設定とデータを削除します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "之前的卸载中途停止了。这会删除 Homebrew 保留在 %@ 的副本，以及下面列出的设置和数据。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma desinstalação anterior parou no meio. Isto apaga a cópia que o Homebrew guardou em %@ e os ajustes e dados listados abaixo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una disinstallazione precedente si è fermata a metà. Questa operazione elimina la copia che Homebrew ha conservato in %@, e le impostazioni e i dati elencati sotto."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전 제거가 도중에 멈췄습니다. Homebrew가 %@에 남겨 둔 사본과 아래에 표시된 설정 및 데이터를 삭제합니다."
+          }
+        }
+      }
+    },
+    "An earlier uninstall stopped partway. This deletes the copy Homebrew kept, at %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine frühere Deinstallation wurde mittendrin abgebrochen. Dies löscht die Kopie, die Homebrew unter %@ behalten hat."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une désinstallation précédente s’est arrêtée en cours de route. Ceci supprime la copie que Homebrew a gardée dans %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una desinstalación anterior se detuvo a medias. Esto elimina la copia que Homebrew guardó en %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以前のアンインストールが途中で止まっています。Homebrewが%@に残したコピーを削除します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "之前的卸载中途停止了。这会删除 Homebrew 保留在 %@ 的副本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma desinstalação anterior parou no meio. Isto apaga a cópia que o Homebrew guardou em %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una disinstallazione precedente si è fermata a metà. Questa operazione elimina la copia che Homebrew ha conservato in %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전 제거가 도중에 멈췄습니다. Homebrew가 %@에 남겨 둔 사본을 삭제합니다."
+          }
+        }
+      }
+    },
     "An empty copy": {
       "localizations": {
         "de": {
@@ -19844,6 +20572,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "완료되지 않은 사본이 같은 위치에 %@(으)로 있습니다."
+          }
+        }
+      }
+    },
+    "An uninstall stopped partway. Homebrew kept %@ at %@, and there is another one at %@. Tankard won't touch either. Move the one you don't want to the Trash, then refresh.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Deinstallation wurde mittendrin abgebrochen. Homebrew hat %1$@ unter %2$@ behalten, und unter %3$@ liegt ein weiteres. Tankard ändert keines von beiden. Lege das, das du nicht willst, in den Papierkorb und aktualisiere dann."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une désinstallation s’est arrêtée en cours de route. Homebrew a gardé %1$@ dans %2$@, et il y en a une autre dans %3$@. Tankard ne touche à aucune des deux. Placez celle dont vous ne voulez pas dans la corbeille, puis actualisez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una desinstalación se detuvo a medias. Homebrew guardó %1$@ en %2$@, y hay otra en %3$@. Tankard no tocará ninguna. Mueve a la papelera la que no quieras y luego actualiza."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アンインストールが途中で止まりました。Homebrewは%1$@を%2$@に残しており、%3$@にも別のものがあります。Tankardはどちらも変更しません。不要な方をゴミ箱に入れてから、更新してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卸载中途停止了。Homebrew 将 %1$@ 保留在 %2$@，而 %3$@ 还有另一个。Tankard 不会改动任何一个。请将不需要的那个移到废纸篓，然后刷新。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma desinstalação parou no meio. O Homebrew guardou %1$@ em %2$@, e há outro em %3$@. O Tankard não vai mexer em nenhum dos dois. Mova o que você não quer para o Lixo e atualize."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una disinstallazione si è fermata a metà. Homebrew ha conservato %1$@ in %2$@, e ce n’è un’altra in %3$@. Tankard non toccherà nessuna delle due. Sposta nel Cestino quella che non vuoi, poi aggiorna."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거가 도중에 멈췄습니다. Homebrew가 %1$@을(를) %2$@에 남겨 두었고, %3$@에도 다른 사본이 있습니다. Tankard는 둘 다 건드리지 않습니다. 원하지 않는 것을 휴지통으로 옮긴 다음 새로 고치세요."
           }
         }
       }
@@ -34574,6 +35354,110 @@
         }
       }
     },
+    "Finish Uninstalling…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deinstallation abschließen …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminer la désinstallation…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminar la desinstalación…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アンインストールを完了…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成卸载…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concluir Desinstalação…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completa disinstallazione…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거 완료…"
+          }
+        }
+      }
+    },
+    "Finish uninstalling %@?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deinstallation von %@ abschließen?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminer la désinstallation de %@ ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Terminar de desinstalar %@?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@のアンインストールを完了しますか？"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成卸载 %@？"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concluir a desinstalação de %@?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completare la disinstallazione di %@?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 제거를 완료할까요?"
+          }
+        }
+      }
+    },
     "Finishing %@ before stopping (%@)": {
       "localizations": {
         "de": {
@@ -37696,6 +38580,59 @@
         }
       }
     },
+    "Homebrew asks after it has taken the app out of Applications. If you cancel then, you can put it back or finish later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew fragt erst, nachdem es die App aus dem Ordner „Programme“ genommen hat. Wenn du dann abbrichst, kannst du sie zurücklegen oder die Deinstallation später abschließen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew demande le mot de passe après avoir retiré l’app d’Applications. Si vous annulez à ce moment-là, vous pourrez la remettre en place ou terminer plus tard."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew pide la contraseña después de sacar la app de Aplicaciones. Si cancelas en ese momento, puedes devolverla o terminar más tarde."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewは、アプリをアプリケーションから移動した後にパスワードを確認します。そこでキャンセルした場合は、アプリを戻すか、後で完了できます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 会在将 App 移出“应用程序”之后才询问密码。如果你那时取消，可以将它放回，或稍后完成卸载。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew pede a senha depois de tirar o app de Aplicativos. Se você cancelar nesse momento, pode devolver o app ou concluir depois."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew chiede la password dopo aver tolto l’app da Applicazioni. Se annulli in quel momento, puoi rimetterla al suo posto o completare più tardi."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew는 앱을 응용 프로그램에서 옮긴 뒤에 암호를 묻습니다. 그때 취소하면 앱을 되돌리거나 나중에 완료할 수 있습니다."
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
     "Homebrew bottle": {
       "localizations": {
         "de": {
@@ -37796,6 +38733,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homebrew는 미리보기에 표시되지 않는 남은 다운로드도 제거할 수 있습니다."
+          }
+        }
+      }
+    },
+    "Homebrew can usually change the apps you installed yourself without this. It needs it for apps that belong to another account on this Mac, and Tankard can need it to put an app back in Applications.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps, die du selbst installiert hast, kann Homebrew meist auch ohne diese Erlaubnis ändern. Nötig ist sie für Apps, die einem anderen Account auf diesem Mac gehören, und Tankard kann sie brauchen, um eine App in den Ordner „Programme“ zurückzulegen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew peut en général modifier sans cette autorisation les apps que vous avez installées vous-même. Il en a besoin pour les apps qui appartiennent à un autre compte de ce Mac, et Tankard peut en avoir besoin pour remettre une app dans Applications."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew normalmente puede cambiar sin este permiso las apps que instalaste tú. Lo necesita para las apps que pertenecen a otra cuenta de este Mac, y Tankard puede necesitarlo para devolver una app a Aplicaciones."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分でインストールしたアプリは、通常この許可がなくてもHomebrewが変更できます。このMacの別のアカウントが所有するアプリには必要です。また、アプリをアプリケーションに戻すときにTankardが必要とすることがあります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对于你自己安装的 App，Homebrew 通常无需此权限即可更改。对于属于此 Mac 上其他账户的 App，则需要此权限；Tankard 将 App 放回“应用程序”时也可能需要它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew normalmente pode alterar sem esta permissão os apps que você mesmo instalou. Ele precisa dela para apps que pertencem a outra conta neste Mac, e o Tankard pode precisar dela para devolver um app a Aplicativos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di solito Homebrew può modificare senza questo permesso le app che hai installato tu. Gli serve per le app che appartengono a un altro account di questo Mac, e può servire a Tankard per rimettere un’app in Applicazioni."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "직접 설치한 앱은 보통 이 권한 없이도 Homebrew가 변경할 수 있습니다. 이 Mac의 다른 계정이 소유한 앱에는 이 권한이 필요하며, Tankard가 앱을 응용 프로그램에 되돌릴 때 필요할 수 있습니다."
           }
         }
       }
@@ -39252,6 +40241,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homebrew가 사용 중이거나 %@이(가) 변경되었습니다. 변경된 내용은 없습니다. 잠시 후 다시 시도하세요."
+          }
+        }
+      }
+    },
+    "Homebrew is busy. Nothing was changed. Try again in a moment.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew ist beschäftigt. Es wurde nichts geändert. Versuche es gleich noch einmal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew est occupé. Rien n’a été modifié. Réessayez dans un instant."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew está ocupado. No se modificó nada. Inténtalo de nuevo en un momento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewが使用中です。何も変更していません。少し待ってからもう一度お試しください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 正忙。未做任何更改。请稍后再试。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew está ocupado. Nada foi alterado. Tente de novo em instantes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew è occupato. Non è stato modificato nulla. Riprova tra un momento."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew가 사용 중입니다. 변경된 내용은 없습니다. 잠시 후 다시 시도하세요."
           }
         }
       }
@@ -42134,6 +43175,163 @@
           "stringUnit": {
             "state": "translated",
             "value": "brew가 실패하면 앱은 그대로 남습니다."
+          }
+        }
+      }
+    },
+    "If macOS blocked it, allow Tankard in System Settings ▸ Privacy & Security ▸ App Management.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falls macOS es blockiert hat, erlaube Tankard in Systemeinstellungen ▸ Datenschutz & Sicherheit ▸ App-Verwaltung."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si macOS l’a bloqué, autorisez Tankard dans Réglages Système ▸ Confidentialité et sécurité ▸ Gestion des apps."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si macOS lo bloqueó, permite Tankard en Ajustes del Sistema ▸ Privacidad y seguridad ▸ Gestión de apps."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOSがブロックした場合は、システム設定 ▸ プライバシーとセキュリティ ▸ アプリの管理でTankardを許可してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果是 macOS 阻止了操作，请在“系统设置 ▸ 隐私与安全性 ▸ App 管理”中允许 Tankard。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se o macOS bloqueou, permita o Tankard em Ajustes do Sistema ▸ Privacidade e Segurança ▸ Gerenciamento de Apps."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se macOS l’ha bloccato, consenti Tankard in Impostazioni di Sistema ▸ Privacy e sicurezza ▸ Gestione app."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS가 차단했다면 시스템 설정 ▸ 개인정보 보호 및 보안 ▸ 앱 관리에서 Tankard를 허용하세요."
+          }
+        }
+      }
+    },
+    "If you cancel the password, Homebrew may still take the app out of Applications. You can then put it back or finish later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du beim Passwort abbrichst, nimmt Homebrew die App eventuell trotzdem aus dem Ordner „Programme“. Du kannst sie dann zurücklegen oder die Deinstallation später abschließen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si vous annulez le mot de passe, Homebrew peut quand même retirer l’app d’Applications. Vous pourrez alors la remettre en place ou terminer plus tard."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si cancelas la contraseña, es posible que Homebrew saque igualmente la app de Aplicaciones. Después puedes devolverla o terminar más tarde."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスワードの入力をキャンセルしても、Homebrewがアプリをアプリケーションから移動することがあります。その場合は、アプリを戻すか、後で完了できます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果你取消输入密码，Homebrew 仍可能将 App 移出“应用程序”。之后你可以将它放回，或稍后完成卸载。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se você cancelar a senha, o Homebrew ainda pode tirar o app de Aplicativos. Depois você pode devolver o app ou concluir mais tarde."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se annulli la password, Homebrew potrebbe comunque togliere l’app da Applicazioni. Potrai poi rimetterla al suo posto o completare più tardi."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "암호 입력을 취소해도 Homebrew가 앱을 응용 프로그램에서 옮길 수 있습니다. 그런 경우 앱을 되돌리거나 나중에 완료할 수 있습니다."
+          }
+        }
+      },
+      "extractionState": "stale"
+    },
+    "If you cancel the password, Homebrew may still uninstall the app, or stop partway. Tankard then says what is left.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du beim Passwort abbrichst, deinstalliert Homebrew die App eventuell trotzdem oder bricht mittendrin ab. Tankard zeigt dann, was noch da ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si vous annulez le mot de passe, Homebrew peut quand même désinstaller l’app ou s’arrêter en cours de route. Tankard indique alors ce qui reste."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si cancelas la contraseña, es posible que Homebrew desinstale igualmente la app o se detenga a medias. Tankard te dirá entonces qué queda."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスワードの入力をキャンセルしても、Homebrewがアプリをアンインストールするか、途中で止まることがあります。その場合、残っているものをTankardが表示します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果你取消输入密码，Homebrew 仍可能卸载 App，或中途停止。届时 Tankard 会说明还剩下什么。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se você cancelar a senha, o Homebrew ainda pode desinstalar o app ou parar no meio. O Tankard então diz o que restou."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se annulli la password, Homebrew potrebbe comunque disinstallare l’app o fermarsi a metà. Tankard indica poi che cosa è rimasto."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "암호 입력을 취소해도 Homebrew가 앱을 제거하거나 도중에 멈출 수 있습니다. 그런 경우 Tankard가 남은 항목을 알려 줍니다."
           }
         }
       }
@@ -45362,6 +46560,58 @@
         }
       }
     },
+    "It also deletes %@ from Applications.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auch %@ wird aus dem Ordner „Programme“ gelöscht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ceci supprime aussi %@ d’Applications."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "También elimina %@ de Aplicaciones."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリケーションから%@も削除します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还会从“应用程序”中删除 %@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Também apaga %@ de Aplicativos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina anche %@ da Applicazioni."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "응용 프로그램에서 %@도 삭제합니다."
+          }
+        }
+      }
+    },
     "It deletes %@'s Homebrew files and every installed formula and cask, including apps installed as casks in /Applications. Another Homebrew on this Mac (in a different prefix) is left alone. It may ask for your password.": {
       "localizations": {
         "de": {
@@ -45774,6 +47024,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Está fixado. Desafixe primeiro."
+          }
+        }
+      }
+    },
+    "Its background services may already be removed. Putting it back doesn't bring those back.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Hintergrunddienste sind eventuell schon entfernt. Das Zurücklegen bringt sie nicht zurück."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses services d’arrière-plan sont peut-être déjà supprimés. Remettre l’app en place ne les ramène pas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede que sus servicios en segundo plano ya se hayan eliminado. Devolver la app no los recupera."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックグラウンドサービスはすでに削除されている可能性があります。アプリを戻しても元には戻りません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它的后台服务可能已被移除。放回 App 无法恢复它们。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os serviços em segundo plano podem já ter sido removidos. Devolver o app não os traz de volta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I suoi servizi in background potrebbero essere già stati rimossi. Rimettere l’app al suo posto non li ripristina."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백그라운드 서비스가 이미 제거되었을 수 있습니다. 앱을 되돌려도 복구되지 않습니다."
           }
         }
       }
@@ -52847,6 +54149,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "설치된 formula 중 백그라운드 서비스가 있는 항목이 없습니다."
+          }
+        }
+      }
+    },
+    "None of the settings and data on your list were removed. Its background services may be.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von den Einstellungen und Daten auf deiner Liste wurde nichts entfernt. Die Hintergrunddienste sind es eventuell."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun des réglages et données de votre liste n’a été supprimé. Ses services d’arrière-plan l’ont peut-être été."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se eliminó ninguno de los ajustes y datos de tu lista. Puede que sus servicios en segundo plano sí."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リストの設定とデータは削除されていません。バックグラウンドサービスは削除されている可能性があります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列表中的设置和数据均未被移除。它的后台服务可能已被移除。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum dos ajustes e dados da sua lista foi removido. Os serviços em segundo plano podem ter sido."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna delle impostazioni e dei dati nel tuo elenco è stata rimossa. I servizi in background potrebbero esserlo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목록의 설정과 데이터는 제거되지 않았습니다. 백그라운드 서비스는 제거되었을 수 있습니다."
           }
         }
       }
@@ -60771,6 +62125,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "되돌리기"
+          }
+        }
+      }
+    },
+    "Put Back in Applications": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In „Programme“ zurücklegen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remettre dans Applications"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devolver a Aplicaciones"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリケーションに戻す"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放回“应用程序”"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devolver a Aplicativos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimetti in Applicazioni"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "응용 프로그램에 되돌리기"
           }
         }
       }
@@ -74147,6 +75553,58 @@
         }
       }
     },
+    "Some of its settings, data or background services may already be removed. Putting it back doesn't bring those back.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einige Einstellungen, Daten oder Hintergrunddienste sind eventuell schon entfernt. Das Zurücklegen bringt sie nicht zurück."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains de ses réglages, données ou services d’arrière-plan sont peut-être déjà supprimés. Remettre l’app en place ne les ramène pas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede que algunos de sus ajustes, datos o servicios en segundo plano ya se hayan eliminado. Devolver la app no los recupera."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定、データ、バックグラウンドサービスの一部がすでに削除されている可能性があります。アプリを戻しても元には戻りません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它的部分设置、数据或后台服务可能已被移除。放回 App 无法恢复它们。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alguns ajustes, dados ou serviços em segundo plano podem já ter sido removidos. Devolver o app não os traz de volta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcune impostazioni, dati o servizi in background potrebbero essere già stati rimossi. Rimettere l’app al suo posto non li ripristina."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일부 설정, 데이터 또는 백그라운드 서비스가 이미 제거되었을 수 있습니다. 앱을 되돌려도 복구되지 않습니다."
+          }
+        }
+      }
+    },
     "Some packages are deprecated or disabled": {
       "localizations": {
         "de": {
@@ -74507,6 +75965,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "일부 tap을 신뢰하지 않음"
+          }
+        }
+      }
+    },
+    "Something changed on disk since you looked. Nothing was moved.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf der Festplatte hat sich seit der Anzeige etwas geändert. Es wurde nichts bewegt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelque chose a changé sur le disque depuis l’affichage. Rien n’a été déplacé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algo cambió en el disco desde que lo viste. No se movió nada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示した後にディスク上で変更がありました。何も移動していません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自你查看以来，磁盘上发生了变化。未移动任何内容。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algo mudou no disco desde que você olhou. Nada foi movido."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qualcosa è cambiato sul disco da quando hai guardato. Non è stato spostato nulla."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확인한 뒤 디스크에 변경이 있었습니다. 아무것도 이동하지 않았습니다."
           }
         }
       }
@@ -77836,6 +79346,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tankard가 이 Cask의 앱을 찾거나 읽을 수 없어 업그레이드할 때 사본을 보관하지 않습니다."
+          }
+        }
+      }
+    },
+    "Tankard can't read which version %@ is, so it didn't move it. It is still at %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard kann die Version von %1$@ nicht lesen und hat es daher nicht bewegt. Es liegt weiterhin unter %2$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard ne peut pas lire la version de %1$@ et ne l’a donc pas déplacé. L’app est toujours dans %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard no puede leer qué versión de %1$@ es, así que no la movió. Sigue en %2$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankardは%1$@のバージョンを読み取れないため、移動しませんでした。現在も%2$@にあります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 无法读取 %1$@ 的版本，因此没有移动它。它仍在 %2$@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard não consegue ler a versão de %1$@, então não o moveu. O app continua em %2$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard non riesce a leggere la versione di %1$@, quindi non l’ha spostata. Si trova ancora in %2$@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 %1$@의 버전을 읽을 수 없어 이동하지 않았습니다. 아직 %2$@에 있습니다."
           }
         }
       }
@@ -85234,6 +86796,58 @@
         }
       }
     },
+    "The uninstall stopped partway, after Homebrew had moved it to its own folder: %@. Put it back, or finish uninstalling it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Deinstallation wurde mittendrin abgebrochen, nachdem Homebrew die App in seinen eigenen Ordner bewegt hatte: %@. Lege sie zurück oder schließe die Deinstallation ab."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La désinstallation s’est arrêtée en cours de route, après que Homebrew a déplacé l’app dans son propre dossier : %@. Remettez-la en place ou terminez la désinstallation."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La desinstalación se detuvo a medias, después de que Homebrew moviera la app a su propia carpeta: %@. Devuélvela o termina de desinstalarla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewがアプリを自身のフォルダに移動した後、アンインストールが途中で止まりました: %@。アプリを戻すか、アンインストールを完了してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卸载中途停止了，此前 Homebrew 已将 App 移到它自己的文件夹：%@。请将它放回，或完成卸载。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A desinstalação parou no meio, depois que o Homebrew moveu o app para a própria pasta: %@. Devolva o app ou conclua a desinstalação."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La disinstallazione si è fermata a metà, dopo che Homebrew aveva spostato l’app nella propria cartella: %@. Rimettila al suo posto o completa la disinstallazione."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew가 앱을 자체 폴더로 옮긴 뒤 제거가 도중에 멈췄습니다: %@. 앱을 되돌리거나 제거를 완료하세요."
+          }
+        }
+      }
+    },
     "The upgrade finished": {
       "localizations": {
         "de": {
@@ -85646,6 +87260,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homebrew 폴더에 깨진 링크가 있습니다"
+          }
+        }
+      }
+    },
+    "There are two copies of %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es gibt zwei Kopien von %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il y a deux copies de %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay dos copias de %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@のコピーが2つあります"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有两个 %@ 副本"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Há duas cópias de %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ci sono due copie di %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 사본이 두 개 있습니다"
           }
         }
       }
@@ -89494,6 +91160,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "자동 업데이트 지금 다시 켜기"
+          }
+        }
+      }
+    },
+    "Turn on Tankard in Privacy & Security → App Management.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schalte Tankard unter Datenschutz & Sicherheit → App-Verwaltung ein."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez Tankard dans Confidentialité et sécurité → Gestion des apps."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa Tankard en Privacidad y seguridad → Gestión de apps."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライバシーとセキュリティ → アプリの管理でTankardをオンにしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在“隐私与安全性 → App 管理”中开启 Tankard。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ative o Tankard em Privacidade e Segurança → Gerenciamento de Apps."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva Tankard in Privacy e sicurezza → Gestione app."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개인정보 보호 및 보안 → 앱 관리에서 Tankard를 켜세요."
           }
         }
       }
@@ -97527,6 +99245,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 목록을 만든 뒤 설치된 항목이 바뀌었습니다. 아직 아무것도 실행되지 않았습니다. 명령을 확인하고 복원을 다시 클릭하세요."
+          }
+        }
+      }
+    },
+    "What stayed in ~/Library/Containers most likely did because Tankard doesn't have Full Disk Access. You can allow it in System Settings ▸ Privacy & Security ▸ Full Disk Access before you remove another app's data.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was in ~/Library/Containers geblieben ist, liegt höchstwahrscheinlich daran, dass Tankard keinen Festplattenvollzugriff hat. Du kannst ihn unter Systemeinstellungen ▸ Datenschutz & Sicherheit ▸ Festplattenvollzugriff erlauben, bevor du die Daten einer weiteren App entfernst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui est resté dans ~/Library/Containers l’est très probablement parce que Tankard n’a pas l’accès complet au disque. Vous pouvez l’autoriser dans Réglages Système ▸ Confidentialité et sécurité ▸ Accès complet au disque avant de supprimer les données d’une autre app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que quedó en ~/Library/Containers se debe muy probablemente a que Tankard no tiene acceso total al disco. Puedes permitirlo en Ajustes del Sistema ▸ Privacidad y seguridad ▸ Acceso total al disco antes de eliminar los datos de otra app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~/Library/Containersに残ったものは、Tankardにフルディスクアクセスがないことが原因である可能性が高いです。別のアプリのデータを削除する前に、システム設定 ▸ プライバシーとセキュリティ ▸ フルディスクアクセスで許可できます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~/Library/Containers 中有内容残留，最可能的原因是 Tankard 没有“完全磁盘访问权限”。在移除其他 App 的数据之前，你可以在“系统设置 ▸ 隐私与安全性 ▸ 完全磁盘访问权限”中允许它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que ficou em ~/Library/Containers provavelmente ficou porque o Tankard não tem Acesso Total ao Disco. Você pode permitir em Ajustes do Sistema ▸ Privacidade e Segurança ▸ Acesso Total ao Disco antes de remover os dados de outro app."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciò che è rimasto in ~/Library/Containers è rimasto molto probabilmente perché Tankard non ha l’accesso completo al disco. Puoi consentirlo in Impostazioni di Sistema ▸ Privacy e sicurezza ▸ Accesso completo al disco prima di rimuovere i dati di un’altra app."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~/Library/Containers에 남은 항목은 Tankard에 전체 디스크 접근 권한이 없어서일 가능성이 큽니다. 다른 앱의 데이터를 제거하기 전에 시스템 설정 ▸ 개인정보 보호 및 보안 ▸ 전체 디스크 접근 권한에서 허용할 수 있습니다."
           }
         }
       }
@@ -105638,7 +107408,8 @@
             "value": "macOS는 Tankard가 응용 프로그램의 앱을 설치, 업데이트 또는 제거하기 전에 묻습니다. 개인정보 보호 및 보안 → 앱 관리에서 Tankard를 켜세요."
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "macOS asks before one app can change other apps, so Homebrew needs this to install, update or remove apps in Applications.": {
       "localizations": {
@@ -105690,7 +107461,8 @@
             "value": "macOS는 한 앱이 다른 앱을 변경하기 전에 묻습니다. Homebrew가 응용 프로그램의 앱을 설치, 업데이트 또는 제거하려면 이 권한이 필요합니다."
           }
         }
-      }
+      },
+      "extractionState": "stale"
     },
     "macOS blocked changing an app": {
       "localizations": {
@@ -105844,6 +107616,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "O macOS não aceitou a senha. Para tentar de novo, execute a etapa outra vez ou execute isto no Terminal:"
+          }
+        }
+      }
+    },
+    "macOS may also ask to let Tankard access data from other apps, and files in your Desktop and Downloads folders. If you don't allow it, some of these files can stay on this Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS fragt eventuell auch, ob Tankard auf Daten anderer Apps und auf Dateien in deinen Ordnern „Schreibtisch“ und „Downloads“ zugreifen darf. Wenn du es nicht erlaubst, können einige dieser Dateien auf diesem Mac bleiben."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS peut aussi demander si Tankard peut accéder aux données d’autres apps et aux fichiers de vos dossiers Bureau et Téléchargements. Si vous refusez, certains de ces fichiers peuvent rester sur ce Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es posible que macOS también pregunte si Tankard puede acceder a datos de otras apps y a archivos de tus carpetas Escritorio y Descargas. Si no lo permites, algunos de estos archivos pueden quedarse en este Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかのアプリのデータや、デスクトップフォルダとダウンロードフォルダのファイルへのTankardのアクセスを許可するか、macOSが確認することもあります。許可しない場合、これらのファイルの一部がこのMacに残ることがあります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 可能还会询问是否允许 Tankard 访问其他 App 的数据，以及“桌面”和“下载”文件夹中的文件。如果你不允许，其中一些文件可能会留在此 Mac 上。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O macOS também pode perguntar se o Tankard pode acessar dados de outros apps e arquivos nas pastas Mesa e Downloads. Se você não permitir, alguns desses arquivos podem ficar neste Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS potrebbe anche chiedere se Tankard può accedere ai dati di altre app e ai file nelle cartelle Scrivania e Download. Se non lo consenti, alcuni di questi file possono restare su questo Mac."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS가 Tankard의 다른 앱 데이터 접근과 데스크탑 및 다운로드 폴더의 파일 접근을 허용할지 물을 수도 있습니다. 허용하지 않으면 이 파일 중 일부가 이 Mac에 남을 수 있습니다."
           }
         }
       }
