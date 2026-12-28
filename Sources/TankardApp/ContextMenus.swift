@@ -42,8 +42,8 @@ enum ContextMenuActions {
         NSWorkspace.shared.open(url)
     }
 
-    static func reveal(_ path: String) {
-        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+    static func reveal(_ paths: [String]) {
+        NSWorkspace.shared.activateFileViewerSelecting(paths.map { URL(fileURLWithPath: $0) })
     }
 
     /// The Installed table's row menu: the clicked row, or (0.9.4) a
@@ -67,6 +67,7 @@ enum ContextMenuActions {
                 compileWarning: store.deps.classifier.upgradeWarning(p),
                 busy: store.isBusy || store.progressPanelHoldsActivity || store.homebrewMutationsBlocked,
                 kegPath: existingKegPath(p, store: store),
+                appsOnDisk: ContextMenus.appsOnDisk(p, exists: store.pathExists),
                 upgradeCommand: store.insights.upgradeDisplay(for: p),
                 upgradeAnywayAllowed: PinnedUpgradeAnyway.visible(for: p, store: store))) { action in
                     perform(action, on: p, store: store)
@@ -91,7 +92,7 @@ enum ContextMenuActions {
             store.requestUninstall(p)
         case .copy(let s): copy(s)
         case .open(let url): open(url)
-        case .revealInFinder(let path): reveal(path)
+        case .revealInFinder(let paths): reveal(paths)
         case .showDependencies: store.showDependencies(of: p)
         case .showDependents: store.showDependents(of: p)
         case .pin: store.setPinned(p, true)

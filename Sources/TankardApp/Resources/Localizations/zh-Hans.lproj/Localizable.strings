@@ -1302,6 +1302,7 @@
 "Show Auto-update Log…" = "显示自动更新日志…";
 "Show Dependencies" = "显示依赖项";
 "Show Dependencies (%lld)" = "显示依赖项 (%lld)";
+"Show Homebrew Folder" = "显示 Homebrew 文件夹";
 "Show Installed" = "显示已安装项";
 "Show Older Copy" = "显示旧版";
 "Show Tankard in the menu bar" = "在菜单栏中显示 Tankard";

@@ -1302,6 +1302,7 @@
 "Show Auto-update Log…" = "자동 업데이트 로그 보기…";
 "Show Dependencies" = "의존성 보기";
 "Show Dependencies (%lld)" = "의존성 보기 (%lld)";
+"Show Homebrew Folder" = "Homebrew 폴더 보기";
 "Show Installed" = "설치됨 보기";
 "Show Older Copy" = "이전 Tankard 보기";
 "Show Tankard in the menu bar" = "메뉴 막대에 Tankard 표시";

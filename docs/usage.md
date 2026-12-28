@@ -6,7 +6,7 @@ each time. New here? Start with the [Quick start](#quick-start), seven short ste
 pictures. Stuck? The [FAQ and troubleshooting](#faq-and-troubleshooting) answers the
 questions people ask most. Everything after that is the full reference, one section per
 part of the app. For what Tankard is, see the [README](../README.md); for how it is built,
-see [architecture.md](architecture.md). This guide describes Tankard 0.9.18.
+see [architecture.md](architecture.md). This guide describes Tankard 0.9.19.
 
 ## Contents
 
@@ -204,7 +204,7 @@ Intelbrew provides bottles that standard Homebrew no longer builds. See
 
 ### Tankard says Homebrew is too old
 
-Tankard 0.9.18 needs Homebrew 7.0.13 or newer. Uninstall first asks
+Tankard 0.9.19 needs Homebrew 7.0.13 or newer. Uninstall first asks
 `brew uninstall --dry-run` what else Homebrew would remove, and that option arrived in
 7.0.13. On an older Homebrew, Uninstall does not start: the window says "Homebrew is too
 old to preview what an uninstall removes. Update Homebrew first." and offers **Update
@@ -1289,7 +1289,8 @@ opens Terminal with the commands, and waits for you to press Return.
 
 **Right-click menus** on the Installed list, Discover and the menu-bar list offer the same
 actions as the buttons. Installed adds Copy Name, Copy Upgrade (or Install) Command, Open
-Homepage, Open Release Page and Show in Finder; Discover adds Copy Name, Copy Install
+Homepage, Open Release Page and Show in Finder; for an app (cask), Show in Finder selects the
+app itself, and Show Homebrew Folder opens Homebrew's own folder for it. Discover adds Copy Name, Copy Install
 Command and Open Homepage; a menu-bar row has Upgrade and Copy Name.
 
 ## Privacy and network
