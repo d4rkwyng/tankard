@@ -1188,6 +1188,9 @@ public final class AppStore {
             LaunchTiming.note("launch read: stale=\(stale) changed=\(changed) journal=\(journal) retry=\(pendingRetry)")
             await refresh(manual: false)
         } else {
+            // A status read does this; the saved list alone doesn't say which
+            // apps were put back.
+            reloadKeptApps()
             startInsights(force: false)
         }
         // 0.8.8: the "Run again" offer is this launch's only: shown now or
