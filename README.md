@@ -33,7 +33,7 @@ it shows whose bottle each package came from.
 - **Vulnerabilities** from `brew vulns`, Health, History and Brewfiles.
 - **Casks that need your password** upgrade together at the end, with one dialog; the password is never stored.
 - **Menu-bar icon** with the upgrade count, and optional notifications.
-- Five themes, and nine languages (machine-translated).
+- Five themes, and nine languages (all but English machine-translated).
 
 Everything in detail: [Tankard Help](docs/usage.md), also **Help ▸ Tankard Help** in the app.
 
