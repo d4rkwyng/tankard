@@ -153,4 +153,17 @@ struct SmallLeftoversTests {
         #expect(after.rows.isEmpty)
         #expect(after.changedNote?.contains(Self.skippedNote) == true, "\(after.changedNote ?? "none")")
     }
+
+    // MARK: Esc in What's Changed
+
+    @Test func thePlanLetsGoOfEscWhileTheNotesAreOpen() async throws {
+        guard #available(macOS 26, *) else { return }
+        let store = AppStore(deps: Demo.dependencies(.intelbrew, pace: 0), settings: testSettings())
+        let notes = try #require(store.whatsChanged)
+        #expect(!notes.holdsEsc)
+        notes.isShowing = true
+        #expect(notes.holdsEsc)
+        notes.isShowing = false
+        #expect(!notes.holdsEsc, "the next Esc is the plan's")
+    }
 }

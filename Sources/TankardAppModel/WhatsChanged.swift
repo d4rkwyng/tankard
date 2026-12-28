@@ -342,9 +342,8 @@ public final class WhatsChangedStore {
     /// The notes are open.
     public var isShowing = false
     /// The upgrade plan behind the notes must not take their Esc. On macOS
-    /// 26 its Cancel button and the sheet itself both did. Older systems
-    /// get this right, and macOS 15 loses the button's Esc for good once
-    /// it is taken away, so nothing changes there.
+    /// 26 its Cancel button and the sheet itself both did, so both let it
+    /// go meanwhile. Older systems get this right on their own.
     public var holdsEsc: Bool {
         guard #available(macOS 26, *) else { return false }
         return isShowing
