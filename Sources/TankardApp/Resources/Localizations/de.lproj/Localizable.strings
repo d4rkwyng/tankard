@@ -1302,6 +1302,7 @@
 "Show Auto-update Log…" = "Auto-Update-Protokoll anzeigen…";
 "Show Dependencies" = "Abhängigkeiten anzeigen";
 "Show Dependencies (%lld)" = "Abhängigkeiten anzeigen (%lld)";
+"Show Homebrew Folder" = "Homebrew-Ordner zeigen";
 "Show Installed" = "Installierte anzeigen";
 "Show Older Copy" = "Alte Kopie zeigen";
 "Show Tankard in the menu bar" = "Tankard in der Menüleiste anzeigen";

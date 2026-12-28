@@ -131,7 +131,7 @@ struct ContextMenuTests {
                            "-", "show-dependencies", "show-dependents"])
         #expect(item(m, "homepage")?.action == .open(URL(string: "https://tukaani.org/xz/")!))
         #expect(item(m, "release-page")?.action == .open(URL(string: "https://github.com/d4rkwyng/intelbrew-core/releases/tag/xz-5.8.1")!))
-        #expect(item(m, "finder")?.action == .revealInFinder("/usr/local/Cellar/xz/5.8.1"))
+        #expect(item(m, "finder")?.action == .revealInFinder(["/usr/local/Cellar/xz/5.8.1"]))
 
         // ghcr.io bottles have no release page; a non-web homepage isn't opened.
         p.bottleURL = "https://ghcr.io/v2/homebrew/core/xz/blobs/sha256:abc"
@@ -140,6 +140,50 @@ struct ContextMenuTests {
         #expect(item(m2, "homepage") == nil)
         #expect(item(m2, "release-page") == nil)
         #expect(item(m2, "finder") == nil)
+    }
+
+    /// A cask's Show in Finder selects the app itself; Homebrew's folder is
+    /// the second item.
+    @Test func finderShowsACasksApp() async throws {
+        let keg = "/usr/local/Caskroom/firefox/140.0"
+        let app = "/Applications/Firefox.app", helper = "/Applications/Firefox Helper.app"
+        var c = CatalogEntry(kind: .cask, name: "firefox", fullName: "firefox", tap: "homebrew/cask", desc: nil, bottle: .cask).asPackage()
+        c.installedVersion = "140.0"
+        func menu(_ p: Package, onDisk: Set<String>, keg: String?) -> [MenuEntry] {
+            ContextMenus.installed(p, dependents: [], dependencies: [], compileWarning: nil, busy: false, kegPath: keg,
+                                   appsOnDisk: ContextMenus.appsOnDisk(p) { onDisk.contains($0) })
+        }
+
+        c.appPaths = [app]
+        let m = menu(c, onDisk: [app], keg: keg)
+        #expect(ids(m).filter { $0.hasPrefix("finder") } == ["finder", "finder-homebrew"])
+        #expect(item(m, "finder")?.title == "Show in Finder")
+        #expect(item(m, "finder")?.action == .revealInFinder([app]))
+        #expect(item(m, "finder-homebrew")?.title == "Show Homebrew Folder")
+        #expect(item(m, "finder-homebrew")?.action == .revealInFinder([keg]))
+
+        // Several apps: every one that is there.
+        c.appPaths = [app, helper]
+        #expect(item(menu(c, onDisk: [app, helper], keg: keg), "finder")?.action == .revealInFinder([app, helper]))
+        #expect(item(menu(c, onDisk: [helper], keg: keg), "finder")?.action == .revealInFinder([helper]))
+
+        // The app is gone: only Homebrew's folder, under its own name.
+        let gone = menu(c, onDisk: [], keg: keg)
+        #expect(item(gone, "finder") == nil)
+        #expect(item(gone, "finder-homebrew")?.action == .revealInFinder([keg]))
+
+        // The folder is gone: only the app.
+        let noKeg = menu(c, onDisk: [app], keg: nil)
+        #expect(item(noKeg, "finder")?.action == .revealInFinder([app]))
+        #expect(item(noKeg, "finder-homebrew") == nil)
+
+        // A cask without an app (a font, a command-line tool): as before.
+        for none in [nil, []] as [[String]?] {
+            c.appPaths = none
+            let plain = menu(c, onDisk: [], keg: keg)
+            #expect(item(plain, "finder")?.action == .revealInFinder([keg]))
+            #expect(item(plain, "finder-homebrew") == nil)
+        }
     }
 
     @Test func kegPaths() async throws {

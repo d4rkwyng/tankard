@@ -1289,7 +1289,8 @@ opens Terminal with the commands, and waits for you to press Return.
 
 **Right-click menus** on the Installed list, Discover and the menu-bar list offer the same
 actions as the buttons. Installed adds Copy Name, Copy Upgrade (or Install) Command, Open
-Homepage, Open Release Page and Show in Finder; Discover adds Copy Name, Copy Install
+Homepage, Open Release Page and Show in Finder; for an app (cask), Show in Finder selects the
+app itself, and Show Homebrew Folder opens Homebrew's own folder for it. Discover adds Copy Name, Copy Install
 Command and Open Homepage; a menu-bar row has Upgrade and Copy Name.
 
 ## Privacy and network

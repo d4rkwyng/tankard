@@ -23,7 +23,7 @@ public struct MenuItemModel: Equatable, Sendable, Identifiable {
         case showInInstalled
         case copy(String)
         case open(URL)
-        case revealInFinder(String)
+        case revealInFinder([String])
         /// Installed: list the installed packages it needs.
         case showDependencies
         /// Installed: list the installed packages that need it.
@@ -89,12 +89,14 @@ public enum ContextMenus {
     ///
     /// - busy: a brew run is going (the detail pane disables its buttons too).
     /// - kegPath: the keg or Caskroom folder, only when it exists on disk.
+    /// - appsOnDisk: a cask's apps that are there (`appsOnDisk(_:exists:)`).
+    ///   Show in Finder selects them, and Show Homebrew Folder the keg.
     /// - upgradeCommand: what Copy Upgrade Command copies, when it isn't the
     ///   plain command (0.4: `InsightsStore.upgradeDisplay`, which puts
     ///   `HOMEBREW_NO_UPGRADE_QUIT_CASKS=1` in front of a cask upgrade when
     ///   "Don't quit running apps" is on).
     public static func installed(_ p: Package, dependents: [Package], dependencies: [Package],
-                                 compileWarning: CompileWarning?, busy: Bool, kegPath: String?,
+                                 compileWarning: CompileWarning?, busy: Bool, kegPath: String?, appsOnDisk: [String] = [],
                                  upgradeCommand: String? = nil, upgradeAnywayAllowed: Bool = true) -> [MenuEntry] {
         var actions: [MenuItemModel] = []
         if p.upgradeAvailable && p.isHeld {
@@ -172,8 +174,17 @@ public enum ContextMenus {
         if let page = p.releasePageURL {
             open.append(MenuItemModel(id: "release-page", title: String(localized: "Open Release Page"), systemImage: "arrow.up.right.square", action: .open(page)))
         }
+        // 0.9.19: a cask's app is what people look for; its Caskroom folder
+        // often holds only a link to it. When the app is missing, the folder
+        // keeps its own name, so it isn't taken for the app.
+        if !appsOnDisk.isEmpty {
+            open.append(MenuItemModel(id: "finder", title: String(localized: "Show in Finder"), systemImage: "folder", action: .revealInFinder(appsOnDisk)))
+        }
         if let kegPath {
-            open.append(MenuItemModel(id: "finder", title: String(localized: "Show in Finder"), systemImage: "folder", action: .revealInFinder(kegPath)))
+            let hasApps = p.kind == .cask && !(p.appPaths ?? []).isEmpty
+            open.append(hasApps
+                ? MenuItemModel(id: "finder-homebrew", title: String(localized: "Show Homebrew Folder"), systemImage: "shippingbox", action: .revealInFinder([kegPath]))
+                : MenuItemModel(id: "finder", title: String(localized: "Show in Finder"), systemImage: "folder", action: .revealInFinder([kegPath])))
         }
 
         let related = [
@@ -370,6 +381,13 @@ public enum ContextMenus {
         case .formula: return "\(host.platform.cellar)/\(p.name)/\(p.installedVersion)"
         case .cask: return "\(host.prefix)/Caskroom/\(p.name)/\(p.installedVersion)"
         }
+    }
+
+    /// The apps a cask installed that are where `brew info` says they go.
+    /// Empty for a formula, and for a cask without an app.
+    public static func appsOnDisk(_ p: Package, exists: (String) -> Bool) -> [String] {
+        guard p.kind == .cask else { return [] }
+        return (p.appPaths ?? []).filter { $0.hasPrefix("/") && exists($0) }
     }
 
     /// http(s) URLs only: a homepage string is data from a tap.
