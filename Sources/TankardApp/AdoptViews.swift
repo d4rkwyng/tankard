@@ -66,6 +66,7 @@ struct AdoptSheet: View {
         .sheetFrame(width: 760, height: 620, store: store)
         .background(theme.window ?? .clear)
         .modifier(AdoptConfirmation(store: store, adopt: adopt))
+        .modifier(TapAddConfirmation(store: store, taps: store.taps, only: .adopt))
         // 0.8.10: Replace with Homebrew's Version's plan.
         .sheet(item: Binding(get: { adopt.pendingReplace },
                              set: { if $0 == nil && adopt.pendingReplace != nil { store.cancelReplace() } })) { plan in
@@ -80,6 +81,8 @@ struct AdoptSheet: View {
             scanning
         case .scanning where adopt.scan.rows.isEmpty:
             scanning
+        case .failed where adopt.casksOff:
+            casksOff
         case .failed(let message) where adopt.scan.rows.isEmpty:
             Text(message).font(.system(size: 12)).foregroundStyle(theme.warning(scheme).text).textSelection(.enabled)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -99,6 +102,19 @@ struct AdoptSheet: View {
             }
             .frame(maxHeight: .infinity)
         }
+    }
+
+    /// Intelbrew mode without homebrew/cask: Discover's banner, in here.
+    private var casksOff: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(CasksBanner.title).font(.system(size: 13, weight: .semibold))
+            Text(CasksBanner.detail).font(.system(size: 12)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("Turn On Apps…") { store.requestEnableCasks(from: .adopt) }
+                .disabled(store.isBusy)
+                .help(String(localized: "Asks first, then turns apps on"))
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     private var scanning: some View {

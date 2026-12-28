@@ -1167,7 +1167,12 @@ brew's variable for its `--no-quit` switch. The per-app choice is kept per cask 
 included) and forgotten when the cask is uninstalled through Tankard.
 
 **Adopt Apps (0.8).** Scans /Applications (and one folder below it) and ~/Applications,
-and matches against formulae.brew.sh's `cask.json` (Discover's cached copy). 0.8.6 (owner report plus the 0.8.5 matching sweep
+and matches against formulae.brew.sh's `cask.json` (Discover's cached copy). In Intelbrew
+mode (or any brew told not to use the API) there is no such file: `CaskTapReader` reads the
+homebrew/cask tap's files as text for the casks that mention an app on this Mac (its file
+name, suite folder or bundle id; `#{…}` counts as anything), and `brew info` in batches
+decides on those (`AppStore.tapAdoptLoader`). A cask brew can't load is found by halving its
+batch and named in the footer. Without the tap the sheet offers Turn On Apps…. 0.8.6 (owner report plus the 0.8.5 matching sweep
 over all 7,838 casks): a cask's app IDs are the bundle-id-looking strings in its
 `uninstall`/`zap` (quit, signal, launchctl, pkgutil, login_item, and path parts such as
 Containers/<id>, Group Containers/group.<id>, Preferences/<id>.plist). `idEvidence`:

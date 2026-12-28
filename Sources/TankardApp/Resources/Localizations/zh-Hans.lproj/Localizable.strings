@@ -279,7 +279,6 @@
 "Adopt %lld Apps…" = "接管 %lld 个 App…";
 "Adopt %lld apps?" = "接管 %lld 个 App？";
 "Adopt Apps" = "接管 App";
-"Adopt Apps needs Homebrew's online app list, which this Homebrew setup doesn't use." = "“接管 App”需要 Homebrew 的在线 App 列表，而此 Homebrew 设置不使用该列表。";
 "Adopt Apps…" = "接管 App…";
 "Adopt it again from Homebrew ▸ Adopt Apps…; it asks first." = "可通过 Homebrew ▸ 接管 App… 再次接管；操作前会先询问。";
 "Adopted without a version check: %@. These apps update themselves, so brew doesn't compare the download with the app that is there." = "未检查版本即接管：%@。这些 App 会自行更新，因此 brew 不会将下载内容与现有 App 进行比较。";
@@ -672,6 +671,7 @@
 "Homebrew couldn't move these to the Trash:\n%@" = "Homebrew 无法将以下内容移到废纸篓：\n%@";
 "Homebrew couldn't quit: %@" = "Homebrew 无法退出：%@";
 "Homebrew couldn't reach the network" = "Homebrew 无法连接网络";
+"Homebrew couldn't read: %@" = "Homebrew 无法读取：%@";
 "Homebrew couldn't remove from your login items: %@. Remove what is still listed in System Settings ▸ General ▸ Login Items." = "Homebrew 无法从登录项中移除：%@。请在“系统设置”▸“通用”▸“登录项”中移除仍列出的项目。";
 "Homebrew couldn't say what Clean Up would free." = "Homebrew 无法给出清理可释放的空间。";
 "Homebrew couldn't write to its folders" = "Homebrew 无法写入其文件夹";
@@ -1895,6 +1895,7 @@
 "has a removed upstream repository" = "上游仓库已被移除";
 "has an archived upstream repository" = "上游仓库已归档";
 "has no license" = "没有许可证";
+"homebrew/cask on this Mac · %@ casks" = "此 Mac 上的 homebrew/cask · %@ 个 cask";
 "installed" = "已安装";
 "interrupted by sleep; the next automatic run tries again" = "因睡眠而中断；下次自动运行时会重试";
 "is a versioned formula" = "是带版本号的 formula";

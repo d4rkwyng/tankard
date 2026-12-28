@@ -279,7 +279,6 @@
 "Adopt %lld Apps…" = "Adotta %lld app…";
 "Adopt %lld apps?" = "Adottare %lld app?";
 "Adopt Apps" = "Adotta app";
-"Adopt Apps needs Homebrew's online app list, which this Homebrew setup doesn't use." = "Adotta app richiede l'elenco online delle app di Homebrew, che questa configurazione di Homebrew non usa.";
 "Adopt Apps…" = "Adotta app…";
 "Adopt it again from Homebrew ▸ Adopt Apps…; it asks first." = "Adottala di nuovo da Homebrew ▸ Adotta app…; chiede prima conferma.";
 "Adopted without a version check: %@. These apps update themselves, so brew doesn't compare the download with the app that is there." = "Adottate senza controllo della versione: %@. Queste app si aggiornano da sole, quindi brew non confronta il download con l'app presente.";
@@ -672,6 +671,7 @@
 "Homebrew couldn't move these to the Trash:\n%@" = "Homebrew non è riuscito a spostare questi elementi nel Cestino:\n%@";
 "Homebrew couldn't quit: %@" = "Homebrew non è riuscito a chiudere: %@";
 "Homebrew couldn't reach the network" = "Homebrew non è riuscito a raggiungere la rete";
+"Homebrew couldn't read: %@" = "Homebrew non è riuscito a leggere: %@";
 "Homebrew couldn't remove from your login items: %@. Remove what is still listed in System Settings ▸ General ▸ Login Items." = "Homebrew non è riuscito a rimuovere dagli elementi login: %@. Rimuovi ciò che è ancora elencato in Impostazioni di Sistema ▸ Generali ▸ Elementi login.";
 "Homebrew couldn't say what Clean Up would free." = "Homebrew non ha saputo dire quanto libererebbe Pulisci.";
 "Homebrew couldn't write to its folders" = "Homebrew non è riuscito a scrivere nelle sue cartelle";
@@ -1895,6 +1895,7 @@
 "has a removed upstream repository" = "ha un repository upstream rimosso";
 "has an archived upstream repository" = "ha un repository upstream archiviato";
 "has no license" = "non ha licenza";
+"homebrew/cask on this Mac · %@ casks" = "homebrew/cask su questo Mac · %@ cask";
 "installed" = "installato";
 "interrupted by sleep; the next automatic run tries again" = "interrotto dallo stop; la prossima esecuzione automatica riproverà";
 "is a versioned formula" = "è una formula con versione";

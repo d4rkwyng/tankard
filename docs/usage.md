@@ -852,7 +852,9 @@ when the app's build number is a different sequence. It is also never offered fo
 that installs more than the one app (a second app, a command-line tool, a font), or for
 a match on the name alone.
 
-Adopt Apps isn't available in Intelbrew mode, because it needs Homebrew's online cask list.
+In Intelbrew mode, Adopt Apps reads the casks from the homebrew/cask tap on this Mac instead
+of Homebrew's online list. If that tap isn't there, casks are turned off: the sheet says so
+and offers **Turn On Apps…**, a one-time download of about 620 MB.
 
 ## Apps that update themselves
 
@@ -1300,7 +1302,7 @@ Tankard has no telemetry and no account. Its own network requests:
   time you open it, and keeps it for an hour. It also downloads Homebrew's public install
   counts (about 13 MB, for every package), and keeps them for a day. Because these are the
   files for every package, the site never learns which packages you look at. Adopt Apps uses
-  the same catalog.
+  the same catalog, except in Intelbrew mode, where it reads the casks already on this Mac.
 - **Download progress:** while an install, upgrade or similar step downloads, one file-size
   request (HTTP HEAD, no data) to the download's own server for each cask and each formula
   bottle that step may download. For a bottle that is usually ghcr.io, asked with Homebrew's

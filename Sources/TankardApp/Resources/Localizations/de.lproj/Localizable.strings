@@ -279,7 +279,6 @@
 "Adopt %lld Apps…" = "%lld Apps übernehmen…";
 "Adopt %lld apps?" = "%lld Apps übernehmen?";
 "Adopt Apps" = "Apps übernehmen";
-"Adopt Apps needs Homebrew's online app list, which this Homebrew setup doesn't use." = "„Apps übernehmen“ braucht die Online-App-Liste von Homebrew, die dieses Homebrew-Setup nicht nutzt.";
 "Adopt Apps…" = "Apps übernehmen…";
 "Adopt it again from Homebrew ▸ Adopt Apps…; it asks first." = "Über Homebrew ▸ Apps übernehmen… erneut übernehmen; es wird vorher gefragt.";
 "Adopted without a version check: %@. These apps update themselves, so brew doesn't compare the download with the app that is there." = "Ohne Versionsprüfung übernommen: %@. Diese Apps aktualisieren sich selbst; brew vergleicht den Download nicht mit der App.";
@@ -672,6 +671,7 @@
 "Homebrew couldn't move these to the Trash:\n%@" = "Homebrew konnte Folgendes nicht in den Papierkorb legen:\n%@";
 "Homebrew couldn't quit: %@" = "Homebrew konnte Folgendes nicht beenden: %@";
 "Homebrew couldn't reach the network" = "Homebrew konnte das Netzwerk nicht erreichen";
+"Homebrew couldn't read: %@" = "Homebrew konnte nicht lesen: %@";
 "Homebrew couldn't remove from your login items: %@. Remove what is still listed in System Settings ▸ General ▸ Login Items." = "Homebrew konnte Folgendes nicht aus deinen Anmeldeobjekten entfernen: %@. Entferne unter Systemeinstellungen ▸ Allgemein ▸ Anmeldeobjekte, was dort noch aufgeführt ist.";
 "Homebrew couldn't say what Clean Up would free." = "Homebrew konnte nicht sagen, was Aufräumen freigeben würde.";
 "Homebrew couldn't write to its folders" = "Homebrew konnte nicht in seine Ordner schreiben";
@@ -1895,6 +1895,7 @@
 "has a removed upstream repository" = "hat ein entferntes Upstream-Repository";
 "has an archived upstream repository" = "hat ein archiviertes Upstream-Repository";
 "has no license" = "hat keine Lizenz";
+"homebrew/cask on this Mac · %@ casks" = "homebrew/cask auf diesem Mac · %@ Casks";
 "installed" = "installiert";
 "interrupted by sleep; the next automatic run tries again" = "durch Ruhezustand unterbrochen; der nächste automatische Lauf versucht es erneut";
 "is a versioned formula" = "ist eine versionierte Formula";

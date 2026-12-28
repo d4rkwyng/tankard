@@ -4,7 +4,8 @@ import TankardCore
 
 // v0.8: Homebrew ▸ Adopt Apps…. Scans /Applications (and one folder below
 // it) and ~/Applications, matches the apps to casks from formulae.brew.sh's
-// cask.json (the copy Discover caches), and adopts the chosen ones with
+// cask.json (the copy Discover caches) or, in Intelbrew mode, the
+// homebrew/cask tap on this Mac (AdoptTapLoader.swift), and adopts the chosen ones with
 // `brew install --cask --adopt` through the queue and the activity sheet's
 // live log. Nothing runs before the user confirms.
 //
@@ -18,7 +19,7 @@ import TankardCore
 public struct AdoptInput: Sendable {
     public var index: AdoptIndex
     public var apps: [InstalledApp]
-    /// "formulae.brew.sh · 7,828 casks", for the sheet's footer.
+    /// "formulae.brew.sh · 7,828 casks" (or the tap's), for the sheet's footer.
     public var source: String
     /// 0.8.5: installed pkg casks' receipts: receipt id → the apps it put
     /// on disk (`PkgReceipts.live`), so they count as Homebrew's.
@@ -168,6 +169,9 @@ public final class AdoptStore {
     }
 
     public private(set) var phase: Phase = .idle
+    /// The last scan failed because homebrew/cask isn't tapped: the sheet
+    /// offers Turn On Apps….
+    public private(set) var casksOff = false
     public private(set) var scan = AdoptScan()
     public private(set) var source = ""
     @ObservationIgnored public private(set) var index: AdoptIndex?
@@ -205,10 +209,15 @@ public final class AdoptStore {
         loadToken += 1
         let token = loadToken
         phase = .scanning
+        casksOff = false
         do {
             let input = try await loader()
             guard token == loadToken else { return }
             apply(input)
+        } catch AdoptUnavailable.casksOff {
+            guard token == loadToken else { return }
+            casksOff = true
+            phase = .failed(AdoptUnavailable.casksOff.description)
         } catch {
             guard token == loadToken else { return }
             phase = .failed(String(localized: "Couldn't read Homebrew's cask list: \(String(describing: error))"))
@@ -428,17 +437,17 @@ public final class AdoptStore {
 public extension AppStore {
     /// The scan's sources for this brew: the demo's fixture, or the real
     /// cask.json and the real disk. Intelbrew mode (or any brew told not to
-    /// use Homebrew's API) has no cask.json to read, so it says so.
+    /// use Homebrew's API) reads the homebrew/cask tap instead.
     @discardableResult
     func prepareAdopt() -> Bool {
         guard let client = try? resolvedClient(), let detection = report?.intelbrew else { return false }
         adopt.managed = { [weak self] index in ManagedApps(packages: self?.packages ?? [], index: index) }
+        let receiptIDs = ManagedApps(packages: packages, index: nil).receiptIDs.sorted()
         if let custom = deps.adoptLoader {
             adopt.loader = custom
         } else if detection.detected || client.sources.effective(Intelbrew.noAPIKey) != nil {
-            adopt.loader = { throw AdoptUnavailable.noAPI }
+            adopt.loader = Self.tapAdoptLoader(client: client, detection: detection, receiptIDs: receiptIDs)
         } else {
-            let receiptIDs = ManagedApps(packages: packages, index: nil).receiptIDs.sorted()
             adopt.loader = Self.liveAdoptLoader(fetcher: APIFetcher(), receiptIDs: receiptIDs)
         }
         return true
@@ -512,15 +521,5 @@ public extension AppStore {
         // the retry, here or after a relaunch.
         let blocked = Set(session.blockedPackages.map(SelfUpdateRule.key))
         adopt.policiesToSave = policies.filter { blocked.contains($0.key) }
-    }
-}
-
-public enum AdoptUnavailable: Error, CustomStringConvertible {
-    case noAPI
-    public var description: String {
-        switch self {
-        case .noAPI:
-            return String(localized: "Adopt Apps needs Homebrew's online app list, which this Homebrew setup doesn't use.")
-        }
     }
 }

@@ -6,6 +6,9 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+### Fixed
+- **Adopt Apps works in Intelbrew mode.** It needed Homebrew's online app list, which Intelbrew turns off, so it only showed an error. It now reads the casks already on this Mac. When apps (casks) are turned off there, it says so and offers **Turn On Apps…**.
+
 ## [0.9.18] - 2026-12-26
 
 ### Added
