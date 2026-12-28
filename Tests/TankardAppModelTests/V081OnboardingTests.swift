@@ -45,7 +45,7 @@ struct V081OnboardingTests {
 
     @Test func aFailedScanHidesTheAdoptCard() async throws {
         var deps = Demo.dependencies(.arm64, pace: 0)
-        deps.adoptLoader = { throw AdoptUnavailable.noAPI }
+        deps.adoptLoader = { throw AdoptUnavailable.casksOff }
         let store = AppStore(deps: deps, settings: testSettings())
         await store.start()
         store.presentOnboarding()

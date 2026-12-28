@@ -14,6 +14,8 @@ public struct TapAddRequest: Equatable, Sendable, Identifiable {
         case tapsSheet, brewfile
         /// 0.8.5: Discover's "Casks are off" banner (Enable Casks…).
         case discover
+        /// Adopt Apps, when casks are off (Turn On Apps…).
+        case adopt
     }
     public var name: String
     public var url: String?

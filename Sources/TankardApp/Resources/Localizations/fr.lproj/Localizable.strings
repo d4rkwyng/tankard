@@ -279,7 +279,6 @@
 "Adopt %lld Apps…" = "Adopter %lld apps…";
 "Adopt %lld apps?" = "Adopter %lld apps ?";
 "Adopt Apps" = "Adopter des apps";
-"Adopt Apps needs Homebrew's online app list, which this Homebrew setup doesn't use." = "« Adopter des apps » a besoin de la liste d’apps en ligne de Homebrew, que cette installation de Homebrew n’utilise pas.";
 "Adopt Apps…" = "Adopter des apps…";
 "Adopt it again from Homebrew ▸ Adopt Apps…; it asks first." = "Adoptez-la à nouveau via Homebrew ▸ Adopter des apps… ; une confirmation est demandée.";
 "Adopted without a version check: %@. These apps update themselves, so brew doesn't compare the download with the app that is there." = "Adoptées sans vérification de version : %@. Ces apps se mettent à jour elles-mêmes, donc brew ne compare pas le téléchargement avec l'app présente.";
@@ -672,6 +671,7 @@
 "Homebrew couldn't move these to the Trash:\n%@" = "Homebrew n’a pas pu placer ces éléments dans la corbeille :\n%@";
 "Homebrew couldn't quit: %@" = "Homebrew n’a pas pu quitter : %@";
 "Homebrew couldn't reach the network" = "Homebrew n’a pas pu joindre le réseau";
+"Homebrew couldn't read: %@" = "Homebrew n’a pas pu lire : %@";
 "Homebrew couldn't remove from your login items: %@. Remove what is still listed in System Settings ▸ General ▸ Login Items." = "Homebrew n’a pas pu supprimer de vos éléments d’ouverture : %@. Supprimez ce qui figure encore dans Réglages Système ▸ Général ▸ Ouverture.";
 "Homebrew couldn't say what Clean Up would free." = "Homebrew n'a pas pu dire ce que Nettoyer libérerait.";
 "Homebrew couldn't write to its folders" = "Homebrew n’a pas pu écrire dans ses dossiers";
@@ -1895,6 +1895,7 @@
 "has a removed upstream repository" = "a un dépôt amont supprimé";
 "has an archived upstream repository" = "a un dépôt amont archivé";
 "has no license" = "n’a pas de licence";
+"homebrew/cask on this Mac · %@ casks" = "homebrew/cask sur ce Mac · %@ casks";
 "installed" = "installé";
 "interrupted by sleep; the next automatic run tries again" = "interrompu par la mise en veille ; la prochaine exécution automatique réessaiera";
 "is a versioned formula" = "est une formula versionnée";

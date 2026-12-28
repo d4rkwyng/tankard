@@ -279,7 +279,6 @@
 "Adopt %lld Apps…" = "%lld個のアプリを引き継ぐ…";
 "Adopt %lld apps?" = "%lld個のアプリを引き継ぎますか？";
 "Adopt Apps" = "アプリを引き継ぐ";
-"Adopt Apps needs Homebrew's online app list, which this Homebrew setup doesn't use." = "「アプリを引き継ぐ」にはHomebrewのオンラインのアプリ一覧が必要ですが、このHomebrewの設定では使用しません。";
 "Adopt Apps…" = "アプリを引き継ぐ…";
 "Adopt it again from Homebrew ▸ Adopt Apps…; it asks first." = "Homebrew ▸ アプリを引き継ぐ… から再度引き継げます。実行前に確認があります。";
 "Adopted without a version check: %@. These apps update themselves, so brew doesn't compare the download with the app that is there." = "バージョン確認なしで引き継ぎ: %@。これらのアプリは自動アップデートするため、brew はダウンロードを既存のアプリと比較しません。";
@@ -672,6 +671,7 @@
 "Homebrew couldn't move these to the Trash:\n%@" = "Homebrewは次のものをゴミ箱に移動できませんでした：\n%@";
 "Homebrew couldn't quit: %@" = "Homebrewは次のアプリを終了できませんでした：%@";
 "Homebrew couldn't reach the network" = "Homebrewがネットワークに接続できませんでした";
+"Homebrew couldn't read: %@" = "Homebrew が読み込めなかったもの: %@";
 "Homebrew couldn't remove from your login items: %@. Remove what is still listed in System Settings ▸ General ▸ Login Items." = "Homebrewはログイン項目から次のものを削除できませんでした：%@。「システム設定」▸「一般」▸「ログイン項目」にまだ表示されているものを削除してください。";
 "Homebrew couldn't say what Clean Up would free." = "クリーンアップで空く容量を Homebrew から取得できませんでした。";
 "Homebrew couldn't write to its folders" = "Homebrewが自身のフォルダに書き込めませんでした";
@@ -1895,6 +1895,7 @@
 "has a removed upstream repository" = "上流リポジトリが削除されています";
 "has an archived upstream repository" = "上流リポジトリがアーカイブされています";
 "has no license" = "ライセンスがありません";
+"homebrew/cask on this Mac · %@ casks" = "この Mac の homebrew/cask · %@ 個の cask";
 "installed" = "インストール済み";
 "interrupted by sleep; the next automatic run tries again" = "スリープで中断されました。次の自動実行で再試行します";
 "is a versioned formula" = "バージョン付きformulaです";

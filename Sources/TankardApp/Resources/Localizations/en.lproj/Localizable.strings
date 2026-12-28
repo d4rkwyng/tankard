@@ -279,7 +279,6 @@
 "Adopt %lld Apps…" = "Adopt %lld Apps…";
 "Adopt %lld apps?" = "Adopt %lld apps?";
 "Adopt Apps" = "Adopt Apps";
-"Adopt Apps needs Homebrew's online app list, which this Homebrew setup doesn't use." = "Adopt Apps needs Homebrew's online app list, which this Homebrew setup doesn't use.";
 "Adopt Apps…" = "Adopt Apps…";
 "Adopt it again from Homebrew ▸ Adopt Apps…; it asks first." = "Adopt it again from Homebrew ▸ Adopt Apps…; it asks first.";
 "Adopted without a version check: %@. These apps update themselves, so brew doesn't compare the download with the app that is there." = "Adopted without a version check: %@. These apps update themselves, so brew doesn't compare the download with the app that is there.";
@@ -672,6 +671,7 @@
 "Homebrew couldn't move these to the Trash:\n%@" = "Homebrew couldn't move these to the Trash:\n%@";
 "Homebrew couldn't quit: %@" = "Homebrew couldn't quit: %@";
 "Homebrew couldn't reach the network" = "Homebrew couldn't reach the network";
+"Homebrew couldn't read: %@" = "Homebrew couldn't read: %@";
 "Homebrew couldn't remove from your login items: %@. Remove what is still listed in System Settings ▸ General ▸ Login Items." = "Homebrew couldn't remove from your login items: %@. Remove what is still listed in System Settings ▸ General ▸ Login Items.";
 "Homebrew couldn't say what Clean Up would free." = "Homebrew couldn't say what Clean Up would free.";
 "Homebrew couldn't write to its folders" = "Homebrew couldn't write to its folders";
@@ -1895,6 +1895,7 @@
 "has a removed upstream repository" = "has a removed upstream repository";
 "has an archived upstream repository" = "has an archived upstream repository";
 "has no license" = "has no license";
+"homebrew/cask on this Mac · %@ casks" = "homebrew/cask on this Mac · %@ casks";
 "installed" = "installed";
 "interrupted by sleep; the next automatic run tries again" = "interrupted by sleep; the next automatic run tries again";
 "is a versioned formula" = "is a versioned formula";

@@ -108,15 +108,21 @@ struct V08AdoptAppTests {
         #expect(store.upgrade == nil)
     }
 
-    @Test func intelbrewModeSaysWhyItCantScan() async throws {
-        // A real Intelbrew brew (no demo loader): no cask.json to read.
+    @Test func intelbrewModeWithoutTheCaskTapSaysCasksAreOff() async throws {
+        // A real Intelbrew brew (no demo loader) with no homebrew/cask tap
+        // (V0919AdoptIntelbrewTests has the ones with it).
         var deps = Demo.dependencies(.intelbrew, pace: 0)
         deps.adoptLoader = nil
+        // Its own empty repository: the demo's /usr/local may have the tap.
+        var client = try deps.makeClient()
+        client.installation.repository = NSTemporaryDirectory() + "tankard-no-taps-\(UUID().uuidString)"
+        let ready = client
+        deps.makeClient = { ready }
         let store = AppStore(deps: deps)
         await store.start()
         store.openAdopt()
         #expect(await waitUntil { if case .failed = store.adopt.phase { true } else { false } })
-        if case .failed(let m) = store.adopt.phase { #expect(m.contains("online app list")) }  // 0.8.5: plain words
+        #expect(store.adopt.phase == .failed(CasksBanner.title) && store.adopt.casksOff)
     }
 
     // MARK: self-updating apps

@@ -279,7 +279,6 @@
 "Adopt %lld Apps…" = "Adotar %lld apps…";
 "Adopt %lld apps?" = "Adotar %lld apps?";
 "Adopt Apps" = "Adotar apps";
-"Adopt Apps needs Homebrew's online app list, which this Homebrew setup doesn't use." = "Adotar apps precisa da lista online de apps do Homebrew, que esta configuração do Homebrew não usa.";
 "Adopt Apps…" = "Adotar apps…";
 "Adopt it again from Homebrew ▸ Adopt Apps…; it asks first." = "Adote-o de novo em Homebrew ▸ Adotar apps…; ele pergunta antes.";
 "Adopted without a version check: %@. These apps update themselves, so brew doesn't compare the download with the app that is there." = "Adotados sem verificar a versão: %@. Esses apps se atualizam sozinhos, então o brew não compara o download com o app que já está lá.";
@@ -672,6 +671,7 @@
 "Homebrew couldn't move these to the Trash:\n%@" = "O Homebrew não conseguiu mover isto para o Lixo:\n%@";
 "Homebrew couldn't quit: %@" = "O Homebrew não conseguiu encerrar: %@";
 "Homebrew couldn't reach the network" = "O Homebrew não conseguiu acessar a rede";
+"Homebrew couldn't read: %@" = "O Homebrew não conseguiu ler: %@";
 "Homebrew couldn't remove from your login items: %@. Remove what is still listed in System Settings ▸ General ▸ Login Items." = "O Homebrew não conseguiu remover dos seus itens de início: %@. Remova o que ainda aparecer em Ajustes do Sistema ▸ Geral ▸ Itens de Início.";
 "Homebrew couldn't say what Clean Up would free." = "O Homebrew não conseguiu dizer quanto Limpar liberaria.";
 "Homebrew couldn't write to its folders" = "O Homebrew não conseguiu gravar em suas pastas";
@@ -1895,6 +1895,7 @@
 "has a removed upstream repository" = "tem um repositório upstream removido";
 "has an archived upstream repository" = "tem um repositório upstream arquivado";
 "has no license" = "não tem licença";
+"homebrew/cask on this Mac · %@ casks" = "homebrew/cask neste Mac · %@ casks";
 "installed" = "instalado";
 "interrupted by sleep; the next automatic run tries again" = "interrompido pelo repouso; a próxima execução automática tentará novamente";
 "is a versioned formula" = "é uma formula versionada";

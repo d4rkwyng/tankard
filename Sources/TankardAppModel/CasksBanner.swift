@@ -35,8 +35,9 @@ public extension AppStore {
     }
 
     /// Enable Casks…: `brew tap homebrew/cask`, after the Add Tap confirmation.
-    func requestEnableCasks() {
-        taps.requestAdd(name: CasksBanner.tap, source: .discover)
+    /// `source`: the view that asked, which shows the confirmation.
+    func requestEnableCasks(from source: TapAddRequest.Source = .discover) {
+        taps.requestAdd(name: CasksBanner.tap, source: source)
     }
 
     /// A finished search found nothing and apps are off: the empty state

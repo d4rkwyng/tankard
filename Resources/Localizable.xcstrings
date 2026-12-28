@@ -18548,58 +18548,6 @@
         }
       }
     },
-    "Adopt Apps needs Homebrew's online app list, which this Homebrew setup doesn't use.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Apps übernehmen“ braucht die Online-App-Liste von Homebrew, die dieses Homebrew-Setup nicht nutzt."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "« Adopter des apps » a besoin de la liste d’apps en ligne de Homebrew, que cette installation de Homebrew n’utilise pas."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adoptar apps necesita la lista de apps en línea de Homebrew, que esta configuración de Homebrew no usa."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adotta app richiede l'elenco online delle app di Homebrew, che questa configurazione di Homebrew non usa."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「アプリを引き継ぐ」にはHomebrewのオンラインのアプリ一覧が必要ですが、このHomebrewの設定では使用しません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "앱 가져오기에는 Homebrew의 온라인 앱 목록이 필요한데, 이 Homebrew 설정에서는 이를 사용하지 않습니다."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“接管 App”需要 Homebrew 的在线 App 列表，而此 Homebrew 设置不使用该列表。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adotar apps precisa da lista online de apps do Homebrew, que esta configuração do Homebrew não usa."
-          }
-        }
-      }
-    },
     "Adopt Apps…": {
       "localizations": {
         "de": {
@@ -39253,6 +39201,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homebrew가 네트워크에 연결할 수 없음"
+          }
+        }
+      }
+    },
+    "Homebrew couldn't read: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew konnte nicht lesen: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew n’a pas pu lire : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew no pudo leer: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew が読み込めなかったもの: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 无法读取：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew não conseguiu ler: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew non è riuscito a leggere: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew가 읽지 못한 항목: %@"
           }
         }
       }
@@ -106418,6 +106418,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "라이선스 없음"
+          }
+        }
+      }
+    },
+    "homebrew/cask on this Mac · %@ casks": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "homebrew/cask auf diesem Mac · %@ Casks"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "homebrew/cask sur ce Mac · %@ casks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "homebrew/cask en este Mac · %@ casks"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Mac の homebrew/cask · %@ 個の cask"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Mac 上的 homebrew/cask · %@ 个 cask"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "homebrew/cask neste Mac · %@ casks"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "homebrew/cask su questo Mac · %@ cask"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac의 homebrew/cask · cask %@개"
           }
         }
       }
