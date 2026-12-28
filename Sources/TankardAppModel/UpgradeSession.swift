@@ -403,6 +403,9 @@ public final class UpgradeSession: Identifiable {
     /// The packages the user asked to uninstall (not the unused
     /// dependencies that follow). Empty: treat every package as a root.
     public var uninstallRootIDs: Set<String> = []
+    /// Packages of the confirmed uninstall that brew refuses to remove
+    /// because something installed needs them, and by what; nil: none.
+    public internal(set) var uninstallStaysNote: String?
     public let logURL: URL?
     /// 0.8: what the running command is downloading now (nil: nothing, or
     /// not known). Watched from brew's downloads folder, not its output.
@@ -901,6 +904,11 @@ public final class UpgradeSession: Identifiable {
                 return String(localized: "\(blocked.failed) could not be put back, so these steps did not run: \(steps). Restore again from Restore Points to retry.")
             }
             return String(localized: "Back to a restore point, one brew command at a time")
+        }
+        // A tap is a list of packages, not a package with a bottle.
+        if action == .tap || action == .untap, failedItems.isEmpty {
+            return action == .tap ? String(localized: "Downloads the tap's list of packages")
+                : String(localized: "Removes Homebrew's copy of the tap")
         }
         if action == .replaceBottle {
             let ib = items.filter { BottleReplacement.origin($0.package) == .intelbrew }.count

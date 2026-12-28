@@ -16,6 +16,7 @@ struct ReinstallSheet: View {
                     .font(.system(size: 26))
                     .foregroundStyle(plan.compiling.isEmpty ? Color.accentColor : Color.orange)
                     .frame(width: 40)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(plan.title)
                         .font(.system(size: 14, weight: .bold))

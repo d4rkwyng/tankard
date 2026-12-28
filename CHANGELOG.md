@@ -8,6 +8,12 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ### Fixed
 - **An app you put back shows its real version in the list.** After Put Back, the list could show Homebrew's newer version instead of the one on disk: on macOS 14 right away, and on any macOS when Tankard was reopened soon after. Details then also had no Reinstall button.
+- **Uninstalling several packages no longer stops because of one.** When something installed still needs one of them, Homebrew refused the whole list. Now that package stays, Tankard says what needs it, and the others are uninstalled. An app and the formula it needs can be removed together.
+- **Turn On Apps takes you back to Adopt Apps.** After **Turn On Apps…** finished, you had to open Adopt Apps again yourself. Adding a tap also no longer says "1 bottle".
+- **Esc closes only What's Changed.** On macOS 26, one Esc closed the release notes and the upgrade plan behind them.
+- **The upgrade plan says why it got shorter** when you skip an app it had already left out.
+- **Tankard says so when an uninstall can't start** because Homebrew got busy while you were confirming.
+- **VoiceOver reads less noise.** It no longer reads the names of decorative pictures or a "bullet" before each release note, and Put Back, Reinstall, Remove and Show in Finder say which package they are for.
 
 ## [0.9.19] - 2026-12-28
 

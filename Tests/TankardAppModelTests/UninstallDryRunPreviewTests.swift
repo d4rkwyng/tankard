@@ -31,6 +31,7 @@ final class UninstallDryRunStub: CommandRunning, @unchecked Sendable {
         self.inner = inner
         self.answers = answers
     }
+    func replaceAnswers(_ new: [Answer]) { lock.withLock { answers = new } }
     var dryRuns: [[String]] { lock.withLock { seen } }
     private var envs: [[String: String]] = []
     /// The environment each dry run was started with.

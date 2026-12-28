@@ -549,6 +549,8 @@ public final class AppStore {
         public var subject: String
         /// What brew would also uninstall, as `brew uninstall --dry-run` lists it.
         public var extras: [String]
+        /// Selected packages that stay, and what needs them; nil: none.
+        public var staysNote: String?
     }
 
     /// "Uninstall and remove these": the uninstall runs, with the list the
@@ -562,9 +564,17 @@ public final class AppStore {
         uninstallAutoremoveReview = nil
         pendingUninstallReview = nil
         Task {
+            let before = upgrade?.id, notice = busyNoticeToken
             await startSession(.uninstall, packages: pending.targets, isRetry: pending.isRetry, skipGate: pending.skipGate,
                                skipCheck: pending.skipCheck, fromActivity: pending.fromActivity,
                                autoremoveVetted: Set(review.extras))
+            // Something took brew since the list was asked for: say so,
+            // unless the start did or waits for an answer itself.
+            guard upgrade?.id == before, appManagementPrompt == nil, busyNoticeToken == notice,
+                  appManagementGrantCheck == nil, newRunBlocked else { return }
+            showBusyNotice(Self.notStartedNotice(pending.targets.first.map { BrewCommands.display(BrewCommands.uninstallArguments(for: $0)) }
+                                                     ?? String(localized: "Uninstall"),
+                                                 running: quickAction, upgrading: isUpgrading || autoUpdate.isRunning))
         }
     }
 
@@ -601,6 +611,8 @@ public final class AppStore {
 
     func promptedRun(_ p: AppManagementPrompt) -> PromptedRun? { promptedRun?.id == p.id ? promptedRun : nil }
     @ObservationIgnored var uninstallReviewTask: Task<Void, Never>?
+    /// For the run the review starts (UpgradeSession.uninstallStaysNote).
+    @ObservationIgnored var uninstallStaysNote: String?
 
     /// 0.9.15: an Uninstall whose brew.env may turn brew's
     /// autoremove on. brew does the autoremove itself, and no flag undoes it,
@@ -608,25 +620,35 @@ public final class AppStore {
     /// --dry-run`, which lists the autoremove set after the named packages
     /// are gone, cmd/uninstall.rb) and shows it. A list it can't get or
     /// trust is a refusal that says how to uninstall from Terminal.
-    func reviewUninstallAutoremove(_ targets: [Package], isRetry: Bool, skipGate: Bool, fromActivity: Bool,
+    func reviewUninstallAutoremove(_ requested: [Package], isRetry: Bool, skipGate: Bool, fromActivity: Bool,
                                    skipCheck: ((Package) -> CommandQueue.SkipCheck?)?) {
-        guard let client = try? resolvedClient(), let detection = report?.intelbrew, let first = targets.first else { return }
+        guard let client = try? resolvedClient(), let detection = report?.intelbrew, let first = requested.first else { return }
         var env = client.environment(for: detection, readOnly: false)
         env["HOMEBREW_NO_AUTO_UPDATE"] = "1"
         env.merge(Self.uninstallEnvironment(.uninstall)) { $1 }
         let brew = client.installation.brewPath
         let runner = client.runner
-        var names: [String] = []
-        for p in targets where !names.contains(p.name) { names.append(p.name) }
-        let subject = names.joined(separator: ", ")
         uninstallReviewTask?.cancel()
         uninstallAutoremoveReview = nil
         pendingUninstallReview = nil
+        uninstallStaysNote = nil
+        // A name that is both an installed formula and an installed cask
+        // needs brew's --formula or --cask.
+        let formulaNames = Set(packages.filter { $0.kind == .formula }.map(\.name))
+        let shared = Set(packages.filter { $0.kind == .cask && formulaNames.contains($0.name) }.map(\.name))
         uninstallReviewTask = Task { [weak self] in
-            let answer = await Self.uninstallAutoremoveAnswer(targets, brew: brew, runner: runner, env: env)
+            let reviewed = await Self.uninstallReview(requested, sharedNames: shared, brew: brew, runner: runner, env: env)
             guard let self, !Task.isCancelled else { return }
+            let targets = reviewed.targets
+            var names: [String] = []
+            for p in targets where !names.contains(p.name) { names.append(p.name) }
+            let subject = names.joined(separator: ", ")
+            self.uninstallStaysNote = Self.uninstallStaysText(reviewed.stays)
             let extras: [String]
-            switch answer {
+            switch reviewed.answer {
+            case .needed(let kept, let by):
+                self.showBusyNotice(Self.uninstallNeededText(kept, by: by), seconds: 20)
+                return
             case .tooOld:
                 self.brewTooOldForUninstall = true
                 return
@@ -642,7 +664,7 @@ public final class AppStore {
                                   fromActivity: fromActivity, autoremoveVetted: [])
                 return
             }
-            let review = UninstallAutoremoveReview(subject: subject, extras: extras)
+            let review = UninstallAutoremoveReview(subject: subject, extras: extras, staysNote: self.uninstallStaysNote)
             self.pendingUninstallReview = PendingUninstallReview(id: review.id, targets: targets, isRetry: isRetry,
                                                                  skipGate: skipGate, fromActivity: fromActivity, skipCheck: skipCheck)
             self.uninstallAutoremoveReview = review
@@ -665,6 +687,8 @@ public final class AppStore {
         case extras([String])
         /// brew before 7.0.13: uninstall has no --dry-run.
         case tooOld
+        /// brew refuses these (its names) because installed packages need them.
+        case needed([String], by: String)
         /// It failed, or its output is not a list Tankard understands. The string is what brew
         /// said (its error lines), "" when it said nothing useful.
         case unreadable(String)
@@ -682,6 +706,9 @@ public final class AppStore {
         // (a lock, the network, an unknown formula) is refused with brew's error, never "too old".
         if result.exitCode != 0, Self.withoutColor(result.stderrString).contains("invalid option: --dry-run") {
             return .tooOld
+        }
+        if result.exitCode != 0, let r = Self.uninstallNeeded(Self.withoutColor(result.stderrString)) {
+            return .needed(r.names, by: r.by)
         }
         guard result.exitCode == 0 else {
             return .unreadable(Self.brewSaid(Self.withoutColor(result.stderrString), Self.withoutColor(result.stdoutString)))
@@ -718,10 +745,77 @@ public final class AppStore {
             }, brew: brew, runner: runner, env: env)
             switch answer {
             case .extras(let names): all.formUnion(names)
-            case .tooOld, .unreadable: return answer
+            case .tooOld, .unreadable, .needed: return answer
             }
         }
         return .extras(all.sorted())
+    }
+
+    /// Formulae and casks in one question, as they go in one run: an app and
+    /// the formula it needs, or a formula only the two of them used. nil when
+    /// brew could take a name for the other kind, or didn't answer clearly.
+    nonisolated static func uninstallMixedAnswer(_ targets: [Package], sharedNames: Set<String>, brew: String,
+                                                 runner: CommandRunning, env: [String: String]) async -> UninstallDryRunAnswer? {
+        guard Set(targets.map { $0.kind == .cask }).count == 2,
+              !targets.contains(where: { sharedNames.contains($0.name) }) else { return nil }
+        var names: [String] = []
+        for n in targets.map(\.qualifiedName) where !names.contains(n) { names.append(n) }
+        let answer = await uninstallDryRunAnswer(["uninstall", "--dry-run"] + BrewOperand.list(names), witness: { lines in
+            targets.allSatisfy { p in Self.wouldUninstall(lines, name: p.name, cask: p.kind == .cask) }
+        }, brew: brew, runner: runner, env: env)
+        switch answer {
+        case .extras, .needed: return answer
+        case .tooOld, .unreadable: return nil
+        }
+    }
+
+    /// The selection as brew would take it. A package brew refuses because
+    /// something installed needs it stays, and the rest is asked about again.
+    /// `answer` is for `targets`.
+    nonisolated static func uninstallReview(_ requested: [Package], sharedNames: Set<String>, brew: String, runner: CommandRunning,
+                                            env: [String: String]) async -> (targets: [Package], stays: [(name: String, by: String)], answer: UninstallDryRunAnswer) {
+        var targets = requested
+        var stays: [(name: String, by: String)] = []
+        while true {
+            var answer = await uninstallMixedAnswer(targets, sharedNames: sharedNames, brew: brew, runner: runner, env: env)
+            if answer == nil { answer = await uninstallAutoremoveAnswer(targets, brew: brew, runner: runner, env: env) }
+            guard case .needed(let names, let by)? = answer else { return (targets, stays, answer ?? .unreadable("")) }
+            let left = targets.filter { !names.contains($0.name) }
+            // None of them by the name Tankard knows, or nothing left to remove.
+            guard !left.isEmpty, left.count < targets.count, !Task.isCancelled else {
+                var needers = stays.map(\.by)
+                if !needers.contains(by) { needers.append(by) }
+                return (targets, stays, .needed(stays.map(\.name) + names, by: needers.joined(separator: ", ")))
+            }
+            stays += names.map { ($0, by) }
+            targets = left
+        }
+    }
+
+    /// brew's "Refusing to uninstall <keg paths or tokens>\nbecause it is
+    /// required by <names>, which is currently installed." (dependents_message.rb)
+    nonisolated static func uninstallNeeded(_ text: String) -> (names: [String], by: String)? {
+        guard let m = text.firstMatch(of: /Refusing to uninstall (.+)\r?\nbecause (?:it is|they are) required (?:by|to build) (.+), which (?:is|are) currently installed/) else { return nil }
+        // "a", "a and b", "a, b and c"
+        let names = String(m.1).replacingOccurrences(of: " and ", with: ", ").components(separatedBy: ", ").map { word -> String in
+            // A keg is its path: …/Cellar/<name>/<version>.
+            let parts = word.trimmingCharacters(in: .whitespaces).split(separator: "/").map(String.init)
+            if let i = parts.lastIndex(of: "Cellar"), i + 1 < parts.count { return parts[i + 1] }
+            return parts.last ?? ""
+        }.filter { !$0.isEmpty }
+        return names.isEmpty ? nil : (names, String(m.2))
+    }
+
+    /// "xz stays: python@3.13 needs it." per refused package.
+    nonisolated static func uninstallStaysText(_ stays: [(name: String, by: String)]) -> String? {
+        guard !stays.isEmpty else { return nil }
+        return stays.map { String(localized: "\($0.name) stays installed, because it is needed by \($0.by).") }.joined(separator: " ")
+    }
+
+    /// Everything selected is needed: nothing starts.
+    nonisolated static func uninstallNeededText(_ names: [String], by: String) -> String {
+        let list = names.joined(separator: ", ")
+        return String(localized: "Uninstall did not start. Homebrew won't remove \(list), because it is needed by \(by).")
     }
 
     /// The extras, or nil when the dry run can't be trusted (or brew is too old).
@@ -999,6 +1093,8 @@ public final class AppStore {
     @ObservationIgnored public let taps = TapsStore()
     /// 0.8: the Adopt Apps sheet (AdoptStore.swift).
     @ObservationIgnored public let adopt = AdoptStore()
+    /// The Turn On Apps run started from Adopt Apps: Done opens Adopt Apps again.
+    @ObservationIgnored var adoptReturnRun: UUID?
     /// 0.8.10: the running Replace with Homebrew's Version, by package id
     /// (AppStore+ReplaceApp.swift).
     @ObservationIgnored var replaceBackups: [String: ReplaceBackup] = [:]
@@ -2180,7 +2276,9 @@ public final class AppStore {
         let newlyOpen = !Set(fresh.runningCaskAppsToRun + fresh.inputHookCaskAppsToRun)
             .isSubset(of: Set(plan.runningCaskAppsToRun + plan.inputHookCaskAppsToRun))
         let changed = targetsChanged || newlyOpen
-        if targetsChanged {
+        // A skip or hold on an app the plan leaves out changes what it
+        // lists, not what it runs: the note, without asking again.
+        if targetsChanged || droppedForNewFlag || droppedForWait {
             // A skip or hold (including mixed with an upgrade meanwhile)
             // is not "Homebrew's list changed" or "upgraded or removed".
             if droppedForWait {
@@ -3165,7 +3263,11 @@ public final class AppStore {
             })
         upgrade?.isRetry = isRetry
         upgrade?.origin = origin
-        if action == .uninstall { upgrade?.uninstallRootIDs = uninstallRootIDs }
+        if action == .uninstall {
+            upgrade?.uninstallRootIDs = uninstallRootIDs
+            upgrade?.uninstallStaysNote = uninstallStaysNote
+            uninstallStaysNote = nil
+        }
         // 0.8.6: ⌘Q during "Checking what brew upgraded…"
         // quits without a prompt; the journal mustn't still list every target.
         upgrade?.onUpgradeCheckStarted = { [weak self] session in self?.runJournalSessionFinished(session) }
@@ -3415,11 +3517,23 @@ public final class AppStore {
             return
         }
         showUpgradeSheet = false
+        let reopenAdopt = upgrade.map { $0.isFinished && $0.id == adoptReturnRun && $0.finishedCleanly } ?? false
         if upgrade?.isFinished == true {
             upgrade = nil
             runHome = .mainWindowSheet
+            adoptReturnRun = nil
         }
         if !selfReplaced { insights.presentPending() }
+        if reopenAdopt { reopenAdoptAfterTap() }
+    }
+
+    /// After the finished run's sheet has gone, unless something else opened.
+    private func reopenAdoptAfterTap() {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(450))
+            guard !self.isSheetPresented, !self.terminating else { return }
+            self.openAdopt()
+        }
     }
 }
 

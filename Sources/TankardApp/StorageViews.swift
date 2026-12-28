@@ -61,7 +61,7 @@ struct StorageSheet: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            Image(systemName: "internaldrive").font(.system(size: 28)).foregroundStyle(theme.accent)
+            Image(systemName: "internaldrive").font(.system(size: 28)).foregroundStyle(theme.accent).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Storage").font(.system(size: 14, weight: .bold))
                 Text("What your packages, Homebrew's downloads and Tankard's copies use.")
@@ -212,10 +212,12 @@ private struct StorageRow: View {
                     if let path = item.path {
                         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
                             .controlSize(.small)
+                            .accessibilityLabel(Text("Show in Finder") + Text(verbatim: ", \(item.name)"))
                     }
                     if item.keptID != nil {
                         Button("Remove…") { store.requestKeptRemoval(item) }
                             .controlSize(.small)
+                            .accessibilityLabel(Text("Remove…") + Text(verbatim: ", \(item.name)"))
                             .disabled(item.refusal != nil || store.isBusy || storage.isRemoving)
                     }
                 }

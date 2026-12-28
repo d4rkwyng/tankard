@@ -165,7 +165,7 @@ struct SheetHeader: View {
             // 0.8.8 (gauntlet 3, B7): decoration; VoiceOver read the symbol's
             // raw name ("point.3.connected.trianglepath.dotted") or a
             // misleading one (Adopt Apps: "Download Multiple").
-            Image(systemName: icon).font(.system(size: 28)).foregroundStyle(theme.accent)
+            Image(systemName: icon).font(.system(size: 28)).foregroundStyle(theme.accent).accessibilityHidden(true)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.system(size: 14, weight: .bold))

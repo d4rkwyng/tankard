@@ -5930,6 +5930,58 @@
         }
       }
     },
+    "%@ stays installed, because it is needed by %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ bleibt installiert, weil es von %2$@ benötigt wird."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ reste installé, car %2$@ en a besoin."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sigue instalado porque lo necesita %2$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@が必要としているため、%1$@はインストールされたままになります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 将保留安装，因为 %2$@ 需要它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ continua instalado porque %2$@ precisa dele."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ resta installato perché è necessario a %2$@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@에 필요하므로 %1$@은(는) 설치된 상태로 유지됩니다."
+          }
+        }
+      }
+    },
     "%@ stopped": {
       "localizations": {
         "de": {
@@ -32958,6 +33010,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "미리 빌드된 프로그램을 내려받음"
+          }
+        }
+      }
+    },
+    "Downloads the tap's list of packages": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lädt die Paketliste des Taps"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharge la liste des paquets du tap"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descarga la lista de paquetes del tap"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tapのパッケージ一覧をダウンロードします"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载该 tap 的软件包列表"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baixa a lista de pacotes do tap"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarica l'elenco dei pacchetti del tap"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "탭의 패키지 목록을 다운로드합니다"
           }
         }
       }
@@ -65893,6 +65997,58 @@
         }
       }
     },
+    "Removes Homebrew's copy of the tap": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernt Homebrews Kopie des Taps"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprime la copie du tap dans Homebrew"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina la copia del tap de Homebrew"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewが持つtapのコピーを削除します"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除 Homebrew 中的该 tap 副本"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove a cópia do tap no Homebrew"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuove la copia del tap di Homebrew"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew에 있는 탭 사본을 제거합니다"
+          }
+        }
+      }
+    },
     "Removes all installed versions of %@ (%@).": {
       "localizations": {
         "de": {
@@ -74873,6 +75029,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "컴파일이 필요한 패키지 건너뛰기 (%@)"
+          }
+        }
+      }
+    },
+    "Skipped: %@ is needed by %@, so Homebrew won't uninstall the newer version, and the package stays as it is.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übersprungen: %1$@ wird von %2$@ benötigt. Homebrew deinstalliert die neuere Version deshalb nicht, und das Paket bleibt, wie es ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignoré : %2$@ a besoin de %1$@. Homebrew ne désinstalle donc pas la version plus récente, et le paquet reste tel quel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitido: %2$@ necesita %1$@, así que Homebrew no desinstala la versión más reciente y el paquete se queda como está."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキップしました: %2$@が%1$@を必要としているため、Homebrewは新しいバージョンをアンインストールしません。パッケージはそのままです。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已跳过：%2$@ 需要 %1$@，因此 Homebrew 不会卸载较新版本，软件包保持不变。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorado: %2$@ precisa de %1$@, então o Homebrew não desinstala a versão mais nova e o pacote fica como está."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saltato: %1$@ è necessario a %2$@, quindi Homebrew non disinstalla la versione più recente e il pacchetto resta com'è."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "건너뜀: %2$@에 %1$@이(가) 필요하므로 Homebrew가 최신 버전을 제거하지 않으며, 패키지는 그대로 유지됩니다."
           }
         }
       }
@@ -92584,6 +92792,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "제거가 시작되지 않았습니다. %@이(가) 설치되어 있지 않습니다."
+          }
+        }
+      }
+    },
+    "Uninstall did not start. Homebrew won't remove %@, because it is needed by %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Deinstallation wurde nicht gestartet. Homebrew entfernt %1$@ nicht, weil es von %2$@ benötigt wird."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La désinstallation n'a pas démarré. Homebrew ne supprime pas %1$@, car %2$@ en a besoin."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La desinstalación no empezó. Homebrew no elimina %1$@ porque lo necesita %2$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アンインストールは開始されませんでした。%2$@が必要としているため、Homebrewは%1$@を削除しません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卸载未开始。Homebrew 不会移除 %1$@，因为 %2$@ 需要它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A desinstalação não começou. O Homebrew não remove %1$@ porque %2$@ precisa dele."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La disinstallazione non è iniziata. Homebrew non rimuove %1$@ perché è necessario a %2$@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거가 시작되지 않았습니다. %2$@에 필요하므로 Homebrew가 %1$@을(를) 제거하지 않습니다."
           }
         }
       }

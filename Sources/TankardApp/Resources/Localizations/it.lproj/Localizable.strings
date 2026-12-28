@@ -112,6 +112,7 @@
 "%@ restarted." = "%@ si è riavviata.";
 "%@ runs as %@: %@ needs sudo" = "%@ viene eseguito come %@: %@ richiede sudo";
 "%@ s" = "%@ s";
+"%@ stays installed, because it is needed by %@." = "%1$@ resta installato perché è necessario a %2$@.";
 "%@ stopped" = "%@ interrotto";
 "%@ timed out. Tankard stopped it so other Homebrew commands can run." = "%@ ha superato il tempo limite. Tankard lo ha interrotto così possono essere eseguiti altri comandi di Homebrew.";
 "%@ uninstalled" = "%@ disinstallato";
@@ -554,6 +555,7 @@
 "Downloading %lld of %lld" = "Download %lld di %lld";
 "Downloads" = "Download";
 "Downloads a ready-made program" = "Scarica un programma già pronto";
+"Downloads the tap's list of packages" = "Scarica l'elenco dei pacchetti del tap";
 "Dracula" = "Dracula";
 "Dracula colors (draculatheme.com, MIT)" = "Colori Dracula (draculatheme.com, MIT)";
 "Dry run: %lld would upgrade" = "Prova: %lld verrebbero aggiornati";
@@ -1167,6 +1169,7 @@
 "Removes %@ %@. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some." = "Rimuove %1$@ %2$@. Le sue impostazioni e i suoi dati di solito restano su questo Mac, ma il passaggio di disinstallazione dell'app può rimuoverne alcuni.";
 "Removes %@." = "Rimuove %@.";
 "Removes Homebrew and every package installed with it: %lld formulae and %lld casks. This can't be undone." = "Rimuove Homebrew e tutti i pacchetti installati con esso: %lld formulae e %lld cask. Questa operazione non può essere annullata.";
+"Removes Homebrew's copy of the tap" = "Rimuove la copia del tap di Homebrew";
 "Removes all installed versions of %@ (%@)." = "Rimuove tutte le versioni installate di %1$@ (%2$@).";
 "Removes all installed versions of %@ (%@). Its dependencies stay installed." = "Rimuove tutte le versioni installate di %1$@ (%2$@). Le sue dipendenze restano installate.";
 "Removes kernel extensions: %@" = "Rimuove estensioni del kernel: %@";
@@ -1331,6 +1334,7 @@
 "Skip Apps, Upgrade 1 Other" = "Salta le app, aggiorna l’altro";
 "Skip Version %@" = "Salta la versione %@";
 "Skip packages that would compile (%@)" = "Salta i pacchetti che verrebbero compilati (%@)";
+"Skipped: %@ is needed by %@, so Homebrew won't uninstall the newer version, and the package stays as it is." = "Saltato: %1$@ è necessario a %2$@, quindi Homebrew non disinstalla la versione più recente e il pacchetto resta com'è.";
 "Skipped: Homebrew would also remove %@, which the restore does not list, so the rollback's uninstall did not run and the package stays as it is." = "Saltato: Homebrew rimuoverebbe anche %@, che il ripristino non elenca. La disinstallazione del ripristino non è stata eseguita e il pacchetto resta com'è.";
 "Skipped: Homebrew would now also remove %@, which you did not confirm, so nothing was uninstalled. Start the uninstall again to review it." = "Saltato: Homebrew ora rimuoverebbe anche %@, che non hai confermato. Non è stato disinstallato nulla. Avvia di nuovo la disinstallazione per rivedere l'elenco.";
 "Skipped: Tankard could not ask Homebrew again what this uninstall would also remove, so nothing was uninstalled." = "Saltato: Tankard non ha potuto chiedere di nuovo a Homebrew cos'altro rimuoverebbe questa disinstallazione. Non è stato disinstallato nulla.";
@@ -1664,6 +1668,7 @@
 "Uninstall again from the package's details; it asks first." = "Disinstalla di nuovo dai dettagli del pacchetto; prima chiede conferma.";
 "Uninstall and remove these" = "Disinstalla e rimuovi questi";
 "Uninstall did not start. %@ is not installed." = "La disinstallazione non è stata avviata. %@ non è installato.";
+"Uninstall did not start. Homebrew won't remove %@, because it is needed by %@." = "La disinstallazione non è iniziata. Homebrew non rimuove %1$@ perché è necessario a %2$@.";
 "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "La disinstallazione non è partita. Tankard non può sapere cos'altro rimuoverebbe Homebrew con %@: %@ potrebbe attivare l'autoremove e l'anteprima non ha funzionato. Imposta HOMEBREW_NO_AUTOREMOVE=1 in brew.env (una variabile impostata nel Terminale non basta: brew.env ha la precedenza) oppure esegui brew uninstall --dry-run %@ nel Terminale per vedere cos'altro verrebbe rimosso.";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go." = "La disinstallazione non è partita. Tankard non ha potuto chiedere a Homebrew cos'altro rimuoverebbe %@, quindi non può sapere se l'autoremove di Homebrew disinstallerebbe altri pacchetti. Esegui brew uninstall --dry-run %@ nel Terminale per vedere cos'altro verrebbe rimosso.";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@" = "La disinstallazione non è iniziata. Tankard non ha potuto chiedere a Homebrew cos'altro rimuoverebbe %@. Homebrew ha detto: %@";

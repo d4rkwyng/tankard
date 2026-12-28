@@ -229,6 +229,8 @@ extension AppStore {
                 return String(localized: "Skipped: Homebrew would also remove \(list), which the restore does not list, so the rollback's uninstall did not run and the package stays as it is.")
             case .tooOld:
                 return String(localized: "Skipped: this Homebrew is too old (brew uninstall --dry-run needs Homebrew 7.0.13 or later), so Tankard can't tell what the rollback's uninstall would also remove, and it did not run.")
+            case .needed(_, let by):
+                return String(localized: "Skipped: \(name) is needed by \(by), so Homebrew won't uninstall the newer version, and the package stays as it is.")
             case .unreadable:
                 return String(localized: "Skipped: Tankard could not ask Homebrew what the rollback's uninstall would also remove, so it did not run.")
             }

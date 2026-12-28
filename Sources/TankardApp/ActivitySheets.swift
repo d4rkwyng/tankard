@@ -269,7 +269,11 @@ struct UpgradePlanView: View {
                         .accessibilityIdentifier("plan.ok")
                 } else {
                     Button("Cancel") { store.cancelUpgradePlan() }
-                        .keyboardShortcut(.cancelAction)
+                        // Esc closes the release notes first. On macOS 26
+                        // this button took the same Esc, and so did the
+                        // sheet itself: both have to let it go.
+                        .keyboardShortcut(store.whatsChanged?.isShowing == true ? nil : .cancelAction)
+                        .interactiveDismissDisabled(store.whatsChanged?.isShowing == true)
                 }
                 // 0.9.10: class B casks can't be upgraded over the connection.
                 if !plan.remoteDeferred.isEmpty {
@@ -690,7 +694,7 @@ struct CleanupSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
-                Image(systemName: "trash.circle.fill").font(.system(size: 28)).foregroundStyle(theme.accent)
+                Image(systemName: "trash.circle.fill").font(.system(size: 28)).foregroundStyle(theme.accent).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Clean up Homebrew").font(.system(size: 14, weight: .bold))
                     Text("Old versions, stale downloads and old logs. The versions you use now stay installed.")
@@ -888,6 +892,7 @@ struct CompileInstallConfirm: View {
                 Image(systemName: compileAsk ? "hammer.circle.fill" : "exclamationmark.triangle.fill")
                     .font(.system(size: 34))
                     .foregroundStyle(compileAsk ? theme.badge(.source).dot : Color.orange)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(compileAsk
                          ? (unverified ? String(localized: "Install \(entry.name)? It may compile.")

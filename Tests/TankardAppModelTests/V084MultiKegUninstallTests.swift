@@ -138,7 +138,9 @@ struct V084MultiKegUninstallTests {
         let s = try #require(store.upgrade)
         #expect(s.items.count == 2)
         #expect(s.packages.map(\.name) == [name])
-        #expect(s.title == "Uninstalling \(name)")
+        // A fast Mac can be done before this line runs.
+        let title = s.title
+        if !s.isFinished { #expect(title == "Uninstalling \(name)") }
         #expect(await waitUntil { s.isFinished && !s.checkingInstalled })
         // Plain uninstall each time: never --force.
         let uninstalls = log.calls.filter { $0.first == "uninstall" }

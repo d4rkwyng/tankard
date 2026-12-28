@@ -60,6 +60,7 @@ struct HalfRemovedSection: View {
             NSWorkspace.shared.activateFileViewerSelecting(state.apps.flatMap { [$0.kept] + ($0.occupied ? [$0.target] : []) }
                 .map { URL(fileURLWithPath: $0) })
         }
+        .accessibilityLabel(Text("Show in Finder") + Text(verbatim: ", \(package.name)"))
     }
 
     private func line(_ text: String) -> some View {

@@ -112,6 +112,7 @@
 "%@ restarted." = "%@を再起動しました。";
 "%@ runs as %@: %@ needs sudo" = "%@ は %@ として実行されます: %@ にはsudoが必要です";
 "%@ s" = "%@ 秒";
+"%@ stays installed, because it is needed by %@." = "%2$@が必要としているため、%1$@はインストールされたままになります。";
 "%@ stopped" = "%@ は停止しました";
 "%@ timed out. Tankard stopped it so other Homebrew commands can run." = "%@ がタイムアウトしました。ほかの Homebrew コマンドを実行できるよう、Tankard が停止しました。";
 "%@ uninstalled" = "%@をアンインストールしました";
@@ -554,6 +555,7 @@
 "Downloading %lld of %lld" = "ダウンロード中 %lld / %lld";
 "Downloads" = "ダウンロード";
 "Downloads a ready-made program" = "ビルド済みのプログラムをダウンロード";
+"Downloads the tap's list of packages" = "tapのパッケージ一覧をダウンロードします";
 "Dracula" = "Dracula";
 "Dracula colors (draculatheme.com, MIT)" = "Draculaカラー(draculatheme.com、MIT)";
 "Dry run: %lld would upgrade" = "ドライラン: %lld個がアップグレード対象";
@@ -1167,6 +1169,7 @@
 "Removes %@ %@. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some." = "%1$@ %2$@ を削除します。そのアプリの設定とデータは通常このMacに残りますが、アプリ自身のアンインストール手順で一部が削除されることがあります。";
 "Removes %@." = "%@を削除します。";
 "Removes Homebrew and every package installed with it: %lld formulae and %lld casks. This can't be undone." = "Homebrewと、それでインストールしたすべてのパッケージ（%lld個のformulaと%lld個のcask）を削除します。この操作は取り消せません。";
+"Removes Homebrew's copy of the tap" = "Homebrewが持つtapのコピーを削除します";
 "Removes all installed versions of %@ (%@)." = "%1$@ のインストール済みの全バージョン（%2$@）を削除します。";
 "Removes all installed versions of %@ (%@). Its dependencies stay installed." = "%1$@ のインストール済みの全バージョン（%2$@）を削除します。依存関係はそのまま残ります。";
 "Removes kernel extensions: %@" = "カーネル拡張を削除: %@";
@@ -1331,6 +1334,7 @@
 "Skip Apps, Upgrade 1 Other" = "アプリを除き、ほか 1 個をアップグレード";
 "Skip Version %@" = "バージョン%@をスキップ";
 "Skip packages that would compile (%@)" = "コンパイルが必要なパッケージをスキップ (%@)";
+"Skipped: %@ is needed by %@, so Homebrew won't uninstall the newer version, and the package stays as it is." = "スキップしました: %2$@が%1$@を必要としているため、Homebrewは新しいバージョンをアンインストールしません。パッケージはそのままです。";
 "Skipped: Homebrew would also remove %@, which the restore does not list, so the rollback's uninstall did not run and the package stays as it is." = "スキップしました: Homebrew は復元の一覧にない %@ も削除しようとします。ロールバックのアンインストールは実行されず、パッケージはそのままです。";
 "Skipped: Homebrew would now also remove %@, which you did not confirm, so nothing was uninstalled. Start the uninstall again to review it." = "スキップしました: Homebrew は今回 %@ も削除しようとしますが、これは確認されていません。何もアンインストールしていません。もう一度アンインストールを開始して内容を確認してください。";
 "Skipped: Tankard could not ask Homebrew again what this uninstall would also remove, so nothing was uninstalled." = "スキップしました: このアンインストールで他に何が削除されるかを Tankard が Homebrew に再確認できませんでした。何もアンインストールしていません。";
@@ -1664,6 +1668,7 @@
 "Uninstall again from the package's details; it asks first." = "パッケージの詳細からもう一度アンインストールしてください。先に確認があります。";
 "Uninstall and remove these" = "アンインストールしてこれらも削除";
 "Uninstall did not start. %@ is not installed." = "アンインストールは開始されませんでした。%@ はインストールされていません。";
+"Uninstall did not start. Homebrew won't remove %@, because it is needed by %@." = "アンインストールは開始されませんでした。%2$@が必要としているため、Homebrewは%1$@を削除しません。";
 "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "アンインストールは開始されませんでした。Tankard は %@ で Homebrew が他に何を削除するか判断できません。%@ が autoremove をオンにしている可能性があり、プレビューも機能しませんでした。brew.env に HOMEBREW_NO_AUTOREMOVE=1 を設定するか(ターミナルで設定した変数は brew.env に上書きされるため効きません)、ターミナルで brew uninstall --dry-run %@ を実行して、他に何が削除されるか確認してください。";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go." = "アンインストールは開始されませんでした。Tankard は %@ で他に何が削除されるかを Homebrew に問い合わせられなかったため、Homebrew の autoremove が他のパッケージをアンインストールするかどうか判断できません。ターミナルで brew uninstall --dry-run %@ を実行して、他に何が削除されるか確認してください。";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@" = "アンインストールは開始されませんでした。%@ で他に何が削除されるか、Tankard は Homebrew に問い合わせできませんでした。Homebrew のメッセージ: %@";

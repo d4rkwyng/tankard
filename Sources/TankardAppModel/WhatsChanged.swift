@@ -339,6 +339,9 @@ private final class LimitedDownload: NSObject, URLSessionDataDelegate, @unchecke
 @MainActor @Observable
 public final class WhatsChangedStore {
     public private(set) var answers: [WhatsChangedQuestion: WhatsChangedAnswer] = [:]
+    /// The notes are open. Esc then closes only them, not the upgrade plan
+    /// behind them (macOS 26 closed both).
+    public var isShowing = false
     @ObservationIgnored private let feed: ReleaseNotesFeed
 
     public init(feed: ReleaseNotesFeed) { self.feed = feed }

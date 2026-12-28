@@ -112,6 +112,7 @@
 "%@ restarted." = "%@ 已重新启动。";
 "%@ runs as %@: %@ needs sudo" = "%@ 以 %@ 身份运行：%@ 需要 sudo";
 "%@ s" = "%@ 秒";
+"%@ stays installed, because it is needed by %@." = "%1$@ 将保留安装，因为 %2$@ 需要它。";
 "%@ stopped" = "%@ 已停止";
 "%@ timed out. Tankard stopped it so other Homebrew commands can run." = "%@ 已超时。Tankard 已将其停止，以便其他 Homebrew 命令可以运行。";
 "%@ uninstalled" = "已卸载 %@";
@@ -554,6 +555,7 @@
 "Downloading %lld of %lld" = "正在下载 %lld / %lld";
 "Downloads" = "下载";
 "Downloads a ready-made program" = "下载现成的程序";
+"Downloads the tap's list of packages" = "下载该 tap 的软件包列表";
 "Dracula" = "Dracula";
 "Dracula colors (draculatheme.com, MIT)" = "Dracula 配色（draculatheme.com，MIT）";
 "Dry run: %lld would upgrade" = "试运行：%lld 个将升级";
@@ -1167,6 +1169,7 @@
 "Removes %@ %@. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some." = "移除 %1$@ %2$@。它的设置和数据通常会保留在这台 Mac 上，但该 App 自带的卸载步骤可能会删除其中一部分。";
 "Removes %@." = "将移除 %@。";
 "Removes Homebrew and every package installed with it: %lld formulae and %lld casks. This can't be undone." = "移除 Homebrew 及用它安装的所有软件包：%lld 个 formula 和 %lld 个 cask。此操作无法撤销。";
+"Removes Homebrew's copy of the tap" = "移除 Homebrew 中的该 tap 副本";
 "Removes all installed versions of %@ (%@)." = "移除 %1$@ 的所有已安装版本（%2$@）。";
 "Removes all installed versions of %@ (%@). Its dependencies stay installed." = "移除 %1$@ 的所有已安装版本（%2$@）。其依赖项保持安装。";
 "Removes kernel extensions: %@" = "移除内核扩展：%@";
@@ -1331,6 +1334,7 @@
 "Skip Apps, Upgrade 1 Other" = "跳过 App，升级其他 1 个";
 "Skip Version %@" = "跳过版本 %@";
 "Skip packages that would compile (%@)" = "跳过需要编译的软件包 (%@)";
+"Skipped: %@ is needed by %@, so Homebrew won't uninstall the newer version, and the package stays as it is." = "已跳过：%2$@ 需要 %1$@，因此 Homebrew 不会卸载较新版本，软件包保持不变。";
 "Skipped: Homebrew would also remove %@, which the restore does not list, so the rollback's uninstall did not run and the package stays as it is." = "已跳过:Homebrew 还会移除 %@,而恢复清单中没有列出它。回滚的卸载没有执行,软件包保持原样。";
 "Skipped: Homebrew would now also remove %@, which you did not confirm, so nothing was uninstalled. Start the uninstall again to review it." = "已跳过：Homebrew 现在还会移除 %@，而你没有确认过。没有卸载任何内容。请重新开始卸载以查看列表。";
 "Skipped: Tankard could not ask Homebrew again what this uninstall would also remove, so nothing was uninstalled." = "已跳过：Tankard 无法再次向 Homebrew 询问此次卸载还会移除什么。没有卸载任何内容。";
@@ -1664,6 +1668,7 @@
 "Uninstall again from the package's details; it asks first." = "请从软件包详情中再次卸载；会先询问。";
 "Uninstall and remove these" = "卸载并移除这些";
 "Uninstall did not start. %@ is not installed." = "卸载没有开始。%@ 尚未安装。";
+"Uninstall did not start. Homebrew won't remove %@, because it is needed by %@." = "卸载未开始。Homebrew 不会移除 %1$@，因为 %2$@ 需要它。";
 "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "卸载没有开始。Tankard 无法确定 Homebrew 在卸载 %@ 时还会移除什么：%@ 可能开启了 autoremove，而且预览没有成功。请在 brew.env 中设置 HOMEBREW_NO_AUTOREMOVE=1（在终端中设置的变量无效，因为 brew.env 优先），或在终端运行 brew uninstall --dry-run %@ 查看还会移除什么。";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go." = "卸载未开始。Tankard 无法向 Homebrew 询问卸载 %@ 还会移除什么,因此无法判断 Homebrew 的 autoremove 是否会卸载其他软件包。请在终端运行 brew uninstall --dry-run %@,查看还会移除哪些内容。";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@" = "卸载未开始。Tankard 无法向 Homebrew 查询 %@ 还会一并移除什么。Homebrew 的回复：%@";

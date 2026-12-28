@@ -38,7 +38,7 @@ struct RestorePointsSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
-                Image(systemName: "clock.arrow.circlepath").font(.system(size: 28)).foregroundStyle(theme.accent)
+                Image(systemName: "clock.arrow.circlepath").font(.system(size: 28)).foregroundStyle(theme.accent).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Restore Points").font(.system(size: 14, weight: .bold))
                     Text("Saved before each upgrade and auto-update run. The last \(RestorePointStore.maxPoints) are kept.")
@@ -247,12 +247,14 @@ private struct UpgradedRow: View {
                 case .putBack(let copy):
                     Button("Put Back…") { store.requestPutBack(copy, of: change.now) }
                         .controlSize(.small)
+                        .accessibilityLabel(Text("Put Back…") + Text(verbatim: ", \(change.now.name)"))
                         .disabled(blocked || store.isBusy)
                         .help(String(localized: "Tankard kept a copy of \(copy.appName) \(copy.displayVersion). Asks before it changes anything."))
                 case .isPutBack:
                     Text("Put back").font(.system(size: 11, weight: .semibold)).foregroundStyle(theme.accent)
                     Button("Reinstall") { Task { await store.reinstallAfterPutBack(change.now) } }
                         .controlSize(.small)
+                        .accessibilityLabel(Text("Reinstall") + Text(verbatim: ", \(change.now.name)"))
                         .disabled(blocked || store.isBusy)
                         .help("Unpins the app and installs the version Homebrew has now.")
                 case .manual(let block):

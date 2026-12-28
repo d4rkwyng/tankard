@@ -39,6 +39,7 @@ struct UninstallSheet: View {
                     .font(.system(size: 26))
                     .foregroundStyle(dependents.isEmpty && !pinned ? Color.red : Color.orange)
                     .frame(width: 40)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(pinned ? String(localized: "\(package.name) is pinned")
                          : twoCopies ? half.map(HalfRemovedText.title) ?? ""
@@ -127,6 +128,7 @@ struct UninstallSheet: View {
                     .font(.system(size: 26))
                     .foregroundStyle(plan.canUninstall ? Color.red : Color.orange)
                     .frame(width: 40)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(plan.canUninstall
                          ? String(localized: "Uninstall \(plan.removable.count) packages?")

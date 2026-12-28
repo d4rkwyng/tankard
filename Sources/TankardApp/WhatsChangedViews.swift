@@ -31,6 +31,8 @@ struct WhatsChangedButton: View {
             .popover(isPresented: shown.projectedValue, arrowEdge: .bottom) {
                 WhatsChangedList(question: q, store: store)
             }
+            .onChange(of: shown.wrappedValue) { _, now in store.isShowing = now }
+            .onDisappear { if shown.wrappedValue { store.isShowing = false } }
         }
     }
 }

@@ -19,6 +19,7 @@ struct UninstallAutoremoveSheet: View {
                     .font(.system(size: 26))
                     .foregroundStyle(Color.orange)
                     .frame(width: 40)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Homebrew will also remove other packages")
                         .font(.system(size: 14, weight: .bold))
@@ -42,6 +43,10 @@ struct UninstallAutoremoveSheet: View {
             .frame(maxHeight: 180)
             .padding(10)
             .background(RoundedRectangle(cornerRadius: 8).fill(theme.chip))
+            if let note = review.staysNote {
+                Text(note).font(.system(size: 12)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             HStack {
                 Spacer()
                 Button("Cancel") { store.cancelUninstallAutoremoveReview() }
