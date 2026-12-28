@@ -6,6 +6,8 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+## [0.9.19] - 2026-12-28
+
 ### Changed
 - **Show in Finder shows the app itself.** Right-click an app (cask) in Installed and **Show in Finder** selects it in Applications. It used to open Homebrew's own folder for the app, which is now **Show Homebrew Folder**.
 
@@ -863,7 +865,8 @@ First release.
 - Opens instantly from a cache; no telemetry; runs brew with a clean environment.
 - `tankard status` command-line tool (table or JSON).
 
-[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.18...HEAD
+[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.19...HEAD
+[0.9.19]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.19
 [0.9.18]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.18
 [0.9.17]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.17
 [0.9.16]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.16
