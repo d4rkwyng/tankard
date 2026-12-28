@@ -339,9 +339,16 @@ private final class LimitedDownload: NSObject, URLSessionDataDelegate, @unchecke
 @MainActor @Observable
 public final class WhatsChangedStore {
     public private(set) var answers: [WhatsChangedQuestion: WhatsChangedAnswer] = [:]
-    /// The notes are open. Esc then closes only them, not the upgrade plan
-    /// behind them (macOS 26 closed both).
+    /// The notes are open.
     public var isShowing = false
+    /// The upgrade plan behind the notes must not take their Esc. On macOS
+    /// 26 its Cancel button and the sheet itself both did. Older systems
+    /// get this right, and macOS 15 loses the button's Esc for good once
+    /// it is taken away, so nothing changes there.
+    public var holdsEsc: Bool {
+        guard #available(macOS 26, *) else { return false }
+        return isShowing
+    }
     @ObservationIgnored private let feed: ReleaseNotesFeed
 
     public init(feed: ReleaseNotesFeed) { self.feed = feed }

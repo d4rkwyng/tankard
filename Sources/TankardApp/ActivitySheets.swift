@@ -269,11 +269,10 @@ struct UpgradePlanView: View {
                         .accessibilityIdentifier("plan.ok")
                 } else {
                     Button("Cancel") { store.cancelUpgradePlan() }
-                        // Esc closes the release notes first. On macOS 26
-                        // this button took the same Esc, and so did the
-                        // sheet itself: both have to let it go.
-                        .keyboardShortcut(store.whatsChanged?.isShowing == true ? nil : .cancelAction)
-                        .interactiveDismissDisabled(store.whatsChanged?.isShowing == true)
+                        // Esc closes the release notes first: see
+                        // WhatsChangedStore.holdsEsc.
+                        .keyboardShortcut(store.whatsChanged?.holdsEsc == true ? nil : .cancelAction)
+                        .interactiveDismissDisabled(store.whatsChanged?.holdsEsc == true)
                 }
                 // 0.9.10: class B casks can't be upgraded over the connection.
                 if !plan.remoteDeferred.isEmpty {
