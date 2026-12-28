@@ -41,6 +41,8 @@ public enum CaskTapReader {
     /// and bundle ids, all lower-cased.
     struct Wanted {
         var names: Set<String> = []
+        /// Folders in /Applications that hold apps (suites).
+        var folders: Set<String> = []
         var ids: Set<String> = []
 
         init(apps: [InstalledApp]) {
@@ -48,7 +50,7 @@ public enum CaskTapReader {
             for a in apps where !a.hasMASReceipt && a.bundleID?.lowercased().hasPrefix("com.apple.") != true {
                 names.insert(a.fileName.lowercased())
                 let parts = a.relativePath.split(separator: "/")
-                if parts.count > 1 { names.insert(parts[0].lowercased()) }
+                if parts.count > 1 { folders.insert(parts[0].lowercased()) }
                 if let id = a.bundleID?.lowercased(), !id.isEmpty { ids.insert(id) }
             }
         }
@@ -57,12 +59,13 @@ public enum CaskTapReader {
             CaskTapReader.strings(in: source).contains(where: matches)
         }
 
-        func matches(_ literal: String) -> Bool {
-            let s = literal.lowercased()
-            for part in s.split(separator: "/") {
+        func matches(_ literal: Literal) -> Bool {
+            // A download address says where the app comes from, not what it is.
+            guard !literal.text.contains("://") else { return false }
+            for part in literal.text.lowercased().split(separator: "/") {
                 if part.contains(CaskTapReader.interpolated) {
-                    if matchesPattern(part) { return true }
-                } else if names.contains(String(part)) || ids.contains(Self.idPart(part)) {
+                    if matchesPattern(part, inSuite: literal.inSuite) { return true }
+                } else if names.contains(String(part)) || folders.contains(String(part)) || ids.contains(Self.idPart(part)) {
                     return true
                 }
             }
@@ -78,11 +81,14 @@ public enum CaskTapReader {
         }
 
         /// "Foo #{version.major}.app": anything may stand for the `#{…}`.
-        /// Without a letter of its own it says nothing, unless it is an app.
-        func matchesPattern(_ part: Substring) -> Bool {
+        /// Only where the string is an app, a suite or an app ID: "v#{version}"
+        /// in some other string would fit "Visual Studio Code.app".
+        func matchesPattern(_ part: Substring, inSuite: Bool) -> Bool {
             let pieces = part.split(separator: CaskTapReader.interpolated, omittingEmptySubsequences: false).map(String.init)
-            guard part.hasSuffix(".app") || pieces.contains(where: { $0.contains(where: \.isLetter) }) else { return false }
-            return names.contains { Self.fits($0, pieces) } || ids.contains { Self.fits($0, pieces) }
+            if part.hasSuffix(".app"), names.contains(where: { Self.fits($0, pieces) }) { return true }
+            if inSuite, folders.contains(where: { Self.fits($0, pieces) }) { return true }
+            let looksLikeID = [pieces.first, pieces.last].contains { $0.map { $0.contains(".") && $0.contains(where: \.isLetter) } ?? false }
+            return looksLikeID && ids.contains { Self.fits($0, pieces) }
         }
 
         static func fits(_ text: String, _ pieces: [String]) -> Bool {
@@ -100,15 +106,24 @@ public enum CaskTapReader {
     /// Stands for one `#{…}` in `strings(in:)`.
     static let interpolated: Character = "\u{1}"
 
+    struct Literal: Equatable {
+        var text: String
+        /// On a `suite "…"` line.
+        var inSuite = false
+    }
+
     /// The quoted strings of a cask file, line by line, comments left out.
     /// `#{…}` in a double-quoted string becomes `interpolated`, whatever is
-    /// inside it (quotes too: `#{version.split(",").first}`).
-    static func strings(in source: Data) -> [String] {
+    /// inside it (quotes too: `#{version.split(",").first}`), and "\314\201" the
+    /// bytes it names (Mouseposé's accent).
+    static func strings(in source: Data) -> [Literal] {
         let quote = UInt8(ascii: "\""), single = UInt8(ascii: "'"), escape = UInt8(ascii: "\\")
         let hash = UInt8(ascii: "#"), open = UInt8(ascii: "{"), close = UInt8(ascii: "}")
-        var out: [String] = []
+        var out: [Literal] = []
+        let suite = Array("suite ".utf8)
         for line in source.split(separator: UInt8(ascii: "\n")) {
             let b = Array(line)
+            let inSuite = b.drop { $0 == UInt8(ascii: " ") }.starts(with: suite)
             var i = 0
             while i < b.count {
                 if b[i] == hash { break } // a comment
@@ -117,7 +132,11 @@ public enum CaskTapReader {
                 var text: [UInt8] = []
                 i += 1
                 while i < b.count, b[i] != q {
-                    if b[i] == escape, i + 1 < b.count {
+                    if q == quote, b[i] == escape, i + 3 < b.count,
+                       let byte = UInt8(String(decoding: b[i + 1...i + 3], as: UTF8.self), radix: 8) {
+                        text.append(byte)
+                        i += 4
+                    } else if b[i] == escape, i + 1 < b.count {
                         text.append(b[i + 1])
                         i += 2
                     } else if q == quote, b[i] == hash, i + 1 < b.count, b[i + 1] == open {
@@ -134,7 +153,7 @@ public enum CaskTapReader {
                     }
                 }
                 i += 1
-                out.append(String(decoding: text, as: UTF8.self))
+                out.append(Literal(text: String(decoding: text, as: UTF8.self), inSuite: inSuite))
             }
         }
         return out

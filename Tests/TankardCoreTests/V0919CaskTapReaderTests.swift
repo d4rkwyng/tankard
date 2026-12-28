@@ -37,6 +37,21 @@ struct V0919CaskTapReaderTests {
         #expect(!mentioned("  url \"https://example.com/#{version}/x.dmg\"", Self.app("Foo.app", id: "com.example.foo")))
     }
 
+    @Test func aVersionElsewhereInTheCaskMatchesNothing() {
+        // Found on the real tap: "v…" fit "Visual Studio Code.app", so 1,711
+        // of 7,978 casks went to brew info.
+        let code = Self.app("Visual Studio Code.app", id: "com.microsoft.VSCode")
+        #expect(!mentioned("  url \"https://example.com/v#{version}/x-#{version}.zip\"", code))
+        #expect(!mentioned("  binary \"v#{version}/tool\"", code))
+        #expect(!mentioned("  zap trash: \"~/Library/v#{version}\"", code))
+        #expect(mentioned("  suite \"SketchUp #{version.major}\"", Self.app("SketchUp 2026/LayOut.app")))
+        #expect(mentioned("  uninstall quit: \"com.gifox.gifox#{version.major}\"", Self.app("G.app", id: "com.gifox.gifox2")))
+    }
+
+    @Test func anEscapedAccentIsRead() {
+        #expect(mentioned("  app \"Mousepose.app\", target: \"Mousepose\\314\\201.app\"", Self.app("Mouseposé.app")))
+    }
+
     @Test func appsTheMatcherSkipsFindNothing() {
         #expect(!mentioned("  app \"Things.app\"", Self.app("Things.app", mas: true)))
         #expect(!mentioned("  app \"Safari.app\"", Self.app("Safari.app", id: "com.apple.Safari")))
