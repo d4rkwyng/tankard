@@ -696,6 +696,31 @@ struct KeptAppsStoreTests {
         #expect(s.runner.log.withLock { $0.contains(["unpin", "--cask", "homebrew/cask/foo"]) })
     }
 
+    /// A launch soon after the last read shows the saved list and doesn't ask
+    /// brew: it said Homebrew's version, and Details had no Reinstall.
+    @Test func aLaunchFromTheSavedListKnowsWhatWasPutBack() async throws {
+        let (s, copy) = try await upgradedSetup(pinned: true)
+        _ = await s.kept.putBack(copy, recorded: "2.0") { false }
+        let report = try #require(s.store.report), read = try #require(s.store.lastUpdated)
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("kept-launch-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let cache = StatusCache(url: dir.appendingPathComponent("status.json"))
+        try cache.save(report)
+        var deps = Demo.dependencies(.arm64, pace: 0)
+        deps.appManagementGate = false
+        deps.streamRunner = s.runner
+        deps.keptApps = s.kept
+        deps.cache = cache
+        deps.homebrewChangedAt = nil
+        deps.now = { read.addingTimeInterval(1) }
+        let next = AppStore(deps: deps, settings: testSettings())
+        await next.start()
+        #expect(next.reportFromCache, "the launch read brew; this test is about one that doesn't")
+        await next.keptAppsTask?.value
+        #expect(next.putBackCopy(s.foo)?.id == copy.id)
+        #expect(next.versionOnDisk(s.foo) == "1.0")
+    }
+
     @Test func aLaunchReportsAnInterruptedPutBack() async throws {
         let (s, copy) = try await upgradedSetup()
         // Cut off before the newer app's delete began.

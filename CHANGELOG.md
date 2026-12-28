@@ -6,6 +6,9 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+### Fixed
+- **An app you put back shows its real version in the list.** After Put Back, the list could show Homebrew's newer version instead of the one on disk: on macOS 14 right away, and on any macOS when Tankard was reopened soon after. Details then also had no Reinstall button.
+
 ## [0.9.19] - 2026-12-28
 
 ### Changed

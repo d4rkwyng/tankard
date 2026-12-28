@@ -883,10 +883,7 @@ struct PackageTable: View {
             .width(min: 150, ideal: 180)
 
             TableColumn("Installed", value: \Package.installedVersion, comparator: .localizedStandard) { p in
-                // Put back: the version on disk. With Homebrew's record beside it
-                // the column cuts the text off, so that is in the help and Details.
-                VersionText(text: store.putBackCopy(p) == nil ? store.installedVersionText(p) : store.versionOnDisk(p),
-                            help: store.installedVersionText(p))
+                InstalledVersionCell(store: store, package: p)
             }
             .width(min: 80, ideal: 130)
 
@@ -1021,6 +1018,21 @@ struct TrailingRowMarks: View {
         case .password: PasswordLockBadge(size: 11)
         case .electron: ElectronMark()
         }
+    }
+}
+
+/// The Installed column. A view of its own, so it redraws when the kept copies
+/// change: they are read after the packages, and on macOS 14 the table's cell
+/// closure didn't run again for that (it kept Homebrew's version after Put Back).
+struct InstalledVersionCell: View {
+    var store: AppStore
+    var package: Package
+
+    var body: some View {
+        // Put back: the version on disk. With Homebrew's record beside it
+        // the column cuts the text off, so that is in the help and Details.
+        VersionText(text: store.putBackCopy(package) == nil ? store.installedVersionText(package) : store.versionOnDisk(package),
+                    help: store.installedVersionText(package))
     }
 }
 
