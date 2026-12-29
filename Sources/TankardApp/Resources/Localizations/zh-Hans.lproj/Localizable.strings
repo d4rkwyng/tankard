@@ -33,6 +33,7 @@
 "%@ and %lld more" = "%@ 及另外 %lld 个";
 "%@ and more" = "%@ 等";
 "%@ are open, so their upgrades will be held. The result will say how to upgrade them." = "%@ 已打开，因此它们的升级将暂缓。结果中会说明如何升级。";
+"%@ are open, so they are left out, as you chose for them. Quit them first, or upgrade them by themselves." = "%@ 已打开，因此按你的选择将其排除。请先退出它们，或单独升级它们。";
 "%@ can't be uninstalled" = "无法卸载 %@";
 "%@ cancelled" = "%@ 已取消";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "%1$@ 自扫描后已更改（现为 %2$@ 版本），因此 Tankard 没有替换它。点击“重新扫描”查看 Homebrew 可以如何处理它。";
@@ -74,6 +75,8 @@
 "%@ is no longer in Applications, but it isn't uninstalled" = "%@ 已不在“应用程序”中，但尚未卸载完成";
 "%@ is not running and Tankard could not open it again. Open it from the Applications folder when you are at this Mac." = "%@ 没有在运行，Tankard 也无法将其重新打开。请在这台 Mac 前从“应用程序”文件夹中打开它。";
 "%@ is now %@: it was already being changed, so Tankard let it finish." = "%@ 现在是 %@：它已在更改中，因此 Tankard 让它完成了。";
+"%@ is open, so it is left out, as you chose for it. Quit it first, or upgrade it by itself." = "%@ 已打开，因此按你的选择将其排除。请先退出它，或单独升级它。";
+"%@ is open, so its upgrade was skipped, as you chose for it." = "%@ 已打开，因此按你的选择跳过了它的升级。";
 "%@ is open, so its upgrade will be held. The result will say how to upgrade it." = "%@ 已打开，因此其升级将暂缓。结果中会说明如何升级。";
 "%@ is open." = "%@ 正在运行。";
 "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you." = "%@ 正在运行。请先退出它，然后点按“再次检查”。Tankard 不会替你退出它。";
@@ -309,6 +312,7 @@
 "Always dark." = "始终为深色。";
 "Always light." = "始终为浅色。";
 "An app that watches your keyboard (a dictation, launcher or key-remapping app) is never upgraded while it is open, even with \"Don't quit running apps\" on." = "监视键盘的 App（听写、启动器或按键映射 App）在打开期间绝不会被升级，即使开启了“不退出正在运行的 App”。";
+"An app you chose to skip while it's open was opened, so it left this plan." = "你选择在打开时跳过的一个 App 已被打开，因此已从此计划中移除。";
 "An earlier uninstall stopped partway. This deletes the copy Homebrew kept, at %@, and its settings and data listed below." = "之前的卸载中途停止了。这会删除 Homebrew 保留在 %@ 的副本，以及下面列出的设置和数据。";
 "An earlier uninstall stopped partway. This deletes the copy Homebrew kept, at %@." = "之前的卸载中途停止了。这会删除 Homebrew 保留在 %@ 的副本。";
 "An empty copy" = "空副本";
@@ -320,6 +324,7 @@
 "An unfinished copy is next to it, as %@." = "旁边有一个未完成的副本，名为 %@。";
 "An uninstall stopped partway. Homebrew kept %@ at %@, and there is another one at %@. Tankard won't touch either. Move the one you don't want to the Trash, then refresh." = "卸载中途停止了。Homebrew 将 %1$@ 保留在 %2$@，而 %3$@ 还有另一个。Tankard 不会改动任何一个。请将不需要的那个移到废纸篓，然后刷新。";
 "An upgrade or a Put Back is using this copy." = "升级或放回操作正在使用此副本。";
+"An upgrade you start quits this app first. Automatic updates never quit an app: they wait until it is closed." = "由你启动的升级会先退出此 App。自动更新绝不会退出 App，而是等到它关闭。";
 "Another Homebrew command is running" = "另一个 Homebrew 命令正在运行";
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "另一个 Homebrew 命令占用了 brew 的锁。请在它完成后重试。";
 "Another Homebrew run (in Terminal, or another app) was probably installing the same package at the same moment. Retry once it has finished." = "另一个 Homebrew 进程（在“终端”或其他 App 中）可能正在同时安装同一个软件包。请在它完成后重试。";
@@ -515,6 +520,9 @@
 "Deep purple and amber, like the icon. Dark underneath." = "深紫与琥珀色，如同图标。底层为深色。";
 "Default (Homebrew updates it)" = "默认（由 Homebrew 更新）";
 "Default (app updates itself)" = "默认（App 自行更新）";
+"Default (leave it open)" = "默认（保持打开）";
+"Default (quit it)" = "默认（退出）";
+"Default uses Settings ▸ Upgrades ▸ Don't quit running apps during upgrades." = "“默认”遵循 设置 ▸ 升级 ▸ 升级期间不退出正在运行的 App。";
 "Default uses Settings ▸ Upgrades ▸ Include self-updating apps." = "“默认”遵循 设置 ▸ 升级 ▸ 包含自行更新的 App。";
 "Deleted for good (%lld)" = "永久删除（%lld）";
 "Deletes %@ from Applications, and its settings and data listed below." = "从“应用程序”中删除 %@，以及下面列出的设置和数据。";
@@ -743,6 +751,7 @@
 "I've done this" = "我已完成";
 "If a download doesn't match, brew stops for that app and leaves it as it was." = "如果下载内容不一致，brew 会停止处理该 App 并保持原样。";
 "If brew fails, the app is left as it was." = "如果 brew 失败，App 会保持原样。";
+"If it's open" = "如果已打开";
 "If macOS blocked it, allow Tankard in System Settings ▸ Privacy & Security ▸ App Management." = "如果是 macOS 阻止了操作，请在“系统设置 ▸ 隐私与安全性 ▸ App 管理”中允许 Tankard。";
 "If you cancel the password, Homebrew may still uninstall the app, or stop partway. Tankard then says what is left." = "如果你取消输入密码，Homebrew 仍可能卸载 App，或中途停止。届时 Tankard 会说明还剩下什么。";
 "If “%@” is an app, Homebrew can't find it because apps (casks) are turned off. Turning them on is a one-time download of about 620 MB." = "如果“%@”是一个 App，Homebrew 找不到它，因为 App（cask）已关闭。开启只需一次性下载约 620 MB。";
@@ -844,6 +853,7 @@
 "Last refresh failed" = "上次刷新失败";
 "Later" = "稍后";
 "Leave %@ out of Upgrade All, the counts and auto-update. Upgrade still works by hand; a newer version clears this." = "将 %@ 排除在“全部升级”、计数和自动更新之外。仍可手动升级；出现更新的版本后会自动解除。";
+"Leave it open" = "保持打开";
 "Left from a removal" = "删除后的残留";
 "Left out because you're connected remotely: %@." = "因为你正在远程连接，已排除：%@。";
 "Left out, changed or done since: %@" = "已略过（之后有变化或已完成）：%@";
@@ -1008,6 +1018,7 @@
 "Nothing to retry" = "没有可重试的项目";
 "Nothing to upgrade" = "没有可升级的项目";
 "Nothing to upgrade from here" = "无法从这里升级任何内容";
+"Nothing to upgrade while these apps are open" = "这些 App 打开时没有可升级的内容";
 "Nothing upgraded" = "没有已升级的项目";
 "Nothing was changed." = "未做任何更改。";
 "Nothing was removed because keeping %@ failed." = "保留 %@ 失败，因此没有移除任何内容。";
@@ -1115,6 +1126,7 @@
 "Quit Tankard and open it again to use the new version." = "退出 Tankard 并重新打开，以使用新版本。";
 "Quit Tankard and open it again, then run it again." = "请退出 Tankard 并重新打开，然后再次运行。";
 "Quit anyway?" = "仍要退出吗?";
+"Quit it" = "退出";
 "Quits apps: %@" = "退出 App：%@";
 "Quitting now cancels a download at once; a package being installed finishes first, and the rest won't run." = "现在退出会立即取消下载；正在安装的软件包会先完成，其余的不会运行。";
 "Quitting now cancels a download at once; a package being installed finishes first, and the rest won't run. Tankard offers to upgrade what's left next time." = "现在退出会立即取消下载；正在安装的软件包会先完成，其余的不会运行。Tankard 下次会提供升级剩余部分。";
@@ -1333,6 +1345,7 @@
 "Skip Apps, Upgrade %lld Others" = "跳过 App，升级其他 %lld 个";
 "Skip Apps, Upgrade 1 Other" = "跳过 App，升级其他 1 个";
 "Skip Version %@" = "跳过版本 %@";
+"Skip it" = "跳过";
 "Skip packages that would compile (%@)" = "跳过需要编译的软件包 (%@)";
 "Skipped: %@ is needed by %@, so Homebrew won't uninstall the newer version, and the package stays as it is." = "已跳过：%2$@ 需要 %1$@，因此 Homebrew 不会卸载较新版本，软件包保持不变。";
 "Skipped: Homebrew would also remove %@, which the restore does not list, so the rollback's uninstall did not run and the package stays as it is." = "已跳过:Homebrew 还会移除 %@,而恢复清单中没有列出它。回滚的卸载没有执行,软件包保持原样。";
@@ -1715,6 +1728,7 @@
 "Upgrade %lld packages?" = "升级 %lld 个软件包？";
 "Upgrade %lld without building from source" = "升级 %lld 个（不从源码构建）";
 "Upgrade All" = "全部升级";
+"Upgrade All and automatic updates leave this app out while it is open. You can still upgrade it by itself." = "此 App 打开时，“全部升级”和自动更新会跳过它。你仍可单独升级它。";
 "Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade." = "“全部升级”会排除已跳过的版本和自行更新的 App。你这次选择了升级 %@。";
 "Upgrade All leaves out versions that are waiting or skipped, and self-updating apps. You selected %@ for this upgrade." = "“全部升级”会排除等待中或已跳过的版本和自行更新的 App。你这次选择了升级 %@。";
 "Upgrade All…" = "全部升级…";
@@ -1750,6 +1764,7 @@
 "Upgrade with Homebrew" = "使用 Homebrew 升级";
 "Upgraded (%lld)" = "已升级 (%lld)";
 "Upgrades" = "升级";
+"Upgrades don't quit this app. It keeps running the old version until you restart it." = "升级不会退出此 App。在你重新启动它之前，它会继续运行旧版本。";
 "Upgrades the apps that need your administrator password together, with one dialog instead of one per app. Once started, that group can't be stopped partway. Turn it off to be asked separately for each." = "将需要管理员密码的 App 一起升级，只弹出一次对话框，而不是每个 App 一次。一旦开始，这组升级无法中途停止。关闭后将分别询问。";
 "Upgrades the packages that don't change apps; the apps wait until next time" = "升级不更改 App 的软件包；App 留到下次";
 "Upgrading" = "正在升级";

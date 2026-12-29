@@ -60,10 +60,12 @@ extension AppStore {
     }
 
     /// The plan page's rows and remote lists for `targets`.
-    func makeUpgradePlan(_ targets: [Package], explicit: Bool) -> UpgradePlan {
+    /// `upgradeAll`: whether apps set to Skip leave while they are open; by
+    /// default whatever isn't an explicit selection.
+    func makeUpgradePlan(_ targets: [Package], explicit: Bool, upgradeAll: Bool? = nil) -> UpgradePlan {
         let policy = remotePolicyNow()
         var safe: [Package] = [], deferred: [Package] = [], left: [Package] = [], leftRunnable: [Package] = []
-        let run: [Package]
+        var run: [Package], openSkipped: [Package] = []
         if explicit {
             let split = RemoteUpgrade.splitExplicit(targets, policy: policy)
             (run, safe, deferred) = (split.run, split.safe, split.deferred)
@@ -72,7 +74,13 @@ extension AppStore {
             (run, left) = (filtered.kept, filtered.leftOut)
             leftRunnable = left.filter { policy.effectiveClass($0) == .a }
         }
+        if upgradeAll ?? !explicit {
+            openSkipped = run.filter(skippedWhileOpen)
+            let ids = Set(openSkipped.map(\.id))
+            run.removeAll { ids.contains($0.id) }
+        }
         var plan = UpgradePlan(packages: run, classifier: deps.classifier, among: packages)
+        plan.openSkipped = openSkipped
         plan.remoteSafe = safe
         plan.remoteDeferred = deferred
         plan.remoteLeftOut = left
@@ -98,7 +106,10 @@ extension AppStore {
         remoteReading = nil
         await refreshRemotePolicy()
         let targets = plan.rows.map(\.package) + plan.remoteDeferred + plan.remoteLeftOut
-        var fresh = makeUpgradePlan(targets, explicit: plan.remoteExplicit)
+        var fresh = makeUpgradePlan(targets, explicit: plan.remoteExplicit, upgradeAll: plan.isUpgradeAll)
+        let openedSince = !fresh.openSkipped.isEmpty
+        // Left out once is left out of this plan, open or not by now.
+        fresh.openSkipped = plan.openSkipped + fresh.openSkipped
         func ids(_ ps: [Package]) -> Set<Package.ID> { Set(ps.map(\.id)) }
         guard ids(fresh.rows.map(\.package)) != ids(plan.rows.map(\.package))
             || ids(fresh.remoteSafe) != ids(plan.remoteSafe)
@@ -109,7 +120,7 @@ extension AppStore {
         fresh.skipCompiling = plan.skipCompiling
         fresh.confirmedLeftOut = plan.confirmedLeftOut
         fresh.hiddenIDs = plan.hiddenIDs
-        fresh.changedNote = plan.changedNote
+        fresh.changedNote = openedSince ? UpgradePlan.openedMeanwhileNote : plan.changedNote
         // makeUpgradePlan just read the flags on these packages. A skip that
         // was cleared since open is not a new baseline, and an App Management
         // plan stays not-Upgrade-All even though remoteExplicit is false.

@@ -25,6 +25,7 @@ extension AppStore {
             guard let rules else { return false }
             return SelfUpdateRule.keptByHomebrew(p, homebrewTokens: rules.homebrewUpdatedTokens)
         }
+        insights.leavesOpen = { [weak self] in self?.leavesOpen($0) }
         rules.onPolicyChange = { [weak self] in
             guard let self else { return }
             self.applyInsights()

@@ -33,6 +33,7 @@
 "%@ and %lld more" = "%@ und %lld weiteren";
 "%@ and more" = "%@ und weiteren";
 "%@ are open, so their upgrades will be held. The result will say how to upgrade them." = "%@ sind geöffnet, daher werden ihre Upgrades zurückgehalten. Im Ergebnis steht, wie du sie ausführst.";
+"%@ are open, so they are left out, as you chose for them. Quit them first, or upgrade them by themselves." = "%@ sind geöffnet und werden daher ausgelassen, wie du es für diese Apps festgelegt hast. Beende sie zuerst oder upgrade sie einzeln.";
 "%@ can't be uninstalled" = "%@ kann nicht deinstalliert werden";
 "%@ cancelled" = "%@ abgebrochen";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "%1$@ hat sich seit der Prüfung geändert (jetzt Version %2$@), daher hat Tankard die App nicht ersetzt. Klicke auf „Neu prüfen“, um zu sehen, was Homebrew damit tun kann.";
@@ -74,6 +75,8 @@
 "%@ is no longer in Applications, but it isn't uninstalled" = "%@ ist nicht mehr im Ordner „Programme“, aber auch nicht deinstalliert";
 "%@ is not running and Tankard could not open it again. Open it from the Applications folder when you are at this Mac." = "%@ läuft nicht und Tankard konnte es nicht erneut öffnen. Öffne es aus dem Ordner „Programme“, wenn du an diesem Mac bist.";
 "%@ is now %@: it was already being changed, so Tankard let it finish." = "%@ ist jetzt %@: Es wurde bereits geändert, daher hat Tankard es fertigstellen lassen.";
+"%@ is open, so it is left out, as you chose for it. Quit it first, or upgrade it by itself." = "%@ ist geöffnet und wird daher ausgelassen, wie du es für diese App festgelegt hast. Beende sie zuerst oder upgrade sie einzeln.";
+"%@ is open, so its upgrade was skipped, as you chose for it." = "%@ ist geöffnet, daher wurde das Upgrade übersprungen, wie du es für diese App festgelegt hast.";
 "%@ is open, so its upgrade will be held. The result will say how to upgrade it." = "%@ ist geöffnet, daher wird das Upgrade zurückgehalten. Im Ergebnis steht, wie du es ausführst.";
 "%@ is open." = "%@ ist geöffnet.";
 "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you." = "%@ ist geöffnet. Beende die App zuerst und klicke dann auf „Erneut prüfen“. Tankard beendet sie nicht für dich.";
@@ -309,6 +312,7 @@
 "Always dark." = "Immer dunkel.";
 "Always light." = "Immer hell.";
 "An app that watches your keyboard (a dictation, launcher or key-remapping app) is never upgraded while it is open, even with \"Don't quit running apps\" on." = "Eine App, die deine Tastatur überwacht (Diktier-, Launcher- oder Tastenbelegungs-App), wird nie aktualisiert, solange sie geöffnet ist, auch nicht, wenn „Laufende Apps nicht beenden“ aktiv ist.";
+"An app you chose to skip while it's open was opened, so it left this plan." = "Eine App, die geöffnet übersprungen werden soll, wurde geöffnet und daher aus diesem Plan entfernt.";
 "An earlier uninstall stopped partway. This deletes the copy Homebrew kept, at %@, and its settings and data listed below." = "Eine frühere Deinstallation wurde mittendrin abgebrochen. Dies löscht die Kopie, die Homebrew unter %@ behalten hat, sowie die unten aufgeführten Einstellungen und Daten.";
 "An earlier uninstall stopped partway. This deletes the copy Homebrew kept, at %@." = "Eine frühere Deinstallation wurde mittendrin abgebrochen. Dies löscht die Kopie, die Homebrew unter %@ behalten hat.";
 "An empty copy" = "Eine leere Kopie";
@@ -320,6 +324,7 @@
 "An unfinished copy is next to it, as %@." = "Eine unfertige Kopie liegt daneben als %@.";
 "An uninstall stopped partway. Homebrew kept %@ at %@, and there is another one at %@. Tankard won't touch either. Move the one you don't want to the Trash, then refresh." = "Eine Deinstallation wurde mittendrin abgebrochen. Homebrew hat %1$@ unter %2$@ behalten, und unter %3$@ liegt ein weiteres. Tankard ändert keines von beiden. Lege das, das du nicht willst, in den Papierkorb und aktualisiere dann.";
 "An upgrade or a Put Back is using this copy." = "Ein Upgrade oder ein Zurücksetzen verwendet diese Kopie gerade.";
+"An upgrade you start quits this app first. Automatic updates never quit an app: they wait until it is closed." = "Ein von dir gestartetes Upgrade beendet diese App zuerst. Automatische Updates beenden nie eine App: Sie warten, bis sie geschlossen ist.";
 "Another Homebrew command is running" = "Ein anderer Homebrew-Befehl läuft";
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "Ein anderer Homebrew-Befehl hielt die Sperre. Erneut versuchen, wenn er fertig ist.";
 "Another Homebrew run (in Terminal, or another app) was probably installing the same package at the same moment. Retry once it has finished." = "Ein anderer Homebrew-Lauf (im Terminal oder in einer anderen App) hat wahrscheinlich gleichzeitig dasselbe Paket installiert. Versuche es erneut, sobald er fertig ist.";
@@ -515,6 +520,9 @@
 "Deep purple and amber, like the icon. Dark underneath." = "Tiefes Violett und Bernstein, wie das Symbol. Darunter dunkel.";
 "Default (Homebrew updates it)" = "Standard (Homebrew)";
 "Default (app updates itself)" = "Standard (App)";
+"Default (leave it open)" = "Standard (offen lassen)";
+"Default (quit it)" = "Standard (beenden)";
+"Default uses Settings ▸ Upgrades ▸ Don't quit running apps during upgrades." = "„Standard“ folgt Einstellungen ▸ Upgrades ▸ Laufende Apps bei Upgrades nicht beenden.";
 "Default uses Settings ▸ Upgrades ▸ Include self-updating apps." = "„Standard“ folgt Einstellungen ▸ Upgrades ▸ Selbstaktualisierende Apps einbeziehen.";
 "Deleted for good (%lld)" = "Endgültig gelöscht (%lld)";
 "Deletes %@ from Applications, and its settings and data listed below." = "Löscht %@ aus dem Ordner „Programme“ und die unten aufgeführten Einstellungen und Daten.";
@@ -743,6 +751,7 @@
 "I've done this" = "Erledigt";
 "If a download doesn't match, brew stops for that app and leaves it as it was." = "Passt ein Download nicht, bricht brew für diese App ab und lässt sie unverändert.";
 "If brew fails, the app is left as it was." = "Schlägt brew fehl, bleibt die App, wie sie war.";
+"If it's open" = "Wenn geöffnet";
 "If macOS blocked it, allow Tankard in System Settings ▸ Privacy & Security ▸ App Management." = "Falls macOS es blockiert hat, erlaube Tankard in Systemeinstellungen ▸ Datenschutz & Sicherheit ▸ App-Verwaltung.";
 "If you cancel the password, Homebrew may still uninstall the app, or stop partway. Tankard then says what is left." = "Wenn du beim Passwort abbrichst, deinstalliert Homebrew die App eventuell trotzdem oder bricht mittendrin ab. Tankard zeigt dann, was noch da ist.";
 "If “%@” is an app, Homebrew can't find it because apps (casks) are turned off. Turning them on is a one-time download of about 620 MB." = "Falls „%@“ eine App ist, findet Homebrew sie nicht, weil Apps (Casks) ausgeschaltet sind. Das Einschalten ist ein einmaliger Download von etwa 620 MB.";
@@ -844,6 +853,7 @@
 "Last refresh failed" = "Letzte Aktualisierung fehlgeschlagen";
 "Later" = "Später";
 "Leave %@ out of Upgrade All, the counts and auto-update. Upgrade still works by hand; a newer version clears this." = "%@ bei „Alle upgraden“, den Zählern und Auto-Update auslassen. Upgrade funktioniert weiterhin manuell; eine neuere Version hebt das auf.";
+"Leave it open" = "Offen lassen";
 "Left from a removal" = "Rest einer Entfernung";
 "Left out because you're connected remotely: %@." = "Ausgelassen, weil du remote verbunden bist: %@.";
 "Left out, changed or done since: %@" = "Ausgelassen, seitdem geändert oder erledigt: %@";
@@ -1008,6 +1018,7 @@
 "Nothing to retry" = "Nichts zu wiederholen";
 "Nothing to upgrade" = "Nichts zu aktualisieren";
 "Nothing to upgrade from here" = "Von hier gibt es nichts zu aktualisieren";
+"Nothing to upgrade while these apps are open" = "Kein Upgrade möglich, solange diese Apps geöffnet sind";
 "Nothing upgraded" = "Nichts aktualisiert";
 "Nothing was changed." = "Es wurde nichts geändert.";
 "Nothing was removed because keeping %@ failed." = "Es wurde nichts entfernt, weil das Behalten von %@ fehlgeschlagen ist.";
@@ -1115,6 +1126,7 @@
 "Quit Tankard and open it again to use the new version." = "Beende Tankard und öffne es erneut, um die neue Version zu nutzen.";
 "Quit Tankard and open it again, then run it again." = "Beende Tankard, öffne es erneut und führe es dann erneut aus.";
 "Quit anyway?" = "Trotzdem beenden?";
+"Quit it" = "Beenden";
 "Quits apps: %@" = "Beendet Apps: %@";
 "Quitting now cancels a download at once; a package being installed finishes first, and the rest won't run." = "Beenden bricht einen Download sofort ab; ein Paket, das gerade installiert wird, wird zuerst fertiggestellt, und der Rest läuft nicht.";
 "Quitting now cancels a download at once; a package being installed finishes first, and the rest won't run. Tankard offers to upgrade what's left next time." = "Beenden bricht einen Download sofort ab; ein Paket, das gerade installiert wird, wird zuerst fertiggestellt, und der Rest läuft nicht. Tankard bietet beim nächsten Mal an, den Rest zu aktualisieren.";
@@ -1333,6 +1345,7 @@
 "Skip Apps, Upgrade %lld Others" = "Apps auslassen, %lld andere aktualisieren";
 "Skip Apps, Upgrade 1 Other" = "Apps auslassen, 1 anderes aktualisieren";
 "Skip Version %@" = "Version %@ überspringen";
+"Skip it" = "Überspringen";
 "Skip packages that would compile (%@)" = "Pakete überspringen, die kompiliert würden (%@)";
 "Skipped: %@ is needed by %@, so Homebrew won't uninstall the newer version, and the package stays as it is." = "Übersprungen: %1$@ wird von %2$@ benötigt. Homebrew deinstalliert die neuere Version deshalb nicht, und das Paket bleibt, wie es ist.";
 "Skipped: Homebrew would also remove %@, which the restore does not list, so the rollback's uninstall did not run and the package stays as it is." = "Übersprungen: Homebrew würde auch %@ entfernen, was die Wiederherstellung nicht auflistet. Die Deinstallation des Rollbacks wurde nicht ausgeführt, das Paket bleibt, wie es ist.";
@@ -1715,6 +1728,7 @@
 "Upgrade %lld packages?" = "%lld Pakete upgraden?";
 "Upgrade %lld without building from source" = "%lld ohne Bauen aus Quellcode aktualisieren";
 "Upgrade All" = "Alle upgraden";
+"Upgrade All and automatic updates leave this app out while it is open. You can still upgrade it by itself." = "„Alle upgraden“ und automatische Updates lassen diese App aus, solange sie geöffnet ist. Du kannst sie weiterhin einzeln upgraden.";
 "Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade." = "„Alle upgraden“ lässt übersprungene Versionen und Apps mit eigener Update-Funktion aus. Für dieses Upgrade hast du %@ ausgewählt.";
 "Upgrade All leaves out versions that are waiting or skipped, and self-updating apps. You selected %@ for this upgrade." = "„Alle upgraden“ lässt wartende und übersprungene Versionen sowie Apps mit eigener Update-Funktion aus. Für dieses Upgrade hast du %@ ausgewählt.";
 "Upgrade All…" = "Alle upgraden…";
@@ -1750,6 +1764,7 @@
 "Upgrade with Homebrew" = "Mit Homebrew upgraden";
 "Upgraded (%lld)" = "Aktualisiert (%lld)";
 "Upgrades" = "Upgrades";
+"Upgrades don't quit this app. It keeps running the old version until you restart it." = "Upgrades beenden diese App nicht. Sie läuft in der alten Version weiter, bis du sie neu startest.";
 "Upgrades the apps that need your administrator password together, with one dialog instead of one per app. Once started, that group can't be stopped partway. Turn it off to be asked separately for each." = "Aktualisiert die Apps, die dein Admin-Passwort brauchen, zusammen, mit einem Dialog statt einem pro App. Einmal gestartet, lässt sich diese Gruppe nicht mittendrin stoppen. Ausschalten, um für jede einzeln gefragt zu werden.";
 "Upgrades the packages that don't change apps; the apps wait until next time" = "Aktualisiert die Pakete, die keine Apps ändern; die Apps warten bis zum nächsten Mal";
 "Upgrading" = "Wird upgegradet";

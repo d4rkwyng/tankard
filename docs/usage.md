@@ -218,7 +218,9 @@ names the ones it will close.
 - Apps that watch your keyboard (Raycast, Alfred, Wispr Flow and similar) are asked to quit
   first and stay closed. Open them again yourself; macOS may ask you to allow them again. If
   Tankard can't be sure the app is closed, it holds the upgrade and says what to do.
-- To keep apps open, turn on **Don't quit running apps during upgrades**.
+- To keep apps open, turn on **Settings ▸ Upgrades ▸ Don't quit running apps during upgrades**.
+- For one app, set **If it's open** in its details to **Quit it**, **Leave it open** or **Skip it**.
+  Upgrade All and automatic updates leave a skipped app out while it is open.
 
 ### Apps that update themselves
 

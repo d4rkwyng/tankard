@@ -378,6 +378,9 @@ public final class InsightsStore {
     /// 0.8: casks whose `--greedy` upgrade stays listed with "Include
     /// self-updating apps" off ("Homebrew updates it").
     @ObservationIgnored public var keepSelfUpdating: (Package) -> Bool = { _ in false }
+    /// Whether an upgrade leaves this cask's app open (the store's per-app
+    /// choice); nil: the setting alone.
+    @ObservationIgnored var leavesOpen: (Package) -> Bool? = { _ in nil }
 
     /// 0.8.6 (UI M7): what is installed, for the scan's count.
     /// 0.9.4 (bug hunt): nil before the first report is read; an empty
@@ -581,6 +584,6 @@ public final class InsightsStore {
     /// variable in front when "Don't quit running apps" applies).
     public func upgradeDisplay(for p: Package) -> String {
         let args = BrewCommands.upgradeArguments(for: p)
-        return BrewCommands.display(args, environment: InsightSettings.extraEnvironment(.upgrade, p, dontQuitApps: settings.dontQuitAppsDuringUpgrade))
+        return BrewCommands.display(args, environment: InsightSettings.extraEnvironment(.upgrade, p, dontQuitApps: leavesOpen(p) ?? settings.dontQuitAppsDuringUpgrade))
     }
 }

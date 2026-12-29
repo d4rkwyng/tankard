@@ -162,6 +162,7 @@ public final class UpgradeRulesSettings {
         static let snoozeIndefinite = "autoUpdateSnoozeIndefinite"
         static let bumpRule = "autoUpdateBumpRule"
         static let selfUpdate = "selfUpdatePolicies"
+        static let openApp = "openAppPolicies"
         static let waitDays = "upgradeWaitDays"
     }
 
@@ -255,6 +256,28 @@ public final class UpgradeRulesSettings {
         selfUpdatePolicies = m
     }
 
+    /// The cask's qualified name → `OpenAppPolicy` raw value (no entry is
+    /// `.automatic`).
+    public var openAppPolicies: [String: String] {
+        get { access(keyPath: \.openAppPolicies); return _openApp }
+        set {
+            guard newValue != _openApp else { return }
+            withMutation(keyPath: \.openAppPolicies) { _openApp = newValue }
+            defaults.set(newValue, forKey: Key.openApp)
+        }
+    }
+    @ObservationIgnored private var _openApp: [String: String]
+
+    public func openAppPolicy(_ token: String) -> OpenAppPolicy {
+        openAppPolicies[token].flatMap(OpenAppPolicy.init(rawValue:)) ?? .automatic
+    }
+
+    public func setOpenAppPolicy(_ token: String, _ policy: OpenAppPolicy) {
+        var m = openAppPolicies
+        m[token] = policy == .automatic ? nil : policy.rawValue
+        openAppPolicies = m
+    }
+
     /// Tokens with "Homebrew updates it".
     public var homebrewUpdatedTokens: Set<String> { Set(_selfUpdate.filter { $0.value == SelfUpdatePolicy.homebrew.rawValue }.keys) }
     /// Tokens with "App updates itself".
@@ -269,6 +292,7 @@ public final class UpgradeRulesSettings {
         let days = defaults.integer(forKey: Key.waitDays)
         _waitDays = Self.waitChoices.contains(days) ? days : 0
         _selfUpdate = defaults.dictionary(forKey: Key.selfUpdate) as? [String: String] ?? [:]
+        _openApp = defaults.dictionary(forKey: Key.openApp) as? [String: String] ?? [:]
     }
 
     // MARK: skip this version

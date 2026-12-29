@@ -210,6 +210,8 @@ struct PackageDetail: View {
                     }
                 }
 
+                OpenAppPolicyRow(package: p)
+
                 Divider()
 
                 sourceLine(p).font(.system(size: 12))

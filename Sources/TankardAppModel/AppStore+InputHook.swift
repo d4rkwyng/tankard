@@ -46,10 +46,9 @@ extension AppStore {
     func inputHookSkipCheck(_ action: SessionAction, then other: ((Package) -> CommandQueue.SkipCheck?)?)
         -> ((Package) -> CommandQueue.SkipCheck?)? {
         guard action == .upgrade else { return other }
-        let dontQuit = insights.settings.dontQuitAppsDuringUpgrade
         return { [weak self] p in
             guard Self.isInputHook(p) else { return other?(p) }
-            let next = other?(p)
+            let next = other?(p), dontQuit = self?.leavesOpen(p) ?? true
             return { [weak self] in
                 if let held = await self?.quitInputHookApps(of: p, dontQuit: dontQuit) { return held }
                 return await next?()

@@ -213,6 +213,8 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     /// 0.9.16: apps that stay open because "Don't quit running apps" is on.
     /// Not the close-apps list: brew will not quit these.
     public var keepsRunningApps: [RunningCaskApp] = []
+    /// Apps set to Skip that are open: Upgrade All left them out.
+    public var openSkipped: [Package] = []
     /// 0.9.16: class A apps open during a remote upgrade (`--no-quit`).
     public var classARunningNames: [String] = []
     /// 0.9.4 (bug hunt R1 review): set when a read while the plan was open
@@ -268,7 +270,22 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     public var waitsForThisMac: Bool { rows.isEmpty && !remoteDeferred.isEmpty }
     /// 0.9.11: Upgrade All left every candidate out (remote): there is
     /// nothing to confirm, so the sheet only explains and offers OK.
-    public var nothingFromHere: Bool { rows.isEmpty && remoteDeferred.isEmpty && !remoteLeftOut.isEmpty }
+    public var nothingFromHere: Bool { rows.isEmpty && remoteDeferred.isEmpty && !(remoteLeftOut.isEmpty && openSkipped.isEmpty) }
+    /// That sheet's title.
+    public var nothingTitle: String {
+        remoteLeftOut.isEmpty ? String(localized: "Nothing to upgrade while these apps are open") : RemoteUpgrade.nothingFromHereTitle
+    }
+    /// The open apps Upgrade All leaves out, because they are set to Skip.
+    public var openSkippedNote: String? {
+        guard !openSkipped.isEmpty else { return nil }
+        let list = ListFormatter.localizedString(byJoining: openSkipped.map(AppStore.inputHookHeldName))
+        return openSkipped.count == 1
+            ? String(localized: "\(list) is open, so it is left out, as you chose for it. Quit it first, or upgrade it by itself.")
+            : String(localized: "\(list) are open, so they are left out, as you chose for them. Quit them first, or upgrade them by themselves.")
+    }
+    static var openedMeanwhileNote: String {
+        String(localized: "An app you chose to skip while it's open was opened, so it left this plan.")
+    }
 
     public init(packages: [Package], classifier: CompileClassifier, among inventory: [Package]? = nil) {
         // 0.8.5: in the order the run takes (password casks last).
@@ -291,7 +308,7 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
     /// Whether the plan page is shown before starting (else it starts at once).
     public var needsConfirmation: Bool {
         hasCompiling || !needingPassword.isEmpty || !runningAppsToRun.isEmpty || !inputHookCaskAppsToRun.isEmpty || selfUpgradeNote != nil
-            || !remoteSafe.isEmpty || !remoteDeferred.isEmpty || !remoteLeftOut.isEmpty
+            || !remoteSafe.isEmpty || !remoteDeferred.isEmpty || !remoteLeftOut.isEmpty || !openSkipped.isEmpty
             || upgradeAllLeftOut.contains { !confirmedLeftOut.contains(Self.leftOutKey($0)) }
             || keepsRunningNote != nil || classARestartNote != nil || !waitingAlong.isEmpty
     }
