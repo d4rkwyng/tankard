@@ -33,6 +33,7 @@
 "%@ and %lld more" = "%@ ほか%lld件";
 "%@ and more" = "%@ など";
 "%@ are open, so their upgrades will be held. The result will say how to upgrade them." = "%@が開いているため、これらのアップグレードは保留されます。アップグレード方法は結果に表示されます。";
+"%@ are open, so they are left out, as you chose for them. Quit them first, or upgrade them by themselves." = "%@は開いているため、選択した設定どおり対象外です。先に終了するか、個別にアップグレードしてください。";
 "%@ can't be uninstalled" = "%@ はアンインストールできません";
 "%@ cancelled" = "%@ はキャンセルされました";
 "%@ changed since the scan (it is now version %@), so Tankard didn't replace it. Scan Again to see what Homebrew can do with it." = "%1$@ はスキャン後に変更されました（現在のバージョンは %2$@）。そのため Tankard は置き換えませんでした。「再スキャン」をクリックして、Homebrew で何ができるか確認してください。";
@@ -74,6 +75,8 @@
 "%@ is no longer in Applications, but it isn't uninstalled" = "%@はアプリケーションにありませんが、アンインストールは完了していません";
 "%@ is not running and Tankard could not open it again. Open it from the Applications folder when you are at this Mac." = "%@が起動しておらず、Tankardも再度開けませんでした。このMacの前に来たら、アプリケーションフォルダから開いてください。";
 "%@ is now %@: it was already being changed, so Tankard let it finish." = "%@ は %@ になりました：すでに変更中だったため、Tankard は完了させました。";
+"%@ is open, so it is left out, as you chose for it. Quit it first, or upgrade it by itself." = "%@は開いているため、選択した設定どおり対象外です。先に終了するか、個別にアップグレードしてください。";
+"%@ is open, so its upgrade was skipped, as you chose for it." = "%@は開いているため、選択した設定どおりアップグレードをスキップしました。";
 "%@ is open, so its upgrade will be held. The result will say how to upgrade it." = "%@が開いているため、アップグレードは保留されます。アップグレード方法は結果に表示されます。";
 "%@ is open." = "%@ が開いています。";
 "%@ is open. Quit it first, then click Check Again. Tankard doesn't quit it for you." = "%@ が開いています。先に終了してから「再確認」をクリックしてください。Tankard がアプリを終了することはありません。";
@@ -309,6 +312,7 @@
 "Always dark." = "常にダーク。";
 "Always light." = "常にライト。";
 "An app that watches your keyboard (a dictation, launcher or key-remapping app) is never upgraded while it is open, even with \"Don't quit running apps\" on." = "キーボードを監視するアプリ(音声入力、ランチャー、キー割り当てアプリ)は、「実行中のアプリを終了しない」がオンでも、開いている間はアップグレードされません。";
+"An app you chose to skip while it's open was opened, so it left this plan." = "開いている間はスキップするよう選択したアプリが開かれたため、このプランから外れました。";
 "An earlier uninstall stopped partway. This deletes the copy Homebrew kept, at %@, and its settings and data listed below." = "以前のアンインストールが途中で止まっています。Homebrewが%@に残したコピーと、下に表示された設定とデータを削除します。";
 "An earlier uninstall stopped partway. This deletes the copy Homebrew kept, at %@." = "以前のアンインストールが途中で止まっています。Homebrewが%@に残したコピーを削除します。";
 "An empty copy" = "空のコピー";
@@ -320,6 +324,7 @@
 "An unfinished copy is next to it, as %@." = "未完成のコピーが同じ場所に %@ としてあります。";
 "An uninstall stopped partway. Homebrew kept %@ at %@, and there is another one at %@. Tankard won't touch either. Move the one you don't want to the Trash, then refresh." = "アンインストールが途中で止まりました。Homebrewは%1$@を%2$@に残しており、%3$@にも別のものがあります。Tankardはどちらも変更しません。不要な方をゴミ箱に入れてから、更新してください。";
 "An upgrade or a Put Back is using this copy." = "アップグレードまたは「元に戻す」がこのコピーを使用中です。";
+"An upgrade you start quits this app first. Automatic updates never quit an app: they wait until it is closed." = "自分で開始したアップグレードでは、先にこのアプリを終了します。自動アップデートがアプリを終了することはなく、閉じられるまで待ちます。";
 "Another Homebrew command is running" = "別のHomebrewコマンドが実行中です";
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "別の Homebrew コマンドが brew のロックを保持していました。終了後に再試行してください。";
 "Another Homebrew run (in Terminal, or another app) was probably installing the same package at the same moment. Retry once it has finished." = "別のHomebrewの実行（ターミナルや別のアプリ）が同時に同じパッケージをインストールしていた可能性があります。それが終わってから再試行してください。";
@@ -515,6 +520,9 @@
 "Deep purple and amber, like the icon. Dark underneath." = "アイコンと同じ、深い紫とアンバー。下地はダーク。";
 "Default (Homebrew updates it)" = "デフォルト（Homebrew が更新）";
 "Default (app updates itself)" = "デフォルト（アプリが更新）";
+"Default (leave it open)" = "デフォルト（開いたままにする）";
+"Default (quit it)" = "デフォルト（終了する）";
+"Default uses Settings ▸ Upgrades ▸ Don't quit running apps during upgrades." = "「デフォルト」は 設定 ▸ アップグレード ▸ アップグレード中に実行中のアプリを終了しない に従います。";
 "Default uses Settings ▸ Upgrades ▸ Include self-updating apps." = "「デフォルト」は 設定 ▸ アップグレード ▸ 自己更新するアプリを含める に従います。";
 "Deleted for good (%lld)" = "完全に削除（%lld）";
 "Deletes %@ from Applications, and its settings and data listed below." = "「アプリケーション」から%@を削除し、下に示す設定とデータも削除します。";
@@ -743,6 +751,7 @@
 "I've done this" = "完了しました";
 "If a download doesn't match, brew stops for that app and leaves it as it was." = "ダウンロードが一致しない場合、brew はそのアプリの処理を中止し、元のままにします。";
 "If brew fails, the app is left as it was." = "brew が失敗した場合、アプリは元のままです。";
+"If it's open" = "開いている場合";
 "If macOS blocked it, allow Tankard in System Settings ▸ Privacy & Security ▸ App Management." = "macOSがブロックした場合は、システム設定 ▸ プライバシーとセキュリティ ▸ アプリの管理でTankardを許可してください。";
 "If you cancel the password, Homebrew may still uninstall the app, or stop partway. Tankard then says what is left." = "パスワードの入力をキャンセルしても、Homebrewがアプリをアンインストールするか、途中で止まることがあります。その場合、残っているものをTankardが表示します。";
 "If “%@” is an app, Homebrew can't find it because apps (casks) are turned off. Turning them on is a one-time download of about 620 MB." = "「%@」がアプリの場合、アプリ(cask)がオフになっているためHomebrewは見つけられません。オンにするには、約620 MBを1回だけダウンロードします。";
@@ -844,6 +853,7 @@
 "Last refresh failed" = "前回の更新に失敗しました";
 "Later" = "後で";
 "Leave %@ out of Upgrade All, the counts and auto-update. Upgrade still works by hand; a newer version clears this." = "%@を「すべてアップグレード」、カウント、自動アップデートから除外します。手動でのアップグレードは引き続き使えます。新しいバージョンが出ると解除されます。";
+"Leave it open" = "開いたままにする";
 "Left from a removal" = "削除しきれなかった残り";
 "Left out because you're connected remotely: %@." = "リモート接続中のため除外しました：%@。";
 "Left out, changed or done since: %@" = "除外(変更済みまたは完了済み): %@";
@@ -1008,6 +1018,7 @@
 "Nothing to retry" = "再試行するものはありません";
 "Nothing to upgrade" = "アップグレードするものはありません";
 "Nothing to upgrade from here" = "ここからアップグレードできるものはありません";
+"Nothing to upgrade while these apps are open" = "これらのアプリが開いている間はアップグレードするものがありません";
 "Nothing upgraded" = "アップグレードされたものはありません";
 "Nothing was changed." = "何も変更していません。";
 "Nothing was removed because keeping %@ failed." = "%@ を残す処理に失敗したため、何も削除されませんでした。";
@@ -1115,6 +1126,7 @@
 "Quit Tankard and open it again to use the new version." = "新しいバージョンを使うには、Tankardを終了してもう一度開いてください。";
 "Quit Tankard and open it again, then run it again." = "Tankardを終了してもう一度開き、もう一度実行してください。";
 "Quit anyway?" = "それでも終了しますか?";
+"Quit it" = "終了する";
 "Quits apps: %@" = "アプリを終了: %@";
 "Quitting now cancels a download at once; a package being installed finishes first, and the rest won't run." = "今終了すると、ダウンロードはすぐに取り消され、インストール中のパッケージはまず完了し、残りは実行されません。";
 "Quitting now cancels a download at once; a package being installed finishes first, and the rest won't run. Tankard offers to upgrade what's left next time." = "今終了すると、ダウンロードはすぐに取り消され、インストール中のパッケージはまず完了し、残りは実行されません。残りのアップグレードは次回 Tankard が提案します。";
@@ -1333,6 +1345,7 @@
 "Skip Apps, Upgrade %lld Others" = "アプリを除き、ほか %lld 個をアップグレード";
 "Skip Apps, Upgrade 1 Other" = "アプリを除き、ほか 1 個をアップグレード";
 "Skip Version %@" = "バージョン%@をスキップ";
+"Skip it" = "スキップする";
 "Skip packages that would compile (%@)" = "コンパイルが必要なパッケージをスキップ (%@)";
 "Skipped: %@ is needed by %@, so Homebrew won't uninstall the newer version, and the package stays as it is." = "スキップしました: %2$@が%1$@を必要としているため、Homebrewは新しいバージョンをアンインストールしません。パッケージはそのままです。";
 "Skipped: Homebrew would also remove %@, which the restore does not list, so the rollback's uninstall did not run and the package stays as it is." = "スキップしました: Homebrew は復元の一覧にない %@ も削除しようとします。ロールバックのアンインストールは実行されず、パッケージはそのままです。";
@@ -1715,6 +1728,7 @@
 "Upgrade %lld packages?" = "%lld個のパッケージをアップグレードしますか？";
 "Upgrade %lld without building from source" = "ソースからビルドせずに%lld件をアップグレード";
 "Upgrade All" = "すべてアップグレード";
+"Upgrade All and automatic updates leave this app out while it is open. You can still upgrade it by itself." = "開いている間、このアプリは「すべてアップグレード」と自動アップデートの対象になりません。個別にアップグレードすることはできます。";
 "Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade." = "「すべてアップグレード」では、スキップしたバージョンや独自の更新機能を持つアプリは対象外です。今回はアップグレードの対象に%@を選択しました。";
 "Upgrade All leaves out versions that are waiting or skipped, and self-updating apps. You selected %@ for this upgrade." = "「すべてアップグレード」では、待機中またはスキップしたバージョンや独自の更新機能を持つアプリは対象外です。今回はアップグレードの対象に%@を選択しました。";
 "Upgrade All…" = "すべてアップグレード…";
@@ -1750,6 +1764,7 @@
 "Upgrade with Homebrew" = "Homebrewでアップグレード";
 "Upgraded (%lld)" = "アップグレード済み (%lld)";
 "Upgrades" = "アップグレード";
+"Upgrades don't quit this app. It keeps running the old version until you restart it." = "アップグレードでこのアプリを終了しません。再起動するまで古いバージョンのまま動作します。";
 "Upgrades the apps that need your administrator password together, with one dialog instead of one per app. Once started, that group can't be stopped partway. Turn it off to be asked separately for each." = "管理者パスワードが必要なアプリをまとめてアップグレードし、アプリごとではなく1回のダイアログで済ませます。いったん開始すると、そのグループは途中で停止できません。オフにすると、アプリごとに個別に尋ねます。";
 "Upgrades the packages that don't change apps; the apps wait until next time" = "アプリを変更しないパッケージをアップグレードします。アプリは次回まで待ちます";
 "Upgrading" = "アップグレード中";

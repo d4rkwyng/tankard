@@ -443,6 +443,8 @@ public enum AutoUpdateSafeMode {
     /// pinned; self-updating casks only when that setting lists them); a
     /// pinned upgrade shows in `skipped` so the log says why.
     ///
+    /// `upgradesWhileOpen`: the per-app choice, in place of `dontQuitApps`.
+    ///
     /// `only` (the hidden `autoUpdateOnly` test hook): when set, only
     /// packages named in it are considered; the rest are out of scope (not
     /// run, not listed as skipped). The dependency checks still see every
@@ -451,7 +453,8 @@ public enum AutoUpdateSafeMode {
                             dontQuitApps: Bool, only: Set<String>? = nil,
                             rules: UpgradeRuleSnapshot = UpgradeRuleSnapshot(),
                             remote: AutoRemoteState = .clear, criticalTokens: Set<String> = [],
-                            resolveBundleID: (String) -> String? = { _ in nil }) -> AutoUpdatePlan {
+                            resolveBundleID: (String) -> String? = { _ in nil },
+                            upgradesWhileOpen: ((Package) -> Bool)? = nil) -> AutoUpdatePlan {
         let graph = DependencyGraph(packages)
         var run: [Package] = []
         var skipped: [(Package, AutoUpdateSkip)] = []
@@ -505,7 +508,7 @@ public enum AutoUpdateSafeMode {
                 if let d = dependentHeldByRules(p, graph: graph, rules: rules) {
                     skipped.append((p, .dependentHeldByRules(d.name))); continue
                 }
-            } else if !dontQuitApps {
+            } else if !(upgradesWhileOpen?(p) ?? dontQuitApps) {
                 if p.appPaths == nil && p.quitBundleIDs == nil { skipped.append((p, .appUnknown)); continue }
                 if let app = runningApp(p, running: running) { skipped.append((p, .appRunning(app))); continue }
             }
@@ -1128,9 +1131,10 @@ public final class AutoUpdater {
     }
 
     /// The skip for a cask step brew would quit an open app for (see
-    /// `brewEnvQuitsApps`), looked at right before the step; nil when it may run.
+    /// `brewEnvQuitsApps`), or whose app is set to Quit or Skip and was
+    /// opened since the plan, looked at right before the step; nil when it may run.
     func quitsOpenAppSkip(_ p: Package, store: AppStore) -> AutoUpdateSkip? {
-        guard p.kind == .cask, brewEnvQuitsApps(store: store) else { return nil }
+        guard p.kind == .cask, [.quit, .skip].contains(store.openAppPolicy(p)) || brewEnvQuitsApps(store: store) else { return nil }
         if p.appPaths == nil && p.quitBundleIDs == nil { return .appUnknown }
         return AutoUpdateSafeMode.runningApp(p, running: conditions.runningApps()).map(AutoUpdateSkip.appRunning)
     }
@@ -1243,14 +1247,16 @@ public final class AutoUpdater {
         // installing it would compile. Dry run runs no brew command.
         let planPackages = await packagesForPlan(store: store)
         let remote: AutoRemoteState = criticalWaiting ? await remoteState(store: store) : .clear
+        let envQuits = brewEnvQuitsApps(store: store)
         let plan = AutoUpdateSafeMode.plan(planPackages, classifier: store.deps.classifier,
                                            running: conditions.runningApps(),
                                            dontQuitApps: store.insights.settings.dontQuitAppsDuringUpgrade
-                                               && !brewEnvQuitsApps(store: store),
+                                               && !envQuits,
                                            only: settings.only, rules: rules.snapshot,
                                            remote: remote,
                                            criticalTokens: criticalTokens,
-                                           resolveBundleID: store.bundleIDResolver)
+                                           resolveBundleID: store.bundleIDResolver,
+                                           upgradesWhileOpen: { !envQuits && store.upgradesWhileOpenUnattended($0) })
         record.skipped = plan.skipped.map {
             .init(name: $0.package.name, isCask: $0.package.kind == .cask, detail: $0.reason.text,
                   needsPassword: $0.reason == .needsPassword ? true : nil)

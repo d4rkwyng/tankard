@@ -44,7 +44,7 @@ struct UpgradePlanView: View {
                 BrandMark(size: 64, intelbrew: store.intelbrewMode)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(plan.waitsForThisMac ? RemoteUpgrade.waitsTitle
-                         : plan.nothingFromHere ? RemoteUpgrade.nothingFromHereTitle
+                         : plan.nothingFromHere ? plan.nothingTitle
                          : String(localized: "Upgrade \(plan.rows.count) packages?", bundle: L10n.bundle))
                         .font(.system(size: 14, weight: .bold))
                     // 0.8.3: a notification's Upgrade All… shows the plan
@@ -145,6 +145,16 @@ struct UpgradePlanView: View {
                 .font(.system(size: 12))
                 .padding(.top, 12)
                 .accessibilityIdentifier("plan.keepsRunning")
+            }
+            if let note = plan.openSkippedNote {
+                Label {
+                    Text(note).fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "forward.end").foregroundStyle(.secondary)
+                }
+                .font(.system(size: 12))
+                .padding(.top, 12)
+                .accessibilityIdentifier("plan.openSkipped")
             }
             if let note = plan.classARestartNote {
                 Label {

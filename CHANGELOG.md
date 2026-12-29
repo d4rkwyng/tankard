@@ -6,6 +6,9 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+### Added
+- **Choose what an upgrade does with an app that is open.** Select an app and set **If it's open** in its details: **Quit it**, **Leave it open**, or **Skip it**, which leaves the app out of Upgrade All and automatic updates while it is open. The upgrade plan names the apps it left out. Default follows "Don't quit running apps during upgrades", as before.
+
 ### Fixed
 - **An app you put back shows its real version in the list.** After Put Back, the list could show Homebrew's newer version instead of the one on disk: on macOS 14 right away, and on any macOS when Tankard was reopened soon after. Details then also had no Reinstall button.
 - **Uninstalling several packages no longer stops because of one.** When something installed still needs one of them, Homebrew refused the whole list. Now that package stays, Tankard says what needs it, and the others are uninstalled. An app and the formula it needs can be removed together.

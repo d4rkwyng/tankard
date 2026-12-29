@@ -2137,12 +2137,11 @@ public final class AppStore {
     func runningCaskApps(_ targets: [Package]) -> [RunningCaskApp] {
         // 0.9.12: with the setting on, only input-hook casks (their step is
         // held while the app is open; the plan says so).
-        let dontQuit = insights.settings.dontQuitAppsDuringUpgrade
         // 0.9.10: a class A cask runs with --no-quit while remote: not closed.
         let policy = remotePolicyNow()
         let casks = targets.filter {
             $0.kind == .cask && RemoteUpgrade.environment(.upgrade, $0, policy: policy).isEmpty
-                && (!dontQuit || Self.isInputHook($0))
+                && (!leavesOpen($0) || Self.isInputHook($0))
         }
         guard !casks.isEmpty else { return [] }
         let running = autoUpdate.conditions.runningApps()
@@ -2161,7 +2160,7 @@ public final class AppStore {
             let closing = hook ? running : AutoUpdateSafeMode.splitByBrewQuit(p, running: running).closed
             return AutoUpdateSafeMode.runningApps(p, running: closing, resolved: hook ? resolvedBundleIDs(p) : []).map {
                 RunningCaskApp(packageID: p.id, name: $0.name.hasSuffix(".app") ? String($0.name.dropLast(4)) : p.name,
-                               identity: $0.identity, held: dontQuit)
+                               identity: $0.identity, held: leavesOpen(p))
             }
         }
     }
@@ -2171,13 +2170,12 @@ public final class AppStore {
     /// (that upgrade already passes `--no-quit`). Input-hook casks and
     /// Tankard itself are named by their own notes.
     func keepsRunningCaskApps(_ targets: [Package]) -> [RunningCaskApp] {
-        let dontQuit = insights.settings.dontQuitAppsDuringUpgrade
         let policy = remotePolicyNow()
         let casks = targets.filter { p in
             p.kind == .cask && !Self.isInputHook(p) && !SelfInstall.isTankardCask(p)
                 && RemoteUpgrade.environment(.upgrade, p, policy: policy).isEmpty
         }
-        return openCaskApps(casks, held: true, onlyLeftOpen: !dontQuit)
+        return openCaskApps(casks, held: true, onlyWhatBrewLeaves: true)
     }
 
     /// 0.9.16: class A casks in a remote plan whose app is open now. The
@@ -2192,12 +2190,12 @@ public final class AppStore {
         plan.classARunningNames = classARunningNames(plan.remoteSafe)
     }
 
-    private func openCaskApps(_ casks: [Package], held: Bool, onlyLeftOpen: Bool = false) -> [RunningCaskApp] {
+    private func openCaskApps(_ casks: [Package], held: Bool, onlyWhatBrewLeaves: Bool = false) -> [RunningCaskApp] {
         guard !casks.isEmpty else { return [] }
         let running = autoUpdate.conditions.runningApps()
         guard !running.isEmpty else { return [] }
         return casks.flatMap { p in
-            AutoUpdateSafeMode.runningApps(p, running: onlyLeftOpen ? AutoUpdateSafeMode.splitByBrewQuit(p, running: running).left : running).map {
+            AutoUpdateSafeMode.runningApps(p, running: onlyWhatBrewLeaves && !leavesOpen(p) ? AutoUpdateSafeMode.splitByBrewQuit(p, running: running).left : running).map {
                 RunningCaskApp(packageID: p.id, name: $0.name.hasSuffix(".app") ? String($0.name.dropLast(4)) : p.name,
                                identity: $0.identity, held: held)
             }
@@ -2242,7 +2240,11 @@ public final class AppStore {
             }
             return current
         }
-        let kept = plan.rows.compactMap { stillPlanned($0.package) }
+        // An app set to Skip that was opened since leaves Upgrade All too.
+        let planned = plan.rows.compactMap { stillPlanned($0.package) }
+        let opened = plan.isUpgradeAll ? planned.filter(skippedWhileOpen) : []
+        let openedIDs = Set(opened.map(\.id))
+        let kept = planned.filter { !openedIDs.contains($0.id) }
         var fresh = UpgradePlan(packages: kept, classifier: deps.classifier, among: packages)
         fresh.id = plan.id
         // 0.9.10: the remote lists follow the same read. remoteSafe and
@@ -2252,6 +2254,7 @@ public final class AppStore {
         fresh.remoteSafe = plan.remoteSafe.filter { keptIDs.contains($0.id) }
         fresh.remoteDeferred = plan.remoteDeferred.compactMap(stillPlanned)
         fresh.remoteLeftOut = plan.remoteLeftOut.compactMap(stillPlanned)
+        fresh.openSkipped = plan.openSkipped.compactMap(stillPlanned) + opened
         let leftIDs = Set(fresh.remoteLeftOut.map(\.id))
         fresh.remoteLeftOutRunnable = plan.remoteLeftOutRunnable.filter { leftIDs.contains($0.id) }
         fresh.remoteExplicit = plan.remoteExplicit
@@ -2283,6 +2286,8 @@ public final class AppStore {
             // is not "Homebrew's list changed" or "upgraded or removed".
             if droppedForWait {
                 fresh.changedNote = UpgradePlan.waitStartedNote
+            } else if !opened.isEmpty {
+                fresh.changedNote = UpgradePlan.openedMeanwhileNote
             } else if droppedForNewFlag {
                 fresh.changedNote = String(localized: "Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated.")
             } else {
@@ -2371,18 +2376,22 @@ public final class AppStore {
         // check) was up is checked here, as revalidateUpgradePlan does.
         // The baselines say what was already skipped or held when it opened.
         var droppedForNewFlag = false, droppedForWait = false
-        let kept = run.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget).filter { p in
+        let planned = run.compactMap { now[$0.id] }.filter(\.isManualUpgradeTarget).filter { p in
             guard origin.isUpgradeAll else { return true }
             if p.versionSkipped == true, !origin.skippedWhenOpened.contains(p.id) { droppedForNewFlag = true; return false }
             if p.selfUpdateHeld == true, !origin.heldWhenOpened.contains(p.id) { droppedForNewFlag = true; return false }
             if p.waitingUntil != nil, !origin.waitingWhenOpened.contains(p.id) { droppedForWait = true; return false }
             return true
         }
+        let opened = origin.isUpgradeAll ? planned.filter(skippedWhileOpen) : []
+        let openedIDs = Set(opened.map(\.id))
+        let kept = planned.filter { !openedIDs.contains($0.id) }
         // The origin is the plan Confirm started. Upgrade All keeps its
         // baselines, so a later skip still leaves. A hand-picked request
         // passes the default, so isUpgradeAll stays false. remoteExplicit
         // stays false here too.
         var fresh = UpgradePlan(packages: kept, classifier: deps.classifier, among: packages)
+        fresh.openSkipped = opened
         fresh.isUpgradeAll = origin.isUpgradeAll
         fresh.skippedWhenOpened = origin.skippedWhenOpened
         fresh.heldWhenOpened = origin.heldWhenOpened
@@ -2395,7 +2404,8 @@ public final class AppStore {
         let newlyOpen = !Set(fresh.runningApps).isSubset(of: acknowledgedApps)
         guard targetsChanged || newlyOpen else { return true }
         if targetsChanged {
-            fresh.changedNote = droppedForWait ? UpgradePlan.waitStartedNote : droppedForNewFlag
+            fresh.changedNote = droppedForWait ? UpgradePlan.waitStartedNote
+                : !opened.isEmpty ? UpgradePlan.openedMeanwhileNote : droppedForNewFlag
                 ? String(localized: "Some packages were skipped or left to their own updater while this was open. The plan now shows what is still outdated.")
                 : kept.isEmpty
                 ? String(localized: "Everything in this plan was upgraded or removed meanwhile. Nothing is left to upgrade.")
@@ -3201,7 +3211,7 @@ public final class AppStore {
         }
         upgrade = UpgradeSession(
             packages: ordered, intelbrewMode: detection.detected, action: action, queue: queue,
-            makeCommand: { [policy, dontQuit = insights.settings.dontQuitAppsDuringUpgrade,
+            makeCommand: { [policy, leftOpen = Set(ordered.filter(leavesOpen).map(\.id)),
                             keep = restorePoints.settings.keepPreviousVersion,
                             askpass = deps.askpassHelper, foreign, passwordCounts,
                             cleanupKeep = cleanupKeepList] p in
@@ -3209,7 +3219,7 @@ public final class AppStore {
                 // 0.4: "Don't quit running apps" adds brew's own variable for cask upgrades.
                 // 0.7: "Keep the previous version" adds HOMEBREW_NO_INSTALL_CLEANUP to every
                 // upgrade, install and reinstall (any of them can run brew's periodic cleanup).
-                let extra = InsightSettings.extraEnvironment(action, p, dontQuitApps: dontQuit)
+                let extra = InsightSettings.extraEnvironment(action, p, dontQuitApps: leftOpen.contains(p.id))
                     .merging(RemoteUpgrade.environment(action, p, policy: policy)) { $1 }
                     .merging(RollbackSettings.extraEnvironment(action, p, keep: keep)) { $1 }
                     .merging(Self.uninstallEnvironment(action)) { $1 }
@@ -3237,7 +3247,7 @@ public final class AppStore {
             launchCheck: proofCheck,
             // 0.9.12: an input-hook app that is open is quit before its step.
             // Then the app is copied, when its previous version is kept.
-            skipCheck: halfRemovedSkipCheck(action, then: leftoverSkipCheck(action, then: inputHookSkipCheck(action, then: keptAppSkipCheck(action, then: vettedSkipCheck)))),
+            skipCheck: halfRemovedSkipCheck(action, then: leftoverSkipCheck(action, then: openAppSkipCheck(action, upgradeAll: origin.isUpgradeAll, then: inputHookSkipCheck(action, then: keptAppSkipCheck(action, then: vettedSkipCheck))))),
             downloads: deps.downloadMonitor?(client, env),
             // 0.8.3: several packages: one `brew fetch` downloads them all first, in parallel.
             prefetch: Prefetch.steps(action, targets) { [concurrency = Prefetch.environment(brewSources)] args in

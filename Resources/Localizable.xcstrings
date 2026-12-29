@@ -1769,6 +1769,58 @@
         }
       }
     },
+    "%@ are open, so they are left out, as you chose for them. Quit them first, or upgrade them by themselves.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sind geöffnet und werden daher ausgelassen, wie du es für diese Apps festgelegt hast. Beende sie zuerst oder upgrade sie einzeln."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sont ouvertes, elles sont donc laissées de côté, comme vous l’avez choisi. Quittez-les d’abord ou mettez-les à niveau séparément."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ están abiertas, así que se omiten, como elegiste. Ciérralas primero o actualízalas por separado."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@は開いているため、選択した設定どおり対象外です。先に終了するか、個別にアップグレードしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已打开，因此按你的选择将其排除。请先退出它们，或单独升级它们。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ estão abertos, então ficam de fora, como você escolheu. Encerre-os primeiro ou atualize-os separadamente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sono aperte, quindi vengono escluse, come hai scelto. Chiudile prima, oppure aggiornale da sole."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 열려 있어 선택한 대로 제외됩니다. 먼저 종료하거나 이 앱들만 따로 업그레이드하세요."
+          }
+        }
+      }
+    },
     "%@ can't be uninstalled": {
       "localizations": {
         "de": {
@@ -3950,6 +4002,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@이(가) 이제 %@입니다. 이미 변경 중이었으므로 Tankard가 완료되도록 두었습니다."
+          }
+        }
+      }
+    },
+    "%@ is open, so it is left out, as you chose for it. Quit it first, or upgrade it by itself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist geöffnet und wird daher ausgelassen, wie du es für diese App festgelegt hast. Beende sie zuerst oder upgrade sie einzeln."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est ouverte, elle est donc laissée de côté, comme vous l’avez choisi. Quittez-la d’abord ou mettez-la à niveau seule."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está abierta, así que se omite, como elegiste. Ciérrala primero o actualízala por separado."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@は開いているため、選択した設定どおり対象外です。先に終了するか、個別にアップグレードしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已打开，因此按你的选择将其排除。请先退出它，或单独升级它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está aberto, então fica de fora, como você escolheu. Encerre-o primeiro ou atualize-o separadamente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è aperta, quindi viene esclusa, come hai scelto. Chiudila prima, oppure aggiornala da sola."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 열려 있어 선택한 대로 제외됩니다. 먼저 종료하거나 이 앱만 따로 업그레이드하세요."
+          }
+        }
+      }
+    },
+    "%@ is open, so its upgrade was skipped, as you chose for it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist geöffnet, daher wurde das Upgrade übersprungen, wie du es für diese App festgelegt hast."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est ouverte, sa mise à niveau a donc été ignorée, comme vous l’avez choisi."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está abierta, así que se omitió su actualización, como elegiste."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@は開いているため、選択した設定どおりアップグレードをスキップしました。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已打开，因此按你的选择跳过了它的升级。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está aberto, então a atualização foi pulada, como você escolheu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è aperta, quindi il suo aggiornamento è stato saltato, come hai scelto."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 열려 있어 선택한 대로 업그레이드를 건너뛰었습니다."
           }
         }
       }
@@ -20108,6 +20264,58 @@
         }
       }
     },
+    "An app you chose to skip while it's open was opened, so it left this plan.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine App, die geöffnet übersprungen werden soll, wurde geöffnet und daher aus diesem Plan entfernt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une app que vous avez choisi d’ignorer lorsqu’elle est ouverte a été ouverte, elle a donc quitté ce plan."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se abrió una app que elegiste omitir mientras está abierta, así que salió de este plan."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開いている間はスキップするよう選択したアプリが開かれたため、このプランから外れました。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你选择在打开时跳过的一个 App 已被打开，因此已从此计划中移除。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um app que você escolheu pular enquanto está aberto foi aberto, então saiu deste plano."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un’app che hai scelto di saltare mentre è aperta è stata aperta, quindi è uscita da questo piano."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "열려 있을 때 건너뛰도록 선택한 앱이 열려서 이 계획에서 제외되었습니다."
+          }
+        }
+      }
+    },
     "An earlier uninstall stopped partway. This deletes the copy Homebrew kept, at %@, and its settings and data listed below.": {
       "localizations": {
         "de": {
@@ -20676,6 +20884,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "업그레이드 또는 되돌리기에서 이 사본을 사용 중입니다."
+          }
+        }
+      }
+    },
+    "An upgrade you start quits this app first. Automatic updates never quit an app: they wait until it is closed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein von dir gestartetes Upgrade beendet diese App zuerst. Automatische Updates beenden nie eine App: Sie warten, bis sie geschlossen ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une mise à niveau que vous lancez quitte d’abord cette app. Les mises à jour automatiques ne quittent jamais une app : elles attendent qu’elle soit fermée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una actualización que inicies cierra primero esta app. Las actualizaciones automáticas nunca cierran una app: esperan a que esté cerrada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分で開始したアップグレードでは、先にこのアプリを終了します。自動アップデートがアプリを終了することはなく、閉じられるまで待ちます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由你启动的升级会先退出此 App。自动更新绝不会退出 App，而是等到它关闭。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma atualização iniciada por você encerra este app primeiro. As atualizações automáticas nunca encerram um app: elas esperam até que ele seja fechado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un aggiornamento avviato da te chiude prima questa app. Gli aggiornamenti automatici non chiudono mai un’app: aspettano che sia chiusa."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "직접 시작한 업그레이드는 먼저 이 앱을 종료합니다. 자동 업데이트는 앱을 종료하지 않고 닫힐 때까지 기다립니다."
           }
         }
       }
@@ -30930,6 +31190,162 @@
           "stringUnit": {
             "state": "translated",
             "value": "기본값 (앱이 업데이트)"
+          }
+        }
+      }
+    },
+    "Default (leave it open)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard (offen lassen)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par défaut (la laisser ouverte)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Predeterminado (dejarla abierta)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デフォルト（開いたままにする）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认（保持打开）"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Padrão (deixar aberto)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Predefinito (lasciala aperta)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기본값(열어 두기)"
+          }
+        }
+      }
+    },
+    "Default (quit it)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard (beenden)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par défaut (la quitter)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Predeterminado (cerrarla)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デフォルト（終了する）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认（退出）"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Padrão (encerrar)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Predefinito (chiudila)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기본값(종료)"
+          }
+        }
+      }
+    },
+    "Default uses Settings ▸ Upgrades ▸ Don't quit running apps during upgrades.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Standard“ folgt Einstellungen ▸ Upgrades ▸ Laufende Apps bei Upgrades nicht beenden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Par défaut » suit Réglages ▸ Mises à niveau ▸ Ne pas quitter les apps en cours pendant les mises à niveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Predeterminado» sigue Ajustes ▸ Actualizaciones ▸ No cerrar apps en ejecución durante las actualizaciones."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「デフォルト」は 設定 ▸ アップグレード ▸ アップグレード中に実行中のアプリを終了しない に従います。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“默认”遵循 设置 ▸ 升级 ▸ 升级期间不退出正在运行的 App。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Padrão” segue Ajustes ▸ Atualizações ▸ Não encerrar apps em execução durante atualizações."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Predefinito” segue Impostazioni ▸ Aggiornamenti ▸ Non chiudere le app in esecuzione durante gli aggiornamenti."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘기본값’은 설정 ▸ 업그레이드 ▸ 업그레이드 중 실행 중인 앱을 종료하지 않음을 따릅니다."
           }
         }
       }
@@ -43283,6 +43699,58 @@
         }
       }
     },
+    "If it's open": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn geöffnet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si elle est ouverte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si está abierta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開いている場合"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果已打开"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se estiver aberto"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se è aperta"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "열려 있으면"
+          }
+        }
+      }
+    },
     "If macOS blocked it, allow Tankard in System Settings ▸ Privacy & Security ▸ App Management.": {
       "localizations": {
         "de": {
@@ -48637,6 +49105,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@을(를) 모두 업그레이드, 개수, 자동 업데이트에서 제외합니다. 직접 업그레이드는 여전히 가능하며, 새 버전이 나오면 해제됩니다."
+          }
+        }
+      }
+    },
+    "Leave it open": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offen lassen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La laisser ouverte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dejarla abierta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開いたままにする"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保持打开"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deixar aberto"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lasciala aperta"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "열어 두기"
           }
         }
       }
@@ -57283,6 +57803,58 @@
         }
       }
     },
+    "Nothing to upgrade while these apps are open": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Upgrade möglich, solange diese Apps geöffnet sind"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien à mettre à niveau tant que ces apps sont ouvertes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada que actualizar mientras estas apps estén abiertas"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これらのアプリが開いている間はアップグレードするものがありません"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这些 App 打开时没有可升级的内容"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada para atualizar enquanto estes apps estiverem abertos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niente da aggiornare mentre queste app sono aperte"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 앱들이 열려 있는 동안 업그레이드할 항목이 없습니다"
+          }
+        }
+      }
+    },
     "Nothing upgraded": {
       "localizations": {
         "de": {
@@ -62957,6 +63529,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "그래도 종료하시겠습니까?"
+          }
+        }
+      }
+    },
+    "Quit it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beenden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La quitter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrarla"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終了する"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encerrar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiudila"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "종료"
           }
         }
       }
@@ -74977,6 +75601,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "버전 %@ 건너뛰기"
+          }
+        }
+      }
+    },
+    "Skip it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überspringen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’ignorer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omitirla"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキップする"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳过"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pular"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saltala"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "건너뛰기"
           }
         }
       }
@@ -95635,6 +96311,58 @@
         }
       }
     },
+    "Upgrade All and automatic updates leave this app out while it is open. You can still upgrade it by itself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Alle upgraden“ und automatische Updates lassen diese App aus, solange sie geöffnet ist. Du kannst sie weiterhin einzeln upgraden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout mettre à niveau et les mises à jour automatiques laissent cette app de côté tant qu’elle est ouverte. Vous pouvez toujours la mettre à niveau seule."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar todo y las actualizaciones automáticas omiten esta app mientras está abierta. Puedes actualizarla por separado."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開いている間、このアプリは「すべてアップグレード」と自動アップデートの対象になりません。個別にアップグレードすることはできます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 App 打开时，“全部升级”和自动更新会跳过它。你仍可单独升级它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualizar tudo e as atualizações automáticas deixam este app de fora enquanto ele está aberto. Você ainda pode atualizá-lo separadamente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna tutto e gli aggiornamenti automatici escludono questa app mentre è aperta. Puoi comunque aggiornarla da sola."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 앱이 열려 있는 동안에는 모두 업그레이드와 자동 업데이트에서 제외됩니다. 이 앱만 따로 업그레이드할 수 있습니다."
+          }
+        }
+      }
+    },
     "Upgrade All leaves out skipped versions and self-updating apps. You selected %@ for this upgrade.": {
       "localizations": {
         "en": {
@@ -97685,6 +98413,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "업그레이드"
+          }
+        }
+      }
+    },
+    "Upgrades don't quit this app. It keeps running the old version until you restart it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upgrades beenden diese App nicht. Sie läuft in der alten Version weiter, bis du sie neu startest."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les mises à niveau ne quittent pas cette app. L’ancienne version continue de fonctionner jusqu’à ce que vous la redémarriez."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las actualizaciones no cierran esta app. Sigue usando la versión anterior hasta que la reinicies."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップグレードでこのアプリを終了しません。再起動するまで古いバージョンのまま動作します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升级不会退出此 App。在你重新启动它之前，它会继续运行旧版本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As atualizações não encerram este app. Ele continua na versão antiga até você reiniciá-lo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli aggiornamenti non chiudono questa app. Continua a usare la vecchia versione finché non la riavvii."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업그레이드가 이 앱을 종료하지 않습니다. 다시 시작할 때까지 이전 버전으로 계속 실행됩니다."
           }
         }
       }
