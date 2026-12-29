@@ -176,6 +176,14 @@ struct ContentView: View {
                 ReplaceLeftoverBanner(notice: notice) { store.dismissKeptAppNotice(notice) }
                 Divider()
             }
+            ForEach(store.crashNotices) { notice in
+                CrashBanner(store: store, notice: notice)
+                Divider()
+            }
+            if let summary = store.autoUpdate.summary {
+                AutoUpdateSummaryBanner(store: store, summary: summary)
+                Divider()
+            }
             if let text = store.bottleNoticeText {
                 BottleNoticeBanner(store: store, text: text)
                 Divider()
@@ -369,6 +377,9 @@ struct ContentView: View {
         }
         if options.demo != nil && options.demoBottleNotice {
             store.demoBottleNotice()
+        }
+        if options.demo != nil && options.demoCrash {
+            store.demoCrash()
         }
         if options.demo != nil && options.demoNotes {
             // 0.4: upgrade, close the finished sheet, and the notes follow.
@@ -703,6 +714,48 @@ struct UnlinkedRollbackBanner: View {
         .padding(.vertical, 8)
         .background(Color.orange.opacity(0.08))
         .accessibilityElement(children: .contain)
+    }
+}
+
+/// An app crashed in the day after its upgrade.
+struct CrashBanner: View {
+    var store: AppStore
+    var notice: CrashNotice
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(notice.text).font(.system(size: 12, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                if let copy = notice.copy {
+                    Text("Tankard kept version \(copy.displayVersion). You can put it back.")
+                        .font(.system(size: 12)).fixedSize(horizontal: false, vertical: true)
+                } else if let hint = notice.hint {
+                    Text(hint).font(.system(size: 12)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 8)
+            if notice.copy != nil {
+                Button("Put Back…") { store.putBackCrashed(notice) }
+                    .controlSize(.small)
+                    .disabled(store.windowBrewActionsBlocked || store.isBusy)
+            }
+            Button {
+                store.dismissCrash(notice)
+            } label: {
+                Image(systemName: "xmark").font(.system(size: 10, weight: .semibold))
+            }
+            .buttonStyle(.borderless)
+            .help(String(localized: "Hide this message"))
+            .accessibilityLabel(Text("Hide this message"))
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(Color.orange.opacity(0.08))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("crash.notice")
     }
 }
 

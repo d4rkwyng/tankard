@@ -187,7 +187,11 @@ public final class UpgradeSession: Identifiable {
         public var id: UUID
         public var package: Package
         public var command: QueuedCommand
-        public var state: ItemState
+        public var state: ItemState {
+            didSet { if state == .done, oldValue != .done { doneAt = Date() } }
+        }
+        /// When it was done.
+        public internal(set) var doneAt: Date?
     }
 
     public let id = UUID()

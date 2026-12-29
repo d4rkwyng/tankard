@@ -129,6 +129,8 @@ struct AutoUpdateSettingsSection: View {
         VStack(alignment: .leading, spacing: 8) {
             AutoUpdateScheduleRow(settings: settings)
                 .disabled(!settings.enabled)
+            AutoUpdateEndRow(settings: settings)
+                .disabled(!settings.enabled)
             AutoUpdateRulesRows(rules: updater.rules)
                 .disabled(!settings.enabled)
             if let line = updater.settingsLine(now: Date()) {
@@ -232,6 +234,72 @@ struct AutoUpdateScheduleRow: View {
                 if let h = c.hour, h != settings.hour { settings.hour = h }
                 if let m = c.minute, m != settings.minute { settings.minute = m }
             })
+    }
+}
+
+/// "Stop upgrading at" and the time: off by default.
+struct AutoUpdateEndRow: View {
+    var settings: AutoUpdateSettings
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Toggle("Stop upgrading at", isOn: Binding(
+                get: { settings.end != nil },
+                // Three hours after the start, until another time is chosen.
+                set: { on in settings.end = on ? settings.end ?? (settings.hour * 60 + settings.minute + 180) % (24 * 60) : nil }))
+                .toggleStyle(.checkbox)
+            if let end = settings.end {
+                DatePicker(selection: Binding(
+                    get: { Calendar.current.date(bySettingHour: end / 60, minute: end % 60, second: 0, of: Date()) ?? Date() },
+                    set: { d in
+                        let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+                        if let h = c.hour, let m = c.minute { settings.end = h * 60 + m }
+                    }), displayedComponents: .hourAndMinute) { EmptyView() }
+                    .labelsHidden()
+                    .fixedSize()
+                    .accessibilityLabel(Text("Time to stop upgrading"))
+            }
+        }
+        .help("No upgrade starts after this time; one that is running finishes. What's left waits for the next run.")
+    }
+}
+
+// MARK: the summary
+
+/// After automatic upgrades: what changed since this was last closed.
+struct AutoUpdateSummaryBanner: View {
+    var store: AppStore
+    var summary: AutoUpdateSummary
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: summary.failed.isEmpty ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                .foregroundStyle(summary.failed.isEmpty ? Color.green : Color.orange)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(summary.title).font(.system(size: 12, weight: .semibold))
+                ForEach(summary.lines, id: \.self) {
+                    Text($0).font(.system(size: 12)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 8)
+            Button("Show Auto-update Log…") { store.showAutoUpdateLog = true }
+                .controlSize(.small)
+            Button {
+                store.autoUpdate.dismissSummary()
+            } label: {
+                Image(systemName: "xmark").font(.system(size: 10, weight: .semibold))
+            }
+            .buttonStyle(.borderless)
+            .help(String(localized: "Hide this message"))
+            .accessibilityLabel(Text("Hide this message"))
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(Color.secondary.opacity(0.08))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("autoUpdate.summary")
     }
 }
 
