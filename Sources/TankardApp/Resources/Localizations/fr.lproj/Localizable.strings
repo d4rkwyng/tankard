@@ -17,7 +17,10 @@
 "%@ %@ is back. The newer app couldn't be deleted; it is next to it, as %@." = "%@ %@ est de retour. L'app plus récente n'a pas pu être supprimée ; elle se trouve à côté, sous le nom %@.";
 "%@ %@ is in place but didn't check out, and Tankard couldn't switch back (%@). The newer app is next to it, as %@." = "%@ %@ est en place mais n'a pas passé la vérification, et Tankard n'a pas pu revenir en arrière (%@). L'app plus récente se trouve à côté, sous le nom %@.";
 "%@ %@ is installed but not linked, so its commands may not work in Terminal. To link it, run: brew link %@" = "%1$@ %2$@ est installé mais pas lié : ses commandes peuvent ne pas fonctionner dans le Terminal. Pour le lier, exécutez : brew link %3$@";
+"%@ %@ is no longer in the Cellar (%@ is gone or is not a keg folder), so %@ %@ is the only version left." = "%1$@ %2$@ n’est plus dans le Cellar (%3$@ a disparu ou n’est pas un dossier de version), %4$@ %5$@ est donc la seule version restante.";
+"%@ %@ is no longer in the Cellar (%@ is gone or is not a keg folder; brew cleanup removed it)." = "%1$@ %2$@ n’est plus dans le Cellar (%3$@ a disparu ou n’est pas un dossier de version ; brew cleanup l’a supprimé).";
 "%@ %@ is replaced by the copy Tankard kept of %@, and the newer app is deleted." = "%@ %@ est remplacée par la copie de %@ que Tankard a conservée, et l'app plus récente est supprimée.";
+"%@ %@ is the only version left in the Cellar." = "%1$@ %2$@ est la seule version restante dans le Cellar.";
 "%@ %@ needs administrator rights" = "%@ %@ nécessite des droits d’administrateur";
 "%@ %@ so far" = "%@ %@ jusqu’ici";
 "%@ %@ still installed" = "%1$@ %2$@ encore installé";
@@ -30,6 +33,7 @@
 "%@ (%lld of %lld)" = "%@ (%lld sur %lld)";
 "%@ (Homebrew record: %@)" = "%@ (enregistrement Homebrew : %@)";
 "%@ (hidden by filter)" = "%@ (masqué par le filtre)";
+"%@ already points at %@ %@, the version being restored, so the uninstall might remove it." = "%1$@ pointe déjà vers %2$@ %3$@, la version à restaurer, la désinstallation pourrait donc la supprimer.";
 "%@ and %lld more" = "%@ et %lld autres";
 "%@ and more" = "%@ et d’autres";
 "%@ are open, so their upgrades will be held. The result will say how to upgrade them." = "%@ sont ouvertes, leurs mises à niveau seront donc suspendues. Le résultat indiquera comment les mettre à niveau.";
@@ -109,12 +113,14 @@
 "%@ of %@ %@ (%lld%%)" = "%@ sur %@ %@ (%lld %%)";
 "%@ of %@ bottled" = "%@ sur %@ en bottles";
 "%@ on disk" = "%@ sur le disque";
+"%@ points at a folder the plan did not show, so the uninstall might remove %@ %@." = "%1$@ pointe vers un dossier que le plan n’indiquait pas, la désinstallation pourrait donc supprimer %2$@ %3$@.";
 "%@ printed JSON Tankard couldn't read: %@" = "%@ a produit du JSON que Tankard n’a pas pu lire : %@";
 "%@ quit before Tankard could confirm the update. Open it again." = "%@ s’est fermée avant que Tankard puisse confirmer la mise à jour. Rouvrez-la.";
 "%@ reinstalled" = "%@ réinstallé";
 "%@ restarted." = "%@ a redémarré.";
 "%@ runs as %@: %@ needs sudo" = "%@ s’exécute en tant que %@ : %@ nécessite sudo";
 "%@ s" = "%@ s";
+"%@ stays installed as it is." = "%@ reste installé tel quel.";
 "%@ stays installed, because it is needed by %@." = "%1$@ reste installé, car %2$@ en a besoin.";
 "%@ stopped" = "%@ arrêté";
 "%@ timed out. Tankard stopped it so other Homebrew commands can run." = "%@ a dépassé le délai. Tankard l’a arrêté pour que d’autres commandes Homebrew puissent s’exécuter.";
@@ -138,6 +144,7 @@
 "%@ wasn't replaced." = "L'app %@ n'a pas été remplacée.";
 "%@ wasn't replaced; it is as it was." = "L'app %@ n'a pas été remplacée ; elle est restée telle quelle.";
 "%@ wasn't replaced; it is as it was. Tankard kept a copy of it at %@." = "L'app %1$@ n'a pas été remplacée ; elle est restée telle quelle. Tankard en a gardé une copie à %2$@.";
+"%@ wasn't uninstalled: Tankard is still checking %@. Try again in a moment." = "%1$@ n’a pas été désinstallé : Tankard vérifie encore %2$@. Réessayez dans un instant.";
 "%@ will be adopted as %@. Other casks install an app with this name (%@): brew upgrade follows the cask you adopt, so make sure it's the right one." = "%@ sera adoptée comme %@. D’autres casks installent une app de ce nom (%@) : brew upgrade suit le cask adopté, vérifiez donc que c’est le bon.";
 "%@ would be installed too" = "%@ serait aussi installé";
 "%@ · %lld" = "%@ · %lld";
@@ -325,6 +332,7 @@
 "An uninstall stopped partway. Homebrew kept %@ at %@, and there is another one at %@. Tankard won't touch either. Move the one you don't want to the Trash, then refresh." = "Une désinstallation s’est arrêtée en cours de route. Homebrew a gardé %1$@ dans %2$@, et il y en a une autre dans %3$@. Tankard ne touche à aucune des deux. Placez celle dont vous ne voulez pas dans la corbeille, puis actualisez.";
 "An upgrade or a Put Back is using this copy." = "Une mise à niveau ou une remise en place utilise cette copie.";
 "An upgrade you start quits this app first. Automatic updates never quit an app: they wait until it is closed." = "Une mise à niveau que vous lancez quitte d’abord cette app. Les mises à jour automatiques ne quittent jamais une app : elles attendent qu’elle soit fermée.";
+"Another %@ keg (%@) is in the Cellar, so linking after the uninstall would not restore %@ %@." = "Une autre version de %1$@ (%2$@) est dans le Cellar, créer le lien après la désinstallation ne restaurerait donc pas %3$@ %4$@.";
 "Another Homebrew command is running" = "Une autre commande Homebrew est en cours";
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "Une autre commande Homebrew gardait le verrou de brew. Réessayez une fois qu'elle a terminé.";
 "Another Homebrew run (in Terminal, or another app) was probably installing the same package at the same moment. Retry once it has finished." = "Une autre exécution de Homebrew (dans Terminal ou une autre app) installait probablement le même paquet au même moment. Réessayez une fois qu’elle est terminée.";
@@ -393,7 +401,10 @@
 "Built into Homebrew" = "Inclus dans Homebrew";
 "Can roll back" = "Retour arrière possible";
 "Can't adopt" = "Non adoptables";
+"Can't list the kegs of %@ in the Cellar, so the uninstall might remove %@ %@." = "Impossible de lister les versions de %1$@ dans le Cellar, la désinstallation pourrait donc supprimer %2$@ %3$@.";
 "Can't reach the network yet: brew keeps retrying. Check the connection, or use Stop Now." = "Le réseau est encore injoignable : brew continue d’essayer. Vérifiez la connexion, ou utilisez Arrêter maintenant.";
+"Can't read the Cellar, so the uninstall might remove %@ %@." = "Impossible de lire le Cellar, la désinstallation pourrait donc supprimer %1$@ %2$@.";
+"Can't read where %@ points, so the uninstall might remove %@ %@." = "Impossible de lire vers quoi pointe %1$@, la désinstallation pourrait donc supprimer %2$@ %3$@.";
 "Can't roll back automatically: %@" = "Retour en arrière automatique impossible : %@";
 "Can't uninstall: needed by %lld installed packages" = "Désinstallation impossible : requis par %lld paquets installés";
 "Cancel" = "Annuler";
@@ -431,6 +442,7 @@
 "Checking what Clean Up would free…" = "Vérification de ce que Nettoyer libérerait…";
 "Checking what brew upgraded…" = "Vérification de ce que brew a mis à jour…";
 "Checking what can be removed…" = "Recherche de ce qui peut être supprimé…";
+"Checking what else goes with %@…" = "Vérification de ce qui partirait avec %@…";
 "Checking what is still installed…" = "Vérification de ce qui reste installé…";
 "Checking what the install from your last session left…" = "Vérification de ce que l’installation de votre dernière session a laissé…";
 "Checking what the stop left…" = "Vérification de ce que l’arrêt a laissé…";
@@ -551,6 +563,7 @@
 "Don't Skip" = "Ne pas ignorer";
 "Don't Skip %@" = "Ne pas ignorer %@";
 "Don't quit running apps during upgrades" = "Ne pas quitter les apps en cours pendant les mises à niveau";
+"Don't uninstall" = "Ne pas désinstaller";
 "Done" = "Terminé";
 "Done, with a step skipped" = "Terminé, une étape sautée";
 "Done, with a warning" = "Terminé, avec un avertissement";
@@ -1572,9 +1585,12 @@
 "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready." = "La demande de mot de passe a été annulée parce que l’écran s’est verrouillé. Rien n’a été modifié ; relancez l’opération quand vous serez prêt.";
 "The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "La demande de mot de passe a été annulée parce que l’écran s’est verrouillé. Rien n’a été modifié ; utilisez « Réessayer ».";
 "The pin command didn't start. Pin %@ so Upgrade All and automatic updates leave it out." = "La commande d’épinglage n’a pas démarré. Épinglez %@ pour que Tout mettre à niveau et les mises à jour automatiques l’ignorent.";
+"The plan does not say which %@ version the uninstall removes." = "Le plan n’indique pas quelle version de %@ la désinstallation supprime.";
 "The record of when each version was first seen was damaged, so some waits started again." = "L'enregistrement des premières apparitions de chaque version était endommagé ; certaines attentes ont donc recommencé.";
+"The restore did not start: Tankard was upgraded and the new version isn't running yet. Relaunch Tankard, then restore again." = "La restauration n’a pas démarré : Tankard a été mis à jour et la nouvelle version ne tourne pas encore. Relancez Tankard, puis restaurez à nouveau.";
 "The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "La désinstallation du retour en arrière n'a pas démarré. Tankard ne peut pas confirmer que l'autoremove de Homebrew reste désactivé ; brew pourrait donc aussi désinstaller des formules que la restauration ne liste pas. Vérifiez %@ : il doit être lisible, avec HOMEBREW_NO_AUTOREMOVE=1 ou sans cette ligne, et toute ligne HOMEBREW_XDG_CONFIG_HOME doit être un chemin complet.";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "Le serveur a répondu 404 (introuvable) pour le téléchargement du paquet. Réessayer la même adresse échouera de la même façon ; brew update peut en fournir une nouvelle.";
+"The uninstall of %@ does not say which version to keep, so it was not run. %@ stays installed as it is." = "La désinstallation de %1$@ n’indique pas quelle version garder, elle n’a donc pas été lancée. %2$@ reste installé tel quel.";
 "The uninstall stopped partway, after Homebrew had moved it to its own folder: %@. Put it back, or finish uninstalling it." = "La désinstallation s’est arrêtée en cours de route, après que Homebrew a déplacé l’app dans son propre dossier : %@. Remettez-la en place ou terminez la désinstallation.";
 "The upgrade finished" = "La mise à jour est terminée";
 "The upgrade finished with problems" = "La mise à jour s'est terminée avec des problèmes";
@@ -1844,6 +1860,7 @@
 "adopted" = "adoptée(s)";
 "and %lld more" = "et %lld de plus";
 "and %lld more…" = "et %lld de plus…";
+"another version" = "une autre version";
 "at" = "à";
 "at least %@ on the Intelbrew builder" = "au moins %@ sur le builder Intelbrew";
 "auto" = "auto";

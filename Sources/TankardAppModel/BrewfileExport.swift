@@ -42,12 +42,15 @@ public struct BrewfileExportFiles: Sendable {
     public var commit: @Sendable (_ temp: String, _ target: String, _ replace: Bool) throws -> String?
     /// Removes the temp (it may already be gone).
     public var discard: @Sendable (String) -> Void
+    /// Removes temps an earlier export left beside the target.
+    public var sweep: @Sendable (String) -> Void = { _ in }
 
     public static let live = BrewfileExportFiles(
         resolve: { try BrewfileExport.resolve($0) },
         tempPath: { try BrewfileExport.tempPath(beside: $0) },
         commit: { try BrewfileExport.commit(temp: $0, target: $1, replace: $2) },
-        discard: { unlink($0) })
+        discard: { unlink($0) },
+        sweep: { BrewfileExport.sweepTemps(beside: $0) })
 }
 
 public enum BrewfileExport {
@@ -80,6 +83,27 @@ public enum BrewfileExport {
             if lstat(candidate, &st) != 0 && errno == ENOENT { return candidate }
         }
         throw failure(String(localized: "Tankard couldn't replace the Brewfile. The old one is unchanged.") + "\n" + dir)
+    }
+
+    /// Temps no export is still writing are at least this old.
+    static let staleTempAge: TimeInterval = 3600
+
+    /// Quitting Tankard while brew writes the temp leaves it behind. The next
+    /// export of the same Brewfile removes it: only a regular file of this
+    /// user, with exactly the name `tempPath` gives, untouched for an hour.
+    static func sweepTemps(beside target: String, now: Date = Date()) {
+        let dir = (target as NSString).deletingLastPathComponent
+        let prefix = "." + (target as NSString).lastPathComponent + ".tankard-tmp-"
+        let folder = dir.isEmpty ? "." : dir
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? [] where name.hasPrefix(prefix) {
+            let tail = name.dropFirst(prefix.count)
+            guard tail.count == 8, tail.allSatisfy({ ("0"..."9").contains($0) || ("A"..."F").contains($0) }) else { continue }
+            let path = folder + "/" + name
+            var st = stat()
+            guard lstat(path, &st) == 0, (st.st_mode & S_IFMT) == S_IFREG, st.st_uid == geteuid(), st.st_nlink == 1,
+                  now.timeIntervalSince1970 - TimeInterval(st.st_mtimespec.tv_sec) >= staleTempAge else { continue }
+            unlink(path)
+        }
     }
 
     /// What was copied: the source's identity, to notice a change before the rename.

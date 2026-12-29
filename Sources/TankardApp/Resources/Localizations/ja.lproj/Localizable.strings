@@ -17,7 +17,10 @@
 "%@ %@ is back. The newer app couldn't be deleted; it is next to it, as %@." = "%@ %@ に戻しました。新しいほうのアプリは削除できず、同じ場所に %@ として残っています。";
 "%@ %@ is in place but didn't check out, and Tankard couldn't switch back (%@). The newer app is next to it, as %@." = "%@ %@ は配置されましたが、確認で問題が見つかり、Tankard は元に戻せませんでした（%@）。新しいほうのアプリは同じ場所に %@ としてあります。";
 "%@ %@ is installed but not linked, so its commands may not work in Terminal. To link it, run: brew link %@" = "%1$@ %2$@はインストールされていますがリンクされていないため、ターミナルでコマンドが動作しないことがあります。リンクするには次を実行してください: brew link %3$@";
+"%@ %@ is no longer in the Cellar (%@ is gone or is not a keg folder), so %@ %@ is the only version left." = "%1$@ %2$@はもうCellarにないため（%3$@がないか、バージョンのフォルダではありません）、残っているバージョンは%4$@ %5$@だけです。";
+"%@ %@ is no longer in the Cellar (%@ is gone or is not a keg folder; brew cleanup removed it)." = "%1$@ %2$@はもうCellarにありません（%3$@がないか、バージョンのフォルダではありません。brew cleanupが削除しました）。";
 "%@ %@ is replaced by the copy Tankard kept of %@, and the newer app is deleted." = "%@ %@ を Tankard が残した %@ のコピーで置き換え、新しいほうのアプリを削除します。";
+"%@ %@ is the only version left in the Cellar." = "Cellarに残っているバージョンは%1$@ %2$@だけです。";
 "%@ %@ needs administrator rights" = "%@ %@ には管理者権限が必要です";
 "%@ %@ so far" = "%@ %@ 受信済み";
 "%@ %@ still installed" = "%1$@ %2$@ はまだインストールされています";
@@ -30,6 +33,7 @@
 "%@ (%lld of %lld)" = "%@ (%lld/%lld)";
 "%@ (Homebrew record: %@)" = "%@（Homebrewの記録: %@）";
 "%@ (hidden by filter)" = "%@（フィルタで非表示）";
+"%@ already points at %@ %@, the version being restored, so the uninstall might remove it." = "%1$@はすでに復元するバージョン%2$@ %3$@を指しているため、アンインストールで削除される可能性があります。";
 "%@ and %lld more" = "%@ ほか%lld件";
 "%@ and more" = "%@ など";
 "%@ are open, so their upgrades will be held. The result will say how to upgrade them." = "%@が開いているため、これらのアップグレードは保留されます。アップグレード方法は結果に表示されます。";
@@ -109,12 +113,14 @@
 "%@ of %@ %@ (%lld%%)" = "%@ / %@ %@（%lld%%）";
 "%@ of %@ bottled" = "%@ / %@ がbottle済み";
 "%@ on disk" = "ディスク上 %@";
+"%@ points at a folder the plan did not show, so the uninstall might remove %@ %@." = "%1$@がプランに表示されていないフォルダを指しているため、アンインストールで%2$@ %3$@が削除される可能性があります。";
 "%@ printed JSON Tankard couldn't read: %@" = "%@ がTankardで読み取れないJSONを出力しました: %@";
 "%@ quit before Tankard could confirm the update. Open it again." = "Tankardがアップデートを確認する前に%@が終了しました。もう一度開いてください。";
 "%@ reinstalled" = "%@を再インストールしました";
 "%@ restarted." = "%@を再起動しました。";
 "%@ runs as %@: %@ needs sudo" = "%@ は %@ として実行されます: %@ にはsudoが必要です";
 "%@ s" = "%@ 秒";
+"%@ stays installed as it is." = "%@は現在のままインストールされています。";
 "%@ stays installed, because it is needed by %@." = "%2$@が必要としているため、%1$@はインストールされたままになります。";
 "%@ stopped" = "%@ は停止しました";
 "%@ timed out. Tankard stopped it so other Homebrew commands can run." = "%@ がタイムアウトしました。ほかの Homebrew コマンドを実行できるよう、Tankard が停止しました。";
@@ -138,6 +144,7 @@
 "%@ wasn't replaced." = "%@ は置き換えられませんでした。";
 "%@ wasn't replaced; it is as it was." = "%@ は置き換えられませんでした。アプリは元のままです。";
 "%@ wasn't replaced; it is as it was. Tankard kept a copy of it at %@." = "%1$@ は置き換えられませんでした。アプリは元のままです。Tankard はコピーを %2$@ に残しました。";
+"%@ wasn't uninstalled: Tankard is still checking %@. Try again in a moment." = "%1$@はアンインストールされませんでした。Tankardはまだ%2$@を確認中です。少し待ってからもう一度お試しください。";
 "%@ will be adopted as %@. Other casks install an app with this name (%@): brew upgrade follows the cask you adopt, so make sure it's the right one." = "%@ は %@ として引き継がれます。同じ名前のアプリを入れる cask がほかにもあります(%@)。brew upgrade は引き継いだ cask に従うので、正しいものか確認してください。";
 "%@ would be installed too" = "%@ もインストールされます";
 "%@ · %lld" = "%@ · %lld";
@@ -325,6 +332,7 @@
 "An uninstall stopped partway. Homebrew kept %@ at %@, and there is another one at %@. Tankard won't touch either. Move the one you don't want to the Trash, then refresh." = "アンインストールが途中で止まりました。Homebrewは%1$@を%2$@に残しており、%3$@にも別のものがあります。Tankardはどちらも変更しません。不要な方をゴミ箱に入れてから、更新してください。";
 "An upgrade or a Put Back is using this copy." = "アップグレードまたは「元に戻す」がこのコピーを使用中です。";
 "An upgrade you start quits this app first. Automatic updates never quit an app: they wait until it is closed." = "自分で開始したアップグレードでは、先にこのアプリを終了します。自動アップデートがアプリを終了することはなく、閉じられるまで待ちます。";
+"Another %@ keg (%@) is in the Cellar, so linking after the uninstall would not restore %@ %@." = "Cellarに%1$@の別のバージョン（%2$@）があるため、アンインストール後にリンクしても%3$@ %4$@は復元されません。";
 "Another Homebrew command is running" = "別のHomebrewコマンドが実行中です";
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "別の Homebrew コマンドが brew のロックを保持していました。終了後に再試行してください。";
 "Another Homebrew run (in Terminal, or another app) was probably installing the same package at the same moment. Retry once it has finished." = "別のHomebrewの実行（ターミナルや別のアプリ）が同時に同じパッケージをインストールしていた可能性があります。それが終わってから再試行してください。";
@@ -393,7 +401,10 @@
 "Built into Homebrew" = "Homebrew に内蔵";
 "Can roll back" = "ロールバック可能";
 "Can't adopt" = "引き継ぎ不可";
+"Can't list the kegs of %@ in the Cellar, so the uninstall might remove %@ %@." = "Cellar内の%1$@のバージョンを一覧できないため、アンインストールで%2$@ %3$@が削除される可能性があります。";
 "Can't reach the network yet: brew keeps retrying. Check the connection, or use Stop Now." = "まだネットワークに接続できません。brewは再試行を続けています。接続を確認するか、「今すぐ停止」を使ってください。";
+"Can't read the Cellar, so the uninstall might remove %@ %@." = "Cellarを読み取れないため、アンインストールで%1$@ %2$@が削除される可能性があります。";
+"Can't read where %@ points, so the uninstall might remove %@ %@." = "%1$@のリンク先を読み取れないため、アンインストールで%2$@ %3$@が削除される可能性があります。";
 "Can't roll back automatically: %@" = "自動では元に戻せません: %@";
 "Can't uninstall: needed by %lld installed packages" = "アンインストールできません: %lld個のインストール済みパッケージが必要としています";
 "Cancel" = "キャンセル";
@@ -431,6 +442,7 @@
 "Checking what Clean Up would free…" = "クリーンアップで空く容量を確認中…";
 "Checking what brew upgraded…" = "brewがアップグレードしたものを確認中…";
 "Checking what can be removed…" = "削除できるものを確認中…";
+"Checking what else goes with %@…" = "%@と一緒に削除されるものを確認中…";
 "Checking what is still installed…" = "まだインストールされているものを確認中…";
 "Checking what the install from your last session left…" = "前回のセッションのインストール結果を確認しています…";
 "Checking what the stop left…" = "停止後の状態を確認しています…";
@@ -551,6 +563,7 @@
 "Don't Skip" = "スキップしない";
 "Don't Skip %@" = "%@をスキップしない";
 "Don't quit running apps during upgrades" = "アップグレード中に実行中のアプリを終了しない";
+"Don't uninstall" = "アンインストールしない";
 "Done" = "完了";
 "Done, with a step skipped" = "完了(1つの手順をスキップ)";
 "Done, with a warning" = "完了 (警告あり)";
@@ -1572,9 +1585,12 @@
 "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready." = "画面がロックされたため、パスワードの要求はキャンセルされました。何も変更されていません。準備ができたらもう一度実行してください。";
 "The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "画面がロックされたため、パスワードの要求はキャンセルされました。何も変更されていません。「再試行」を使ってください。";
 "The pin command didn't start. Pin %@ so Upgrade All and automatic updates leave it out." = "ピン留めコマンドを開始できませんでした。「すべてアップグレード」と自動アップデートの対象外にするには、%@ をピン留めしてください。";
+"The plan does not say which %@ version the uninstall removes." = "アンインストールで削除する%@のバージョンがプランに指定されていません。";
 "The record of when each version was first seen was damaged, so some waits started again." = "各バージョンを初めて確認した日時の記録が壊れていたため、一部の待機がやり直しになりました。";
+"The restore did not start: Tankard was upgraded and the new version isn't running yet. Relaunch Tankard, then restore again." = "復元は開始されませんでした。Tankardがアップデートされましたが、新しいバージョンはまだ動作していません。Tankardを再起動してから、もう一度復元してください。";
 "The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "ロールバックのアンインストールは開始されませんでした。Tankard は Homebrew の autoremove がオフのままであることを確認できないため、brew が復元の一覧にない formula も削除する可能性があります。%@ を確認してください。読み取り可能で、HOMEBREW_NO_AUTOREMOVE=1 があるか、その行がないこと、HOMEBREW_XDG_CONFIG_HOME の行はフルパスであることが必要です。";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "パッケージのダウンロードに対してサーバが 404（見つかりません）を返しました。同じアドレスで再試行しても同じく失敗します。brew update で新しいアドレスが得られることがあります。";
+"The uninstall of %@ does not say which version to keep, so it was not run. %@ stays installed as it is." = "%1$@のアンインストールで残すバージョンが指定されていないため、実行されませんでした。%2$@は現在のままインストールされています。";
 "The uninstall stopped partway, after Homebrew had moved it to its own folder: %@. Put it back, or finish uninstalling it." = "Homebrewがアプリを自身のフォルダに移動した後、アンインストールが途中で止まりました: %@。アプリを戻すか、アンインストールを完了してください。";
 "The upgrade finished" = "アップグレードが完了しました";
 "The upgrade finished with problems" = "アップグレードは問題ありで完了しました";
@@ -1844,6 +1860,7 @@
 "adopted" = "引き継ぎ済み";
 "and %lld more" = "ほか%lld個";
 "and %lld more…" = "他%lld件…";
+"another version" = "別のバージョン";
 "at" = "場所:";
 "at least %@ on the Intelbrew builder" = "Intelbrewビルダー上で%@以上";
 "auto" = "自動";

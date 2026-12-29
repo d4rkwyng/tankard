@@ -113,13 +113,17 @@ extension AppStore {
                              display: step.display)
     }
 
+    static var selfReplacedRestoreText: String {
+        String(localized: "The restore did not start: Tankard was upgraded and the new version isn't running yet. Relaunch Tankard, then restore again.")
+    }
+
     /// 0.9.12: after Tankard replaced itself on disk (`selfReplaced`) no
     /// restore starts, formulae only included: the restore stays as it is,
     /// the notice says why and the relaunch is offered again. true: refused.
     func refuseRestoreAfterSelfReplace() -> Bool {
         guard selfReplaced else { return false }
         offerRelaunch = true
-        showBusyNotice(Self.selfReplacedSheetLine, seconds: 12)
+        showBusyNotice(Self.selfReplacedRestoreText, seconds: 12)
         return true
     }
 
@@ -329,11 +333,11 @@ extension AppStore {
         let name = step.keg?.name ?? RestorePlan.shortName(step.package)
         guard let keg = step.keg else {
             return {
-                "The uninstall of \(name) does not say which version to keep, so it was not run. \(name) stays installed as it is."
+                String(localized: "The uninstall of \(name) does not say which version to keep, so it was not run. \(name) stays installed as it is.")
             }
         }
         let path = client.kegPath(keg.name, keg.version)
-        let stays = "\(keg.name) stays installed as it is."
+        let stays = String(localized: "\(keg.name) stays installed as it is.")
         let kegIdentity = client.kegIdentity
         let followedIdentity = client.followedIdentity
         let listKegs = client.listKegs
@@ -342,42 +346,42 @@ extension AppStore {
         let removingPath = removingVersion.map { client.kegPath(keg.name, $0) }
         return {
             guard let kegIdentity, let followedIdentity, let listKegs else {
-                return "Can't read the Cellar, so the uninstall might remove \(keg.name) \(keg.version). \(stays)"
+                return String(localized: "Can't read the Cellar, so the uninstall might remove \(keg.name) \(keg.version).") + " " + stays
             }
             guard let live = listKegs(keg.name) else {
-                return "Can't list the kegs of \(keg.name) in the Cellar, so the uninstall might remove \(keg.name) \(keg.version). \(stays)"
+                return String(localized: "Can't list the kegs of \(keg.name) in the Cellar, so the uninstall might remove \(keg.name) \(keg.version).") + " " + stays
             }
             guard let kept = kegIdentity(path) else {
-                return "\(keg.name) \(keg.version) is no longer in the Cellar (\(path) is gone or is not a keg folder; brew cleanup removed it). \(stays)"
+                return String(localized: "\(keg.name) \(keg.version) is no longer in the Cellar (\(path) is gone or is not a keg folder; brew cleanup removed it).") + " " + stays
             }
             guard live.contains(keg.version) else {
-                return "\(keg.name) \(keg.version) is no longer in the Cellar (\(path) is gone or is not a keg folder; brew cleanup removed it). \(stays)"
+                return String(localized: "\(keg.name) \(keg.version) is no longer in the Cellar (\(path) is gone or is not a keg folder; brew cleanup removed it).") + " " + stays
             }
             guard let removingVersion, let removingPath else {
-                return "The plan does not say which \(keg.name) version the uninstall removes. \(stays)"
+                return String(localized: "The plan does not say which \(keg.name) version the uninstall removes.") + " " + stays
             }
             guard let going = kegIdentity(removingPath), going != kept, live.contains(removingVersion) else {
-                return "\(keg.name) \(removingVersion) is no longer in the Cellar (\(removingPath) is gone or is not a keg folder), so \(keg.name) \(keg.version) is the only version left. \(stays)"
+                return String(localized: "\(keg.name) \(removingVersion) is no longer in the Cellar (\(removingPath) is gone or is not a keg folder), so \(keg.name) \(keg.version) is the only version left.") + " " + stays
             }
             guard live.count >= 2 else {
-                return "\(keg.name) \(keg.version) is the only version left in the Cellar. \(stays)"
+                return String(localized: "\(keg.name) \(keg.version) is the only version left in the Cellar.") + " " + stays
             }
             guard let linked = followedIdentity(optLink) else {
-                return "Can't read where \(optLink) points, so the uninstall might remove \(keg.name) \(keg.version). \(stays)"
+                return String(localized: "Can't read where \(optLink) points, so the uninstall might remove \(keg.name) \(keg.version).") + " " + stays
             }
             guard linked == going else {
-                let where_ = linked == kept
-                    ? "\(keg.name) \(keg.version), the version being restored"
-                    : "a folder the plan did not show"
-                return "\(optLink) points at \(where_), so the uninstall might remove \(keg.name) \(keg.version). \(stays)"
+                let points = linked == kept
+                    ? String(localized: "\(optLink) already points at \(keg.name) \(keg.version), the version being restored, so the uninstall might remove it.")
+                    : String(localized: "\(optLink) points at a folder the plan did not show, so the uninstall might remove \(keg.name) \(keg.version).")
+                return points + " " + stays
             }
             // `brew uninstall` removes the linked keg; `brew link` then
             // picks the newest keg left. That keg must be the restore target.
             let left = live.filter { $0 != removingVersion }
             let newestLeft = left.max { RollbackPolicy.isOlder($0, than: $1) }
             guard newestLeft == keg.version else {
-                let other = newestLeft ?? "another version"
-                return "Another \(keg.name) keg (\(other)) is in the Cellar, so linking after the uninstall would not restore \(keg.name) \(keg.version). \(stays)"
+                let other = newestLeft ?? String(localized: "another version")
+                return String(localized: "Another \(keg.name) keg (\(other)) is in the Cellar, so linking after the uninstall would not restore \(keg.name) \(keg.version).") + " " + stays
             }
             return nil
         }

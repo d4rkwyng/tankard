@@ -232,6 +232,7 @@ public final class BrewfileStore {
                 temp = try files.tempPath(target)
             } catch { throw BrewfileError.failed(String(describing: error)) }
             defer { files.discard(temp) }
+            files.sweep(target)
             let dump = try await withBrewfileTimeout(timeout) { try await run(BrewfileCommands.dump(path: temp, force: false)) }
             guard dump.exitCode == 0 else { throw BrewfileError.failed(String(localized: "brew bundle dump failed:\n") + Self.tail(dump)) }
             // The dump's wait can return after a cancel. Don't start counting

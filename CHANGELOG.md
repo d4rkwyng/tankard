@@ -15,7 +15,10 @@ are its section below (`Scripts/changelog-section.sh`).
 - **Turn On Apps takes you back to Adopt Apps.** After **Turn On Apps…** finished, you had to open Adopt Apps again yourself. Adding a tap also no longer says "1 bottle".
 - **Esc closes only What's Changed.** On macOS 26, one Esc closed the release notes and the upgrade plan behind them.
 - **The upgrade plan says why it got shorter** when you skip an app it had already left out.
-- **Tankard says so when an uninstall can't start** because Homebrew got busy while you were confirming.
+- **Uninstall shows that it is working.** After you click Uninstall, Tankard asks Homebrew what else would go. The bottom of the window now says so, with **Stop**. A second uninstall in that moment used to replace the first without a word; now it asks you to wait.
+- **Tankard says so when an uninstall can't start** because Homebrew got busy while Tankard was checking or you were confirming.
+- **Restore Points explains itself in your language.** The reasons a rollback did not run were only in English, and a restore that couldn't start after a Tankard upgrade talked about a run that never happened.
+- **No leftover file next to your Brewfile.** Quitting Tankard during an export could leave a hidden temporary file there. The next export of that Brewfile removes it.
 - **VoiceOver reads less noise.** It no longer reads the names of decorative pictures or a "bullet" before each release note, and Put Back, Reinstall, Remove and Show in Finder say which package they are for.
 
 ## [0.9.19] - 2026-12-28

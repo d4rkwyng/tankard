@@ -17,7 +17,10 @@
 "%@ %@ is back. The newer app couldn't be deleted; it is next to it, as %@." = "%@ %@ 已恢复。无法删除较新的 App；它就在旁边，名为 %@。";
 "%@ %@ is in place but didn't check out, and Tankard couldn't switch back (%@). The newer app is next to it, as %@." = "%@ %@ 已就位，但未通过检查，Tankard 也无法换回（%@）。较新的 App 就在旁边，名为 %@。";
 "%@ %@ is installed but not linked, so its commands may not work in Terminal. To link it, run: brew link %@" = "%1$@ %2$@ 已安装但未链接，因此它的命令在“终端”中可能无法使用。要链接它，请运行：brew link %3$@";
+"%@ %@ is no longer in the Cellar (%@ is gone or is not a keg folder), so %@ %@ is the only version left." = "%1$@ %2$@ 已不在 Cellar 中（%3$@ 不存在或不是版本文件夹），因此 %4$@ %5$@ 是仅剩的版本。";
+"%@ %@ is no longer in the Cellar (%@ is gone or is not a keg folder; brew cleanup removed it)." = "%1$@ %2$@ 已不在 Cellar 中（%3$@ 不存在或不是版本文件夹；brew cleanup 已将其移除）。";
 "%@ %@ is replaced by the copy Tankard kept of %@, and the newer app is deleted." = "%@ %@ 将被 Tankard 保留的 %@ 副本替换，较新的 App 会被删除。";
+"%@ %@ is the only version left in the Cellar." = "%1$@ %2$@ 是 Cellar 中仅剩的版本。";
 "%@ %@ needs administrator rights" = "%@ %@ 需要管理员权限";
 "%@ %@ so far" = "已下载 %@ %@";
 "%@ %@ still installed" = "%1$@ %2$@ 仍已安装";
@@ -30,6 +33,7 @@
 "%@ (%lld of %lld)" = "%@ (%lld / %lld)";
 "%@ (Homebrew record: %@)" = "%@（Homebrew 记录：%@）";
 "%@ (hidden by filter)" = "%@（已被筛选隐藏）";
+"%@ already points at %@ %@, the version being restored, so the uninstall might remove it." = "%1$@ 已指向要恢复的版本 %2$@ %3$@，因此卸载可能会将其移除。";
 "%@ and %lld more" = "%@ 及另外 %lld 个";
 "%@ and more" = "%@ 等";
 "%@ are open, so their upgrades will be held. The result will say how to upgrade them." = "%@ 已打开，因此它们的升级将暂缓。结果中会说明如何升级。";
@@ -109,12 +113,14 @@
 "%@ of %@ %@ (%lld%%)" = "%@ / %@ %@（%lld%%）";
 "%@ of %@ bottled" = "%@/%@ 已有 bottle";
 "%@ on disk" = "磁盘上 %@";
+"%@ points at a folder the plan did not show, so the uninstall might remove %@ %@." = "%1$@ 指向计划中未显示的文件夹，因此卸载可能会移除 %2$@ %3$@。";
 "%@ printed JSON Tankard couldn't read: %@" = "%@ 输出了 Tankard 无法读取的 JSON：%@";
 "%@ quit before Tankard could confirm the update. Open it again." = "在 Tankard 确认更新之前，%@ 已退出。请再次打开它。";
 "%@ reinstalled" = "%@ 已重新安装";
 "%@ restarted." = "%@ 已重新启动。";
 "%@ runs as %@: %@ needs sudo" = "%@ 以 %@ 身份运行：%@ 需要 sudo";
 "%@ s" = "%@ 秒";
+"%@ stays installed as it is." = "%@ 保持现有安装状态。";
 "%@ stays installed, because it is needed by %@." = "%1$@ 将保留安装，因为 %2$@ 需要它。";
 "%@ stopped" = "%@ 已停止";
 "%@ timed out. Tankard stopped it so other Homebrew commands can run." = "%@ 已超时。Tankard 已将其停止，以便其他 Homebrew 命令可以运行。";
@@ -138,6 +144,7 @@
 "%@ wasn't replaced." = "%@ 未被替换。";
 "%@ wasn't replaced; it is as it was." = "%@ 未被替换，保持原样。";
 "%@ wasn't replaced; it is as it was. Tankard kept a copy of it at %@." = "%1$@ 未被替换，保持原样。Tankard 在 %2$@ 保留了一份副本。";
+"%@ wasn't uninstalled: Tankard is still checking %@. Try again in a moment." = "%1$@ 未卸载：Tankard 仍在检查 %2$@。请稍后重试。";
 "%@ will be adopted as %@. Other casks install an app with this name (%@): brew upgrade follows the cask you adopt, so make sure it's the right one." = "%@ 将作为 %@ 接管。还有其他 cask 安装同名应用(%@):brew upgrade 会跟随你接管的 cask,请确认它是正确的那个。";
 "%@ would be installed too" = "也会安装 %@";
 "%@ · %lld" = "%@ · %lld";
@@ -325,6 +332,7 @@
 "An uninstall stopped partway. Homebrew kept %@ at %@, and there is another one at %@. Tankard won't touch either. Move the one you don't want to the Trash, then refresh." = "卸载中途停止了。Homebrew 将 %1$@ 保留在 %2$@，而 %3$@ 还有另一个。Tankard 不会改动任何一个。请将不需要的那个移到废纸篓，然后刷新。";
 "An upgrade or a Put Back is using this copy." = "升级或放回操作正在使用此副本。";
 "An upgrade you start quits this app first. Automatic updates never quit an app: they wait until it is closed." = "由你启动的升级会先退出此 App。自动更新绝不会退出 App，而是等到它关闭。";
+"Another %@ keg (%@) is in the Cellar, so linking after the uninstall would not restore %@ %@." = "Cellar 中还有 %1$@ 的另一个版本（%2$@），因此卸载后重新链接不会恢复 %3$@ %4$@。";
 "Another Homebrew command is running" = "另一个 Homebrew 命令正在运行";
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "另一个 Homebrew 命令占用了 brew 的锁。请在它完成后重试。";
 "Another Homebrew run (in Terminal, or another app) was probably installing the same package at the same moment. Retry once it has finished." = "另一个 Homebrew 进程（在“终端”或其他 App 中）可能正在同时安装同一个软件包。请在它完成后重试。";
@@ -393,7 +401,10 @@
 "Built into Homebrew" = "Homebrew 内置";
 "Can roll back" = "可回滚";
 "Can't adopt" = "无法接管";
+"Can't list the kegs of %@ in the Cellar, so the uninstall might remove %@ %@." = "无法列出 Cellar 中 %1$@ 的版本，因此卸载可能会移除 %2$@ %3$@。";
 "Can't reach the network yet: brew keeps retrying. Check the connection, or use Stop Now." = "暂时无法连接网络：brew 会继续重试。请检查网络连接，或使用“立即停止”。";
+"Can't read the Cellar, so the uninstall might remove %@ %@." = "无法读取 Cellar，因此卸载可能会移除 %1$@ %2$@。";
+"Can't read where %@ points, so the uninstall might remove %@ %@." = "无法读取 %1$@ 指向的位置，因此卸载可能会移除 %2$@ %3$@。";
 "Can't roll back automatically: %@" = "无法自动回滚：%@";
 "Can't uninstall: needed by %lld installed packages" = "无法卸载：%lld 个已安装的软件包需要它";
 "Cancel" = "取消";
@@ -431,6 +442,7 @@
 "Checking what Clean Up would free…" = "正在检查清理可释放的空间…";
 "Checking what brew upgraded…" = "正在检查 brew 升级了哪些软件包…";
 "Checking what can be removed…" = "正在检查可以移除的内容…";
+"Checking what else goes with %@…" = "正在检查随 %@ 一起移除的内容…";
 "Checking what is still installed…" = "正在检查仍已安装的内容…";
 "Checking what the install from your last session left…" = "正在检查上次会话的安装留下的状态…";
 "Checking what the stop left…" = "正在检查停止后留下的状态…";
@@ -551,6 +563,7 @@
 "Don't Skip" = "不再跳过";
 "Don't Skip %@" = "不再跳过 %@";
 "Don't quit running apps during upgrades" = "升级期间不退出正在运行的 App";
+"Don't uninstall" = "不卸载";
 "Done" = "完成";
 "Done, with a step skipped" = "已完成，跳过了一个步骤";
 "Done, with a warning" = "完成，但有警告";
@@ -1572,9 +1585,12 @@
 "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready." = "由于屏幕已锁定，密码请求已取消。未做任何更改；准备好后请再运行一次。";
 "The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "由于屏幕已锁定，密码请求已取消。未做任何更改；请使用“重试”。";
 "The pin command didn't start. Pin %@ so Upgrade All and automatic updates leave it out." = "固定命令未能启动。请固定 %@，以便“全部升级”和自动更新继续跳过它。";
+"The plan does not say which %@ version the uninstall removes." = "计划未说明卸载会移除 %@ 的哪个版本。";
 "The record of when each version was first seen was damaged, so some waits started again." = "首次看到各版本的时间记录已损坏，因此部分等待已重新开始。";
+"The restore did not start: Tankard was upgraded and the new version isn't running yet. Relaunch Tankard, then restore again." = "恢复未开始：Tankard 已更新，但新版本尚未运行。请重新启动 Tankard，然后再次恢复。";
 "The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "回滚的卸载没有开始。Tankard 无法确认 Homebrew 的 autoremove 保持关闭，因此 brew 还可能卸载恢复列表中没有的 formula。请检查 %@：它必须可读，包含 HOMEBREW_NO_AUTOREMOVE=1 或没有这一行，并且任何 HOMEBREW_XDG_CONFIG_HOME 行都必须是完整路径。";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "服务器对该软件包的下载返回了 404（未找到）。用同一地址重试会以同样方式失败；brew update 可能会带来新的地址。";
+"The uninstall of %@ does not say which version to keep, so it was not run. %@ stays installed as it is." = "卸载 %1$@ 时未说明要保留哪个版本，因此未运行。%2$@ 保持现有安装状态。";
 "The uninstall stopped partway, after Homebrew had moved it to its own folder: %@. Put it back, or finish uninstalling it." = "卸载中途停止了，此前 Homebrew 已将 App 移到它自己的文件夹：%@。请将它放回，或完成卸载。";
 "The upgrade finished" = "升级已完成";
 "The upgrade finished with problems" = "升级已完成，但有问题";
@@ -1844,6 +1860,7 @@
 "adopted" = "已接管";
 "and %lld more" = "及另外 %lld 个";
 "and %lld more…" = "以及另外 %lld 项…";
+"another version" = "其他版本";
 "at" = "于";
 "at least %@ on the Intelbrew builder" = "在 Intelbrew 构建器上至少为 %@";
 "auto" = "自动";

@@ -555,7 +555,10 @@ public final class AppStore {
 
     /// "Uninstall and remove these": the uninstall runs, with the list the
     /// user saw as the only extra it may remove (asked again right before).
-    public func confirmUninstallAutoremoveReview() {
+    /// `shown`: the list that was on screen; a click on one that was
+    /// replaced since does nothing.
+    public func confirmUninstallAutoremoveReview(_ shown: UUID? = nil) {
+        if let shown, let now = uninstallAutoremoveReview?.id, shown != now { return }
         guard let review = uninstallAutoremoveReview, let pending = pendingUninstallReview, pending.id == review.id else {
             uninstallAutoremoveReview = nil
             pendingUninstallReview = nil
@@ -563,25 +566,29 @@ public final class AppStore {
         }
         uninstallAutoremoveReview = nil
         pendingUninstallReview = nil
-        Task {
-            let before = upgrade?.id, notice = busyNoticeToken
-            await startSession(.uninstall, packages: pending.targets, isRetry: pending.isRetry, skipGate: pending.skipGate,
-                               skipCheck: pending.skipCheck, fromActivity: pending.fromActivity,
-                               autoremoveVetted: Set(review.extras))
-            // Something took brew since the list was asked for: say so,
-            // unless the start did or waits for an answer itself.
-            guard upgrade?.id == before, appManagementPrompt == nil, busyNoticeToken == notice,
-                  appManagementGrantCheck == nil, newRunBlocked else { return }
-            showBusyNotice(Self.notStartedNotice(pending.targets.first.map { BrewCommands.display(BrewCommands.uninstallArguments(for: $0)) }
-                                                     ?? String(localized: "Uninstall"),
-                                                 running: quickAction, upgrading: isUpgrading || autoUpdate.isRunning))
-        }
+        Task { await startReviewedUninstall(pending, vetted: Set(review.extras)) }
+    }
+
+    /// The uninstall brew was asked about, with the extras it may remove.
+    private func startReviewedUninstall(_ pending: PendingUninstallReview, vetted: Set<String>) async {
+        let before = upgrade?.id, notice = busyNoticeToken
+        await startSession(.uninstall, packages: pending.targets, isRetry: pending.isRetry, skipGate: pending.skipGate,
+                           skipCheck: pending.skipCheck, fromActivity: pending.fromActivity,
+                           autoremoveVetted: vetted)
+        // Something took brew since the list was asked for: say so,
+        // unless the start did or waits for an answer itself.
+        guard upgrade?.id == before, appManagementPrompt == nil, busyNoticeToken == notice,
+              appManagementGrantCheck == nil, newRunBlocked else { return }
+        showBusyNotice(Self.notStartedNotice(pending.targets.first.map { BrewCommands.display(BrewCommands.uninstallArguments(for: $0)) }
+                                                 ?? String(localized: "Uninstall"),
+                                             running: quickAction, upgrading: isUpgrading || autoUpdate.isRunning))
     }
 
     /// Cancel: nothing is uninstalled.
     public func cancelUninstallAutoremoveReview() {
         uninstallReviewTask?.cancel()
         uninstallReviewTask = nil
+        uninstallLook = nil
         uninstallAutoremoveReview = nil
         pendingUninstallReview = nil
     }
@@ -611,6 +618,23 @@ public final class AppStore {
 
     func promptedRun(_ p: AppManagementPrompt) -> PromptedRun? { promptedRun?.id == p.id ? promptedRun : nil }
     @ObservationIgnored var uninstallReviewTask: Task<Void, Never>?
+
+    /// The question to brew that comes before an uninstall, while it runs:
+    /// the window shows it, and a second uninstall doesn't take its place.
+    struct UninstallLook: Equatable {
+        var id = UUID()
+        var subject: String
+        var since = Date()
+    }
+
+    var uninstallLook: UninstallLook?
+    /// After this long a new uninstall may take over from one brew never answered.
+    @ObservationIgnored var uninstallLookPatience: TimeInterval = 60
+
+    /// "Checking what else…" for the status bar; nil: no such question is open.
+    public var uninstallLookNote: String? {
+        uninstallLook.map { String(localized: "Checking what else goes with \($0.subject)…") }
+    }
     /// For the run the review starts (UpgradeSession.uninstallStaysNote).
     @ObservationIgnored var uninstallStaysNote: String?
 
@@ -623,6 +647,15 @@ public final class AppStore {
     func reviewUninstallAutoremove(_ requested: [Package], isRetry: Bool, skipGate: Bool, fromActivity: Bool,
                                    skipCheck: ((Package) -> CommandQueue.SkipCheck?)?) {
         guard let client = try? resolvedClient(), let detection = report?.intelbrew, let first = requested.first else { return }
+        func subject(_ packages: [Package]) -> String {
+            var names: [String] = []
+            for p in packages where !names.contains(p.name) { names.append(p.name) }
+            return names.joined(separator: ", ")
+        }
+        if let look = uninstallLook, Date().timeIntervalSince(look.since) < uninstallLookPatience {
+            showBusyNotice(String(localized: "\(subject(requested)) wasn't uninstalled: Tankard is still checking \(look.subject). Try again in a moment."))
+            return
+        }
         var env = client.environment(for: detection, readOnly: false)
         env["HOMEBREW_NO_AUTO_UPDATE"] = "1"
         env.merge(Self.uninstallEnvironment(.uninstall)) { $1 }
@@ -636,13 +669,14 @@ public final class AppStore {
         // needs brew's --formula or --cask.
         let formulaNames = Set(packages.filter { $0.kind == .formula }.map(\.name))
         let shared = Set(packages.filter { $0.kind == .cask && formulaNames.contains($0.name) }.map(\.name))
+        let look = UninstallLook(subject: subject(requested))
+        uninstallLook = look
         uninstallReviewTask = Task { [weak self] in
+            defer { if let self, self.uninstallLook?.id == look.id { self.uninstallLook = nil } }
             let reviewed = await Self.uninstallReview(requested, sharedNames: shared, brew: brew, runner: runner, env: env)
             guard let self, !Task.isCancelled else { return }
+            self.uninstallLook = nil
             let targets = reviewed.targets
-            var names: [String] = []
-            for p in targets where !names.contains(p.name) { names.append(p.name) }
-            let subject = names.joined(separator: ", ")
             self.uninstallStaysNote = Self.uninstallStaysText(reviewed.stays)
             let extras: [String]
             switch reviewed.answer {
@@ -658,15 +692,15 @@ public final class AppStore {
             case .extras(let names):
                 extras = names
             }
+            let review = UninstallAutoremoveReview(subject: subject(targets), extras: extras, staysNote: self.uninstallStaysNote)
+            let pending = PendingUninstallReview(id: review.id, targets: targets, isRetry: isRetry,
+                                                 skipGate: skipGate, fromActivity: fromActivity, skipCheck: skipCheck)
             if extras.isEmpty {
                 // Nothing beyond what was named: no confirmation to ask for.
-                await self.startSession(.uninstall, packages: targets, isRetry: isRetry, skipGate: skipGate, skipCheck: skipCheck,
-                                  fromActivity: fromActivity, autoremoveVetted: [])
+                await self.startReviewedUninstall(pending, vetted: [])
                 return
             }
-            let review = UninstallAutoremoveReview(subject: subject, extras: extras, staysNote: self.uninstallStaysNote)
-            self.pendingUninstallReview = PendingUninstallReview(id: review.id, targets: targets, isRetry: isRetry,
-                                                                 skipGate: skipGate, fromActivity: fromActivity, skipCheck: skipCheck)
+            self.pendingUninstallReview = pending
             self.uninstallAutoremoveReview = review
         }
     }
@@ -704,7 +738,9 @@ public final class AppStore {
         // Too old is brew's own words and nothing else: brew 7.0.12 and older print
         // "Error: invalid option: --dry-run" (the option arrived in 7.0.13). Any other failure
         // (a lock, the network, an unknown formula) is refused with brew's error, never "too old".
-        if result.exitCode != 0, Self.withoutColor(result.stderrString).contains("invalid option: --dry-run") {
+        if result.exitCode != 0,
+           Self.withoutColor(result.stderrString + "\n" + result.stdoutString).split(whereSeparator: \.isNewline)
+               .contains(where: { $0.trimmingCharacters(in: .whitespaces) == "Error: invalid option: --dry-run" }) {
             return .tooOld
         }
         if result.exitCode != 0, let r = Self.uninstallNeeded(Self.withoutColor(result.stderrString)) {
@@ -831,7 +867,9 @@ public final class AppStore {
         if cask { return lines.contains("Would uninstall Cask \(name)") }
         return lines.contains { l in
             guard l.hasPrefix("Would uninstall ") else { return false }
-            let word = l.dropFirst("Would uninstall ".count).prefix { $0 != " " }
+            // brew always gives the version: a line without one was cut short.
+            let parts = l.dropFirst("Would uninstall ".count).split(separator: " ")
+            guard parts.count >= 2, let word = parts.first else { return false }
             return word == name || word.hasSuffix("/" + name)
         }
     }
@@ -847,7 +885,12 @@ public final class AppStore {
     /// `second`, on one line, at most 300 characters. "" when both are empty.
     nonisolated static func brewSaid(_ first: String, _ second: String) -> String {
         func lines(_ t: String) -> [String] {
-            t.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            // Control characters and text-direction marks have no place in a notice.
+            t.split(whereSeparator: \.isNewline).map { line in
+                String(String.UnicodeScalarView(line.unicodeScalars.filter {
+                    $0.properties.generalCategory != .control && $0.properties.generalCategory != .format
+                })).trimmingCharacters(in: .whitespaces)
+            }.filter { !$0.isEmpty }
         }
         let all = lines(first) + lines(second)
         let errors = all.filter { $0.hasPrefix("Error:") }
@@ -856,9 +899,9 @@ public final class AppStore {
         return text.count > 300 ? String(text.prefix(300)) + "..." : text
     }
 
-    /// `text` without ANSI color sequences (`ESC [ ... m`).
+    /// `text` without terminal codes (color, cursor, titles), its lines ended by "\n".
     nonisolated static func withoutColor(_ text: String) -> String {
-        text.replacingOccurrences(of: "\u{1B}\\[[0-9;]*m", with: "", options: .regularExpression)
+        TerminalEscapes.strip(text).replacingOccurrences(of: "\r\n", with: "\n")
     }
 
     /// The N of every "Would autoremove N unneeded formula(e)" header in brew's output, added up.
