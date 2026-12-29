@@ -89,7 +89,7 @@ struct WelcomeView: View {
             .controlSize(.large)
             .disabled(store.isRefreshing)
             if case .missing = store.homebrewState {
-                Text("Tankard looked in /opt/homebrew and /usr/local, where Homebrew is installed for every account on this Mac.")
+                Text("Tankard checked /opt/homebrew and /usr/local for a Homebrew installed by any account on this Mac.")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

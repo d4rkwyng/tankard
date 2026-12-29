@@ -1458,6 +1458,7 @@
 "Tankard can't replace itself while it's open, so it keeps no copy of itself." = "Tankard can't replace itself while it's open, so it keeps no copy of itself.";
 "Tankard can't save when it first saw each version. Waits count from when that began, so some versions may not wait." = "Tankard can't save when it first saw each version. Waits count from when that began, so some versions may not wait.";
 "Tankard cannot manage Homebrew on this account" = "Tankard cannot manage Homebrew on this account";
+"Tankard checked /opt/homebrew and /usr/local for a Homebrew installed by any account on this Mac." = "Tankard checked /opt/homebrew and /usr/local for a Homebrew installed by any account on this Mac.";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app.";
 "Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed." = "Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed.";
 "Tankard couldn't check %@ after the stop. Run it again if it misbehaves." = "Tankard couldn't check %@ after the stop. Run it again if it misbehaves.";
@@ -1494,7 +1495,6 @@
 "Tankard kept what Homebrew left of %@ from %@." = "Tankard kept what Homebrew left of %@ from %@.";
 "Tankard leaves this app's upgrades out of Upgrade All, the counts and auto-update. Its own updater keeps it current. brew upgrade in Terminal can still upgrade it." = "Tankard leaves this app's upgrades out of Upgrade All, the counts and auto-update. Its own updater keeps it current. brew upgrade in Terminal can still upgrade it.";
 "Tankard lists every newer version of this cask, upgrades it with Upgrade All and auto-update, and replaces the app the way brew does." = "Tankard lists every newer version of this cask, upgrades it with Upgrade All and auto-update, and replaces the app the way brew does.";
-"Tankard looked in /opt/homebrew and /usr/local, where Homebrew is installed for every account on this Mac." = "Tankard looked in /opt/homebrew and /usr/local, where Homebrew is installed for every account on this Mac.";
 "Tankard needs App Management permission. Allow it in System Settings → Privacy & Security → App Management, relaunch Tankard, then try again." = "Tankard needs App Management permission. Allow it in System Settings → Privacy & Security → App Management, relaunch Tankard, then try again.";
 "Tankard needs your password" = "Tankard needs your password";
 "Tankard never runs sudo. Run this in Terminal:" = "Tankard never runs sudo. Run this in Terminal:";

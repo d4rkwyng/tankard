@@ -1458,6 +1458,7 @@
 "Tankard can't replace itself while it's open, so it keeps no copy of itself." = "Tankard kann sich nicht selbst ersetzen, solange es geöffnet ist, und behält deshalb keine Kopie von sich.";
 "Tankard can't save when it first saw each version. Waits count from when that began, so some versions may not wait." = "Tankard kann nicht speichern, wann es jede Version zum ersten Mal gesehen hat. Wartezeiten zählen ab dem Beginn dieses Problems, manche Versionen warten also vielleicht nicht.";
 "Tankard cannot manage Homebrew on this account" = "Tankard kann Homebrew auf diesem Konto nicht verwalten";
+"Tankard checked /opt/homebrew and /usr/local for a Homebrew installed by any account on this Mac." = "Tankard hat in /opt/homebrew und /usr/local nach einem Homebrew gesucht, das irgendein Konto auf diesem Mac installiert hat.";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard vergleicht die Version jeder App mit der von Homebrew. Stimmen sie überein, übernimmt Homebrew die Updates, ohne die App zu verschieben.";
 "Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed." = "Tankard konnte die vorhandene Brewfile nicht sichern und hat sie deshalb nicht ersetzt. Nichts wurde geändert.";
 "Tankard couldn't check %@ after the stop. Run it again if it misbehaves." = "Tankard konnte %@ nach dem Stopp nicht prüfen. Führe es erneut aus, falls es Probleme macht.";
@@ -1494,7 +1495,6 @@
 "Tankard kept what Homebrew left of %@ from %@." = "Tankard hat das behalten, was Homebrew von %1$@ übrig gelassen hat (%2$@).";
 "Tankard leaves this app's upgrades out of Upgrade All, the counts and auto-update. Its own updater keeps it current. brew upgrade in Terminal can still upgrade it." = "Tankard lässt Upgrades dieser App aus „Alle upgraden“, den Zählern und Auto-Update heraus. Ihr eigener Updater hält sie aktuell. brew upgrade im Terminal kann sie weiterhin upgraden.";
 "Tankard lists every newer version of this cask, upgrades it with Upgrade All and auto-update, and replaces the app the way brew does." = "Tankard zeigt jede neuere Version dieses Casks, upgradet es mit „Alle upgraden“ und Auto-Update und ersetzt die App wie brew.";
-"Tankard looked in /opt/homebrew and /usr/local, where Homebrew is installed for every account on this Mac." = "Tankard hat in /opt/homebrew und /usr/local gesucht, wo Homebrew für alle Konten auf diesem Mac installiert wird.";
 "Tankard needs App Management permission. Allow it in System Settings → Privacy & Security → App Management, relaunch Tankard, then try again." = "Tankard braucht die App-Verwaltung. Erlaube sie in „Datenschutz & Sicherheit“ → „App-Verwaltung“, starte Tankard neu und versuche es erneut.";
 "Tankard needs your password" = "Tankard braucht dein Passwort";
 "Tankard never runs sudo. Run this in Terminal:" = "Tankard führt nie sudo aus. Führe dies im Terminal aus:";

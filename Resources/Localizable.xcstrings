@@ -81534,6 +81534,58 @@
         }
       }
     },
+    "Tankard checked /opt/homebrew and /usr/local for a Homebrew installed by any account on this Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard hat in /opt/homebrew und /usr/local nach einem Homebrew gesucht, das irgendein Konto auf diesem Mac installiert hat."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard a cherché dans /opt/homebrew et /usr/local un Homebrew installé par n’importe quel compte de ce Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard ha buscado en /opt/homebrew y /usr/local un Homebrew instalado por cualquier cuenta de este Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankardは、このMacのいずれかのアカウントがインストールしたHomebrewがないか、/opt/homebrewと/usr/localを確認しました。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 已在 /opt/homebrew 和 /usr/local 中查找此 Mac 上任一账户安装的 Homebrew。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard procurou em /opt/homebrew e /usr/local um Homebrew instalado por qualquer conta deste Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard ha cercato in /opt/homebrew e /usr/local un Homebrew installato da qualsiasi account di questo Mac."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 이 Mac의 계정 중 하나가 설치한 Homebrew가 있는지 /opt/homebrew와 /usr/local을 확인했습니다."
+          }
+        }
+      }
+    },
     "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app.": {
       "localizations": {
         "de": {
@@ -83402,58 +83454,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tankard는 이 cask의 모든 새 버전을 표시하고, 모두 업그레이드와 자동 업데이트로 업그레이드하며, brew와 같은 방식으로 앱을 교체합니다."
-          }
-        }
-      }
-    },
-    "Tankard looked in /opt/homebrew and /usr/local, where Homebrew is installed for every account on this Mac.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tankard hat in /opt/homebrew und /usr/local gesucht, wo Homebrew für alle Konten auf diesem Mac installiert wird."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tankard a cherché dans /opt/homebrew et /usr/local, où Homebrew est installé pour tous les comptes de ce Mac."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tankard ha buscado en /opt/homebrew y /usr/local, donde Homebrew se instala para todas las cuentas de este Mac."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tankardは、このMacのすべてのアカウント用にHomebrewがインストールされる/opt/homebrewと/usr/localを確認しました。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tankard 已查找 /opt/homebrew 和 /usr/local，Homebrew 会安装在这些位置供此 Mac 上的所有账户使用。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Tankard procurou em /opt/homebrew e /usr/local, onde o Homebrew é instalado para todas as contas deste Mac."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tankard ha cercato in /opt/homebrew e /usr/local, dove Homebrew viene installato per tutti gli account di questo Mac."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tankard가 이 Mac의 모든 계정용으로 Homebrew가 설치되는 /opt/homebrew와 /usr/local을 확인했습니다."
           }
         }
       }

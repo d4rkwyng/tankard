@@ -1458,6 +1458,7 @@
 "Tankard can't replace itself while it's open, so it keeps no copy of itself." = "Tankard는 열려 있는 동안 스스로를 바꿀 수 없으므로 자신의 사본을 보관하지 않습니다.";
 "Tankard can't save when it first saw each version. Waits count from when that began, so some versions may not wait." = "Tankard가 각 버전을 처음 확인한 시점을 저장할 수 없습니다. 대기 기간은 이 문제가 시작된 때부터 계산되므로 일부 버전은 대기하지 않을 수 있습니다.";
 "Tankard cannot manage Homebrew on this account" = "이 계정에서 Tankard는 Homebrew를 관리할 수 없습니다";
+"Tankard checked /opt/homebrew and /usr/local for a Homebrew installed by any account on this Mac." = "Tankard가 이 Mac의 계정 중 하나가 설치한 Homebrew가 있는지 /opt/homebrew와 /usr/local을 확인했습니다.";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard는 각 앱의 버전을 Homebrew의 버전과 비교합니다. 일치하면 앱을 옮기지 않고 Homebrew가 업데이트를 맡습니다.";
 "Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed." = "Tankard가 기존 Brewfile을 백업하지 못해 교체하지 않았습니다. 변경된 내용은 없습니다.";
 "Tankard couldn't check %@ after the stop. Run it again if it misbehaves." = "중지 후 Tankard가 %@을(를) 확인할 수 없었습니다. 문제가 있으면 다시 실행하세요.";
@@ -1494,7 +1495,6 @@
 "Tankard kept what Homebrew left of %@ from %@." = "Tankard가 Homebrew가 %1$@에서 남긴 것(%2$@)을 보관했습니다.";
 "Tankard leaves this app's upgrades out of Upgrade All, the counts and auto-update. Its own updater keeps it current. brew upgrade in Terminal can still upgrade it." = "Tankard는 이 앱의 업그레이드를 모두 업그레이드, 개수 표시, 자동 업데이트에서 제외합니다. 앱 자체 업데이터가 최신 상태로 유지합니다. 터미널의 brew upgrade로는 여전히 업그레이드할 수 있습니다.";
 "Tankard lists every newer version of this cask, upgrades it with Upgrade All and auto-update, and replaces the app the way brew does." = "Tankard는 이 cask의 모든 새 버전을 표시하고, 모두 업그레이드와 자동 업데이트로 업그레이드하며, brew와 같은 방식으로 앱을 교체합니다.";
-"Tankard looked in /opt/homebrew and /usr/local, where Homebrew is installed for every account on this Mac." = "Tankard가 이 Mac의 모든 계정용으로 Homebrew가 설치되는 /opt/homebrew와 /usr/local을 확인했습니다.";
 "Tankard needs App Management permission. Allow it in System Settings → Privacy & Security → App Management, relaunch Tankard, then try again." = "Tankard에 앱 관리 권한이 필요합니다. 시스템 설정 → 개인정보 보호 및 보안 → 앱 관리에서 허용하고 Tankard를 다시 시작한 다음 다시 시도하세요.";
 "Tankard needs your password" = "Tankard에 암호가 필요합니다";
 "Tankard never runs sudo. Run this in Terminal:" = "Tankard는 sudo를 실행하지 않습니다. 터미널에서 실행하세요:";

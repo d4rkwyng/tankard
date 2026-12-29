@@ -1458,6 +1458,7 @@
 "Tankard can't replace itself while it's open, so it keeps no copy of itself." = "Tankard 在运行时无法替换自身，因此不保留自己的副本。";
 "Tankard can't save when it first saw each version. Waits count from when that began, so some versions may not wait." = "Tankard 无法保存首次看到各版本的时间。等待从此问题出现时算起，因此某些版本可能不会等待。";
 "Tankard cannot manage Homebrew on this account" = "Tankard 无法在此账户上管理 Homebrew";
+"Tankard checked /opt/homebrew and /usr/local for a Homebrew installed by any account on this Mac." = "Tankard 已在 /opt/homebrew 和 /usr/local 中查找此 Mac 上任一账户安装的 Homebrew。";
 "Tankard checks each app's version against Homebrew's. When they match, Homebrew takes over updates without moving the app." = "Tankard 会将每个 App 的版本与 Homebrew 的版本对比。版本一致时，Homebrew 会接管更新，而不移动该 App。";
 "Tankard couldn't back up the existing Brewfile, so it didn't replace it. Nothing was changed." = "Tankard 无法备份现有的 Brewfile，因此没有替换它。未做任何更改。";
 "Tankard couldn't check %@ after the stop. Run it again if it misbehaves." = "停止后 Tankard 无法检查 %@。如有异常请再运行一次。";
@@ -1494,7 +1495,6 @@
 "Tankard kept what Homebrew left of %@ from %@." = "Tankard 保留了 Homebrew 从 %1$@ 留下的内容（%2$@）。";
 "Tankard leaves this app's upgrades out of Upgrade All, the counts and auto-update. Its own updater keeps it current. brew upgrade in Terminal can still upgrade it." = "Tankard 会将此 App 的升级排除在“全部升级”、计数和自动更新之外。它自带的更新程序会使其保持最新。在终端中使用 brew upgrade 仍可升级它。";
 "Tankard lists every newer version of this cask, upgrades it with Upgrade All and auto-update, and replaces the app the way brew does." = "Tankard 会列出此 cask 的每个新版本，通过“全部升级”和自动更新进行升级，并以 brew 的方式替换 App。";
-"Tankard looked in /opt/homebrew and /usr/local, where Homebrew is installed for every account on this Mac." = "Tankard 已查找 /opt/homebrew 和 /usr/local，Homebrew 会安装在这些位置供此 Mac 上的所有账户使用。";
 "Tankard needs App Management permission. Allow it in System Settings → Privacy & Security → App Management, relaunch Tankard, then try again." = "Tankard 需要“App 管理”权限。请在“系统设置”→“隐私与安全性”→“App 管理”中允许，重新启动 Tankard，然后重试。";
 "Tankard needs your password" = "Tankard 需要你的密码";
 "Tankard never runs sudo. Run this in Terminal:" = "Tankard 从不运行 sudo。请在“终端”中运行：";
