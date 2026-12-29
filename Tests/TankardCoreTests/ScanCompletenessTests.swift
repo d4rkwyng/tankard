@@ -28,13 +28,16 @@ struct ScanCompletenessTests {
         }
     }
 
-    /// The fixture's xz and iterm2; `dropped`: brew lists them with nothing installed.
+    /// xz and a cask named iterm2; `dropped`: brew lists them with nothing installed.
     func json(dropped: Bool = false) throws -> Data {
         var root = try #require(JSONSerialization.jsonObject(with: Fixture.data("sonoma-intelbrew-info")) as? [String: Any])
         var f = try #require((root["formulae"] as? [[String: Any]])?.first { $0["name"] as? String == "xz" })
-        var c = try #require((root["casks"] as? [[String: Any]])?.first)
+        // The Intelbrew list has no casks.
+        let casks = try #require(JSONSerialization.jsonObject(with: Fixture.data("copilot-money-info")) as? [String: Any])
+        var c = try #require((casks["casks"] as? [[String: Any]])?.first)
         c["token"] = "iterm2"
         c["full_token"] = "iterm2"
+        c["installed"] = "3.6.6"
         if dropped {
             f["installed"] = [[String: Any]]()
             c["installed"] = NSNull()
