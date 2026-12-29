@@ -97,6 +97,7 @@ and automatic updates never ask.
 - It **would compile**, and you ticked **Skip packages that would compile**.
 - Its new version **needs Linux**: "This update no longer supports macOS".
 - It's an app **your remote connection runs on**. See [Working remotely](#working-remotely).
+- The app is **open**, and you set it to **Skip it** while it is. See [Upgrade](#upgrade).
 
 Automatic updates skip more: see [Automatic updates](#automatic-updates).
 
@@ -256,7 +257,8 @@ nobody has used it for 10 minutes. A missed run happens at the next chance.
 
 - packages that would compile, or make something else compile
 - pinned, skipped and waiting versions, and packages that would pull one in
-- apps that are open or need your password
+- apps that need your password
+- apps that are open, unless you chose to leave them open during upgrades
 - apps that update themselves, unless you include them
 - remote-connection apps while someone is connected
 - Tankard itself
@@ -297,7 +299,8 @@ Intelbrew mode). Search covers Homebrew's catalog and every tap you added.
 Select a package and click **Uninstall…**, or right-click a selection for several. Tankard
 asks Homebrew what else would go, and shows you before anything is removed.
 
-- **Something still needs it:** uninstall is blocked, and the sheet says what needs it.
+- **Something still needs it:** that package stays, and Tankard says what needs it. Others you
+  selected are still uninstalled.
 - **Dependencies nothing else needs** are listed. **Also remove these** is on by default.
 - **An app's settings and data:** turn on **Also remove its settings and data** to see exactly
   which files would go, and which are deleted for good rather than moved to the Trash. Quit the

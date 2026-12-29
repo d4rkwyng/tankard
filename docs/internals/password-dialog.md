@@ -36,7 +36,8 @@ the user could replace brew itself. The same is true in Terminal.
 - Two or more such casks run as one `brew upgrade --cask a b c`, after the other upgrades. A
   started group isn't stopped partway. Afterwards Tankard runs `sudo -k`.
 - Casks that get a [previous-version copy](apps.md#put-an-apps-previous-version-back) run alone,
-  because the copy is made between steps.
+  because the copy is made between steps. So do casks whose **If it's open** choice differs from the
+  setting, because brew takes one answer for the whole command.
 
 ## Behavior worth knowing
 

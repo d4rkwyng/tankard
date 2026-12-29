@@ -23,7 +23,7 @@ it shows whose bottle each package came from.
 - **Installed**: every formula and cask, badged by how it got there, with the brew command for each action.
 - **Upgrades**, all or only the ones you pick, with a live log, Stop, Retry, and a warning before anything compiles from source.
 - **Before you upgrade**: **What's Changed** shows the release notes of packages from GitHub, and **Wait before upgrading** can hold new versions for up to 14 days (off by default).
-- **Open apps**: the plan names the apps an upgrade will close. If an old version is still running afterwards, Tankard offers **Restart**. Apps your remote connection runs on, such as Tailscale, stay out of Upgrade All while someone is using this Mac over Screen Sharing.
+- **Open apps**: the plan names the apps an upgrade will close. For each app you can choose what happens if it's open: quit it, leave it open or skip it. If an old version is still running afterwards, Tankard offers **Restart**. Apps your remote connection runs on, such as Tailscale, stay out of Upgrade All while someone is using this Mac over Screen Sharing.
 - **Discover**: browse the 50 most installed packages, or search and install any formula or cask, bottles first, with a warning when a package conflicts with one you have or doesn't support this Mac.
 - **Adopt Apps**: hand apps you installed yourself over to Homebrew.
 - **Uninstall and Reinstall** (one package or several), **Pin, Skip Version, Clean Up, Replace with Bottle**, services and taps (including Homebrew 7 trust). Uninstalling an app can also remove its settings and data.
