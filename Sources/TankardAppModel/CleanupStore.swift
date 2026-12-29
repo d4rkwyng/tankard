@@ -430,8 +430,26 @@ public struct UpgradePlan: Equatable, Sendable, Identifiable {
         return String(localized: "\(list) may need a restart afterward.")
     }
 
-    /// "These apps will be closed during the upgrade: Google Chrome, Visual
-    /// Studio Code." nil when none is open.
+    /// The mark on the row of a cask whose app the upgrade closes: the
+    /// icon's tooltip and VoiceOver label. nil: no mark.
+    public func closingMark(_ id: Package.ID) -> String? {
+        let names = runningCaskAppsToRun.filter { $0.packageID == id }.map(\.name)
+        return names.isEmpty ? nil : String(localized: "Closed during the upgrade: \(ListFormatter.localizedString(byJoining: names))")
+    }
+
+    /// The one line that explains that icon. The count tells about a marked
+    /// row the list has scrolled out of view.
+    public var closingIconNote: String? {
+        let n = Set(runningCaskAppsToRun.map(\.packageID)).count
+        guard n > 0 else { return nil }
+        return n == 1
+            ? String(localized: "The app with this icon will be closed during the upgrade and opened again afterwards. Save your work in it first.")
+            : String(localized: "The \(n) apps with this icon will be closed during the upgrade and opened again afterwards. Save your work in them first.")
+    }
+
+    /// The same with the names, for VoiceOver: "These apps will be closed
+    /// during the upgrade: Google Chrome, Visual Studio Code." nil when
+    /// none is open.
     public var runningAppsNote: String? {
         let names = runningAppsToRun
         guard !names.isEmpty else { return nil }
