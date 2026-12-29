@@ -33,7 +33,7 @@ silicon. brew is fake, settings are temporary, and nothing is downloaded.
 
 | Variable | Shows |
 |---|---|
-| `TANKARD_DEMO_NOBREW=intel\|arm64` | The welcome screen without Homebrew |
+| `TANKARD_DEMO_NOBREW=intel\|arm64\|otheraccount` | The welcome screen without Homebrew, or with one that another account owns |
 | `TANKARD_DEMO_ONBOARDING=1\|check` | The first-launch sheet |
 | `TANKARD_DEMO_UPGRADE=1\|plan`, `TANKARD_DEMO_PACE=0.5` | An upgrade running, or its plan; the log's speed |
 | `TANKARD_DEMO_INSTALL=1`, `TANKARD_DEMO_INSTALL_CONFIRM=1` | An install, or its compile warning |

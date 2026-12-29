@@ -31,6 +31,7 @@ struct LaunchOptions {
     var demoLeftovers = false
     /// TANKARD_DEMO_NOBREW=intel|arm64: the welcome screen, as on that Mac.
     var noBrew: MacHardware?
+    var noBrewOtherAccount = false
     /// 0.3, demo only: TANKARD_DEMO_UPGRADE=plan opens the upgrade sheet on
     /// its plan page (compile warnings); =1 still starts at once.
     var demoPlan = false
@@ -125,6 +126,7 @@ struct LaunchOptions {
         switch env["TANKARD_DEMO_NOBREW"]?.lowercased() {
         case "intel": o.noBrew = .intel
         case "arm64", "applesilicon": o.noBrew = .appleSilicon
+        case "otheraccount": o.noBrew = .appleSilicon; o.noBrewOtherAccount = true
         default: break
         }
         o.appearance = AppTheme(name: env["TANKARD_APPEARANCE"])
@@ -189,7 +191,7 @@ struct TankardApp: App {
         if options.script != nil { SelfInstall.e2eTap = SelfInstall.validE2ETap(env["TANKARD_E2E_SELF_TAP"]) }
         var deps: AppStore.Dependencies
         if let hw = options.noBrew {
-            deps = Demo.noBrewDependencies(hardware: hw)
+            deps = Demo.noBrewDependencies(hardware: hw, otherAccount: options.noBrewOtherAccount)
         } else {
             deps = options.demo.map {
                 Demo.dependencies($0, pace: options.demoPace, failAppManagement: options.demoAppManagement == "fail",

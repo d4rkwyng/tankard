@@ -238,6 +238,12 @@ struct V097QuitWhileHeldTests {
         #expect(!HomebrewProcesses.running(prefix: "/usr/local", table: ListTable([ruby]), uid: 501, me: 1), "another prefix")
         let other = ProcInfo(pid: 11, ppid: 1, pgid: 11, uid: 501, start: t0, path: "/usr/bin/ruby")
         #expect(!HomebrewProcesses.running(prefix: "/opt/homebrew", table: ListTable([other]), uid: 501, me: 1))
+        // On an Intel Mac brew's code is one folder down from the prefix.
+        let intel = BrewInstallation(brewPath: "/usr/local/bin/brew", prefix: "/usr/local", repository: "/usr/local/Homebrew")
+        let intelRuby = ProcInfo(pid: 12, ppid: 1, pgid: 12, uid: 501, start: t0,
+                                 path: "/usr/local/Homebrew/Library/Homebrew/vendor/portable-ruby/current/bin/ruby")
+        #expect(HomebrewProcesses.running(intel, table: ListTable([intelRuby]), uid: 501, me: 1), "an Intel Mac's brew")
+        #expect(!HomebrewProcesses.running(intel, table: ListTable([ruby, other]), uid: 501, me: 1))
     }
 
     func marker(_ p: Package, password: Bool? = nil, cask: Bool? = nil) -> HeldInstallMarker {

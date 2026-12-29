@@ -1001,6 +1001,8 @@ struct PackageTable: View {
                 VulnerableEmptyState(store: store)
             } else if store.report != nil && rows.isEmpty && store.searchFindsNothingInstalled {
                 NotInstalledEmptyState(store: store)
+            } else if store.nothingInstalledYet && rows.isEmpty {
+                NothingInstalledYetState(store: store)
             } else if store.report != nil && rows.isEmpty {
                 ContentUnavailableView(store.search.isEmpty ? String(localized: "Nothing here") : String(localized: "No matches"),
                                        systemImage: store.search.isEmpty ? "tray" : "magnifyingglass",
@@ -1280,6 +1282,22 @@ struct NoteMark: View {
         .help(help)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(text))
+    }
+}
+
+/// A new Homebrew has no packages: say where to start.
+struct NothingInstalledYetState: View {
+    var store: AppStore
+
+    var body: some View {
+        ContentUnavailableView {
+            Label(String(localized: "Nothing installed yet"), systemImage: "shippingbox")
+        } description: {
+            Text("Homebrew is ready. Find your first app or tool in Discover.")
+        } actions: {
+            Button("Open Discover") { store.tab = .discover }
+                .buttonStyle(.primaryAction)
+        }
     }
 }
 

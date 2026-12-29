@@ -9,6 +9,7 @@ public enum AccountRunabilityCopy {
         case .limitedNoSudo:
             return String(localized: "Tankard can manage Homebrew formulae on this account, but not administrator operations")
         case .readOnly:
+            if result.user == .administrator { return anotherAccountTitle(result.tree.ownerName) }
             return String(localized: "Tankard can only browse Homebrew on this account")
         case .blocked:
             return String(localized: "Tankard cannot manage Homebrew on this account")
@@ -22,6 +23,9 @@ public enum AccountRunabilityCopy {
         case .limitedNoSudo:
             return String(localized: "This Mac account is not an administrator, so sudo cannot run even with this account's password. Homebrew's folder is writable, so formulae can still be installed, upgraded and removed. Apps and other steps that need an administrator password cannot. Switch to an administrator account for those.")
         case .readOnly:
+            if result.user == .administrator {
+                return String(localized: "You can look at what's installed here. To install, upgrade or remove packages, log in to the account that installed Homebrew. Don't install Homebrew again: that takes it away from the other account.")
+            }
             return String(localized: "This Mac account is not an administrator, and Homebrew's folder (\(result.prefix)) is not writable by this user. Tankard can still show installed packages if Homebrew can run. To install, upgrade or remove packages, switch to the administrator account that owns Homebrew, grant this account write access, or use a Homebrew prefix this account owns.")
         case .blocked:
             return String(localized: "This Mac account is not an administrator, and Homebrew's folder (\(result.prefix)) is missing or cannot be read. Switch to the administrator account that owns Homebrew, or install Homebrew in a prefix this account owns.")
@@ -38,7 +42,7 @@ public enum AccountRunabilityCopy {
     }
 
     public static func healthDetail(_ result: AccountRunability) -> String {
-        if result.user == .administrator {
+        if result.user == .administrator, result.mode == .full {
             return String(localized: "This account is an administrator. Tankard can ask for the administrator password when a Homebrew step needs it.")
         }
         return bannerDetail(result) ?? String(localized: "This Mac account is not an administrator.")
@@ -57,6 +61,21 @@ public enum AccountRunabilityCopy {
         case .unreadable:
             return String(localized: "Homebrew folder cannot be read")
         }
+    }
+
+    /// Whose Homebrew it is, by name when macOS knows it.
+    public static func anotherAccountTitle(_ owner: String?) -> String {
+        guard let owner else { return String(localized: "Homebrew belongs to another account on this Mac") }
+        return String(localized: "Homebrew on this Mac belongs to \(owner)")
+    }
+
+    /// The welcome screen, when this account can't open that Homebrew.
+    public static func lockedDetail(_ locked: LockedHomebrew) -> String {
+        String(localized: "It's in \(locked.prefix), but this account isn't allowed to open it. To use Tankard, log in to the account that installed Homebrew.")
+    }
+
+    public static var lockedDontInstall: String {
+        String(localized: "Don't install Homebrew again from this account. That takes it away from the other account.")
     }
 
     public static var mutationsBlockedTitle: String {
@@ -80,6 +99,6 @@ public enum AccountRunabilityCopy {
     }
 
     public static var welcomeStandardUserNote: String {
-        String(localized: "Installing Homebrew needs an administrator account. This account is a standard user, so the installer will fail unless an administrator runs it.")
+        String(localized: "Installing Homebrew needs an administrator account, and this one is a standard account. Log in as an administrator, open Tankard there and install Homebrew.")
     }
 }

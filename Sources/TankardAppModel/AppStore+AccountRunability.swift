@@ -2,7 +2,7 @@ import Foundation
 import TankardCore
 
 extension AppStore {
-    /// True when this standard account cannot write Homebrew's folders.
+    /// True when this account cannot write Homebrew's folders.
     public var homebrewMutationsBlocked: Bool {
         switch accountRunability?.mode {
         case .readOnly, .blocked: return true
@@ -15,8 +15,8 @@ extension AppStore {
         accountRunability?.user == .standard
     }
 
-    /// Banner text at the top of the window; nil for an administrator, a
-    /// dismissed notice, or before the check has finished.
+    /// Banner text at the top of the window; nil for an administrator (unless
+    /// Homebrew belongs to another account), a dismissed notice, or before the check has finished.
     public var accountRunabilityBanner: (title: String, detail: String)? {
         guard !accountRunabilityBannerDismissed, let result = accountRunability,
               let title = AccountRunabilityCopy.bannerTitle(result),
@@ -47,8 +47,13 @@ extension AppStore {
     /// returns true when the caller should stop.
     func refuseIfAccountCannotMutate() -> Bool {
         guard homebrewMutationsBlocked else { return false }
-        error = StoreError(title: AccountRunabilityCopy.mutationsBlockedTitle,
-                           detail: AccountRunabilityCopy.mutationsBlockedDetail)
+        if let result = accountRunability, result.user == .administrator,
+           let title = AccountRunabilityCopy.bannerTitle(result), let detail = AccountRunabilityCopy.bannerDetail(result) {
+            error = StoreError(title: title, detail: detail)
+        } else {
+            error = StoreError(title: AccountRunabilityCopy.mutationsBlockedTitle,
+                               detail: AccountRunabilityCopy.mutationsBlockedDetail)
+        }
         return true
     }
 
