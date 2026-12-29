@@ -6,6 +6,8 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+## [0.9.20] - 2026-12-29
+
 ### Added
 - **Choose what an upgrade does with an app that is open.** Select an app and set **If it's open** in its details: **Quit it**, **Leave it open**, or **Skip it**, which leaves the app out of Upgrade All and automatic updates while it is open. The upgrade plan names the apps it left out. Default follows "Don't quit running apps during upgrades", as before.
 
@@ -880,7 +882,8 @@ First release.
 - Opens instantly from a cache; no telemetry; runs brew with a clean environment.
 - `tankard status` command-line tool (table or JSON).
 
-[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.19...HEAD
+[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.20...HEAD
+[0.9.20]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.20
 [0.9.19]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.19
 [0.9.18]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.18
 [0.9.17]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.17
