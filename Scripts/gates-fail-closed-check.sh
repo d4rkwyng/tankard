@@ -221,21 +221,35 @@ for var in GIT_DIR GIT_INDEX_FILE; do
 done
 fi
 
-# ---- rc-selfupdate-signed.sh: what --verify-only may call a PASS ----------------------
+# ---- e2e.sh autoreview: brew.env and brew are put back, and nothing of the user's is lost --
 # The functions are taken out of the script as they stand.
-awk '/^(helper_signed|zip_is_release_asset)\(\) *\{/ { f = 1 } f { print } f && /^}/ { f = 0 }' "$ROOT/Scripts/rc-selfupdate-signed.sh" > "$tmp/rc-fns.sh"
-rcfn() { ( source "$ROOT/Scripts/e2e-selfupdate-checks.sh"; GH_REPO=x/y; source "$tmp/rc-fns.sh"; "$@" ) >/dev/null 2>&1; }
-mkdir -p "$tmp/nohelper.app/Contents/MacOS"
-rcfn helper_signed "$tmp/nohelper.app" 0.9.17; check_nz $? "[tank-95] an app of 0.9.17 without its password helper: refused"
-rcfn helper_signed "$tmp/nohelper.app" ""; check_nz $? "[tank-95] no helper and no readable version: refused"
-rcfn helper_signed "$tmp/nohelper.app" 0.8.2; check_eq $? 0 "[tank-95] control: 0.8.2 had no helper"
-printf 'rc2\n' > "$tmp/rc2.zip"; printf 'rc1\n' > "$tmp/rc1.zip"
-mkdir -p "$tmp/stub-gh" "$tmp/stub-gh-fail"
-printf '#!/bin/sh\necho "sha256:%s"\n' "$(shasum -a 256 "$tmp/rc2.zip" | cut -d' ' -f1)" > "$tmp/stub-gh/gh"
-printf '#!/bin/sh\nexit 1\n' > "$tmp/stub-gh-fail/gh"; chmod +x "$tmp"/stub-gh*/gh
-( PATH="$tmp/stub-gh:$PATH"; rcfn zip_is_release_asset v0.9.1-rc2 "$tmp/rc1.zip" ); check_nz $? "[tank-82] rc1's zip passed for rc2: refused"
-( PATH="$tmp/stub-gh-fail:$PATH"; rcfn zip_is_release_asset v0.9.1-rc2 "$tmp/rc2.zip" ); check_nz $? "[tank-82] the release's digest can't be read: refused"
-( PATH="$tmp/stub-gh:$PATH"; rcfn zip_is_release_asset v0.9.1-rc2 "$tmp/rc2.zip" ); check_eq $? 0 "[tank-82] control: rc2's own zip"
+awk '/^AR_FILE=/ { print } /^autoreview_[a-z_]+\(\) *\{/ { f = 1 } f { print } f && /^}/ { f = 0 }' "$ROOT/Scripts/e2e.sh" > "$tmp/ar-fns.sh"
+arfn() { ( set -u; source "$tmp/ar-fns.sh"; eval "$1" ) >/dev/null 2>&1; }
+ar="$tmp/ar"; mkdir -p "$ar"; export ar
+arreset() { rm -rf "$ar"; mkdir -p "$ar"; printf 'MINE=1\n' > "$ar/brew.env"; printf 'real brew\n' > "$ar/brew"; }
+arreset; arfn 'autoreview_set_env "$ar/brew.env" "A=1\nB=2" && [ "$(cat "$ar/brew.env")" = "$(printf "A=1\nB=2")" ] && autoreview_restore'
+check_eq "$?:$(cat "$ar/brew.env"):$(ls "$ar" | tr '\n' ' ')" "0:MINE=1:brew brew.env " "[astra-134] control: brew.env is replaced, then put back"
+arreset; rm "$ar/brew.env"; arfn 'autoreview_set_env "$ar/brew.env" A=1 && autoreview_restore'
+check_eq "$?:$(ls "$ar" | tr '\n' ' ')" "0:brew " "[astra-134] no brew.env before: none after"
+arreset; mv "$ar/brew.env" "$ar/real.env"; ln -s real.env "$ar/brew.env"; arfn 'autoreview_set_env "$ar/brew.env" A=1; r=$?; autoreview_restore; exit $r'
+check_nz $? "[astra-134] a brew.env that is a link: refused"
+check_eq "$(readlink "$ar/brew.env"):$(cat "$ar/real.env")" "real.env:MINE=1" "[astra-134] and left as it was"
+arreset; echo OLDER=1 > "$ar/brew.env.e2e-backup"; arfn 'autoreview_set_env "$ar/brew.env" A=1; r=$?; autoreview_restore; exit $r'
+check_nz $? "[astra-134] a backup from an earlier run: refused"
+check_eq "$(cat "$ar/brew.env"):$(cat "$ar/brew.env.e2e-backup")" "MINE=1:OLDER=1" "[astra-134] and both files are left"
+mkdir -p "$tmp/stub-cp-fail"; printf '#!/bin/sh\nexit 1\n' > "$tmp/stub-cp-fail/cp"; chmod +x "$tmp/stub-cp-fail/cp"
+arreset; ( PATH="$tmp/stub-cp-fail:$PATH"; arfn 'autoreview_set_env "$ar/brew.env" A=1; r=$?; autoreview_restore; exit $r' )
+check_nz $? "[astra-134] the backup can't be written: refused"
+check_eq "$(cat "$ar/brew.env")" "MINE=1" "[astra-134] and brew.env is untouched"
+arreset; arfn 'autoreview_shim_brew "$ar/brew" <<<wrapper && [ "$(cat "$ar/brew")" = wrapper ] && [ -x "$ar/brew" ] && autoreview_restore'
+check_eq "$?:$(cat "$ar/brew"):$(ls "$ar" | tr '\n' ' ')" "0:real brew:brew brew.env " "[astra-134] control: brew is wrapped, then put back"
+arreset; echo other > "$ar/brew.real"; arfn 'autoreview_shim_brew "$ar/brew" <<<wrapper; r=$?; autoreview_restore; exit $r'
+check_nz $? "[astra-134] a brew.real that is already there: refused"
+check_eq "$(cat "$ar/brew"):$(cat "$ar/brew.real")" "real brew:other" "[astra-134] and both are left"
+arreset; ( bash -c 'source "$1"; trap autoreview_restore EXIT; trap "autoreview_restore; exit 130" INT TERM
+    autoreview_set_env "$ar/brew.env" A=1; autoreview_shim_brew "$ar/brew" <<<wrapper; kill -TERM $$; sleep 5' _ "$tmp/ar-fns.sh" ) >/dev/null 2>&1
+check_eq "$(cat "$ar/brew.env"):$(cat "$ar/brew")" "MINE=1:real brew" "[astra-134] stopped in the middle: both are put back"
+check_eq "$(grep -c "^trap 'autoreview_restore; " "$ROOT/Scripts/e2e.sh")" 2 "[astra-134] e2e.sh's EXIT and INT/TERM traps put them back"
 
 # ---- tank-79: l10n.py check refuses a source key that compile would drop --------------
 /usr/bin/python3 - "$ROOT/Scripts/l10n.py" <<'PY' >/dev/null 2>&1

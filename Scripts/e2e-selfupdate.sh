@@ -23,9 +23,9 @@
 #      one Tankard, running NEW.
 #
 # --phases: run only these (default ABC). Without A, B installs NEW first
-# (quarantine removed, as install_old does). Scripts/rc-selfupdate-signed.sh
-# uses it when OLD is a release whose relaunch passes the script
-# environment on (before 0.8.4), which phase A can't judge.
+# (quarantine removed, as install_old does). Leave A out when OLD is a
+# release whose relaunch passes the script environment on (before 0.8.4):
+# phase A can't judge it.
 # --appdir DIR: brew installs the cask's app there (brew --appdir) instead
 # of /Applications, e.g. a scratch folder, so nothing in /Applications is
 # touched while a Gatekeeper prompt might be pending. The checks below then
