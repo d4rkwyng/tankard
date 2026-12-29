@@ -73,7 +73,7 @@ public struct BrewClient: Sendable {
         self.fileExists = fileExists
         let caskroom = installation.prefix + "/Caskroom"
         self.caskFolderTime = { CaskInstallTime.folderTime(caskroom: caskroom, token: $0, version: $1) }
-        let cellar = self.platform.cellar
+        let cellar = Self.cellar(installation, fileExists)
         self.unreadableScan = { UnreadableKegs.find(cellar: cellar, caskroom: caskroom, info: $0) }
         self.kegIdentity = nil
         self.followedIdentity = nil
@@ -139,7 +139,9 @@ public struct BrewClient: Sendable {
 
     /// HOMEBREW_CELLAR, by brew.sh's own rule: the repository's Cellar when
     /// one exists there, otherwise the prefix's.
-    public var cellar: String {
+    public var cellar: String { Self.cellar(installation, fileExists) }
+
+    private static func cellar(_ installation: BrewInstallation, _ fileExists: (String) -> Bool) -> String {
         let inRepository = installation.repository + "/Cellar"
         return fileExists(inRepository) ? inRepository : installation.prefix + "/Cellar"
     }

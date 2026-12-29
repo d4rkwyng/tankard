@@ -6,7 +6,16 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+### Added
+- **Tankard tells you when an app crashes after its upgrade.** If an app crashes within a day of being upgraded, the window says so. With **Keep the previous version after upgrades** on, **Put Back…** is right there. Tankard looks only at the names of macOS's crash reports and never opens one.
+- **Automatic upgrades can stop at a set time.** Turn on **Stop upgrading at** in Settings ▸ Upgrades. An upgrade that is running finishes; what's left waits for the next run. A missed run no longer starts outside those hours.
+- **A summary after automatic upgrades.** The window shows what was upgraded, what failed and how many were skipped since you last closed it.
+
+### Changed
+- **The upgrade plan marks each app it will close** with a warning icon in the list, and one line explains the icon. It used to list the apps' names in a sentence.
+
 ### Fixed
+- **Tankard no longer forgets your choices when it can't see every package.** If Homebrew left an installed package out of its list, or a package folder was missing, Tankard could take the shorter list as complete and drop **Skip Version** and waiting dates for the packages it didn't see.
 - **A rollback is no longer refused because of a brew.env line that doesn't count.** With `HOMEBREW_NO_AUTOREMOVE=0` in one brew.env and `=1` in a later one, Homebrew uses the later one. Tankard now does too.
 
 ## [0.9.20] - 2026-12-29

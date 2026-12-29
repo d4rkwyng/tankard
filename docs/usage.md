@@ -253,6 +253,10 @@ day, a time, and which versions: all, minor and patch, or patch only.
 **When it runs:** Tankard is open (the menu-bar icon is enough), the Mac is plugged in, and
 nobody has used it for 10 minutes. A missed run happens at the next chance.
 
+**When it stops:** when it's done, or at the time you set with **Stop upgrading at**. The upgrade
+that is running then finishes, and the rest waits for the next run. With an end time, a missed run
+waits for the next day (or week) once that time has passed.
+
 **What it skips:**
 
 - packages that would compile, or make something else compile
@@ -263,7 +267,8 @@ nobody has used it for 10 minutes. A missed run happens at the next chance.
 - remote-connection apps while someone is connected
 - Tankard itself
 
-**Show Auto-update Log…** says what happened and why. **Snooze** pauses it for a day, a week or
+**Afterward**, the window shows what was upgraded, what failed and how many were skipped, until you
+close the message. **Show Auto-update Log…** says what happened and why. **Snooze** pauses it for a day, a week or
 until you turn it back on.
 
 ## Pin, skip or wait
@@ -346,6 +351,10 @@ version. Back up anything important first: an older app may not open newer data.
 one older copy per app, and none for apps that use an installer package or install more than
 the app itself.
 
+If an app crashes within a day of its upgrade, the window says so and offers **Put Back…** there
+(only when Tankard kept the previous version). Tankard looks at the names of the reports macOS
+writes in `~/Library/Logs/DiagnosticReports`, never inside them.
+
 **A command-line package:**
 
 1. In **Homebrew ▸ Restore Points…**, choose a point and click **Restore…**.
@@ -419,6 +428,7 @@ A Brewfile lists packages, so you can set up another Mac the same way.
 | Keep the previous version after upgrades | off | Lets you [go back](#go-back-to-an-older-version). Uses disk space. |
 | Apps your remote connection runs on | empty | More apps to protect when you're [working remotely](#working-remotely). |
 | Upgrade packages automatically | off | See [Automatic updates](#automatic-updates). |
+| Stop upgrading at | off | No automatic upgrade starts after this time. |
 | Automatically upgrade | All versions | Or minor and patch only, or patch only. |
 | Scan for vulnerabilities when refreshing | off | Sends each package's source address and version to OSV.dev. |
 | Show new vulnerabilities in the menu bar | off | Adds a ⚠ to the icon. |

@@ -25,12 +25,27 @@ public struct AutoUpdateSchedule: Equatable, Sendable {
     public var minute: Int
     /// 1 = Sunday … 7 = Saturday (Calendar's numbering).
     public var weekday: Int
+    /// Minutes after midnight when upgrading stops (the next day's when it
+    /// is not after the start). nil: no end.
+    public var end: Int?
 
-    public init(frequency: AutoUpdateFrequency = .daily, hour: Int = 3, minute: Int = 0, weekday: Int = 1) {
+    public init(frequency: AutoUpdateFrequency = .daily, hour: Int = 3, minute: Int = 0, weekday: Int = 1, end: Int? = nil) {
         self.frequency = frequency
         self.hour = min(max(hour, 0), 23)
         self.minute = min(max(minute, 0), 59)
         self.weekday = min(max(weekday, 1), 7)
+        self.end = end.map { min(max($0, 0), 24 * 60 - 1) }
+    }
+
+    /// When a run for the slot at `slot` must stop: the first end time after it.
+    public func end(ofSlot slot: Date, calendar: Calendar = .current) -> Date? {
+        guard let end else { return nil }
+        for ahead in 0...2 {
+            guard let day = calendar.date(byAdding: .day, value: ahead, to: slot),
+                  let e = calendar.date(bySettingHour: end / 60, minute: end % 60, second: 0, of: day), e > slot else { continue }
+            return e
+        }
+        return nil
     }
 
     /// The slot on the day of `day` (at hour:minute), or nil if the day
@@ -63,9 +78,14 @@ public struct AutoUpdateSchedule: Equatable, Sendable {
     /// "Every day at 03:00", "Every Sunday at 03:00".
     public func text(calendar: Calendar = .current) -> String {
         let time = String(format: "%02d:%02d", hour, minute)
-        if frequency == .daily { return String(localized: "Every day at \(time)") }
+        let until = end.map { String(format: "%02d:%02d", $0 / 60, $0 % 60) }
+        if frequency == .daily {
+            if let until { return String(localized: "Every day from \(time) to \(until)") }
+            return String(localized: "Every day at \(time)")
+        }
         let names = calendar.weekdaySymbols
         let name = names.indices.contains(weekday - 1) ? names[weekday - 1] : String(localized: "Sunday")
+        if let until { return String(localized: "Every \(name) from \(time) to \(until)") }
         return String(localized: "Every \(name) at \(time)")
     }
 }
@@ -180,7 +200,8 @@ public enum AutoUpdatePolicy {
     ///   or after it, and not when the schedule was set (`since`) after it.
     /// - A slot missed while the Mac slept or Tankard wasn't running still
     ///   runs, as soon as the conditions allow, until the next slot
-    ///   replaces it (it never runs twice to catch up).
+    ///   replaces it (it never runs twice to catch up). With an end time, it
+    ///   runs only before that; after it, the next slot is up.
     public static func decide(enabled: Bool, schedule: AutoUpdateSchedule, since: Date?, lastRun: Date?,
                               launchedAt: Date, now: Date, onAC: Bool?, idle: TimeInterval?, busy: Bool,
                               snoozed: Bool = false, snoozeEnds: Date? = nil,
@@ -190,6 +211,9 @@ public enum AutoUpdatePolicy {
         let slot = schedule.latestSlot(atOrBefore: now, calendar: calendar)
         if let since, slot <= since { return .notDue(next: schedule.nextSlot(after: max(now, since), calendar: calendar)) }
         if let lastRun, slot <= lastRun { return .notDue(next: schedule.nextSlot(after: max(now, lastRun), calendar: calendar)) }
+        if let end = schedule.end(ofSlot: slot, calendar: calendar), now >= end {
+            return .notDue(next: schedule.nextSlot(after: now, calendar: calendar))
+        }
         let earliest = launchedAt.addingTimeInterval(startupDelay)
         if now < earliest { return .waiting(.startup, retry: earliest.timeIntervalSince(now)) }
         if busy { return .waiting(.busy, retry: recheck) }
@@ -250,6 +274,8 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
     /// 0.8.4: Tankard quit (through the quit guard) before this step ran or
     /// finished. The interrupted slot runs again at the next launch.
     case quit
+    /// The run reached its end time before this package's turn.
+    case endTime
     /// Stop Now ended the automatic run. The package underway may have
     /// finished; later packages wait for the next run.
     case stopNow
@@ -304,6 +330,7 @@ public enum AutoUpdateSkip: Equatable, Sendable, Codable {
         case .slept: return String(localized: "interrupted by sleep; the next automatic run tries again")
         case .quit: return String(localized: "Tankard quit; the next automatic run upgrades it")
         case .stopNow: return String(localized: "Stop Now; the next automatic run upgrades it")
+        case .endTime: return String(localized: "the end time was reached; the next automatic run upgrades it")
         case .foreignAskpass(_?): return String(localized: "your Homebrew settings use a different password program; upgrade it by hand")
         case .foreignAskpass(nil): return String(localized: "your Homebrew settings allow password prompts here; upgrade it by hand")
         case .bumpRule(let a, let b, let bump):
@@ -659,6 +686,8 @@ public final class AutoUpdateSettings {
         static let hour = "autoUpdateHour"
         static let minute = "autoUpdateMinute"
         static let weekday = "autoUpdateWeekday"
+        static let end = "autoUpdateEnd"
+        static let summarySeen = "autoUpdateSummarySeen"
         static let since = "autoUpdateScheduleSince"
         static let lastRun = "autoUpdateLastRun"
         static let dryRun = "autoUpdateDryRun"
@@ -730,6 +759,34 @@ public final class AutoUpdateSettings {
     }
     @ObservationIgnored private var _weekday: Int
 
+    /// When upgrading stops, in minutes after midnight; nil (the default):
+    /// no end. A slot the old end time had closed stays closed.
+    public var end: Int? {
+        get { access(keyPath: \.end); return _end }
+        set {
+            let v = newValue.map { min(max($0, 0), 24 * 60 - 1) }
+            guard v != _end else { return }
+            let t = now()
+            let old = schedule
+            let closed = old.end(ofSlot: old.latestSlot(atOrBefore: t)).map { $0 <= t } ?? false
+            withMutation(keyPath: \.end) { _end = v }
+            if let v { defaults.set(v, forKey: Key.end) } else { defaults.removeObject(forKey: Key.end) }
+            if closed { scheduleChanged() }
+        }
+    }
+    @ObservationIgnored private var _end: Int?
+
+    /// Runs up to this one's start were in a summary the user closed.
+    public var summarySeen: Date? {
+        get { access(keyPath: \.summarySeen); return _summarySeen }
+        set {
+            guard newValue != _summarySeen else { return }
+            withMutation(keyPath: \.summarySeen) { _summarySeen = newValue }
+            defaults.set(newValue, forKey: Key.summarySeen)
+        }
+    }
+    @ObservationIgnored private var _summarySeen: Date?
+
     /// When the current schedule took effect: slots before it never run.
     public var since: Date? {
         get { access(keyPath: \.since); return _since }
@@ -775,7 +832,7 @@ public final class AutoUpdateSettings {
     }
 
     public var schedule: AutoUpdateSchedule {
-        AutoUpdateSchedule(frequency: frequency, hour: hour, minute: minute, weekday: weekday)
+        AutoUpdateSchedule(frequency: frequency, hour: hour, minute: minute, weekday: weekday, end: end)
     }
 
     private func scheduleChanged() {
@@ -794,6 +851,8 @@ public final class AutoUpdateSettings {
         _hour = s.hour
         _minute = s.minute
         _weekday = s.weekday
+        _end = (defaults.object(forKey: Key.end) as? Int).map { min(max($0, 0), 24 * 60 - 1) }
+        _summarySeen = defaults.object(forKey: Key.summarySeen) as? Date
         _since = defaults.object(forKey: Key.since) as? Date
         _lastRun = defaults.object(forKey: Key.lastRun) as? Date
         _dryRun = defaults.bool(forKey: Key.dryRun)
@@ -1070,6 +1129,8 @@ public final class AutoUpdater {
         self.rules = rules ?? UpgradeRulesSettings(defaults: settings.defaults)
         self.log = log
         self.conditions = conditions
+        // The runs of a Tankard from before the summary are not news.
+        if settings.summarySeen == nil { settings.summarySeen = log.latest?.startedAt ?? .distantPast }
     }
 
     /// 0.8.5: after a scheduled `brew update` that didn't finish (offline,
@@ -1187,8 +1248,12 @@ public final class AutoUpdater {
             finishingBeforeStop = false
             isDownloading = false
             downloadCount = 0
+            runSlot = nil
         }
         let started = now()
+        // The slot this run is for: a start time changed meanwhile doesn't move its end.
+        runSlot = settings.schedule.latestSlot(atOrBefore: started, calendar: calendar)
+        runStarted = started
         // Recorded first, so a slot never runs twice, even if this one fails
         // (0.8.4: unless Tankard quits mid-run: see `stopForQuit`).
         let previousRun = settings.lastRun
@@ -1281,6 +1346,7 @@ public final class AutoUpdater {
         }
         if let reason = stopReason(now: now()) {
             record.note = reason
+            if reason == Self.endTimeText { noteEndTime(plan.run, in: &record, logFile: logFile) }
             logFile?.close()
             return finish(record, store: store, notifier: notifier, now: now)
         }
@@ -1302,6 +1368,7 @@ public final class AutoUpdater {
         // item, in order: reconciliation compares packages, not short names
         // (a formula and a cask can share one).
         var upgradedIDs: [String] = []
+        var upgradedApps: [(package: Package, at: Date)] = []
         for (n, p) in plan.run.enumerated() {
             if stopNowRequested {
                 record.note = Self.stopNowText
@@ -1344,7 +1411,10 @@ public final class AutoUpdater {
             var item = AutoUpdateRun.Item(name: p.name, isCask: p.kind == .cask, detail: Self.versions(p))
             activity = String(localized: "Auto-update: upgrading \(p.name)")
             step = AutoUpdateStep(name: p.name, index: n + 1, total: plan.run.count)
-            let result = await runUpgrade(p, store: store, logFile: logFile, lockWait: lockWait)
+            // Waiting for another brew must not start this one after the end time.
+            var wait = lockWait
+            if let end = runEnd { wait?.limit = min(lockWait?.limit ?? .zero, .seconds(max(0, end.timeIntervalSince(now())))) }
+            let result = await runUpgrade(p, store: store, logFile: logFile, lockWait: wait)
             let (code, lines) = (result.code, result.lines)
             // 0.8.5: sleep first: a step the Mac slept
             // through was interrupted by sleep, even if the limit fired too.
@@ -1367,6 +1437,7 @@ public final class AutoUpdater {
                 if result.waited { item.detail += " · " + String(localized: "waited for another Homebrew command") }
                 record.upgraded.append(item)
                 upgradedIDs.append(p.id)
+                upgradedApps.append((p, now()))
             } else if BrewFailure.classify(lines) == .locked {
                 // The lock wait ran out (or there was none): skipped, not failed.
                 if result.waited { lockWait = nil }
@@ -1397,7 +1468,9 @@ public final class AutoUpdater {
         // upgrade plan, an App Management handoff and Clean Up wait.
         if !plan.run.isEmpty { store.markStatusStale() }
         store.releaseKeptApps(plan.run)
+        store.noteUpgradedApps(upgradedApps)
         if !(record.upgraded + record.failed).isEmpty { store.noteUpgradeRunForStorage(automatic: true) }
+        if record.note == Self.endTimeText { noteEndTime(plan.run, in: &record, logFile: logFile) }
         if stopNowRequested {
             let done = Set((record.upgraded + record.failed + record.skipped).map(\.name))
             for p in plan.run where !done.contains(p.name) {
@@ -1480,6 +1553,15 @@ public final class AutoUpdater {
         store.recordNewBottles(news, postTo: post ? notifier : nil)
     }
 
+    /// The packages of `run` the end time left for the next run.
+    private func noteEndTime(_ run: [Package], in record: inout AutoUpdateRun, logFile: LogFile?) {
+        let done = Set((record.upgraded + record.failed + record.skipped).map { "\($0.isCask)|\($0.name)" })
+        for p in run where !done.contains("\(p.kind == .cask)|\(p.name)") {
+            record.skipped.append(.init(name: p.name, isCask: p.kind == .cask, detail: AutoUpdateSkip.endTime.text))
+            logFile?.append(["tankard: skipped \(p.name): \(AutoUpdateSkip.endTime.text)"])
+        }
+    }
+
     private func finish(_ r: AutoUpdateRun, store: AppStore, notifier: UpgradeNotifying?, now: () -> Date) -> AutoUpdateRun {
         var r = r
         r.finishedAt = now()
@@ -1532,6 +1614,21 @@ public final class AutoUpdater {
     /// Stop Now has something to stop.
     public var canStopNow: Bool { isRunning && !stopNowRequested }
 
+    /// The slot the run in progress is for, and when it started.
+    @ObservationIgnored private var runSlot: Date?
+    @ObservationIgnored private var runStarted: Date?
+
+    /// When the run in progress must stop, by the end time set now. nil: no
+    /// end, or the run didn't start in its slot's time (the demo's).
+    private var runEnd: Date? {
+        guard let runSlot, let runStarted, let end = settings.schedule.end(ofSlot: runSlot, calendar: calendar) else { return nil }
+        return runStarted < end ? end : nil
+    }
+
+    public static var endTimeText: String {
+        String(localized: "Stopped: the end time was reached")
+    }
+
     /// Why an in-flight automatic run should start no further downloads or
     /// upgrades, or nil. Disable and snooze both stop at the next safe
     /// boundary: the download or upgrade already running finishes.
@@ -1542,6 +1639,7 @@ public final class AutoUpdater {
         if rules.isSnoozed(now: now) {
             return String(localized: "Stopped: auto-update was snoozed during the run")
         }
+        if let end = runEnd, now >= end { return Self.endTimeText }
         return nil
     }
 
@@ -1569,10 +1667,12 @@ public final class AutoUpdater {
             downloadCount = 0
         }
         var timedOut = false
-        let timeout = fetchTimeoutOverride ?? Self.fetchTimeout
         let queue = store.queue
         for step in steps {
             guard !stopNowRequested, !quitRequested, stopReason(now: now()) == nil else { return timedOut }
+            // A download has changed nothing yet: it stops at the end time.
+            let left = runEnd.map { max(0, $0.timeIntervalSince(now())) + 1 } ?? .infinity
+            let timeout = min(fetchTimeoutOverride ?? Self.fetchTimeout, left)
             activity = String(localized: "Auto-update: downloading \(step.targets.count) packages")
             logFile?.append(["$ \(step.command.display)"])
             let collector = OutputCollector()
@@ -1598,6 +1698,10 @@ public final class AutoUpdater {
             case .finished(let code):
                 if code != 0 { logFile?.append(["tankard: brew fetch exited with status \(code); each upgrade downloads what's missing itself"]) }
             case .cancelled:
+                if flags.timedOut, stopReason(now: now()) == Self.endTimeText {
+                    logFile?.append(["tankard: brew fetch stopped: the end time was reached"])
+                    return timedOut
+                }
                 if flags.timedOut, !stopNowRequested, !quitRequested {
                     timedOut = true
                     logFile?.append(["tankard: brew fetch took too long and was stopped; each upgrade downloads what's missing itself"])

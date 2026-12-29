@@ -645,7 +645,7 @@ struct KeptAppsStoreTests {
     }
 
     /// Installed 2.0 with a kept 1.0, ready to put back.
-    private func upgradedSetup(pinned: Bool = false) async throws -> (Setup, KeptApp) {
+    func upgradedSetup(pinned: Bool = false) async throws -> (Setup, KeptApp) {
         var s = try await setup(pinned: pinned)
         try s.rig.upgrade(s.kept, from: "1.0", to: "2.0")
         let i = try #require(s.store.report?.packages.firstIndex { $0.id == chrome })

@@ -48,6 +48,7 @@
 "%@ conflicts with %@, which is also in this install. Homebrew won't install both." = "%@ est en conflit avec %@, également prévu dans cette installation. Homebrew n'installera pas les deux.";
 "%@ could not be put back, so these steps did not run: %@. Restore again from Restore Points to retry." = "%@ n’a pas pu être rétabli, ces étapes n’ont donc pas été exécutées : %@. Relancez la restauration depuis Points de restauration pour réessayer.";
 "%@ couldn't be moved: %@. It is still at %@." = "Impossible de déplacer %1$@ : %2$@. L’app est toujours dans %3$@.";
+"%@ crashed after its upgrade to %@." = "%@ a planté après sa mise à niveau vers %@.";
 "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ ne s’est pas fermée : sa mise à niveau a été suspendue. Quittez-la vous-même, puis relancez la mise à niveau.";
 "%@ didn't quit; restart it yourself." = "%@ ne s’est pas fermée ; relancez-la vous-même.";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ n’a pas démarré : %@ est toujours en cours. Réessayez quand il aura terminé.";
@@ -472,6 +473,7 @@
 "Click to see what happened." = "Cliquez pour voir ce qui s'est passé.";
 "Close" = "Fermer";
 "Close Window" = "Fermer la fenêtre";
+"Closed during the upgrade: %@" = "Fermée pendant la mise à niveau : %@";
 "Closing this window doesn't stop the upgrade." = "Fermer cette fenêtre n'arrête pas la mise à jour.";
 "Collapse" = "Réduire";
 "Collapsed" = "Réduit";
@@ -598,9 +600,11 @@
 "Error (exit %lld)" = "Erreur (code %lld)";
 "Error log" = "Journal d’erreurs";
 "Every %@ at %@" = "Tous les %@ à %@";
+"Every %@ from %@ to %@" = "Tous les %@ de %@ à %@";
 "Every brew command Tankard ran: when, the command, the result and how long it took." = "Chaque commande brew exécutée par Tankard : quand, la commande, le résultat et sa durée.";
 "Every day" = "Tous les jours";
 "Every day at %@" = "Tous les jours à %@";
+"Every day from %@ to %@" = "Tous les jours de %@ à %@";
 "Every installed command-line tool was checked." = "Chaque outil en ligne de commande installé a été vérifié.";
 "Every installed version, one brew uninstall each" = "Chaque version installée, un brew uninstall par version";
 "Every week" = "Toutes les semaines";
@@ -971,6 +975,7 @@
 "No scan yet" = "Aucune analyse";
 "No service matches “%@”." = "Aucun service ne correspond à « %@ ».";
 "No services" = "Aucun service";
+"No upgrade starts after this time; one that is running finishes. What's left waits for the next run." = "Aucune mise à niveau ne démarre après cette heure ; celle en cours se termine. Le reste attend la prochaine exécution.";
 "No vulnerable package has an upgrade yet." = "Aucun paquet vulnérable n’a encore de mise à niveau.";
 "None" = "Aucun";
 "None of the files its cask names are on this Mac." = "Aucun des fichiers cités par son cask n'est sur ce Mac.";
@@ -1409,6 +1414,7 @@
 "Stop the security check. The last result is kept." = "Arrêter la vérification de sécurité. Le dernier résultat est conservé.";
 "Stop this command" = "Arrêter cette commande";
 "Stop trusting %@?" = "Ne plus approuver %@ ?";
+"Stop upgrading at" = "Arrêter les mises à niveau à";
 "Stop will wait for this build of %@ to finish, then nothing after it starts. Tankard then checks what is installed." = "L’arrêt attendra la fin de cette compilation de %@, puis rien ne démarrera ensuite. Tankard vérifie ensuite ce qui est installé.";
 "Stopped" = "Arrêté";
 "Stopped %@." = "%@ arrêté.";
@@ -1417,6 +1423,7 @@
 "Stopped: Stop Now ended the automatic run" = "Arrêté : Arrêter maintenant a mis fin à l’exécution automatique";
 "Stopped: auto-update was snoozed during the run" = "Arrêté : la mise à jour automatique a été reportée pendant l’exécution";
 "Stopped: auto-update was turned off during the run" = "Arrêté : la mise à jour automatique a été désactivée pendant l’exécution";
+"Stopped: the end time was reached" = "Arrêté : l’heure de fin était atteinte";
 "Stopping %@…" = "Arrêt de %@…";
 "Stopping download…" = "Arrêt du téléchargement…";
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and nothing after it starts. Tankard then checks what is installed." = "Arrêter maintenant ferme la fenêtre du mot de passe : Homebrew arrête donc %@ avec son propre retour en arrière, et rien ne démarre ensuite. Tankard vérifie ensuite ce qui est installé.";
@@ -1484,6 +1491,7 @@
 "Tankard keeps one copy of each app: the version before its last upgrade. This restore point has another version." = "Tankard garde une copie de chaque app : la version d'avant sa dernière mise à niveau. Ce point de restauration a une autre version.";
 "Tankard kept a copy of %@ %@. Asks before it changes anything." = "Tankard a conservé une copie de %@ %@. Demande confirmation avant toute modification.";
 "Tankard kept a safety copy of %@ from %@." = "Tankard a gardé une copie de sécurité de l'app %1$@ du %2$@.";
+"Tankard kept version %@. You can put it back." = "Tankard a conservé la version %@. Vous pouvez la remettre.";
 "Tankard kept what Homebrew left of %@ from %@." = "Tankard a gardé ce que Homebrew a laissé de l'app %1$@ du %2$@.";
 "Tankard leaves this app's upgrades out of Upgrade All, the counts and auto-update. Its own updater keeps it current. brew upgrade in Terminal can still upgrade it." = "Tankard exclut les mises à niveau de cette app de Tout mettre à niveau, des compteurs et de la mise à jour auto. Son propre outil de mise à jour la garde à jour. brew upgrade dans Terminal peut toujours la mettre à niveau.";
 "Tankard lists every newer version of this cask, upgrades it with Upgrade All and auto-update, and replaces the app the way brew does." = "Tankard liste chaque nouvelle version de ce cask, le met à niveau avec Tout mettre à niveau et la mise à jour auto, et remplace l'app comme le fait brew.";
@@ -1525,6 +1533,7 @@
 "Taps…" = "Taps…";
 "Terminal only" = "Terminal uniquement";
 "That's the latest version." = "C’est la dernière version.";
+"The %lld apps with this icon will be closed during the upgrade and opened again afterwards. Save your work in them first." = "Les %lld apps avec cette icône seront fermées pendant la mise à niveau puis rouvertes ensuite. Enregistrez d’abord votre travail dans ces apps.";
 "The Brewfile changed while Tankard was exporting, so Tankard didn't replace it." = "Le Brewfile a changé pendant l'exportation ; Tankard ne l'a donc pas remplacé.";
 "The Brewfile isn't there any more." = "Le Brewfile n’est plus là.";
 "The Command Line Tools are out of date" = "Les outils en ligne de commande sont obsolètes";
@@ -1535,6 +1544,7 @@
 "The app at %@ isn't %@ %@, so Tankard kept the copy of the old version at %@." = "L'app située à %1$@ n'est pas %2$@ %3$@ ; Tankard a donc gardé la copie de l'ancienne version à %4$@.";
 "The app has no version brew can compare." = "L'app n'a pas de version que brew peut comparer.";
 "The app may have been removed from Applications" = "L’app a peut-être été retirée du dossier Applications";
+"The app with this icon will be closed during the upgrade and opened again afterwards. Save your work in it first." = "L’app avec cette icône sera fermée pendant la mise à niveau puis rouverte ensuite. Enregistrez d’abord votre travail dans cette app.";
 "The app's ID (its bundle identifier) is one the cask names." = "L’ID de l’app (son identifiant de bundle) est l’un de ceux que le cask nomme.";
 "The apps in the password group run as one brew upgrade; the rest run one at a time." = "Les apps du groupe du mot de passe s’exécutent en un seul brew upgrade ; les autres, une à la fois.";
 "The available bottle is for another macOS version (%@, macOS %@). Homebrew rebuilds pkgconf on this macOS after upgrades, so Tankard leaves it unbottled." = "La bottle disponible est destinée à une autre version de macOS (%@, macOS %@). Homebrew recompile pkgconf sur ce macOS après les mises à niveau, donc Tankard le laisse sans bottle.";
@@ -1654,6 +1664,8 @@
 "This update no longer supports macOS" = "Cette mise à jour ne prend plus en charge macOS";
 "This will drop your remote connection: %@ stops its service during the upgrade. Upgrade it when you're at this Mac." = "Cela coupera votre connexion à distance : %@ arrête son service pendant la mise à jour. Mettez-le à jour quand vous serez devant ce Mac.";
 "Time of the automatic update" = "Heure de la mise à jour automatique";
+"Time to stop upgrading" = "Heure d’arrêt des mises à niveau";
+"To be able to go back after the next upgrade, turn on \"Keep the previous version after upgrades\" in Settings ▸ Upgrades." = "Pour pouvoir revenir en arrière après la prochaine mise à niveau, activez « Conserver la version précédente après les mises à niveau » dans Réglages ▸ Mises à niveau.";
 "To install %@ (about %lld of %lld that need your password)." = "Pour installer %@ (environ %lld sur %lld qui ont besoin de votre mot de passe).";
 "To install %@." = "Pour installer %@.";
 "To reinstall %@ (about %lld of %lld that need your password)." = "Pour réinstaller %@ (environ %lld sur %lld qui ont besoin de votre mot de passe).";
@@ -1992,6 +2004,7 @@
 "tapped" = "tappé";
 "the app has too many files to check" = "l'app contient trop de fichiers à vérifier";
 "the copy didn't match the app" = "la copie ne correspondait pas à l'app";
+"the end time was reached; the next automatic run upgrades it" = "l’heure de fin était atteinte ; la prochaine exécution automatique le mettra à niveau";
 "the new version no longer supports macOS (it needs %@)" = "la nouvelle version ne prend plus en charge macOS (il faut %@)";
 "timed out" = "délai dépassé";
 "today %@" = "aujourd’hui %@";
