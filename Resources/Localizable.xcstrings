@@ -937,6 +937,110 @@
         }
       }
     },
+    "%@ %@ is no longer in the Cellar (%@ is gone or is not a keg folder), so %@ %@ is the only version left.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ ist nicht mehr im Cellar (%3$@ fehlt oder ist kein Versionsordner), daher ist %4$@ %5$@ die einzige verbliebene Version."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ n’est plus dans le Cellar (%3$@ a disparu ou n’est pas un dossier de version), %4$@ %5$@ est donc la seule version restante."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ ya no está en el Cellar (%3$@ no existe o no es una carpeta de versión), así que %4$@ %5$@ es la única versión que queda."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@はもうCellarにないため（%3$@がないか、バージョンのフォルダではありません）、残っているバージョンは%4$@ %5$@だけです。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ 已不在 Cellar 中（%3$@ 不存在或不是版本文件夹），因此 %4$@ %5$@ 是仅剩的版本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ não está mais no Cellar (%3$@ sumiu ou não é uma pasta de versão), então %4$@ %5$@ é a única versão que resta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ non è più nel Cellar (%3$@ non esiste o non è una cartella di versione), quindi %4$@ %5$@ è l’unica versione rimasta."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@이(가) 더 이상 Cellar에 없어(%3$@이(가) 없거나 버전 폴더가 아님) 남은 버전은 %4$@ %5$@뿐입니다."
+          }
+        }
+      }
+    },
+    "%@ %@ is no longer in the Cellar (%@ is gone or is not a keg folder; brew cleanup removed it).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ ist nicht mehr im Cellar (%3$@ fehlt oder ist kein Versionsordner; brew cleanup hat ihn entfernt)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ n’est plus dans le Cellar (%3$@ a disparu ou n’est pas un dossier de version ; brew cleanup l’a supprimé)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ ya no está en el Cellar (%3$@ no existe o no es una carpeta de versión; brew cleanup la quitó)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@はもうCellarにありません（%3$@がないか、バージョンのフォルダではありません。brew cleanupが削除しました）。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ 已不在 Cellar 中（%3$@ 不存在或不是版本文件夹；brew cleanup 已将其移除）。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ não está mais no Cellar (%3$@ sumiu ou não é uma pasta de versão; o brew cleanup a removeu)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ non è più nel Cellar (%3$@ non esiste o non è una cartella di versione; brew cleanup l’ha rimossa)."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@이(가) 더 이상 Cellar에 없습니다(%3$@이(가) 없거나 버전 폴더가 아닙니다. brew cleanup이 제거했습니다)."
+          }
+        }
+      }
+    },
     "%@ %@ is replaced by the copy Tankard kept of %@, and the newer app is deleted.": {
       "localizations": {
         "de": {
@@ -985,6 +1089,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ %@을(를) Tankard가 보관한 %@ 사본으로 바꾸고, 새 버전의 앱은 삭제합니다."
+          }
+        }
+      }
+    },
+    "%@ %@ is the only version left in the Cellar.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ ist die einzige Version im Cellar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ est la seule version restante dans le Cellar."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ es la única versión que queda en el Cellar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cellarに残っているバージョンは%1$@ %2$@だけです。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ 是 Cellar 中仅剩的版本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ é a única versão que resta no Cellar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ è l’unica versione rimasta nel Cellar."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cellar에 남은 버전은 %1$@ %2$@뿐입니다."
           }
         }
       }
@@ -1609,6 +1765,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@(필터로 숨겨짐)"
+          }
+        }
+      }
+    },
+    "%@ already points at %@ %@, the version being restored, so the uninstall might remove it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ zeigt bereits auf %2$@ %3$@, die Version, die wiederhergestellt wird, daher könnte die Deinstallation sie entfernen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ pointe déjà vers %2$@ %3$@, la version à restaurer, la désinstallation pourrait donc la supprimer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ya apunta a %2$@ %3$@, la versión que se restaura, así que la desinstalación podría quitarla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@はすでに復元するバージョン%2$@ %3$@を指しているため、アンインストールで削除される可能性があります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 已指向要恢复的版本 %2$@ %3$@，因此卸载可能会将其移除。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ já aponta para %2$@ %3$@, a versão que está sendo restaurada, então a desinstalação poderia removê-la."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ punta già a %2$@ %3$@, la versione da ripristinare, quindi la disinstallazione potrebbe rimuoverla."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@이(가) 이미 복원할 버전인 %2$@ %3$@을(를) 가리키고 있어 제거 시 삭제될 수 있습니다."
           }
         }
       }
@@ -5774,6 +5982,58 @@
         }
       }
     },
+    "%@ points at a folder the plan did not show, so the uninstall might remove %@ %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ zeigt auf einen Ordner, der nicht im Plan stand, daher könnte die Deinstallation %2$@ %3$@ entfernen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ pointe vers un dossier que le plan n’indiquait pas, la désinstallation pourrait donc supprimer %2$@ %3$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ apunta a una carpeta que el plan no mostraba, así que la desinstalación podría quitar %2$@ %3$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@がプランに表示されていないフォルダを指しているため、アンインストールで%2$@ %3$@が削除される可能性があります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 指向计划中未显示的文件夹，因此卸载可能会移除 %2$@ %3$@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ aponta para uma pasta que o plano não mostrava, então a desinstalação poderia remover %2$@ %3$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ punta a una cartella che il piano non mostrava, quindi la disinstallazione potrebbe rimuovere %2$@ %3$@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@이(가) 계획에 표시되지 않은 폴더를 가리키고 있어 제거 시 %2$@ %3$@이(가) 삭제될 수 있습니다."
+          }
+        }
+      }
+    },
     "%@ printed JSON Tankard couldn't read: %@": {
       "localizations": {
         "de": {
@@ -6082,6 +6342,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@초"
+          }
+        }
+      }
+    },
+    "%@ stays installed as it is.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ bleibt unverändert installiert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ reste installé tel quel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sigue instalado tal como está."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@は現在のままインストールされています。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 保持现有安装状态。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ continua instalado como está."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ resta installato così com’è."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@은(는) 현재 상태로 설치되어 있습니다."
           }
         }
       }
@@ -7384,6 +7696,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@을(를) 교체하지 않았습니다. 그대로 남아 있습니다. Tankard가 사본을 %2$@에 보관했습니다."
+          }
+        }
+      }
+    },
+    "%@ wasn't uninstalled: Tankard is still checking %@. Try again in a moment.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ wurde nicht deinstalliert: Tankard prüft noch %2$@. Versuche es gleich noch einmal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ n’a pas été désinstallé : Tankard vérifie encore %2$@. Réessayez dans un instant."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ no se desinstaló: Tankard todavía está comprobando %2$@. Vuelve a intentarlo en un momento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@はアンインストールされませんでした。Tankardはまだ%2$@を確認中です。少し待ってからもう一度お試しください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 未卸载：Tankard 仍在检查 %2$@。请稍后重试。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ não foi desinstalado: o Tankard ainda está verificando %2$@. Tente de novo em instantes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ non è stato disinstallato: Tankard sta ancora controllando %2$@. Riprova tra un momento."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@이(가) 제거되지 않았습니다. Tankard가 아직 %2$@을(를) 확인하고 있습니다. 잠시 후 다시 시도하세요."
           }
         }
       }
@@ -20940,6 +21304,58 @@
         }
       }
     },
+    "Another %@ keg (%@) is in the Cellar, so linking after the uninstall would not restore %@ %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Cellar liegt eine weitere Version von %1$@ (%2$@), daher würde das Verlinken nach der Deinstallation %3$@ %4$@ nicht wiederherstellen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une autre version de %1$@ (%2$@) est dans le Cellar, créer le lien après la désinstallation ne restaurerait donc pas %3$@ %4$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay otra versión de %1$@ (%2$@) en el Cellar, así que enlazar después de desinstalar no restauraría %3$@ %4$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cellarに%1$@の別のバージョン（%2$@）があるため、アンインストール後にリンクしても%3$@ %4$@は復元されません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cellar 中还有 %1$@ 的另一个版本（%2$@），因此卸载后重新链接不会恢复 %3$@ %4$@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Há outra versão de %1$@ (%2$@) no Cellar, então vincular depois da desinstalação não restauraria %3$@ %4$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nel Cellar c’è un’altra versione di %1$@ (%2$@), quindi il collegamento dopo la disinstallazione non ripristinerebbe %3$@ %4$@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cellar에 %1$@의 다른 버전(%2$@)이 있어 제거 후 연결해도 %3$@ %4$@이(가) 복원되지 않습니다."
+          }
+        }
+      }
+    },
     "Another Homebrew command is running": {
       "localizations": {
         "de": {
@@ -24476,6 +24892,58 @@
         }
       }
     },
+    "Can't list the kegs of %@ in the Cellar, so the uninstall might remove %@ %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Versionen von %1$@ im Cellar lassen sich nicht auflisten, daher könnte die Deinstallation %2$@ %3$@ entfernen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lister les versions de %1$@ dans le Cellar, la désinstallation pourrait donc supprimer %2$@ %3$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pueden listar las versiones de %1$@ en el Cellar, así que la desinstalación podría quitar %2$@ %3$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cellar内の%1$@のバージョンを一覧できないため、アンインストールで%2$@ %3$@が削除される可能性があります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法列出 Cellar 中 %1$@ 的版本，因此卸载可能会移除 %2$@ %3$@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é possível listar as versões de %1$@ no Cellar, então a desinstalação poderia remover %2$@ %3$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile elencare le versioni di %1$@ nel Cellar, quindi la disinstallazione potrebbe rimuovere %2$@ %3$@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cellar에서 %1$@의 버전 목록을 볼 수 없어 제거 시 %2$@ %3$@이(가) 삭제될 수 있습니다."
+          }
+        }
+      }
+    },
     "Can't reach the network yet: brew keeps retrying. Check the connection, or use Stop Now.": {
       "localizations": {
         "de": {
@@ -24524,6 +24992,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "暂时无法连接网络：brew 会继续重试。请检查网络连接，或使用“立即停止”。"
+          }
+        }
+      }
+    },
+    "Can't read the Cellar, so the uninstall might remove %@ %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Cellar ist nicht lesbar, daher könnte die Deinstallation %1$@ %2$@ entfernen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lire le Cellar, la désinstallation pourrait donc supprimer %1$@ %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede leer el Cellar, así que la desinstalación podría quitar %1$@ %2$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cellarを読み取れないため、アンインストールで%1$@ %2$@が削除される可能性があります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取 Cellar，因此卸载可能会移除 %1$@ %2$@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é possível ler o Cellar, então a desinstalação poderia remover %1$@ %2$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile leggere il Cellar, quindi la disinstallazione potrebbe rimuovere %1$@ %2$@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cellar를 읽을 수 없어 제거 시 %1$@ %2$@이(가) 삭제될 수 있습니다."
+          }
+        }
+      }
+    },
+    "Can't read where %@ points, so the uninstall might remove %@ %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Ziel von %1$@ ist nicht lesbar, daher könnte die Deinstallation %2$@ %3$@ entfernen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lire vers quoi pointe %1$@, la désinstallation pourrait donc supprimer %2$@ %3$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede leer a dónde apunta %1$@, así que la desinstalación podría quitar %2$@ %3$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@のリンク先を読み取れないため、アンインストールで%2$@ %3$@が削除される可能性があります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取 %1$@ 指向的位置，因此卸载可能会移除 %2$@ %3$@。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é possível ler para onde %1$@ aponta, então a desinstalação poderia remover %2$@ %3$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile leggere dove punta %1$@, quindi la disinstallazione potrebbe rimuovere %2$@ %3$@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@이(가) 가리키는 위치를 읽을 수 없어 제거 시 %2$@ %3$@이(가) 삭제될 수 있습니다."
           }
         }
       }
@@ -26562,6 +27134,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verificando o que pode ser removido…"
+          }
+        }
+      }
+    },
+    "Checking what else goes with %@…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfen, was mit %@ noch entfernt wird …"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification de ce qui partirait avec %@…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobando qué más se quitaría con %@…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@と一緒に削除されるものを確認中…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在检查随 %@ 一起移除的内容…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificando o que mais sai com %@…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controllo di cos’altro verrebbe rimosso con %@…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@와(과) 함께 제거될 항목 확인 중…"
           }
         }
       }
@@ -32802,6 +33426,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "업그레이드 중 실행 중인 앱을 종료하지 않음"
+          }
+        }
+      }
+    },
+    "Don't uninstall": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht deinstallieren"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne pas désinstaller"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No desinstalar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アンインストールしない"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不卸载"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não desinstalar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non disinstallare"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거 안 함"
           }
         }
       }
@@ -87576,6 +88252,58 @@
         }
       }
     },
+    "The plan does not say which %@ version the uninstall removes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Plan gibt nicht an, welche Version von %@ die Deinstallation entfernt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le plan n’indique pas quelle version de %@ la désinstallation supprime."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El plan no indica qué versión de %@ quita la desinstalación."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アンインストールで削除する%@のバージョンがプランに指定されていません。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "计划未说明卸载会移除 %@ 的哪个版本。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O plano não diz qual versão de %@ a desinstalação remove."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il piano non indica quale versione di %@ rimuove la disinstallazione."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거할 %@ 버전이 계획에 지정되어 있지 않습니다."
+          }
+        }
+      }
+    },
     "The record of when each version was first seen was damaged, so some waits started again.": {
       "localizations": {
         "de": {
@@ -87624,6 +88352,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "각 버전을 처음 확인한 시점의 기록이 손상되어 일부 대기가 다시 시작되었습니다."
+          }
+        }
+      }
+    },
+    "The restore did not start: Tankard was upgraded and the new version isn't running yet. Relaunch Tankard, then restore again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Wiederherstellung wurde nicht gestartet: Tankard wurde aktualisiert und die neue Version läuft noch nicht. Starte Tankard neu und stelle dann erneut wieder her."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La restauration n’a pas démarré : Tankard a été mis à jour et la nouvelle version ne tourne pas encore. Relancez Tankard, puis restaurez à nouveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La restauración no se inició: Tankard se actualizó y la nueva versión aún no se está ejecutando. Reinicia Tankard y vuelve a restaurar."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復元は開始されませんでした。Tankardがアップデートされましたが、新しいバージョンはまだ動作していません。Tankardを再起動してから、もう一度復元してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复未开始：Tankard 已更新，但新版本尚未运行。请重新启动 Tankard，然后再次恢复。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A restauração não começou: o Tankard foi atualizado e a nova versão ainda não está em execução. Reinicie o Tankard e restaure de novo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il ripristino non è iniziato: Tankard è stato aggiornato e la nuova versione non è ancora in esecuzione. Riavvia Tankard, poi ripristina di nuovo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복원이 시작되지 않았습니다. Tankard가 업데이트되었지만 새 버전이 아직 실행되고 있지 않습니다. Tankard를 다시 실행한 다음 다시 복원하세요."
           }
         }
       }
@@ -87728,6 +88508,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "패키지 다운로드에 대해 서버가 404(찾을 수 없음)로 응답했습니다. 같은 주소로 다시 시도해도 똑같이 실패합니다. brew update로 새 주소를 받을 수 있습니다."
+          }
+        }
+      }
+    },
+    "The uninstall of %@ does not say which version to keep, so it was not run. %@ stays installed as it is.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Deinstallation von %1$@ gibt nicht an, welche Version bleiben soll, und wurde daher nicht ausgeführt. %2$@ bleibt unverändert installiert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La désinstallation de %1$@ n’indique pas quelle version garder, elle n’a donc pas été lancée. %2$@ reste installé tel quel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La desinstalación de %1$@ no indica qué versión conservar, así que no se ejecutó. %2$@ sigue instalado tal como está."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@のアンインストールで残すバージョンが指定されていないため、実行されませんでした。%2$@は現在のままインストールされています。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卸载 %1$@ 时未说明要保留哪个版本，因此未运行。%2$@ 保持现有安装状态。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A desinstalação de %1$@ não diz qual versão manter, então não foi executada. %2$@ continua instalado como está."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La disinstallazione di %1$@ non indica quale versione mantenere, quindi non è stata eseguita. %2$@ resta installato così com’è."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 제거에 유지할 버전이 지정되지 않아 실행되지 않았습니다. %2$@은(는) 현재 상태로 설치되어 있습니다."
           }
         }
       }
@@ -103599,6 +104431,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "외 %lld개…"
+          }
+        }
+      }
+    },
+    "another version": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eine andere Version"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "une autre version"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "otra versión"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のバージョン"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他版本"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "outra versão"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un’altra versione"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 버전"
           }
         }
       }

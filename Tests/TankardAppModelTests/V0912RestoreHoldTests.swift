@@ -43,7 +43,7 @@ struct V0912RestoreHoldTests {
         #expect(!started)
         #expect(ran.isEmpty)
         #expect(store.offerRelaunch)
-        #expect(store.busyNotice != nil)
+        #expect(store.busyNotice?.contains("restore did not start") == true, "\(store.busyNotice ?? "none")")
     }
 
     /// Casks must not run; a restore of formulae only is refused too.

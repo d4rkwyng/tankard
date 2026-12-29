@@ -51,7 +51,7 @@ struct UninstallAutoremoveSheet: View {
                 Spacer()
                 Button("Cancel") { store.cancelUninstallAutoremoveReview() }
                     .keyboardShortcut(.defaultAction)
-                Button("Uninstall and remove these", role: .destructive) { store.confirmUninstallAutoremoveReview() }
+                Button("Uninstall and remove these", role: .destructive) { store.confirmUninstallAutoremoveReview(review.id) }
                     .disabled(store.windowBrewActionsBlocked)
             }
         }

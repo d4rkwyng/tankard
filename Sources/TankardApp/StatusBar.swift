@@ -58,6 +58,14 @@ struct StatusBar: View {
                     .accessibilityHidden(true) // 0.9.3: decoration; the notice says it
                 Text(notice).lineLimit(1).truncationMode(.middle).help(notice)
             }
+            if let note = store.uninstallLookNote {
+                separator
+                ProgressView().controlSize(.mini)
+                Text(note).lineLimit(1).truncationMode(.middle).help(note)
+                Button("Stop") { store.cancelUninstallAutoremoveReview() }
+                    .controlSize(.small)
+                    .help(String(localized: "Don't uninstall"))
+            }
             if let running = store.quickAction {
                 separator
                 ProgressView().controlSize(.mini)

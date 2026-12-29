@@ -17,7 +17,10 @@
 "%@ %@ is back. The newer app couldn't be deleted; it is next to it, as %@." = "%@ %@ is back. The newer app couldn't be deleted; it is next to it, as %@.";
 "%@ %@ is in place but didn't check out, and Tankard couldn't switch back (%@). The newer app is next to it, as %@." = "%@ %@ is in place but didn't check out, and Tankard couldn't switch back (%@). The newer app is next to it, as %@.";
 "%@ %@ is installed but not linked, so its commands may not work in Terminal. To link it, run: brew link %@" = "%@ %@ is installed but not linked, so its commands may not work in Terminal. To link it, run: brew link %@";
+"%@ %@ is no longer in the Cellar (%@ is gone or is not a keg folder), so %@ %@ is the only version left." = "%@ %@ is no longer in the Cellar (%@ is gone or is not a keg folder), so %@ %@ is the only version left.";
+"%@ %@ is no longer in the Cellar (%@ is gone or is not a keg folder; brew cleanup removed it)." = "%@ %@ is no longer in the Cellar (%@ is gone or is not a keg folder; brew cleanup removed it).";
 "%@ %@ is replaced by the copy Tankard kept of %@, and the newer app is deleted." = "%@ %@ is replaced by the copy Tankard kept of %@, and the newer app is deleted.";
+"%@ %@ is the only version left in the Cellar." = "%@ %@ is the only version left in the Cellar.";
 "%@ %@ needs administrator rights" = "%@ %@ needs administrator rights";
 "%@ %@ so far" = "%@ %@ so far";
 "%@ %@ still installed" = "%@ %@ still installed";
@@ -30,6 +33,7 @@
 "%@ (%lld of %lld)" = "%@ (%lld of %lld)";
 "%@ (Homebrew record: %@)" = "%@ (Homebrew record: %@)";
 "%@ (hidden by filter)" = "%@ (hidden by filter)";
+"%@ already points at %@ %@, the version being restored, so the uninstall might remove it." = "%@ already points at %@ %@, the version being restored, so the uninstall might remove it.";
 "%@ and %lld more" = "%@ and %lld more";
 "%@ and more" = "%@ and more";
 "%@ are open, so their upgrades will be held. The result will say how to upgrade them." = "%@ are open, so their upgrades will be held. The result will say how to upgrade them.";
@@ -109,12 +113,14 @@
 "%@ of %@ %@ (%lld%%)" = "%@ of %@ %@ (%lld%%)";
 "%@ of %@ bottled" = "%@ of %@ bottled";
 "%@ on disk" = "%@ on disk";
+"%@ points at a folder the plan did not show, so the uninstall might remove %@ %@." = "%@ points at a folder the plan did not show, so the uninstall might remove %@ %@.";
 "%@ printed JSON Tankard couldn't read: %@" = "%@ printed JSON Tankard couldn't read: %@";
 "%@ quit before Tankard could confirm the update. Open it again." = "%@ quit before Tankard could confirm the update. Open it again.";
 "%@ reinstalled" = "%@ reinstalled";
 "%@ restarted." = "%@ restarted.";
 "%@ runs as %@: %@ needs sudo" = "%@ runs as %@: %@ needs sudo";
 "%@ s" = "%@ s";
+"%@ stays installed as it is." = "%@ stays installed as it is.";
 "%@ stays installed, because it is needed by %@." = "%@ stays installed, because it is needed by %@.";
 "%@ stopped" = "%@ stopped";
 "%@ timed out. Tankard stopped it so other Homebrew commands can run." = "%@ timed out. Tankard stopped it so other Homebrew commands can run.";
@@ -138,6 +144,7 @@
 "%@ wasn't replaced." = "%@ wasn't replaced.";
 "%@ wasn't replaced; it is as it was." = "%@ wasn't replaced; it is as it was.";
 "%@ wasn't replaced; it is as it was. Tankard kept a copy of it at %@." = "%@ wasn't replaced; it is as it was. Tankard kept a copy of it at %@.";
+"%@ wasn't uninstalled: Tankard is still checking %@. Try again in a moment." = "%@ wasn't uninstalled: Tankard is still checking %@. Try again in a moment.";
 "%@ will be adopted as %@. Other casks install an app with this name (%@): brew upgrade follows the cask you adopt, so make sure it's the right one." = "%@ will be adopted as %@. Other casks install an app with this name (%@): brew upgrade follows the cask you adopt, so make sure it's the right one.";
 "%@ would be installed too" = "%@ would be installed too";
 "%@ · %lld" = "%@ · %lld";
@@ -325,6 +332,7 @@
 "An uninstall stopped partway. Homebrew kept %@ at %@, and there is another one at %@. Tankard won't touch either. Move the one you don't want to the Trash, then refresh." = "An uninstall stopped partway. Homebrew kept %@ at %@, and there is another one at %@. Tankard won't touch either. Move the one you don't want to the Trash, then refresh.";
 "An upgrade or a Put Back is using this copy." = "An upgrade or a Put Back is using this copy.";
 "An upgrade you start quits this app first. Automatic updates never quit an app: they wait until it is closed." = "An upgrade you start quits this app first. Automatic updates never quit an app: they wait until it is closed.";
+"Another %@ keg (%@) is in the Cellar, so linking after the uninstall would not restore %@ %@." = "Another %@ keg (%@) is in the Cellar, so linking after the uninstall would not restore %@ %@.";
 "Another Homebrew command is running" = "Another Homebrew command is running";
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "Another Homebrew command kept brew's lock. Retry once it has finished.";
 "Another Homebrew run (in Terminal, or another app) was probably installing the same package at the same moment. Retry once it has finished." = "Another Homebrew run (in Terminal, or another app) was probably installing the same package at the same moment. Retry once it has finished.";
@@ -393,7 +401,10 @@
 "Built into Homebrew" = "Built into Homebrew";
 "Can roll back" = "Can roll back";
 "Can't adopt" = "Can't adopt";
+"Can't list the kegs of %@ in the Cellar, so the uninstall might remove %@ %@." = "Can't list the kegs of %@ in the Cellar, so the uninstall might remove %@ %@.";
 "Can't reach the network yet: brew keeps retrying. Check the connection, or use Stop Now." = "Can't reach the network yet: brew keeps retrying. Check the connection, or use Stop Now.";
+"Can't read the Cellar, so the uninstall might remove %@ %@." = "Can't read the Cellar, so the uninstall might remove %@ %@.";
+"Can't read where %@ points, so the uninstall might remove %@ %@." = "Can't read where %@ points, so the uninstall might remove %@ %@.";
 "Can't roll back automatically: %@" = "Can't roll back automatically: %@";
 "Can't uninstall: needed by %lld installed packages" = "Can't uninstall: needed by %lld installed packages";
 "Cancel" = "Cancel";
@@ -431,6 +442,7 @@
 "Checking what Clean Up would free…" = "Checking what Clean Up would free…";
 "Checking what brew upgraded…" = "Checking what brew upgraded…";
 "Checking what can be removed…" = "Checking what can be removed…";
+"Checking what else goes with %@…" = "Checking what else goes with %@…";
 "Checking what is still installed…" = "Checking what is still installed…";
 "Checking what the install from your last session left…" = "Checking what the install from your last session left…";
 "Checking what the stop left…" = "Checking what the stop left…";
@@ -551,6 +563,7 @@
 "Don't Skip" = "Don't Skip";
 "Don't Skip %@" = "Don't Skip %@";
 "Don't quit running apps during upgrades" = "Don't quit running apps during upgrades";
+"Don't uninstall" = "Don't uninstall";
 "Done" = "Done";
 "Done, with a step skipped" = "Done, with a step skipped";
 "Done, with a warning" = "Done, with a warning";
@@ -1572,9 +1585,12 @@
 "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready." = "The password request was cancelled because the screen locked. Nothing was changed; run it again when you're ready.";
 "The password request was cancelled because the screen locked. Nothing was changed; use Retry." = "The password request was cancelled because the screen locked. Nothing was changed; use Retry.";
 "The pin command didn't start. Pin %@ so Upgrade All and automatic updates leave it out." = "The pin command didn't start. Pin %@ so Upgrade All and automatic updates leave it out.";
+"The plan does not say which %@ version the uninstall removes." = "The plan does not say which %@ version the uninstall removes.";
 "The record of when each version was first seen was damaged, so some waits started again." = "The record of when each version was first seen was damaged, so some waits started again.";
+"The restore did not start: Tankard was upgraded and the new version isn't running yet. Relaunch Tankard, then restore again." = "The restore did not start: Tankard was upgraded and the new version isn't running yet. Relaunch Tankard, then restore again.";
 "The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path." = "The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check %@: it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path.";
 "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one." = "The server answered 404 (not found) for the package's download. Trying the same address again fails the same way; brew update may bring a new one.";
+"The uninstall of %@ does not say which version to keep, so it was not run. %@ stays installed as it is." = "The uninstall of %@ does not say which version to keep, so it was not run. %@ stays installed as it is.";
 "The uninstall stopped partway, after Homebrew had moved it to its own folder: %@. Put it back, or finish uninstalling it." = "The uninstall stopped partway, after Homebrew had moved it to its own folder: %@. Put it back, or finish uninstalling it.";
 "The upgrade finished" = "The upgrade finished";
 "The upgrade finished with problems" = "The upgrade finished with problems";
@@ -1844,6 +1860,7 @@
 "adopted" = "adopted";
 "and %lld more" = "and %lld more";
 "and %lld more…" = "and %lld more…";
+"another version" = "another version";
 "at" = "at";
 "at least %@ on the Intelbrew builder" = "at least %@ on the Intelbrew builder";
 "auto" = "auto";
