@@ -269,6 +269,10 @@ public final class AppStore {
         /// Standard-user and Homebrew-prefix check at launch. nil: not
         /// checked (tests, demo); `live()` uses POSIX group and access calls.
         public var accountRunability: AccountRunabilityProbe?
+        /// Another account's Homebrew this account can't open. nil: no check.
+        public var lockedHomebrew: (@Sendable () -> LockedHomebrew?)?
+        /// How far Homebrew's installer has come. nil: no check.
+        public var homebrewSetup: (@Sendable (BrewClient) -> HomebrewSetup)?
 
         public init(makeClient: @escaping @Sendable () throws -> BrewClient,
                     streamRunner: StreamingCommandRunning,
@@ -356,7 +360,7 @@ public final class AppStore {
             // `brewLockHeld` (one lsof), looked at only when no brew runs.
             // Both run off the main actor (HomebrewBusyProbe).
             d.homebrewBusy = { client in
-                HomebrewProcesses.running(prefix: client.installation.prefix, table: SystemProcessTable())
+                HomebrewProcesses.running(client.installation, table: SystemProcessTable())
             }
             d.electronGPU = .live
             d.remoteProbe = { RemoteSessionProbe.runForConsole() }
@@ -368,6 +372,11 @@ public final class AppStore {
             d.loadedVersion = { LaunchServicesVersion.read(pid: $0) }
             d.homebrewChangedAt = { HomebrewChanges.latest(client: $0) }
             d.accountRunability = .live
+            d.lockedHomebrew = { LockedHomebrew.find() }
+            d.homebrewSetup = { client in
+                HomebrewSetup(rubyReady: FileManager.default.fileExists(atPath: HomebrewSetup.rubyPath(repository: client.installation.repository)),
+                              busy: HomebrewProcesses.running(client.installation, table: SystemProcessTable()))
+            }
             let times = BuildTimeSource.live()
             d.buildTimes = times
             d.classifier = CompileClassifier(estimator: times)
@@ -504,6 +513,11 @@ public final class AppStore {
     public internal(set) var selfReplaced = false
     /// Whether brew was found and runs (the welcome screen otherwise).
     public private(set) var homebrewState: HomebrewState = .checking
+    /// When Homebrew's installer last showed a sign of working, nil while
+    /// there is no brew (AppStore+FirstRun.swift).
+    @ObservationIgnored var installerLastSeen: Date?
+    /// The folder of the installer script opened in Terminal.
+    @ObservationIgnored var installerFolder: URL?
     /// Launch check: administrator vs standard user, and whether the
     /// Homebrew prefix is writable. nil until the check finishes, and
     /// when no probe is set (tests, demo).
@@ -1618,12 +1632,20 @@ public final class AppStore {
             client = c
         } catch {
             self.error = StoreError(title: String(localized: "Homebrew not found"), detail: String(describing: error), fromRefresh: true)
-            if case BrewClientError.brewNotFound(let searched) = error {
+            installerLastSeen = nil
+            if let locked = await findLockedHomebrew() {
+                homebrewState = .otherAccount(locked)
+            } else if case BrewClientError.brewNotFound(let searched) = error {
                 homebrewState = .missing(searched: searched)
             } else {
                 homebrewState = .missing(searched: BrewInstallation.candidates)
             }
             await refreshAccountRunability()
+            return false
+        }
+        // The welcome screen is up and the installer is still working.
+        if homebrewState.needsWelcome, await installerStillWorking(client) {
+            homebrewState = .installing
             return false
         }
 
@@ -1733,7 +1755,9 @@ public final class AppStore {
         } catch {
             // Keep what's on screen; say what went wrong.
             self.error = Self.refreshFailure(updateError ?? StoreError(title: String(localized: "Refresh failed"), detail: String(describing: error)))
-            if let broken = await Self.probeBroken(client) {
+            if homebrewState.needsWelcome, report == nil, await homebrewIsBusy(client) {
+                homebrewState = .installing
+            } else if let broken = await Self.probeBroken(client) {
                 homebrewState = broken
             } else if homebrewState != .ready {
                 homebrewState = .ready

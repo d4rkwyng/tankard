@@ -32,8 +32,12 @@ Or download `Tankard.zip` from [Releases](https://github.com/d4rkwyng/tankard/re
 unzip it and move Tankard.app to Applications.
 
 **No Homebrew yet?** Open Tankard anyway. It shows the command that installs Homebrew (on an
-Intel Mac, Intelbrew first). Click **Open in Terminal**, follow the installer, then come back
-and click **Check Again**.
+Intel Mac, Intelbrew first). Click **Open in Terminal** and follow the installer. Tankard
+continues by itself when Homebrew is ready.
+
+**Homebrew installed by another account on this Mac?** Tankard says whose it is. You can look at
+what's installed if that account's Homebrew is open to you. Only the other account can change
+packages. Don't run Homebrew's installer again: that takes Homebrew away from the other account.
 
 ![Tankard's window when Homebrew isn't installed: the installer command, with Open in Terminal, Copy Command and Check Again](images/help/qs-1-no-homebrew.png)
 
@@ -465,7 +469,8 @@ to another account on this Mac, and sometimes to put an app back in Applications
 
 | Message | What to do |
 |---|---|
-| **Homebrew isn't installed** / not found | Tankard looks only in `/opt/homebrew` and `/usr/local`. Install Homebrew, then **Check Again**. |
+| **Homebrew isn't installed** / not found | Tankard looks only in `/opt/homebrew` and `/usr/local`. Install Homebrew from this screen. |
+| **Homebrew on this Mac belongs to** another account | Log in to that account to install, upgrade or remove packages. Don't install Homebrew again. |
 | **Homebrew is too old to preview what an uninstall removes** | Click **Update Homebrew**, then try again. |
 | **Waiting for another Homebrew command to finish…** | brew is running somewhere else. Tankard waits up to 15 minutes, then continues by itself. |
 | **Another Homebrew command is running** | It waited 15 minutes and gave up. Let the other one finish, then **Retry**. |

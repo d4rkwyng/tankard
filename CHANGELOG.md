@@ -12,9 +12,13 @@ are its section below (`Scripts/changelog-section.sh`).
 - **A summary after automatic upgrades.** The window shows what was upgraded, what failed and how many were skipped since you last closed it.
 
 ### Changed
+- **Tankard continues by itself after you install Homebrew.** On a Mac without Homebrew, the first screen now notices when the installer in Terminal is done. Check Again is still there. A new Homebrew with no packages points you to Discover.
 - **The upgrade plan marks each app it will close** with a warning icon in the list, and one line explains the icon. It used to list the apps' names in a sentence.
 
 ### Fixed
+- **Tankard no longer says Homebrew isn't installed when another account on the Mac has it.** It says whose Homebrew it is and doesn't offer the installer, which would take Homebrew away from that account. An administrator who can only look at another account's Homebrew is now told so before trying to change something.
+- **Going back to Tankard while Homebrew was still installing** showed "Refresh failed" and an empty list. Tankard now waits for the installer.
+- **On an Intel Mac, Tankard notices more of the Homebrew commands running in Terminal.** It looked for them only in the folder Homebrew uses on Apple silicon Macs, and otherwise relied on Homebrew's locks.
 - **Tankard no longer forgets your choices when it can't see every package.** If Homebrew left an installed package out of its list, or a package folder was missing, Tankard could take the shorter list as complete and drop **Skip Version** and waiting dates for the packages it didn't see.
 - **Uninstall lists everything Homebrew will remove, also for a package with several versions.** With Homebrew's autoremove turned on in brew.env, dependencies that only the newest version needed were removed without being listed.
 - **A rollback is no longer refused because of a brew.env line that doesn't count.** With `HOMEBREW_NO_AUTOREMOVE=0` in one brew.env and `=1` in a later one, Homebrew uses the later one. Tankard now does too.

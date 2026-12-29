@@ -258,6 +258,12 @@ struct HomebrewBusyProbe: Sendable {
 /// own Ruby, or the `brew` script, under its prefix). Read from the
 /// process table only.
 enum HomebrewProcesses {
+    /// On an Intel Mac brew's Ruby is under `/usr/local/Homebrew`, not
+    /// under the prefix, so both folders count.
+    static func running(_ installation: BrewInstallation, table: ProcessTable, uid: uid_t = getuid(), me: pid_t = getpid()) -> Bool {
+        Set([installation.prefix, installation.repository]).contains { running(prefix: $0, table: table, uid: uid, me: me) }
+    }
+
     static func running(prefix: String, table: ProcessTable, uid: uid_t = getuid(), me: pid_t = getpid()) -> Bool {
         let brewDir = prefix + "/Library/Homebrew/", script = prefix + "/bin/brew"
         return table.allPids().contains { pid in

@@ -127,14 +127,19 @@ public enum HomebrewInstaller: String, Sendable, CaseIterable, Identifiable {
         return String(localized: "Intelbrew isn't offered: this CPU lacks \(list), which its bottles need (Westmere or newer).")
     }
 
+    /// Next to the script, in its private folder: the script's process.
+    static let pidFileName = "pid"
+
     /// The `.command` file opened in Terminal: the one-liner, then a note.
     public var script: String {
         """
         #!/bin/bash
         # Written by Tankard. Runs the \(self == .intelbrew ? "Intelbrew" : "Homebrew") installer in Terminal.
+        # Tankard waits for as long as this process runs.
+        echo $$ > "${0%/*}/\(Self.pidFileName)"
         \(command)
         echo
-        echo "When it finishes, return to Tankard and click Check Again."
+        echo "You can go back to Tankard now. It continues by itself when Homebrew is ready."
 
         """
     }
@@ -154,12 +159,17 @@ public enum HomebrewState: Equatable, Sendable {
     case ready
     /// No brew at the standard locations (or TANKARD_BREW).
     case missing(searched: [String])
+    /// Another account's Homebrew that this account can't open. Never
+    /// offered an installer.
+    case otherAccount(LockedHomebrew)
+    /// The installer has put brew in place and is still working.
+    case installing
     /// brew is there but doesn't run: what it printed.
     case broken(path: String, detail: String)
 
     public var needsWelcome: Bool {
         switch self {
-        case .missing, .broken: return true
+        case .missing, .otherAccount, .installing, .broken: return true
         default: return false
         }
     }
