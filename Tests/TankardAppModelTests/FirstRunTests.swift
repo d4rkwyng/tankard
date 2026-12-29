@@ -103,6 +103,52 @@ struct FirstRunTests {
         #expect(store.homebrewState == .installing)
     }
 
+    /// Intelbrew's installer adds its tap for minutes after brew works.
+    @Test func aWorkingBrewStillWaitsForTheInstallersOwnBrew() async {
+        let mac = Mac()
+        let (store, _) = rig(mac)
+        await store.start()
+        mac.found = true
+        mac.ruby = true
+        mac.busy = true
+        await store.checkAgain()
+        #expect(store.homebrewState == .installing)
+        mac.busy = false
+        await store.checkAgain()
+        #expect(store.homebrewState == .ready)
+    }
+
+    /// Between its brew commands only the script itself is running.
+    @Test func theScriptOpenedInTerminalIsWaitedFor() async throws {
+        let base = try tempDir()
+        defer { try? FileManager.default.removeItem(at: base) }
+        // The real script, with the download replaced by a wait.
+        let script = base.appendingPathComponent("install.command")
+        let text = HomebrewInstaller.intelbrew.script.replacingOccurrences(of: HomebrewInstaller.intelbrew.command, with: "read -r line")
+        try text.write(to: script, atomically: true, encoding: .utf8)
+        let process = Process(), input = Pipe()
+        process.executableURL = URL(fileURLWithPath: "/bin/bash")
+        process.arguments = [script.path]
+        process.standardInput = input
+        process.standardOutput = FileHandle.nullDevice
+        try process.run()
+        defer { if process.isRunning { process.terminate() } }
+
+        let mac = Mac()
+        let (store, _) = rig(mac)
+        await store.start()
+        store.installerOpened(script)
+        #expect(await waitUntil { store.installerScriptRunning })
+        mac.found = true
+        mac.ruby = true
+        await store.checkAgain()
+        #expect(store.homebrewState == .installing)
+        try input.fileHandleForWriting.close()
+        #expect(await waitUntil { !store.installerScriptRunning })
+        await store.checkAgain()
+        #expect(store.homebrewState == .ready)
+    }
+
     @Test func theWelcomeScreenGoesOnByItselfWhenHomebrewIsReady() async {
         let mac = Mac()
         let (store, _) = rig(mac)

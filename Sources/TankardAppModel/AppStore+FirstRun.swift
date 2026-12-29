@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import TankardCore
 
@@ -29,10 +30,26 @@ extension AppStore {
         await homebrewSetup(client)?.busy ?? false
     }
 
-    /// True while brew is in place without its Ruby: any brew command now
-    /// could make the installer fail.
+    /// The welcome screen opened this script in Terminal.
+    public func installerOpened(_ script: URL) {
+        installerFolder = script.deletingLastPathComponent()
+    }
+
+    /// The script Tankard opened is still running (it wrote its process id).
+    var installerScriptRunning: Bool {
+        guard let installerFolder,
+              let text = try? String(contentsOf: installerFolder.appendingPathComponent(HomebrewInstaller.pidFileName), encoding: .utf8),
+              let pid = pid_t(text.trimmingCharacters(in: .whitespacesAndNewlines)), pid > 1 else { return false }
+        return kill(pid, 0) == 0 || errno == EPERM
+    }
+
+    /// True until the installer is done. Without its Ruby in place, any
+    /// brew command could make the installer fail. After that, Intelbrew's
+    /// installer still adds its tap for minutes: a package installed
+    /// meanwhile would compile from source.
     func installerStillWorking(_ client: BrewClient) async -> Bool {
-        guard let setup = await homebrewSetup(client), !setup.rubyReady else {
+        if installerScriptRunning { return true }
+        guard let setup = await homebrewSetup(client), setup.busy || !setup.rubyReady else {
             unfinishedSetupSince = nil
             return false
         }

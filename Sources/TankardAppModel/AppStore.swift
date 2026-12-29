@@ -512,6 +512,8 @@ public final class AppStore {
     /// When brew was first seen without its Ruby and without a running brew
     /// (AppStore+FirstRun.swift).
     @ObservationIgnored var unfinishedSetupSince: Date?
+    /// The folder of the installer script opened in Terminal.
+    @ObservationIgnored var installerFolder: URL?
     /// Launch check: administrator vs standard user, and whether the
     /// Homebrew prefix is writable. nil until the check finishes, and
     /// when no probe is set (tests, demo).

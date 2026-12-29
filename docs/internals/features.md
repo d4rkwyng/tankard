@@ -117,7 +117,9 @@ installer, because Homebrew's `install.sh` would `chown` the folders to this acc
 
 The welcome screen looks for brew every 3 seconds. `bin/brew` appears before the installer is done, so
 Tankard runs no brew until Homebrew's own Ruby is there: a brew command could take the Ruby download's
-lock and make the installer fail. If no brew runs for 20 seconds, the installer has stopped and Tankard
+lock and make the installer fail. It then waits until no brew runs, and until the script it opened in
+Terminal has ended (the script writes its process id next to itself): Intelbrew's installer still adds
+its tap for minutes. If brew has no Ruby and no brew runs for 20 seconds, the installer has stopped and Tankard
 asks brew anyway.
 
 ## Revert and Uninstall Homebrew

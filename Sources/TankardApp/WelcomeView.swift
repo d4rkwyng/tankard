@@ -69,7 +69,7 @@ struct WelcomeView: View {
         if standard { note(AccountRunabilityCopy.welcomeStandardUserNote) }
         VStack(spacing: 12) {
             ForEach(Array(options.enumerated()), id: \.element) { i, installer in
-                InstallerCard(installer: installer, primary: i == 0, canRun: !standard, isDemo: isDemo)
+                InstallerCard(installer: installer, primary: i == 0, canRun: !standard, isDemo: isDemo) { store.installerOpened($0) }
             }
         }
         .frame(maxWidth: 560)
@@ -132,6 +132,8 @@ struct InstallerCard: View {
     /// False on a standard account: the installer refuses it.
     var canRun = true
     var isDemo: Bool
+    /// Called with the script Terminal opened.
+    var opened: (URL) -> Void
     @Environment(\.theme) private var theme
     private let failure = State<String?>(initialValue: nil)
 
@@ -182,7 +184,11 @@ struct InstallerCard: View {
         }
         do {
             let url = try installer.writeScript()
-            if !NSWorkspace.shared.open(url) { failure.wrappedValue = String(localized: "Couldn't open Terminal. Copy the command instead.") }
+            if NSWorkspace.shared.open(url) {
+                opened(url)
+            } else {
+                failure.wrappedValue = String(localized: "Couldn't open Terminal. Copy the command instead.")
+            }
         } catch {
             failure.wrappedValue = String(localized: "Couldn't write the script: \(error.localizedDescription)")
         }

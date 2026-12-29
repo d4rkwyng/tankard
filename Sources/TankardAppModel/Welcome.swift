@@ -127,11 +127,16 @@ public enum HomebrewInstaller: String, Sendable, CaseIterable, Identifiable {
         return String(localized: "Intelbrew isn't offered: this CPU lacks \(list), which its bottles need (Westmere or newer).")
     }
 
+    /// Next to the script, in its private folder: the script's process.
+    static let pidFileName = "pid"
+
     /// The `.command` file opened in Terminal: the one-liner, then a note.
     public var script: String {
         """
         #!/bin/bash
         # Written by Tankard. Runs the \(self == .intelbrew ? "Intelbrew" : "Homebrew") installer in Terminal.
+        # Tankard waits for as long as this process runs.
+        echo $$ > "${0%/*}/\(Self.pidFileName)"
         \(command)
         echo
         echo "You can go back to Tankard now. It continues by itself when Homebrew is ready."
