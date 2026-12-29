@@ -39,14 +39,17 @@ Everything in detail: [Tankard Help](docs/usage.md), also **Help ▸ Tankard Hel
 
 ## Install
 
+**No Homebrew yet?** Download [`Tankard.zip`](https://github.com/d4rkwyng/tankard/releases/latest), unzip it, move
+Tankard.app to Applications and open it. Tankard helps you install Homebrew first.
+
+**With Homebrew:**
+
 ```sh
 brew trust --tap d4rkwyng/tap      # once: Homebrew 7 asks you to trust a third-party tap
 brew install --cask d4rkwyng/tap/tankard
 ```
 
-Or download `Tankard.zip` from [Releases](https://github.com/d4rkwyng/tankard/releases),
-unzip it and move Tankard.app to Applications. Releases are signed and notarized. No
-Homebrew yet? Tankard's welcome screen shows how to install it.
+Or use `Tankard.zip` as above. [Releases](https://github.com/d4rkwyng/tankard/releases) are signed and notarized.
 
 **Requires Homebrew 7.0.13 or newer.** Uninstall asks `brew uninstall --dry-run` first (it shows what else Homebrew would remove), and that option arrived in 7.0.13. On an older Homebrew, Uninstall does not start and the window offers **Update Homebrew**.
 
