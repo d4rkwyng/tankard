@@ -72,8 +72,8 @@ changes nothing. Something the user saw in the window isn't announced again.
   compile, or is held by a pin, skip, wait or version rule.
 - brew's installed-dependents check is never turned off: that could leave a package linked to a
   library that's gone. If brew.env turns it off, automatic updates pause.
-- Every command gets `HOMEBREW_NO_SUDO=1`. Casks also get `HOMEBREW_NO_UPGRADE_QUIT_CASKS=1`, and
-  are skipped while their app is open, checked again right before each step.
+- Every command gets `HOMEBREW_NO_SUDO=1`. Casks also get `HOMEBREW_NO_UPGRADE_QUIT_CASKS=1`. A cask
+  is skipped while its app is open, unless the user [leaves it open](remote-safe-upgrades.md#what-to-do-with-an-open-app).
 - A step or download that hangs stops after an hour.
 
 To try one safely: `defaults write net.mindtricks.tankard autoUpdateDryRun -bool true` plans and
@@ -85,6 +85,9 @@ logs without running brew. `autoUpdateOnly -array xz` limits it to named package
   checking each again first.
 - `brew uninstall --dry-run` (brew 7.0.13) runs before it with the same environment. Anything extra
   needs a second yes. If the preview can't be read, nothing runs.
+- brew refuses the whole list when something installed needs one of the packages. That package stays,
+  and Tankard asks again about the rest.
+- A second uninstall during the preview is refused with a notice, not queued.
 - brew removes one version at a time and exits 0, so several versions take several steps. `--force`
   isn't used: it skips the pin check and the lock.
 - A rollback lists the versions on disk and reads the `opt` link right before removing one. It

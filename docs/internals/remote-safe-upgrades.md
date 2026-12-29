@@ -35,6 +35,21 @@ SSH). The app list below covers those tools.
 **Before a release that touches upgrades:** upgrade tailscale-app once from another device, over a
 remote session. Test VMs have no tailnet.
 
+## What to do with an open app
+
+`OpenAppPolicy` is the per-app choice. It goes before **Don't quit running apps during upgrades**,
+which is what Default means.
+
+| Choice | An upgrade you start | An automatic run |
+|---|---|---|
+| Quit it | brew quits the app | waits until it is closed |
+| Leave it open | runs with `HOMEBREW_NO_UPGRADE_QUIT_CASKS=1` | upgrades it while open |
+| Skip it | Upgrade All leaves it out while open; by itself it upgrades as the setting says | waits until it is closed |
+
+- Skip is checked in the plan and again right before the app's step.
+- **Leave it open** isn't offered for apps that watch the keyboard. Casks that name nothing to quit
+  only offer Default and Skip.
+
 ## Apps still running the old version
 
 brew can succeed while the open app keeps its old code. `StaleRunningApp` compares the running
