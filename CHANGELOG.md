@@ -16,6 +16,7 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ### Fixed
 - **Tankard no longer forgets your choices when it can't see every package.** If Homebrew left an installed package out of its list, or a package folder was missing, Tankard could take the shorter list as complete and drop **Skip Version** and waiting dates for the packages it didn't see.
+- **Uninstall lists everything Homebrew will remove, also for a package with several versions.** With Homebrew's autoremove turned on in brew.env, dependencies that only the newest version needed were removed without being listed.
 - **A rollback is no longer refused because of a brew.env line that doesn't count.** With `HOMEBREW_NO_AUTOREMOVE=0` in one brew.env and `=1` in a later one, Homebrew uses the later one. Tankard now does too.
 
 ## [0.9.20] - 2026-12-29
