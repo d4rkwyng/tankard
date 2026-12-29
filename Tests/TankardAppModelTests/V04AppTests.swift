@@ -157,7 +157,8 @@ struct InsightsStoreTests {
         await r.store.insights.waitForIdle()
         let elapsed = Date().timeIntervalSince(started)
         #expect(r.store.insights.scanState == .failed(InsightsStore.scanTimedOutMessage))
-        #expect(elapsed < 10, "the hung child was not stopped (\(elapsed) s)")
+        // The child sleeps for 600 s: a wide limit still tells, also on a loaded runner.
+        #expect(elapsed < 60, "the hung child was not stopped (\(elapsed) s)")
         #expect(hanging.ran.value)
         #expect(r.store.count(.vulnerable) == 2)
         #expect(InsightsStore.scanTimedOutMessage.hasPrefix("Scan timed out"))
