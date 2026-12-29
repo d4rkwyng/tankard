@@ -6,6 +6,9 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+### Fixed
+- **A rollback is no longer refused because of a brew.env line that doesn't count.** With `HOMEBREW_NO_AUTOREMOVE=0` in one brew.env and `=1` in a later one, Homebrew uses the later one. Tankard now does too.
+
 ## [0.9.20] - 2026-12-29
 
 ### Added

@@ -2687,20 +2687,22 @@ public final class AppStore {
     /// `environment` is what the process gets (the variable is added here);
     /// nil: proven.
     nonisolated static func uninstallAutoremoveDoubt(environment: [String: String], installation: BrewInstallation,
-                                                     resolve: (String) -> String?,
+                                                     resolve: (String) -> String?, lastLineWins: Bool = false,
                                                      read: (String) -> BrewEnvFileRead) -> CleanupAutoremoveProof.Doubt? {
         let env = environment.merging([RestorePlan.noAutoremoveKey: "1"]) { $1 }
         return CleanupAutoremoveProof.doubt(environment: env, brewPath: installation.brewPath,
-                                            nominalPrefix: installation.prefix, resolveDirectory: resolve, read: read)
+                                            nominalPrefix: installation.prefix, resolveDirectory: resolve,
+                                            lastLineWins: lastLineWins, read: read)
     }
 
     /// A rollback's uninstall never runs on a doubt: a rollback must not
-    /// remove anything the restore sheet did not list.
+    /// remove anything the restore sheet did not list. An off line that a
+    /// later brew.env line turns on again is no doubt.
     nonisolated static func rollbackAutoremoveRefusal(environment: [String: String], installation: BrewInstallation,
                                                       resolve: (String) -> String?,
                                                       read: (String) -> BrewEnvFileRead) -> String? {
         guard let doubt = uninstallAutoremoveDoubt(environment: environment, installation: installation,
-                                                   resolve: resolve, read: read) else { return nil }
+                                                   resolve: resolve, lastLineWins: true, read: read) else { return nil }
         let subject = doubt.subject
         return String(localized: "The rollback's uninstall did not start. Tankard can't confirm that Homebrew's autoremove stays off, so brew could also uninstall formulae the restore doesn't list. Check \(subject): it must be readable, with HOMEBREW_NO_AUTOREMOVE=1 or no such line, and any HOMEBREW_XDG_CONFIG_HOME line must be a full path.")
     }
