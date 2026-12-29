@@ -59,9 +59,9 @@ xcrun notarytool store-credentials tankard
 
 - **A real launch** of the notarized zip on the oldest and newest macOS you can, with Gatekeeper on.
   0.3.0 crashed at launch, and every local build missed it.
-- **Self-update:** `Scripts/rc-selfupdate-signed.sh RC_TAG [--prev TAG]` upgrades the previous release
-  to the new one, both notarized. It needs an unlocked session. `--verify-only` checks signatures and
-  versions only.
+- **Self-update:** after publishing, install the previous release in a clean VM and let Tankard update
+  itself to the new one. A signed build ignores the test hooks, so no script can drive this.
+  `Scripts/e2e-selfupdate.sh` tests the same steps with two local builds.
 - **Tailscale:** if upgrades changed, do the
   [remote check](remote-safe-upgrades.md#which-apps-connectioncritical).
 

@@ -118,13 +118,18 @@ struct V061ScanProgressTests {
         #expect(i.scanState == .running)
         #expect(i.scanFormulaCount == 7)
         let started = Date()
-        while !hanging.ran.value && Date().timeIntervalSince(started) < 5 { try await Task.sleep(for: .milliseconds(20)) }
+        while !hanging.ran.value && Date().timeIntervalSince(started) < 60 { try await Task.sleep(for: .milliseconds(20)) }
+        try #require(hanging.ran.value, "brew vulns did not start")
+        // The clock starts at Stop, not at the child's start, which can take
+        // seconds on a loaded runner. The child sleeps for 600 s, so the limit
+        // only has to be well under that.
+        let stopped = ContinuousClock.now
         i.stopScan()
         #expect(i.scanState == .idle)
         #expect(i.scanOutcome == .stopped)
         #expect(i.scanStartedAt == nil)
         await i.waitForIdle()
-        #expect(Date().timeIntervalSince(started) < 10, "Stop did not end brew vulns")
+        #expect(ContinuousClock.now - stopped < .seconds(60), "Stop did not end brew vulns")
         #expect(i.scanState == .idle)
         #expect(i.scanOutcome == .stopped)
 

@@ -57,10 +57,20 @@ public enum BrewEnvFileRead: Sendable, Equatable {
 /// 875-930: any value but blank, false, no, off, nil, 0 is on); Tankard does
 /// not vouch for the rest. Every doubt refuses: a file that is there but
 /// cannot be read, a NUL byte, a user-file folder that cannot be worked out.
+///
+/// A rollback's uninstall asks with `lastLineWins`: there the order above
+/// does count, and an off line is fine when a line brew reads after it, on
+/// every branch, is plainly on. All other doubts still refuse. brew's own
+/// `uninstall --dry-run` cannot stand in for this proof there: it reads the
+/// receipt of the version that is still linked (the one going), so it does
+/// not list a dependency only that version needs, which the real run's
+/// autoremove then removes.
 public enum CleanupAutoremoveProof {
     public static let key = "HOMEBREW_NO_AUTOREMOVE"
     /// What files 1 and 2 can move the user file with.
     public static let configHomeKey = "HOMEBREW_XDG_CONFIG_HOME"
+    /// Makes bin/brew read the system file once more, last.
+    static let priorityKey = "HOMEBREW_SYSTEM_ENV_TAKES_PRIORITY"
     public static let systemFile = "/etc/homebrew/brew.env"
     static let plainlyOn: Set<String> = ["1", "true", "yes", "on"]
 
@@ -90,40 +100,43 @@ public enum CleanupAutoremoveProof {
     ///     condition out: when /usr/local is not one of the two above, its
     ///     file must also move nothing.
     public static func doubt(environment env: [String: String], brewPath: String, nominalPrefix: String,
-                             resolveDirectory: (String) -> String?,
+                             resolveDirectory: (String) -> String?, lastLineWins: Bool = false,
                              read: (String) -> BrewEnvFileRead) -> Doubt? {
         guard let physical = physicalPrefix(brewPath: brewPath, resolveDirectory: resolveDirectory) else {
             return Doubt(subject: (brewPath as NSString).deletingLastPathComponent)
         }
         var prefixes: [String] = []
         for p in [physical, nominalPrefix] where !prefixes.contains(p) { prefixes.append(p) }
-        return doubt(environment: env, prefixes: prefixes, read: read)
+        return doubt(environment: env, prefixes: prefixes, lastLineWins: lastLineWins, read: read)
     }
 
     /// The same for a known list of prefixes brew can take (/usr/local's
     /// fallback is added here).
-    public static func doubt(environment env: [String: String], prefixes: [String],
+    public static func doubt(environment env: [String: String], prefixes: [String], lastLineWins: Bool = false,
                              read: (String) -> BrewEnvFileRead) -> Doubt? {
         guard let own = env[key], plainlyOn.contains(own.lowercased()) else { return Doubt(subject: key) }
         guard let home = env["HOME"], home.hasPrefix("/") else { return Doubt(subject: "HOME") }
         // File 1, the same for every branch.
-        guard let system = scan(read(systemFile), followsConfigHome: true) else { return Doubt(subject: systemFile) }
+        guard let system = scan(read(systemFile), followsConfigHome: true, lastLineWins: lastLineWins) else { return Doubt(subject: systemFile) }
+        let systemAgain = system.setsPriority || env[priorityKey] != nil
         let usrLocal = "/usr/local"
         let fallback = !prefixes.contains(usrLocal)
         // File 2 of each branch: a later HOMEBREW_XDG_CONFIG_HOME line
         // replaces an earlier one and the value brew was started with.
-        var configHomes: [String] = []
+        // `off`: the file whose off line still counts after this branch's file 2.
+        var branches: [(configHome: String, off: String?)] = []
         for prefix in prefixes + (fallback ? [usrLocal] : []) {
             let path = prefixFile(prefix)
-            guard let found = scan(read(path), followsConfigHome: true),
+            guard let found = scan(read(path), followsConfigHome: true, lastLineWins: lastLineWins),
                   !(fallback && prefix == usrLocal && found.configHome != nil) else { return Doubt(subject: path) }
             let configHome = found.configHome ?? system.configHome ?? env[configHomeKey] ?? ""
-            if !configHomes.contains(configHome) { configHomes.append(configHome) }
+            let off = stillOff(found, path, before: stillOff(system, systemFile, before: nil))
+            if !branches.contains(where: { $0.configHome == configHome && $0.off == off }) { branches.append((configHome, off)) }
         }
         // File 3 of each branch. No brew.env line can set XDG_CONFIG_HOME
         // itself (bin/brew:137 takes only HOMEBREW_*, SUDO_ASKPASS and
         // proxy lines).
-        for configHome in configHomes {
+        for (configHome, offBefore) in branches {
             let folder: String
             if let xdg = env["XDG_CONFIG_HOME"], !xdg.isEmpty {
                 guard isFullPath(xdg) else { return Doubt(subject: "XDG_CONFIG_HOME") }
@@ -136,9 +149,21 @@ public enum CleanupAutoremoveProof {
             }
             let user = folder + "/brew.env"
             // Its own HOMEBREW_XDG_CONFIG_HOME line moves nothing: it is already chosen.
-            guard scan(read(user), followsConfigHome: false) != nil else { return Doubt(subject: user) }
+            guard let found = scan(read(user), followsConfigHome: false, lastLineWins: lastLineWins) else { return Doubt(subject: user) }
+            if let off = stillOff(found, user, before: offBefore) { return Doubt(subject: off) }
+            // File 4.
+            if systemAgain, system.lastIsOn == false { return Doubt(subject: systemFile) }
         }
         return nil
+    }
+
+    /// The file whose off line counts once `file` is read too; nil: on.
+    private static func stillOff(_ scan: Scan, _ file: String, before: String?) -> String? {
+        switch scan.lastIsOn {
+        case nil: before
+        case true?: nil
+        case false?: file
+        }
     }
 
     /// `${HOMEBREW_PREFIX}/etc/homebrew/brew.env` (bin/brew:162).
@@ -177,6 +202,10 @@ public enum CleanupAutoremoveProof {
     struct Scan: Equatable {
         /// The last HOMEBREW_XDG_CONFIG_HOME line's folder, if any.
         var configHome: String?
+        /// Whether the last HOMEBREW_NO_AUTOREMOVE line is plainly on; nil:
+        /// no such line. Only `lastLineWins` gets as far as false.
+        var lastIsOn: Bool?
+        var setsPriority = false
     }
 
     /// One file, line by line as bin/brew's `while read -r line` sees it:
@@ -184,7 +213,7 @@ public enum CleanupAutoremoveProof {
     /// line counts only when it starts with the variable's name
     /// (`^HOMEBREW_`, bin/brew:137; a comment or an `export` line is
     /// skipped by brew too). nil: a doubt.
-    static func scan(_ file: BrewEnvFileRead, followsConfigHome: Bool) -> Scan? {
+    static func scan(_ file: BrewEnvFileRead, followsConfigHome: Bool, lastLineWins: Bool = false) -> Scan? {
         let text: String
         switch file {
         case .missing: return Scan()
@@ -200,14 +229,19 @@ public enum CleanupAutoremoveProof {
         var result = Scan()
         for (i, raw) in lines.enumerated() {
             let line = trimmed(raw)
+            // brew skips a last line with no newline.
+            let skippedByBrew = !endsWithNewline && i == lines.count - 1
             if line.starts(with: key.utf8) {
                 // Exactly NAME=1 (true, yes, on). A last line with no
                 // newline is skipped by brew; an off one still refuses.
-                guard let value = value(of: key, in: line), plainlyOn.contains(value.lowercased()) else { return nil }
+                let isOn = value(of: key, in: line).map { plainlyOn.contains($0.lowercased()) } ?? false
+                guard isOn || lastLineWins else { return nil }
+                if !(isOn && skippedByBrew) { result.lastIsOn = isOn }
+            } else if line.starts(with: priorityKey.utf8) {
+                result.setsPriority = true
             } else if followsConfigHome, line.starts(with: configHomeKey.utf8) {
-                // brew skips a last line with no newline, so it moves
-                // nothing there; Tankard does not rely on that either way.
-                let skippedByBrew = !endsWithNewline && i == lines.count - 1
+                // A skipped line moves nothing; Tankard does not rely on
+                // that either way.
                 guard !skippedByBrew, let value = value(of: configHomeKey, in: line), isFullPath(value) else { return nil }
                 result.configHome = value
             }
