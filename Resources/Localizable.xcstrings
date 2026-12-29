@@ -2549,6 +2549,58 @@
         }
       }
     },
+    "%@ crashed after its upgrade to %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist nach dem Upgrade auf %@ abgestürzt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a planté après sa mise à niveau vers %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ se cerró inesperadamente tras actualizarse a %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@は%@へのアップグレード後にクラッシュしました。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 在升级到 %@ 后崩溃了。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ falhou depois da atualização para %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ si è chiusa in modo imprevisto dopo l'aggiornamento a %@."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) %@(으)로 업그레이드된 후 비정상 종료되었습니다."
+          }
+        }
+      }
+    },
     "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again.": {
       "localizations": {
         "de": {
@@ -28698,6 +28750,58 @@
         }
       }
     },
+    "Closed during the upgrade: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird während des Upgrades geschlossen: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermée pendant la mise à niveau : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se cierra durante la actualización: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップグレード中に閉じられます: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升级期间会关闭：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Será fechado durante a atualização: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrà chiusa durante l'aggiornamento: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업그레이드하는 동안 닫힘: %@"
+          }
+        }
+      }
+    },
     "Closing this window doesn't stop the upgrade.": {
       "localizations": {
         "de": {
@@ -35250,6 +35354,58 @@
         }
       }
     },
+    "Every %@ from %@ to %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeden %@ von %@ bis %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les %@ de %@ à %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada %@ de %@ a %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ごと %@〜%@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每%@ %@ 至 %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cada %@ das %@ às %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni %@ dalle %@ alle %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@마다 %@부터 %@까지"
+          }
+        }
+      }
+    },
     "Every brew command Tankard ran: when, the command, the result and how long it took.": {
       "localizations": {
         "de": {
@@ -35402,6 +35558,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "매일 %@에"
+          }
+        }
+      }
+    },
+    "Every day from %@ to %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeden Tag von %@ bis %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les jours de %@ à %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada día de %@ a %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎日 %@〜%@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每天 %@ 至 %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos os dias das %@ às %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni giorno dalle %@ alle %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "매일 %@부터 %@까지"
           }
         }
       }
@@ -55241,6 +55449,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "서비스 없음"
+          }
+        }
+      }
+    },
+    "No upgrade starts after this time; one that is running finishes. What's left waits for the next run.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dieser Zeit beginnt kein Upgrade mehr; ein laufendes wird fertig. Der Rest wartet auf den nächsten Lauf."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune mise à niveau ne démarre après cette heure ; celle en cours se termine. Le reste attend la prochaine exécution."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna actualización empieza después de esta hora; la que esté en curso termina. El resto espera a la próxima ejecución."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この時刻以降は新しいアップグレードを始めません。実行中のものは最後まで行います。残りは次の実行を待ちます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此时间之后不再开始新的升级；正在进行的会完成。其余的等到下次运行。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma atualização começa depois deste horário; a que estiver em andamento termina. O restante espera a próxima execução."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun aggiornamento inizia dopo quest'ora; quello in corso viene completato. Il resto attende la prossima esecuzione."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 시간 이후에는 업그레이드를 시작하지 않습니다. 진행 중인 업그레이드는 끝까지 실행됩니다. 나머지는 다음 실행을 기다립니다."
           }
         }
       }
@@ -78986,6 +79246,58 @@
         }
       }
     },
+    "Stop upgrading at": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upgrades beenden um"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter les mises à niveau à"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dejar de actualizar a las"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップグレードを終了する時刻"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止升级的时间"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar de atualizar às"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrompi gli aggiornamenti alle"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업그레이드 종료 시간"
+          }
+        }
+      }
+    },
     "Stop will wait for this build of %@ to finish, then nothing after it starts. Tankard then checks what is installed.": {
       "localizations": {
         "de": {
@@ -79398,6 +79710,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "중지됨: 실행 중에 자동 업데이트가 꺼졌습니다"
+          }
+        }
+      }
+    },
+    "Stopped: the end time was reached": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestoppt: Die Endzeit war erreicht"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêté : l’heure de fin était atteinte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detenido: se alcanzó la hora de fin"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止: 終了時刻になりました"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已停止：已到结束时间"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrompido: o horário de término chegou"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrotto: è stata raggiunta l'ora di fine"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중지됨: 종료 시간이 되었습니다"
           }
         }
       }
@@ -82886,6 +83250,58 @@
         }
       }
     },
+    "Tankard kept version %@. You can put it back.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard hat Version %@ behalten. Du kannst sie zurücksetzen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard a conservé la version %@. Vous pouvez la remettre."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard conservó la versión %@. Puedes volver a ponerla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankardはバージョン%@を残しています。元に戻せます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard 保留了版本 %@。你可以将它放回。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Tankard manteve a versão %@. Você pode repô-la."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard ha conservato la versione %@. Puoi rimetterla."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 버전 %@을(를) 보관해 두었습니다. 되돌릴 수 있습니다."
+          }
+        }
+      }
+    },
     "Tankard kept what Homebrew left of %@ from %@.": {
       "localizations": {
         "de": {
@@ -85132,6 +85548,58 @@
         }
       }
     },
+    "The %lld apps with this icon will be closed during the upgrade and opened again afterwards. Save your work in them first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die %lld Apps mit diesem Symbol werden während des Upgrades geschlossen und danach wieder geöffnet. Sichere vorher deine Arbeit darin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les %lld apps avec cette icône seront fermées pendant la mise à niveau puis rouvertes ensuite. Enregistrez d’abord votre travail dans ces apps."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las %lld apps con este icono se cerrarán durante la actualización y se volverán a abrir después. Guarda primero tu trabajo en ellas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアイコンの付いた%lld個のアプリはアップグレード中に閉じられ、その後また開かれます。先に作業内容を保存してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "带有此图标的 %lld 个 App 会在升级期间关闭，并在之后重新打开。请先存储其中的工作。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os %lld apps com este ícone serão fechados durante a atualização e abertos de novo depois. Salve seu trabalho neles antes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le %lld app con questa icona verranno chiuse durante l'aggiornamento e riaperte dopo. Salva prima il tuo lavoro."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 아이콘이 있는 앱 %lld개는 업그레이드하는 동안 닫혔다가 다시 열립니다. 먼저 작업을 저장하세요."
+          }
+        }
+      }
+    },
     "The Brewfile changed while Tankard was exporting, so Tankard didn't replace it.": {
       "localizations": {
         "de": {
@@ -85648,6 +86116,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "앱이 응용 프로그램 폴더에서 제거되었을 수 있습니다"
+          }
+        }
+      }
+    },
+    "The app with this icon will be closed during the upgrade and opened again afterwards. Save your work in it first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die App mit diesem Symbol wird während des Upgrades geschlossen und danach wieder geöffnet. Sichere vorher deine Arbeit darin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’app avec cette icône sera fermée pendant la mise à niveau puis rouverte ensuite. Enregistrez d’abord votre travail dans cette app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La app con este icono se cerrará durante la actualización y se volverá a abrir después. Guarda primero tu trabajo en ella."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアイコンの付いたアプリはアップグレード中に閉じられ、その後また開かれます。先に作業内容を保存してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "带有此图标的 App 会在升级期间关闭，并在之后重新打开。请先存储其中的工作。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O app com este ícone será fechado durante a atualização e aberto de novo depois. Salve seu trabalho nele antes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'app con questa icona verrà chiusa durante l'aggiornamento e riaperta dopo. Salva prima il tuo lavoro."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 아이콘이 있는 앱은 업그레이드하는 동안 닫혔다가 다시 열립니다. 먼저 작업을 저장하세요."
           }
         }
       }
@@ -91836,6 +92356,110 @@
           "stringUnit": {
             "state": "translated",
             "value": "自动更新的时间"
+          }
+        }
+      }
+    },
+    "Time to stop upgrading": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uhrzeit, zu der Upgrades enden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heure d’arrêt des mises à niveau"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora de dejar de actualizar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップグレードを終了する時刻"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止升级的时间"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horário para parar de atualizar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ora in cui interrompere gli aggiornamenti"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업그레이드를 종료할 시간"
+          }
+        }
+      }
+    },
+    "To be able to go back after the next upgrade, turn on \"Keep the previous version after upgrades\" in Settings ▸ Upgrades.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um nach dem nächsten Upgrade zurückgehen zu können, schalte „Vorherige Version nach Upgrades behalten“ unter Einstellungen ▸ Upgrades ein."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour pouvoir revenir en arrière après la prochaine mise à niveau, activez « Conserver la version précédente après les mises à niveau » dans Réglages ▸ Mises à niveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para poder volver atrás tras la próxima actualización, activa «Conservar la versión anterior tras las actualizaciones» en Ajustes ▸ Actualizaciones."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のアップグレード後に戻せるようにするには、「アップグレード後も以前のバージョンを残す」を設定 ▸ アップグレードでオンにしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要在下次升级后能够退回，请打开“升级后保留上一个版本”（设置 ▸ 升级）。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para poder voltar depois da próxima atualização, ative “Manter a versão anterior após as atualizações” em Ajustes ▸ Atualizações."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per poter tornare indietro dopo il prossimo aggiornamento, attiva \"Conserva la versione precedente dopo gli aggiornamenti\" in Impostazioni ▸ Aggiornamenti."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 업그레이드 후 되돌릴 수 있게 하려면 설정 ▸ 업그레이드에서 “업그레이드 후 이전 버전 유지”을(를) 켜세요."
           }
         }
       }
@@ -111674,6 +112298,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "사본이 앱과 일치하지 않음"
+          }
+        }
+      }
+    },
+    "the end time was reached; the next automatic run upgrades it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "die Endzeit war erreicht; der nächste automatische Lauf aktualisiert es"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "l’heure de fin était atteinte ; la prochaine exécution automatique le mettra à niveau"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "se alcanzó la hora de fin; la próxima ejecución automática lo actualizará"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終了時刻になりました。次の自動実行でアップグレードされます"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已到结束时间；下次自动运行时会升级"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "o horário de término chegou; a próxima execução automática o atualizará"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "è stata raggiunta l'ora di fine; verrà aggiornato alla prossima esecuzione automatica"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "종료 시간이 되었습니다. 다음 자동 실행에서 업그레이드됩니다"
           }
         }
       }

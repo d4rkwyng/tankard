@@ -167,8 +167,10 @@ extension AppStore {
                   p.installedVersion == app.version, putBackCopy(p) == nil else { return nil }
             let copy = keptApps.copy(of: p).flatMap { $0.record.version == p.installedVersion ? nil : $0 }
             let canKeep = deps.keptApps != nil && KeptAppsStatus.block(p) == nil && !restorePoints.settings.keepPreviousVersion
+            // "1.2.3,456": the part after the comma is the cask's own.
+            let version = app.version.split(separator: ",").first.map(String.init) ?? app.version
             return CrashNotice(
-                id: app.id, text: String(localized: "\(app.name) crashed after its upgrade to \(app.version)."), copy: copy,
+                id: app.id, text: String(localized: "\(app.name) crashed after its upgrade to \(version)."), copy: copy,
                 hint: copy == nil && canKeep
                     ? String(localized: "To be able to go back after the next upgrade, turn on \"Keep the previous version after upgrades\" in Settings ▸ Upgrades.") : nil)
         }

@@ -351,6 +351,10 @@ version. Back up anything important first: an older app may not open newer data.
 one older copy per app, and none for apps that use an installer package or install more than
 the app itself.
 
+If an app crashes within a day of its upgrade, the window says so and offers **Put Back…** there
+(only when Tankard kept the previous version). Tankard looks at the names of the reports macOS
+writes in `~/Library/Logs/DiagnosticReports`, never inside them.
+
 **A command-line package:**
 
 1. In **Homebrew ▸ Restore Points…**, choose a point and click **Restore…**.

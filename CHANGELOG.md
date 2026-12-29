@@ -15,7 +15,7 @@ are its section below (`Scripts/changelog-section.sh`).
 - **The upgrade plan marks each app it will close** with a warning icon in the list, and one line explains the icon. It used to list the apps' names in a sentence.
 
 ### Fixed
-- **Clean Up waits when the package list is incomplete.** If a Homebrew folder couldn't be read, or was missing although packages are installed, Tankard could treat a partial list as complete.
+- **Tankard no longer forgets your choices when it can't see every package.** If a Homebrew folder couldn't be read, or was missing although packages are installed, Tankard could take the shorter list as complete and drop **Skip Version** and waiting dates for the packages it didn't see.
 - **A rollback is no longer refused because of a brew.env line that doesn't count.** With `HOMEBREW_NO_AUTOREMOVE=0` in one brew.env and `=1` in a later one, Homebrew uses the later one. Tankard now does too.
 
 ## [0.9.20] - 2026-12-29

@@ -84,7 +84,7 @@ struct CrashNoticeTests {
         #expect(store.crashNotices.isEmpty, "a crash from before the upgrade")
         reports.set([Self.name(Date().addingTimeInterval(30))])
         await store.lookForCrashes()
-        let version = try #require(store.packages.first { $0.name == "google-chrome" }).installedVersion
+        let version = try #require(store.packages.first { $0.name == "google-chrome" }?.installedVersion.split(separator: ",").first)
         #expect(store.crashNotices.map(\.text) == ["Google Chrome crashed after its upgrade to \(version)."])
         #expect(store.crashNotices.first?.copy == nil)
         // The next launch still knows, until it is closed.
