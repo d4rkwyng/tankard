@@ -172,6 +172,7 @@ struct TapsSheet: View {
                         .disabled(store.isBusy)
                 }
                 Button("Remove…") { _ = taps.requestRemove(t, packages: store.packages) }
+                    .accessibilityLabel(Text("Remove…") + Text(verbatim: ", \(t.name)"))
                     .disabled(!removal.isAllowed || store.isBusy)
             }
             if let reason = removal.reason {

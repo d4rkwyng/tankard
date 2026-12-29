@@ -16,6 +16,7 @@ struct PinnedUpgradeSheet: View {
                     .font(.system(size: 26))
                     .foregroundStyle(Color.orange)
                     .frame(width: 40)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(PinnedUpgradeAnyway.confirmationTitle(for: package))
                         .font(.system(size: 14, weight: .bold))

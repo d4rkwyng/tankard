@@ -57,6 +57,13 @@ struct UpgradeSheet: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("session.notes")
             }
+            if let line = session.uninstallStaysNote {
+                Text(line).font(.system(size: 12)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, 8)
+                    .accessibilityIdentifier("session.uninstallStays")
+            }
             if session.isFinished, let line = session.restartUnverifiedLine {
                 Text(line).font(.system(size: 11)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

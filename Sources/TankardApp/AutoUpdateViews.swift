@@ -247,7 +247,7 @@ struct AutoUpdateLogView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                Image(systemName: "clock.arrow.circlepath").font(.system(size: 22)).foregroundStyle(theme.accent)
+                Image(systemName: "clock.arrow.circlepath").font(.system(size: 22)).foregroundStyle(theme.accent).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Auto-update log").font(.system(size: 15, weight: .bold))
                     Text("The last \(AutoUpdateLog.maxRuns) automatic runs. brew's full output is in \(AppPaths.tilde(AppPaths.upgradeLog)).")

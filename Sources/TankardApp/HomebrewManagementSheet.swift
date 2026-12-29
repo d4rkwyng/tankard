@@ -72,6 +72,7 @@ struct HomebrewManagementSheet: View {
             Image(systemName: kind == .revert ? "arrow.uturn.backward.circle" : "exclamationmark.triangle.fill")
                 .font(.system(size: 26))
                 .foregroundStyle(kind == .revert ? Color.orange : Color.red)
+                .accessibilityHidden(true)
                 .frame(width: 40)
             VStack(alignment: .leading, spacing: 4) {
                 Text(kind == .revert ? String(localized: "Revert to standard Homebrew?") : String(localized: "Uninstall Homebrew?"))

@@ -210,6 +210,11 @@ public extension AppStore {
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(450))
             await self.startSession(.tap, packages: [p])
+            // Turn On Apps… in Adopt Apps: its Done goes back there.
+            if req.source == .adopt, let run = self.upgrade, run.action == .tap,
+               run.items.contains(where: { $0.package.id == p.id }) {
+                self.adoptReturnRun = run.id
+            }
         }
     }
 

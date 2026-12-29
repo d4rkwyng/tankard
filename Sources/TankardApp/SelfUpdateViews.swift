@@ -154,7 +154,7 @@ struct ReleaseNotesList: View {
                         .padding(.top, i == 0 ? 0 : 6)
                 case .bullet(let b):
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(verbatim: "•").foregroundStyle(.secondary)
+                        Text(verbatim: "•").foregroundStyle(.secondary).accessibilityHidden(true)
                         Text(b).fixedSize(horizontal: false, vertical: true)
                     }
                     .font(.system(size: 12))

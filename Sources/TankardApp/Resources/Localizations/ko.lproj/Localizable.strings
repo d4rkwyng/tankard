@@ -112,6 +112,7 @@
 "%@ restarted." = "%@을(를) 다시 시작했습니다.";
 "%@ runs as %@: %@ needs sudo" = "%@은(는) %@ 권한으로 실행됩니다: %@에는 sudo가 필요합니다";
 "%@ s" = "%@초";
+"%@ stays installed, because it is needed by %@." = "%2$@에 필요하므로 %1$@은(는) 설치된 상태로 유지됩니다.";
 "%@ stopped" = "%@ 중지됨";
 "%@ timed out. Tankard stopped it so other Homebrew commands can run." = "%@이(가) 시간 초과되었습니다. 다른 Homebrew 명령을 실행할 수 있도록 Tankard가 중지했습니다.";
 "%@ uninstalled" = "%@ 제거됨";
@@ -554,6 +555,7 @@
 "Downloading %lld of %lld" = "다운로드 중 %lld/%lld";
 "Downloads" = "다운로드";
 "Downloads a ready-made program" = "미리 빌드된 프로그램을 내려받음";
+"Downloads the tap's list of packages" = "탭의 패키지 목록을 다운로드합니다";
 "Dracula" = "Dracula";
 "Dracula colors (draculatheme.com, MIT)" = "Dracula 색상(draculatheme.com, MIT)";
 "Dry run: %lld would upgrade" = "시험 실행: %lld개 업그레이드 예정";
@@ -1167,6 +1169,7 @@
 "Removes %@ %@. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some." = "%1$@ %2$@을(를) 제거합니다. 이 앱의 설정과 데이터는 보통 이 Mac에 남지만, 앱 자체의 제거 단계에서 일부가 삭제될 수 있습니다.";
 "Removes %@." = "%@을(를) 제거합니다.";
 "Removes Homebrew and every package installed with it: %lld formulae and %lld casks. This can't be undone." = "Homebrew와 함께 설치된 모든 패키지(formula %lld개, cask %lld개)를 제거합니다. 되돌릴 수 없습니다.";
+"Removes Homebrew's copy of the tap" = "Homebrew에 있는 탭 사본을 제거합니다";
 "Removes all installed versions of %@ (%@)." = "%1$@의 설치된 모든 버전(%2$@)을 제거합니다.";
 "Removes all installed versions of %@ (%@). Its dependencies stay installed." = "%1$@의 설치된 모든 버전(%2$@)을 제거합니다. 의존성은 설치된 채로 남습니다.";
 "Removes kernel extensions: %@" = "커널 확장 제거: %@";
@@ -1331,6 +1334,7 @@
 "Skip Apps, Upgrade 1 Other" = "앱은 건너뛰고 나머지 1개 업그레이드";
 "Skip Version %@" = "버전 %@ 건너뛰기";
 "Skip packages that would compile (%@)" = "컴파일이 필요한 패키지 건너뛰기 (%@)";
+"Skipped: %@ is needed by %@, so Homebrew won't uninstall the newer version, and the package stays as it is." = "건너뜀: %2$@에 %1$@이(가) 필요하므로 Homebrew가 최신 버전을 제거하지 않으며, 패키지는 그대로 유지됩니다.";
 "Skipped: Homebrew would also remove %@, which the restore does not list, so the rollback's uninstall did not run and the package stays as it is." = "건너뜀: Homebrew가 복원 목록에 없는 %@도 제거하려 합니다. 롤백의 제거는 실행되지 않았고 패키지는 그대로 남아 있습니다.";
 "Skipped: Homebrew would now also remove %@, which you did not confirm, so nothing was uninstalled. Start the uninstall again to review it." = "건너뜀: Homebrew가 이제 %@도 제거하려 하며, 이는 확인되지 않았습니다. 아무것도 제거하지 않았습니다. 목록을 다시 확인하려면 제거를 다시 시작하세요.";
 "Skipped: Tankard could not ask Homebrew again what this uninstall would also remove, so nothing was uninstalled." = "건너뜀: 이 제거로 추가로 무엇이 제거되는지 Tankard가 Homebrew에 다시 물어볼 수 없었습니다. 아무것도 제거하지 않았습니다.";
@@ -1664,6 +1668,7 @@
 "Uninstall again from the package's details; it asks first." = "패키지 세부 정보에서 다시 제거하세요. 먼저 확인합니다.";
 "Uninstall and remove these" = "제거하고 이것들도 삭제";
 "Uninstall did not start. %@ is not installed." = "제거가 시작되지 않았습니다. %@이(가) 설치되어 있지 않습니다.";
+"Uninstall did not start. Homebrew won't remove %@, because it is needed by %@." = "제거가 시작되지 않았습니다. %2$@에 필요하므로 Homebrew가 %1$@을(를) 제거하지 않습니다.";
 "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "제거가 시작되지 않았습니다. Tankard는 %@을(를) 제거할 때 Homebrew가 추가로 무엇을 제거하는지 알 수 없습니다. %@이(가) autoremove를 켜 두었을 수 있고 미리보기도 동작하지 않았습니다. brew.env에 HOMEBREW_NO_AUTOREMOVE=1을 설정하거나(터미널에서 설정한 변수는 brew.env가 우선하므로 소용없습니다) 터미널에서 brew uninstall --dry-run %@을(를) 실행해 추가로 제거될 항목을 확인하세요.";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go." = "제거가 시작되지 않았습니다. Tankard가 %@을(를) 제거할 때 Homebrew가 추가로 무엇을 제거하는지 물어볼 수 없어, Homebrew의 autoremove가 다른 패키지를 제거할지 알 수 없습니다. 터미널에서 brew uninstall --dry-run %@을(를) 실행해 추가로 제거될 항목을 확인하세요.";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@" = "제거가 시작되지 않았습니다. Tankard가 %@ 제거 시 함께 제거될 항목을 Homebrew에 물어볼 수 없었습니다. Homebrew의 응답: %@";

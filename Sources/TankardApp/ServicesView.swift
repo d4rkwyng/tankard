@@ -193,7 +193,7 @@ struct ServiceDetail: View {
             }
         } else {
             VStack(spacing: 8) {
-                Image(systemName: "gearshape.2").font(.system(size: 28)).foregroundStyle(.tertiary)
+                Image(systemName: "gearshape.2").font(.system(size: 28)).foregroundStyle(.tertiary).accessibilityHidden(true)
                 Text(services.services.isEmpty ? String(localized: "No services") : String(localized: "Select a service")).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

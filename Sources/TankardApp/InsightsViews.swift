@@ -416,7 +416,7 @@ struct PostInstallNotesSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                Image(systemName: "note.text").font(.system(size: 22)).foregroundStyle(theme.accent)
+                Image(systemName: "note.text").font(.system(size: 22)).foregroundStyle(theme.accent).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Post-install notes").font(.system(size: 15, weight: .bold))
                     Text(notes.subtitle + String(localized: ". brew printed these; they are also in each package's details."))

@@ -112,6 +112,7 @@
 "%@ restarted." = "%@ restarted.";
 "%@ runs as %@: %@ needs sudo" = "%@ runs as %@: %@ needs sudo";
 "%@ s" = "%@ s";
+"%@ stays installed, because it is needed by %@." = "%@ stays installed, because it is needed by %@.";
 "%@ stopped" = "%@ stopped";
 "%@ timed out. Tankard stopped it so other Homebrew commands can run." = "%@ timed out. Tankard stopped it so other Homebrew commands can run.";
 "%@ uninstalled" = "%@ uninstalled";
@@ -554,6 +555,7 @@
 "Downloading %lld of %lld" = "Downloading %lld of %lld";
 "Downloads" = "Downloads";
 "Downloads a ready-made program" = "Downloads a ready-made program";
+"Downloads the tap's list of packages" = "Downloads the tap's list of packages";
 "Dracula" = "Dracula";
 "Dracula colors (draculatheme.com, MIT)" = "Dracula colors (draculatheme.com, MIT)";
 "Dry run: %lld would upgrade" = "Dry run: %lld would upgrade";
@@ -1167,6 +1169,7 @@
 "Removes %@ %@. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some." = "Removes %@ %@. Your settings and data for it usually stay on this Mac, though the app's own uninstall step can remove some.";
 "Removes %@." = "Removes %@.";
 "Removes Homebrew and every package installed with it: %lld formulae and %lld casks. This can't be undone." = "Removes Homebrew and every package installed with it: %lld formulae and %lld casks. This can't be undone.";
+"Removes Homebrew's copy of the tap" = "Removes Homebrew's copy of the tap";
 "Removes all installed versions of %@ (%@)." = "Removes all installed versions of %@ (%@).";
 "Removes all installed versions of %@ (%@). Its dependencies stay installed." = "Removes all installed versions of %@ (%@). Its dependencies stay installed.";
 "Removes kernel extensions: %@" = "Removes kernel extensions: %@";
@@ -1331,6 +1334,7 @@
 "Skip Apps, Upgrade 1 Other" = "Skip Apps, Upgrade 1 Other";
 "Skip Version %@" = "Skip Version %@";
 "Skip packages that would compile (%@)" = "Skip packages that would compile (%@)";
+"Skipped: %@ is needed by %@, so Homebrew won't uninstall the newer version, and the package stays as it is." = "Skipped: %@ is needed by %@, so Homebrew won't uninstall the newer version, and the package stays as it is.";
 "Skipped: Homebrew would also remove %@, which the restore does not list, so the rollback's uninstall did not run and the package stays as it is." = "Skipped: Homebrew would also remove %@, which the restore does not list, so the rollback's uninstall did not run and the package stays as it is.";
 "Skipped: Homebrew would now also remove %@, which you did not confirm, so nothing was uninstalled. Start the uninstall again to review it." = "Skipped: Homebrew would now also remove %@, which you did not confirm, so nothing was uninstalled. Start the uninstall again to review it.";
 "Skipped: Tankard could not ask Homebrew again what this uninstall would also remove, so nothing was uninstalled." = "Skipped: Tankard could not ask Homebrew again what this uninstall would also remove, so nothing was uninstalled.";
@@ -1664,6 +1668,7 @@
 "Uninstall again from the package's details; it asks first." = "Uninstall again from the package's details; it asks first.";
 "Uninstall and remove these" = "Uninstall and remove these";
 "Uninstall did not start. %@ is not installed." = "Uninstall did not start. %@ is not installed.";
+"Uninstall did not start. Homebrew won't remove %@, because it is needed by %@." = "Uninstall did not start. Homebrew won't remove %@, because it is needed by %@.";
 "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go." = "Uninstall did not start. Tankard can't tell what Homebrew would also remove with %@: %@ may turn on its autoremove, and the preview didn't work. Set HOMEBREW_NO_AUTOREMOVE=1 in brew.env (a variable set in Terminal doesn't help: brew.env overrides it), or run brew uninstall --dry-run %@ in Terminal to see what else would go.";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go." = "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove, so it can't tell whether Homebrew's autoremove would uninstall other packages. Run brew uninstall --dry-run %@ in Terminal to see what else would go.";
 "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@" = "Uninstall did not start. Tankard couldn't ask Homebrew what %@ would also remove. Homebrew said: %@";

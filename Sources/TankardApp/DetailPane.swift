@@ -35,7 +35,7 @@ struct DetailPane: View {
         } else {
             VStack(spacing: 8) {
                 // 0.8.9: decoration; VoiceOver read it as "Box".
-                Image(systemName: "shippingbox").font(.system(size: 28)).foregroundStyle(.tertiary)
+                Image(systemName: "shippingbox").font(.system(size: 28)).foregroundStyle(.tertiary).accessibilityHidden(true)
                     .accessibilityHidden(true)
                 Text("Select a package").foregroundStyle(.secondary)
             }
