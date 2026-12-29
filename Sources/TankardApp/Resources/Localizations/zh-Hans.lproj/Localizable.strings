@@ -48,6 +48,7 @@
 "%@ conflicts with %@, which is also in this install. Homebrew won't install both." = "%@ 与此次安装中的 %@ 冲突。Homebrew 不会同时安装两者。";
 "%@ could not be put back, so these steps did not run: %@. Restore again from Restore Points to retry." = "未能恢复 %@，因此未运行这些步骤：%@。请从“恢复点”再次恢复以重试。";
 "%@ couldn't be moved: %@. It is still at %@." = "无法移动 %1$@：%2$@。它仍在 %3$@。";
+"%@ crashed after its upgrade to %@." = "%@ 在升级到 %@ 后崩溃了。";
 "%@ didn't quit, so its upgrade was held. Quit it yourself, then upgrade again." = "%@ 没有退出，因此其升级已暂缓。请自行退出它，然后再次升级。";
 "%@ didn't quit; restart it yourself." = "%@ 没有退出，请自行重新启动。";
 "%@ didn't start: %@ is still running. Try again when it finishes." = "%@ 未启动：%@ 仍在运行。请在其完成后重试。";
@@ -471,6 +472,7 @@
 "Click to see what happened." = "点按以查看发生了什么。";
 "Close" = "关闭";
 "Close Window" = "关闭窗口";
+"Closed during the upgrade: %@" = "升级期间会关闭：%@";
 "Closing this window doesn't stop the upgrade." = "关闭此窗口不会停止升级。";
 "Collapse" = "收起";
 "Collapsed" = "已折叠";
@@ -598,9 +600,11 @@
 "Error (exit %lld)" = "错误（退出码 %lld）";
 "Error log" = "错误日志";
 "Every %@ at %@" = "每%@ %@";
+"Every %@ from %@ to %@" = "每%@ %@ 至 %@";
 "Every brew command Tankard ran: when, the command, the result and how long it took." = "Tankard 运行过的每条 brew 命令：时间、命令、结果和耗时。";
 "Every day" = "每天";
 "Every day at %@" = "每天 %@";
+"Every day from %@ to %@" = "每天 %@ 至 %@";
 "Every installed command-line tool was checked." = "已检查所有已安装的命令行工具。";
 "Every installed version, one brew uninstall each" = "每个已安装版本各运行一次 brew uninstall";
 "Every week" = "每周";
@@ -976,6 +980,7 @@
 "No scan yet" = "尚未扫描";
 "No service matches “%@”." = "没有与“%@”匹配的服务。";
 "No services" = "无服务";
+"No upgrade starts after this time; one that is running finishes. What's left waits for the next run." = "此时间之后不再开始新的升级；正在进行的会完成。其余的等到下次运行。";
 "No vulnerable package has an upgrade yet." = "没有存在漏洞的软件包有可用升级。";
 "None" = "无";
 "None of the files its cask names are on this Mac." = "此 Mac 上没有其 cask 列出的任何文件。";
@@ -1416,6 +1421,7 @@
 "Stop the security check. The last result is kept." = "停止安全检查。保留上次的结果。";
 "Stop this command" = "停止此命令";
 "Stop trusting %@?" = "停止信任 %@？";
+"Stop upgrading at" = "停止升级的时间";
 "Stop will wait for this build of %@ to finish, then nothing after it starts. Tankard then checks what is installed." = "停止会等待 %@ 的这次构建完成，之后不会再开始任何操作。随后 Tankard 会检查安装情况。";
 "Stopped" = "已停止";
 "Stopped %@." = "已停止 %@。";
@@ -1424,6 +1430,7 @@
 "Stopped: Stop Now ended the automatic run" = "已停止：立即停止结束了自动运行";
 "Stopped: auto-update was snoozed during the run" = "已停止：运行期间自动更新被推迟";
 "Stopped: auto-update was turned off during the run" = "已停止：运行期间自动更新被关闭";
+"Stopped: the end time was reached" = "已停止：已到结束时间";
 "Stopping %@…" = "正在停止 %@…";
 "Stopping download…" = "正在停止下载…";
 "Stopping now closes the password dialog, so Homebrew stops %@ with its own rollback, and nothing after it starts. Tankard then checks what is installed." = "现在停止会关闭密码对话框，因此 Homebrew 会以自身的回滚停止 %@，之后不会再开始任何操作。随后 Tankard 会检查安装情况。";
@@ -1492,6 +1499,7 @@
 "Tankard keeps one copy of each app: the version before its last upgrade. This restore point has another version." = "Tankard 为每个 App 保留一个副本：最近一次升级之前的版本。此恢复点是其他版本。";
 "Tankard kept a copy of %@ %@. Asks before it changes anything." = "Tankard 保留了 %@ %@ 的副本。更改前会先询问。";
 "Tankard kept a safety copy of %@ from %@." = "Tankard 保留了 %1$@ 的安全副本（%2$@）。";
+"Tankard kept version %@. You can put it back." = "Tankard 保留了版本 %@。你可以将它放回。";
 "Tankard kept what Homebrew left of %@ from %@." = "Tankard 保留了 Homebrew 从 %1$@ 留下的内容（%2$@）。";
 "Tankard leaves this app's upgrades out of Upgrade All, the counts and auto-update. Its own updater keeps it current. brew upgrade in Terminal can still upgrade it." = "Tankard 会将此 App 的升级排除在“全部升级”、计数和自动更新之外。它自带的更新程序会使其保持最新。在终端中使用 brew upgrade 仍可升级它。";
 "Tankard lists every newer version of this cask, upgrades it with Upgrade All and auto-update, and replaces the app the way brew does." = "Tankard 会列出此 cask 的每个新版本，通过“全部升级”和自动更新进行升级，并以 brew 的方式替换 App。";
@@ -1534,6 +1542,7 @@
 "Terminal only" = "仅限终端";
 "Terminal opens and asks for your Mac password. Nothing shows while you type it. Press Return when the installer asks. Tankard continues by itself when Homebrew is ready." = "“终端”会打开并要求输入 Mac 密码。输入时不会显示任何内容。安装程序提示时按下回车键。Homebrew 就绪后，Tankard 会自动继续。";
 "That's the latest version." = "这是最新版本。";
+"The %lld apps with this icon will be closed during the upgrade and opened again afterwards. Save your work in them first." = "带有此图标的 %lld 个 App 会在升级期间关闭，并在之后重新打开。请先存储其中的工作。";
 "The Brewfile changed while Tankard was exporting, so Tankard didn't replace it." = "导出期间 Brewfile 发生了变化，因此 Tankard 没有替换它。";
 "The Brewfile isn't there any more." = "Brewfile 已经不在了。";
 "The Command Line Tools are out of date" = "命令行工具已过期";
@@ -1544,6 +1553,7 @@
 "The app at %@ isn't %@ %@, so Tankard kept the copy of the old version at %@." = "%1$@ 处的应用不是 %2$@ %3$@，因此 Tankard 在 %4$@ 保留了旧版本的副本。";
 "The app has no version brew can compare." = "该 App 没有 brew 可比较的版本。";
 "The app may have been removed from Applications" = "该应用可能已从“应用程序”中移除";
+"The app with this icon will be closed during the upgrade and opened again afterwards. Save your work in it first." = "带有此图标的 App 会在升级期间关闭，并在之后重新打开。请先存储其中的工作。";
 "The app's ID (its bundle identifier) is one the cask names." = "应用的 ID(其 Bundle 标识符)是 cask 列出的 ID 之一。";
 "The apps in the password group run as one brew upgrade; the rest run one at a time." = "密码组中的应用作为一个 brew upgrade 运行；其余的依次运行。";
 "The available bottle is for another macOS version (%@, macOS %@). Homebrew rebuilds pkgconf on this macOS after upgrades, so Tankard leaves it unbottled." = "可用的 bottle 适用于其他 macOS 版本（%@，macOS %@）。Homebrew 会在升级后于这个 macOS 上重新构建 pkgconf，因此 Tankard 将其保持为未使用 bottle。";
@@ -1662,6 +1672,8 @@
 "This update no longer supports macOS" = "此更新不再支持 macOS";
 "This will drop your remote connection: %@ stops its service during the upgrade. Upgrade it when you're at this Mac." = "这会断开你的远程连接：%@ 在升级期间会停止其服务。请在这台 Mac 前再升级。";
 "Time of the automatic update" = "自动更新的时间";
+"Time to stop upgrading" = "停止升级的时间";
+"To be able to go back after the next upgrade, turn on \"Keep the previous version after upgrades\" in Settings ▸ Upgrades." = "要在下次升级后能够退回，请打开“升级后保留上一个版本”（设置 ▸ 升级）。";
 "To install %@ (about %lld of %lld that need your password)." = "用于安装 %@（约 %lld/%lld 个需要你的密码）。";
 "To install %@." = "用于安装 %@。";
 "To reinstall %@ (about %lld of %lld that need your password)." = "用于重新安装 %@（约 %lld/%lld 个需要你的密码）。";
@@ -2001,6 +2013,7 @@
 "tapped" = "已添加 tap";
 "the app has too many files to check" = "App 的文件太多，无法检查";
 "the copy didn't match the app" = "副本与 App 不一致";
+"the end time was reached; the next automatic run upgrades it" = "已到结束时间；下次自动运行时会升级";
 "the new version no longer supports macOS (it needs %@)" = "新版本不再支持 macOS（需要 %@）";
 "timed out" = "已超时";
 "today %@" = "今天 %@";

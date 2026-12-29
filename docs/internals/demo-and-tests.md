@@ -54,6 +54,7 @@ silicon. brew is fake, settings are temporary, and nothing is downloaded.
 | `TANKARD_DEMO_WAIT=<days>` | Every other upgrade waits |
 | `TANKARD_DEMO_SCAN=1\|slow\|off`, `TANKARD_DEMO_VULN_NOTICE=1` | Vulnerability scan; menu-bar notice |
 | `TANKARD_DEMO_BOTTLE_NOTICE=1`, `TANKARD_DEMO_NOTES=1` | "A bottle is available"; post-install notes |
+| `TANKARD_DEMO_CRASH=1` | An app that crashed after its upgrade |
 | `TANKARD_DEMO_WHATSCHANGED=1` | Fetches made-up release notes at launch |
 | `TANKARD_DEMO_PASSWORD=<cask>` | That cask needs a password. The dialog never appears. |
 | `TANKARD_DEMO_ELECTRON=1` | Acts as a Mac Pro (Late 2013) |

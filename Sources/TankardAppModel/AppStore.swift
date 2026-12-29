@@ -106,6 +106,10 @@ public final class AppStore {
         /// Copies of apps from before their upgrade (nil: none are made, as
         /// in tests and demo mode; `live()` sets the real folder).
         public var keptApps: KeptApps?
+        /// The names of macOS's crash reports (nil: tests and demo mode,
+        /// where nothing is watched), and an app's program name.
+        public var crashReports: (@Sendable () -> [String]?)?
+        public var appExecutable: @Sendable (String) -> String? = { CrashWatch.executable(ofApp: $0) }
         /// Reads a folder's size for the Storage view (nil: tests and demo
         /// mode, which never look at this Mac's folders).
         public var measureFolder: (@Sendable (String) throws -> FolderSize?)?
@@ -331,6 +335,7 @@ public final class AppStore {
             d.restorePointsURL = RestorePointStore.defaultDirectory
             d.appReplaceSafety = .live()
             d.keptApps = KeptApps()
+            d.crashReports = { CrashWatch.liveReports() }
             d.measureFolder = { try FolderSize.measure($0) }
             d.storageHistoryURL = StorageHistory.defaultURL
             d.firstSeenURL = FirstSeenVersions.defaultURL
@@ -1014,6 +1019,9 @@ public final class AppStore {
     public internal(set) var keptApps = KeptAppsStatus()
     /// Copies and put-backs the user should know about, until closed.
     public internal(set) var keptAppNotices: [ReplaceLeftoverNotice] = []
+    /// Apps upgraded in the last day, and those that crashed since (CrashWatch.swift).
+    public internal(set) var upgradedApps: [UpgradedApp] = []
+    @ObservationIgnored var crashWatchTask: Task<Void, Never>?
     /// The Put Back confirmation in Restore Points.
     public internal(set) var pendingPutBack: PutBackRequest?
     public internal(set) var putBackRunning = false
@@ -1328,6 +1336,7 @@ public final class AppStore {
         // 0.8.6 (M4): also when brew changed something since the cached
         // read (Terminal), or an interrupted run waits to be offered.
         launchStarted = true
+        loadUpgradedApps()
         // 0.8.10: safety copies an earlier Replace left behind: logged, one
         // notice, never moved or deleted.
         if deps.appReplaceSafety != nil { Task { await self.noteReplaceLeftovers() } }
@@ -3500,6 +3509,9 @@ public final class AppStore {
         releaseKeptApps(session.items.map(\.package))
         if session.action == .upgrade, session.items.contains(where: { $0.state != .skipped && $0.state != .waiting }) {
             noteUpgradeRunForStorage(automatic: false)
+        }
+        if session.action == .upgrade {
+            noteUpgradedApps(session.items.compactMap { i in i.state == .done ? i.doneAt.map { (i.package, $0) } : nil })
         }
         if session.action == .adopt { adoptSessionFinished(session) }
         // A Replace settled its copy before this, in `setReplaceCheck`:

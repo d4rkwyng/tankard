@@ -69,7 +69,8 @@ struct UpgradePlanView: View {
                 VStack(spacing: 0) {
                     ForEach(plan.rows) { r in
                         let row = UpgradePlan.Row(package: r.package, warning: store.deps.classifier.upgradeWarning(r.package, among: store.packages))
-                        PlanRow(row: row, skipped: plan.skipCompiling && row.warning != nil, intelbrew: store.intelbrewMode, whatsChanged: store.whatsChanged)
+                        PlanRow(row: row, skipped: plan.skipCompiling && row.warning != nil, intelbrew: store.intelbrewMode, whatsChanged: store.whatsChanged,
+                                closing: plan.closingMark(r.id))
                         Divider().opacity(0.5)
                     }
                 }
@@ -126,11 +127,13 @@ struct UpgradePlanView: View {
                 .padding(.top, 12)
             }
             // 0.8.5: say before starting that brew closes open apps.
-            if let note = plan.runningAppsNote {
+            // The rows carry the icon (PlanRow); this explains it once.
+            if let note = plan.closingIconNote {
                 Label {
                     Text(note).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityLabel(Text(plan.runningAppsNote ?? note))
                 } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                    ClosingAppIcon().accessibilityHidden(true)
                 }
                 .font(.system(size: 12))
                 .padding(.top, 12)
@@ -342,6 +345,8 @@ struct PlanRow: View {
     var skipped: Bool
     var intelbrew: Bool
     var whatsChanged: WhatsChangedStore? = nil
+    /// The upgrade closes this cask's app (`UpgradePlan.closingMark`).
+    var closing: String? = nil
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -359,6 +364,9 @@ struct PlanRow: View {
             .layoutPriority(1)
             Spacer()
             WhatsChangedButton(package: p, store: whatsChanged, plan: true)
+            if let closing {
+                ClosingAppIcon().help(closing).accessibilityLabel(Text(closing))
+            }
             if AdminPassword.required(p) { PasswordLockBadge() }
             if let w = row.warning {
                 CompileBadge(text: skipped ? String(localized: "Skipped: would compile") : w.label)
@@ -370,6 +378,14 @@ struct PlanRow: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
         .opacity(skipped ? 0.55 : 1)
+    }
+}
+
+/// An app the upgrade closes: on its row in the plan, and beside the line
+/// that explains it.
+struct ClosingAppIcon: View {
+    var body: some View {
+        Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 12)).foregroundStyle(.orange)
     }
 }
 

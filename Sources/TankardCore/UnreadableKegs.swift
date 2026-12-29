@@ -9,24 +9,37 @@ import Foundation
 /// JSON accounts for becomes a row marked `unreadable`.
 public enum UnreadableKegs {
     /// The names a package in brew's JSON accounts for in the Cellar
-    /// (name and old names) and the Caskroom (token).
+    /// (name and old names) and the Caskroom (token). One that brew lists
+    /// with nothing installed gets no row (`StatusClassifier.classify`), so
+    /// it accounts for nothing: a folder of that name is looked into.
     static func known(_ info: BrewInfoJSON) -> (formulae: Set<String>, casks: Set<String>) {
         var f = Set<String>()
-        for x in info.formulae {
+        for x in info.formulae where !x.installed.isEmpty {
             f.insert(x.name)
             for o in x.oldnames ?? [] { f.insert(o) }
         }
-        return (f, Set(info.casks.map(\.token)))
+        return (f, Set(info.casks.filter { $0.installed != nil }.map(\.token)))
+    }
+
+    /// Whether `path` is a folder (links followed). A look that fails for
+    /// any reason but "nothing there" makes the inventory incomplete.
+    private static func isFolder(_ path: String) -> Bool {
+        var st = stat()
+        if stat(path, &st) == 0 { return st.st_mode & S_IFMT == S_IFDIR }
+        if errno != ENOENT && errno != ENOTDIR { InventoryHealth.markIncomplete() }
+        return false
     }
 
     /// Folder names with at least one non-hidden folder inside (a version).
-    static func racks(_ dir: String) -> [(name: String, versions: [String])] {
+    /// `expected`: brew says there are packages in `dir`, so a missing one
+    /// is the wrong place to look.
+    static func racks(_ dir: String, expected: Bool = false) -> [(name: String, versions: [String])] {
         let fm = FileManager.default
         let listed: [String]
         do { listed = try fm.contentsOfDirectory(atPath: dir) } catch {
             // A missing folder is an empty one (no casks yet); any other
             // failure means the inventory is incomplete.
-            if !((error as NSError).domain == NSCocoaErrorDomain && (error as NSError).code == NSFileReadNoSuchFileError) {
+            if expected || !((error as NSError).domain == NSCocoaErrorDomain && (error as NSError).code == NSFileReadNoSuchFileError) {
                 InventoryHealth.markIncomplete()
             }
             return []
@@ -34,14 +47,10 @@ public enum UnreadableKegs {
         return listed.sorted().compactMap { name in
             guard !name.hasPrefix(".") else { return nil }
             let path = dir + "/" + name
-            var isDir: ObjCBool = false
-            guard fm.fileExists(atPath: path, isDirectory: &isDir), isDir.boolValue else { return nil }
+            guard isFolder(path) else { return nil }
             let inside: [String]
             do { inside = try fm.contentsOfDirectory(atPath: path) } catch { InventoryHealth.markIncomplete(); inside = [] }
-            let versions = inside.filter { v in
-                var d: ObjCBool = false
-                return !v.hasPrefix(".") && fm.fileExists(atPath: path + "/" + v, isDirectory: &d) && d.boolValue
-            }
+            let versions = inside.filter { !$0.hasPrefix(".") && isFolder(path + "/" + $0) }
             return versions.isEmpty ? nil : (name, versions.sorted { PkgVersion(parsing: $0) < PkgVersion(parsing: $1) })
         }
     }
@@ -69,14 +78,14 @@ public enum UnreadableKegs {
     public static func find(cellar: String, caskroom: String, info: BrewInfoJSON) -> [Package] {
         let known = known(info)
         var out: [Package] = []
-        for (name, versions) in racks(cellar) where !known.formulae.contains(name) {
+        for (name, versions) in racks(cellar, expected: !known.formulae.isEmpty) where !known.formulae.contains(name) {
             let latest = versions.last ?? ""
             let r = receipt("\(cellar)/\(name)/\(latest)/INSTALL_RECEIPT.json")
             out.append(row(kind: .formula, name: name, tap: r?.source?.tap, versions: versions,
                            requested: r?.installedOnRequest ?? true, poured: r?.pouredFromBottle,
                            time: r?.time))
         }
-        for (token, versions) in racks(caskroom) where !known.casks.contains(token) {
+        for (token, versions) in racks(caskroom, expected: !known.casks.isEmpty) where !known.casks.contains(token) {
             let r = receipt("\(caskroom)/\(token)/.metadata/INSTALL_RECEIPT.json")
             out.append(row(kind: .cask, name: token, tap: r?.source?.tap, versions: versions,
                            requested: true, poured: nil, time: r?.time))
@@ -156,7 +165,7 @@ public enum HomebrewChanges {
     public static let childLimit = 3000
 
     public static func paths(client: BrewClient) -> [String] {
-        paths(prefix: client.installation.prefix, cellar: client.platform.cellar)
+        paths(prefix: client.installation.prefix, cellar: client.cellar)
     }
 
     public static func paths(prefix: String, cellar: String) -> [String] {
