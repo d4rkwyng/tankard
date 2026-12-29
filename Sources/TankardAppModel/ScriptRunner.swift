@@ -410,6 +410,8 @@ public final class ScriptRunner {
         case .checking: hb = "checking"
         case .ready: hb = "ready"
         case .missing: hb = "missing"
+        case .otherAccount(let l): hb = "otherAccount:\(l.prefix)"
+        case .installing: hb = "installing"
         case .broken(let path, _): hb = "broken:\(path)"
         }
         var session: ScriptState.Session?

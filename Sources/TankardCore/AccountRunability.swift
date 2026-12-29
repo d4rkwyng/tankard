@@ -31,15 +31,31 @@ public struct HomebrewTreeAccess: Equatable, Sendable {
     /// Prefix owner, when the folder exists and can be stated.
     public var prefixOwnerUID: uid_t?
     public var prefixOwnedByCurrentUser: Bool?
+    /// `var/homebrew/locks`: brew writes here for every change.
+    public var locks: PathAccess
+    /// The Homebrew checkout's owner. On Intel the prefix (/usr/local)
+    /// belongs to root whoever installed Homebrew, so this says whose it is.
+    public var repositoryOwnedByCurrentUser: Bool?
+    public var ownerName: String?
 
     public init(prefix: PathAccess, cellar: PathAccess, caskroom: PathAccess, repository: PathAccess,
-                prefixOwnerUID: uid_t? = nil, prefixOwnedByCurrentUser: Bool? = nil) {
+                prefixOwnerUID: uid_t? = nil, prefixOwnedByCurrentUser: Bool? = nil,
+                locks: PathAccess = .missing, repositoryOwnedByCurrentUser: Bool? = nil, ownerName: String? = nil) {
         self.prefix = prefix
         self.cellar = cellar
         self.caskroom = caskroom
         self.repository = repository
         self.prefixOwnerUID = prefixOwnerUID
         self.prefixOwnedByCurrentUser = prefixOwnedByCurrentUser
+        self.locks = locks
+        self.repositoryOwnedByCurrentUser = repositoryOwnedByCurrentUser
+        self.ownerName = ownerName
+    }
+
+    /// Another account's Homebrew, not shared with this one: brew refuses
+    /// every change, for an administrator too.
+    public var belongsToAnotherAccount: Bool {
+        repositoryOwnedByCurrentUser == false && repository == .notWritable && locks == .notWritable
     }
 
     /// brew can install, upgrade and uninstall here: the prefix is
@@ -64,11 +80,13 @@ public struct HomebrewTreeAccess: Equatable, Sendable {
 
 /// What Tankard can do on this account with this Homebrew prefix.
 public enum TankardRunMode: String, Equatable, Sendable {
-    /// Administrator, or the check has not run. Normal behavior.
+    /// Administrator who can change this Homebrew. Normal behavior.
     case full
     /// Standard user; Homebrew folders are writable. Formulae work; sudo does not.
     case limitedNoSudo
-    /// Standard user; Homebrew folders are not writable. Browse if brew can run.
+    /// Homebrew folders are not writable: a standard user, or an
+    /// administrator when Homebrew belongs to another account. Browse if
+    /// brew can run.
     case readOnly
     /// Standard user; prefix missing or unreadable.
     case blocked
@@ -88,13 +106,14 @@ public struct AccountRunability: Equatable, Sendable {
         self.prefix = prefix
     }
 
-    /// Administrator: always `.full`. Standard user: writable tree is
+    /// Administrator: `.full`, but `.readOnly` for another account's
+    /// Homebrew. Standard user: writable tree is
     /// `.limitedNoSudo`; a readable but unwritable prefix is `.readOnly`;
     /// a missing or unreadable prefix is `.blocked`.
     public static func classify(user: MacUserKind, tree: HomebrewTreeAccess, prefix: String) -> AccountRunability {
         let mode: TankardRunMode
         if user == .administrator {
-            mode = .full
+            mode = tree.belongsToAnotherAccount ? .readOnly : .full
         } else if tree.prefix == .missing || tree.prefix == .unreadable {
             mode = .blocked
         } else if tree.isManageable {
@@ -113,17 +132,20 @@ public struct AccountRunabilityProbe: Sendable {
     public var ownerUID: @Sendable (String) -> uid_t?
     public var currentUID: @Sendable () -> uid_t
     public var fileExists: @Sendable (String) -> Bool
+    public var accountName: @Sendable (uid_t) -> String?
 
     public init(userKind: @escaping @Sendable () -> MacUserKind,
                 pathAccess: @escaping @Sendable (String) -> PathAccess,
                 ownerUID: @escaping @Sendable (String) -> uid_t? = { _ in nil },
                 currentUID: @escaping @Sendable () -> uid_t = { getuid() },
-                fileExists: @escaping @Sendable (String) -> Bool = { FileManager.default.fileExists(atPath: $0) }) {
+                fileExists: @escaping @Sendable (String) -> Bool = { FileManager.default.fileExists(atPath: $0) },
+                accountName: @escaping @Sendable (uid_t) -> String? = { LockedHomebrew.accountName($0) }) {
         self.userKind = userKind
         self.pathAccess = pathAccess
         self.ownerUID = ownerUID
         self.currentUID = currentUID
         self.fileExists = fileExists
+        self.accountName = accountName
     }
 
     /// Real group membership and `access(2)` on this Mac.
@@ -148,13 +170,17 @@ public struct AccountRunabilityProbe: Sendable {
         let caskroom = prefix + "/Caskroom"
         let owner = ownerUID(prefix)
         let uid = currentUID()
+        let repositoryOwner = ownerUID(installation.repository)
         return HomebrewTreeAccess(
             prefix: pathAccess(prefix),
             cellar: pathAccess(cellar),
             caskroom: pathAccess(caskroom),
             repository: pathAccess(installation.repository),
             prefixOwnerUID: owner,
-            prefixOwnedByCurrentUser: owner.map { $0 == uid }
+            prefixOwnedByCurrentUser: owner.map { $0 == uid },
+            locks: pathAccess(prefix + "/var/homebrew/locks"),
+            repositoryOwnedByCurrentUser: repositoryOwner.map { $0 == uid },
+            ownerName: repositoryOwner.flatMap { $0 == uid ? nil : accountName($0) }
         )
     }
 

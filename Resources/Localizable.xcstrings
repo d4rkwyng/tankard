@@ -19900,58 +19900,6 @@
         }
       }
     },
-    "Already have apps from the web? Once Homebrew runs, Homebrew ▸ Adopt Apps… lets brew keep them up to date.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schon Apps aus dem Web? Sobald Homebrew läuft, kann brew sie über Homebrew ▸ Apps übernehmen… aktuell halten."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vous avez déjà des apps téléchargées sur le web ? Une fois Homebrew en place, Homebrew ▸ Adopter des apps… permet à brew de les tenir à jour."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Ya tienes apps descargadas de la web? Cuando Homebrew esté listo, Homebrew ▸ Adoptar apps… permite que brew las mantenga al día."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Web から入手したアプリがありますか？ Homebrew が動作したら、Homebrew ▸ アプリを引き継ぐ… で brew に最新の状態を保たせることができます。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已有从网上下载的 App？Homebrew 运行后，可通过 Homebrew ▸ 接管 App… 让 brew 为其保持最新。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Já tem apps baixados da web? Quando o Homebrew estiver rodando, Homebrew ▸ Adotar apps… deixa o brew mantê-los atualizados."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hai già app scaricate dal web? Quando Homebrew è attivo, Homebrew ▸ Adotta app… permette a brew di tenerle aggiornate."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "웹에서 받은 앱이 있나요? Homebrew가 실행되면 Homebrew ▸ 앱 가져오기…로 brew가 앱을 최신 상태로 유지하게 할 수 있습니다."
-          }
-        }
-      }
-    },
     "Already installed": {
       "localizations": {
         "de": {
@@ -33378,6 +33326,58 @@
         }
       }
     },
+    "Don't install Homebrew again from this account. That takes it away from the other account.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installiere Homebrew nicht noch einmal von diesem Konto aus. Damit nimmst du es dem anderen Konto weg."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "N’installez pas Homebrew à nouveau depuis ce compte : cela le retirerait à l’autre compte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No instales Homebrew de nuevo desde esta cuenta: se lo quitarías a la otra cuenta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントからHomebrewを再インストールしないでください。もう一方のアカウントで使えなくなります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请勿从此账户再次安装 Homebrew，否则另一个账户将无法再使用它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não instale o Homebrew de novo por esta conta. Isso o tira da outra conta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non installare di nuovo Homebrew da questo account: lo toglieresti all’altro account."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정에서 Homebrew를 다시 설치하지 마세요. 다른 계정에서 사용할 수 없게 됩니다."
+          }
+        }
+      }
+    },
     "Don't quit running apps during upgrades": {
       "localizations": {
         "de": {
@@ -39777,6 +39777,58 @@
       },
       "extractionState": "stale"
     },
+    "Homebrew belongs to another account on this Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew gehört einem anderen Konto auf diesem Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew appartient à un autre compte de ce Mac"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew pertenece a otra cuenta de este Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HomebrewはこのMacの別のアカウントのものです"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 属于此 Mac 上的另一个账户"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew pertence a outra conta deste Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew appartiene a un altro account di questo Mac"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew는 이 Mac의 다른 계정에 속해 있습니다"
+          }
+        }
+      }
+    },
     "Homebrew bottle": {
       "localizations": {
         "de": {
@@ -41285,6 +41337,58 @@
         }
       }
     },
+    "Homebrew is being installed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew wird installiert"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installation de Homebrew en cours"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew se está instalando"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewをインストール中です"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在安装 Homebrew"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew está sendo instalado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew è in fase di installazione"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew를 설치하는 중"
+          }
+        }
+      }
+    },
     "Homebrew is busy (for example a Terminal brew or an install from your last session). You can keep browsing; refresh, upgrades, installs and removals wait until it's done.": {
       "localizations": {
         "de": {
@@ -41541,6 +41645,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homebrew가 바쁩니다. 잠시 후 다시 시도하세요."
+          }
+        }
+      }
+    },
+    "Homebrew is ready. Find your first app or tool in Discover.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew ist bereit. Finde deine erste App oder dein erstes Werkzeug unter „Entdecken“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew est prêt. Trouvez votre première app ou votre premier outil dans Découvrir."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew está listo. Encuentra tu primera app o herramienta en Descubrir."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrewの準備ができました。「見つける」で最初のアプリやツールを探しましょう。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 已就绪。在“探索”中查找您的第一个 App 或工具。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew está pronto. Encontre seu primeiro app ou ferramenta em Descobrir."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew è pronto. Trova la tua prima app o il tuo primo strumento in Scopri."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew가 준비되었습니다. 둘러보기에서 첫 번째 앱이나 도구를 찾아보세요."
           }
         }
       }
@@ -42426,6 +42582,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homebrew를 찾을 수 없음"
+          }
+        }
+      }
+    },
+    "Homebrew on this Mac belongs to %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew auf diesem Mac gehört %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur ce Mac, Homebrew appartient à %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En este Mac, Homebrew pertenece a %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacのHomebrewは%@のものです"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Mac 上的 Homebrew 属于 %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew deste Mac pertence a %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su questo Mac, Homebrew appartiene a %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac의 Homebrew는 %@ 계정에 속해 있습니다"
           }
         }
       }
@@ -46716,54 +46924,54 @@
         }
       }
     },
-    "Installing Homebrew needs an administrator account. This account is a standard user, so the installer will fail unless an administrator runs it.": {
+    "Installing Homebrew needs an administrator account, and this one is a standard account. Log in as an administrator, open Tankard there and install Homebrew.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zum Installieren von Homebrew ist ein Administratorkonto nötig. Dieses Konto ist ein Standardbenutzer, daher schlägt das Installationsprogramm fehl, sofern es kein Administrator ausführt."
+            "value": "Zum Installieren von Homebrew ist ein Administratorkonto nötig, und dies ist ein Standardkonto. Melde dich als Administrator an, öffne Tankard dort und installiere Homebrew."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’installation de Homebrew nécessite un compte administrateur. Ce compte est un utilisateur standard, donc le programme d’installation échouera sauf si un administrateur l’exécute."
+            "value": "L’installation de Homebrew nécessite un compte administrateur, et celui-ci est un compte standard. Connectez-vous en tant qu’administrateur, ouvrez-y Tankard et installez Homebrew."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instalar Homebrew requiere una cuenta de administrador. Esta cuenta es de usuario estándar, así que el instalador fallará a menos que lo ejecute un administrador."
+            "value": "Instalar Homebrew requiere una cuenta de administrador, y esta es una cuenta estándar. Inicia sesión como administrador, abre Tankard allí e instala Homebrew."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Homebrewのインストールには管理者アカウントが必要です。このアカウントは標準ユーザなので、管理者が実行しない限りインストーラは失敗します。"
+            "value": "Homebrewのインストールには管理者アカウントが必要ですが、これは標準アカウントです。管理者としてログインし、そこでTankardを開いてHomebrewをインストールしてください。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "安装 Homebrew 需要管理员账户。此账户是标准用户，除非由管理员运行，否则安装程序会失败。"
+            "value": "安装 Homebrew 需要管理员账户，而此账户是标准账户。请以管理员身份登录，在那里打开 Tankard 并安装 Homebrew。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instalar o Homebrew exige uma conta de administrador. Esta conta é de usuário padrão, então o instalador falhará a menos que um administrador o execute."
+            "value": "Instalar o Homebrew exige uma conta de administrador, e esta é uma conta padrão. Inicie a sessão como administrador, abra o Tankard lá e instale o Homebrew."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per installare Homebrew serve un account amministratore. Questo account è un utente standard, quindi il programma di installazione non riuscirà a meno che non lo esegua un amministratore."
+            "value": "Per installare Homebrew serve un account amministratore, e questo è un account standard. Accedi come amministratore, apri Tankard lì e installa Homebrew."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Homebrew를 설치하려면 관리자 계정이 필요합니다. 이 계정은 표준 사용자이므로 관리자가 실행하지 않으면 설치 프로그램이 실패합니다."
+            "value": "Homebrew를 설치하려면 관리자 계정이 필요하지만 이 계정은 표준 계정입니다. 관리자로 로그인한 다음 그곳에서 Tankard를 열어 Homebrew를 설치하세요."
           }
         }
       }
@@ -48220,6 +48428,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "중지되었습니다."
+          }
+        }
+      }
+    },
+    "It's in %@, but this account isn't allowed to open it. To use Tankard, log in to the account that installed Homebrew.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es liegt in %@, aber dieses Konto darf es nicht öffnen. Melde dich mit dem Konto an, das Homebrew installiert hat, um Tankard zu verwenden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il se trouve dans %@, mais ce compte n’a pas le droit de l’ouvrir. Pour utiliser Tankard, connectez-vous au compte qui a installé Homebrew."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está en %@, pero esta cuenta no tiene permiso para abrirlo. Para usar Tankard, inicia sesión en la cuenta que instaló Homebrew."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@にありますが、このアカウントには開く権限がありません。Tankardを使うには、Homebrewをインストールしたアカウントでログインしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它位于 %@，但此账户无权打开。若要使用 Tankard，请登录安装 Homebrew 的账户。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ele está em %@, mas esta conta não tem permissão para abri-lo. Para usar o Tankard, inicie a sessão na conta que instalou o Homebrew."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si trova in %@, ma questo account non può aprirlo. Per usare Tankard, accedi con l’account che ha installato Homebrew."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@에 있지만 이 계정에는 열 권한이 없습니다. Tankard를 사용하려면 Homebrew를 설치한 계정으로 로그인하세요."
           }
         }
       }
@@ -57907,6 +58167,58 @@
         }
       }
     },
+    "Nothing installed yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nichts installiert"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien d’installé pour l’instant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay nada instalado"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ何もインストールされていません"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未安装任何内容"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada instalado ainda"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora niente di installato"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 설치된 항목이 없음"
+          }
+        }
+      }
+    },
     "Nothing is running now, so quitting won't interrupt anything.": {
       "localizations": {
         "de": {
@@ -60087,6 +60399,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@에 필요했던 것만 해당됩니다. 이미 사용되지 않던 의존성은 그대로 설치되어 있습니다."
+          }
+        }
+      }
+    },
+    "Open Discover": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entdecken öffnen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir Découvrir"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Descubrir"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「見つける」を開く"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开“探索”"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Descobrir"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Scopri"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "둘러보기 열기"
           }
         }
       }
@@ -83042,54 +83406,54 @@
         }
       }
     },
-    "Tankard looks for Homebrew where its installer puts it.": {
+    "Tankard looked in /opt/homebrew and /usr/local, where Homebrew is installed for every account on this Mac.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tankard sucht Homebrew dort, wo sein Installationsprogramm es ablegt."
+            "value": "Tankard hat in /opt/homebrew und /usr/local gesucht, wo Homebrew für alle Konten auf diesem Mac installiert wird."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tankard cherche Homebrew là où son installeur le place."
+            "value": "Tankard a cherché dans /opt/homebrew et /usr/local, où Homebrew est installé pour tous les comptes de ce Mac."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tankard busca Homebrew donde lo coloca su instalador."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tankard cerca Homebrew dove lo mette il suo programma di installazione."
+            "value": "Tankard ha buscado en /opt/homebrew y /usr/local, donde Homebrew se instala para todas las cuentas de este Mac."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "TankardはHomebrewのインストーラが置く場所でHomebrewを探します。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tankard는 Homebrew 설치 프로그램이 설치하는 위치에서 Homebrew를 찾습니다."
+            "value": "Tankardは、このMacのすべてのアカウント用にHomebrewがインストールされる/opt/homebrewと/usr/localを確認しました。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tankard 会在 Homebrew 安装程序放置它的位置查找 Homebrew。"
+            "value": "Tankard 已查找 /opt/homebrew 和 /usr/local，Homebrew 会安装在这些位置供此 Mac 上的所有账户使用。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Tankard procura o Homebrew onde o instalador dele o coloca."
+            "value": "O Tankard procurou em /opt/homebrew e /usr/local, onde o Homebrew é instalado para todas as contas deste Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard ha cercato in /opt/homebrew e /usr/local, dove Homebrew viene installato per tutti gli account di questo Mac."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 이 Mac의 모든 계정용으로 Homebrew가 설치되는 /opt/homebrew와 /usr/local을 확인했습니다."
           }
         }
       }
@@ -85028,6 +85392,58 @@
         }
       }
     },
+    "Terminal is still working on it. Tankard continues by itself when Homebrew is ready.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Terminal arbeitet noch daran. Tankard macht von selbst weiter, sobald Homebrew bereit ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminal n’a pas encore terminé. Tankard continue tout seul dès que Homebrew est prêt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminal todavía está en ello. Tankard continúa solo cuando Homebrew está listo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ターミナルで処理中です。Homebrewの準備ができると、Tankardは自動的に続行します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“终端”仍在处理。Homebrew 就绪后，Tankard 会自动继续。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Terminal ainda está trabalhando nisso. O Tankard continua sozinho quando o Homebrew estiver pronto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il Terminale ci sta ancora lavorando. Tankard continua da solo quando Homebrew è pronto."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "터미널에서 아직 작업 중입니다. Homebrew가 준비되면 Tankard가 자동으로 계속합니다."
+          }
+        }
+      }
+    },
     "Terminal only": {
       "localizations": {
         "de": {
@@ -85076,6 +85492,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "터미널 전용"
+          }
+        }
+      }
+    },
+    "Terminal opens and asks for your Mac password. Nothing shows while you type it. Press Return when the installer asks. Tankard continues by itself when Homebrew is ready.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Terminal öffnet sich und fragt nach deinem Mac-Passwort. Beim Tippen wird nichts angezeigt. Drücke die Eingabetaste, wenn das Installationsprogramm danach fragt. Tankard macht von selbst weiter, sobald Homebrew bereit ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminal s’ouvre et demande le mot de passe de votre Mac. Rien ne s’affiche pendant la saisie. Appuyez sur Retour quand le programme d’installation le demande. Tankard continue tout seul dès que Homebrew est prêt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se abre Terminal y pide la contraseña de tu Mac. No se ve nada mientras la escribes. Pulsa Retorno cuando el instalador lo pida. Tankard continúa solo cuando Homebrew está listo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ターミナルが開き、Macのパスワードを求められます。入力中は何も表示されません。インストーラに求められたらReturnキーを押してください。Homebrewの準備ができると、Tankardは自動的に続行します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“终端”会打开并要求输入 Mac 密码。输入时不会显示任何内容。安装程序提示时按下回车键。Homebrew 就绪后，Tankard 会自动继续。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Terminal abre e pede a senha do seu Mac. Nada aparece enquanto você digita. Pressione Return quando o instalador pedir. O Tankard continua sozinho quando o Homebrew estiver pronto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si apre il Terminale e chiede la password del Mac. Mentre la scrivi non appare nulla. Premi Invio quando il programma di installazione lo chiede. Tankard continua da solo quando Homebrew è pronto."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "터미널이 열리고 Mac 암호를 요청합니다. 입력하는 동안에는 아무것도 표시되지 않습니다. 설치 프로그램이 요청하면 Return 키를 누르세요. Homebrew가 준비되면 Tankard가 자동으로 계속합니다."
           }
         }
       }
@@ -86740,58 +87208,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "설치는 계속 진행되며, Tankard가 다음 실행 때 확인합니다."
-          }
-        }
-      }
-    },
-    "The installer asks for your password and runs in Terminal. When it finishes, come back and click Check Again.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Installationsprogramm fragt nach deinem Passwort und läuft im Terminal. Komm danach zurück und klicke auf „Erneut prüfen“."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le programme d’installation demande votre mot de passe et s’exécute dans Terminal. Une fois terminé, revenez et cliquez sur Vérifier à nouveau."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El instalador pide tu contraseña y se ejecuta en Terminal. Cuando termine, vuelve y haz clic en Comprobar de nuevo."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "インストーラがパスワードを求め、ターミナルで実行されます。完了したら戻って「もう一度確認」をクリックしてください。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "安装程序会要求输入密码并在“终端”中运行。完成后，请回来点按“再次检查”。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O instalador pede sua senha e roda no Terminal. Quando terminar, volte e clique em Verificar novamente."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il programma di installazione chiede la tua password e viene eseguito nel Terminale. Al termine, torna qui e clicca su Controlla di nuovo."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "설치 프로그램이 암호를 요청하며 터미널에서 실행됩니다. 끝나면 돌아와서 다시 확인을 클릭하세요."
           }
         }
       }
@@ -102323,6 +102739,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "예"
+          }
+        }
+      }
+    },
+    "You can look at what's installed here. To install, upgrade or remove packages, log in to the account that installed Homebrew. Don't install Homebrew again: that takes it away from the other account.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst dir hier ansehen, was installiert ist. Um Pakete zu installieren, zu aktualisieren oder zu entfernen, melde dich mit dem Konto an, das Homebrew installiert hat. Installiere Homebrew nicht noch einmal: Damit nimmst du es dem anderen Konto weg."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pouvez consulter ici ce qui est installé. Pour installer, mettre à jour ou supprimer des paquets, connectez-vous au compte qui a installé Homebrew. N’installez pas Homebrew à nouveau : cela le retirerait à l’autre compte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí puedes ver lo que está instalado. Para instalar, actualizar o quitar paquetes, inicia sesión en la cuenta que instaló Homebrew. No instales Homebrew de nuevo: se lo quitarías a la otra cuenta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここではインストール済みのものを確認できます。パッケージのインストール、アップグレード、削除を行うには、Homebrewをインストールしたアカウントでログインしてください。Homebrewを再インストールしないでください。もう一方のアカウントで使えなくなります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您可以在此查看已安装的内容。若要安装、升级或移除软件包，请登录安装 Homebrew 的账户。请勿再次安装 Homebrew，否则另一个账户将无法再使用它。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aqui você pode ver o que está instalado. Para instalar, atualizar ou remover pacotes, inicie a sessão na conta que instalou o Homebrew. Não instale o Homebrew de novo: isso o tira da outra conta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui puoi vedere cosa è installato. Per installare, aggiornare o rimuovere pacchetti, accedi con l’account che ha installato Homebrew. Non installare di nuovo Homebrew: lo toglieresti all’altro account."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기에서 설치된 항목을 볼 수 있습니다. 패키지를 설치, 업그레이드 또는 제거하려면 Homebrew를 설치한 계정으로 로그인하세요. Homebrew를 다시 설치하지 마세요. 다른 계정에서 사용할 수 없게 됩니다."
           }
         }
       }

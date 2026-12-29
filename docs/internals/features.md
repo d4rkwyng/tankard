@@ -97,7 +97,7 @@ Export writes a temporary file, backs up the old Brewfile, then swaps with one r
 `brew services stop` can fail with only a warning and exit 0. Tankard treats that as a failure.
 Services that run as root get no buttons, only the `sudo` command.
 
-## Standard accounts
+## Accounts
 
 `AccountRunabilityProbe` checks the `admin` group and whether brew's folders are writable.
 
@@ -106,6 +106,19 @@ Services that run as root get no buttons, only the `sudo` command.
 | `full` | Everything |
 | `limitedNoSudo` | Formulae, not steps that need a password |
 | `readOnly`, `blocked` | Looking only; no `brew update` |
+
+An administrator gets `readOnly` when the Homebrew checkout belongs to another account and neither it
+nor `var/homebrew/locks` is writable: brew refuses every change then.
+
+`LockedHomebrew` finds a Homebrew this account can't open. The welcome screen then offers no
+installer, because Homebrew's `install.sh` would `chown` the folders to this account.
+
+## First run
+
+The welcome screen looks for brew every 3 seconds. `bin/brew` appears before the installer is done, so
+Tankard runs no brew until Homebrew's own Ruby is there: a brew command could take the Ruby download's
+lock and make the installer fail. If no brew runs for 20 seconds, the installer has stopped and Tankard
+asks brew anyway.
 
 ## Revert and Uninstall Homebrew
 

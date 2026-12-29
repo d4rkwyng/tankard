@@ -305,7 +305,6 @@
 "Allow Tankard to update apps" = "允许 Tankard 更新 App";
 "Allowed" = "已允许";
 "Already above in this branch" = "已在此分支上方";
-"Already have apps from the web? Once Homebrew runs, Homebrew ▸ Adopt Apps… lets brew keep them up to date." = "已有从网上下载的 App？Homebrew 运行后，可通过 Homebrew ▸ 接管 App… 让 brew 为其保持最新。";
 "Already installed" = "已安装";
 "Already removed, and putting it back doesn't bring these back:\n%@" = "已被移除，放回 App 也无法恢复：\n%@";
 "Already removed, and putting it back doesn't bring these back:\n%@\nand %lld more" = "已被移除，放回 App 也无法恢复：\n%1$@\n以及另外 %2$lld 项";
@@ -562,6 +561,7 @@
 "Don't Quit" = "不退出";
 "Don't Skip" = "不再跳过";
 "Don't Skip %@" = "不再跳过 %@";
+"Don't install Homebrew again from this account. That takes it away from the other account." = "请勿从此账户再次安装 Homebrew，否则另一个账户将无法再使用它。";
 "Don't quit running apps during upgrades" = "升级期间不退出正在运行的 App";
 "Don't uninstall" = "不卸载";
 "Done" = "完成";
@@ -682,6 +682,7 @@
 "Homebrew Health" = "Homebrew 健康状况";
 "Homebrew Words Explained" = "Homebrew 术语解释";
 "Homebrew also does this" = "Homebrew 还会执行以下操作";
+"Homebrew belongs to another account on this Mac" = "Homebrew 属于此 Mac 上的另一个账户";
 "Homebrew bottle" = "Homebrew bottle";
 "Homebrew can also remove leftover downloads that its preview doesn't list." = "Homebrew 还可能移除预览中未列出的残留下载文件。";
 "Homebrew can usually change the apps you installed yourself without this. It needs it for apps that belong to another account on this Mac, and Tankard can need it to put an app back in Applications." = "对于你自己安装的 App，Homebrew 通常无需此权限即可更改。对于属于此 Mac 上其他账户的 App，则需要此权限；Tankard 将 App 放回“应用程序”时也可能需要它。";
@@ -711,11 +712,13 @@
 "Homebrew installed this copy, so Homebrew upgrades it, through the queue. Tankard keeps running while brew replaces the app, then offers to relaunch." = "此副本由 Homebrew 安装，因此由 Homebrew 通过队列升级。brew 替换应用时 Tankard 会继续运行，完成后提示重新启动。";
 "Homebrew installs from this catalog without adding it. Nothing to do." = "Homebrew 无需添加此目录即可从中安装。无需任何操作。";
 "Homebrew installs the cask's newer version in place of this app, and manages it from then on. Your settings and data in ~/Library are not touched." = "Homebrew 会用 cask 的较新版本替换这个 App，此后由 Homebrew 管理。你在 ~/Library 中的设置和数据不会被改动。";
+"Homebrew is being installed" = "正在安装 Homebrew";
 "Homebrew is busy (for example a Terminal brew or an install from your last session). You can keep browsing; refresh, upgrades, installs and removals wait until it's done." = "Homebrew 正忙（例如终端中的 brew 或上次会话中的安装）。你可以继续浏览；刷新、升级、安装和卸载会等到它完成。";
 "Homebrew is busy with an automatic update. This can run once it finishes." = "Homebrew 正在进行自动更新。完成后即可运行。";
 "Homebrew is busy, or %@ changed. Nothing was changed. Try again in a moment." = "Homebrew 正忙，或 %@ 发生了变化。未做任何更改。请稍后再试。";
 "Homebrew is busy. Nothing was changed. Try again in a moment." = "Homebrew 正忙。未做任何更改。请稍后再试。";
 "Homebrew is busy; try again in a moment." = "Homebrew 正忙，请稍后再试。";
+"Homebrew is ready. Find your first app or tool in Discover." = "Homebrew 已就绪。在“探索”中查找您的第一个 App 或工具。";
 "Homebrew is still upgrading %@ (%lld of %lld)." = "Homebrew 仍在升级 %@(第 %lld 个,共 %lld 个)。";
 "Homebrew is still upgrading %@." = "Homebrew 仍在升级 %@。";
 "Homebrew is still working on %@ (%lld of %lld)." = "Homebrew 仍在处理 %@(第 %lld 个,共 %lld 个)。";
@@ -732,6 +735,7 @@
 "Homebrew no longer maintains them, or soon won't. The Deprecated filter lists them, with the replacement when brew names one." = "Homebrew 已不再维护它们，或即将停止维护。“已弃用”筛选会列出它们，并在 brew 给出替代项时一并显示。";
 "Homebrew no longer makes bottles (prebuilt packages) for Intel Macs, so standard Homebrew compiles most packages from source here, which is slow. Intelbrew is Homebrew with Intel bottles." = "Homebrew 不再为 Intel Mac 提供 bottle（预构建的软件包），因此标准 Homebrew 在此会从源码编译大多数软件包，速度很慢。Intelbrew 是带有 Intel bottle 的 Homebrew。";
 "Homebrew not found" = "未找到 Homebrew";
+"Homebrew on this Mac belongs to %@" = "此 Mac 上的 Homebrew 属于 %@";
 "Homebrew records it as %@; brew doesn't compare versions for apps that update themselves." = "Homebrew 记录的版本为 %@；对于自行更新的 App，brew 不比较版本。";
 "Homebrew reported an error and %@ may be incomplete. Tankard kept a copy of the old version at %@." = "Homebrew 报告了错误，%1$@ 可能不完整。Tankard 在 %2$@ 保留了旧版本的副本。";
 "Homebrew runs a post-install step after installing this formula." = "Homebrew 会在安装此 formula 后运行 post-install 步骤。";
@@ -808,7 +812,7 @@
 "Installed without a bottle; a bottle exists for the current version" = "未使用 bottle 安装；当前版本有可用的 bottle";
 "Installer package: no copy kept" = "安装器软件包：未保留副本";
 "Installing" = "正在安装";
-"Installing Homebrew needs an administrator account. This account is a standard user, so the installer will fail unless an administrator runs it." = "安装 Homebrew 需要管理员账户。此账户是标准用户，除非由管理员运行，否则安装程序会失败。";
+"Installing Homebrew needs an administrator account, and this one is a standard account. Log in as an administrator, open Tankard there and install Homebrew." = "安装 Homebrew 需要管理员账户，而此账户是标准账户。请以管理员身份登录，在那里打开 Tankard 并安装 Homebrew。";
 "Installing compiles from source, which can take a long time on older Macs." = "安装时会从源码编译，这在较旧的 Mac 上可能需要很长时间。";
 "Installing runs code from the tap %@ and trusts it for this cask." = "安装会运行来自 tap %@ 的代码，并为此 cask 信任该 tap。";
 "Installing runs code from the tap %@ and trusts it for this formula." = "安装会运行来自 tap %@ 的代码，并为此 formula 信任该 tap。";
@@ -837,6 +841,7 @@
 "It took %@; expect longer on an older Mac." = "耗时 %@；在较旧的 Mac 上会更久。";
 "It was built from the latest source, so there is no fixed version to go back to." = "它是从最新源码构建的，因此没有可以退回的固定版本。";
 "It was stopped." = "已被停止。";
+"It's in %@, but this account isn't allowed to open it. To use Tankard, log in to the account that installed Homebrew." = "它位于 %@，但此账户无权打开。若要使用 Tankard，请登录安装 Homebrew 的账户。";
 "It's pinned. Unpin it first." = "它已固定。请先取消固定。";
 "Its background services may already be removed. Putting it back doesn't bring those back." = "它的后台服务可能已被移除。放回 App 无法恢复它们。";
 "Its dependencies stay installed (brew autoremove removes unused ones)" = "它的依赖项仍保持安装（brew autoremove 会移除未使用的）";
@@ -1020,6 +1025,7 @@
 "Nothing here can be restored automatically" = "这里的内容无法自动恢复";
 "Nothing installed comes from it. brew deletes its local copy and stops trusting it; if you add it again later, Tankard asks again." = "没有已安装的内容来自它。brew 会删除其本地副本并不再信任它；以后再次添加时，Tankard 会再次询问。";
 "Nothing installed comes from it. brew deletes its local copy; you can add it again later." = "没有已安装的内容来自它。brew 会删除其本地副本；你以后可以再次添加。";
+"Nothing installed yet" = "尚未安装任何内容";
 "Nothing is running now, so quitting won't interrupt anything." = "现在没有正在运行的任务,退出不会中断任何操作。";
 "Nothing matches" = "没有匹配项";
 "Nothing matches “%@” in Homebrew's main catalog or in the taps you've added. A package from another tap shows here once you add that tap (Homebrew ▸ Taps…)." = "在 Homebrew 主目录和你添加的 Tap 中都没有与“%@”匹配的内容。其他 Tap 中的软件包会在你添加该 Tap 后显示在这里（Homebrew ▸ Tap…）。";
@@ -1062,6 +1068,7 @@
 "Only if you really need this version. It downloads Homebrew's full package history, and you look after the old version yourself from then on." = "仅在你确实需要这个版本时使用。它会下载 Homebrew 的完整软件包历史，此后旧版本需要你自行维护。";
 "Only the name matches, so this may be a different app rather than an older version of it." = "只有名称一致,因此这可能是另一个应用,而不是它的旧版本。";
 "Only what %@ needed. Dependencies that were already unused stay installed." = "仅限 %@ 所需的项。原本就未使用的依赖项仍保持安装。";
+"Open Discover" = "打开“探索”";
 "Open Homepage" = "打开主页";
 "Open Log" = "打开日志";
 "Open Notification Settings" = "打开通知设置";
@@ -1487,7 +1494,7 @@
 "Tankard kept what Homebrew left of %@ from %@." = "Tankard 保留了 Homebrew 从 %1$@ 留下的内容（%2$@）。";
 "Tankard leaves this app's upgrades out of Upgrade All, the counts and auto-update. Its own updater keeps it current. brew upgrade in Terminal can still upgrade it." = "Tankard 会将此 App 的升级排除在“全部升级”、计数和自动更新之外。它自带的更新程序会使其保持最新。在终端中使用 brew upgrade 仍可升级它。";
 "Tankard lists every newer version of this cask, upgrades it with Upgrade All and auto-update, and replaces the app the way brew does." = "Tankard 会列出此 cask 的每个新版本，通过“全部升级”和自动更新进行升级，并以 brew 的方式替换 App。";
-"Tankard looks for Homebrew where its installer puts it." = "Tankard 会在 Homebrew 安装程序放置它的位置查找 Homebrew。";
+"Tankard looked in /opt/homebrew and /usr/local, where Homebrew is installed for every account on this Mac." = "Tankard 已查找 /opt/homebrew 和 /usr/local，Homebrew 会安装在这些位置供此 Mac 上的所有账户使用。";
 "Tankard needs App Management permission. Allow it in System Settings → Privacy & Security → App Management, relaunch Tankard, then try again." = "Tankard 需要“App 管理”权限。请在“系统设置”→“隐私与安全性”→“App 管理”中允许，重新启动 Tankard，然后重试。";
 "Tankard needs your password" = "Tankard 需要你的密码";
 "Tankard never runs sudo. Run this in Terminal:" = "Tankard 从不运行 sudo。请在“终端”中运行：";
@@ -1523,7 +1530,9 @@
 "Taps" = "Tap";
 "Taps and pins" = "Tap 和固定项";
 "Taps…" = "Tap…";
+"Terminal is still working on it. Tankard continues by itself when Homebrew is ready." = "“终端”仍在处理。Homebrew 就绪后，Tankard 会自动继续。";
 "Terminal only" = "仅限终端";
+"Terminal opens and asks for your Mac password. Nothing shows while you type it. Press Return when the installer asks. Tankard continues by itself when Homebrew is ready." = "“终端”会打开并要求输入 Mac 密码。输入时不会显示任何内容。安装程序提示时按下回车键。Homebrew 就绪后，Tankard 会自动继续。";
 "That's the latest version." = "这是最新版本。";
 "The Brewfile changed while Tankard was exporting, so Tankard didn't replace it." = "导出期间 Brewfile 发生了变化，因此 Tankard 没有替换它。";
 "The Brewfile isn't there any more." = "Brewfile 已经不在了。";
@@ -1556,7 +1565,6 @@
 "The folder can't be read." = "无法读取该文件夹。";
 "The install from your last session has ended" = "上次会话中的安装已结束";
 "The install keeps running, and Tankard checks it next launch." = "安装会继续运行，Tankard 会在下次启动时检查。";
-"The installer asks for your password and runs in Terminal. When it finishes, come back and click Check Again." = "安装程序会要求输入密码并在“终端”中运行。完成后，请回来点按“再次检查”。";
 "The last %lld are kept in Application Support." = "最近 %lld 个保存在 Application Support 中。";
 "The last %lld automatic runs. brew's full output is in %@." = "最近 %lld 次自动运行。brew 的完整输出位于 %@。";
 "The last background check for new versions failed. Tankard tries again later; Refresh checks now." = "上次在后台检查新版本失败。Tankard 稍后会重试；点按“刷新”可立即检查。";
@@ -1837,6 +1845,7 @@
 "Wrong password, try again." = "密码错误，请重试。";
 "Xcode is out of date" = "Xcode 已过期";
 "Yes" = "是";
+"You can look at what's installed here. To install, upgrade or remove packages, log in to the account that installed Homebrew. Don't install Homebrew again: that takes it away from the other account." = "您可以在此查看已安装的内容。若要安装、升级或移除软件包，请登录安装 Homebrew 的账户。请勿再次安装 Homebrew，否则另一个账户将无法再使用它。";
 "You have Tankard %@." = "你当前使用 Tankard %@。";
 "You may use this one directly in Terminal. Untick it to keep it." = "你可能会在“终端”中直接使用这一项。取消勾选即可保留它。";
 "Your HOMEBREW_*, proxy and XDG_CONFIG_HOME settings and what Tankard does with each when it runs brew." = "你的 HOMEBREW_*、代理和 XDG_CONFIG_HOME 设置，以及 Tankard 运行 brew 时如何处理每一项。";

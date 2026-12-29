@@ -105,10 +105,13 @@ public enum Demo {
     }
 
     /// The welcome screen with no brew found, on the given Mac.
-    public static func noBrewDependencies(hardware: MacHardware) -> AppStore.Dependencies {
-        AppStore.Dependencies(makeClient: { throw BrewClientError.brewNotFound(searched: BrewInstallation.candidates) },
-                              streamRunner: ScriptRunner(variant: .intelbrew, state: State(), info: Data(), pace: 1),
-                              cache: nil, logURL: nil, hardware: hardware)
+    /// `otherAccount`: one another account installed and closed.
+    public static func noBrewDependencies(hardware: MacHardware, otherAccount: Bool = false) -> AppStore.Dependencies {
+        var deps = AppStore.Dependencies(makeClient: { throw BrewClientError.brewNotFound(searched: BrewInstallation.candidates) },
+                                         streamRunner: ScriptRunner(variant: .intelbrew, state: State(), info: Data(), pace: 1),
+                                         cache: nil, logURL: nil, hardware: hardware)
+        if otherAccount { deps.lockedHomebrew = { LockedHomebrew(prefix: "/opt/homebrew", ownerName: "Pat Jones") } }
+        return deps
     }
 
     public static func dependencies(_ variant: Variant, pace: Double = 1, hardware: MacHardware? = nil,

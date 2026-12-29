@@ -101,7 +101,7 @@ public enum SingleInstance {
         if env["TANKARD_E2E"] == "1" && set("TANKARD_SCRIPT") { return env["TANKARD_E2E_SELFUPDATE"] != "1" }
         if set("TANKARD_SNAPSHOT") { return true }
         if let d = env["TANKARD_DEMO"], Demo.Variant(environmentValue: d) != nil { return true }
-        if let n = env["TANKARD_DEMO_NOBREW"]?.lowercased(), ["intel", "arm64", "applesilicon"].contains(n) { return true }
+        if let n = env["TANKARD_DEMO_NOBREW"]?.lowercased(), ["intel", "arm64", "applesilicon", "otheraccount"].contains(n) { return true }
         return false
     }
 
