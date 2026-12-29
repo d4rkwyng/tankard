@@ -61,6 +61,7 @@ struct FirstRunTests {
         #expect(log.calls.count == before) // a brew now could make the installer fail
         mac.ruby = true
         mac.busy = false
+        mac.now = mac.now.addingTimeInterval(AppStore.installerQuiet + 1)
         await store.checkAgain()
         #expect(store.homebrewState == .ready)
         #expect(store.packages.count == 20)
@@ -76,7 +77,7 @@ struct FirstRunTests {
         #expect(store.homebrewState == .installing)
         // An installer that stopped there: Tankard asks brew after all.
         mac.now = mac.now.addingTimeInterval(AppStore.unfinishedSetupGrace + 1)
-        await store.checkAgain()
+        await store.lookForHomebrew()
         #expect(store.homebrewState != .installing)
     }
 
@@ -114,6 +115,44 @@ struct FirstRunTests {
         await store.checkAgain()
         #expect(store.homebrewState == .installing)
         mac.busy = false
+        mac.now = mac.now.addingTimeInterval(AppStore.installerQuiet + 1)
+        await store.checkAgain()
+        #expect(store.homebrewState == .ready)
+    }
+
+    /// Seen on an Intel Mac with the command pasted into Terminal: for two
+    /// seconds between the installer's brew commands, none is running.
+    @Test func aPauseBetweenTheInstallersBrewCommandsIsNotTheEnd() async {
+        let mac = Mac()
+        let (store, log) = rig(mac)
+        await store.start()
+        let before = log.calls.count
+        mac.found = true
+        mac.ruby = true
+        await store.checkAgain()
+        #expect(store.homebrewState == .installing)
+        mac.busy = true
+        mac.now = mac.now.addingTimeInterval(60)
+        await store.checkAgain()
+        mac.busy = false
+        mac.now = mac.now.addingTimeInterval(3)
+        await store.checkAgain()
+        #expect(store.homebrewState == .installing)
+        #expect(log.calls.count == before)
+        mac.now = mac.now.addingTimeInterval(AppStore.installerQuiet)
+        await store.checkAgain()
+        #expect(store.homebrewState == .ready)
+    }
+
+    /// Another account's Homebrew that this account may open now is no
+    /// installation: nothing to wait for.
+    @Test func anotherAccountsHomebrewThatOpensIsReadAtOnce() async {
+        let mac = Mac()
+        mac.locked = LockedHomebrew(prefix: "/opt/homebrew", ownerName: "Pat Jones")
+        let (store, _) = rig(mac)
+        await store.start()
+        mac.found = true
+        mac.ruby = true
         await store.checkAgain()
         #expect(store.homebrewState == .ready)
     }
@@ -138,13 +177,13 @@ struct FirstRunTests {
         let (store, _) = rig(mac)
         await store.start()
         store.installerOpened(script)
-        #expect(await waitUntil { store.installerScriptRunning })
+        #expect(await waitUntil { store.installerScript == .running })
         mac.found = true
         mac.ruby = true
         await store.checkAgain()
         #expect(store.homebrewState == .installing)
         try input.fileHandleForWriting.close()
-        #expect(await waitUntil { !store.installerScriptRunning })
+        #expect(await waitUntil { store.installerScript == .ended })
         await store.checkAgain()
         #expect(store.homebrewState == .ready)
     }
@@ -157,6 +196,8 @@ struct FirstRunTests {
         mac.found = true
         mac.ruby = true
         let watch = Task { await store.watchForHomebrew(every: .milliseconds(5)) }
+        #expect(await waitUntil { store.homebrewState == .installing })
+        mac.now = mac.now.addingTimeInterval(AppStore.installerQuiet + 1)
         #expect(await waitUntil { store.homebrewState == .ready })
         #expect(store.homebrewState == .ready)
         watch.cancel()
@@ -171,6 +212,8 @@ struct FirstRunTests {
         mac.found = true
         mac.ruby = true
         let watch = Task { await store.watchForHomebrew(every: .milliseconds(5)) }
+        #expect(await waitUntil { store.homebrewState == .installing })
+        mac.now = mac.now.addingTimeInterval(AppStore.installerQuiet + 1)
         #expect(await waitUntil { store.isRefreshing || store.homebrewState == .ready })
         watch.cancel()
         #expect(await waitUntil { store.homebrewState == .ready && !store.isRefreshing })

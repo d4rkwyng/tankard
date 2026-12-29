@@ -16,6 +16,10 @@ extension AppStore {
     /// a short gap there, and a stopped installer never gets further.
     static let unfinishedSetupGrace: TimeInterval = 20
 
+    /// How long no brew may run before an installer Tankard didn't start
+    /// itself counts as done: there are seconds between its brew commands.
+    static let installerQuiet: TimeInterval = 10
+
     func findLockedHomebrew() async -> LockedHomebrew? {
         guard let find = deps.lockedHomebrew else { return nil }
         return await Task.detached(priority: .userInitiated) { find() }.value
@@ -35,12 +39,15 @@ extension AppStore {
         installerFolder = script.deletingLastPathComponent()
     }
 
-    /// The script Tankard opened is still running (it wrote its process id).
-    var installerScriptRunning: Bool {
+    enum InstallerScript { case unknown, running, ended }
+
+    /// The script Tankard opened (it wrote its process id). Unknown: the
+    /// command was pasted into Terminal, or the script has not started.
+    var installerScript: InstallerScript {
         guard let installerFolder,
               let text = try? String(contentsOf: installerFolder.appendingPathComponent(HomebrewInstaller.pidFileName), encoding: .utf8),
-              let pid = pid_t(text.trimmingCharacters(in: .whitespacesAndNewlines)), pid > 1 else { return false }
-        return kill(pid, 0) == 0 || errno == EPERM
+              let pid = pid_t(text.trimmingCharacters(in: .whitespacesAndNewlines)), pid > 1 else { return .unknown }
+        return kill(pid, 0) == 0 || errno == EPERM ? .running : .ended
     }
 
     /// True until the installer is done. Without its Ruby in place, any
@@ -48,18 +55,23 @@ extension AppStore {
     /// installer still adds its tap for minutes: a package installed
     /// meanwhile would compile from source.
     func installerStillWorking(_ client: BrewClient) async -> Bool {
-        if installerScriptRunning { return true }
-        guard let setup = await homebrewSetup(client), setup.busy || !setup.rubyReady else {
-            unfinishedSetupSince = nil
-            return false
-        }
-        if setup.busy {
-            unfinishedSetupSince = nil
+        let script = installerScript
+        let setup = await homebrewSetup(client)
+        if script == .running || setup?.busy == true {
+            installerLastSeen = deps.now()
             return true
         }
-        let since = unfinishedSetupSince ?? deps.now()
-        unfinishedSetupSince = since
-        return deps.now().timeIntervalSince(since) < Self.unfinishedSetupGrace
+        guard let setup else { return false }
+        // Homebrew that wasn't there at the last look: someone is
+        // installing it now, even if no brew runs at this moment.
+        if case .missing = homebrewState, installerLastSeen == nil { installerLastSeen = deps.now() }
+        if !setup.rubyReady, installerLastSeen == nil { installerLastSeen = deps.now() }
+        guard let seen = installerLastSeen, !(script == .ended && setup.rubyReady) else {
+            installerLastSeen = nil
+            return false
+        }
+        // Kept when it is over: the read that follows asks again.
+        return deps.now().timeIntervalSince(seen) < (setup.rubyReady ? Self.installerQuiet : Self.unfinishedSetupGrace)
     }
 
     /// The welcome screen, for as long as it is shown.

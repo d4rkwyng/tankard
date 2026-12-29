@@ -513,9 +513,9 @@ public final class AppStore {
     public internal(set) var selfReplaced = false
     /// Whether brew was found and runs (the welcome screen otherwise).
     public private(set) var homebrewState: HomebrewState = .checking
-    /// When brew was first seen without its Ruby and without a running brew
-    /// (AppStore+FirstRun.swift).
-    @ObservationIgnored var unfinishedSetupSince: Date?
+    /// When Homebrew's installer last showed a sign of working, nil while
+    /// there is no brew (AppStore+FirstRun.swift).
+    @ObservationIgnored var installerLastSeen: Date?
     /// The folder of the installer script opened in Terminal.
     @ObservationIgnored var installerFolder: URL?
     /// Launch check: administrator vs standard user, and whether the
@@ -1621,6 +1621,7 @@ public final class AppStore {
             client = c
         } catch {
             self.error = StoreError(title: String(localized: "Homebrew not found"), detail: String(describing: error), fromRefresh: true)
+            installerLastSeen = nil
             if let locked = await findLockedHomebrew() {
                 homebrewState = .otherAccount(locked)
             } else if case BrewClientError.brewNotFound(let searched) = error {
