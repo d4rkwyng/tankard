@@ -355,7 +355,7 @@ public final class AppStore {
             // `brewLockHeld` (one lsof), looked at only when no brew runs.
             // Both run off the main actor (HomebrewBusyProbe).
             d.homebrewBusy = { client in
-                HomebrewProcesses.running(prefix: client.installation.prefix, table: SystemProcessTable())
+                HomebrewProcesses.running(client.installation, table: SystemProcessTable())
             }
             d.electronGPU = .live
             d.remoteProbe = { RemoteSessionProbe.runForConsole() }
@@ -370,8 +370,7 @@ public final class AppStore {
             d.lockedHomebrew = { LockedHomebrew.find() }
             d.homebrewSetup = { client in
                 HomebrewSetup(rubyReady: FileManager.default.fileExists(atPath: HomebrewSetup.rubyPath(repository: client.installation.repository)),
-                              busy: HomebrewProcesses.running(prefix: client.installation.prefix, table: SystemProcessTable())
-                                || HomebrewProcesses.running(prefix: client.installation.repository, table: SystemProcessTable()))
+                              busy: HomebrewProcesses.running(client.installation, table: SystemProcessTable()))
             }
             let times = BuildTimeSource.live()
             d.buildTimes = times

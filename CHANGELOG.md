@@ -12,6 +12,7 @@ are its section below (`Scripts/changelog-section.sh`).
 ### Fixed
 - **Tankard no longer says Homebrew isn't installed when another account on the Mac has it.** It says whose Homebrew it is and doesn't offer the installer, which would take Homebrew away from that account. An administrator who can only look at another account's Homebrew is now told so before trying to change something.
 - **Going back to Tankard while Homebrew was still installing** showed "Refresh failed" and an empty list. Tankard now waits for the installer.
+- **On an Intel Mac, Tankard notices more of the Homebrew commands running in Terminal.** It looked for them only in the folder Homebrew uses on Apple silicon Macs, and otherwise relied on Homebrew's locks.
 - **A rollback is no longer refused because of a brew.env line that doesn't count.** With `HOMEBREW_NO_AUTOREMOVE=0` in one brew.env and `=1` in a later one, Homebrew uses the later one. Tankard now does too.
 
 ## [0.9.20] - 2026-12-29
