@@ -527,10 +527,6 @@ first with `brew fetch` when they can. Everything else Tankard runs only reads:
 `brew info`, `outdated`, `doctor`, `config`, `missing`, `vulns`, and previews. One exception:
 keeping a package in Remove Unused Dependencies marks it as installed by you (`brew tab`).
 
-## How Tankard is built
-
-Tankard is built with a combination of AI models, under d4rkwyng's direction, with review and tests before release.
-
 ## Glossary: Homebrew words explained
 
 | Word | In plain words |
