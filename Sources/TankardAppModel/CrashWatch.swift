@@ -71,9 +71,13 @@ public enum CrashWatch {
         }
     }
 
-    /// The names in the user's reports folder. nil: it can't be listed.
+    /// The names in the user's reports folder, and in its Retired folder:
+    /// macOS moves a report there once it was sent to Apple, which can be
+    /// before the next look. nil: the reports folder can't be listed.
     public static func liveReports(in folder: String = NSHomeDirectory() + "/Library/Logs/DiagnosticReports") -> [String]? {
-        try? FileManager.default.contentsOfDirectory(atPath: folder)
+        let files = FileManager.default
+        guard let new = try? files.contentsOfDirectory(atPath: folder) else { return nil }
+        return new + ((try? files.contentsOfDirectory(atPath: folder + "/Retired")) ?? [])
     }
 
     public static func executable(ofApp path: String) -> String? {
