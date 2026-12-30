@@ -24,6 +24,8 @@ public struct LockedHomebrew: Equatable, Sendable {
     }
 
     /// The first standard brew that is there but closed to this account.
+    /// nil when this account has a Homebrew of its own before it: that is
+    /// the one to repair.
     /// Call it only when no candidate can be run.
     public static func find(candidates: [String] = BrewInstallation.candidates,
                             entry: (String) -> Entry = LockedHomebrew.entry,
@@ -47,7 +49,7 @@ public struct LockedHomebrew: Equatable, Sendable {
             }
             // This account's own Homebrew with odd permissions: the
             // installer repairs that.
-            if owner == me { continue }
+            if owner == me { return nil }
             return LockedHomebrew(prefix: prefix, ownerName: accountName(owner))
         }
         return nil

@@ -97,6 +97,7 @@
 "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends.";
 "%@ is still running the old version." = "%@ is still running the old version.";
 "%@ is there but doesn't run. It said:" = "%@ is there but doesn't run. It said:";
+"%@ is uninstalled: it was already being removed, so Tankard let it finish." = "%@ is uninstalled: it was already being removed, so Tankard let it finish.";
 "%@ isn't installed where this copy came from, so this may be the only one you have. It is deleted, not moved to the Trash." = "%@ isn't installed where this copy came from, so this may be the only one you have. It is deleted, not moved to the Trash.";
 "%@ isn't pinned" = "%@ isn't pinned";
 "%@ isn't signed, so Tankard can't check that it is whole and didn't move it. It is still at %@." = "%@ isn't signed, so Tankard can't check that it is whole and didn't move it. It is still at %@.";
@@ -145,6 +146,7 @@
 "%@ wasn't replaced." = "%@ wasn't replaced.";
 "%@ wasn't replaced; it is as it was." = "%@ wasn't replaced; it is as it was.";
 "%@ wasn't replaced; it is as it was. Tankard kept a copy of it at %@." = "%@ wasn't replaced; it is as it was. Tankard kept a copy of it at %@.";
+"%@ wasn't uninstalled" = "%@ wasn't uninstalled";
 "%@ wasn't uninstalled: Tankard is still checking %@. Try again in a moment." = "%@ wasn't uninstalled: Tankard is still checking %@. Try again in a moment.";
 "%@ will be adopted as %@. Other casks install an app with this name (%@): brew upgrade follows the cask you adopt, so make sure it's the right one." = "%@ will be adopted as %@. Other casks install an app with this name (%@): brew upgrade follows the cask you adopt, so make sure it's the right one.";
 "%@ would be installed too" = "%@ would be installed too";
@@ -521,6 +523,7 @@
 "Couldn't refresh from formulae.brew.sh (%@); showing the saved copy." = "Couldn't refresh from formulae.brew.sh (%@); showing the saved copy.";
 "Couldn't relaunch Tankard" = "Couldn't relaunch Tankard";
 "Couldn't reload: %@" = "Couldn't reload: %@";
+"Couldn't restart %@" = "Couldn't restart %@";
 "Couldn't run brew tap-info: %@" = "Couldn't run brew tap-info: %@";
 "Couldn't run brew: %@" = "Couldn't run brew: %@";
 "Couldn't run brew: %@\n" = "Couldn't run brew: %@\n";
@@ -747,6 +750,7 @@
 "Homebrew still has it, but will disable it later." = "Homebrew still has it, but will disable it later.";
 "Homebrew still lists %@ as pinned, so it was not upgraded." = "Homebrew still lists %@ as pinned, so it was not upgraded.";
 "Homebrew still lists %@ as unpinned. Pin it so Upgrade All and automatic updates leave it out." = "Homebrew still lists %@ as unpinned. Pin it so Upgrade All and automatic updates leave it out.";
+"Homebrew still lists it as pinned." = "Homebrew still lists it as pinned.";
 "Homebrew updates it" = "Homebrew updates it";
 "Homebrew warned: %@" = "Homebrew warned: %@";
 "Homebrew was asked to remove these, but they are still on this Mac:\n%@" = "Homebrew was asked to remove these, but they are still on this Mac:\n%@";
@@ -841,7 +845,9 @@
 "It also deletes %@ from Applications." = "It also deletes %@ from Applications.";
 "It deletes %@'s Homebrew files and every installed formula and cask, including apps installed as casks in /Applications. Another Homebrew on this Mac (in a different prefix) is left alone. It may ask for your password." = "It deletes %@'s Homebrew files and every installed formula and cask, including apps installed as casks in /Applications. Another Homebrew on this Mac (in a different prefix) is left alone. It may ask for your password.";
 "It is still installed (brew list shows it). Trusting its tap, or installing it again under its new name, lets Homebrew read it." = "It is still installed (brew list shows it). Trusting its tap, or installing it again under its new name, lets Homebrew read it.";
+"It is unpinned, but Tankard couldn't read your packages again. Refresh, then uninstall it." = "It is unpinned, but Tankard couldn't read your packages again. Refresh, then uninstall it.";
 "It needs a newer version of a package you pinned, so Homebrew stopped. Unpin that package, then try again. The log below names it." = "It needs a newer version of a package you pinned, so Homebrew stopped. Unpin that package, then try again. The log below names it.";
+"It runs from %@, and that file is gone. A restart would stop it and not start it again. To use Homebrew's own settings for it, click Stop and then Start." = "It runs from %@, and that file is gone. A restart would stop it and not start it again. To use Homebrew's own settings for it, click Stop and then Start.";
 "It took %@." = "It took %@.";
 "It took %@; expect longer on an older Mac." = "It took %@; expect longer on an older Mac.";
 "It was built from the latest source, so there is no fixed version to go back to." = "It was built from the latest source, so there is no fixed version to go back to.";
@@ -1931,6 +1937,7 @@
 "brew won't upgrade it, and Upgrade All leaves it out." = "brew won't upgrade it, and Upgrade All leaves it out.";
 "brew's output" = "brew's output";
 "brew.env tells Homebrew to install apps in %@, not in Applications, so Tankard didn't replace %@." = "brew.env tells Homebrew to install apps in %@, not in Applications, so Tankard didn't replace %@.";
+"brew.env tells Homebrew to install apps in %@, not in Applications. It would install a second copy there, so Tankard didn't adopt anything." = "brew.env tells Homebrew to install apps in %@, not in Applications. It would install a second copy there, so Tankard didn't adopt anything.";
 "brew.env turns off brew's dependents check; automatic updates paused." = "brew.env turns off brew's dependents check; automatic updates paused.";
 "can't be read" = "can't be read";
 "cancelled" = "cancelled";

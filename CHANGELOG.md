@@ -6,6 +6,14 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+### Fixed
+- **Restart no longer leaves a service stopped.** If a service was started from a file that is gone, Restart stopped it and couldn't start it again. For Homebrew's own temporary files it now restarts normally; for a file of yours, Tankard tells you first.
+- **Your own damaged Homebrew is offered for repair,** also when another account has a second Homebrew on the Mac.
+- **Unpin and Uninstall says why it stopped** when the package was unpinned but not uninstalled.
+- **An uninstall that was still running when you clicked Quit Anyway is recorded as an uninstall.** The next launch called it an upgrade.
+- **Adopt doesn't install a second copy** when `HOMEBREW_CASK_OPTS` in brew.env sends apps to another folder. Tankard says so and adopts nothing.
+- **The Terminal commands for going back to an older version work for more packages:** those from other taps, and those with an @ in their name, such as `openssl@3`.
+
 ## [0.9.22] - 2026-12-30
 
 ### Fixed

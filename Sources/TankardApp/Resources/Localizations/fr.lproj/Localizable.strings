@@ -97,6 +97,7 @@
 "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@ est toujours en cours après 10 minutes. Tankard ne l’a pas interrompu et indiquera ce qu’il a laissé une fois terminé.";
 "%@ is still running the old version." = "%@ utilise encore l’ancienne version.";
 "%@ is there but doesn't run. It said:" = "%@ est présent mais ne s’exécute pas. Message :";
+"%@ is uninstalled: it was already being removed, so Tankard let it finish." = "%@ est désinstallé : sa suppression était déjà en cours, Tankard l’a donc laissée se terminer.";
 "%@ isn't installed where this copy came from, so this may be the only one you have. It is deleted, not moved to the Trash." = "%@ n'est plus installée à l'endroit d'où vient cette copie : c'est peut-être la seule que vous ayez. Elle est supprimée, pas placée dans la corbeille.";
 "%@ isn't pinned" = "%@ n'est pas épinglée";
 "%@ isn't signed, so Tankard can't check that it is whole and didn't move it. It is still at %@." = "%1$@ n’est pas signé : Tankard ne peut pas vérifier que l’app est complète et ne l’a pas déplacée. Elle est toujours dans %2$@.";
@@ -145,6 +146,7 @@
 "%@ wasn't replaced." = "L'app %@ n'a pas été remplacée.";
 "%@ wasn't replaced; it is as it was." = "L'app %@ n'a pas été remplacée ; elle est restée telle quelle.";
 "%@ wasn't replaced; it is as it was. Tankard kept a copy of it at %@." = "L'app %1$@ n'a pas été remplacée ; elle est restée telle quelle. Tankard en a gardé une copie à %2$@.";
+"%@ wasn't uninstalled" = "%@ n’a pas été désinstallé";
 "%@ wasn't uninstalled: Tankard is still checking %@. Try again in a moment." = "%1$@ n’a pas été désinstallé : Tankard vérifie encore %2$@. Réessayez dans un instant.";
 "%@ will be adopted as %@. Other casks install an app with this name (%@): brew upgrade follows the cask you adopt, so make sure it's the right one." = "%@ sera adoptée comme %@. D’autres casks installent une app de ce nom (%@) : brew upgrade suit le cask adopté, vérifiez donc que c’est le bon.";
 "%@ would be installed too" = "%@ serait aussi installé";
@@ -521,6 +523,7 @@
 "Couldn't refresh from formulae.brew.sh (%@); showing the saved copy." = "Impossible d’actualiser depuis formulae.brew.sh (%@) ; la copie enregistrée est affichée.";
 "Couldn't relaunch Tankard" = "Impossible de relancer Tankard";
 "Couldn't reload: %@" = "Impossible de recharger : %@";
+"Couldn't restart %@" = "Impossible de redémarrer %@";
 "Couldn't run brew tap-info: %@" = "Impossible d’exécuter brew tap-info : %@";
 "Couldn't run brew: %@" = "Impossible d’exécuter brew : %@";
 "Couldn't run brew: %@\n" = "Impossible d’exécuter brew : %@\n";
@@ -747,6 +750,7 @@
 "Homebrew still has it, but will disable it later." = "Homebrew l’a encore, mais le désactivera plus tard.";
 "Homebrew still lists %@ as pinned, so it was not upgraded." = "Homebrew indique toujours %@ comme épinglé, il n’a donc pas été mis à niveau.";
 "Homebrew still lists %@ as unpinned. Pin it so Upgrade All and automatic updates leave it out." = "Homebrew indique toujours %@ comme non épinglé. Épinglez-le pour que Tout mettre à niveau et les mises à jour automatiques l’ignorent.";
+"Homebrew still lists it as pinned." = "Homebrew l’indique toujours comme épinglé.";
 "Homebrew updates it" = "Homebrew";
 "Homebrew warned: %@" = "Avertissement de Homebrew : %@";
 "Homebrew was asked to remove these, but they are still on this Mac:\n%@" = "Homebrew devait supprimer ces éléments, mais ils sont toujours sur ce Mac :\n%@";
@@ -841,7 +845,9 @@
 "It also deletes %@ from Applications." = "Ceci supprime aussi %@ d’Applications.";
 "It deletes %@'s Homebrew files and every installed formula and cask, including apps installed as casks in /Applications. Another Homebrew on this Mac (in a different prefix) is left alone. It may ask for your password." = "Cela supprime les fichiers Homebrew de %@ et toutes les formules et casks installés, y compris les apps installées comme casks dans /Applications. Un autre Homebrew sur ce Mac (dans un autre préfixe) n’est pas touché. Votre mot de passe peut être demandé.";
 "It is still installed (brew list shows it). Trusting its tap, or installing it again under its new name, lets Homebrew read it." = "Il est toujours installé (brew list l’affiche). Faire confiance à son tap, ou le réinstaller sous son nouveau nom, permet à Homebrew de le lire.";
+"It is unpinned, but Tankard couldn't read your packages again. Refresh, then uninstall it." = "Il est désépinglé, mais Tankard n’a pas pu relire vos paquets. Actualisez, puis désinstallez-le.";
 "It needs a newer version of a package you pinned, so Homebrew stopped. Unpin that package, then try again. The log below names it." = "Il faut une version plus récente d’un paquet que vous avez épinglé ; Homebrew s’est donc arrêté. Désépinglez ce paquet, puis réessayez. Le journal ci-dessous l’indique.";
+"It runs from %@, and that file is gone. A restart would stop it and not start it again. To use Homebrew's own settings for it, click Stop and then Start." = "Il s’exécute à partir de %@, et ce fichier n’existe plus. Un redémarrage l’arrêterait sans le relancer. Pour utiliser les réglages de Homebrew, cliquez sur Arrêter, puis sur Démarrer.";
 "It took %@." = "Cela a pris %@.";
 "It took %@; expect longer on an older Mac." = "Cela a pris %@ ; comptez plus longtemps sur un Mac plus ancien.";
 "It was built from the latest source, so there is no fixed version to go back to." = "Il a été compilé depuis les sources les plus récentes, il n’y a donc pas de version fixe à laquelle revenir.";
@@ -1931,6 +1937,7 @@
 "brew won't upgrade it, and Upgrade All leaves it out." = "brew ne la mettra pas à niveau et Tout mettre à niveau l’exclut.";
 "brew's output" = "sortie de brew";
 "brew.env tells Homebrew to install apps in %@, not in Applications, so Tankard didn't replace %@." = "brew.env demande à Homebrew d'installer les apps dans %1$@ et non dans Applications ; Tankard n'a donc pas remplacé l'app %2$@.";
+"brew.env tells Homebrew to install apps in %@, not in Applications. It would install a second copy there, so Tankard didn't adopt anything." = "brew.env demande à Homebrew d’installer les apps dans %@ et non dans Applications. Il y installerait une deuxième copie ; Tankard n’a donc rien adopté.";
 "brew.env turns off brew's dependents check; automatic updates paused." = "brew.env désactive la vérification des dépendants de brew ; mises à jour auto en pause.";
 "can't be read" = "illisible";
 "cancelled" = "annulé";

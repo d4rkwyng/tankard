@@ -123,6 +123,12 @@ public final class ServicesStore {
         if action == .restart {
             info[s.name] = nil
             await loadInfo(s.name)
+            // brew stops the service before it looks for the file.
+            if let file = info[s.name].flatMap(BrewServices.customFile), !client.fileExists(file) {
+                actionProblem = (s.id, StoreError(title: String(localized: "Couldn't restart \(s.name)"),
+                                                  detail: String(localized: "It runs from \(file), and that file is gone. A restart would stop it and not start it again. To use Homebrew's own settings for it, click Stop and then Start.")))
+                return
+            }
         }
         let args = BrewServices.arguments(action, s.name, file: info[s.name].flatMap(BrewServices.customFile))
         guard let r = await store.runQuick(args) else { return }
