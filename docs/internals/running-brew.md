@@ -89,7 +89,8 @@ logs without running brew. `autoUpdateOnly -array xz` limits it to named package
   and Tankard asks again about the rest.
 - A second uninstall during the preview is refused with a notice, not queued.
 - brew removes one version at a time and exits 0, so several versions take several steps. `--force`
-  isn't used: it skips the pin check and the lock.
+  isn't used: it skips the pin check and the lock. The preview does use `--force` then: without it,
+  brew leaves out the dependencies only the newest version needs, and removes them all the same.
 - A rollback lists the versions on disk and reads the `opt` link right before removing one. It
   never removes the version it's restoring, or the last one left.
 - If a rollback stops between uninstall and link, the next launch gives the `brew link` command.

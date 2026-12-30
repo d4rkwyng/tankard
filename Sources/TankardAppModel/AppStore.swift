@@ -724,6 +724,17 @@ public final class AppStore {
         }
     }
 
+    /// `uninstall --dry-run`, with `--force` when a formula has several
+    /// versions: Tankard removes them all, one step each. Without it brew
+    /// previews the newest version's removal alone, and still counts what
+    /// that version needs as needed; the real run doesn't, and removes it.
+    /// What goes after any one step is part of what goes when all are gone.
+    /// Only the preview: a real `--force` skips the pin check and the lock.
+    nonisolated static func uninstallDryRunCommand(_ targets: [Package]) -> [String] {
+        let several = targets.contains { $0.kind == .formula && Set($0.installedVersions).count > 1 }
+        return ["uninstall", "--dry-run"] + (several ? ["--force"] : [])
+    }
+
     /// `brew uninstall --dry-run --formula|--cask <names>`; nil when the
     /// answer can't be trusted: mixed kinds or nothing to ask about.
     nonisolated static func uninstallDryRunArguments(_ targets: [Package]) -> [String]? {
@@ -731,7 +742,7 @@ public final class AppStore {
         // A formula with several kegs is several steps with one name: asked once.
         var names: [String] = []
         for n in targets.map(\.qualifiedName) where !names.contains(n) { names.append(n) }
-        return ["uninstall", "--dry-run", kind == .cask ? "--cask" : "--formula"] + BrewOperand.list(names)
+        return uninstallDryRunCommand(targets) + [kind == .cask ? "--cask" : "--formula"] + BrewOperand.list(names)
     }
 
     /// What brew said to `uninstall --dry-run`.
@@ -815,7 +826,7 @@ public final class AppStore {
               !targets.contains(where: { sharedNames.contains($0.name) }) else { return nil }
         var names: [String] = []
         for n in targets.map(\.qualifiedName) where !names.contains(n) { names.append(n) }
-        let answer = await uninstallDryRunAnswer(["uninstall", "--dry-run"] + BrewOperand.list(names), witness: { lines in
+        let answer = await uninstallDryRunAnswer(uninstallDryRunCommand(targets) + BrewOperand.list(names), witness: { lines in
             targets.allSatisfy { p in Self.wouldUninstall(lines, name: p.name, cask: p.kind == .cask) }
         }, brew: brew, runner: runner, env: env)
         switch answer {
