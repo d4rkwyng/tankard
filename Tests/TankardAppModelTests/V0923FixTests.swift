@@ -79,7 +79,7 @@ extension V097QuitWhileHeldTests {
         let store = AppStore(deps: deps, settings: settings)
         await store.start()
         let p = try PinnedUninstallTests().leaf(store)
-        await store.startSession(.uninstall, packages: [p], skipGate: true)
+        await store.startSession(.uninstall, packages: [p], skipGate: true, autoremoveVetted: [])
         let s = try #require(store.upgrade)
         #expect(await waitUntil { s.current != nil })
         s.stopNow()
