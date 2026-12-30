@@ -25,6 +25,23 @@ struct CrashWatchNameTests {
         #expect(!CrashWatch.canWatch(executable: "Electron") && !CrashWatch.canWatch(executable: "") && CrashWatch.canWatch(executable: "Code"))
     }
 
+    /// macOS 15 and 26 move a report into Retired once it was sent to Apple,
+    /// minutes after the crash (seen in VMs, 2026-12-29).
+    @Test func aReportMacOSHasSentIsStillFound() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("reports-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        #expect(CrashWatch.liveReports(in: folder.path) == nil)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data().write(to: folder.appendingPathComponent("New-2026-11-16-130000.ips"))
+        #expect(CrashWatch.liveReports(in: folder.path) == ["New-2026-11-16-130000.ips"], "no Retired folder yet")
+        let retired = folder.appendingPathComponent("Retired")
+        try FileManager.default.createDirectory(at: retired, withIntermediateDirectories: true)
+        try Data().write(to: retired.appendingPathComponent("X-2026-11-16-130000.ips"))
+        let names = try #require(CrashWatch.liveReports(in: folder.path))
+        #expect(names.contains("New-2026-11-16-130000.ips"))
+        #expect(after(names, now: at(14)).first?.crashedAt == at(13))
+    }
+
     let app = UpgradedApp(id: "cask:x", name: "X", executable: "X", version: "2", upgradedAt: at(12))
     func after(_ reports: [String], now: Date) -> [UpgradedApp] { CrashWatch.update([app], reports: reports, now: now, timeZone: zone) }
 

@@ -6,6 +6,8 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+## [0.9.21] - 2026-12-29
+
 ### Added
 - **Tankard tells you when an app crashes after its upgrade.** If an app crashes within a day of being upgraded, the window says so. With **Keep the previous version after upgrades** on, **Put Back…** is right there. Tankard looks only at the names of macOS's crash reports and never opens one.
 - **Automatic upgrades can stop at a set time.** Turn on **Stop upgrading at** in Settings ▸ Upgrades. An upgrade that is running finishes; what's left waits for the next run. A missed run no longer starts outside those hours.
@@ -899,7 +901,8 @@ First release.
 - Opens instantly from a cache; no telemetry; runs brew with a clean environment.
 - `tankard status` command-line tool (table or JSON).
 
-[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.20...HEAD
+[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.21...HEAD
+[0.9.21]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.21
 [0.9.20]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.20
 [0.9.19]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.19
 [0.9.18]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.18
