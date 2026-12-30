@@ -83,6 +83,19 @@ extension AppStore {
         }
     }
 
+    /// The welcome screen offers Homebrew's installer. Not over a Homebrew
+    /// another account installed, broken or not: the installer would take it
+    /// away from that account.
+    public var offersHomebrewInstaller: Bool {
+        switch homebrewState {
+        case .otherAccount: return false
+        case .broken:
+            guard let tree = accountRunability?.tree else { return true }
+            return tree.repositoryOwnedByCurrentUser != false || tree.repository == .writable
+        default: return true
+        }
+    }
+
     /// One look: a few file checks, and a read once brew can answer.
     func lookForHomebrew() async {
         guard !isRefreshing else { return }

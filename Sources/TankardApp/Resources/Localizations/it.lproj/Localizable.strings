@@ -337,6 +337,7 @@
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "Un altro comando Homebrew teneva il blocco di brew. Riprova quando ha finito.";
 "Another Homebrew run (in Terminal, or another app) was probably installing the same package at the same moment. Retry once it has finished." = "Un’altra esecuzione di Homebrew (nel Terminale o in un’altra app) stava probabilmente installando lo stesso pacchetto nello stesso momento. Riprova quando ha finito.";
 "Another Homebrew run was installing it" = "Un’altra esecuzione di Homebrew lo stava installando";
+"Another app is now where %@ was, and Put Back would delete it. Move that app somewhere else first." = "Ora c'è un'altra app dove si trovava %@, e Rimetti la eliminerebbe. Sposta prima quell'app altrove.";
 "Another installer put files in Homebrew's prefix. They can confuse builds from source." = "Un altro installer ha messo file nel prefisso di Homebrew. Possono confondere le compilazioni dai sorgenti.";
 "Another old version is installed" = "È installata un'altra versione precedente";
 "Another older version is also on this Mac, and Homebrew would switch to that one instead." = "Su questo Mac c'è anche un'altra versione precedente, e Homebrew passerebbe invece a quella.";
@@ -1892,6 +1893,7 @@
 "brew bundle check failed:\n" = "brew bundle check non riuscito:\n";
 "brew bundle didn't finish within %lld seconds, so Tankard stopped it. Homebrew may be busy or waiting on the network; try again in a moment." = "brew bundle non è terminato entro %lld secondi, quindi Tankard lo ha interrotto. Homebrew potrebbe essere occupato o in attesa della rete; riprova tra un momento.";
 "brew bundle dump failed:\n" = "brew bundle dump non riuscito:\n";
+"brew bundle list failed:\n" = "brew bundle list non riuscito:\n";
 "brew can't adopt this copy because its version differs from the cask's." = "brew non può adottare questa copia perché la sua versione è diversa da quella del cask.";
 "brew can't update or install while it can't write there." = "brew non può aggiornare né installare finché non può scrivere lì.";
 "brew cleanup -n exited %d." = "brew cleanup -n è terminato con %d.";

@@ -275,6 +275,8 @@ extension AppStore {
             return String(localized: "\(name) isn't where Homebrew installed it, or it can't be read. Reinstall it instead.") + " " + same
         case .appChanged:
             return String(localized: "\(name) changed while Tankard was getting ready.") + " " + same
+        case .otherApp:
+            return String(localized: "Another app is now where \(name) was, and Put Back would delete it. Move that app somewhere else first.") + " " + same
         case .journal(let why), .stage(let why):
             return String(localized: "Tankard couldn't get ready to put \(name) back: \(why)") + " " + same
         case .swap(let why):

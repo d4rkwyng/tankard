@@ -374,9 +374,7 @@ struct AdoptConfirmation: ViewModifier {
     }
 
     static func message(_ items: [AdoptPlanItem]) -> String {
-        let list = items.prefix(8).map { "• \(($0.appPath as NSString).lastPathComponent) → \($0.token) \($0.caskVersion)" }
-            + (items.count > 8 ? [String(localized: "and \(items.count - 8) more")] : [])
-        return list.joined(separator: "\n") + "\n\n" + AdoptStore.confirmationText(items)
+        AdoptStore.appsText(items) + "\n\n" + AdoptStore.confirmationText(items)
             + String(localized: "\n\nTankard runs: ") + AdoptStore.commandsText(items)
     }
 }

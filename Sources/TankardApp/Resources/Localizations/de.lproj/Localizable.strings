@@ -337,6 +337,7 @@
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "Ein anderer Homebrew-Befehl hielt die Sperre. Erneut versuchen, wenn er fertig ist.";
 "Another Homebrew run (in Terminal, or another app) was probably installing the same package at the same moment. Retry once it has finished." = "Ein anderer Homebrew-Lauf (im Terminal oder in einer anderen App) hat wahrscheinlich gleichzeitig dasselbe Paket installiert. Versuche es erneut, sobald er fertig ist.";
 "Another Homebrew run was installing it" = "Ein anderer Homebrew-Lauf hat es installiert";
+"Another app is now where %@ was, and Put Back would delete it. Move that app somewhere else first." = "Wo %@ war, ist jetzt eine andere App, und „Zurücksetzen“ würde sie löschen. Bewege diese App zuerst an einen anderen Ort.";
 "Another installer put files in Homebrew's prefix. They can confuse builds from source." = "Ein anderes Installationsprogramm hat Dateien im Präfix von Homebrew abgelegt. Sie können Builds aus Quellcode stören.";
 "Another old version is installed" = "Eine andere alte Version ist installiert";
 "Another older version is also on this Mac, and Homebrew would switch to that one instead." = "Eine weitere ältere Version ist auch auf diesem Mac, und Homebrew würde stattdessen zu dieser wechseln.";
@@ -1892,6 +1893,7 @@
 "brew bundle check failed:\n" = "brew bundle check fehlgeschlagen:\n";
 "brew bundle didn't finish within %lld seconds, so Tankard stopped it. Homebrew may be busy or waiting on the network; try again in a moment." = "brew bundle wurde nicht innerhalb von %lld Sekunden fertig, daher hat Tankard es gestoppt. Homebrew ist womöglich ausgelastet oder wartet auf das Netzwerk; versuche es gleich noch einmal.";
 "brew bundle dump failed:\n" = "brew bundle dump fehlgeschlagen:\n";
+"brew bundle list failed:\n" = "brew bundle list fehlgeschlagen:\n";
 "brew can't adopt this copy because its version differs from the cask's." = "brew kann diese Kopie nicht übernehmen, weil ihre Version von der des Casks abweicht.";
 "brew can't update or install while it can't write there." = "brew kann nichts aktualisieren oder installieren, solange es dort nicht schreiben kann.";
 "brew cleanup -n exited %d." = "brew cleanup -n beendet mit %d.";

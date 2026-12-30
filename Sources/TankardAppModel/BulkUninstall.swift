@@ -48,7 +48,7 @@ public enum UninstallSelectionPlan {
     /// that still has a dependent outside the current candidate set moves
     /// to `blocked`, and that can block what it depends on, until the set
     /// is stable. List order is kept.
-    public static func make(_ requested: [Package], among: [Package]) -> UninstallSelection {
+    public static func make(_ requested: [Package], among: [Package], keeping: Set<String> = []) -> UninstallSelection {
         let graph = DependencyGraph(among)
         let pinned = requested.filter(\.pinned)
         var candidates = requested.filter { !$0.pinned }
@@ -71,7 +71,7 @@ public enum UninstallSelectionPlan {
         let blockedIDs = Set(blocked.map(\.id))
         blocked = requested.filter { blockedIDs.contains($0.id) }
         let ordered = uninstallOrder(candidates, graph: graph)
-        let orphans = graph.orphans(afterRemoving: ordered)
+        let orphans = graph.orphans(afterRemoving: ordered, keeping: keeping)
         return UninstallSelection(requested: requested, removable: ordered, blocked: blocked,
                                   pinned: pinned, orphans: orphans)
     }
@@ -102,7 +102,7 @@ extension AppStore {
     /// The uninstall plan for `ids` (a right-click's rows).
     public func uninstallSelection(_ ids: Set<Package.ID>) -> UninstallSelection {
         let requested = packages.filter { ids.contains($0.id) }
-        return UninstallSelectionPlan.make(requested, among: packages)
+        return UninstallSelectionPlan.make(requested, among: packages, keeping: noCleanupFormulae)
     }
 
     /// The selected packages' uninstall plan (Installed tab).
@@ -134,7 +134,7 @@ extension AppStore {
         guard !progressPanelHoldsActivity else { return }
         let plan = UninstallSelectionPlan.make(
             packages.compactMap { p in self.packages.first { $0.id == p.id } },
-            among: self.packages)
+            among: self.packages, keeping: noCleanupFormulae)
         guard plan.canUninstall else { return }
         let orphans = uninstallRemovesOrphans ? plan.orphans : []
         let ids = Set(orphans.map(\.id))

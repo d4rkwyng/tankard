@@ -14,7 +14,7 @@ import os
 //      never spawned (no signal at all).
 //   2. A download-only step (`brew fetch`, the queue's prefetch step,
 //      `StopPolicy.interruptAtOnce`): SIGINT at once. It installs nothing.
-//   3. Inside an install or uninstall step (`brew install/upgrade/reinstall/uninstall`,
+//   3. Inside an install or uninstall step (`brew install/upgrade/reinstall/uninstall/autoremove`,
 //      `StopPolicy.safePoints`), only:
 //      a. the password dialog: Tankard's own askpass helper (the exact
 //         SUDO_ASKPASS path) runs under sudo, below brew, with no root
@@ -136,15 +136,16 @@ public enum StopPolicy: Sendable, Equatable {
     /// wait for brew's group. Never SIGTERM or SIGKILL.
     case safePoints
 
-    /// brew's `install`, `upgrade`, `reinstall` and `uninstall` (what
+    /// brew's `install`, `upgrade`, `reinstall`, `uninstall` and `autoremove` (what
     /// Upgrade, Install, Reinstall, Uninstall, Adopt, Replace and a
     /// restore's reinstall run) get safe points; anything else stops at once.
-    /// Uninstall is included because interrupting a cask removal or a keg
-    /// unlink can leave the package half gone.
+    /// Uninstall and autoremove (which uninstalls formulae) are included
+    /// because interrupting a cask removal or a keg unlink can leave the
+    /// package half gone.
     public static func of(executable: String, arguments: [String]) -> StopPolicy {
         guard (executable as NSString).lastPathComponent == "brew",
               let sub = arguments.first(where: { !$0.hasPrefix("-") }) else { return .interruptAtOnce }
-        return ["install", "upgrade", "reinstall", "uninstall"].contains(sub) ? .safePoints : .interruptAtOnce
+        return ["install", "upgrade", "reinstall", "uninstall", "autoremove"].contains(sub) ? .safePoints : .interruptAtOnce
     }
 }
 

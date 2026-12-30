@@ -502,8 +502,10 @@ public struct CaskOptions: Sendable, Equatable {
     /// The folder brew installs apps in with these options: the last
     /// `--appdir=`, a leading `~` expanded (Cask::Config). nil: not set.
     public static func appFolder(_ value: String) -> String? {
-        let flag = "--appdir="
-        guard let word = shellSplit(value).last(where: { $0.hasPrefix(flag) }) else { return nil }
+        // Cask::Config takes the option with or without its dashes.
+        let flag = "appdir="
+        let words = shellSplit(value).map { $0.hasPrefix("--") ? String($0.dropFirst(2)) : $0 }
+        guard let word = words.last(where: { $0.hasPrefix(flag) }) else { return nil }
         return ((String(word.dropFirst(flag.count)) as NSString).expandingTildeInPath as NSString).standardizingPath
     }
 

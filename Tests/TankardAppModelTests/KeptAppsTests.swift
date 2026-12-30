@@ -27,6 +27,8 @@ final class KeptRig: @unchecked Sendable {
     let root: URL
     private let state = OSAllocatedUnfairLock(initialState: (plans: [Step: Plan](), calls: [Step: Int](), signature: [String: AppReplaceSafety.CodeSignature]()))
 
+    private let copying = OSAllocatedUnfairLock<(@Sendable () -> Void)?>(initialState: nil)
+
     init() throws {
         base = FileManager.default.temporaryDirectory.appendingPathComponent("tankard-kept-\(UUID().uuidString)")
         root = base.appendingPathComponent("previous-apps")
@@ -49,6 +51,9 @@ final class KeptRig: @unchecked Sendable {
         try fm.createSymbolicLink(atPath: path + "/Contents/Link", withDestinationPath: "MacOS/Foo")
     }
 
+    /// Runs at the start of the next copy.
+    func onCopy(_ body: @escaping @Sendable () -> Void) { copying.withLock { $0 = body } }
+
     func fail(_ step: Step, _ fault: Fault = .failed, after: Int = 0, times: Int = .max, partial: Bool = false) {
         state.withLock { $0.plans[step] = Plan(fault: fault, after: after, times: times, partial: partial); $0.calls[step] = 0 }
     }
@@ -68,6 +73,7 @@ final class KeptRig: @unchecked Sendable {
         let live = KeptAppFiles.live
         return KeptApps(root: root, files: KeptAppFiles(
             copy: { src, dest, clone in
+                self.copying.withLock { b in defer { b = nil }; return b }?()
                 if let p = self.hit(.copy) {
                     // Cut short: part of the bundle is there.
                     if p.partial { try FileManager.default.createDirectory(atPath: dest + "/Contents", withIntermediateDirectories: true) }
@@ -782,7 +788,7 @@ struct KeptAppsRunTests {
         }
     }
 
-    private func setup() async throws -> (store: AppStore, rig: KeptRig, kept: KeptApps, cask: Package) {
+    func setup() async throws -> (store: AppStore, rig: KeptRig, kept: KeptApps, cask: Package) {
         let rig = try KeptRig(), kept = rig.kept()
         var deps = Demo.dependencies(.arm64, pace: 0)
         deps.appManagementGate = false

@@ -160,6 +160,8 @@ public final class KeptApps: Sendable {
         case copyDamaged
         case appMissing
         case appChanged
+        /// Another app is in its place now (a different bundle ID).
+        case otherApp
         case journal(String)
         case stage(String)
         case swap(String)
@@ -533,6 +535,10 @@ public final class KeptApps: Sendable {
         let appPath = copy.record.appPath
         guard isWhole(copy) else { return .unchanged(.copyDamaged) }
         guard let newer = AppReplaceSafety.info(at: appPath) else { return .unchanged(.appMissing) }
+        // What is in place is deleted at the end: never an app that isn't this one.
+        if let own = copy.record.bundleID, newer.bundleID?.caseInsensitiveCompare(own) != .orderedSame {
+            return .unchanged(.otherApp)
+        }
         if await isOpen() { return .unchanged(.appOpen) }
 
         let id = UUID().uuidString

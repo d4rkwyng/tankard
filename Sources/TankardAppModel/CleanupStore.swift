@@ -153,9 +153,15 @@ public enum CleanupKeep {
     /// The variable with `kept` added to what brew.env already lists.
     public static func environment(_ kept: [String], existing: String?) -> [String: String] {
         guard !kept.isEmpty else { return [:] }
-        var list = (existing ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        var list = split(existing)
         for name in kept where !list.contains(name) { list.append(name) }
         return [key: list.joined(separator: ",")]
+    }
+
+    static func names(_ value: String?) -> Set<String> { Set(split(value)) }
+
+    private static func split(_ value: String?) -> [String] {
+        (value ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
 
     /// "/opt/homebrew/Cellar/xz/5.8.1" → "xz 5.8.1".

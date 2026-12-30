@@ -337,6 +337,7 @@
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "另一个 Homebrew 命令占用了 brew 的锁。请在它完成后重试。";
 "Another Homebrew run (in Terminal, or another app) was probably installing the same package at the same moment. Retry once it has finished." = "另一个 Homebrew 进程（在“终端”或其他 App 中）可能正在同时安装同一个软件包。请在它完成后重试。";
 "Another Homebrew run was installing it" = "另一个 Homebrew 进程正在安装它";
+"Another app is now where %@ was, and Put Back would delete it. Move that app somewhere else first." = "%@ 原来的位置现在是另一个 App，“放回”会将其删除。请先将该 App 移到别处。";
 "Another installer put files in Homebrew's prefix. They can confuse builds from source." = "另一个安装程序在 Homebrew 的前缀中放入了文件。它们可能干扰从源码构建。";
 "Another old version is installed" = "已安装另一个旧版本";
 "Another older version is also on this Mac, and Homebrew would switch to that one instead." = "这台 Mac 上还有另一个较旧的版本，Homebrew 会改为切换到那个版本。";
@@ -1892,6 +1893,7 @@
 "brew bundle check failed:\n" = "brew bundle check 失败：\n";
 "brew bundle didn't finish within %lld seconds, so Tankard stopped it. Homebrew may be busy or waiting on the network; try again in a moment." = "brew bundle 未在 %lld 秒内完成，因此 Tankard 已将其停止。Homebrew 可能正忙或在等待网络；请稍后再试。";
 "brew bundle dump failed:\n" = "brew bundle dump 失败：\n";
+"brew bundle list failed:\n" = "brew bundle list 失败：\n";
 "brew can't adopt this copy because its version differs from the cask's." = "这个副本的版本与 cask 的不同，brew 无法接管它。";
 "brew can't update or install while it can't write there." = "当 brew 无法写入那里时，就无法更新或安装。";
 "brew cleanup -n exited %d." = "brew cleanup -n 已退出，代码 %d。";

@@ -381,6 +381,8 @@ public final class UpgradeSession: Identifiable {
     /// 0.9.7: steps whose brew ran (spawned) when they were stopped.
     public private(set) var stoppedWhileRunning: Set<UUID> = []
     /// 0.9.7: brew's own exit code after a stop, and whether a signal was sent.
+    /// Steps a stop acted on (its password dialog closed, a build interrupted).
+    @ObservationIgnored private var stopActed: Set<UUID> = []
     @ObservationIgnored private(set) var stopEnded: [UUID: (code: Int32, signalled: Bool)] = [:]
     /// 0.9.7: the steps the plan builds from source (`compilingItems`),
     /// read by the queue's thread when Stop Now decides (a formula's build
@@ -722,7 +724,7 @@ public final class UpgradeSession: Identifiable {
     /// and no replace that brew reported an error for after the app was replaced.
     public var hasProblems: Bool {
         !failedItems.isEmpty || !stillInstalled.isEmpty || !replacedDespiteError.isEmpty || stopLeftProblems
-            || !unlinkedLines.isEmpty || leftBehind
+            || !unlinkedLines.isEmpty || leftBehind || !missingAppBackups.isEmpty
     }
     public var succeededCount: Int { items.filter { $0.state == .done && !unchanged.contains($0.id) }.count }
     /// 0.8.6 (M3): steps brew found already done ("already installed",
@@ -931,6 +933,7 @@ public final class UpgradeSession: Identifiable {
         // 0.8.6 (M3): steps brew found already done aren't Tankard's work.
         var packages = items.filter { !unchanged.contains($0.id) }.map(\.package)
         let already = unchanged.count
+        if isFinished, failedItems.isEmpty, !missingAppBackups.isEmpty { return CaskUpgradeAppBackup.subtitle }
         if isFinished && !failedItems.isEmpty {
             packages = items.filter { $0.state == .done && !unchanged.contains($0.id) }.map(\.package)
             if packages.isEmpty {
@@ -1289,7 +1292,18 @@ public final class UpgradeSession: Identifiable {
             }
         case .cancelled:
             let wasRunning = items[i].state == .running
+            // Stop Now waited and brew ran to its own end: that end is the
+            // step's result, as in History. An upgrade or an install is read
+            // again instead (`startStopCheck`).
+            if action != .upgrade, action != .install, let end = stopEnded[itemID], !end.signalled, !stopActed.contains(itemID),
+               end.code == 0 || !stopClosedTheDialog(itemID, since: cancelsAtStart) {
+                apply(.finished(exitCode: end.code), to: itemID)
+                return
+            }
             flush()
+            if action == .upgrade, items[i].package.kind == .cask, spawnedItems.contains(itemID), stopEnded[itemID]?.code != 0 {
+                caskUpgradeOutput[itemID] = commandLines
+            }
             if wasRunning { lockWait = nil }
             items[i].state = .cancelled
             // 0.9.12: a Stop leaves an app Tankard closed for this step closed.
@@ -1835,7 +1849,9 @@ public final class UpgradeSession: Identifiable {
     /// full; Retry is not offered for that step.
     private func recordMissingAppWarnings() {
         guard action == .upgrade else { return }
-        for item in failedItems where item.package.kind == .cask {
+        // A stopped one too: brew may have ended with an error after the app was moved.
+        let stopped = items.filter { $0.state == .cancelled && stoppedWhileRunning.contains($0.id) }
+        for item in failedItems + stopped where item.package.kind == .cask {
             let lines = caskUpgradeOutput[item.id] ?? failedStepOutput[item.id] ?? []
             guard let backup = CaskUpgradeAppBackupParser.leftover(in: lines, caskName: item.package.name) else { continue }
             missingAppBackups[item.id] = backup
@@ -2179,7 +2195,10 @@ extension UpgradeSession {
             // error of its own (an installer failure) stays failed.
             if stopped, g.stopCancelledPassword, Self.onlyRefusedSudo(lines, naming: p) {
                 items[i].state = .cancelled
-                if g.reached.contains(items[i].id) { stoppedWhileRunning.insert(items[i].id) }
+                if g.reached.contains(items[i].id) {
+                    stoppedWhileRunning.insert(items[i].id)
+                    if p.kind == .cask { caskUpgradeOutput[items[i].id] = lines }
+                }
                 continue
             }
             if !named.isEmpty {
@@ -2192,7 +2211,10 @@ extension UpgradeSession {
             }
             if stopped {
                 items[i].state = .cancelled
-                if wasRunning.contains(items[i].id) { stoppedWhileRunning.insert(items[i].id) }
+                if wasRunning.contains(items[i].id) {
+                    stoppedWhileRunning.insert(items[i].id)
+                    if p.kind == .cask { caskUpgradeOutput[items[i].id] = lines }
+                }
                 continue
             }
             // 0.9.11: or the helper refused (no dialog): running the members
@@ -2307,6 +2329,7 @@ extension UpgradeSession {
                  : "Stop Now: \(why), so Tankard lets \(name) finish and starts nothing after it. Nothing was sent to brew.")
         case .interrupted(let point):
             finishingBeforeStop = false
+            stopActed.insert(items[i].id)
             switch point {
             case .passwordDialog:
                 if !inGroup { stoppedAtPasswordDialog.insert(items[i].id) }

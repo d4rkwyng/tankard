@@ -6,6 +6,26 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+### Fixed
+- **Put Back… in the crash notice works.** The button did nothing you could see. It now opens the confirmation, also when you have no restore points.
+- **Put Back never deletes a different app.** If another app has taken the place of the one you put back, Tankard stops and says so.
+- **Background checks keep working after Stop Now.** Stopping an automatic upgrade also cancelled every later check until Tankard was opened again.
+- **Cancel means cancel in the uninstall and upgrade windows.** If you clicked **Uninstall** or **Upgrade** and then **Cancel** while Tankard was still looking, it could go ahead.
+- **Tankard warns when a stopped or half-undone upgrade left an app missing.** This also works when Homebrew tried to put the old app back and couldn't, and in automatic upgrades.
+- **Stop Now lets Remove Unused Dependencies finish the package it is on,** as it does for an uninstall.
+- **After Stop Now, a package that Homebrew finished counts as done.** Automatic upgrades listed it as skipped, and a reinstall or uninstall was shown as stopped.
+- **Automatic upgrades leave an open keyboard or window tool alone,** also when you open it after the run has started.
+- **Automatic upgrades keep to their end time.** Moving it earlier during a run works, a download stops on time after the Mac was asleep, and nothing starts if the time comes while an app is being copied.
+- **Pasting `homebrew/cask/<name>` opens the app,** not a command-line tool with the same name.
+- **Adopt keeps the apps of one cask together.** Some casks have more than one app, and Homebrew adopts them all. Tankard now ticks them together and names each one before you confirm.
+- **Tankard doesn't suggest reinstalling a Homebrew that belongs to another account** when it isn't working. That would take it away from that account.
+- **Install from a Brewfile no longer reinstalls packages that only need linking.**
+- **Exporting a Brewfile says so when Homebrew couldn't list its contents.** It reported success with zero packages.
+- **Tankard finds your apps when `HOMEBREW_CASK_OPTS` has `appdir=` without dashes,** which Homebrew accepts.
+- **On a Mac with two Homebrews, Tankard no longer opens with the other one's package list.**
+- **Uninstall respects `HOMEBREW_NO_CLEANUP_FORMULAE`.** Packages on that list, and what they need, are no longer offered under **Also remove these**.
+- **Going back from Intelbrew to standard Homebrew is complete.** A leftover copy of Intelbrew's package list kept Intelbrew on.
+
 ## [0.9.21] - 2026-12-30
 
 ### Added

@@ -508,19 +508,8 @@ public enum AutoUpdateSafeMode {
             // 0.9.12: an input-hook app that is open is never quit and never
             // replaced while open, "Don't quit running apps" or not.
             if p.kind == .cask, InputHookApps.isFlagged(cask: p.name, quitBundleIDs: p.quitBundleIDs) {
-                let resolved = (p.appPaths ?? []).compactMap(resolveBundleID)
-                if let app = runningApp(p, running: running, resolved: resolved) {
-                    skipped.append((p, .inputHookRunning(app))); continue
-                }
-                // 0.9.13 (K1): a process its `uninstall signal` stanza names.
-                if let app = matchingSignalApps(p, running: running).first {
-                    skipped.append((p, .inputHookRunning(app.bundleID ?? "?"))); continue
-                }
-                // 0.9.13 (K1): fail closed. Nothing found running proves
-                // nothing when Tankard has no app to look for, or no ID to
-                // know it by: left alone, as AppStore's step check does.
-                if (p.appPaths ?? []).isEmpty || (resolved.isEmpty && (p.quitBundleIDs ?? []).isEmpty) {
-                    skipped.append((p, .appUnknown)); continue
+                if let reason = inputHookSkip(p, running: running, resolved: (p.appPaths ?? []).compactMap(resolveBundleID)) {
+                    skipped.append((p, reason)); continue
                 }
             }
             if p.kind == .formula {
@@ -543,6 +532,20 @@ public enum AutoUpdateSafeMode {
             run.append(p)
         }
         return AutoUpdatePlan(run: run, skipped: skipped.map { (package: $0.0, reason: $0.1) })
+    }
+
+    /// Why an input-hook app's cask must wait, or nil when its app is known
+    /// not to run. The plan asks, and the step again right before brew: the
+    /// app may have been opened since.
+    static func inputHookSkip(_ p: Package, running: [RunningApp], resolved: [String]) -> AutoUpdateSkip? {
+        if let app = runningApp(p, running: running, resolved: resolved) { return .inputHookRunning(app) }
+        // 0.9.13 (K1): a process its `uninstall signal` stanza names.
+        if let app = matchingSignalApps(p, running: running).first { return .inputHookRunning(app.bundleID ?? "?") }
+        // 0.9.13 (K1): fail closed. Nothing found running proves
+        // nothing when Tankard has no app to look for, or no ID to
+        // know it by: left alone, as AppStore's step check does.
+        if (p.appPaths ?? []).isEmpty || (resolved.isEmpty && (p.quitBundleIDs ?? []).isEmpty) { return .appUnknown }
+        return nil
     }
 
     /// Names `brew upgrade <p>` may install or upgrade: the installed
@@ -1193,8 +1196,13 @@ public final class AutoUpdater {
 
     /// The skip for a cask step brew would quit an open app for (see
     /// `brewEnvQuitsApps`), or whose app is set to Quit or Skip and was
-    /// opened since the plan, looked at right before the step; nil when it may run.
+    /// opened since the plan, looked at right before the step; nil when it may
+    /// run. An input-hook app opened since is left alone whatever the settings.
     func quitsOpenAppSkip(_ p: Package, store: AppStore) -> AutoUpdateSkip? {
+        if p.kind == .cask, InputHookApps.isFlagged(cask: p.name, quitBundleIDs: p.quitBundleIDs),
+           let skip = AutoUpdateSafeMode.inputHookSkip(p, running: conditions.runningApps(), resolved: store.resolvedBundleIDs(p)) {
+            return skip
+        }
         guard p.kind == .cask, [.quit, .skip].contains(store.openAppPolicy(p)) || brewEnvQuitsApps(store: store) else { return nil }
         if p.appPaths == nil && p.quitBundleIDs == nil { return .appUnknown }
         return AutoUpdateSafeMode.runningApp(p, running: conditions.runningApps()).map(AutoUpdateSkip.appRunning)
@@ -1254,6 +1262,7 @@ public final class AutoUpdater {
         // The slot this run is for: a start time changed meanwhile doesn't move its end.
         runSlot = settings.schedule.latestSlot(atOrBefore: started, calendar: calendar)
         runStarted = started
+        startedBeforeEnd = runEnd != nil
         // Recorded first, so a slot never runs twice, even if this one fails
         // (0.8.4: unless Tankard quits mid-run: see `stopForQuit`).
         let previousRun = settings.lastRun
@@ -1370,15 +1379,7 @@ public final class AutoUpdater {
         var upgradedIDs: [String] = []
         var upgradedApps: [(package: Package, at: Date)] = []
         for (n, p) in plan.run.enumerated() {
-            if stopNowRequested {
-                record.note = Self.stopNowText
-                break
-            }
-            if let reason = stopReason(now: now()) {
-                record.note = reason
-                break
-            }
-            guard !quitRequested else { break }
+            if mayStartNothing(&record, now: now) { break }
             // 0.8.4: brew.env read again right before each sudo-capable cask
             // step: a foreign password helper, or HOMEBREW_NO_SUDO cleared
             // there, means the step is skipped, never run unattended.
@@ -1408,6 +1409,9 @@ public final class AutoUpdater {
                 logFile?.append(["tankard: skipped \(p.name): \(held)"])
                 continue
             }
+            // Copying a large app takes a while: Stop Now, Quit or the end
+            // time may have come meanwhile.
+            if mayStartNothing(&record, now: now) { break }
             var item = AutoUpdateRun.Item(name: p.name, isCask: p.kind == .cask, detail: Self.versions(p))
             activity = String(localized: "Auto-update: upgrading \(p.name)")
             step = AutoUpdateStep(name: p.name, index: n + 1, total: plan.run.count)
@@ -1416,9 +1420,16 @@ public final class AutoUpdater {
             if let end = runEnd { wait?.limit = min(lockWait?.limit ?? .zero, .seconds(max(0, end.timeIntervalSince(now())))) }
             let result = await runUpgrade(p, store: store, logFile: logFile, lockWait: wait)
             let (code, lines) = (result.code, result.lines)
+            // Stopped after brew had moved the app away and not back.
+            if code != 0, result.cancelled || result.slept, p.kind == .cask,
+               let backup = CaskUpgradeAppBackupParser.leftover(in: lines, caskName: p.name) {
+                let why = backup.warning(for: p.name)
+                logFile?.append(["tankard: stopped \(p.name): \(why)"])
+                record.failed.append(.init(name: p.name, isCask: true, detail: why))
+            }
             // 0.8.5: sleep first: a step the Mac slept
             // through was interrupted by sleep, even if the limit fired too.
-            if result.slept && code != 0 && !quitRequested {
+            else if result.slept && code != 0 && !quitRequested {
                 logFile?.append(["tankard: skipped \(p.name): \(AutoUpdateSkip.slept.text)"])
                 record.skipped.append(.init(name: p.name, isCask: p.kind == .cask, detail: AutoUpdateSkip.slept.text))
             } else if result.timedOut {
@@ -1617,12 +1628,29 @@ public final class AutoUpdater {
     /// The slot the run in progress is for, and when it started.
     @ObservationIgnored private var runSlot: Date?
     @ObservationIgnored private var runStarted: Date?
+    /// It started in its slot's time. Decided once: an end moved earlier
+    /// during the run, even before its start, still ends it.
+    @ObservationIgnored private var startedBeforeEnd = false
 
     /// When the run in progress must stop, by the end time set now. nil: no
     /// end, or the run didn't start in its slot's time (the demo's).
     private var runEnd: Date? {
         guard let runSlot, let runStarted, let end = settings.schedule.end(ofSlot: runSlot, calendar: calendar) else { return nil }
-        return runStarted < end ? end : nil
+        return startedBeforeEnd || runStarted < end ? end : nil
+    }
+
+    /// Stop Now, Quit or `stopReason`: no further upgrade starts. The first
+    /// two and the reason go to the run's note as they always have.
+    private func mayStartNothing(_ record: inout AutoUpdateRun, now: () -> Date) -> Bool {
+        if stopNowRequested {
+            record.note = Self.stopNowText
+            return true
+        }
+        if let reason = stopReason(now: now()) {
+            record.note = reason
+            return true
+        }
+        return quitRequested
     }
 
     public static var endTimeText: String {
@@ -1671,8 +1699,9 @@ public final class AutoUpdater {
         for step in steps {
             guard !stopNowRequested, !quitRequested, stopReason(now: now()) == nil else { return timedOut }
             // A download has changed nothing yet: it stops at the end time.
-            let left = runEnd.map { max(0, $0.timeIntervalSince(now())) + 1 } ?? .infinity
-            let timeout = min(fetchTimeoutOverride ?? Self.fetchTimeout, left)
+            // The end time is a time of day, so it also passes while the Mac sleeps.
+            let left = runEnd.map { max(0, $0.timeIntervalSince(now())) + 1 }
+            let timeout = fetchTimeoutOverride ?? Self.fetchTimeout
             activity = String(localized: "Auto-update: downloading \(step.targets.count) packages")
             logFile?.append(["$ \(step.command.display)"])
             let collector = OutputCollector()
@@ -1683,7 +1712,9 @@ public final class AutoUpdater {
             let event: CommandEvent = await withCheckedContinuation { cont in
                 store.queue.enqueue(step.command, id: id) { event in
                     switch event {
-                    case .started: flags.startTimer(timeout) { queue.cancel(id) }
+                    case .started:
+                        flags.startTimer(timeout) { queue.cancel(id) }
+                        if let left { flags.startTimer(left, continuous: true) { queue.cancel(id) } }
                     case .output(let d): collector.add(d)
                     case .finished, .cancelled, .failed, .skipped:
                         flags.finish()
@@ -1804,6 +1835,7 @@ public final class AutoUpdater {
                         logFile?.append(["tankard: brew's lock is free: running it again", "$ \(cmd.display)"])
                         Task { @MainActor in self?.lockWaitChanged(waiting: false, for: name) }
                     }
+                case .stopProgress(.ended(let code, _)): flags.noteEnded(code)
                 case .stopProgress: break
                 case .finished, .cancelled, .failed, .skipped:
                     flags.finish()
@@ -1818,6 +1850,9 @@ public final class AutoUpdater {
         case .finished(let code):
             if code != 0 { logFile?.append(["tankard: brew exited with status \(code)"]) }
             result = StepResult(code: code, lines: lines)
+        case .cancelled where flags.endedCode == 0:
+            // A stop lets a running upgrade finish, and this one did.
+            result = StepResult(code: 0, lines: lines)
         case .cancelled, .skipped:
             result = StepResult(code: -1, lines: lines, cancelled: true)
         case .failed(let message):
@@ -1827,7 +1862,7 @@ public final class AutoUpdater {
             result = StepResult(code: -1, lines: lines)
         }
         result.waited = capture.waited
-        result.timedOut = flags.timedOut
+        result.timedOut = flags.timedOut && result.code != 0
         result.slept = store.system.sleepCount != sleeps
         // A wait that ran out: the last attempt's output was the locked one.
         if result.waited, !result.cancelled, result.code != 0, lines.isEmpty { result.lines = capture.lockedLines }

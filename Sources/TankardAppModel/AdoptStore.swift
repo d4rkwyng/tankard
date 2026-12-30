@@ -139,6 +139,9 @@ public struct AdoptPlanItem: Sendable, Equatable, Identifiable {
     /// 0.8.6: the other casks that install an app of this name (the user
     /// picked this one, or kept Tankard's pick).
     public var alternatives: [String] = []
+    /// The cask's other apps on this Mac: adopted with it.
+    public var otherAppPaths: [String] = []
+    public var appPaths: [String] { [appPath] + otherAppPaths }
     public var id: String { token }
 
     public var arguments: [String] { AdoptCommands.arguments(qualifiedName: qualifiedName) }
@@ -231,7 +234,8 @@ public final class AdoptStore {
         scan = AdoptMatcher.match(input.apps, index: input.index, managed: managed(input.index).adding(receiptApps: input.receiptApps))
         chosen = [:]
         policies = [:]
-        ticked = Set(scan.rows.filter(defaultTicked).map(\.id))
+        // A cask's apps are adopted together, so all of them or none.
+        ticked = Set(scan.rows.filter { sameCask($0).allSatisfy(defaultTicked) }.map(\.id))
         pendingConfirm = nil
         pendingReplace = nil
         phase = .ready
@@ -325,14 +329,22 @@ public final class AdoptStore {
 
     public func setTicked(_ row: AdoptRow, _ on: Bool) {
         guard group(row) == .ready || !on else { return }
-        if on { ticked.insert(row.id) } else { ticked.remove(row.id) }
+        let ids = sameCask(row).map(\.id)
+        if on { ticked.formUnion(ids) } else { ticked.subtract(ids) }
+    }
+
+    /// `row` and the other ready apps its chosen cask installs: brew adopts
+    /// a cask with all its apps, so their ticks go together.
+    private func sameCask(_ row: AdoptRow) -> [AdoptRow] {
+        guard let cask = cask(row), group(row) == .ready else { return [row] }
+        return scan.rows.filter { group($0) == .ready && self.cask($0)?.qualifiedName == cask.qualifiedName }
     }
 
     /// Picks another cask for an app with several (re-applies the default tick).
     public func choose(_ token: String, for row: AdoptRow) {
         guard row.candidates.contains(token), self.token(row) != token else { return }
         chosen[row.id] = token
-        if defaultTicked(row) { ticked.insert(row.id) } else { ticked.remove(row.id) }
+        setTicked(row, sameCask(row).allSatisfy(defaultTicked))
     }
 
     public func setPolicy(_ policy: SelfUpdatePolicy, for row: AdoptRow) {
@@ -342,8 +354,8 @@ public final class AdoptStore {
     // MARK: adopting
 
     /// The ticked apps, as the queue will run them: one item per cask. A
-    /// cask with two apps (two rows) is adopted once; the item names the
-    /// first app, takes the weaker confidence and a self-update choice
+    /// cask with two apps (two rows) is adopted once; the item names
+    /// both, takes the weaker confidence and a self-update choice
     /// that isn't automatic.
     public var plan: [AdoptPlanItem] {
         var out: [AdoptPlanItem] = []
@@ -357,6 +369,7 @@ public final class AdoptStore {
             if let i = out.firstIndex(where: { $0.qualifiedName == item.qualifiedName }) {
                 out[i].confidence = min(out[i].confidence, item.confidence)
                 if out[i].policy == .automatic { out[i].policy = item.policy }
+                out[i].otherAppPaths.append(item.appPath)
             } else {
                 out.append(item)
             }
@@ -378,13 +391,22 @@ public final class AdoptStore {
         return pendingConfirm
     }
 
+    /// The confirmation's list: each cask and every app it takes over (the
+    /// first 8 casks, then "and N more").
+    public nonisolated static func appsText(_ items: [AdoptPlanItem]) -> String {
+        let list = items.prefix(8).map { item in
+            "• \(item.appPaths.map { ($0 as NSString).lastPathComponent }.formatted(.list(type: .and))) → \(item.token) \(item.caskVersion)"
+        }
+        return (list + (items.count > 8 ? [String(localized: "and \(items.count - 8) more")] : [])).joined(separator: "\n")
+    }
+
     /// The confirmation's text: what adopting does. brew compares the
     /// download with the app only for casks that don't update themselves
     /// (moved.rb:102), so it says which apps go without that check, and
     /// warns about name-only matches the user ticked.
     public nonisolated static func confirmationText(_ items: [AdoptPlanItem]) -> String {
         func names(_ xs: [AdoptPlanItem]) -> String {
-            xs.map { (($0.appPath as NSString).lastPathComponent as NSString).deletingPathExtension }.formatted(.list(type: .and))
+            xs.flatMap(\.appPaths).map { (($0 as NSString).lastPathComponent as NSString).deletingPathExtension }.formatted(.list(type: .and))
         }
         let unchecked = items.filter(\.autoUpdates)
         let checked = items.filter { !$0.autoUpdates }
