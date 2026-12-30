@@ -6,6 +6,8 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+## [0.9.22] - 2026-12-30
+
 ### Fixed
 - **Put Back… in the crash notice works.** The button did nothing you could see. It now opens the confirmation, also when you have no restore points.
 - **Put Back never deletes a different app.** If another app has taken the place of the one you put back, Tankard stops and says so.
@@ -921,7 +923,8 @@ First release.
 - Opens instantly from a cache; no telemetry; runs brew with a clean environment.
 - `tankard status` command-line tool (table or JSON).
 
-[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.21...HEAD
+[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.22...HEAD
+[0.9.22]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.22
 [0.9.21]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.21
 [0.9.20]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.20
 [0.9.19]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.19
