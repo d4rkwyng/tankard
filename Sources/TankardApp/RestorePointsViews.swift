@@ -270,7 +270,7 @@ private struct UpgradedRow: View {
                     // 0.8.5: the Terminal route folded away (`brew tap
                     // --force homebrew/core` is a large download).
                     CommandDetails(commands: cmds, title: "Advanced: do it yourself in Terminal")
-                        .help(block == .cleanedUp
+                        .help(block == .cleanedUp && cmds.contains { $0.hasSuffix(" homebrew/core") }
                               ? String(localized: "Only if you really need this version. It downloads Homebrew's full package history, and you look after the old version yourself from then on.")
                               : block.explanation(keepPrevious: keepPrevious))
                 }

@@ -9,6 +9,8 @@ import Foundation
 public enum StopOutcome: Sendable, Equatable {
     /// brew records the new version.
     case finished(version: String)
+    /// The new version is installed, but brew didn't link it.
+    case notLinked(version: String)
     /// brew records what was there before, and no receipt says otherwise.
     /// `version` is empty when the package isn't installed.
     case unchanged(version: String)

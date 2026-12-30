@@ -193,7 +193,8 @@ struct HalfRemovedTests {
         let artifacts: [Any] = [["app": ["Google Chrome.app", ["target": "Chrome.app"]] as [Any]]]
         try JSONSerialization.data(withJSONObject: ["artifacts": artifacts])
             .write(to: URL(fileURLWithPath: meta + "/\(d.version)/20261226084625.861/Casks/google-chrome.json"))
-        #expect(d.find() == nil)
+        // The folder is known from the name the tap has now.
+        #expect(d.find()?.apps.first?.target == (d.app as NSString).deletingLastPathComponent + "/Chrome.app")
         #expect(d.find(["/Applications/Chrome.app"])?.apps.first?.target == "/Applications/Chrome.app")
         for bad in ["../Google Chrome.app", "/Google Chrome.app", "a//Google Chrome.app", "Google Chrome"] {
             try JSONSerialization.data(withJSONObject: ["uninstall_artifacts": [["app": [bad]]]]).write(to: URL(fileURLWithPath: meta + "/INSTALL_RECEIPT.json"))

@@ -25,7 +25,7 @@ extension AppStore {
         return await Task.detached(priority: .userInitiated) { find() }.value
     }
 
-    private func homebrewSetup(_ client: BrewClient) async -> HomebrewSetup? {
+    func homebrewSetup(_ client: BrewClient) async -> HomebrewSetup? {
         guard let probe = deps.homebrewSetup else { return nil }
         return await Task.detached(priority: .userInitiated) { probe(client) }.value
     }

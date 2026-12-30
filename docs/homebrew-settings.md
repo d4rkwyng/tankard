@@ -36,7 +36,7 @@ Health marks these with a warning. To undo one, remove its line from `brew.env`.
 | `HOMEBREW_UPGRADE_GREEDY`, `HOMEBREW_UPGRADE_GREEDY_CASKS`, `HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS` | Override **Include self-updating apps** |
 | `SUDO_ASKPASS` | Tankard doesn't show its password dialog; steps that need the password must run in Terminal |
 | `HOMEBREW_NO_AUTOREMOVE` turned off | Uninstall can remove extra packages; Tankard lists them first |
-| `HOMEBREW_CASK_OPTS` with `--appdir` | Apps go elsewhere, so **Replace with Homebrew's Version** doesn't start |
+| `HOMEBREW_CASK_OPTS` with `--appdir` | Apps go elsewhere, so **Adopt** and **Replace with Homebrew's Version** don't start |
 | `HOMEBREW_COLOR`, `HOMEBREW_VERBOSE`, `HOMEBREW_DEBUG` | Change the output Tankard reads |
 | `HOMEBREW_CELLAR`, `HOMEBREW_CACHE`, `HOMEBREW_LOGS`, git remotes and mirrors | Change where brew works, or where it gets code from |
 

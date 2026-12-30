@@ -69,7 +69,12 @@ public struct HalfRemovedCask: Codable, Hashable, Sendable {
             guard let app = artifact["app"] as? [Any], let source = app.first as? String, isPlain(source) else { continue }
             let renamed = app.dropFirst().compactMap { ($0 as? [String: Any])?["target"] as? String }.first
             let name = ((renamed ?? source) as NSString).lastPathComponent
-            guard let target = appPaths.first(where: { ($0 as NSString).lastPathComponent == name && $0.hasPrefix("/") }) else { continue }
+            // The tap may call the app something else by now: then the folder
+            // the others go to.
+            guard let target = appPaths.first(where: { ($0 as NSString).lastPathComponent == name && $0.hasPrefix("/") })
+                ?? appPaths.map({ ($0 as NSString).deletingLastPathComponent })
+                    .first(where: { $0.hasPrefix("/") && $0.hasSuffix("/Applications") }).map({ $0 + "/" + name })
+            else { continue }
             let link = folder + "/" + version + "/" + source
             var a = HalfRemovedApp(link: link, kept: link, target: target, occupied: false)
             if kind(link) != .folder {

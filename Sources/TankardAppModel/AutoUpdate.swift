@@ -981,7 +981,7 @@ public final class AutoUpdateLog {
     /// `url` nil: memory only (tests, demo).
     /// The file was there and unreadable at launch, or a corrupt file
     /// could not be set aside.
-    @ObservationIgnored private var readFailed = false
+    @ObservationIgnored fileprivate var readFailed = false
 
     public init(url: URL?) {
         self.url = url
@@ -1133,7 +1133,8 @@ public final class AutoUpdater {
         self.log = log
         self.conditions = conditions
         // The runs of a Tankard from before the summary are not news.
-        if settings.summarySeen == nil { settings.summarySeen = log.latest?.startedAt ?? .distantPast }
+        // A log that can't be read now can hold some.
+        if settings.summarySeen == nil { settings.summarySeen = log.latest?.startedAt ?? (log.readFailed ? Date() : .distantPast) }
     }
 
     /// 0.8.5: after a scheduled `brew update` that didn't finish (offline,
@@ -1520,6 +1521,7 @@ public final class AutoUpdater {
             // which lists every package it upgraded as outdated.
             if await store.refreshAfterChange() {
                 let still = Set(store.packages.filter(\.upgradeAvailable).map(\.id))
+                promoteUpgraded(plan.run, still: still, in: &record, ids: &upgradedIDs, store: store)
                 var done: [AutoUpdateRun.Item] = [], notDone: [AutoUpdateRun.Item] = []
                 for (item, id) in zip(record.upgraded, upgradedIDs) {
                     if still.contains(id) { notDone.append(item) } else { done.append(item) }
@@ -1562,6 +1564,20 @@ public final class AutoUpdater {
         let news = store.newBottles(before: before)
         let post = store.settings.notifyNewUpgrades && store.settings.notifiedBottles != nil
         store.recordNewBottles(news, postTo: post ? notifier : nil)
+    }
+
+    /// Packages the run didn't get to, which brew upgraded with another one
+    /// (as its dependency): upgraded, not skipped.
+    private func promoteUpgraded(_ run: [Package], still: Set<String>, in record: inout AutoUpdateRun, ids: inout [String], store: AppStore) {
+        let left = [AutoUpdateSkip.endTime.text, AutoUpdateSkip.stopNow.text]
+        for p in run where !still.contains(p.id) {
+            guard let now = store.packages.first(where: { $0.id == p.id }), now.installedVersion != p.installedVersion,
+                  let i = record.skipped.firstIndex(where: { $0.name == p.name && $0.isCask == (p.kind == .cask) && left.contains($0.detail) })
+            else { continue }
+            record.skipped.remove(at: i)
+            record.upgraded.append(.init(name: p.name, isCask: p.kind == .cask, detail: "\(p.installedVersion) → \(now.installedVersion)"))
+            ids.append(p.id)
+        }
     }
 
     /// The packages of `run` the end time left for the next run.

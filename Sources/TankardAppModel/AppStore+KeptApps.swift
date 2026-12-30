@@ -151,6 +151,7 @@ extension AppStore {
                     message: String(localized: "The upgrade of \(c.appName) didn't finish cleanly. Tankard kept its copy of \(c.displayVersion)."),
                     paths: [c.path]))
             }
+            await reportUnpinnedPutBacks(kept)
         }
     }
 
@@ -247,20 +248,42 @@ extension AppStore {
         }
         pendingPutBack = nil
         restorePoints.isShowing = false
+        if case .stuck = outcome {
+            // A pin would only keep the next upgrade from repairing it.
+            markStatusStale()
+            await refreshAfterChange()
+            reloadKeptApps()
+            return
+        }
         // No suspension since `putBackRunning` went off: nothing gets in between.
         var pin: QuickResult?
         let args = PinCommands.arguments(pin: true, for: p)
         if !p.pinned { pin = await runQuick(args) }
+        await Task.detached { kept.pinSettled(r.copy.id) }.value
         markStatusStale()
         await refreshAfterChange()
         reloadKeptApps()
         await keptAppsTask?.value
         if !p.pinned, pin?.failed ?? true || pin?.stopped == true {
-            let detail = String(localized: "\(r.copy.appName) \(r.copy.displayVersion) is back, but it isn't pinned, so the next upgrade can replace it. Pin it from its details.")
+            let detail = Self.notPinnedText(r.copy)
             error = StoreError(title: String(localized: "\(r.copy.appName) isn't pinned"),
                                detail: ([detail] + (pin?.lines.suffix(6) ?? [])).joined(separator: "\n"), terminalCommand: BrewCommands.display(args))
         } else if case .done(nil) = outcome {
             showBusyNotice(String(localized: "\(r.copy.appName) \(r.copy.displayVersion) is back and pinned."))
+        }
+    }
+
+    static func notPinnedText(_ c: KeptApp) -> String {
+        String(localized: "\(c.appName) \(c.displayVersion) is back, but it isn't pinned, so the next upgrade can replace it. Pin it from its details.")
+    }
+
+    /// Tankard ended between a put-back and its pin: say so, once.
+    private func reportUnpinnedPutBacks(_ kept: KeptApps) async {
+        guard !putBackRunning, quickAction == nil, !statusStale, report?.inventoryComplete == true else { return }
+        for p in packages where p.kind == .cask {
+            guard let c = putBackCopy(p), c.record.pinPending == true else { continue }
+            if !p.pinned { keptAppNotices.append(ReplaceLeftoverNotice(message: Self.notPinnedText(c), paths: [c.record.appPath])) }
+            await Task.detached { kept.pinSettled(c.id) }.value
         }
     }
 

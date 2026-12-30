@@ -340,9 +340,20 @@ public enum RollbackPolicy {
             return []
         case .cleanedUp:
             // brew version-install extracts the old formula into a personal
-            // tap (brew extract needs the homebrew/core git checkout).
+            // tap (brew extract needs the tap's git checkout; homebrew/core
+            // usually isn't there).
             let plainVersion = v.split(separator: "_").first.map(String.init) ?? v
-            return ["brew tap --force homebrew/core", "brew version-install \(name) \(plainVersion)"]
+            let core = change.now.tap == nil || change.now.tap == "homebrew/core"
+            let formula = core ? name : change.now.qualifiedName
+            let tap = core ? ["brew tap --force homebrew/core"] : []
+            guard name.contains("@") else { return tap + ["brew version-install \(formula) \(plainVersion)"] }
+            // It takes what follows an "@" as the version, so for openssl@3
+            // these are its steps one by one. The file is named after the
+            // version's digits (dev-cmd/extract.rb).
+            let base = name.prefix(while: { $0 != "@" })
+            let digits = plainVersion.split(whereSeparator: { !("0"..."9").contains($0) }).joined(separator: ".")
+            return tap + ["brew tap-new --no-git $USER/versions", "brew extract --version=\(plainVersion) \(formula) $USER/versions",
+                          "brew install $USER/versions/\(base)@\(digits)"]
         case .pinned:
             return ["brew unpin \(name)"]
         case .kegOnly, .hasDependents, .otherKegWouldLink:

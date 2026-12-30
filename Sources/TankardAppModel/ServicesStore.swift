@@ -80,11 +80,22 @@ public final class ServicesStore {
 
     public func needsSudo(_ s: BrewService) -> Bool { s.needsSudo(currentUser: currentUser) }
 
+    @ObservationIgnored private var loadToken = 0
+
     public func load() async {
         guard phase != .loading else { return }
+        await read()
+    }
+
+    /// Reads now, also over a read begun before an action: that one's answer
+    /// is old, and dropped.
+    private func read() async {
+        loadToken += 1
+        let mine = loadToken
         phase = .loading
         do {
             let r = try await client.runner.run(client.installation.brewPath, BrewServices.listArguments, environment: env)
+            guard mine == loadToken else { return }
             guard r.exitCode == 0 else {
                 let text = (r.stderrString + "\n" + r.stdoutString).trimmingCharacters(in: .whitespacesAndNewlines)
                 phase = .failed(text.isEmpty ? String(localized: "brew services list exited \(r.exitCode)") : text)
@@ -96,6 +107,7 @@ public final class ServicesStore {
             if let s = selection, !services.contains(where: { $0.id == s }) { selection = nil }
             phase = .ready
         } catch {
+            guard mine == loadToken else { return }
             phase = .failed(String(describing: error))
         }
         if let s = selected { await loadInfo(s.name) }
@@ -123,6 +135,12 @@ public final class ServicesStore {
         if action == .restart {
             info[s.name] = nil
             await loadInfo(s.name)
+            // brew stops the service before it looks for the file.
+            if let file = info[s.name].flatMap(BrewServices.customFile), !client.fileExists(file) {
+                actionProblem = (s.id, StoreError(title: String(localized: "Couldn't restart \(s.name)"),
+                                                  detail: String(localized: "It runs from \(file), and that file is gone. A restart would stop it and not start it again. To use Homebrew's own settings for it, click Stop and then Start.")))
+                return
+            }
         }
         let args = BrewServices.arguments(action, s.name, file: info[s.name].flatMap(BrewServices.customFile))
         guard let r = await store.runQuick(args) else { return }
@@ -132,7 +150,7 @@ public final class ServicesStore {
                 ?? AppStore.quickError(verb: action.title, name: s.name, args: args, result: r))
         }
         info[s.name] = nil
-        await load()
+        await read()
     }
 
     static func sudoError(_ action: ServiceAction, _ s: BrewService, command: String) -> StoreError {

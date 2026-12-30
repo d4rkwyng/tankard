@@ -129,6 +129,8 @@ extension UpgradeSession {
         switch outcome {
         case .finished(let v):
             return String(localized: "\(name) is now \(v): it was already being changed, so Tankard let it finish.")
+        case .notLinked(let v):
+            return UnlinkedRollback(packageID: "", name: name, version: v, removed: "").line
         case .unchanged(let v):
             return v.isEmpty ? String(localized: "Stopped before anything changed. \(name) isn't installed.")
                 : String(localized: "Stopped before anything changed. \(name) is still \(v).")

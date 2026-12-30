@@ -31,6 +31,36 @@ public struct HeldInstallMarker: Codable, Equatable, Sendable {
         /// (`AdminPassword.required`), so its `sudo` ticket must be ended
         /// once it is over. nil in a marker an older build wrote.
         public var needsPassword: Bool? = nil
+        /// What the step does, and its brew arguments. nil in a marker an
+        /// older build wrote: an install or an upgrade.
+        public var action: String? = nil
+        public var arguments: [String]? = nil
+
+        var sessionAction: SessionAction { action.flatMap(SessionAction.init) ?? (before.isEmpty ? .install : .upgrade) }
+
+        /// What the package is now, from brew's list and the macOS receipts.
+        func outcome(now: String?, receipts: [String: ReceiptState]) -> StopOutcome {
+            let evidence: ReceiptEvidence
+            switch sessionAction {
+            case .upgrade, .install, .adopt, .replaceApp:
+                if !isCask { evidence = .notApplicable }
+                else if receiptIDs.isEmpty { evidence = .noIDs }
+                else { evidence = .receipts(Dictionary(receiptIDs.map { ($0, receipts[$0] ?? .unreadable) }, uniquingKeysWith: { a, _ in a })) }
+            case .uninstall:
+                evidence = isCask && now?.isEmpty == false ? .noIDs : .notApplicable
+            // The version is the same before and after.
+            case .reinstall, .replaceBottle, .cleanup, .autoremove, .tap, .untap, .restore:
+                return .unknown(version: now ?? before)
+            }
+            return StopTruth.classify(before: before, now: now, evidence: evidence, runStart: startedAt, stillRunning: false)
+        }
+
+        func line(_ outcome: StopOutcome) -> String {
+            if sessionAction == .uninstall, case .finished(let v) = outcome, v.isEmpty {
+                return String(localized: "\(name) is uninstalled: it was already being removed, so Tankard let it finish.")
+            }
+            return UpgradeSession.stopOutcomeLine(name: name, outcome: outcome)
+        }
 
         /// The step as History shows it. When brew ended isn't known, so it
         /// has no duration.
@@ -38,12 +68,12 @@ public struct HeldInstallMarker: Codable, Equatable, Sendable {
             var p = Package.command(name)
             p.id = id
             p.kind = isCask ? .cask : .formula
-            let args = BrewCommands.arguments(before.isEmpty ? .install : .upgrade, for: p)
+            let args = arguments ?? BrewCommands.arguments(sessionAction, for: p)
             let outcome: HistoryEntry.Outcome
             switch result {
             case .finished: outcome = .succeeded
             case .unchanged: outcome = .cancelled
-            case .partlyInstalled: outcome = .failed
+            case .partlyInstalled, .notLinked: outcome = .failed
             case .unknown, .stillRunning: outcome = .unknown
             }
             return HistoryEntry(startedAt: startedAt, duration: 0, command: BrewCommands.display(args), arguments: args,
@@ -109,7 +139,8 @@ extension AppStore {
                                     before: item.package.installedVersion,
                                     receiptIDs: UpgradeSession.receiptIDs(item.package),
                                     startedAt: upgrade?.itemStartedAt[item.id] ?? deps.now(),
-                                    needsPassword: AdminPassword.required(item.package))
+                                    needsPassword: AdminPassword.required(item.package),
+                                    action: upgrade?.action.rawValue, arguments: item.command.arguments)
         }
         let marker = HeldInstallMarker(brew: brew, packages: entries, savedAt: deps.now())
         settings.defaults.set(marker.encoded(), forKey: HeldInstallMarker.key)
@@ -199,17 +230,8 @@ extension AppStore {
         let ids = marker.packages.flatMap(\.receiptIDs)
         let receipts = ids.isEmpty ? [:] : await deps.receiptReader(ids)
         let lines = marker.packages.map { e -> String in
-            let evidence: ReceiptEvidence
-            if !e.isCask { evidence = .notApplicable }
-            else if e.receiptIDs.isEmpty { evidence = .noIDs }
-            else {
-                var mine: [String: ReceiptState] = [:]
-                for id in e.receiptIDs { mine[id] = receipts[id] ?? .unreadable }
-                evidence = .receipts(mine)
-            }
-            let outcome = StopTruth.classify(before: e.before, now: found.map { $0[e.id]?.version ?? "" },
-                                             evidence: evidence, runStart: e.startedAt, stillRunning: false)
-            let line = UpgradeSession.stopOutcomeLine(name: e.name, outcome: outcome)
+            let outcome = e.outcome(now: found.map { $0[e.id]?.version ?? "" }, receipts: receipts)
+            let line = e.line(outcome)
             // tank-astra-100: Tankard quit before brew ended, so the queue
             // never recorded this command.
             history.record(e.historyEntry(outcome, line: line))

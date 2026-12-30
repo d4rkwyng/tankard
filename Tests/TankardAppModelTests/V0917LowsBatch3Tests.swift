@@ -112,8 +112,10 @@ struct V0917ServiceFileTests {
         let row = #"[{"name":"php","status":"started","user":"test","file":"\#(Self.formulaFile)","exit_code":0"#
         let detail = Data((row + (loaded.map { #","loaded_file":"\#($0)""# } ?? "") + "}]").utf8)
         let log = CallLog()
-        let client = makeClient(FakeServicesRunner(log: log, info: demoIntelInfo(), list: Data((row + "}]").utf8), detail: detail))
-        let store = AppStore(deps: AppStore.Dependencies(makeClient: { client }, streamRunner: FakeStreamRunner(log: log) { _, _ in 0 },
+        var client = makeClient(FakeServicesRunner(log: log, info: demoIntelInfo(), list: Data((row + "}]").utf8), detail: detail))
+        client.fileExists = { [was = client.fileExists] in $0 == loaded || was($0) }
+        let made = client
+        let store = AppStore(deps: AppStore.Dependencies(makeClient: { made }, streamRunner: FakeStreamRunner(log: log) { _, _ in 0 },
                                                          cache: nil, logURL: nil), settings: testSettings())
         await store.start()
         let services = try #require(store.openServices())

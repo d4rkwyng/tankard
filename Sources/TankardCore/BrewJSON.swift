@@ -126,8 +126,18 @@ public struct BrewInfoJSON: Decodable, Sendable {
 
         /// The stable version's `depends_on macos:` / macos requirement, when
         /// it applies to a normal install.
-        public var macosRequirement: Requirement? {
-            requirements.first { $0.name == "macos" && $0.specs.contains("stable") && Set($0.contexts).isDisjoint(with: Self.nonBlockingContexts) }
+        public var macosRequirement: Requirement? { requirement("macos") }
+
+        /// `depends_on maximum_macos:`.
+        public var macosMaximum: String? { requirement("maximum_macos")?.version }
+
+        /// `depends_on arch:` (brew puts the architecture in `version`).
+        public var requiredArch: [String] {
+            requirement("arch")?.version.map { [$0 == "intel" ? "x86_64" : $0 == "arm" ? "arm64" : $0] } ?? []
+        }
+
+        private func requirement(_ name: String) -> Requirement? {
+            requirements.first { $0.name == name && $0.specs.contains("stable") && Set($0.contexts).isDisjoint(with: Self.nonBlockingContexts) }
         }
 
         struct KegOnlyReason: Decodable {
@@ -148,6 +158,7 @@ public struct BrewInfoJSON: Decodable, Sendable {
             case versionScheme = "version_scheme"
             case linkedKeg = "linked_keg"
             case kegOnly = "keg_only"
+            case variations
         }
 
         public init(from decoder: Decoder) throws {
@@ -182,6 +193,12 @@ public struct BrewInfoJSON: Decodable, Sendable {
             let steps = (try? c.decodeIfPresent([IgnoredJSON].self, forKey: .postInstallSteps)) ?? []
             hasPostInstall = defined || !steps.isEmpty
             urls = try? c.decodeIfPresent(URLs.self, forKey: .urls)
+            // formulae.brew.sh: what differs on the Mac asked about.
+            if let v = c.variation(decoder) {
+                if let d = try? v.decodeIfPresent([String].self, forKey: .dependencies) { dependencies = d }
+                if let d = try? v.decodeIfPresent([String].self, forKey: .buildDependencies) { buildDependencies = d }
+                if let r = try? v.decodeIfPresent([Requirement].self, forKey: .requirements) { requirements = r }
+            }
             if kegOnly, let r = (try? c.decodeIfPresent(KegOnlyReason.self, forKey: .kegOnlyReason)) ?? nil {
                 kegOnlyReason = Self.kegOnlyText(reason: r.reason, explanation: r.explanation)
             }
@@ -501,7 +518,7 @@ public struct BrewInfoJSON: Decodable, Sendable {
         }
 
         enum CodingKeys: String, CodingKey {
-            case token, name, desc, tap, version, installed, outdated, pinned, deprecated, disabled, homepage, caveats, artifacts, url
+            case token, name, desc, tap, version, installed, outdated, pinned, deprecated, disabled, homepage, caveats, artifacts, url, variations
             case dependsOn = "depends_on"
             case conflictsWith = "conflicts_with"
             case caveatsRosetta = "caveats_rosetta"
@@ -555,6 +572,11 @@ public struct BrewInfoJSON: Decodable, Sendable {
                                                 ownIDStrings: list.flatMap(\.ownIDStrings))
             }
             url = try? c.decodeIfPresent(String.self, forKey: .url)
+            if let v = c.variation(decoder) {
+                if let s = try? v.decodeIfPresent(String.self, forKey: .version) { version = s }
+                if let s = try? v.decodeIfPresent(String.self, forKey: .url) { url = s }
+                if let d = try? v.decodeIfPresent(DependsOn.self, forKey: .dependsOn) { dependsOn = d }
+            }
         }
 
         /// One entry of `artifacts`: an object with one stanza key ("app",
@@ -737,6 +759,30 @@ enum ConflictsWith {
             }
             names = (list(.cask) + list(.formula)).filter { !$0.isEmpty }
         }
+    }
+}
+
+public extension CodingUserInfoKey {
+    /// The bottle tag ("sonoma", "arm64_tahoe") whose `variations` apply.
+    static let bottleTag = CodingUserInfoKey(rawValue: "tankard.bottleTag")!
+}
+
+protocol VariedKey: CodingKey { static var variations: Self { get } }
+extension BrewInfoJSON.Formula.CodingKeys: VariedKey {}
+extension BrewInfoJSON.Cask.CodingKeys: VariedKey {}
+
+private struct TagKey: CodingKey {
+    var stringValue: String
+    var intValue: Int? { nil }
+    init(stringValue: String) { self.stringValue = stringValue }
+    init?(intValue: Int) { nil }
+}
+
+extension KeyedDecodingContainer where Key: VariedKey {
+    /// The fields formulae.brew.sh gives for the decoder's bottle tag.
+    func variation(_ decoder: Decoder) -> KeyedDecodingContainer<Key>? {
+        guard let tag = decoder.userInfo[.bottleTag] as? String else { return nil }
+        return try? nestedContainer(keyedBy: TagKey.self, forKey: .variations).nestedContainer(keyedBy: Key.self, forKey: TagKey(stringValue: tag))
     }
 }
 

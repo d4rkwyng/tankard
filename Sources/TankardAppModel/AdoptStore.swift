@@ -479,7 +479,7 @@ public extension AppStore {
     /// 0.8.5: and the installed pkg casks' receipts (`receiptIDs`).
     nonisolated static func liveAdoptLoader(fetcher: APIFetcher, receiptIDs: [String] = []) -> AdoptLoader {
         { @Sendable in
-            let (casks, _, _) = try await fetcher.fetch("cask.json", decode: APICatalogPayload.casks)
+            let (casks, _, _) = try await fetcher.fetch("cask.json", decode: { try APICatalogPayload.casks($0) })
             let index = AdoptIndex(casks: casks.map(AdoptCask.init))
             let apps = AppScanner.scan()
             let receipts = await PkgReceipts.live(ids: receiptIDs)
@@ -507,7 +507,7 @@ public extension AppStore {
             try? await Task.sleep(for: .milliseconds(450))
             // Something took brew in the gap (an automatic update): say so,
             // so the confirmed click isn't silently lost.
-            if !(await self.startAdopt(items)) {
+            if !(await self.startAdopt(items)), self.otherAppFolder() == nil {
                 let what = items.count == 1 ? items[0].command : String(localized: "Adopt Apps…")
                 self.showBusyNotice(Self.notStartedNotice(what, running: self.quickAction,
                                                           upgrading: self.isUpgrading || self.autoUpdate.isRunning))
@@ -519,7 +519,14 @@ public extension AppStore {
     /// false when it couldn't start (brew busy or not ready).
     @discardableResult
     func startAdopt(_ items: [AdoptPlanItem]) async -> Bool {
-        guard !items.isEmpty, !isUpgrading, !autoUpdate.isRunning, appManagementGrantCheck == nil,
+        guard !items.isEmpty else { return false }
+        // brew.env can send apps to another folder: brew looks for the app
+        // there, finds none and installs one.
+        if let folder = otherAppFolder() {
+            showBusyNotice(String(localized: "brew.env tells Homebrew to install apps in \(folder), not in Applications. It would install a second copy there, so Tankard didn't adopt anything."), seconds: 12)
+            return false
+        }
+        guard !isUpgrading, !autoUpdate.isRunning, appManagementGrantCheck == nil,
               report != nil else { return false }
         await startSession(.adopt, packages: items.map { $0.asPackage() })
         // 0.8.1: or waiting on the App Management explainer (it runs after).

@@ -121,12 +121,13 @@ public struct DependencyGraph: Sendable {
     ///
     /// `keeping`: HOMEBREW_NO_CLEANUP_FORMULAE. brew's autoremove leaves the
     /// listed formulae and everything they need (cleanup/autoremove.rb).
-    public func orphans(afterRemoving roots: [Package], keeping names: Set<String> = []) -> [Package] {
+    public func orphans(afterRemoving roots: [Package], keeping names: Set<String> = [],
+                        unless keep: (Package) -> Bool = { _ in false }) -> [Package] {
         var removing = Set(roots.map(\.id))
         let kept = kept(names, without: removing)
         var seen = Set<String>()
         let candidates = roots.flatMap { dependencies(of: $0) }.filter { c in
-            c.kind == .formula && !c.requested && !c.pinned && !kept.contains(c.id) && !removing.contains(c.id) && seen.insert(c.id).inserted
+            c.kind == .formula && !c.requested && !c.pinned && !kept.contains(c.id) && !removing.contains(c.id) && seen.insert(c.id).inserted && !keep(c)
         }
         var out: [Package] = []
         var changed = true

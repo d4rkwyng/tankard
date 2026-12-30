@@ -58,6 +58,8 @@ public struct BrewClient: Sendable {
     /// nil in `init`; `locate` sets `KegFiles.kegVersions`. Tests and demo
     /// mode inject their own.
     public var listKegs: (@Sendable (String) -> [String]?)?
+    /// `KegFiles.lacksIntent`, set as `listKegs` is.
+    public var kegLacksIntent: (@Sendable (String) -> Bool)?
 
     public init(installation: BrewInstallation,
                 platform: BottlePlatform? = nil,
@@ -66,7 +68,9 @@ public struct BrewClient: Sendable {
                 gitPath: String = "/usr/bin/git",
                 fileExists: @escaping @Sendable (String) -> Bool = { FileManager.default.fileExists(atPath: $0) }) {
         self.installation = installation
-        self.platform = platform ?? BottlePlatform.current(prefix: installation.prefix)
+        var ours = BottlePlatform.current(prefix: installation.prefix)
+        ours.cellar = Self.cellar(installation, fileExists)
+        self.platform = platform ?? ours
         self.runner = runner
         self.sources = sources ?? EnvironmentSources.load(prefix: installation.prefix)
         self.gitPath = gitPath
@@ -78,6 +82,7 @@ public struct BrewClient: Sendable {
         self.kegIdentity = nil
         self.followedIdentity = nil
         self.listKegs = nil
+        self.kegLacksIntent = nil
     }
 
     /// Locates brew (override path, else the standard locations).
@@ -92,6 +97,7 @@ public struct BrewClient: Sendable {
         client.kegIdentity = KegFiles.kegIdentity
         client.followedIdentity = KegFiles.followedIdentity
         let cellar = client.cellar
+        client.kegLacksIntent = KegFiles.lacksIntent
         client.listKegs = { KegFiles.kegVersions(cellar: cellar, name: $0) }
         return client
     }
@@ -144,6 +150,12 @@ public struct BrewClient: Sendable {
     private static func cellar(_ installation: BrewInstallation, _ fileExists: (String) -> Bool) -> String {
         let inRepository = installation.repository + "/Cellar"
         return fileExists(inRepository) ? inRepository : installation.prefix + "/Cellar"
+    }
+
+    /// Why it is installed isn't known: never called unused.
+    public func intentUnknown(_ p: Package) -> Bool {
+        guard p.kind == .formula, let lacks = kegLacksIntent else { return false }
+        return p.installedVersions.contains { lacks(kegPath(p.name, $0)) }
     }
 
     /// The keg directory of `name` at `version` (`<Cellar>/xz/5.8.2`).

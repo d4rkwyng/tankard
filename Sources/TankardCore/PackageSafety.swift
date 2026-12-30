@@ -72,7 +72,8 @@ public enum PackageSafety {
         let macos = f.macosRequirement?.version
         return Metadata(name: f.name, fullName: f.fullName, tap: f.tap, kind: .formula,
                         conflictsWith: f.conflictsWith, conflictsWithReasons: f.conflictsWithReasons,
-                        requiresLinux: f.requiresLinux, macosMinimum: macos,
+                        requiresLinux: f.requiresLinux, macosMinimum: macos, macosMaximum: f.macosMaximum,
+                        requiredArch: f.requiredArch,
                         hasPostInstall: f.hasPostInstall)
     }
 

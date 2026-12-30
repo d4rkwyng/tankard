@@ -5150,6 +5150,58 @@
         }
       }
     },
+    "%@ is uninstalled: it was already being removed, so Tankard let it finish.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist deinstalliert: Es wurde bereits entfernt, daher hat Tankard es fertigstellen lassen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está desinstalado: ya se estaba eliminando, así que Tankard dejó que terminara."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est désinstallé : sa suppression était déjà en cours, Tankard l’a donc laissée se terminer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è disinstallato: era già in fase di rimozione, quindi Tankard ha lasciato terminare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ はアンインストールされました：すでに削除中だったため、Tankard は完了させました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 제거되었습니다. 이미 제거 중이었으므로 Tankard가 완료되도록 두었습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ foi desinstalado: já estava sendo removido, então o Tankard deixou terminar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已卸载：它已在移除中，因此 Tankard 让它完成了。"
+          }
+        }
+      }
+    },
     "%@ isn't installed where this copy came from, so this may be the only one you have. It is deleted, not moved to the Trash.": {
       "localizations": {
         "de": {
@@ -7752,6 +7804,58 @@
         }
       }
     },
+    "%@ wasn't uninstalled": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wurde nicht deinstalliert"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ no se desinstaló"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ n’a pas été désinstallé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ non è stato disinstallato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ はアンインストールされませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 제거되지 않았습니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ não foi desinstalado"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 未卸载"
+          }
+        }
+      }
+    },
     "%@ wasn't uninstalled: Tankard is still checking %@. Try again in a moment.": {
       "localizations": {
         "de": {
@@ -8168,6 +8272,58 @@
         }
       }
     },
+    "%@, but brew couldn't remove its background service (%@) because Tankard's password dialog didn't open.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, aber brew konnte den Hintergrunddienst (%@) nicht entfernen, weil sich der Passwortdialog von Tankard nicht geöffnet hat."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, pero brew no pudo eliminar su servicio en segundo plano (%@) porque no se abrió el cuadro de contraseña de Tankard."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, mais brew n’a pas pu supprimer son service en arrière-plan (%@), car la fenêtre du mot de passe de Tankard ne s’est pas ouverte."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, ma brew non ha potuto rimuovere il servizio in background (%@) perché la finestra della password di Tankard non si è aperta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@。ただしTankardのパスワードダイアログが開かなかったため、brewはバックグラウンドサービス(%@)を削除できませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. 하지만 Tankard의 암호 대화상자가 열리지 않아 brew가 백그라운드 서비스(%@)를 제거하지 못했습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, mas o brew não conseguiu remover o serviço em segundo plano (%@) porque a janela de senha do Tankard não abriu."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，但由于 Tankard 的密码对话框没有打开，brew 无法移除其后台服务（%@）。"
+          }
+        }
+      }
+    },
     "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled.": {
       "localizations": {
         "de": {
@@ -8220,6 +8376,110 @@
         }
       }
     },
+    "%@, but brew couldn't remove its background service (%@) because the screen locked.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, aber brew konnte den Hintergrunddienst (%@) nicht entfernen, weil der Bildschirm gesperrt wurde."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, pero brew no pudo eliminar su servicio en segundo plano (%@) porque se bloqueó la pantalla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, mais brew n’a pas pu supprimer son service en arrière-plan (%@), car l’écran s’est verrouillé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, ma brew non ha potuto rimuovere il servizio in background (%@) perché lo schermo si è bloccato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@。ただし画面がロックされたため、brewはバックグラウンドサービス(%@)を削除できませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. 하지만 화면이 잠겨서 brew가 백그라운드 서비스(%@)를 제거하지 못했습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, mas o brew não conseguiu remover o serviço em segundo plano (%@) porque a tela foi bloqueada."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，但由于屏幕已锁定，brew 无法移除其后台服务（%@）。"
+          }
+        }
+      }
+    },
+    "%@, but brew skipped a step that needed your password (Tankard's password dialog didn't open).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, aber brew hat einen Schritt übersprungen, der dein Passwort brauchte (der Passwortdialog von Tankard hat sich nicht geöffnet)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, pero brew omitió un paso que necesitaba tu contraseña (no se abrió el cuadro de contraseña de Tankard)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, mais brew a sauté une étape qui demandait votre mot de passe (la fenêtre du mot de passe de Tankard ne s’est pas ouverte)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, ma brew ha saltato un passaggio che richiedeva la password (la finestra della password di Tankard non si è aperta)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@。ただしパスワードが必要な手順をbrewがスキップしました(Tankardのパスワードダイアログが開きませんでした)。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. 하지만 brew가 암호가 필요한 단계를 건너뛰었습니다(Tankard의 암호 대화상자가 열리지 않음)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, mas o brew pulou uma etapa que precisava da sua senha (a janela de senha do Tankard não abriu)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，但 brew 跳过了一个需要密码的步骤（Tankard 的密码对话框没有打开）。"
+          }
+        }
+      }
+    },
     "%@, but brew skipped a step that needed your password (the password dialog was cancelled).": {
       "localizations": {
         "de": {
@@ -8268,6 +8528,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@，但 brew 跳过了一个需要密码的步骤（密码对话框已取消）。"
+          }
+        }
+      }
+    },
+    "%@, but brew skipped a step that needed your password (the screen locked).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, aber brew hat einen Schritt übersprungen, der dein Passwort brauchte (der Bildschirm wurde gesperrt)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, pero brew omitió un paso que necesitaba tu contraseña (se bloqueó la pantalla)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, mais brew a sauté une étape qui demandait votre mot de passe (l’écran s’est verrouillé)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, ma brew ha saltato un passaggio che richiedeva la password (lo schermo si è bloccato)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@。ただしパスワードが必要な手順をbrewがスキップしました(画面がロックされました)。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. 하지만 brew가 암호가 필요한 단계를 건너뛰었습니다(화면이 잠김)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, mas o brew pulou uma etapa que precisava da sua senha (a tela foi bloqueada)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，但 brew 跳过了一个需要密码的步骤（屏幕已锁定）。"
           }
         }
       }
@@ -31246,6 +31558,58 @@
         }
       }
     },
+    "Couldn't restart %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ konnte nicht neu gestartet werden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo reiniciar %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de redémarrer %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile riavviare %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を再起動できませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@을(를) 다시 시작할 수 없습니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível reiniciar %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法重新启动 %@"
+          }
+        }
+      }
+    },
     "Couldn't run brew tap-info: %@": {
       "localizations": {
         "de": {
@@ -43263,6 +43627,58 @@
         }
       }
     },
+    "Homebrew still lists it as pinned.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew führt es weiterhin als angepinnt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew sigue mostrándolo como fijado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew l’indique toujours comme épinglé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew lo indica ancora come bloccato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew はまだピン留めとして表示しています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew가 여전히 고정된 것으로 표시합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Homebrew ainda o lista como fixado."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homebrew 仍将其列为已固定。"
+          }
+        }
+      }
+    },
     "Homebrew updates it": {
       "localizations": {
         "de": {
@@ -44423,6 +44839,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homebrew 자체 파일에 로컬 변경 사항이 있음"
+          }
+        }
+      }
+    },
+    "Homebrew's package source changed since Tankard read your packages. Tankard is reading them again. Try again when it's done.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Paketquelle von Homebrew hat sich geändert, seit Tankard deine Pakete gelesen hat. Tankard liest sie erneut. Versuche es danach noch einmal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El origen de los paquetes de Homebrew cambió desde que Tankard leyó tus paquetes. Tankard los está leyendo de nuevo. Vuelve a intentarlo cuando termine."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La source des paquets de Homebrew a changé depuis que Tankard a lu vos paquets. Tankard les relit. Réessayez quand ce sera terminé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’origine dei pacchetti di Homebrew è cambiata da quando Tankard ha letto i tuoi pacchetti. Tankard li sta rileggendo. Riprova al termine."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard がパッケージを読み込んだ後に、Homebrew のパッケージの取得元が変わりました。Tankard が読み込み直しています。完了してからもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 패키지를 읽은 이후 Homebrew의 패키지 출처가 바뀌었습니다. Tankard가 다시 읽는 중입니다. 완료되면 다시 시도하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A origem dos pacotes do Homebrew mudou desde que o Tankard leu seus pacotes. O Tankard está lendo-os de novo. Tente novamente quando terminar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自 Tankard 读取你的软件包以来，Homebrew 的软件包来源已更改。Tankard 正在重新读取。完成后请重试。"
           }
         }
       }
@@ -48432,6 +48900,58 @@
         }
       }
     },
+    "It is unpinned, but Tankard couldn't read your packages again. Refresh, then uninstall it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Fixierung ist gelöst, aber Tankard konnte deine Pakete nicht erneut lesen. Aktualisiere und deinstalliere es dann."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya no está fijado, pero Tankard no pudo volver a leer tus paquetes. Actualiza y luego desinstálalo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il est désépinglé, mais Tankard n’a pas pu relire vos paquets. Actualisez, puis désinstallez-le."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È sbloccato, ma Tankard non è riuscito a rileggere i tuoi pacchetti. Aggiorna, poi disinstallalo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ピン留めは解除されましたが、Tankard はパッケージを読み込み直せませんでした。更新してからアンインストールしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "고정은 해제되었지만 Tankard가 패키지를 다시 읽지 못했습니다. 새로 고친 후 제거하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ele foi desafixado, mas o Tankard não conseguiu ler seus pacotes novamente. Atualize e depois desinstale-o."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消固定，但 Tankard 无法重新读取你的软件包。请刷新后再卸载。"
+          }
+        }
+      }
+    },
     "It needs a newer version of a package you pinned, so Homebrew stopped. Unpin that package, then try again. The log below names it.": {
       "localizations": {
         "de": {
@@ -48480,6 +49000,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "고정한 패키지의 최신 버전이 필요하여 Homebrew가 중단되었습니다. 해당 패키지의 고정을 해제한 다음 다시 시도하세요. 패키지 이름은 아래 로그에 있습니다."
+          }
+        }
+      }
+    },
+    "It runs from %@, and that file is gone. A restart would stop it and not start it again. To use Homebrew's own settings for it, click Stop and then Start.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Dienst läuft mit der Datei %@, und die gibt es nicht mehr. Ein Neustart würde ihn stoppen und nicht wieder starten. Um die Einstellungen von Homebrew zu verwenden, klicke auf „Stoppen“ und dann auf „Starten“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ejecuta desde %@, y ese archivo ya no existe. Un reinicio lo detendría y no volvería a iniciarlo. Para usar los ajustes de Homebrew, haz clic en Detener y luego en Iniciar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il s’exécute à partir de %@, et ce fichier n’existe plus. Un redémarrage l’arrêterait sans le relancer. Pour utiliser les réglages de Homebrew, cliquez sur Arrêter, puis sur Démarrer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È in esecuzione da %@, e quel file non esiste più. Un riavvio lo arresterebbe senza avviarlo di nuovo. Per usare le impostazioni di Homebrew, fai clic su Arresta e poi su Avvia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ から実行されていますが、そのファイルはもうありません。再起動すると停止したまま、再び開始されません。Homebrew の設定を使うには、「停止」をクリックしてから「開始」をクリックしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 파일로 실행 중인데, 그 파일이 더 이상 없습니다. 다시 시작하면 중지된 채 다시 시작되지 않습니다. Homebrew의 자체 설정을 사용하려면 중지를 클릭한 다음 시작을 클릭하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ele é executado a partir de %@, e esse arquivo não existe mais. Reiniciar o pararia sem iniciá-lo de novo. Para usar as configurações do Homebrew, clique em Parar e depois em Iniciar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它从 %@ 运行，而该文件已不存在。重新启动会将其停止且不会再次启动。要使用 Homebrew 自带的设置，请点按“停止”，然后点按“启动”。"
           }
         }
       }
@@ -108237,6 +108809,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "brew.env가 Homebrew에 앱을 응용 프로그램이 아닌 %1$@에 설치하도록 지정하므로 Tankard가 %2$@을(를) 교체하지 않았습니다."
+          }
+        }
+      }
+    },
+    "brew.env tells Homebrew to install apps in %@, not in Applications. It would install a second copy there, so Tankard didn't adopt anything.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew.env weist Homebrew an, Apps in %@ statt in „Programme“ zu installieren. Dort würde eine zweite Kopie installiert, daher hat Tankard nichts übernommen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew.env indica a Homebrew que instale las apps en %@, no en Aplicaciones. Instalaría allí una segunda copia, así que Tankard no adoptó nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew.env demande à Homebrew d’installer les apps dans %@ et non dans Applications. Il y installerait une deuxième copie ; Tankard n’a donc rien adopté."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew.env indica a Homebrew di installare le app in %@, non in Applicazioni. Lì installerebbe una seconda copia, quindi Tankard non ha adottato nulla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew.env で Homebrew のアプリのインストール先が「アプリケーション」ではなく %@ に設定されています。そこに2つ目のコピーがインストールされるため、Tankard は何も引き継ぎませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew.env가 Homebrew에 앱을 응용 프로그램이 아닌 %@에 설치하도록 지정합니다. 그곳에 두 번째 사본이 설치되므로 Tankard가 아무것도 가져오지 않았습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O brew.env manda o Homebrew instalar apps em %@, e não em Aplicativos. Ele instalaria uma segunda cópia lá, então o Tankard não adotou nada."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "brew.env 让 Homebrew 将 App 安装到 %@，而不是“应用程序”。那样会在那里安装第二份副本，因此 Tankard 没有接管任何 App。"
           }
         }
       }

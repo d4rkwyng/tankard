@@ -201,12 +201,19 @@ public struct APIFetcher: Sendable {
 
 /// formulae.brew.sh payloads Tankard reads from the API cache.
 enum APICatalogPayload {
-    static func formulae(_ data: Data) throws -> [BrewInfoJSON.Formula] {
-        try JSONDecoder().decode([BrewInfoJSON.Formula].self, from: data)
+    private static func decoder(_ tag: String?) -> JSONDecoder {
+        let d = JSONDecoder()
+        if let tag { d.userInfo[.bottleTag] = tag }
+        return d
     }
 
-    static func casks(_ data: Data) throws -> [BrewInfoJSON.Cask] {
-        try JSONDecoder().decode([BrewInfoJSON.Cask].self, from: data)
+    /// `tag`: the Mac it is for (nil: the one that made the file).
+    static func formulae(_ data: Data, tag: String? = nil) throws -> [BrewInfoJSON.Formula] {
+        try decoder(tag).decode([BrewInfoJSON.Formula].self, from: data)
+    }
+
+    static func casks(_ data: Data, tag: String? = nil) throws -> [BrewInfoJSON.Cask] {
+        try decoder(tag).decode([BrewInfoJSON.Cask].self, from: data)
     }
 
     static func validate(_ name: String, _ data: Data) throws {
@@ -265,8 +272,9 @@ public final class APICatalog: CatalogProviding {
     public var isLocalTaps: Bool { false }
 
     public func load() async throws -> CatalogLoad {
-        async let f = fetcher.fetch("formula.json", decode: APICatalogPayload.formulae)
-        async let c = fetcher.fetch("cask.json", decode: APICatalogPayload.casks)
+        let tag = builder.platform.bottleTag
+        async let f = fetcher.fetch("formula.json") { try APICatalogPayload.formulae($0, tag: tag) }
+        async let c = fetcher.fetch("cask.json") { try APICatalogPayload.casks($0, tag: tag) }
         let (formulae, fDate, fOutcome) = try await f
         let (casks, cDate, cOutcome) = try await c
         outcomes.withLock { $0["formula.json"] = fOutcome; $0["cask.json"] = cOutcome }
@@ -280,8 +288,8 @@ public final class APICatalog: CatalogProviding {
 
     /// Decodes formula.json and cask.json (top-level arrays) into entries.
     public static func build(formulaJSON: Data, caskJSON: Data, builder: CatalogBuilder) throws -> CatalogLoad {
-        try build(formulae: APICatalogPayload.formulae(formulaJSON),
-                  casks: APICatalogPayload.casks(caskJSON),
+        try build(formulae: APICatalogPayload.formulae(formulaJSON, tag: builder.platform.bottleTag),
+                  casks: APICatalogPayload.casks(caskJSON, tag: builder.platform.bottleTag),
                   builder: builder)
     }
 

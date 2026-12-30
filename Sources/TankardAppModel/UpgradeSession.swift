@@ -458,6 +458,8 @@ public final class UpgradeSession: Identifiable {
     /// sudo. The value: the launchctl services brew was removing (empty
     /// when its output named none).
     public private(set) var sudoSkipped: [UUID: [String]] = [:]
+    /// Why no password came for it, when nobody cancelled the dialog.
+    private var sudoSkippedWhy: [UUID: AskpassTicket.CancelReason] = [:]
     @ObservationIgnored private var consumer: Task<Void, Never>?
     /// 0.7: steps sharing a key run as a chain: when one fails, the rest of
     /// its chain still waiting is skipped (a restore's link after a failed
@@ -1198,6 +1200,7 @@ public final class UpgradeSession: Identifiable {
                let before = cancelsAtStart, let after = cancels, after > before {
                 let services = Self.launchctlServices(commandLines)
                 sudoSkipped[items[i].id] = services
+                sudoSkippedWhy[items[i].id] = cancelReason(since: before)
                 // Uninstalled, but not all of it: not a plain success.
                 if action == .uninstall { leftBehind = true }
                 if cancelReason(since: before) == .helperRefused {
@@ -1206,6 +1209,8 @@ public final class UpgradeSession: Identifiable {
                     // steps (the same rule as a non-zero exit).
                     if refinedRefusal(.helperRefused) == .tankardReplaced { needsRelaunch(i) }
                     note("Tankard's password dialog refused the request (no dialog was shown), so brew skipped the part of this step that needed sudo.")
+                } else if lockCancelReason(since: before) {
+                    note("The password request was cancelled because the screen locked, so brew skipped the part of this step that needed sudo.")
                 } else {
                     note(services.isEmpty
                          ? "The password dialog was cancelled, so brew skipped the part of this step that needed sudo."
@@ -1462,6 +1467,16 @@ public final class UpgradeSession: Identifiable {
         case .install: verb = String(localized: "\(name) installed")
         case .reinstall, .replaceBottle: verb = String(localized: "\(name) reinstalled")
         default: verb = String(localized: "\(name) upgraded")
+        }
+        let list = services.joined(separator: ", ")
+        switch sudoSkippedWhy[item.id] {
+        case .screenLocked:
+            return services.isEmpty ? String(localized: "\(verb), but brew skipped a step that needed your password (the screen locked).")
+                : String(localized: "\(verb), but brew couldn't remove its background service (\(list)) because the screen locked.")
+        case .helperRefused:
+            return services.isEmpty ? String(localized: "\(verb), but brew skipped a step that needed your password (Tankard's password dialog didn't open).")
+                : String(localized: "\(verb), but brew couldn't remove its background service (\(list)) because Tankard's password dialog didn't open.")
+        default: break
         }
         if services.isEmpty {
             return String(localized: "\(verb), but brew skipped a step that needed your password (the password dialog was cancelled).")
@@ -2174,6 +2189,15 @@ extension UpgradeSession {
                     upgradedAnyway.insert(items[i].id)
                     note("\(p.name) is now upgraded: brew reported an error for it after the upgrade (the log above says which).")
                 }
+                // As for a step of its own: upgraded, but without what needed sudo.
+                if code == 0, cancelRose {
+                    let services = Self.launchctlServices(CaskUpgradeAppBackupParser.section(lines, caskName: p.name))
+                    if !services.isEmpty {
+                        sudoSkipped[items[i].id] = services
+                        sudoSkippedWhy[items[i].id] = cancelReason(since: groupCancelsAtStart)
+                        note("\(p.name): no password was given, so brew couldn't remove the background service \(services.joined(separator: ", ")); it may still be installed.")
+                    }
+                }
                 continue
             }
             if case .skipped(let reason) = event {
@@ -2268,7 +2292,16 @@ extension UpgradeSession {
         // Review round 2: `sudo -k` after the LAST step of the group that
         // may use sudo: now, or once its fallback steps have ended.
         g.resetPending = sudoReset != nil
-        if !unknown.isEmpty, let send = sendEvent {
+        if !unknown.isEmpty, stopRequested {
+            // Stop After Current (or Stop Now, just after brew ended): nothing
+            // more starts. Read again like any stopped step.
+            note("Couldn't tell what happened to \(unknown.map { items[$0].package.name }.joined(separator: ", ")); not run again after the stop.")
+            for i in unknown {
+                items[i].state = .cancelled
+                stoppedWhileRunning.insert(items[i].id)
+                if items[i].package.kind == .cask { caskUpgradeOutput[items[i].id] = lines }
+            }
+        } else if !unknown.isEmpty, let send = sendEvent {
             note("Couldn't tell what happened to \(unknown.map { items[$0].package.name }.joined(separator: ", ")); running them one at a time.")
             for i in unknown {
                 items[i].state = .waiting
@@ -2406,11 +2439,19 @@ extension UpgradeSession {
             let p = items[i].package
             let started = stoppedWhileRunning.contains(id)
             let now: String? = found.map { $0[p.id]?.version ?? "" }
-            let outcome = StopTruth.classify(before: p.installedVersion, now: now,
+            var outcome = StopTruth.classify(before: p.installedVersion, now: now,
                                              evidence: Self.stopEvidence(p, started: started, receipts: receipts),
                                              runStart: itemStartedAt[id] ?? .distantPast, stillRunning: false)
+            // As in `finishUpgradeCheck`: installed isn't enough.
+            if case .finished(let v) = outcome, let now = found?[p.id], !v.isEmpty,
+               p.kind == .formula, !now.kegOnly, p.linked != false, now.linkedVersion != v {
+                outcome = .notLinked(version: v)
+            }
             stopOutcomes[id] = outcome
             switch outcome {
+            case .notLinked(let v):
+                items[i].state = .failed(1)
+                note("\(p.name) \(v) is installed, but brew didn't link it.")
             case .finished(let v):
                 items[i].state = .done
                 note("\(p.name) is now \(v): brew finished it before the stop took effect.")
@@ -2434,7 +2475,7 @@ extension UpgradeSession {
     public var stopLeftProblems: Bool {
         stopOutcomes.values.contains { o in
             switch o {
-            case .partlyInstalled, .stillRunning: return true
+            case .partlyInstalled, .stillRunning, .notLinked: return true
             case .unknown: return true
             case .finished, .unchanged: return false
             }

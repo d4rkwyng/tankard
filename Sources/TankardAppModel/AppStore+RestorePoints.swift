@@ -378,7 +378,11 @@ extension AppStore {
             // `brew uninstall` removes the linked keg; `brew link` then
             // picks the newest keg left. That keg must be the restore target.
             let left = live.filter { $0 != removingVersion }
-            let newestLeft = left.max { RollbackPolicy.isOlder($0, than: $1) }
+            let scheme = Dictionary(left.map { ($0, KegFiles.versionScheme(client.kegPath(keg.name, $0))) }, uniquingKeysWith: { a, _ in a })
+            let newestLeft = left.max {
+                let a = scheme[$0] ?? 0, b = scheme[$1] ?? 0
+                return a == b ? RollbackPolicy.isOlder($0, than: $1) : a < b
+            }
             guard newestLeft == keg.version else {
                 let other = newestLeft ?? String(localized: "another version")
                 return String(localized: "Another \(keg.name) keg (\(other)) is in the Cellar, so linking after the uninstall would not restore \(keg.name) \(keg.version).") + " " + stays

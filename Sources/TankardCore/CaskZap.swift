@@ -318,8 +318,10 @@ extension CaskRemoval {
         // `launchctl` ends the service, then `rm -f`s its file. A wildcard
         // there means the running services it matches: their files may go.
         for service in steps.filter({ $0.kind == .launchctl }).flatMap(\.names) {
-            for folder in ["~/Library/LaunchAgents/", "/Library/LaunchAgents/", "/Library/LaunchDaemons/"] {
-                try look(Rule(.forGood, folder + service + ".plist"), shown: folder + service + ".plist")
+            // brew looks for a wildcard anywhere in a running service's name.
+            let name = service.contains("*") ? "*" + service.trimmingCharacters(in: ["*"]) + "*" : service
+            for folder in ["~/Library/LaunchAgents/", "~/Library/LaunchDaemons/", "/Library/LaunchAgents/", "/Library/LaunchDaemons/"] {
+                try look(Rule(.forGood, folder + name + ".plist"), shown: folder + service + ".plist")
             }
         }
         // What is in a folder goes where the folder goes.

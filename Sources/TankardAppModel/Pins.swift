@@ -222,8 +222,8 @@ public extension AppStore {
 
     /// 0.8: the uninstall sheet's "Unpin and Uninstall" for a pinned
     /// package: `brew unpin` through the queue, the re-read, then the
-    /// normal uninstall of the now-unpinned package. Stops (with brew's
-    /// error) if the unpin fails or brew still lists it as pinned.
+    /// normal uninstall of the now-unpinned package. Stops, and says why,
+    /// if the unpin fails, the re-read fails or brew still lists it as pinned.
     func unpinAndUninstall(_ p: Package) {
         uninstallCandidate = nil
         uninstallPackages = []
@@ -233,12 +233,23 @@ public extension AppStore {
         Task {
             guard let r = await runQuick(args) else { return }
             markStatusStale()
-            await refreshAfterChange()
+            let read = await refreshAfterChange()
             if r.failed {
                 error = Self.quickError(verb: String(localized: "Unpin"), name: p.name, args: args, result: r)
                 return
             }
-            guard let now = packages.first(where: { $0.id == p.id }), !now.pinned else { return }
+            let title = String(localized: "\(p.name) wasn't uninstalled")
+            guard read else {
+                if let i = report?.packages.firstIndex(where: { $0.id == p.id }) { report?.packages[i].pinned = false }
+                error = StoreError(title: title, detail: String(localized: "It is unpinned, but Tankard couldn't read your packages again. Refresh, then uninstall it."), fromRefresh: true)
+                return
+            }
+            // Gone: something else uninstalled it meanwhile.
+            guard let now = packages.first(where: { $0.id == p.id }) else { return }
+            guard !now.pinned else {
+                error = StoreError(title: title, detail: String(localized: "Homebrew still lists it as pinned."))
+                return
+            }
             await startUninstall(now)
         }
     }

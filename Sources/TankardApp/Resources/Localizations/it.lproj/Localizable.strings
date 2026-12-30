@@ -97,6 +97,7 @@
 "%@ is still running after 10 minutes. Tankard did not interrupt it and reports what it left when it ends." = "%@ è ancora in esecuzione dopo 10 minuti. Tankard non lo ha interrotto e indicherà cosa ha lasciato quando termina.";
 "%@ is still running the old version." = "%@ usa ancora la versione precedente.";
 "%@ is there but doesn't run. It said:" = "%@ è presente ma non si avvia. Ha risposto:";
+"%@ is uninstalled: it was already being removed, so Tankard let it finish." = "%@ è disinstallato: era già in fase di rimozione, quindi Tankard ha lasciato terminare.";
 "%@ isn't installed where this copy came from, so this may be the only one you have. It is deleted, not moved to the Trash." = "%@ non è installata nella posizione da cui proviene questa copia, quindi potrebbe essere l'unica che hai. Viene eliminata, non spostata nel Cestino.";
 "%@ isn't pinned" = "%@ non è bloccata";
 "%@ isn't signed, so Tankard can't check that it is whole and didn't move it. It is still at %@." = "%1$@ non è firmata, quindi Tankard non può verificare che sia completa e non l’ha spostata. Si trova ancora in %2$@.";
@@ -145,6 +146,7 @@
 "%@ wasn't replaced." = "L'app %@ non è stata sostituita.";
 "%@ wasn't replaced; it is as it was." = "L'app %@ non è stata sostituita; è rimasta com'era.";
 "%@ wasn't replaced; it is as it was. Tankard kept a copy of it at %@." = "L'app %1$@ non è stata sostituita; è rimasta com'era. Tankard ne ha tenuto una copia in %2$@.";
+"%@ wasn't uninstalled" = "%@ non è stato disinstallato";
 "%@ wasn't uninstalled: Tankard is still checking %@. Try again in a moment." = "%1$@ non è stato disinstallato: Tankard sta ancora controllando %2$@. Riprova tra un momento.";
 "%@ will be adopted as %@. Other casks install an app with this name (%@): brew upgrade follows the cask you adopt, so make sure it's the right one." = "%@ sarà adottata come %@. Altri cask installano un’app con questo nome (%@): brew upgrade segue il cask che adotti, quindi verifica che sia quello giusto.";
 "%@ would be installed too" = "%@ verrebbe installato anch'esso";
@@ -153,8 +155,12 @@
 "%@ → %@: versions can't be compared, so only \"All versions\" upgrades it; upgrade by hand" = "%@ → %@: le versioni non sono confrontabili, quindi solo \"Tutte le versioni\" lo aggiorna; aggiorna manualmente";
 "%@'s signature doesn't check out, so Tankard didn't move it. It is still at %@." = "La firma di %1$@ non è valida, quindi Tankard non l’ha spostata. Si trova ancora in %2$@.";
 "%@'s system extension is still the old version." = "L’estensione di sistema di %@ è ancora la versione precedente.";
+"%@, but brew couldn't remove its background service (%@) because Tankard's password dialog didn't open." = "%@, ma brew non ha potuto rimuovere il servizio in background (%@) perché la finestra della password di Tankard non si è aperta.";
 "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled." = "%@, ma brew non ha potuto rimuovere il servizio in background (%@) perché la finestra della password è stata annullata.";
+"%@, but brew couldn't remove its background service (%@) because the screen locked." = "%@, ma brew non ha potuto rimuovere il servizio in background (%@) perché lo schermo si è bloccato.";
+"%@, but brew skipped a step that needed your password (Tankard's password dialog didn't open)." = "%@, ma brew ha saltato un passaggio che richiedeva la password (la finestra della password di Tankard non si è aperta).";
 "%@, but brew skipped a step that needed your password (the password dialog was cancelled)." = "%@, ma brew ha saltato un passaggio che richiedeva la password (la finestra della password è stata annullata).";
+"%@, but brew skipped a step that needed your password (the screen locked)." = "%@, ma brew ha saltato un passaggio che richiedeva la password (lo schermo si è bloccato).";
 "%@, including %@" = "%@, incluso %@";
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@. In scadenza: viene eseguito quando il Mac è alimentato e inattivo";
 "%@. Next run: %@" = "%@. Prossima esecuzione: %@";
@@ -521,6 +527,7 @@
 "Couldn't refresh from formulae.brew.sh (%@); showing the saved copy." = "Impossibile aggiornare da formulae.brew.sh (%@); viene mostrata la copia salvata.";
 "Couldn't relaunch Tankard" = "Impossibile riavviare Tankard";
 "Couldn't reload: %@" = "Impossibile ricaricare: %@";
+"Couldn't restart %@" = "Impossibile riavviare %@";
 "Couldn't run brew tap-info: %@" = "Impossibile eseguire brew tap-info: %@";
 "Couldn't run brew: %@" = "Impossibile eseguire brew: %@";
 "Couldn't run brew: %@\n" = "Impossibile eseguire brew: %@\n";
@@ -747,6 +754,7 @@
 "Homebrew still has it, but will disable it later." = "Homebrew lo ha ancora, ma lo disabiliterà più avanti.";
 "Homebrew still lists %@ as pinned, so it was not upgraded." = "Homebrew indica ancora %@ come bloccato, quindi non è stato aggiornato.";
 "Homebrew still lists %@ as unpinned. Pin it so Upgrade All and automatic updates leave it out." = "Homebrew indica ancora %@ come non bloccato. Bloccalo affinché Aggiorna tutto e gli aggiornamenti automatici lo saltino.";
+"Homebrew still lists it as pinned." = "Homebrew lo indica ancora come bloccato.";
 "Homebrew updates it" = "Homebrew";
 "Homebrew warned: %@" = "Avviso di Homebrew: %@";
 "Homebrew was asked to remove these, but they are still on this Mac:\n%@" = "Homebrew doveva rimuovere questi elementi, ma sono ancora su questo Mac:\n%@";
@@ -765,6 +773,7 @@
 "Homebrew's official uninstaller" = "Disinstallatore ufficiale di Homebrew";
 "Homebrew's own check-up. Looking changes nothing." = "Il controllo integrato di Homebrew. Consultarlo non cambia nulla.";
 "Homebrew's own files have local changes" = "I file di Homebrew hanno modifiche locali";
+"Homebrew's package source changed since Tankard read your packages. Tankard is reading them again. Try again when it's done." = "L’origine dei pacchetti di Homebrew è cambiata da quando Tankard ha letto i tuoi pacchetti. Tankard li sta rileggendo. Riprova al termine.";
 "Homebrew's record keeps saying %@. Tankard pins the app so it isn't upgraded again; Reinstall gets the newer version back." = "Il registro di Homebrew continua a indicare %@. Tankard blocca l'app perché non venga aggiornata di nuovo; Reinstalla ripristina la versione più recente.";
 "Homebrew's sbin folder isn't in your PATH" = "La cartella sbin di Homebrew non è nel tuo PATH";
 "How adopting works" = "Come funziona l'adozione";
@@ -841,7 +850,9 @@
 "It also deletes %@ from Applications." = "Elimina anche %@ da Applicazioni.";
 "It deletes %@'s Homebrew files and every installed formula and cask, including apps installed as casks in /Applications. Another Homebrew on this Mac (in a different prefix) is left alone. It may ask for your password." = "Elimina i file Homebrew di %@ e ogni formula e cask installati, incluse le app installate come cask in /Applications. Un altro Homebrew su questo Mac (in un prefisso diverso) non viene toccato. Potrebbe chiedere la password.";
 "It is still installed (brew list shows it). Trusting its tap, or installing it again under its new name, lets Homebrew read it." = "È ancora installato (brew list lo mostra). Fidarsi del suo tap, o reinstallarlo con il nuovo nome, permette a Homebrew di leggerlo.";
+"It is unpinned, but Tankard couldn't read your packages again. Refresh, then uninstall it." = "È sbloccato, ma Tankard non è riuscito a rileggere i tuoi pacchetti. Aggiorna, poi disinstallalo.";
 "It needs a newer version of a package you pinned, so Homebrew stopped. Unpin that package, then try again. The log below names it." = "Serve una versione più recente di un pacchetto che hai bloccato, quindi Homebrew si è fermato. Sblocca quel pacchetto e riprova. Il log qui sotto ne indica il nome.";
+"It runs from %@, and that file is gone. A restart would stop it and not start it again. To use Homebrew's own settings for it, click Stop and then Start." = "È in esecuzione da %@, e quel file non esiste più. Un riavvio lo arresterebbe senza avviarlo di nuovo. Per usare le impostazioni di Homebrew, fai clic su Arresta e poi su Avvia.";
 "It took %@." = "Ha richiesto %@.";
 "It took %@; expect longer on an older Mac." = "Ha richiesto %@; aspettati tempi più lunghi su un Mac meno recente.";
 "It was built from the latest source, so there is no fixed version to go back to." = "È stato compilato dai sorgenti più recenti, quindi non c'è una versione fissa a cui tornare.";
@@ -1931,6 +1942,7 @@
 "brew won't upgrade it, and Upgrade All leaves it out." = "brew non lo aggiorna, e Aggiorna tutto lo esclude.";
 "brew's output" = "output di brew";
 "brew.env tells Homebrew to install apps in %@, not in Applications, so Tankard didn't replace %@." = "brew.env indica a Homebrew di installare le app in %1$@, non in Applicazioni, quindi Tankard non ha sostituito l'app %2$@.";
+"brew.env tells Homebrew to install apps in %@, not in Applications. It would install a second copy there, so Tankard didn't adopt anything." = "brew.env indica a Homebrew di installare le app in %@, non in Applicazioni. Lì installerebbe una seconda copia, quindi Tankard non ha adottato nulla.";
 "brew.env turns off brew's dependents check; automatic updates paused." = "brew.env disattiva il controllo dei dipendenti di brew; aggiornamenti automatici in pausa.";
 "can't be read" = "illeggibile";
 "cancelled" = "annullato";
