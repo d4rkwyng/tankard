@@ -33,6 +33,11 @@ struct WelcomeView: View {
                 case .otherAccount:
                     note(AccountRunabilityCopy.lockedDontInstall)
                     checkAgain
+                case .broken where !store.offersHomebrewInstaller:
+                    brokenDetail
+                    note(AccountRunabilityCopy.anotherAccountTitle(store.accountRunability?.tree.ownerName))
+                    note(AccountRunabilityCopy.lockedDontInstall)
+                    checkAgain
                 default:
                     installers
                     checkAgain
@@ -47,9 +52,8 @@ struct WelcomeView: View {
         .task { await store.watchForHomebrew() }
     }
 
-    @ViewBuilder private var installers: some View {
-        let options = HomebrewInstaller.options(for: store.deps.hardware)
-        let standard = store.accountRunability?.user == .standard
+    /// What a brew that doesn't run said.
+    @ViewBuilder private var brokenDetail: some View {
         if case .broken(let path, let detail) = store.homebrewState {
             VStack(alignment: .leading, spacing: 6) {
                 Text("\(path) is there but doesn't run. It said:")
@@ -61,10 +65,18 @@ struct WelcomeView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(8)
                     .background(RoundedRectangle(cornerRadius: 6).fill(theme.chip))
-                Text("Reinstalling usually fixes this:").font(.system(size: 12)).foregroundStyle(.secondary)
+                if store.offersHomebrewInstaller {
+                    Text("Reinstalling usually fixes this:").font(.system(size: 12)).foregroundStyle(.secondary)
+                }
             }
             .frame(maxWidth: 560)
         }
+    }
+
+    @ViewBuilder private var installers: some View {
+        let options = HomebrewInstaller.options(for: store.deps.hardware)
+        let standard = store.accountRunability?.user == .standard
+        brokenDetail
         if let reason = HomebrewInstaller.intelbrewUnavailableReason(for: store.deps.hardware) { note(reason) }
         if standard { note(AccountRunabilityCopy.welcomeStandardUserNote) }
         VStack(spacing: 12) {

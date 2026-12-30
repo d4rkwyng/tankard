@@ -1326,7 +1326,10 @@ public final class AppStore {
     /// Shows the cached report at once (if any), then refreshes when there
     /// is none or it is older than the TTL. Returns when that is done.
     public func start() async {
-        if report == nil, let cached = deps.cache?.load() {
+        // The saved list of another Homebrew on this Mac (Intel's in /usr/local,
+        // Apple silicon's in /opt/homebrew) says nothing about this one.
+        let prefix = (try? resolvedClient())?.installation.prefix
+        if report == nil, let cached = deps.cache?.load(), prefix == nil || cached.host.prefix.isEmpty || cached.host.prefix == prefix {
             report = insights.decorate(cached)
             reportFromCache = true
             LaunchTiming.mark("list (cache)", once: true)
@@ -1916,7 +1919,13 @@ public final class AppStore {
     /// lists them, with "Also remove these"). Never the ones that were
     /// unused before: those stay for Remove Unused Dependencies.
     public func uninstallOrphans(of p: Package) -> [Package] {
-        dependencyGraph.orphans(afterRemoving: [p])
+        dependencyGraph.orphans(afterRemoving: [p], keeping: noCleanupFormulae)
+    }
+
+    /// HOMEBREW_NO_CLEANUP_FORMULAE: brew's autoremove leaves these formulae
+    /// and what they need, so Tankard's own list does too.
+    var noCleanupFormulae: Set<String> {
+        CleanupKeep.names(brewSources?.effective(CleanupKeep.key)?.value)
     }
 
     /// The uninstall's command as the queue runs it (HOMEBREW_NO_AUTOREMOVE=1),
@@ -1973,7 +1982,10 @@ public final class AppStore {
         // A state other than the sheet shows goes back to the sheet.
         confirmingUninstall = true
         defer { confirmingUninstall = false }
+        // Cancel closes the sheet while Tankard looks: then nothing starts.
+        let inSheet = uninstallCandidate?.id == p.id
         let asShown = await halfRemovedStillAsShown(p)
+        guard !inSheet || uninstallCandidate?.id == p.id else { return }
         guard asShown, halfRemoved[p.id]?.canRecover != false else { return }
         p.confirmedFinish = halfRemoved[p.id]
         // "Also remove its settings and data": the list is made again, and a
@@ -2121,13 +2133,13 @@ public final class AppStore {
     /// keeps the dependency.
     func orphanRecheck() -> (@Sendable (Package) async -> String?)? {
         guard let client = try? resolvedClient(), let detection = report?.intelbrew else { return nil }
-        let env = client.environment(for: detection)
+        let env = client.environment(for: detection), kept = noCleanupFormulae
         let classifier = StatusClassifier(platform: client.platform, intelbrewMode: detection.detected,
                                           folderTime: client.caskFolderTime)
         return { orphan in
             do {
                 let live = classifier.classify(info: try await client.installedInfo(env: env))
-                return DependencyGraph.recheckOrphan(orphan, live: live)
+                return DependencyGraph.recheckOrphan(orphan, live: live, keeping: kept)
             } catch {
                 return "Kept \(orphan.name): couldn't read what is installed now (\(error))."
             }
@@ -2414,7 +2426,10 @@ public final class AppStore {
         // runs until the next Confirm.
         remoteReading = nil
         await refreshRemotePolicy()
-        if let resplit = await resplitPlanForRemote(plan) {
+        let resplit = await resplitPlanForRemote(plan)
+        // Cancelled, or another plan opened, while Tankard looked.
+        guard upgradePlan?.id == plan.id else { return }
+        if let resplit {
             upgradePlan = resplit
             return
         }

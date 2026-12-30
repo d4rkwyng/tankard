@@ -456,7 +456,8 @@ struct InstallUninstallTests {
         await store.startUninstall(vim)
         #expect(await waitUntil { store.upgrade != nil })
         let session = try #require(store.upgrade)
-        #expect(session.title == "Uninstalling vim")
+        // The fake brew may be done already.
+        #expect(session.isFinished || session.title == "Uninstalling vim")
         #expect(await waitUntil { session.isFinished && !session.checkingInstalled })
         #expect(session.title == "Uninstall complete")
         #expect(log.calls.contains(["uninstall", "--formula", "homebrew/core/vim"]))

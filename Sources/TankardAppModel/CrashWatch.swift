@@ -183,6 +183,8 @@ extension AppStore {
     public func putBackCrashed(_ notice: CrashNotice) {
         guard let copy = notice.copy, let p = packages.first(where: { $0.id == notice.id }) else { return }
         requestPutBack(copy, of: p)
+        // The confirmation is part of the Restore Points sheet.
+        if pendingPutBack != nil { restorePoints.isShowing = true }
     }
 
     public func dismissCrash(_ notice: CrashNotice) {

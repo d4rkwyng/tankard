@@ -337,6 +337,7 @@
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "Otro comando de Homebrew mantenía el bloqueo de brew. Reintenta cuando haya terminado.";
 "Another Homebrew run (in Terminal, or another app) was probably installing the same package at the same moment. Retry once it has finished." = "Otra ejecución de Homebrew (en Terminal o en otra app) probablemente estaba instalando el mismo paquete al mismo tiempo. Reinténtalo cuando haya terminado.";
 "Another Homebrew run was installing it" = "Otra ejecución de Homebrew lo estaba instalando";
+"Another app is now where %@ was, and Put Back would delete it. Move that app somewhere else first." = "Ahora hay otra app donde estaba %@, y Volver a poner la eliminaría. Primero mueve esa app a otro sitio.";
 "Another installer put files in Homebrew's prefix. They can confuse builds from source." = "Otro instalador puso archivos en el prefijo de Homebrew. Pueden confundir las compilaciones desde el código fuente.";
 "Another old version is installed" = "Hay otra versión antigua instalada";
 "Another older version is also on this Mac, and Homebrew would switch to that one instead." = "En este Mac también hay otra versión anterior, y Homebrew cambiaría a esa en su lugar.";
@@ -1892,6 +1893,7 @@
 "brew bundle check failed:\n" = "brew bundle check falló:\n";
 "brew bundle didn't finish within %lld seconds, so Tankard stopped it. Homebrew may be busy or waiting on the network; try again in a moment." = "brew bundle no terminó en %lld segundos, así que Tankard lo detuvo. Puede que Homebrew esté ocupado o esperando a la red; inténtalo de nuevo en un momento.";
 "brew bundle dump failed:\n" = "brew bundle dump falló:\n";
+"brew bundle list failed:\n" = "brew bundle list falló:\n";
 "brew can't adopt this copy because its version differs from the cask's." = "brew no puede adoptar esta copia porque su versión es distinta de la del cask.";
 "brew can't update or install while it can't write there." = "brew no puede actualizar ni instalar mientras no pueda escribir ahí.";
 "brew cleanup -n exited %d." = "brew cleanup -n terminó con %d.";

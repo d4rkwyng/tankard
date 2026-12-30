@@ -53,6 +53,7 @@ public enum HomebrewManagement {
     /// Upstream Homebrew/brew, as in d4rkwyng/intelbrew's README ("How do I
     /// go back to upstream Homebrew?").
     public static let upstreamBrewRemote = "https://github.com/Homebrew/brew"
+    public static let upstreamCoreRemote = "https://github.com/Homebrew/homebrew-core"
 
     /// "tankard-backup-20261116-183000"
     public static func backupSuffix(_ date: Date) -> String {
@@ -135,6 +136,8 @@ public struct RevertPlan: Equatable, Sendable {
     public var brewEnvNotes: [String]
     public var repository: String
     public var brewPath: String
+    /// The homebrew/core clone, when its origin is the fork.
+    public var forkedCoreTap: String?
     public var backupSuffix: String
 
     /// The variables the installer adds.
@@ -166,7 +169,7 @@ public struct RevertPlan: Equatable, Sendable {
     }
 
     public static func make(home: String, zdotdir: String?, repository: String, brewPath: String,
-                            brewEnvFiles: [(String, [String: String])], date: Date = Date(),
+                            brewEnvFiles: [(String, [String: String])], forkedCoreTap: String? = nil, date: Date = Date(),
                             read: (String) -> String? = { try? String(contentsOfFile: $0, encoding: .utf8) },
                             resolve: (String) -> String = RevertPlan.realPath) -> RevertPlan {
         let tilde = { (p: String) -> String in p.hasPrefix(home + "/") ? "~" + p.dropFirst(home.count) : p }
@@ -187,7 +190,7 @@ public struct RevertPlan: Equatable, Sendable {
             keys.filter { vars[$0] != nil }.map { "\(label): \($0)" }
         }
         return RevertPlan(edits: edits, brewEnvNotes: notes, repository: repository, brewPath: brewPath,
-                          backupSuffix: HomebrewManagement.backupSuffix(date))
+                          forkedCoreTap: forkedCoreTap, backupSuffix: HomebrewManagement.backupSuffix(date))
     }
 
     /// zsh's startup files (zsh runs an empty block; bash doesn't).
@@ -299,6 +302,8 @@ public struct RevertPlan: Equatable, Sendable {
         }
         out.append("unset " + Self.keys.joined(separator: " "))
         out.append("git -C \(q(repository)) remote set-url origin \(HomebrewManagement.upstreamBrewRemote)")
+        // A core clone still on the fork alone means Intelbrew (IntelbrewDetector).
+        if let core = forkedCoreTap { out.append("git -C \(q(core)) remote set-url origin \(HomebrewManagement.upstreamCoreRemote)") }
         out.append("\(q(brewPath)) update")
         return out
     }
@@ -395,7 +400,8 @@ public extension AppStore {
         let resolve: (String) -> String = { path in demo ? path : RevertPlan.realPath(path) }
         return RevertPlan.make(home: process["HOME"] ?? NSHomeDirectory(), zdotdir: process["ZDOTDIR"],
                                repository: client.installation.repository, brewPath: client.installation.brewPath,
-                               brewEnvFiles: client.sources.brewEnvFiles, date: date, read: read, resolve: resolve)
+                               brewEnvFiles: client.sources.brewEnvFiles,
+                               forkedCoreTap: report?.fork.coreIsFork == true ? client.installation.coreTapPath : nil, date: date, read: read, resolve: resolve)
     }
 
     /// Opens a Homebrew menu sheet (revert only in Intelbrew mode).

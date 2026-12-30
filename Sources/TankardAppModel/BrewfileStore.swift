@@ -202,7 +202,7 @@ public final class BrewfileStore {
         }
     }
 
-    private static func tail(_ r: ProcessResult) -> String {
+    private nonisolated static func tail(_ r: ProcessResult) -> String {
         let text = (r.stderrString + "\n" + r.stdoutString).split(whereSeparator: \.isNewline).suffix(4).joined(separator: "\n")
         return text.isEmpty ? String(localized: "exit \(r.exitCode)") : text
     }
@@ -250,11 +250,17 @@ public final class BrewfileStore {
                     async let t = run(BrewfileCommands.list(path: copy.path, kind: .tap))
                     async let f = run(BrewfileCommands.list(path: copy.path, kind: .formula))
                     async let c = run(BrewfileCommands.list(path: copy.path, kind: .cask))
-                    return BrewfileSummary(path: path, tapList: try await t.stdoutString, formulaList: try await f.stdoutString,
-                                           caskList: try await c.stdoutString)
+                    let lists = try await [t, f, c]
+                    if let bad = lists.first(where: { $0.exitCode != 0 }) {
+                        throw BrewfileError.failed(String(localized: "brew bundle list failed:\n") + Self.tail(bad))
+                    }
+                    return BrewfileSummary(path: path, tapList: lists[0].stdoutString, formulaList: lists[1].stdoutString,
+                                           caskList: lists[2].stdoutString)
                 }
             } catch is CancellationError {
                 throw CancellationError()
+            } catch let e as BrewfileError {
+                throw e
             } catch {
                 throw BrewfileError.failed(String(describing: error))
             }

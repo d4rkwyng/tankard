@@ -43,10 +43,11 @@ public struct CaskUpgradeAppBackup: Equatable, Sendable {
 }
 
 /// Reads Homebrew's cask-upgrade log for an App artifact that was backed
-/// up or removed with no later `Reverting upgrade`.
+/// up or removed with no later `Reverting upgrade`, or one that failed.
 public enum CaskUpgradeAppBackupParser {
     /// Leftover backup after a failed upgrade of `caskName`. Nil when the
-    /// log never moved an App, or Homebrew reverted the upgrade afterwards.
+    /// log never moved an App, or Homebrew reverted the upgrade afterwards
+    /// (and that worked).
     /// `caskName` slices a multi-cask log at `==> Upgrading <token>` lines;
     /// a single-cask log with no such marker is read as a whole.
     public static func leftover(in lines: [String], caskName: String? = nil) -> CaskUpgradeAppBackup? {
@@ -74,10 +75,15 @@ public enum CaskUpgradeAppBackupParser {
             }
         }
         guard sawMove else { return nil }
-        let reverted = lines.enumerated().contains { i, raw in
-            i > lastMove && stripHeading(raw).localizedCaseInsensitiveContains("Reverting upgrade")
+        guard let revert = lines.lastIndex(where: { stripHeading($0).localizedCaseInsensitiveContains("Reverting upgrade") }),
+              revert > lastMove else { return backup }
+        // "Rolling back the failed upgrade of foo also failed: …"
+        // (cask/upgrade/installation.rb): the app isn't back.
+        let failed = lines[revert...].contains { raw in
+            let line = stripHeading(raw)
+            return line.hasPrefix("Rolling back the failed upgrade of ") && line.contains(" also failed")
         }
-        return reverted ? nil : backup
+        return failed ? backup : nil
     }
 
     /// Lines belonging to `caskName` in a log that upgrades several casks.

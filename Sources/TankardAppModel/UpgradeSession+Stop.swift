@@ -30,8 +30,8 @@ extension UpgradeSession {
                                                   waitingForLock: Bool) -> Bool {
         guard running, !waitingForLock else { return false }
         switch action {
-        case .upgrade, .install, .reinstall, .uninstall, .replaceBottle, .restore, .adopt, .replaceApp: return true
-        case .cleanup, .autoremove, .tap, .untap: return false
+        case .upgrade, .install, .reinstall, .uninstall, .replaceBottle, .restore, .adopt, .replaceApp, .autoremove: return true
+        case .cleanup, .tap, .untap: return false
         }
     }
 

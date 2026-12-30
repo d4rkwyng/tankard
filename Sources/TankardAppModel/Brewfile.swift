@@ -112,12 +112,15 @@ public enum BrewfileParser {
             if s.hasPrefix("→") { s = String(s.dropFirst()).trimmingCharacters(in: .whitespaces) }
             guard let r = s.range(of: " needs to be ") else { continue }
             let head = String(s[..<r.lowerBound])
+            // "needs to be linked.", "unlinked.", "started.": it is installed.
+            // Only brew bundle does those, so they are listed for Terminal.
+            let installs = ["installed", "tapped", "updated", "upgraded"].contains { s[r.upperBound...].hasPrefix($0) }
             // 0.8.8 (security review #5): a name brew would take for an
             // option ("--force") is never listed, so never passed on.
             if let (prefix, kind) = kinds.first(where: { head.hasPrefix($0.0) }) {
                 let name = String(head.dropFirst(prefix.count))
                 guard !name.hasPrefix("-") else { continue }
-                out.append(BrewfileEntry(kind: kind, name: name))
+                out.append(BrewfileEntry(kind: installs ? kind : nil, name: name))
             } else if let sp = head.firstIndex(of: " ") {
                 let name = String(head[head.index(after: sp)...])
                 guard !name.hasPrefix("-") else { continue }

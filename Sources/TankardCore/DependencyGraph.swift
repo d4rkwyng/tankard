@@ -103,13 +103,14 @@ public struct DependencyGraph: Sendable {
     /// stale: brew install in Terminal since). nil: still unneeded, remove
     /// it. Otherwise why it is kept: no longer installed, now installed on
     /// request, pinned, or needed by something still installed.
-    public static func recheckOrphan(_ orphan: Package, live: [Package]) -> String? {
+    public static func recheckOrphan(_ orphan: Package, live: [Package], keeping names: Set<String> = []) -> String? {
         let graph = DependencyGraph(live)
         guard let now = live.first(where: { $0.id == orphan.id }) ?? graph.formula(named: orphan.fullName) else {
             return "Skipped \(orphan.name): it is no longer installed."
         }
         if now.requested { return "Kept \(now.name): it is now installed on request, so it isn't unused any more." }
         if now.pinned { return "Kept \(now.name): it is pinned." }
+        if graph.kept(names).contains(now.id) { return "Kept \(now.name): HOMEBREW_NO_CLEANUP_FORMULAE keeps it." }
         let users = graph.dependents(of: now)
         if !users.isEmpty {
             return "Kept \(now.name): still needed by \(users.map(\.name).joined(separator: ", "))."
@@ -117,11 +118,15 @@ public struct DependencyGraph: Sendable {
         return nil
     }
 
-    public func orphans(afterRemoving roots: [Package]) -> [Package] {
+    ///
+    /// `keeping`: HOMEBREW_NO_CLEANUP_FORMULAE. brew's autoremove leaves the
+    /// listed formulae and everything they need (cleanup/autoremove.rb).
+    public func orphans(afterRemoving roots: [Package], keeping names: Set<String> = []) -> [Package] {
         var removing = Set(roots.map(\.id))
+        let kept = kept(names, without: removing)
         var seen = Set<String>()
         let candidates = roots.flatMap { dependencies(of: $0) }.filter { c in
-            c.kind == .formula && !c.requested && !c.pinned && !removing.contains(c.id) && seen.insert(c.id).inserted
+            c.kind == .formula && !c.requested && !c.pinned && !kept.contains(c.id) && !removing.contains(c.id) && seen.insert(c.id).inserted
         }
         var out: [Package] = []
         var changed = true
@@ -134,6 +139,18 @@ public struct DependencyGraph: Sendable {
                     changed = true
                 }
             }
+        }
+        return out
+    }
+
+    /// The IDs of the formulae named in `names` and of all they need. One
+    /// that is being removed (`without`) keeps nothing.
+    private func kept(_ names: Set<String>, without removing: Set<Package.ID> = []) -> Set<Package.ID> {
+        guard !names.isEmpty else { return [] }
+        var out = Set<Package.ID>()
+        for p in formulae.values where !removing.contains(p.id) && (names.contains(p.name) || names.contains(p.fullName)) {
+            out.insert(p.id)
+            out.formUnion(dependencies(of: p).map(\.id))
         }
         return out
     }

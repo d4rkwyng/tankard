@@ -337,6 +337,7 @@
 "Another Homebrew command kept brew's lock. Retry once it has finished." = "Another Homebrew command kept brew's lock. Retry once it has finished.";
 "Another Homebrew run (in Terminal, or another app) was probably installing the same package at the same moment. Retry once it has finished." = "Another Homebrew run (in Terminal, or another app) was probably installing the same package at the same moment. Retry once it has finished.";
 "Another Homebrew run was installing it" = "Another Homebrew run was installing it";
+"Another app is now where %@ was, and Put Back would delete it. Move that app somewhere else first." = "Another app is now where %@ was, and Put Back would delete it. Move that app somewhere else first.";
 "Another installer put files in Homebrew's prefix. They can confuse builds from source." = "Another installer put files in Homebrew's prefix. They can confuse builds from source.";
 "Another old version is installed" = "Another old version is installed";
 "Another older version is also on this Mac, and Homebrew would switch to that one instead." = "Another older version is also on this Mac, and Homebrew would switch to that one instead.";
@@ -1892,6 +1893,7 @@
 "brew bundle check failed:\n" = "brew bundle check failed:\n";
 "brew bundle didn't finish within %lld seconds, so Tankard stopped it. Homebrew may be busy or waiting on the network; try again in a moment." = "brew bundle didn't finish within %lld seconds, so Tankard stopped it. Homebrew may be busy or waiting on the network; try again in a moment.";
 "brew bundle dump failed:\n" = "brew bundle dump failed:\n";
+"brew bundle list failed:\n" = "brew bundle list failed:\n";
 "brew can't adopt this copy because its version differs from the cask's." = "brew can't adopt this copy because its version differs from the cask's.";
 "brew can't update or install while it can't write there." = "brew can't update or install while it can't write there.";
 "brew cleanup -n exited %d." = "brew cleanup -n exited %d.";

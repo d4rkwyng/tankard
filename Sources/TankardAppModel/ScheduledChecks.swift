@@ -170,35 +170,45 @@ final class ScheduledRunFlags: @unchecked Sendable {
     private let lock = NSLock()
     private var finished = false
     private var _timedOut = false
-    private var timer: Task<Void, Never>?
+    private var timers: [Task<Void, Never>] = []
 
     /// Starts the limit (when brew starts, not while it waits in the queue).
     /// 0.8.5: on the suspending clock, which stops while the
     /// Mac sleeps: a night asleep mid-step no longer uses up the limit and
     /// stops a nearly finished brew on the wake.
-    func startTimer(_ seconds: TimeInterval, onTimeout: @escaping @Sendable () -> Void) {
+    /// brew's own exit code when a stop let it finish.
+    private var _endedCode: Int32?
+    var endedCode: Int32? { lock.withLock { _endedCode } }
+    func noteEnded(_ code: Int32) { lock.withLock { _endedCode = code } }
+
+    /// `continuous`: a time of day, which passes while the Mac sleeps.
+    func startTimer(_ seconds: TimeInterval, continuous: Bool = false, onTimeout: @escaping @Sendable () -> Void) {
         let t = Task {
-            try? await Task.sleep(for: .seconds(seconds), tolerance: nil, clock: .suspending)
+            if continuous {
+                try? await Task.sleep(for: .seconds(seconds), tolerance: nil, clock: .continuous)
+            } else {
+                try? await Task.sleep(for: .seconds(seconds), tolerance: nil, clock: .suspending)
+            }
             guard !Task.isCancelled, self.markTimedOut() else { return }
             onTimeout()
         }
-        lock.withLock { timer = t }
+        lock.withLock { timers.append(t) }
     }
 
     private func markTimedOut() -> Bool {
         lock.withLock {
-            guard !finished else { return false }
+            guard !finished, !_timedOut else { return false }
             _timedOut = true
             return true
         }
     }
 
     func finish() {
-        let t: Task<Void, Never>? = lock.withLock {
+        let running = lock.withLock {
             finished = true
-            return timer
+            return timers
         }
-        t?.cancel()
+        for t in running { t.cancel() }
     }
 
     var timedOut: Bool { lock.withLock { _timedOut } }
@@ -222,7 +232,8 @@ extension AppStore {
         defer { if scheduledUpdateCommand == id { scheduledUpdateCommand = nil } }
         // Stop Now can land after the run says "brew update" and before
         // this id is stored: cancel at once if that already happened.
-        if autoUpdate.stopNowRequested { queue.cancel(id) }
+        // The flag stays set after its run, so only while one is running.
+        if autoUpdate.isRunning, autoUpdate.stopNowRequested { queue.cancel(id) }
         let event: CommandEvent = await withCheckedContinuation { cont in
             queue.enqueue(cmd, id: id) { event in
                 switch event {

@@ -12,8 +12,9 @@ extension UpgradeSession {
     /// The one thing to do next, for the last failure brew's output explains.
     /// Nil for App Management (its own explainer opens) and when not known.
     public var nextStep: String? {
-        guard isFinished, !failedItems.isEmpty else { return nil }
+        guard isFinished else { return nil }
         if !missingAppBackups.isEmpty { return CaskUpgradeAppBackup.recoveryStep }
+        guard !failedItems.isEmpty else { return nil }
         guard let kind = failureKinds.last else { return nil }
         if kind == .untrustedTap, let r = untrustedTap { return Self.trustStep(r) }
         return Self.nextStep(kind)

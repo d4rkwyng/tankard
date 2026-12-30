@@ -61,7 +61,9 @@ struct RestorePointsSheet: View {
                 .padding(.vertical, 8)
                 .background(RoundedRectangle(cornerRadius: 8).fill(theme.chip.opacity(0.8)))
             }
-            if points.points.isEmpty {
+            if points.points.isEmpty, let request = store.pendingPutBack {
+                PutBackConfirmView(store: store, request: request)
+            } else if points.points.isEmpty {
                 Text("No restore points yet. One is saved before the next upgrade.")
                     .font(.system(size: 12)).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

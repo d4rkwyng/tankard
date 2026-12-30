@@ -55,14 +55,16 @@ extension AppStore {
 
     /// The installed package a pasted name refers to.
     func installedPackage(named name: String, cask: Bool?) -> Package? {
+        // "user/repo/name": the tap says which one is meant.
+        let parts = name.split(separator: "/", omittingEmptySubsequences: false).map(String.init)
+        let tap = parts.count == 3 ? parts[0] + "/" + parts[1] : nil
         let short = (name as NSString).lastPathComponent
-        return packages.first { p in
-            if let cask {
-                if cask && p.kind != .cask { return false }
-                if !cask && p.kind == .cask { return false }
+        let cask = cask ?? (tap?.lowercased() == "homebrew/cask" ? true : tap?.lowercased() == "homebrew/core" ? false : nil)
+        let candidates = packages.filter { p in cask.map { $0 == (p.kind == .cask) } ?? true }
+        return candidates.first { $0.name == name || $0.fullName == name || $0.qualifiedName == name }
+            ?? candidates.first { p in
+                if let tap, let own = p.tap, own.caseInsensitiveCompare(tap) != .orderedSame { return false }
+                return p.name == short || p.qualifiedName.hasSuffix("/" + short)
             }
-            return p.name == name || p.fullName == name || p.qualifiedName == name
-                || p.name == short || p.qualifiedName.hasSuffix("/" + short)
-        }
     }
 }
