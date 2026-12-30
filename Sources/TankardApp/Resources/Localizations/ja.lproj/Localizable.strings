@@ -155,8 +155,12 @@
 "%@ → %@: versions can't be compared, so only \"All versions\" upgrades it; upgrade by hand" = "%@ → %@: バージョンを比較できないため、「すべてのバージョン」でのみアップグレードされます。手動でアップグレードしてください";
 "%@'s signature doesn't check out, so Tankard didn't move it. It is still at %@." = "%1$@の署名が正しくないため、Tankardは移動しませんでした。現在も%2$@にあります。";
 "%@'s system extension is still the old version." = "%@のシステム機能拡張はまだ古いバージョンです。";
+"%@, but brew couldn't remove its background service (%@) because Tankard's password dialog didn't open." = "%@。ただしTankardのパスワードダイアログが開かなかったため、brewはバックグラウンドサービス(%@)を削除できませんでした。";
 "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled." = "%@。ただしパスワードダイアログがキャンセルされたため、brewはバックグラウンドサービス(%@)を削除できませんでした。";
+"%@, but brew couldn't remove its background service (%@) because the screen locked." = "%@。ただし画面がロックされたため、brewはバックグラウンドサービス(%@)を削除できませんでした。";
+"%@, but brew skipped a step that needed your password (Tankard's password dialog didn't open)." = "%@。ただしパスワードが必要な手順をbrewがスキップしました(Tankardのパスワードダイアログが開きませんでした)。";
 "%@, but brew skipped a step that needed your password (the password dialog was cancelled)." = "%@。ただしパスワードが必要な手順をbrewがスキップしました(パスワードダイアログがキャンセルされました)。";
+"%@, but brew skipped a step that needed your password (the screen locked)." = "%@。ただしパスワードが必要な手順をbrewがスキップしました(画面がロックされました)。";
 "%@, including %@" = "%@（%@を含む）";
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@。期限到来: MacがAC電源に接続され、アイドル状態のときに実行されます";
 "%@. Next run: %@" = "%@。次回の実行: %@";
@@ -769,6 +773,7 @@
 "Homebrew's official uninstaller" = "Homebrew公式のアンインストーラ";
 "Homebrew's own check-up. Looking changes nothing." = "Homebrew自身の点検です。確認するだけで何も変更されません。";
 "Homebrew's own files have local changes" = "Homebrew自身のファイルにローカルの変更があります";
+"Homebrew's package source changed since Tankard read your packages. Tankard is reading them again. Try again when it's done." = "Tankard がパッケージを読み込んだ後に、Homebrew のパッケージの取得元が変わりました。Tankard が読み込み直しています。完了してからもう一度お試しください。";
 "Homebrew's record keeps saying %@. Tankard pins the app so it isn't upgraded again; Reinstall gets the newer version back." = "Homebrew の記録は %@ のままです。再びアップグレードされないよう、Tankard がアプリをピン留めします。「再インストール」で新しいバージョンに戻せます。";
 "Homebrew's sbin folder isn't in your PATH" = "Homebrewのsbinフォルダが PATH にありません";
 "How adopting works" = "引き継ぎの仕組み";

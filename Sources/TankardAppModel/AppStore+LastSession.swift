@@ -73,7 +73,7 @@ public struct HeldInstallMarker: Codable, Equatable, Sendable {
             switch result {
             case .finished: outcome = .succeeded
             case .unchanged: outcome = .cancelled
-            case .partlyInstalled: outcome = .failed
+            case .partlyInstalled, .notLinked: outcome = .failed
             case .unknown, .stillRunning: outcome = .unknown
             }
             return HistoryEntry(startedAt: startedAt, duration: 0, command: BrewCommands.display(args), arguments: args,

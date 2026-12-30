@@ -111,7 +111,8 @@ public struct StatusClassifier: Sendable {
             installedVersion: installed,
             installedVersions: kegs.map(\.version),
             currentVersion: current,
-            requested: latest.installedOnRequest ?? !(latest.installedAsDependency ?? false),
+            // An older version asked for by name counts too.
+            requested: kegs.contains { $0.installedOnRequest == true } || latest.installedOnRequest ?? !(latest.installedAsDependency ?? false),
             pinned: f.pinned,
             kegOnly: f.kegOnly,
             deprecated: f.deprecated ?? false,
@@ -140,6 +141,8 @@ public struct StatusClassifier: Sendable {
             conflictsWithReasons: f.conflictsWithReasons,
             requiresLinux: f.requiresLinux,
             macosMinimum: f.macosRequirement?.version,
+            macosMaximum: f.macosMaximum,
+            requiredArch: f.requiredArch.isEmpty ? nil : f.requiredArch,
             hasPostInstall: f.hasPostInstall,
             formerIDs: Self.formerIDs("formula", tap: f.tap, names: f.oldnames)
         )

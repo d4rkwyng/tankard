@@ -155,8 +155,12 @@
 "%@ → %@: versions can't be compared, so only \"All versions\" upgrades it; upgrade by hand" = "%@ → %@ : les versions ne sont pas comparables, donc seul « Toutes les versions » le met à niveau ; à faire manuellement";
 "%@'s signature doesn't check out, so Tankard didn't move it. It is still at %@." = "La signature de %1$@ n’est pas valide, Tankard ne l’a donc pas déplacé. L’app est toujours dans %2$@.";
 "%@'s system extension is still the old version." = "L’extension système de %@ est encore l’ancienne version.";
+"%@, but brew couldn't remove its background service (%@) because Tankard's password dialog didn't open." = "%@, mais brew n’a pas pu supprimer son service en arrière-plan (%@), car la fenêtre du mot de passe de Tankard ne s’est pas ouverte.";
 "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled." = "%@, mais brew n’a pas pu supprimer son service en arrière-plan (%@), car la fenêtre du mot de passe a été annulée.";
+"%@, but brew couldn't remove its background service (%@) because the screen locked." = "%@, mais brew n’a pas pu supprimer son service en arrière-plan (%@), car l’écran s’est verrouillé.";
+"%@, but brew skipped a step that needed your password (Tankard's password dialog didn't open)." = "%@, mais brew a sauté une étape qui demandait votre mot de passe (la fenêtre du mot de passe de Tankard ne s’est pas ouverte).";
 "%@, but brew skipped a step that needed your password (the password dialog was cancelled)." = "%@, mais brew a sauté une étape qui demandait votre mot de passe (la fenêtre du mot de passe a été annulée).";
+"%@, but brew skipped a step that needed your password (the screen locked)." = "%@, mais brew a sauté une étape qui demandait votre mot de passe (l’écran s’est verrouillé).";
 "%@, including %@" = "%@, dont %@";
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@. Dû maintenant : s’exécute quand le Mac est sur secteur et inactif";
 "%@. Next run: %@" = "%@. Prochaine exécution : %@";
@@ -769,6 +773,7 @@
 "Homebrew's official uninstaller" = "Désinstalleur officiel de Homebrew";
 "Homebrew's own check-up. Looking changes nothing." = "Le bilan intégré de Homebrew. Le consulter ne change rien.";
 "Homebrew's own files have local changes" = "Les fichiers propres à Homebrew ont des modifications locales";
+"Homebrew's package source changed since Tankard read your packages. Tankard is reading them again. Try again when it's done." = "La source des paquets de Homebrew a changé depuis que Tankard a lu vos paquets. Tankard les relit. Réessayez quand ce sera terminé.";
 "Homebrew's record keeps saying %@. Tankard pins the app so it isn't upgraded again; Reinstall gets the newer version back." = "L'enregistrement de Homebrew indique toujours %@. Tankard épingle l'app pour qu'elle ne soit pas remise à niveau ; Réinstaller rétablit la version plus récente.";
 "Homebrew's sbin folder isn't in your PATH" = "Le dossier sbin de Homebrew n’est pas dans votre PATH";
 "How adopting works" = "Fonctionnement de l'adoption";

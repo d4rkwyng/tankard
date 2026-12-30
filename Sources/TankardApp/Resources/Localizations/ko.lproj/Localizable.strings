@@ -155,8 +155,12 @@
 "%@ → %@: versions can't be compared, so only \"All versions\" upgrades it; upgrade by hand" = "%@ → %@: 버전을 비교할 수 없어 \"모든 버전\"에서만 업그레이드됩니다. 직접 업그레이드하세요";
 "%@'s signature doesn't check out, so Tankard didn't move it. It is still at %@." = "%1$@의 서명이 올바르지 않아 Tankard가 이동하지 않았습니다. 아직 %2$@에 있습니다.";
 "%@'s system extension is still the old version." = "%@의 시스템 확장은 아직 이전 버전입니다.";
+"%@, but brew couldn't remove its background service (%@) because Tankard's password dialog didn't open." = "%@. 하지만 Tankard의 암호 대화상자가 열리지 않아 brew가 백그라운드 서비스(%@)를 제거하지 못했습니다.";
 "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled." = "%@. 하지만 암호 대화상자가 취소되어 brew가 백그라운드 서비스(%@)를 제거하지 못했습니다.";
+"%@, but brew couldn't remove its background service (%@) because the screen locked." = "%@. 하지만 화면이 잠겨서 brew가 백그라운드 서비스(%@)를 제거하지 못했습니다.";
+"%@, but brew skipped a step that needed your password (Tankard's password dialog didn't open)." = "%@. 하지만 brew가 암호가 필요한 단계를 건너뛰었습니다(Tankard의 암호 대화상자가 열리지 않음).";
 "%@, but brew skipped a step that needed your password (the password dialog was cancelled)." = "%@. 하지만 brew가 암호가 필요한 단계를 건너뛰었습니다(암호 대화상자가 취소됨).";
+"%@, but brew skipped a step that needed your password (the screen locked)." = "%@. 하지만 brew가 암호가 필요한 단계를 건너뛰었습니다(화면이 잠김).";
 "%@, including %@" = "%@, %@ 포함";
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@. 실행 시점: Mac이 AC 전원에 연결되어 유휴 상태일 때 실행됩니다";
 "%@. Next run: %@" = "%@. 다음 실행: %@";
@@ -769,6 +773,7 @@
 "Homebrew's official uninstaller" = "Homebrew 공식 제거 프로그램";
 "Homebrew's own check-up. Looking changes nothing." = "Homebrew 자체 점검입니다. 살펴보기만 하며 아무것도 바꾸지 않습니다.";
 "Homebrew's own files have local changes" = "Homebrew 자체 파일에 로컬 변경 사항이 있음";
+"Homebrew's package source changed since Tankard read your packages. Tankard is reading them again. Try again when it's done." = "Tankard가 패키지를 읽은 이후 Homebrew의 패키지 출처가 바뀌었습니다. Tankard가 다시 읽는 중입니다. 완료되면 다시 시도하세요.";
 "Homebrew's record keeps saying %@. Tankard pins the app so it isn't upgraded again; Reinstall gets the newer version back." = "Homebrew 기록에는 계속 %@(으)로 표시됩니다. Tankard가 앱을 고정해 다시 업그레이드되지 않게 합니다. 재설치하면 새 버전으로 돌아갑니다.";
 "Homebrew's sbin folder isn't in your PATH" = "Homebrew의 sbin 폴더가 PATH에 없음";
 "How adopting works" = "가져오기 작동 방식";

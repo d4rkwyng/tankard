@@ -111,6 +111,14 @@ public struct CleanupDryRun: Sendable, Equatable {
             let path = String(line.dropFirst(prefix.count))
             return Item(path: path, sizeText: nil, bytes: nil, files: nil, kind: .other)
         }
+        // The npm and pnpm caches: "Would prune 12 file(s) from: <path>"
+        // (cleanup/cache.rb). No size; the total counts it.
+        for prefix in ["Would prune ", "Pruning "] where line.hasPrefix(prefix) {
+            guard let from = line.range(of: " file(s) from: ") else { continue }
+            let count = line[line.index(line.startIndex, offsetBy: prefix.count)..<from.lowerBound].replacingOccurrences(of: ",", with: "")
+            guard let files = Int(count) else { continue }
+            return Item(path: String(line[from.upperBound...]), sizeText: nil, bytes: nil, files: files, kind: .download)
+        }
         let prefixes = ["Would remove: ", "Removing: "]
         guard let prefix = prefixes.first(where: line.hasPrefix) else { return nil }
         var rest = String(line.dropFirst(prefix.count))

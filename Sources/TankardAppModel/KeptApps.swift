@@ -55,6 +55,8 @@ public struct KeptAppRecord: Codable, Sendable, Equatable, Hashable {
     public var owner: ProcessMark
     /// Put back while Homebrew's record said this version.
     public var putBackOver: String?
+    /// Put back, and the pin that keeps it hasn't been tried yet.
+    public var pinPending: Bool?
 }
 
 /// A process, told apart from a later one with the same number.
@@ -525,10 +527,14 @@ public final class KeptApps: Sendable {
     /// Puts `copy` in the place of the app Homebrew installed (`recorded`).
     /// `isOpen` is asked right before the apps change places, and after.
     public func putBack(_ copy: KeptApp, recorded: String, isOpen: @escaping @Sendable () async -> Bool) async -> PutBackOutcome {
-        let claimed = live.withLock { l in
-            guard !l.removing.contains(copy.id) else { return false }
-            l.active.insert(copy.id)
-            return true
+        // `settle` deletes older copies: not one that is claimed here, and
+        // none is claimed while it works.
+        let claimed = work.withLock {
+            live.withLock { l in
+                guard !l.removing.contains(copy.id) else { return false }
+                l.active.insert(copy.id)
+                return true
+            }
         }
         guard claimed else { return .unchanged(.copyDamaged) }
         defer { _ = live.withLock { $0.active.remove(copy.id) } }
@@ -592,6 +598,10 @@ public final class KeptApps: Sendable {
         } else {
             var record = copy.record
             record.putBackOver = recorded
+            record.pinPending = true
+            // One left from an upgrade that went wrong: it is a previous
+            // version now, and stays although the app in place equals it.
+            if record.state == .stranded { record.state = .kept }
             do { try save(record, in: copy.id) } catch { failure = .journal(error.localizedDescription) }
         }
         if let failure {
@@ -616,6 +626,15 @@ public final class KeptApps: Sendable {
         return .done(newerLeftAt: nil)
     }
 
+    /// The pin after a put-back was tried, or the user was told it is missing.
+    public func pinSettled(_ id: String) {
+        work.withLock {
+            guard var c = read(id), c.record.pinPending != nil else { return }
+            c.record.pinPending = nil
+            try? save(c.record, in: id)
+        }
+    }
+
     /// Put-backs that were cut off, from what is on disk now. Deletes no
     /// app; a journal with nothing left to report goes.
     public func interrupted() -> [Interrupted] {
@@ -633,6 +652,8 @@ public final class KeptApps: Sendable {
             let older = copy?.onDisk == true && inPlace.map(Journal.Version.init) != j.newer
             if older, copy?.record.putBackOver == nil {
                 copy?.record.putBackOver = j.recorded
+                copy?.record.pinPending = true
+                if copy?.record.state == .stranded { copy?.record.state = .kept }
                 if let copy { try? save(copy.record, in: copy.id) }
             }
             let other = stagedThere ? AppReplaceSafety.info(at: staged).flatMap { isUsable($0, at: staged, j, copy) ? $0 : nil } : nil

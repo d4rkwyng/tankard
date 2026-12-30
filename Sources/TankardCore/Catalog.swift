@@ -132,6 +132,8 @@ public struct CatalogEntry: Sendable, Identifiable, Equatable {
         // 0.8.6 (VM test L3): brew info has no bottle for it either; the
         // tap file showed a ready-made download, and its version.
         if bottle == .prebuilt, e.bottle == .fromSource { e.bottle = .prebuilt }
+        // And the other way: the file runs a compiler, whatever its URL looks like.
+        if bottle == .fromSource, e.bottle == .prebuilt { e.bottle = .fromSource }
         if e.version == nil { e.version = version }
         e.untrustedTap = untrustedTap || e.untrustedTap
         e.keyDesc = (e.desc ?? "").lowercased()
@@ -199,6 +201,8 @@ public struct CatalogBuilder: Sendable {
         e.conflictsWithReasons = f.conflictsWithReasons
         e.requiresLinux = f.requiresLinux
         e.macosMinimum = f.macosRequirement?.version
+        e.macosMaximum = f.macosMaximum
+        e.requiredArch = f.requiredArch
         e.hasPostInstall = f.hasPostInstall
         e.caveats = f.caveats
         return e

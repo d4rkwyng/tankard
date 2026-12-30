@@ -75,6 +75,11 @@ public enum CaskUpgradeAppBackupParser {
             }
         }
         guard sawMove else { return nil }
+        // The copy to the Caskroom failed (a full disk): the app never moved.
+        if backup.applicationsPath == nil, lines[(lastMove + 1)...].contains(where: {
+            let line = stripHeading($0)
+            return line.hasPrefix("Error: ") && line.contains("Failure while executing") && line.contains("/bin/cp") && line.contains(".homebrew-backup-")
+        }) { return nil }
         guard let revert = lines.lastIndex(where: { stripHeading($0).localizedCaseInsensitiveContains("Reverting upgrade") }),
               revert > lastMove else { return backup }
         // "Rolling back the failed upgrade of foo also failed: …"
@@ -88,7 +93,7 @@ public enum CaskUpgradeAppBackupParser {
 
     /// Lines belonging to `caskName` in a log that upgrades several casks.
     /// No matching `==> Upgrading` marker: the whole log (one cask).
-    static func section(_ lines: [String], caskName: String?) -> [String] {
+    public static func section(_ lines: [String], caskName: String?) -> [String] {
         guard let caskName, !caskName.isEmpty else { return lines }
         var starts: [(Int, String)] = []
         for (i, raw) in lines.enumerated() {

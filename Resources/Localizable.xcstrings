@@ -8272,6 +8272,58 @@
         }
       }
     },
+    "%@, but brew couldn't remove its background service (%@) because Tankard's password dialog didn't open.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, aber brew konnte den Hintergrunddienst (%@) nicht entfernen, weil sich der Passwortdialog von Tankard nicht geöffnet hat."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, pero brew no pudo eliminar su servicio en segundo plano (%@) porque no se abrió el cuadro de contraseña de Tankard."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, mais brew n’a pas pu supprimer son service en arrière-plan (%@), car la fenêtre du mot de passe de Tankard ne s’est pas ouverte."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, ma brew non ha potuto rimuovere il servizio in background (%@) perché la finestra della password di Tankard non si è aperta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@。ただしTankardのパスワードダイアログが開かなかったため、brewはバックグラウンドサービス(%@)を削除できませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. 하지만 Tankard의 암호 대화상자가 열리지 않아 brew가 백그라운드 서비스(%@)를 제거하지 못했습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, mas o brew não conseguiu remover o serviço em segundo plano (%@) porque a janela de senha do Tankard não abriu."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，但由于 Tankard 的密码对话框没有打开，brew 无法移除其后台服务（%@）。"
+          }
+        }
+      }
+    },
     "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled.": {
       "localizations": {
         "de": {
@@ -8324,6 +8376,110 @@
         }
       }
     },
+    "%@, but brew couldn't remove its background service (%@) because the screen locked.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, aber brew konnte den Hintergrunddienst (%@) nicht entfernen, weil der Bildschirm gesperrt wurde."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, pero brew no pudo eliminar su servicio en segundo plano (%@) porque se bloqueó la pantalla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, mais brew n’a pas pu supprimer son service en arrière-plan (%@), car l’écran s’est verrouillé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, ma brew non ha potuto rimuovere il servizio in background (%@) perché lo schermo si è bloccato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@。ただし画面がロックされたため、brewはバックグラウンドサービス(%@)を削除できませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. 하지만 화면이 잠겨서 brew가 백그라운드 서비스(%@)를 제거하지 못했습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, mas o brew não conseguiu remover o serviço em segundo plano (%@) porque a tela foi bloqueada."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，但由于屏幕已锁定，brew 无法移除其后台服务（%@）。"
+          }
+        }
+      }
+    },
+    "%@, but brew skipped a step that needed your password (Tankard's password dialog didn't open).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, aber brew hat einen Schritt übersprungen, der dein Passwort brauchte (der Passwortdialog von Tankard hat sich nicht geöffnet)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, pero brew omitió un paso que necesitaba tu contraseña (no se abrió el cuadro de contraseña de Tankard)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, mais brew a sauté une étape qui demandait votre mot de passe (la fenêtre du mot de passe de Tankard ne s’est pas ouverte)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, ma brew ha saltato un passaggio che richiedeva la password (la finestra della password di Tankard non si è aperta)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@。ただしパスワードが必要な手順をbrewがスキップしました(Tankardのパスワードダイアログが開きませんでした)。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. 하지만 brew가 암호가 필요한 단계를 건너뛰었습니다(Tankard의 암호 대화상자가 열리지 않음)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, mas o brew pulou uma etapa que precisava da sua senha (a janela de senha do Tankard não abriu)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，但 brew 跳过了一个需要密码的步骤（Tankard 的密码对话框没有打开）。"
+          }
+        }
+      }
+    },
     "%@, but brew skipped a step that needed your password (the password dialog was cancelled).": {
       "localizations": {
         "de": {
@@ -8372,6 +8528,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@，但 brew 跳过了一个需要密码的步骤（密码对话框已取消）。"
+          }
+        }
+      }
+    },
+    "%@, but brew skipped a step that needed your password (the screen locked).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, aber brew hat einen Schritt übersprungen, der dein Passwort brauchte (der Bildschirm wurde gesperrt)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, pero brew omitió un paso que necesitaba tu contraseña (se bloqueó la pantalla)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, mais brew a sauté une étape qui demandait votre mot de passe (l’écran s’est verrouillé)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, ma brew ha saltato un passaggio che richiedeva la password (lo schermo si è bloccato)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@。ただしパスワードが必要な手順をbrewがスキップしました(画面がロックされました)。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. 하지만 brew가 암호가 필요한 단계를 건너뛰었습니다(화면이 잠김)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, mas o brew pulou uma etapa que precisava da sua senha (a tela foi bloqueada)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，但 brew 跳过了一个需要密码的步骤（屏幕已锁定）。"
           }
         }
       }
@@ -44631,6 +44839,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homebrew 자체 파일에 로컬 변경 사항이 있음"
+          }
+        }
+      }
+    },
+    "Homebrew's package source changed since Tankard read your packages. Tankard is reading them again. Try again when it's done.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Paketquelle von Homebrew hat sich geändert, seit Tankard deine Pakete gelesen hat. Tankard liest sie erneut. Versuche es danach noch einmal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El origen de los paquetes de Homebrew cambió desde que Tankard leyó tus paquetes. Tankard los está leyendo de nuevo. Vuelve a intentarlo cuando termine."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La source des paquets de Homebrew a changé depuis que Tankard a lu vos paquets. Tankard les relit. Réessayez quand ce sera terminé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’origine dei pacchetti di Homebrew è cambiata da quando Tankard ha letto i tuoi pacchetti. Tankard li sta rileggendo. Riprova al termine."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard がパッケージを読み込んだ後に、Homebrew のパッケージの取得元が変わりました。Tankard が読み込み直しています。完了してからもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankard가 패키지를 읽은 이후 Homebrew의 패키지 출처가 바뀌었습니다. Tankard가 다시 읽는 중입니다. 완료되면 다시 시도하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A origem dos pacotes do Homebrew mudou desde que o Tankard leu seus pacotes. O Tankard está lendo-os de novo. Tente novamente quando terminar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自 Tankard 读取你的软件包以来，Homebrew 的软件包来源已更改。Tankard 正在重新读取。完成后请重试。"
           }
         }
       }

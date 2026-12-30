@@ -64,7 +64,7 @@ public enum CrashWatch {
             var app = app
             if app.crashedAt == nil {
                 app.crashedAt = reports.compactMap { crashTime($0, executable: app.executable, timeZone: timeZone) }
-                    .filter { $0 > app.upgradedAt && $0 <= app.upgradedAt.addingTimeInterval(window) }.min()
+                    .filter { $0 >= app.upgradedAt.rounded && $0 <= app.upgradedAt.addingTimeInterval(window) }.min()
             }
             let until = app.crashedAt?.addingTimeInterval(shownFor) ?? app.upgradedAt.addingTimeInterval(window)
             return now <= until ? app : nil
@@ -80,11 +80,29 @@ public enum CrashWatch {
         return new + ((try? files.contentsOfDirectory(atPath: folder + "/Retired")) ?? [])
     }
 
+    /// When the new app began: Homebrew can open it again before it ends, and
+    /// a crash then counts. The date macOS gives an app, or the Contents
+    /// folder Homebrew moves into the old one's folder, when it lands there.
+    static func placedAt(_ path: String, done: Date, added: (String) -> Date?) -> Date {
+        guard let placed = [added(path), added(path + "/Contents")].compactMap({ $0 }).max(),
+              placed < done, done.timeIntervalSince(placed) < 3600 else { return done }
+        return placed
+    }
+
+    public static func addedToFolder(_ path: String) -> Date? {
+        (try? URL(fileURLWithPath: path).resourceValues(forKeys: [.addedToDirectoryDateKey]))?.addedToDirectoryDate
+    }
+
     public static func executable(ofApp path: String) -> String? {
         guard let data = FileManager.default.contents(atPath: path + "/Contents/Info.plist"),
               let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] else { return nil }
         return plist["CFBundleExecutable"] as? String
     }
+}
+
+private extension Date {
+    /// To the second, as in a report's name.
+    var rounded: Date { Date(timeIntervalSinceReferenceDate: timeIntervalSinceReferenceDate.rounded(.down)) }
 }
 
 /// The banner for one app.
@@ -121,7 +139,7 @@ extension AppStore {
     /// a crash of one of several can't be told from its name alone.
     func noteUpgradedApps(_ done: [(package: Package, at: Date)]) {
         guard deps.crashReports != nil else { return }
-        let read = deps.appExecutable
+        let read = deps.appExecutable, added = deps.appAddedAt
         let found = done.compactMap { d -> (Package, Date, String, String)? in
             guard d.package.kind == .cask, !AdminPassword.isSelfCask(d.package), let version = d.package.currentVersion,
                   let path = d.package.appPaths?.first, d.package.appPaths?.count == 1 else { return nil }
@@ -132,7 +150,8 @@ extension AppStore {
             let apps = await Task.detached {
                 found.compactMap { p, at, version, path -> UpgradedApp? in
                     guard let exe = read(path), CrashWatch.canWatch(executable: exe) else { return nil }
-                    return UpgradedApp(id: p.id, name: KeptApps.appName(path), executable: exe, version: version, upgradedAt: at)
+                    return UpgradedApp(id: p.id, name: KeptApps.appName(path), executable: exe, version: version,
+                                       upgradedAt: CrashWatch.placedAt(path, done: at, added: added))
                 }
             }.value
             // A new upgrade starts over; the same one, reported again by a retry, doesn't.

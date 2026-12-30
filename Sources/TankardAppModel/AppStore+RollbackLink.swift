@@ -88,15 +88,20 @@ extension AppStore {
 
     /// After the launch read: what a rollback of the last session left
     /// unlinked and brew still lists that way. A failed read keeps the
-    /// record for the next launch.
+    /// record for the next launch, and a partial one what it doesn't list.
     func reportUnlinkedRollbacks() {
         guard let data = settings.defaults.data(forKey: UnlinkedRollback.key) else { return }
         guard let saved = try? JSONDecoder().decode([UnlinkedRollback].self, from: data) else {
             settings.defaults.removeObject(forKey: UnlinkedRollback.key)
             return
         }
-        guard report != nil, error == nil else { return }
-        settings.defaults.removeObject(forKey: UnlinkedRollback.key)
+        guard let report, error == nil else { return }
+        let unread = report.inventoryComplete ? [] : saved.filter { r in !packages.contains { $0.id == r.packageID } }
+        if unread.isEmpty {
+            settings.defaults.removeObject(forKey: UnlinkedRollback.key)
+        } else if unread.count < saved.count, let data = try? JSONEncoder().encode(unread) {
+            settings.defaults.set(data, forKey: UnlinkedRollback.key)
+        }
         unlinkedRollbackLines = saved.filter { r in
             packages.contains {
                 $0.id == r.packageID && $0.installedVersions.contains(r.version) && $0.linked == false && $0.kegOnly != true

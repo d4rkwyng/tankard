@@ -479,7 +479,7 @@ public extension AppStore {
     /// 0.8.5: and the installed pkg casks' receipts (`receiptIDs`).
     nonisolated static func liveAdoptLoader(fetcher: APIFetcher, receiptIDs: [String] = []) -> AdoptLoader {
         { @Sendable in
-            let (casks, _, _) = try await fetcher.fetch("cask.json", decode: APICatalogPayload.casks)
+            let (casks, _, _) = try await fetcher.fetch("cask.json", decode: { try APICatalogPayload.casks($0) })
             let index = AdoptIndex(casks: casks.map(AdoptCask.init))
             let apps = AppScanner.scan()
             let receipts = await PkgReceipts.live(ids: receiptIDs)

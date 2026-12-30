@@ -170,7 +170,7 @@ public enum HomebrewChanges {
 
     public static func paths(prefix: String, cellar: String) -> [String] {
         [cellar, prefix + "/Caskroom", prefix + "/opt", prefix + "/var/homebrew/linked",
-         prefix + "/var/homebrew/pinned", prefix + "/var/homebrew"]
+         prefix + "/var/homebrew/pinned", prefix + "/var/homebrew/pinned_casks", prefix + "/var/homebrew"]
     }
 
     /// The folders whose entries' dates count too.

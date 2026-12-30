@@ -103,9 +103,13 @@ public enum BrewfileParser {
     /// installed.", "→ Tap user/repo needs to be tapped." Anything else
     /// (warnings, the summary lines) is ignored.
     public static func missing(_ lines: [String]) -> [BrewfileEntry] {
+        // brew's `check_label`s (bundle/*.rb); the ones with two words last,
+        // so that the second isn't read as part of the name.
         let kinds: [(String, BrewfileKind?)] = [("Tap ", .tap), ("Formula ", .formula), ("Cask ", .cask),
-                                                ("App Store app ", .mas), ("Mas ", .mas),
-                                                ("VSCode extension ", .vscode), ("Vscode ", .vscode)]
+                                                ("App Store app ", .mas), ("Mas ", .mas), ("App ", .mas),
+                                                ("VSCode Extension ", .vscode), ("VSCode extension ", .vscode), ("Vscode ", .vscode),
+                                                ("Go Package ", nil), ("Cargo Package ", nil), ("npm Package ", nil), ("uv Tool ", nil),
+                                                ("Krew Plugin ", nil), ("WinGet Package ", nil), ("Flatpak ", nil)]
         var out: [BrewfileEntry] = []
         for raw in lines {
             var s = raw.trimmingCharacters(in: .whitespaces)
@@ -184,8 +188,9 @@ public enum BrewfileTapScanner {
             return (name, .url(url))
         }
         // `tap "a/b", force_auto_update: true`: keyword options, no URL.
+        // `Remotes::TOOLS` is a constant.
         if let colon = tail.firstIndex(of: ":"), tail[..<colon].allSatisfy({ $0.isLetter || $0.isNumber || $0 == "_" }),
-           !tail[..<colon].isEmpty {
+           !tail[..<colon].isEmpty, !tail[colon...].hasPrefix("::") {
             return (name, .standard)
         }
         return (name, .unreadable)

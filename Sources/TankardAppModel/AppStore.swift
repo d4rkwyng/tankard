@@ -110,6 +110,7 @@ public final class AppStore {
         /// where nothing is watched), and an app's program name.
         public var crashReports: (@Sendable () -> [String]?)?
         public var appExecutable: @Sendable (String) -> String? = { CrashWatch.executable(ofApp: $0) }
+        public var appAddedAt: @Sendable (String) -> Date? = { CrashWatch.addedToFolder($0) }
         /// Reads a folder's size for the Storage view (nil: tests and demo
         /// mode, which never look at this Mac's folders).
         public var measureFolder: (@Sendable (String) throws -> FolderSize?)?
@@ -1646,8 +1647,11 @@ public final class AppStore {
             await refreshAccountRunability()
             return false
         }
-        // The welcome screen is up and the installer is still working.
-        if homebrewState.needsWelcome, await installerStillWorking(client) {
+        // The welcome screen is up and the installer is still working. Or
+        // Tankard was opened in the middle: Homebrew has no Ruby yet.
+        var unfinished = false
+        if homebrewState == .checking, report == nil { unfinished = await homebrewSetup(client)?.rubyReady == false }
+        if homebrewState.needsWelcome || unfinished, await installerStillWorking(client) {
             homebrewState = .installing
             return false
         }
@@ -1794,6 +1798,18 @@ public final class AppStore {
         }
     }
 
+    /// Intelbrew was turned on or off outside Tankard since the list was read
+    /// (the saved one at launch): what it says about bottles, and the
+    /// environment of a run, would be for the other. Read again instead.
+    private func intelbrewChanged() async -> Bool {
+        guard let shown = report?.intelbrew, let client = try? resolvedClient() else { return false }
+        guard await client.detectIntelbrew().detected != shown.detected else { return false }
+        markStatusStale()
+        showBusyNotice(String(localized: "Homebrew's package source changed since Tankard read your packages. Tankard is reading them again. Try again when it's done."))
+        Task { await refresh(manual: false) }
+        return true
+    }
+
     func updateCommand(_ client: BrewClient) async -> QueuedCommand {
         let args = ["update"]
         // 0.9.17: always asked now. The report may be the saved one, from
@@ -1919,7 +1935,8 @@ public final class AppStore {
     /// lists them, with "Also remove these"). Never the ones that were
     /// unused before: those stay for Remove Unused Dependencies.
     public func uninstallOrphans(of p: Package) -> [Package] {
-        dependencyGraph.orphans(afterRemoving: [p], keeping: noCleanupFormulae)
+        let client = try? resolvedClient()
+        return dependencyGraph.orphans(afterRemoving: [p], keeping: noCleanupFormulae) { client?.intentUnknown($0) ?? false }
     }
 
     /// HOMEBREW_NO_CLEANUP_FORMULAE: brew's autoremove leaves these formulae
@@ -2205,8 +2222,8 @@ public final class AppStore {
         // after them failed): the targets and the plan would be the old
         // ones. A fresh read is asked for; the next Upgrade uses it.
         guard !statusStale else { return rereadStaleStatus() }
-        let targets = upgradeTargets(packages)
-        guard !targets.isEmpty else { return }
+        // The plan lists only what this account can run.
+        guard let targets = packagesAllowedOnThisAccount(upgradeTargets(packages)), !targets.isEmpty else { return }
         await refreshRemotePolicy()
         // 0.9.10: while remote, connection-critical casks are left out of
         // Upgrade All, and class B ones can't run (see RemoteUpgrade).
@@ -3175,6 +3192,7 @@ public final class AppStore {
         // A run that waited on App Management since Confirm takes a fresh one.
         let waited = action == .upgrade && (grantChecked || skipGate)
         if waited { remoteReading = nil }
+        if [.upgrade, .install, .reinstall, .replaceBottle].contains(action), await intelbrewChanged() { return }
         await refreshRemotePolicy()
         if waited, !statusStale, !newRunBlocked, !remoteSplitStillHolds(requested, origin: origin) { return }
         let policy = remotePolicyNow()

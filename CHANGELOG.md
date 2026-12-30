@@ -13,6 +13,22 @@ are its section below (`Scripts/changelog-section.sh`).
 - **An uninstall that was still running when you clicked Quit Anyway is recorded as an uninstall.** The next launch called it an upgrade.
 - **Adopt doesn't install a second copy** when `HOMEBREW_CASK_OPTS` in brew.env sends apps to another folder. Tankard says so and adopts nothing.
 - **The Terminal commands for going back to an older version work for more packages:** those from other taps, and those with an @ in their name, such as `openssl@3`.
+- **Put Back is more careful.** If it can't put the app back, it no longer pins the cask. A copy left over from an interrupted upgrade keeps its record, copies aren't cleaned up while one is being put back, and if Tankard closes before the pin, it tells you.
+- **Stop After Current also stops the retries** of apps that share one password.
+- **Tankard says when an upgraded package was left unlinked** or without a step that needed your password, and why no password was given: you cancelled, the screen locked, or the dialog didn't open.
+- **A standard user's upgrade plan lists only what that account can upgrade.**
+- **Automatic upgrades report more accurately.** Dependencies that were already upgraded aren't listed as skipped, an old run isn't shown as new when the log can't be read, and a crash right after Homebrew reopens an app counts.
+- **Remove Unused Dependencies and uninstall keep packages you asked for by name in an older version,** and those whose reason Homebrew didn't record.
+- **A half-removed app is found when its cask has since renamed the app.**
+- **The list of settings to delete with an app includes more of its background services.**
+- **Clean Up lists the npm and pnpm caches** it already counted.
+- **Brewfiles:** Go, Cargo and other packages get their right names from current Homebrew, and a tap address Tankard can't read is no longer taken for the usual one.
+- **Services shows the state after Start, Stop or Restart,** also when an older read was still running.
+- **Tankard warns when a formula needs another kind of Mac or an older macOS.**
+- **Bottle answers are right in more cases:** an Intel Homebrew with its packages inside its own folder, a tap whose file runs a compiler, and dependencies and versions that differ by macOS version in Discover.
+- **A cask pinned in Terminal shows as pinned** without a Refresh.
+- **If Intelbrew was turned on or off outside Tankard, Tankard reads your packages again** before it installs or upgrades.
+- **Opening Tankard while Homebrew is still being installed waits for it** the first time too.
 
 ## [0.9.22] - 2026-12-30
 

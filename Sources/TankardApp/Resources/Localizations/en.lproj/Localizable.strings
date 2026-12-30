@@ -155,8 +155,12 @@
 "%@ → %@: versions can't be compared, so only \"All versions\" upgrades it; upgrade by hand" = "%@ → %@: versions can't be compared, so only \"All versions\" upgrades it; upgrade by hand";
 "%@'s signature doesn't check out, so Tankard didn't move it. It is still at %@." = "%@'s signature doesn't check out, so Tankard didn't move it. It is still at %@.";
 "%@'s system extension is still the old version." = "%@'s system extension is still the old version.";
+"%@, but brew couldn't remove its background service (%@) because Tankard's password dialog didn't open." = "%@, but brew couldn't remove its background service (%@) because Tankard's password dialog didn't open.";
 "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled." = "%@, but brew couldn't remove its background service (%@) because the password dialog was cancelled.";
+"%@, but brew couldn't remove its background service (%@) because the screen locked." = "%@, but brew couldn't remove its background service (%@) because the screen locked.";
+"%@, but brew skipped a step that needed your password (Tankard's password dialog didn't open)." = "%@, but brew skipped a step that needed your password (Tankard's password dialog didn't open).";
 "%@, but brew skipped a step that needed your password (the password dialog was cancelled)." = "%@, but brew skipped a step that needed your password (the password dialog was cancelled).";
+"%@, but brew skipped a step that needed your password (the screen locked)." = "%@, but brew skipped a step that needed your password (the screen locked).";
 "%@, including %@" = "%@, including %@";
 "%@. Due now: runs when the Mac is on AC power and idle" = "%@. Due now: runs when the Mac is on AC power and idle";
 "%@. Next run: %@" = "%@. Next run: %@";
@@ -769,6 +773,7 @@
 "Homebrew's official uninstaller" = "Homebrew's official uninstaller";
 "Homebrew's own check-up. Looking changes nothing." = "Homebrew's own check-up. Looking changes nothing.";
 "Homebrew's own files have local changes" = "Homebrew's own files have local changes";
+"Homebrew's package source changed since Tankard read your packages. Tankard is reading them again. Try again when it's done." = "Homebrew's package source changed since Tankard read your packages. Tankard is reading them again. Try again when it's done.";
 "Homebrew's record keeps saying %@. Tankard pins the app so it isn't upgraded again; Reinstall gets the newer version back." = "Homebrew's record keeps saying %@. Tankard pins the app so it isn't upgraded again; Reinstall gets the newer version back.";
 "Homebrew's sbin folder isn't in your PATH" = "Homebrew's sbin folder isn't in your PATH";
 "How adopting works" = "How adopting works";
