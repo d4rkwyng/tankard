@@ -72,8 +72,8 @@ public enum CrashWatch {
     }
 
     /// The names in the user's reports folder. nil: it can't be listed.
-    public static func liveReports() -> [String]? {
-        try? FileManager.default.contentsOfDirectory(atPath: NSHomeDirectory() + "/Library/Logs/DiagnosticReports")
+    public static func liveReports(in folder: String = NSHomeDirectory() + "/Library/Logs/DiagnosticReports") -> [String]? {
+        try? FileManager.default.contentsOfDirectory(atPath: folder)
     }
 
     public static func executable(ofApp path: String) -> String? {
