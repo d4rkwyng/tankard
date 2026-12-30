@@ -6,7 +6,7 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
-## [0.9.21] - 2026-12-29
+## [0.9.21] - 2026-12-30
 
 ### Added
 - **Tankard tells you when an app crashes after its upgrade.** If an app crashes within a day of being upgraded, the window says so. With **Keep the previous version after upgrades** on, **Put Back…** is right there. Tankard looks only at the names of macOS's crash reports and never opens one.
