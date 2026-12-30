@@ -65,7 +65,9 @@ Or use `Tankard.zip` as above. [Releases](https://github.com/d4rkwyng/tankard/re
 
 Write-up: [Intelbrew and Tankard](https://mindtricks.io/blog/20261117-intelbrew-tankard).
 
-## License
+## Credits and license
+
+Built by d4rkwyng with a mix of AI models.
 
 BSD-2-Clause, like Homebrew and Intelbrew; see [LICENSE](LICENSE). Dracula theme colors by
 [Dracula Theme](https://draculatheme.com), MIT license. Tankard is an independent app, not
