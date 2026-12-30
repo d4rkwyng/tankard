@@ -16,7 +16,7 @@ ready to upgrade, with brew run for you when you click. On a Mac with
 [Intelbrew](https://github.com/d4rkwyng/intelbrew) (Homebrew with prebuilt Intel bottles),
 it shows whose bottle each package came from.
 
-<img src="docs/images/screenshot.png" alt="Tankard in its Tankard theme: the Installed list with bottle, installed-without-a-bottle and cask badges, upgrades ready, a vulnerable openssl@3, self-updating apps marked with a circular arrow, the filter bar and the detail pane for google-chrome" width="1040">
+<img src="docs/images/screenshot.png" alt="Tankard in its Tankard theme: the Installed list with bottle, installed-without-a-bottle and cask badges, upgrades ready, a vulnerable openssl@3, self-updating apps marked with a circular arrow, the filter bar and the details for cmake: an upgrade ready, with a What's Changed link" width="1040">
 
 ## Features
 
@@ -27,9 +27,9 @@ it shows whose bottle each package came from.
 - **Discover**: browse the 50 most installed packages, or search and install any formula or cask, bottles first, with a warning when a package conflicts with one you have or doesn't support this Mac.
 - **Adopt Apps**: hand apps you installed yourself over to Homebrew.
 - **Uninstall and Reinstall** (one package or several), **Pin, Skip Version, Clean Up, Replace with Bottle**, services and taps (including Homebrew 7 trust). Uninstalling an app can also remove its settings and data.
-- **Restore points** before every upgrade. With **Keep the previous version after upgrades** on, you can go back to the older version of a formula and of most apps.
+- **Restore points** before every upgrade. With **Keep the previous version after upgrades** on, you can go back to the older version of a formula and of most apps. If an app crashes within a day of its upgrade, Tankard tells you.
 - **Storage**: what your packages, apps, downloads and kept versions take up on disk.
-- **Automatic updates**, if you want them (off by default).
+- **Automatic updates**, if you want them (off by default), with a time to stop and a summary afterwards.
 - **Vulnerabilities** from `brew vulns`, Health, History and Brewfiles.
 - **Casks that need your password** upgrade together at the end, with one dialog; the password is never stored.
 - **Menu-bar icon** with the upgrade count, and optional notifications.

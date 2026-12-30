@@ -43,7 +43,12 @@ silicon. brew is fake, settings are temporary, and nothing is downloaded.
 | `TANKARD_DEMO_REPLACE=1` | Replaces the selection with a bottle |
 | `TANKARD_DEMO_APPMGMT=1\|fail\|relaunch\|resume` | The App Management sheet and its later steps |
 | `TANKARD_DEMO_MANAGE=revert\|uninstall`, `TANKARD_DEMO_TYPED=<word>` | Those Homebrew menu sheets |
-| `TANKARD_DEMO_SHEET=taps`, `TANKARD_DEMO_TAP_SELECT`, `_ADD`, `_SHOW`, `_REMOVE` | The Taps sheet |
+| `TANKARD_DEMO_SHEET=health\|history\|autoremove\|taps` | That sheet |
+| `TANKARD_DEMO_TAP_SELECT`, `_ADD`, `_SHOW`, `_REMOVE` | A step in the Taps sheet |
+| `TANKARD_DEMO_ADOPT=1\|confirm\|run\|replace` | Adopt Apps and its later steps |
+| `TANKARD_DEMO_RESTORE=1\|confirm` | Restore Points; its confirmation |
+| `TANKARD_DEMO_BREWFILE=export\|check\|plan` | A Brewfile step |
+| `TANKARD_DEMO_PANEL=plan\|running\|finished\|failed\|notes` | The small upgrade window of the menu-bar icon |
 | `TANKARD_DEMO_MENUBAR_SHOW=<package>\|upgrades\|vulnerable` | What a click in the menu-bar panel opens |
 
 **Demo only: change the data**
@@ -55,6 +60,9 @@ silicon. brew is fake, settings are temporary, and nothing is downloaded.
 | `TANKARD_DEMO_SCAN=1\|slow\|off`, `TANKARD_DEMO_VULN_NOTICE=1` | Vulnerability scan; menu-bar notice |
 | `TANKARD_DEMO_BOTTLE_NOTICE=1`, `TANKARD_DEMO_NOTES=1` | "A bottle is available"; post-install notes |
 | `TANKARD_DEMO_CRASH=1` | An app that crashed after its upgrade |
+| `TANKARD_DEMO_AUTOUPDATE=1\|run` | Automatic updates on, with earlier runs; and runs one |
+| `TANKARD_DEMO_RUNNING_APPS=1` | Chrome and Visual Studio Code count as open |
+| `TANKARD_DEMO_FAIL=a,b`, `TANKARD_DEMO_DOWNLOAD=slow\|stall` | Those upgrades fail; a slow or stuck download |
 | `TANKARD_DEMO_WHATSCHANGED=1` | Fetches made-up release notes at launch |
 | `TANKARD_DEMO_PASSWORD=<cask>` | That cask needs a password. The dialog never appears. |
 | `TANKARD_DEMO_ELECTRON=1` | Acts as a Mac Pro (Late 2013) |

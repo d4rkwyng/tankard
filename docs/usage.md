@@ -178,8 +178,9 @@ Application State.
 | green box | A bottle is available to replace this install |
 | orange ⓘ | Mac Pro (Late 2013) on macOS 13 or later only: this Electron app may draw incorrectly. Tankard doesn't change it. |
 
-- **Filters** are above the list. **More** has Vulnerable, Pinned, Installed by you, Has notes
-  and Deprecated.
+- **Filters** are above the list: All and Upgrades, and Waiting, Bottle available, Unbottled and
+  Newer when something matches. **More** has Vulnerable, Pinned, Installed by you, Has notes and
+  Deprecated.
 - **Search** (⌘F) matches names and descriptions. You can paste a whole command, such as
   `brew install wget`.
 - **Right-click** for the same actions, plus copying names and commands. For an app, **Show in
@@ -372,8 +373,8 @@ one by hand. Restoring never uninstalls what you added since.
 
 ## Storage and Clean Up
 
-- **Homebrew ▸ Storage…** shows what uses your disk: apps, command-line packages, downloads and
-  kept versions. You can remove a kept version there.
+- **Homebrew ▸ Storage…** shows what uses your disk: apps, command-line packages, downloads, kept
+  versions and safety copies. You can remove a kept version there.
 - **Homebrew ▸ Clean Up…** shows old versions and downloads Homebrew can delete, then deletes
   them when you confirm. Versions you chose to keep stay.
 - **Homebrew ▸ Remove Unused Dependencies…** shows packages nothing needs any more.
@@ -446,7 +447,7 @@ Japanese, Korean and Simplified Chinese. All but English are machine translation
 
 | Menu | Items |
 |---|---|
-| **Tankard** | Check for Tankard Updates…, Settings… (⌘,), Quit Tankard (⌘Q) |
+| **Tankard** | About Tankard, Check for Tankard Updates…, Settings… (⌘,), Quit Tankard (⌘Q) |
 | **File** | Check Brewfile…, Export Brewfile… |
 | **Edit** | Find (⌘F) |
 | **View** | Installed (⌘1), Discover (⌘2), Services (⌘3) |
