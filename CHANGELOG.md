@@ -30,7 +30,7 @@ are its section below (`Scripts/changelog-section.sh`).
 - **If Intelbrew was turned on or off outside Tankard, Tankard reads your packages again** before it installs or upgrades.
 - **Opening Tankard while Homebrew is still being installed waits for it** the first time too.
 
-## [0.9.22] - 2026-12-30
+## [0.9.22] - 2026-12-31
 
 ### Fixed
 - **Put Back… in the crash notice works.** The button did nothing you could see. It now opens the confirmation, also when you have no restore points.
