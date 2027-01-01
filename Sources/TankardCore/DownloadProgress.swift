@@ -15,7 +15,8 @@ import os
 // What brew does on any stdout: curl writes each download to
 //   <HOMEBREW_CACHE>/downloads/<sha256(url)>--<basename>.incomplete
 // and renames it when done (download_strategy/abstract_file_download_strategy.rb,
-// curl_download_strategy.rb). brew's own progress line is the size of that
+// curl_download_strategy.rb). Since 7.0.23 a cask's file has no name before it
+// is done: <sha256(url)>.incomplete. brew's own progress line is the size of that
 // file against the Content-Length of a HEAD request. Tankard does the same:
 // it watches that folder while a command runs. The total comes from
 //   - a bottle: the bottle manifest brew downloaded just before (in the
@@ -91,7 +92,9 @@ public struct BrewDownloadName: Equatable, Sendable {
         var f = file
         let incomplete = f.hasSuffix(".incomplete")
         if incomplete { f = String(f.dropLast(".incomplete".count)) }
-        guard let sep = f.range(of: "--") else { return nil }
+        // Only a partial file can be without a name.
+        let sep = f.range(of: "--") ?? f.endIndex..<f.endIndex
+        guard incomplete || !sep.isEmpty else { return nil }
         let hash = String(f[..<sep.lowerBound])
         guard hash.count == 64, hash.allSatisfy(\.isHexDigit) else { return nil }
         return BrewDownloadName(urlHash: hash.lowercased(), basename: String(f[sep.upperBound...]), incomplete: incomplete)
@@ -330,10 +333,20 @@ public actor DownloadWatcher {
         }
         var finals: [String: FileStat] = [:]
         let watched = Set(last.keys).union(partials.keys)
-        for f in Set(watched.map({ $0.hasSuffix(suffix) ? String($0.dropLast(suffix.count)) : $0 })) {
+        // A partial without a name: its final file is the one with its hash,
+        // from a listing made after the partials were read.
+        let nameless = Set(watched.filter { $0.hasSuffix(suffix) && !$0.contains("--") })
+        let later = nameless.isEmpty ? [] : reader.files(in: directory)
+        func partial(of f: String) -> String {
+            guard let sep = f.range(of: "--") else { return f + suffix }
+            let short = String(f[..<sep.lowerBound]) + suffix
+            return nameless.contains(short) ? short : f + suffix
+        }
+        let named = watched.subtracting(nameless).map { $0.hasSuffix(suffix) ? String($0.dropLast(suffix.count)) : $0 }
+        for f in Set(named + later.filter { !$0.hasSuffix(suffix) && nameless.contains(partial(of: $0)) }) {
             guard let st = reader.stat(directory + "/" + f) else { continue }
             finals[f] = st
-            let p = f + suffix
+            let p = partial(of: f)
             // Without file numbers (nil on both sides) the partial is read again as well.
             if let partial = partials[p], partial.stat.fileID == st.fileID, reader.stat(directory + "/" + p) == nil {
                 partials[p] = nil
@@ -361,7 +374,7 @@ public actor DownloadWatcher {
             running.append((f, partial.name, file))
         }
         for (f, st) in finals.sorted(by: { $0.key < $1.key }) {
-            let p = f + suffix
+            let p = partial(of: f)
             var file = Observation(fileID: st.fileID, size: st.size, finished: now[p] == nil)
             if let old = last[f], same(old, st) {
                 credit(Self.growth(from: old.size, to: st.size), st.fileID)

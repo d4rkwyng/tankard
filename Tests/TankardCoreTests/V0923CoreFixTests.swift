@@ -29,7 +29,8 @@ struct V0923ServiceFileTests {
     }
 
     /// `brew services run` deletes the file it loaded.
-    @Test(arguments: ["/private/var/folders/x/T/homebrew.mxcl.redis20261230-1-abc.plist", "/private/tmp/homebrew.redis20261230-81234-x1y2z3.plist"])
+    @Test(arguments: ["/private/var/folders/x/T/homebrew.mxcl.redis20261230-1-abc.plist", "/private/tmp/homebrew.redis20261230-81234-x1y2z3.plist",
+                      "/private/var/folders/x/T/sh.brew.redis20261230-1-abc.plist"])
     func brewsTemporaryFileIsNotACustomOne(path: String) throws {
         #expect(try file(path) == nil)
     }
