@@ -179,10 +179,11 @@ public enum BrewServices {
 
     /// `brew services run` can load a file it writes for that moment and
     /// then deletes (services/cli/start.rb, Tempfile.create), such as
-    /// "homebrew.mxcl.redis20261230-812-x1y2z3.plist".
+    /// "homebrew.mxcl.redis20261230-812-x1y2z3.plist" (sh.brew.redis… in
+    /// newer versions).
     static func isBrewTemporary(_ path: String) -> Bool {
         let name = (path as NSString).lastPathComponent
-        return name.hasPrefix("homebrew.") && name.range(of: #"[0-9]{8}-[0-9]+-[0-9a-z]+\.plist$"#, options: .regularExpression) != nil
+        return (name.hasPrefix("homebrew.") || name.hasPrefix("sh.brew.")) && name.range(of: #"[0-9]{8}-[0-9]+-[0-9a-z]+\.plist$"#, options: .regularExpression) != nil
     }
 
     /// 0.8.5 (bug hunt L12): the command as the user would type it, for the

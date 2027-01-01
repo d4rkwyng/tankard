@@ -29,6 +29,7 @@ are its section below (`Scripts/changelog-section.sh`).
 - **Tankard warns when a formula needs another kind of Mac or an older macOS.**
 - **Bottle answers are right in more cases:** an Intel Homebrew with its packages inside its own folder, a tap whose file runs a compiler, and dependencies and versions that differ by macOS version in Discover.
 - **A cask pinned in Terminal shows as pinned** without a Refresh.
+- **Download progress for apps is back with Homebrew 7.0.23 and later,** which names unfinished downloads differently.
 - **If Intelbrew was turned on or off outside Tankard, Tankard reads your packages again** before it installs or upgrades.
 - **Opening Tankard while Homebrew is still being installed waits for it** the first time too.
 
