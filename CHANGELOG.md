@@ -6,6 +6,8 @@ are its section below (`Scripts/changelog-section.sh`).
 
 ## [Unreleased]
 
+## [0.9.23] - 2027-01-01
+
 ### Fixed
 - **Restart no longer leaves a service stopped.** If a service was started from a file that is gone, Restart stopped it and couldn't start it again. For Homebrew's own temporary files it now restarts normally; for a file of yours, Tankard tells you first.
 - **Your own damaged Homebrew is offered for repair,** also when another account has a second Homebrew on the Mac.
@@ -947,7 +949,8 @@ First release.
 - Opens instantly from a cache; no telemetry; runs brew with a clean environment.
 - `tankard status` command-line tool (table or JSON).
 
-[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.22...HEAD
+[Unreleased]: https://github.com/d4rkwyng/tankard/compare/v0.9.23...HEAD
+[0.9.23]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.23
 [0.9.22]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.22
 [0.9.21]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.21
 [0.9.20]: https://github.com/d4rkwyng/tankard/releases/tag/v0.9.20

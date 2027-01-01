@@ -2,7 +2,7 @@
 
 Tankard is a Mac app for [Homebrew](https://brew.sh). It shows what you have installed and
 what's ready to upgrade, and runs brew when you click, always showing the exact command.
-This page describes Tankard 0.9.22.
+This page describes Tankard 0.9.23.
 
 **Find it fast**
 
