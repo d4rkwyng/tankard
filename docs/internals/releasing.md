@@ -62,6 +62,8 @@ xcrun notarytool store-credentials tankard
 - **Self-update:** after publishing, install the previous release in a clean VM and let Tankard update
   itself to the new one. A signed build ignores the test hooks, so no script can drive this.
   `Scripts/e2e-selfupdate.sh` tests the same steps with two local builds.
+- **The newest Homebrew:** run the `Scripts/e2e.sh` scenarios with it. Before 0.9.23 they caught a
+  change in Homebrew 7.0.23 that hid download progress.
 - **Tailscale:** if upgrades changed, do the
   [remote check](remote-safe-upgrades.md#which-apps-connectioncritical).
 

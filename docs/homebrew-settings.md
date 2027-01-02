@@ -20,7 +20,8 @@ If `XDG_CONFIG_HOME` is set, brew reads `$XDG_CONFIG_HOME/homebrew/brew.env` ins
 
 - **Passed on:** `HOMEBREW_NO_ANALYTICS`, `HOMEBREW_NO_INSECURE_REDIRECT`,
   `HOMEBREW_CURL_RETRIES`, `HOMEBREW_FORCE_BREWED_CURL`, `HOMEBREW_TEMP`,
-  `HOMEBREW_FORBIDDEN_*`, and the cleanup and download settings.
+  `HOMEBREW_FORBIDDEN_*`, and the cleanup and download settings. Packages in
+  `HOMEBREW_NO_CLEANUP_FORMULAE` are also left out of **Also remove these** when you uninstall.
 - **Partly:** `HOMEBREW_CASK_OPTS` keeps only `--require-sha` and `--language=…`.
 - **Not passed on:** where brew lives (`HOMEBREW_PREFIX`), `HOMEBREW_CACHE` and `HOMEBREW_LOGS`,
   git remotes, mirrors (`*_DOMAIN`), tokens, output settings (color, verbose, debug), the

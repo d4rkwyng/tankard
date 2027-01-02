@@ -54,8 +54,9 @@ held. On the same disk a copy is an APFS clone and takes little space.
 
 **Put Back** clones the copy next to the app, checks it, and exchanges the two with
 `renamex_np(RENAME_SWAP)`, so there's always an app in place. It checks the result, swaps back if
-that fails, and only then deletes the newer app and pins the cask. A journal lets the next launch
-explain an interrupted one.
+that fails, and only then deletes the newer app and pins the cask. If the app in place has another
+bundle ID, nothing is swapped. A journal lets the next launch explain an interrupted one, or a pin
+that is missing.
 
 brew's own record still names the newer version. The list shows the version on disk while
 `putBackOver` matches that record. **Reinstall** unpins first, because brew won't reinstall a pinned
