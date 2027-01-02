@@ -387,7 +387,8 @@ one by hand. Restoring never uninstalls what you added since.
 - **Health…** runs `brew doctor` and explains its warnings. It shows commands but doesn't run
   them.
 - **Services** (⌘3) starts, stops and restarts background services. For services that run as
-  root, it shows the Terminal command.
+  root, it shows the Terminal command. If a service runs from a file that is gone, Tankard says so
+  instead of restarting it.
 - **Taps…** adds, removes and trusts package sources. A tap can't be removed while something
   from it is installed.
 
@@ -473,12 +474,15 @@ to another account on this Mac, and sometimes to put an app back in Applications
 |---|---|
 | **Homebrew isn't installed** / not found | Tankard looks only in `/opt/homebrew` and `/usr/local`. Install Homebrew from this screen. |
 | **Homebrew on this Mac belongs to** another account | Log in to that account to install, upgrade or remove packages. Don't install Homebrew again. |
+| **Homebrew isn't working** | brew is there but doesn't run. Reinstalling from this screen usually fixes it. If another account installed it, log in there instead. |
 | **Homebrew is too old to preview what an uninstall removes** | Click **Update Homebrew**, then try again. |
 | **Waiting for another Homebrew command to finish…** | brew is running somewhere else. Tankard waits up to 15 minutes, then continues by itself. |
 | **Another Homebrew command is running** | It waited 15 minutes and gave up. Let the other one finish, then **Retry**. |
 | **Another Homebrew run was installing it** | The same package was being installed elsewhere. Wait, then **Retry**. |
 | **A download didn't match its checksum** | **Refresh**, then **Retry**. |
 | **Homebrew couldn't reach the network** | Check your connection, VPN or [proxy](homebrew-settings.md#proxies), then **Refresh**. |
+| **brew.env tells Homebrew to install apps in** another folder | Adopt would make a second copy there, so it doesn't start. See [Homebrew settings](homebrew-settings.md#brewenv-settings-that-change-how-tankard-works). |
+| **Another app is now where** yours was | Put Back would delete that app. Move it somewhere else, then try again. |
 | **macOS blocked changing an app** | See [App Management](#app-management). |
 | **sudo: a terminal is required** (in the log) | Run the command the sheet shows in Terminal. |
 | **An older copy of Tankard is still running** | Click **Show Older Copy**, close what's open there, and quit it. |

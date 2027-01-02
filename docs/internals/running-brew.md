@@ -22,6 +22,8 @@
 - A failed fetch fails nothing. The package's own step downloads again.
 - brew prints no progress without a terminal, so Tankard watches the downloads folder. The total
   comes from the bottle's manifest or one HEAD request, tried again after 2, 5 and 15 s.
+- An unfinished download is `<sha256 of the URL>--<name>.incomplete`. Since brew 7.0.23 a cask's has
+  no name: `<sha256>.incomplete`. Tankard reads both.
 
 ## Stop Now
 

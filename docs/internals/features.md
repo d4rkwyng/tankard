@@ -97,6 +97,9 @@ Export writes a temporary file, backs up the old Brewfile, then swaps with one r
 `brew services stop` can fail with only a warning and exit 0. Tankard treats that as a failure.
 Services that run as root get no buttons, only the `sudo` command.
 
+`brew services restart` stops the service before it looks for its file. So if a service runs from a
+file of the user's that is gone, Tankard doesn't restart it. brew's own temporary files don't count.
+
 ## Accounts
 
 `AccountRunabilityProbe` checks the `admin` group and whether brew's folders are writable.
